@@ -20,6 +20,7 @@ import type {
     CustomComposerPreviewRenderFunction,
     CustomComposerPreviewComponentProps,
     CustomUserNameDecorationRenderFunction,
+    CustomMessageComposerRenderFunction,
 } from "@element-hq/element-web-module-api";
 import type React from "react";
 import { getModuleMatrixEvent } from "./models/Event";
@@ -268,5 +269,15 @@ export class CustomComponentsApi implements ICustomComponentsApi {
             logger.warn("User name decoration failed to render", ex);
             return null;
         }
+    }
+
+    private _messageComposerRenderer?: CustomMessageComposerRenderFunction;
+
+    public get messageComposerRenderer(): CustomMessageComposerRenderFunction | undefined {
+        return this._messageComposerRenderer;
+    }
+
+    public registerMessageComposerComponent(renderer: CustomMessageComposerRenderFunction): void {
+        this._messageComposerRenderer = renderer;
     }
 }

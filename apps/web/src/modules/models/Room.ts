@@ -7,6 +7,7 @@
 
 import {
     type Room as IRoom,
+    type MatrixEvent as ModuleMatrixEvent,
     type RoomStateEvent as ModuleRoomStateEvent,
     Watchable,
 } from "@element-hq/element-web-module-api";
@@ -40,6 +41,10 @@ export class Room implements IRoom {
 
     public get id(): string {
         return this.sdkRoom.roomId;
+    }
+
+    public getStateEvent(eventType: string, stateKey: string = ""): WatchableStateEvent {
+        return new WatchableStateEvent(eventType, stateKey, this.sdkRoom);
     }
 }
 
@@ -105,5 +110,47 @@ class WatchableIsEncrypted extends Watchable<boolean | undefined> {
         this.sdkRoom.off(RoomStateEvent.Events, this.onStateEvent);
         // Discard any check still in flight.
         this.checkId++;
+    }
+}
+class WatchableStateEvent extends Watchable<ModuleMatrixEvent | null> {
+    public constructor(
+        private eventType: string,
+        private stateKey: string,
+        private sdkRoom: SdkRoom,
+    ) {
+        const event = sdkRoom.currentState.getStateEvents(eventType, stateKey);
+        super(WatchableStateEvent.sdkEventToModuleEvent(event));
+    }
+
+    protected onFirstWatch(): void {
+        this.sdkRoom.on(RoomStateEvent.Events, this.updateEvent);
+    }
+
+    protected onLastWatch(): void {
+        this.sdkRoom.off(RoomStateEvent.Events, this.updateEvent);
+    }
+
+    private updateEvent = (event: MatrixEvent): void => {
+        if (event.isState() && event.getType() === this.eventType && event.getStateKey() === this.stateKey) {
+            this.value = WatchableStateEvent.sdkEventToModuleEvent(event);
+        }
+    };
+
+    public static sdkEventToModuleEvent(sdkEvent: MatrixEvent | null): ModuleMatrixEvent | null {
+        if (!sdkEvent) return null;
+        const eventId = sdkEvent.getId();
+        const roomId = sdkEvent.getRoomId();
+        const sender = sdkEvent.getSender();
+        if (!eventId || !roomId || !sender) return null;
+        return {
+            content: sdkEvent.getContent(),
+            eventId,
+            originServerTs: sdkEvent.getTs(),
+            roomId,
+            sender,
+            stateKey: sdkEvent.getStateKey(),
+            type: sdkEvent.getType(),
+            unsigned: sdkEvent.getUnsigned(),
+        };
     }
 }
