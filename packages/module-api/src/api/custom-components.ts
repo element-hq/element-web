@@ -20,6 +20,12 @@ export type CustomMessageComponentProps = {
      * @alpha
      */
     mxEvent: MatrixEvent;
+    /**
+     * Whether this message is being rendered as a reply preview tile.
+     * Modules may choose to skip decorations (e.g. labels) in this context.
+     * @alpha
+     */
+    isReplyTile?: boolean;
 };
 
 /**
@@ -190,6 +196,12 @@ export type ExtendablePropsRenderFunction<BaseProps> = <P extends BaseProps>(
  */
 export type CustomLoginRenderFunction = ExtendablePropsRenderFunction<CustomLoginComponentProps>;
 
+export type CustomMessageComposerComponentProps = React.PropsWithChildren<{
+    roomId: string;
+}>;
+
+export type CustomMessageComposerRenderFunction = ExtendablePropsRenderFunction<CustomMessageComposerComponentProps>;
+
 /**
  * Properties for composer preview.
  * @alpha Subject to change.
@@ -347,4 +359,5 @@ export interface CustomComponentsApi {
      * ```
      */
     registerUserNameDecoration(renderer: CustomUserNameDecorationRenderFunction): void;
+    registerMessageComposerComponent(renderer: CustomMessageComposerRenderFunction): void;
 }
