@@ -33,5 +33,6 @@ export function getModuleMatrixEvent(mxEvent: MatrixEvent): ModuleMatrixEvent | 
         type: mxEvent.getType(),
         unsigned: mxEvent.getUnsigned(),
         wireContent: mxEvent.getWireContent(),
+        isEncrypted: mxEvent.isEncrypted(),
     };
 }
