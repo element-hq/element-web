@@ -42,6 +42,10 @@ interface ChangeRecoveryKeyBodyProps {
      */
     userHasRecoveryKey: boolean;
     /**
+     * If true, the user enters a custom passphrase to derive the recovery key from, instead of having one generated.
+     */
+    changeToCustom?: boolean;
+    /**
      * Called when the recovery key is successfully changed.
      */
     onFinish: () => void;
@@ -61,13 +65,14 @@ interface ChangeRecoveryKeyBodyProps {
  */
 export function ChangeRecoveryKeyBody({
     userHasRecoveryKey,
+    changeToCustom,
     onFinish,
     onCancelClick,
     dialog,
 }: Readonly<ChangeRecoveryKeyBodyProps>): JSX.Element | null {
     const matrixClient = useMatrixClientContext();
 
-    const [state, setState] = useState<State>("save_key_flow");
+    const [state, setState] = useState<State>(changeToCustom ? "custom_key_flow" : "save_key_flow");
 
     const onCancelClickWrapper = useCallback(() => {
         logger.debug("ChangeRecoveryKey: user cancelled");

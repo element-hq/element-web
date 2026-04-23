@@ -46,6 +46,7 @@ import { SettingsHeader } from "../../SettingsHeader";
 export type State =
     | "main"
     | "change_recovery_key"
+    | "change_to_custom_recovery_key"
     | "set_recovery_key"
     | "recovery_key_changed"
     | "recovery_key_set_up"
@@ -152,6 +153,7 @@ export function EncryptionUserSettingsTab({
                                         onChangeRecoveryKeyClick={(setupNewKey) =>
                                             setupNewKey ? setState("set_recovery_key") : setState("change_recovery_key")
                                         }
+                                        onCustomRecoveryKeyClick={() => setState("change_to_custom_recovery_key")}
                                     />
                                     <Separator kind="section" />
                                     <OfflineDevice
@@ -169,9 +171,11 @@ export function EncryptionUserSettingsTab({
             break;
         case "change_recovery_key":
         case "set_recovery_key":
+        case "change_to_custom_recovery_key":
             content = (
                 <ChangeRecoveryKey
                     userHasRecoveryKey={state === "change_recovery_key"}
+                    changeToCustom={state === "change_to_custom_recovery_key"}
                     onCancelClick={() => setState("main")}
                     onFinish={() =>
                         setState(state === "change_recovery_key" ? "recovery_key_changed" : "recovery_key_set_up")
