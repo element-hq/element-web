@@ -48,4 +48,9 @@ export interface Room {
      * @returns The state event, or null if not found.
      */
     getStateEvent: (eventType: string, stateKey?: string) => Watchable<MatrixEvent | null>;
+    /**
+     * Whether this room has an `m.room.encryption` state event, evaluated synchronously.
+     * Unlike {@link Room.isEncrypted} this does not need to be watched and is never `undefined`.
+     */
+    hasEncryptionStateEvent: () => boolean;
 }
