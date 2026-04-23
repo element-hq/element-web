@@ -11,6 +11,7 @@ import { Button, ErrorMessage, Field, IconButton, Label, PasswordControl, Root, 
 import CopyIcon from "@vector-im/compound-design-tokens/assets/web/icons/copy";
 import KeyIcon from "@vector-im/compound-design-tokens/assets/web/icons/key-solid";
 import { logger } from "matrix-js-sdk/src/logger";
+import { type GeneratedSecretStorageKey } from "matrix-js-sdk/src/crypto-api";
 import { copyPlainTextToClipboard } from "@element-hq/element-web-shared-utils";
 
 import { _t } from "../../../../languageHandler";
@@ -29,8 +30,9 @@ import { resetKeyBackupAndWait } from "../../../../utils/crypto/resetKeyBackup";
  * The possible states of the component.
  * - `save_key_flow`: A new generated recovery key is displayed to the user and they are asked to save it.
  * - `confirm_key_flow`: The user is asked to confirm the new recovery key.
+ * - `custom_key_flow`: The user enters their own passphrase, from which the recovery key is derived.
  */
-type State = "save_key_flow" | "confirm_key_flow";
+type State = "save_key_flow" | "confirm_key_flow" | "custom_key_flow";
 
 interface ChangeRecoveryKeyBodyProps {
     /**
@@ -72,6 +74,49 @@ export function ChangeRecoveryKeyBody({
         onCancelClick();
     }, [onCancelClick]);
 
+    /**
+     * Store the given recovery key as the new secret storage key, then call `onFinish`.
+     */
+    const saveRecoveryKey = async (newKey: GeneratedSecretStorageKey): Promise<void> => {
+        const crypto = matrixClient.getCrypto();
+        if (!crypto) return onFinish();
+
+        try {
+            const deviceListener = DeviceListener.sharedInstance();
+
+            // we need to call keyStorageOutOfSyncNeedsBackupReset here because
+            // deviceListener.whilePaused() sets its client to undefined, so
+            // keyStorageOutOfSyncNeedsBackupReset won't be able to check
+            // the backup state.
+            const needsBackupReset = await deviceListener.keyStorageOutOfSyncNeedsBackupReset(true);
+            logger.debug(
+                `ChangeRecoveryKey: user confirmed recovery key; now doing change. needsBackupReset: ${needsBackupReset}`,
+            );
+            await deviceListener.whilePaused(async () => {
+                // We need to enable the cache to avoid to prompt the user to enter the new key
+                // when we will try to access the secret storage during the bootstrap
+                await withSecretStorageKeyCache(async () => {
+                    await crypto.bootstrapSecretStorage({
+                        setupNewSecretStorage: true,
+                        createSecretStorageKey: async () => newKey,
+                    });
+                    // Reset the key backup if needed
+                    if (needsBackupReset) {
+                        await resetKeyBackupAndWait(crypto);
+                    }
+                    await initialiseDehydrationIfEnabled(matrixClient, { createNewKey: true });
+                });
+            });
+
+            // Record the fact that the user explicitly enabled recovery.
+            await matrixClient.setAccountData(RECOVERY_ACCOUNT_DATA_KEY, { enabled: true });
+
+            onFinish();
+        } catch (e) {
+            logErrorAndShowErrorDialog("Failed to set up secret storage", e);
+        }
+    };
+
     // We create a new recovery key, the recovery key will be displayed to the user
     const recoveryKey = useAsyncMemo(() => matrixClient.getCrypto()!.createRecoveryKeyFromPassphrase(), []);
     // Waiting for the recovery key to be generated
@@ -96,50 +141,28 @@ export function ChangeRecoveryKeyBody({
                 <KeyForm
                     expectedKey={recoveryKey.encodedPrivateKey}
                     onCancelClick={onCancelClickWrapper}
-                    onSubmit={async () => {
-                        const crypto = matrixClient.getCrypto();
-                        if (!crypto) return onFinish();
-
-                        try {
-                            const deviceListener = DeviceListener.sharedInstance();
-
-                            // we need to call keyStorageOutOfSyncNeedsBackupReset here because
-                            // deviceListener.whilePaused() sets its client to undefined, so
-                            // keyStorageOutOfSyncNeedsBackupReset won't be able to check
-                            // the backup state.
-                            const needsBackupReset = await deviceListener.keyStorageOutOfSyncNeedsBackupReset(true);
-                            logger.debug(
-                                `ChangeRecoveryKey: user confirmed recovery key; now doing change. needsBackupReset: ${needsBackupReset}`,
-                            );
-                            await deviceListener.whilePaused(async () => {
-                                // We need to enable the cache to avoid to prompt the user to enter the new key
-                                // when we will try to access the secret storage during the bootstrap
-                                await withSecretStorageKeyCache(async () => {
-                                    await crypto.bootstrapSecretStorage({
-                                        setupNewSecretStorage: true,
-                                        createSecretStorageKey: async () => recoveryKey,
-                                    });
-                                    // Reset the key backup if needed
-                                    if (needsBackupReset) {
-                                        await resetKeyBackupAndWait(crypto);
-                                    }
-                                    await initialiseDehydrationIfEnabled(matrixClient, { createNewKey: true });
-                                });
-                            });
-
-                            // Record the fact that the user explicitly enabled recovery.
-                            await matrixClient.setAccountData(RECOVERY_ACCOUNT_DATA_KEY, { enabled: true });
-
-                            onFinish();
-                        } catch (e) {
-                            logErrorAndShowErrorDialog("Failed to set up secret storage", e);
-                        }
-                    }}
+                    onSubmit={() => saveRecoveryKey(recoveryKey)}
                     submitButtonLabel={
                         userHasRecoveryKey
                             ? _t("settings|encryption|recovery|change_recovery_confirm_button")
                             : _t("settings|encryption|recovery|set_up_recovery_confirm_button")
                     }
+                />
+            );
+            break;
+        case "custom_key_flow":
+            // Ask the user for their own passphrase, and derive the recovery key from it.
+            // TODO: no passphrase strength indicator yet, as shown in the designs.
+            content = (
+                <KeyForm
+                    onCancelClick={onCancelClickWrapper}
+                    onSubmit={async (passphrase) => {
+                        if (!passphrase) return false;
+                        const crypto = matrixClient.getCrypto();
+                        if (!crypto) return onFinish();
+                        await saveRecoveryKey(await crypto.createRecoveryKeyFromPassphrase(passphrase));
+                    }}
+                    submitButtonLabel="Continue"
                 />
             );
     }
@@ -176,6 +199,13 @@ type Labels = {
  */
 function getLabels(state: State, userHasRecoveryKey: boolean): Labels {
     switch (state) {
+        case "custom_key_flow":
+            // TODO: hard-coded strings, carried over from the security-labels fork
+            return {
+                title: "Enter a custom recovery key",
+                description:
+                    "Use a custom recovery key if you do not have a safe place to save it, and you have to memorize it.",
+            };
         case "save_key_flow":
             return userHasRecoveryKey
                 ? {
