@@ -53,4 +53,10 @@ export interface Room {
      * Unlike {@link Room.isEncrypted} this does not need to be watched and is never `undefined`.
      */
     hasEncryptionStateEvent: () => boolean;
+    /**
+     * Find an event in the room's timeline by its event ID.
+     * @param eventId - The event ID to search for.
+     * @returns The event if found, or null.
+     */
+    findEventById(eventId: string): MatrixEvent | null;
 }
