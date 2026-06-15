@@ -35,6 +35,7 @@ import { DiscoverySettings } from "../../discovery/DiscoverySettings";
 import SetIntegrationManager from "../../SetIntegrationManager";
 import { WidgetMediaPermissionsSettings } from "../../WidgetMediaPermissionsSettings";
 import PlatformPeg from "../../../../../PlatformPeg";
+import { ModuleApi } from "../../../../../modules/Api";
 
 interface IIgnoredUserProps {
     userId: string;
@@ -354,12 +355,24 @@ export default class SecurityUserSettingsTab extends React.Component<EmptyObject
             );
         }
 
+        const additionalSettings: React.ReactNode[] = [];
+        for (const cb of ModuleApi.instance.extras.appSettingsSecurityCallbacks) {
+            const b = cb();
+            additionalSettings.push(b);
+        }
+
+        const moduleSettings =
+            additionalSettings.length > 0 ? (
+                <SettingsSection heading="Modules">{additionalSettings}</SettingsSection>
+            ) : null;
+
         return (
             <SettingsTab>
                 {warning}
                 <SetIntegrationManager />
                 {PlatformPeg.get()?.supportsWidgetMediaPermissions() && <WidgetMediaPermissionsSettings />}
                 <SettingsSection heading={_t("settings|security|encryption_section")}>{eventIndex}</SettingsSection>
+                {moduleSettings}
                 {privacySection}
                 {advancedSection}
             </SettingsTab>
