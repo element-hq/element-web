@@ -26,7 +26,7 @@ import {
 } from "matrix-js-sdk/src/matrix";
 import { KnownMembership } from "matrix-js-sdk/src/types";
 import { type TimelineItem } from "@element-hq/web-shared-components";
-import { createTestClient, mkMembership, mkMessage } from "test-utils";
+import { createTestClient, mkEvent, mkMembership, mkMessage } from "test-utils";
 
 import SettingsStore from "../../../settings/SettingsStore";
 import { RoomTimelineViewModel } from "./RoomTimelineViewModel";
@@ -785,6 +785,52 @@ describe("RoomTimelineViewModel", () => {
 
             // Falls back to fetching around the marker rather than scrolling nowhere.
             expect(scrollNow).not.toHaveBeenCalled();
+        });
+
+        it("is not shown when only a reaction comes after it", async () => {
+            const reaction = mkEvent({
+                event: true,
+                type: EventType.Reaction,
+                room: ROOM_ID,
+                user: OTHER_USER_ID,
+                content: { "m.relates_to": { rel_type: RelationType.Annotation, event_id: "$b", key: "👍" } },
+            });
+            seedTimeline([makeMessage("$a"), makeMessage("$b"), reaction]);
+            room.addAccountData([
+                new MatrixEvent({ type: EventType.FullyRead, room_id: ROOM_ID, content: { event_id: "$b" } }),
+            ]);
+
+            const vm = await createStartedViewModel();
+
+            // The reaction has no row, so the line would sit at the very bottom.
+            expect(kinds(vm.getSnapshot().items)).not.toContain("read-marker");
+        });
+
+        it("is not shown when only our own messages come after it", async () => {
+            seedTimeline([makeMessage("$a"), makeMessage("$b", { user: client.getSafeUserId() })]);
+            room.addAccountData([
+                new MatrixEvent({ type: EventType.FullyRead, room_id: ROOM_ID, content: { event_id: "$a" } }),
+            ]);
+
+            const vm = await createStartedViewModel();
+
+            expect(kinds(vm.getSnapshot().items)).not.toContain("read-marker");
+        });
+
+        it("is shown when someone else's message comes after it", async () => {
+            seedTimeline([
+                makeMessage("$a"),
+                makeMessage("$b", { user: client.getSafeUserId() }),
+                makeMessage("$c", { user: OTHER_USER_ID }),
+            ]);
+            room.addAccountData([
+                new MatrixEvent({ type: EventType.FullyRead, room_id: ROOM_ID, content: { event_id: "$a" } }),
+            ]);
+
+            const vm = await createStartedViewModel();
+
+            const items = vm.getSnapshot().items;
+            expect(items[indexOfKey(items, "$a") + 1]?.kind).toBe("read-marker");
         });
 
         it("removes the marker when everything is marked as read", async () => {

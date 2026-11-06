@@ -76,6 +76,15 @@ function sendStateOf(event: MatrixEvent): EventSendState | undefined {
     }
 }
 
+/** An encrypted message still being decrypted. One that has failed to decrypt doesn't count. */
+function isDecrypting(event: MatrixEvent): boolean {
+    return (
+        event.getWireType() === EventType.RoomMessageEncrypted &&
+        !event.isDecryptionFailure() &&
+        event.getClearContent() === null
+    );
+}
+
 const PAGINATE_SIZE = 100;
 const INITIAL_SIZE = 100;
 
@@ -748,27 +757,38 @@ export class RoomTimelineViewModel
      * Called once per session by {@link load} after the initial window is loaded.
      *
      * The frozen value is what the UI consumes for the entire session:
-     *  - `null` when the marker is unset OR on the room's latest known event.
-     *    In that case the divider line is never rendered this session even if
-     *    new events arrive later (matches the iOS "nothing new since last
-     *    visit → no line" behaviour).
+     *  - `null` when the marker is unset or nothing unread comes after it (see
+     *    {@link hasUnreadAfter}). In that case the divider line is never rendered
+     *    this session even if new events arrive later (matches the iOS "nothing
+     *    new since last visit → no line" behaviour).
      *  - Otherwise the marker's event id, pinned at that position for the
      *    session regardless of subsequent sends, scrolls, or new events.
      */
     private freezeReadMarkerForSession(): void {
-        if (!this.readMarkerEventId) {
-            this.frozenMarkerEventId = null;
-            return;
-        }
-        const liveEvents = this.opts.room.getLiveTimeline().getEvents();
-        const lastLiveEventId = liveEvents[liveEvents.length - 1]?.getId();
-        if (lastLiveEventId && lastLiveEventId === this.readMarkerEventId) {
-            // Fully read on entry — no line, ever, this session.
-            this.frozenMarkerEventId = null;
-        } else {
-            this.frozenMarkerEventId = this.readMarkerEventId;
-        }
+        const marker = this.readMarkerEventId;
+        this.frozenMarkerEventId = marker && this.hasUnreadAfter(marker) ? marker : null;
         debug(`[TimelineVM] freezeReadMarkerForSession — frozen=${this.frozenMarkerEventId}`);
+    }
+
+    /**
+     * Whether someone else's message with a row of its own comes after `eventId`. Reactions,
+     * edits and our own messages don't count, so a marker followed only by those would draw
+     * the "New" line at the very bottom of the room.
+     */
+    private hasUnreadAfter(eventId: string): boolean {
+        const events = this.opts.room.getLiveTimeline().getEvents();
+        const index = events.findIndex((e) => e.getId() === eventId);
+        // Older than everything in the live timeline, so there is plenty after it.
+        if (index === -1) return true;
+        const showHiddenEvents = SettingsStore.getValue("showHiddenEventsInTimeline");
+        const myUserId = this.opts.client.getSafeUserId();
+        return events
+            .slice(index + 1)
+            .some(
+                (event) =>
+                    event.getSender() !== myUserId &&
+                    (isDecrypting(event) || this.computeInclusion(event, showHiddenEvents)),
+            );
     }
 
     private async load(target: LoadTarget): Promise<void> {
@@ -1846,16 +1866,9 @@ export class RoomTimelineViewModel
         const eventId = event.getId();
         if (!eventId) return false;
 
-        // Encrypted and still decrypting — leave it out until we know what it is. Note the
-        // isDecryptionFailure check: one that has already failed is shown, not held back.
-        // onEventDecrypted brings in whatever resolves later.
-        if (
-            event.getWireType() === EventType.RoomMessageEncrypted &&
-            !event.isDecryptionFailure() &&
-            event.getClearContent() === null
-        ) {
-            return false;
-        }
+        // Still decrypting — leave it out until we know what it is. onEventDecrypted brings in
+        // whatever resolves later.
+        if (isDecrypting(event)) return false;
 
         return this.computeInclusion(event, showHiddenEvents);
     }
