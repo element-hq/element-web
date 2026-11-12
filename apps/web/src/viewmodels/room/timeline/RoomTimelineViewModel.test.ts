@@ -20,6 +20,7 @@ import {
     Room,
     RoomEvent,
     RoomStateEvent,
+    TimelineWindow,
     type EventTimeline,
     type IEventRelation,
     type MatrixClient,
@@ -188,6 +189,33 @@ describe("RoomTimelineViewModel", () => {
             const snapshot = vm.getSnapshot();
             expect(snapshot.highlightedEventId).toBe("$b");
             expect(snapshot.pendingAnchor).toEqual({ targetKey: "$b", align: "center" });
+        });
+
+        describe("when the room has older history than is loaded", () => {
+            let paginate: ReturnType<typeof vi.spyOn>;
+            beforeEach(() => {
+                vi.spyOn(TimelineWindow.prototype, "canPaginate").mockReturnValue(true);
+                paginate = vi.spyOn(TimelineWindow.prototype, "paginate").mockResolvedValue(false);
+            });
+
+            it("shows the newest messages without fetching older ones first", async () => {
+                seedTimeline([makeMessage("$a"), makeMessage("$b")]);
+
+                const vm = await createStartedViewModel();
+
+                // The view asks for older messages once it has shown these.
+                expect(eventKeys(vm.getSnapshot().items)).toEqual(["$a", "$b"]);
+                expect(paginate).not.toHaveBeenCalled();
+            });
+
+            it("fetches messages on both sides of a permalink before showing it", async () => {
+                seedTimeline([makeMessage("$a"), makeMessage("$b"), makeMessage("$c")]);
+
+                await createStartedViewModel("$b");
+
+                expect(paginate).toHaveBeenCalledWith(Direction.Backward, expect.any(Number));
+                expect(paginate).toHaveBeenCalledWith(Direction.Forward, expect.any(Number));
+            });
         });
     });
 

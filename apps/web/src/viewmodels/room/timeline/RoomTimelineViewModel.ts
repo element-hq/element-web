@@ -80,8 +80,9 @@ const PAGINATE_SIZE = 100;
 const INITIAL_SIZE = 100;
 
 /**
- * How many messages we try to gather before showing the timeline for the first time. Enough to
- * more than fill any realistic window, so the list is long enough to scroll straight away.
+ * How many messages we try to gather before showing the timeline for the first time, when it
+ * opens on a particular message. Enough to more than fill any realistic window, so the list is
+ * long enough to scroll straight away.
  *
  * This matters more than it looks. The view keeps the reader's place by adjusting the scroll
  * position to cancel out whatever was added or removed — but a list shorter than the window
@@ -94,17 +95,11 @@ const INITIAL_SIZE = 100;
  * which is precisely the message the reader came to see. Gathering them before we show anything
  * costs a slightly slower first paint, and we take that trade deliberately.
  *
- * Starting at the newest message suffers a milder version: today the rows are laid out from the
- * top, so older history arriving above pushes everything down.
- *
- * The intended fix for that second case (not built yet) is to lay the rows out from the bottom
- * instead whenever we are at the live end and there is still history above us. Older messages
- * then grow upwards into the empty space, and the newest message — the one being read — never
- * moves, however few messages are loaded. Note this only applies while more history exists:
- * once the start of the room is loaded there is nothing left to grow into, and laying out from
- * the top is the right thing to do, as the timeline does today.
- *
- * Once that lands, this constant only matters for the anchored loads.
+ * Opening at either end of the room does not need this, so the room shows as soon as its first
+ * messages are in. At the live end the view lays a short list out from the bottom, so older
+ * history grows upwards into the empty space and the newest message never moves. At the start
+ * of the room newer messages are added below, which moves nothing either. In both cases the view
+ * asks for more while the end of the list is on screen, until the screen is full.
  */
 const MIN_INITIAL_EVENTS = 40;
 
@@ -781,9 +776,13 @@ export class RoomTimelineViewModel
         try {
             await this.timelineWindow.load(sdkLoadTarget, INITIAL_SIZE);
             if (this.isDisposed) return;
-            // Gather enough messages to fill the window before we show anything; see fillInitialWindow.
-            await this.fillInitialWindow(target);
-            if (this.isDisposed) return;
+            // Opening on a particular message gathers enough messages to fill the window before
+            // we show anything; see fillInitialWindow. At either end of the room we show what we
+            // have, and the view asks for more until the screen is full.
+            if (target.kind === "permalink" || target.kind === "restore") {
+                await this.fillInitialWindow(target);
+                if (this.isDisposed) return;
+            }
             const windowEvents = this.timelineWindow.getEvents();
             debug(
                 `[TimelineVM] load() window — ${windowEvents.length} events in window, ` +
@@ -877,15 +876,15 @@ export class RoomTimelineViewModel
     /**
      * Fetches extra messages so the first thing the reader sees is longer than the window and
      * can be scrolled — see {@link MIN_INITIAL_EVENTS} for why that matters. All of this happens
-     * before anything is shown.
+     * before anything is shown. Only used when opening on a particular message.
      *
      * Which way we fetch depends on where we are starting:
      *  - **Opening a permalink**: the message has to sit in the middle, so it needs messages
      *    on both sides — we aim for about half the target each way. Without the newer half it
      *    would be the last message in the list, and "centre" would put it at the bottom of the
      *    screen instead.
-     *  - **The start of the room**: nothing is older, so only newer messages are needed.
-     *  - **Anywhere else**: we start at the newest message, so only older ones are needed.
+     *  - **Returning to where the reader left off**: that message sits at the bottom of the
+     *    screen, so only older messages are needed.
      *
      * Usually this costs nothing: opening a permalink already fetches the messages around it,
      * and we only go to the server when there is genuinely nothing loaded on that side. Each
@@ -893,20 +892,18 @@ export class RoomTimelineViewModel
      * do not display cannot hold up the first paint — we show what we have, and the reader's
      * first scroll fetches more in the normal way.
      */
-    private async fillInitialWindow(target: LoadTarget): Promise<void> {
+    private async fillInitialWindow(target: Extract<LoadTarget, { kind: "permalink" | "restore" }>): Promise<void> {
         const MAX_FILL_REQUESTS_PER_DIRECTION = 2;
         const centreOn = target.kind === "permalink" ? target.eventId : undefined;
         const perDirectionTarget = centreOn ? Math.ceil(MIN_INITIAL_EVENTS / 2) : MIN_INITIAL_EVENTS;
         let directions: Direction[];
-        switch (target.kind) {
-            case "permalink":
-                directions = [Direction.Backward, Direction.Forward];
-                break;
-            case "start":
-                directions = [Direction.Forward];
-                break;
-            default:
-                directions = [Direction.Backward];
+        if (target.kind === "permalink") {
+            // Centred on the message, so it needs messages above and below it.
+            directions = [Direction.Backward, Direction.Forward];
+        } else {
+            // Placed at the bottom of the screen, so only the messages above it are needed. Newer
+            // ones load once the reader scrolls down to them.
+            directions = [Direction.Backward];
         }
 
         for (const direction of directions) {
