@@ -127,6 +127,12 @@ vi.mock("../views/rooms/LegacyEventTileAdapter", () => ({
     },
 }));
 
+// Both read the room from RoomContext, which RoomView provides, and have tests of their own.
+vi.mock("../views/rooms/NewRoomIntro", () => ({
+    default: ({ as }: { as?: string }) => <div data-testid="room-intro" data-as={as} />,
+}));
+vi.mock("../views/rooms/HistoryTile", () => ({ default: () => <div data-testid="history-unavailable" /> }));
+
 describe("<NewTimelinePanel />", () => {
     let client: MatrixClient;
     let room: Room;
@@ -234,6 +240,23 @@ describe("<NewTimelinePanel />", () => {
 
         // A relative label, from the shared DateSeparatorViewModel.
         expect(screen.getByText(/today/i)).toBeInTheDocument();
+    });
+
+    it("draws the room intro, as the old timeline does at the start of the room", () => {
+        withItems([{ key: "room-intro", kind: "room-intro" } as TimelineItem]);
+
+        renderPanel();
+
+        // Not a list item: the timeline already wraps each row in one.
+        expect(screen.getByTestId("room-intro")).toHaveAttribute("data-as", "div");
+    });
+
+    it("explains that earlier messages can't be seen", () => {
+        withItems([{ key: "history-unavailable", kind: "history-unavailable" } as TimelineItem]);
+
+        renderPanel();
+
+        expect(screen.getByTestId("history-unavailable")).toBeInTheDocument();
     });
 
     it("draws nothing for a gap, matching the old timeline", () => {

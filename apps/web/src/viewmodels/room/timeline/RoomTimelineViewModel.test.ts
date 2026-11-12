@@ -20,6 +20,7 @@ import {
     Room,
     RoomEvent,
     RoomStateEvent,
+    TimelineWindow,
     type EventTimeline,
     type IEventRelation,
     type MatrixClient,
@@ -249,6 +250,54 @@ describe("RoomTimelineViewModel", () => {
             const markerIndex = items.findIndex((i) => i.kind === "read-marker");
             expect(markerIndex).toBeGreaterThan(-1);
             expect(items[markerIndex - 1].key).toBe("$b");
+        });
+    });
+
+    describe("start of the room", () => {
+        /** The event that created the room, as it appears in the timeline. */
+        const makeCreateEvent = (): MatrixEvent =>
+            new MatrixEvent({
+                type: EventType.RoomCreate,
+                state_key: "",
+                event_id: "$create",
+                room_id: ROOM_ID,
+                sender: USER_ID,
+                content: { room_version: "11" },
+                origin_server_ts: Date.now(),
+            });
+
+        it("puts the room intro after the create event", async () => {
+            seedTimeline([makeCreateEvent(), makeMessage("$a"), makeMessage("$b")]);
+
+            const vm = await createStartedViewModel();
+
+            const items = vm.getSnapshot().items;
+            const introIndex = indexOfKey(items, "room-intro");
+            expect(items[introIndex]?.kind).toBe("room-intro");
+            expect(introIndex).toBeLessThan(indexOfKey(items, "$a"));
+            // The date separator for the room's first day comes before the intro.
+            expect(items[0].kind).toBe("date-separator");
+            expect(kinds(items)).not.toContain("history-unavailable");
+        });
+
+        it("explains that earlier messages can't be seen when the start of the room is out of reach", async () => {
+            // Nothing older to fetch, yet no create event: the server stopped short of the start.
+            seedTimeline([makeMessage("$a"), makeMessage("$b")]);
+
+            const vm = await createStartedViewModel();
+
+            expect(kinds(vm.getSnapshot().items)).toEqual(["date-separator", "history-unavailable", "event", "event"]);
+        });
+
+        it("shows neither while older messages can still be fetched", async () => {
+            vi.spyOn(TimelineWindow.prototype, "canPaginate").mockImplementation(
+                (direction) => direction === Direction.Backward,
+            );
+            seedTimeline([makeMessage("$a"), makeMessage("$b")]);
+
+            const vm = await createStartedViewModel();
+
+            expect(kinds(vm.getSnapshot().items)).toEqual(["event", "event"]);
         });
     });
 

@@ -76,6 +76,15 @@ function sendStateOf(event: MatrixEvent): EventSendState | undefined {
     }
 }
 
+/** Row keys for the room intro and the history notice; neither can share a key with an event. */
+const ROOM_INTRO_KEY = "room-intro";
+const HISTORY_UNAVAILABLE_KEY = "history-unavailable";
+
+/** Whether this is the event that created the room, which is the first event in its history. */
+function isRoomCreateEvent(event: MatrixEvent): boolean {
+    return event.getType() === EventType.RoomCreate && event.getStateKey() === "";
+}
+
 const PAGINATE_SIZE = 100;
 const INITIAL_SIZE = 100;
 
@@ -1749,6 +1758,11 @@ export class RoomTimelineViewModel
         // so the user sees an explicit "this is the start" marker.
         const suppressLeadingSeparator = this.timelineWindow.canPaginate(Direction.Backward);
 
+        // With nothing older to fetch and no create event loaded, the server stopped short of the
+        // start of the room, so say why there is nothing above the first event, as MessagePanel does.
+        let historyUnavailablePending =
+            !this.timelineWindow.canPaginate(Direction.Backward) && !events.some(isRoomCreateEvent);
+
         for (const event of events) {
             const eventId = event.getId();
             if (!eventId) continue;
@@ -1757,10 +1771,16 @@ export class RoomTimelineViewModel
             // placeholder it has to swap for a full message a moment later — the repeated
             // re-measuring was the original cause of the timeline going blank. They are added at
             // their real size once decryption finishes (see onEventDecrypted).
-            if (!this.shouldIncludeEvent(event, showHiddenEvents)) {
-                filteredCount++;
-                continue;
-            }
+            //
+            // The create event usually has no row of its own (only in an upgraded room, or with
+            // hidden events shown), but it is not skipped here. The room intro is added at its
+            // position, and going through the date logic below puts the first day's date
+            // separator above the intro. If it were skipped, the separator would come from the
+            // next event with a row and end up below the intro.
+            const included = this.shouldIncludeEvent(event, showHiddenEvents);
+            const isCreate = isRoomCreateEvent(event);
+            if (!included) filteredCount++;
+            if (!included && !isCreate) continue;
 
             // Insert date separator when the day changes (or for the very
             // first event when we're at the start of the timeline). Only
@@ -1786,25 +1806,36 @@ export class RoomTimelineViewModel
             // separator so we still emit one when the day changes mid-list.
             lastDate = dateKey;
 
-            items.push({
-                key: eventId,
-                kind: "event",
-                event,
-                continuation: this.getCachedContinuation(eventId, prevEvent, event),
-                lastInSection: false, // computed in the post-pass below, once the next event is known
-                sendState: sendStateOf(event),
-            });
-
-            // Insert the read-marker item directly after the event it belongs to.
-            // Uses the per-session frozen marker so the divider position never
-            // changes during the session (see {@link freezeReadMarkerForSession}).
-            // Works correctly for wire-encrypted anchors too, because the slot
-            // exists immediately.
-            if (this.frozenMarkerEventId && eventId === this.frozenMarkerEventId) {
-                items.push({ key: "read-marker", kind: "read-marker" });
+            if (historyUnavailablePending) {
+                items.push({ key: HISTORY_UNAVAILABLE_KEY, kind: "history-unavailable" });
+                historyUnavailablePending = false;
             }
 
-            prevEvent = event;
+            if (included) {
+                items.push({
+                    key: eventId,
+                    kind: "event",
+                    event,
+                    continuation: this.getCachedContinuation(eventId, prevEvent, event),
+                    lastInSection: false, // computed in the post-pass below, once the next event is known
+                    sendState: sendStateOf(event),
+                });
+
+                // Insert the read-marker item directly after the event it belongs to.
+                // Uses the per-session frozen marker so the divider position never
+                // changes during the session (see {@link freezeReadMarkerForSession}).
+                // Works correctly for wire-encrypted anchors too, because the slot
+                // exists immediately.
+                if (this.frozenMarkerEventId && eventId === this.frozenMarkerEventId) {
+                    items.push({ key: "read-marker", kind: "read-marker" });
+                }
+            }
+
+            // MessagePanel puts the intro after the create event and before the rest of the
+            // room's setup events.
+            if (isCreate) items.push({ key: ROOM_INTRO_KEY, kind: "room-intro" });
+
+            if (included) prevEvent = event;
         }
 
         // lastInSection: an event closes its continuation group when the next
