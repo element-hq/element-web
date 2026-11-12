@@ -324,6 +324,55 @@ describe("<TimelineView />", () => {
         });
     });
 
+    describe("opening a room at the live end with only a few messages loaded", () => {
+        const settle = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 100));
+        // How far the bottom of a row sits above the bottom of the scroller, as on screen.
+        const gapBelow = (row: HTMLElement, scroller: HTMLElement): number =>
+            scroller.getBoundingClientRect().bottom - row.getBoundingClientRect().bottom;
+        const backwardSpinner: TimelineItem = { key: "backward-loading", kind: "loading" };
+
+        it("shows the newest message at the bottom and keeps it there while older history fills the screen", async () => {
+            // Five 40px rows: shorter than the 300px viewport.
+            const { vm, actions, update } = makeFakeVm({ items: eventItems(5, 100) });
+            renderTimeline(vm);
+            const scroller = screen.getByTestId("timeline-scroller");
+            await waitFor(() => expect(actions.onAnchorReached).toHaveBeenCalled(), { timeout: 5000 });
+            await settle();
+            const newest = (): HTMLElement => screen.getByTestId("row-evt-104");
+            expect(gapBelow(newest(), scroller)).toBeCloseTo(0, 0);
+            // Nothing is on screen above the messages yet, so the view asks for older ones.
+            expect(actions.onStartReached).toHaveBeenCalled();
+
+            // The view model loads older history in batches, a spinner above while each one runs.
+            // The second batch takes the list past the height of the viewport.
+            const batches = [eventItems(3, 97), eventItems(4, 93), eventItems(10, 83)];
+            let items = eventItems(5, 100);
+            for (const batch of batches) {
+                update({ items: [backwardSpinner, ...items] });
+                await settle();
+                expect(gapBelow(newest(), scroller)).toBeCloseTo(0, 0);
+                items = [...batch, ...items];
+                update({ items });
+                await settle();
+                expect(gapBelow(newest(), scroller)).toBeCloseTo(0, 0);
+            }
+            expect(scroller.scrollHeight).toBeGreaterThan(scroller.clientHeight);
+        });
+
+        it("lays out from the top when not at the live end", async () => {
+            const { vm, actions } = makeFakeVm({
+                items: eventItems(5),
+                atLiveEnd: false,
+                pendingAnchor: { targetKey: "evt-0", align: "start" },
+            });
+            renderTimeline(vm);
+            const scroller = screen.getByTestId("timeline-scroller");
+            await waitFor(() => expect(actions.onAnchorReached).toHaveBeenCalled(), { timeout: 5000 });
+            const first = screen.getByTestId("row-evt-0");
+            expect(first.getBoundingClientRect().top).toBeCloseTo(scroller.getBoundingClientRect().top, 0);
+        });
+    });
+
     describe("ref handle", () => {
         // Thirty 40px rows in a 300px viewport: 1200px of content, 900px of scroll range, and
         // the first load lands at the bottom.

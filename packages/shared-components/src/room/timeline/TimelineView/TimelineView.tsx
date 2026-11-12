@@ -356,6 +356,14 @@ export function TimelineView({ vm, renderItem, ref }: TimelineViewProps): JSX.El
         coldRafRef.current = requestAnimationFrame(tick);
     }, [items.length, virtualizer, vm]);
 
+    // Report what is on screen once placement has finished and the view model has cleared
+    // `pendingAnchor`. Reports are otherwise driven by TanStack's updates, and a list shorter
+    // than the viewport never scrolls, so without this nobody would ask for the older history
+    // needed to fill the screen.
+    useLayoutEffect(() => {
+        if (revealed && snapshot.pendingAnchor === null) reportVisibleState(virtualizer);
+    }, [revealed, snapshot.pendingAnchor, reportVisibleState, virtualizer]);
+
     // ─── Later jumps: scroll to a message the view model has asked for ─────────
     // Once the first load is done, the view model can ask us to jump somewhere by setting
     // `pendingAnchor`. This is used by "jump to the latest message" and "jump to the first
@@ -697,7 +705,10 @@ export function TimelineView({ vm, renderItem, ref }: TimelineViewProps): JSX.El
                 data-testid="timeline-scroller"
                 // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
                 tabIndex={0}
-                className={classNames(styles.scroller, { [styles.hidden]: !revealed })}
+                className={classNames(styles.scroller, {
+                    [styles.hidden]: !revealed,
+                    [styles.fromBottom]: snapshot.atLiveEnd,
+                })}
                 onKeyDown={onKeyDown}
                 onFocus={onScrollerFocus}
             >

@@ -35,6 +35,19 @@
     padding: 0;
 }
 
+/* At the live end, a list shorter than the viewport sits at the bottom of it. Older history
+   loading above then fills the space upwards and the newest message stays where it is. Once
+   the list is taller than the viewport the margin is zero and this has no effect. */
+.fromBottom {
+    display: flex;
+    flex-direction: column;
+}
+
+.fromBottom > .list {
+    flex-shrink: 0;
+    margin-top: auto;
+}
+
 /* Rows are positioned absolutely, stacked by TanStack rather than by normal document flow.
    TanStack writes each row's transform and the container's height straight to the DOM (the
    directDomUpdates option), so never set transform or height here — it would be overwritten
