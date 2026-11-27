@@ -88,14 +88,19 @@ export function LightboxNavigationView({
     const rootRef = useRef<HTMLDivElement>(null);
     const previousRef = useRef<HTMLButtonElement>(null);
     const nextRef = useRef<HTMLButtonElement>(null);
+    // Which buttons the last render showed, to tell when one has just been removed
     const shown = useRef({ canGoToPrevious, canGoToNext });
 
+    // Reaching the first or last image removes that end's button. If it had focus, focus falls to the page
+    // body, outside the lightbox, and the dialog's focus lock does not always bring it back. The lightbox's
+    // keyboard shortcuts (arrow keys, Escape) only work while focus is inside it, so move focus to the button
+    // that is left, or to this view if neither is.
     useEffect(() => {
         const lostPrevious = shown.current.canGoToPrevious && !canGoToPrevious;
         const lostNext = shown.current.canGoToNext && !canGoToNext;
         shown.current = { canGoToPrevious, canGoToNext };
         if (!lostPrevious && !lostNext) return;
-        // Only step in when focus fell out with the removed button
+        // Leave focus alone if another element is still focused
         if (document.activeElement && document.activeElement !== document.body) return;
 
         const fallback = (lostNext ? previousRef.current : nextRef.current) ?? rootRef.current;
