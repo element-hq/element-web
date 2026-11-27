@@ -162,6 +162,12 @@ describe("<ImageView />", () => {
         });
     });
 
+    it("shows an error in place of an image that could not be loaded", () => {
+        const { container, getByText } = render(<ImageView src={null} onFinished={vi.fn()} />);
+        expect(getByText("Unable to show image due to error")).toBeInTheDocument();
+        expect(container.querySelector(".mx_ImageView_image")).not.toBeVisible();
+    });
+
     it("closes on Escape key", () => {
         const onFinished = vi.fn();
         const { container } = render(<ImageView src="https://example.com/image.png" onFinished={onFinished} />);

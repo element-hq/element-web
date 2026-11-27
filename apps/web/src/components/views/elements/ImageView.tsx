@@ -14,6 +14,7 @@ import { type MatrixEvent } from "matrix-js-sdk/src/matrix";
 import {
     CloseIcon,
     DownloadIcon,
+    ImageErrorIcon,
     OverflowHorizontalIcon,
     RotateLeftIcon,
     RotateRightIcon,
@@ -43,6 +44,7 @@ import { KeyBindingAction } from "../../../accessibility/KeyboardShortcuts";
 import { getKeyBindingsManager } from "../../../KeyBindingsManager";
 import { presentableTextForFile } from "../../../utils/FileUtils";
 import AccessibleButton from "./AccessibleButton";
+import MediaProcessingError from "../messages/shared/MediaProcessingError";
 import { useDownloadMedia } from "../../../hooks/useDownloadMedia.ts";
 import {
     MessageTimestampViewModel,
@@ -66,7 +68,7 @@ const getPanelHeight = (): number => {
 };
 
 interface IProps {
-    src: string; // the source of the image being displayed
+    src: string | null; // the source of the image being displayed, or null if it could not be loaded
     name?: string; // the main title ('name') for the image
     link?: string; // the link (if any) applied to the name of the image
     width?: number; // width of the image src in pixels
@@ -584,8 +586,15 @@ export default class ImageView extends React.Component<IProps, IState> {
                 onMouseUp={this.onEndMoving}
                 onMouseLeave={this.onEndMoving}
             >
+                {this.props.src === null && (
+                    <MediaProcessingError className="mx_ImageView_error" Icon={ImageErrorIcon}>
+                        {_t("timeline|m.image|error")}
+                    </MediaProcessingError>
+                )}
+                {/* Hidden rather than removed: the load listener added on mount must stay on this element */}
                 <img
-                    src={this.props.src}
+                    src={this.props.src ?? undefined}
+                    hidden={this.props.src === null}
                     style={style}
                     alt={this.props.name}
                     ref={this.image}
@@ -640,7 +649,7 @@ export default class ImageView extends React.Component<IProps, IState> {
                             <RotateRightIcon />
                         </AccessibleButton>
                         <DownloadButton
-                            url={this.props.src}
+                            url={this.props.src ?? ""}
                             fileName={this.props.name}
                             mxEvent={this.props.mxEvent}
                             onDownloadReady={this.onDownloadFunctionReady}

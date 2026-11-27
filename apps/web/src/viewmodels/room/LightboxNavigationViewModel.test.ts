@@ -387,6 +387,19 @@ describe("LightboxNavigationViewModel", () => {
         await vi.waitFor(() => expect(vm.getSnapshot().src).toBe("blob:decrypted-thumb"));
     });
 
+    it("shows an error, not the initial image, when a navigated image cannot be loaded", async () => {
+        const ev1 = mkImageEvent("$img1", "first");
+        const ev2 = mkImageEvent("$img2", "second");
+        setEventUrls("$img2", Promise.resolve(null), Promise.resolve(null));
+        mockRoomTimeline([ev1, ev2]);
+
+        const vm = createViewModel(ev1);
+        await loaded(vm);
+        vm.goToNext();
+
+        await vi.waitFor(() => expect(vm.getSnapshot()).toMatchObject({ currentEvent: ev2, src: null }));
+    });
+
     it("ignores the URL of an image that was navigated away from before it resolved", async () => {
         const ev1 = mkImageEvent("$img1", "first");
         const ev2 = mkImageEvent("$img2", "second");

@@ -38,7 +38,7 @@ export interface LightboxNavigationViewModelProps {
     initialEvent: MatrixEvent;
     /**
      * URL the lightbox was opened with for the initial image. Shown until the image's own URL has
-     * been resolved, and used if it cannot be.
+     * been resolved, and used for the initial image if it cannot be.
      */
     initialSrc: string;
 }
@@ -49,9 +49,9 @@ export interface LightboxNavigationViewModelSnapshot extends LightboxNavigationV
      */
     currentEvent: MatrixEvent;
     /**
-     * URL of the image currently shown.
+     * URL of the image currently shown, or null if it could not be loaded.
      */
-    src: string;
+    src: string | null;
     /**
      * Name of the image currently shown.
      */
@@ -267,11 +267,13 @@ export class LightboxNavigationViewModel
                 ? await helper.thumbnailUrl.value
                 : ((await helper.sourceUrl.value) ?? (await helper.thumbnailUrl.value));
         } catch {
-            // Fall back to the initial URL below
+            // Handled below like an image without a URL
         }
 
         // Ignore the result if another image was shown meanwhile, or the lightbox was closed
         if (this.mediaHelper !== helper) return;
-        this.snapshot.merge({ src: src ?? this.props.initialSrc });
+        // The initial URL only shows the initial image, so any other image shows an error instead
+        const isInitial = event.getId() === this.props.initialEvent.getId();
+        this.snapshot.merge({ src: src ?? (isInitial ? this.props.initialSrc : null) });
     }
 }
