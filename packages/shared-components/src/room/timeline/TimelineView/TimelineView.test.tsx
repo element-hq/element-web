@@ -5,7 +5,7 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { act, render, screen, waitFor, type RenderResult } from "@test-utils";
 import userEvent from "@testing-library/user-event";
 import { describe, it, expect, vi } from "vitest";
@@ -134,6 +134,50 @@ describe("<TimelineView />", () => {
 
         await waitFor(() => expect(actions.onAnchorReached).toHaveBeenCalledTimes(1), { timeout: 5000 });
         await waitFor(() => expect(scroller).toHaveStyle({ visibility: "visible" }));
+    });
+
+    it("reveals at the timeout when the starting scroll has not finished by then", async () => {
+        // A row that grows on every frame keeps moving the place the scroll is heading for, so
+        // the scroll never settles.
+        function GrowingRow(): React.ReactNode {
+            const rowRef = useRef<HTMLDivElement>(null);
+            useEffect(() => {
+                let height = ROW_HEIGHT;
+                let frame = requestAnimationFrame(function grow() {
+                    height += 2;
+                    if (rowRef.current) rowRef.current.style.height = `${height}px`;
+                    frame = requestAnimationFrame(grow);
+                });
+                return () => cancelAnimationFrame(frame);
+            }, []);
+            return <div ref={rowRef} style={{ height: ROW_HEIGHT }} />;
+        }
+        const { vm, actions } = makeFakeVm({ items: eventItems(30) });
+        render(
+            <div style={{ height: VIEWPORT_HEIGHT, width: 320 }}>
+                <TimelineView
+                    vm={vm}
+                    renderItem={(item) => (item.key === "evt-29" ? <GrowingRow /> : renderItem(item))}
+                />
+            </div>,
+        );
+        const scroller = screen.getByTestId("timeline-scroller");
+
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        expect(scroller).toHaveStyle({ visibility: "hidden" });
+        expect(actions.onAnchorReached).not.toHaveBeenCalled();
+        await waitFor(() => expect(actions.onAnchorReached).toHaveBeenCalledTimes(1), { timeout: 2000 });
+        await waitFor(() => expect(scroller).toHaveStyle({ visibility: "visible" }));
+    });
+
+    it("leaves the view model alone if the panel goes away during the first load", async () => {
+        const { vm, actions } = makeFakeVm({ items: eventItems(30) });
+        const { unmount } = renderTimeline(vm);
+        // Unmounting ends the starting scroll, which must not be taken as the cue to reveal.
+        unmount();
+
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        expect(actions.onAnchorReached).not.toHaveBeenCalled();
     });
 
     it("reports the visible range and at-bottom state once live", async () => {

@@ -307,14 +307,17 @@ export function TimelineView({ vm, renderItem, ref }: TimelineViewProps): JSX.El
     );
     // ─── First load: scroll to the starting message while hidden, then reveal ──
     // Runs once, as soon as the first batch of messages arrives.
-    // Holds the pending animation frame from the settle loop below, so it can be cancelled
-    // if the panel goes away while that loop is still running — switching room part-way
-    // through the first load, for example. Without this the callback would carry on and
-    // update state on a component that no longer exists, and call a disposed view model.
-    const coldRafRef = useRef<number | undefined>(undefined);
+    // The reveal timeout below, and whether the panel has gone away. Both stop a scroll
+    // that ends after an unmount (switching room part-way through the first load, for
+    // example) from updating a component that no longer exists and calling a disposed
+    // view model.
+    const revealTimerRef = useRef<number | undefined>(undefined);
+    const unmountedRef = useRef(false);
     useEffect(() => {
+        unmountedRef.current = false;
         return () => {
-            if (coldRafRef.current !== undefined) cancelAnimationFrame(coldRafRef.current);
+            unmountedRef.current = true;
+            window.clearTimeout(revealTimerRef.current);
         };
     }, []);
     useLayoutEffect(() => {
@@ -329,31 +332,25 @@ export function TimelineView({ vm, renderItem, ref }: TimelineViewProps): JSX.El
         let idx = anchor ? list.findIndex((i) => i.key === anchor.targetKey) : -1;
         if (idx < 0) idx = list.length - 1;
         const align: AnchorAlign = anchor?.align ?? "end";
-        // Let TanStack carry out this scroll: it keeps correcting the target as rows are
-        // measured and their real heights become known. We must not set the scroll position
-        // ourselves as well — two things moving the viewport at once end up fighting.
-        if (idx >= 0) virtualizer.scrollToIndex(idx, { align, behavior: "auto" });
-        // Now watch each frame until that row actually reaches the position it was heading
-        // for, and reveal the timeline once it has. requestAnimationFrame passes the frame's
-        // timestamp, so we can measure how long we have been waiting in real time and give up
-        let startedAt: number | undefined;
-        const tick = (now: number): void => {
-            startedAt ??= now;
-            const info = virtualizer.getOffsetForIndex(idx, align);
-            const offset = virtualizer.scrollOffset ?? 0;
-            const landed = info !== undefined && Math.abs(info[0] - offset) <= 1.5;
-            if (landed || now - startedAt >= REVEAL_TIMEOUT_MS) {
-                phaseRef.current = "live";
-                if (!revealedRef.current) {
-                    revealedRef.current = true;
-                    setRevealed(true);
-                }
-                vm.onAnchorReached();
-                return;
+        // Reveals the timeline and starts reporting what is on screen. Called when the scroll
+        // below is over, or by the timeout if that comes first.
+        const finishPlacing = (): void => {
+            if (unmountedRef.current || phaseRef.current !== "placing") return;
+            window.clearTimeout(revealTimerRef.current);
+            phaseRef.current = "live";
+            if (!revealedRef.current) {
+                revealedRef.current = true;
+                setRevealed(true);
             }
-            coldRafRef.current = requestAnimationFrame(tick);
+            vm.onAnchorReached();
         };
-        coldRafRef.current = requestAnimationFrame(tick);
+        // Let TanStack carry out this scroll: it keeps correcting the target as rows are
+        // measured and their real heights become known, and calls `onSettled` once the row has
+        // settled where it was heading (or something else ended the scroll). We must not set
+        // the scroll position ourselves as well — two things moving the viewport at once end
+        // up fighting.
+        if (idx >= 0) virtualizer.scrollToIndex(idx, { align, behavior: "auto", onSettled: finishPlacing });
+        revealTimerRef.current = window.setTimeout(finishPlacing, REVEAL_TIMEOUT_MS);
     }, [items.length, virtualizer, vm]);
 
     // ─── Later jumps: scroll to a message the view model has asked for ─────────
