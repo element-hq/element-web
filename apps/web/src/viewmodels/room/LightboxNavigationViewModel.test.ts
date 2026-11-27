@@ -18,15 +18,17 @@ import {
 } from "matrix-js-sdk/src/matrix";
 import { getMockClientWithEventEmitter } from "test-utils";
 
-import * as MediaEventHelperModule from "../../utils/MediaEventHelper";
 import { LightboxNavigationViewModel } from "./LightboxNavigationViewModel";
 
-vi.mock("../../utils/MediaEventHelper", () => {
+const { urlsByEvent, helperInstances } = vi.hoisted(() => ({
     // URLs per event id; events without an entry resolve to the default source URL
-    const urlsByEvent = new Map<string, { source: Promise<string | null>; thumbnail: Promise<string | null> }>();
-    const instances: MediaEventHelper[] = [];
+    urlsByEvent: new Map<string, { source: Promise<string | null>; thumbnail: Promise<string | null> }>(),
+    // Every helper created, so tests can check that each one is destroyed
+    helperInstances: [] as Array<{ destroy: () => void }>,
+}));
 
-    class MediaEventHelper {
+vi.mock("../../utils/MediaEventHelper", () => ({
+    MediaEventHelper: class {
         public sourceUrl: { value: Promise<string | null> };
         public thumbnailUrl: { value: Promise<string | null> };
         public destroy = vi.fn();
@@ -35,29 +37,15 @@ vi.mock("../../utils/MediaEventHelper", () => {
             const urls = urlsByEvent.get(event.getId());
             this.sourceUrl = { value: urls?.source ?? Promise.resolve("blob:mock-src") };
             this.thumbnailUrl = { value: urls?.thumbnail ?? Promise.resolve(null) };
-            instances.push(this);
+            helperInstances.push(this);
         }
-    }
+    },
+}));
 
-    return {
-        MediaEventHelper,
-        // Test-only helpers
-        setEventUrls: (eventId: string, source: Promise<string | null>, thumbnail: Promise<string | null>) => {
-            urlsByEvent.set(eventId, { source, thumbnail });
-        },
-        resetMock: () => {
-            urlsByEvent.clear();
-            instances.length = 0;
-        },
-        helperInstances: instances,
-    };
-});
-
-const mediaMock = MediaEventHelperModule as unknown as {
-    setEventUrls(eventId: string, source: Promise<string | null>, thumbnail: Promise<string | null>): void;
-    resetMock(): void;
-    helperInstances: Array<{ destroy: ReturnType<typeof vi.fn> }>;
-};
+/** Make the mocked media helper resolve these URLs for the given event. */
+function setEventUrls(eventId: string, source: Promise<string | null>, thumbnail: Promise<string | null>): void {
+    urlsByEvent.set(eventId, { source, thumbnail });
+}
 
 const roomId = "!room:server";
 
@@ -121,13 +109,14 @@ async function loaded(vm: LightboxNavigationViewModel): Promise<void> {
 
 describe("LightboxNavigationViewModel", () => {
     beforeEach(() => {
-        vi.clearAllMocks();
-        mediaMock.resetMock();
         mockClient = getMockClientWithEventEmitter({
             getRoom: vi.fn(),
             getEventTimeline: vi.fn(),
             paginateEventTimeline: vi.fn(),
         });
+        // The URL map and helper list are shared by every test, so empty them before each one
+        urlsByEvent.clear();
+        helperInstances.length = 0;
     });
 
     it("starts on the initial image and resolves its URL", async () => {
@@ -135,7 +124,7 @@ describe("LightboxNavigationViewModel", () => {
         mockRoomTimeline([ev1]);
 
         let resolveSource!: (url: string) => void;
-        mediaMock.setEventUrls("$img1", new Promise((resolve) => (resolveSource = resolve)), Promise.resolve(null));
+        setEventUrls("$img1", new Promise((resolve) => (resolveSource = resolve)), Promise.resolve(null));
 
         const vm = createViewModel(ev1);
         expect(vm.getSnapshot()).toMatchObject({
@@ -366,11 +355,7 @@ describe("LightboxNavigationViewModel", () => {
             url: "mxc://server/svg",
             info: { mimetype: "image/svg+xml" },
         });
-        mediaMock.setEventUrls(
-            "$svg",
-            Promise.resolve("https://server/_matrix/media/drawing.svg"),
-            Promise.resolve(null),
-        );
+        setEventUrls("$svg", Promise.resolve("https://server/_matrix/media/drawing.svg"), Promise.resolve(null));
         mockRoomTimeline([png, svg]);
 
         const vm = createViewModel(png);
@@ -392,7 +377,7 @@ describe("LightboxNavigationViewModel", () => {
                 thumbnail_info: { mimetype: "image/png", w: 100, h: 100 },
             },
         });
-        mediaMock.setEventUrls("$svg", Promise.resolve("blob:decrypted-svg"), Promise.resolve("blob:decrypted-thumb"));
+        setEventUrls("$svg", Promise.resolve("blob:decrypted-svg"), Promise.resolve("blob:decrypted-thumb"));
         mockRoomTimeline([png, svg]);
 
         const vm = createViewModel(png);
@@ -407,8 +392,8 @@ describe("LightboxNavigationViewModel", () => {
         const ev2 = mkImageEvent("$img2", "second");
         const ev3 = mkImageEvent("$img3", "third");
         let resolveSlow!: (url: string) => void;
-        mediaMock.setEventUrls("$img2", new Promise((resolve) => (resolveSlow = resolve)), Promise.resolve(null));
-        mediaMock.setEventUrls("$img3", Promise.resolve("blob:third"), Promise.resolve(null));
+        setEventUrls("$img2", new Promise((resolve) => (resolveSlow = resolve)), Promise.resolve(null));
+        setEventUrls("$img3", Promise.resolve("blob:third"), Promise.resolve(null));
         mockRoomTimeline([ev1, ev2, ev3]);
 
         const vm = createViewModel(ev1);
@@ -431,7 +416,7 @@ describe("LightboxNavigationViewModel", () => {
         await loaded(vm);
         vm.goToNext();
 
-        const [first, second] = mediaMock.helperInstances;
+        const [first, second] = helperInstances;
         expect(first.destroy).toHaveBeenCalled();
         expect(second.destroy).not.toHaveBeenCalled();
 
