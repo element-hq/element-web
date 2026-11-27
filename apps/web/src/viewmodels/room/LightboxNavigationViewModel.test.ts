@@ -6,19 +6,20 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { type MatrixClient, type MatrixEvent } from "matrix-js-sdk/src/matrix";
+// @vitest-environment happy-dom
+
+import { beforeEach, describe, expect, it, vi, type MockedObject } from "vitest";
+import {
+    type EventTimeline,
+    type EventTimelineSet,
+    type MatrixClient,
+    type MatrixEvent,
+    type Room,
+} from "matrix-js-sdk/src/matrix";
+import { getMockClientWithEventEmitter } from "test-utils";
 
 import * as MediaEventHelperModule from "../../utils/MediaEventHelper";
 import { LightboxNavigationViewModel } from "./LightboxNavigationViewModel";
-
-const { mockClient } = vi.hoisted(() => ({
-    mockClient: {
-        getRoom: vi.fn(),
-        getEventTimeline: vi.fn(),
-        paginateEventTimeline: vi.fn(),
-    },
-}));
 
 vi.mock("../../utils/MediaEventHelper", () => {
     // URLs per event id; events without an entry resolve to the default source URL
@@ -60,6 +61,8 @@ const mediaMock = MediaEventHelperModule as unknown as {
 
 const roomId = "!room:server";
 
+let mockClient: MockedObject<MatrixClient>;
+
 // Minimal MatrixEvent-like objects
 function mkMessageEvent(
     id: string,
@@ -81,18 +84,30 @@ function mkImageEvent(id: string, body: string, thread?: { thread: unknown; isRo
     return mkMessageEvent(id, { msgtype: "m.image", body }, thread);
 }
 
+// Minimal timeline, timeline set and room: only what the view model reads
+function mkTimeline(events: MatrixEvent[]): EventTimeline {
+    return { getEvents: () => events } as unknown as EventTimeline;
+}
+
+function mkTimelineSet(liveTimeline?: EventTimeline): EventTimelineSet {
+    return { getLiveTimeline: () => liveTimeline } as unknown as EventTimelineSet;
+}
+
+function mkRoom(timelineSet: EventTimelineSet): Room {
+    return { getUnfilteredTimelineSet: () => timelineSet } as unknown as Room;
+}
+
 /** Set up a room whose main timeline holds the given (mutable) events. */
-function mockRoomTimeline(events: MatrixEvent[]): { getEvents(): MatrixEvent[] } {
-    const timeline = { getEvents: () => events };
-    const timelineSet = { getLiveTimeline: () => timeline };
-    mockClient.getRoom.mockReturnValue({ getUnfilteredTimelineSet: () => timelineSet });
+function mockRoomTimeline(events: MatrixEvent[]): EventTimeline {
+    const timeline = mkTimeline(events);
+    mockClient.getRoom.mockReturnValue(mkRoom(mkTimelineSet(timeline)));
     mockClient.getEventTimeline.mockResolvedValue(timeline);
     return timeline;
 }
 
 function createViewModel(initialEvent: MatrixEvent): LightboxNavigationViewModel {
     return new LightboxNavigationViewModel({
-        client: mockClient as unknown as MatrixClient,
+        client: mockClient,
         initialEvent,
         initialSrc: "blob:initial-src",
     });
@@ -108,6 +123,11 @@ describe("LightboxNavigationViewModel", () => {
     beforeEach(() => {
         vi.clearAllMocks();
         mediaMock.resetMock();
+        mockClient = getMockClientWithEventEmitter({
+            getRoom: vi.fn(),
+            getEventTimeline: vi.fn(),
+            paginateEventTimeline: vi.fn(),
+        });
     });
 
     it("starts on the initial image and resolves its URL", async () => {
@@ -268,16 +288,16 @@ describe("LightboxNavigationViewModel", () => {
     });
 
     it("navigates the thread's images when opened from a reply inside a thread", async () => {
-        const roomTimeline = { getEvents: () => [mkImageEvent("$roomimg", "room image")] };
-        const roomTimelineSet = { getLiveTimeline: () => roomTimeline };
-        mockClient.getRoom.mockReturnValue({ getUnfilteredTimelineSet: () => roomTimelineSet });
+        const roomTimeline = mkTimeline([mkImageEvent("$roomimg", "room image")]);
+        const roomTimelineSet = mkTimelineSet(roomTimeline);
+        mockClient.getRoom.mockReturnValue(mkRoom(roomTimelineSet));
 
-        const threadTimelineSet = { getLiveTimeline: vi.fn() };
+        const threadTimelineSet = mkTimelineSet();
         const thread = { timelineSet: threadTimelineSet };
         const reply1 = mkImageEvent("$reply1", "first reply", { thread, isRoot: false });
         const reply2 = mkImageEvent("$reply2", "second reply", { thread, isRoot: false });
-        const threadTimeline = { getEvents: () => [reply1, reply2] };
-        mockClient.getEventTimeline.mockImplementation(async (set: unknown) =>
+        const threadTimeline = mkTimeline([reply1, reply2]);
+        mockClient.getEventTimeline.mockImplementation(async (set) =>
             set === threadTimelineSet ? threadTimeline : roomTimeline,
         );
 
@@ -292,7 +312,7 @@ describe("LightboxNavigationViewModel", () => {
     });
 
     it("navigates the room's images when opened from an image that is a thread root", async () => {
-        const thread = { timelineSet: { getLiveTimeline: vi.fn() } };
+        const thread = { timelineSet: mkTimelineSet() };
         const root = mkImageEvent("$root", "root", { thread, isRoot: true });
         const later = mkImageEvent("$later", "later");
         mockRoomTimeline([root, later]);
@@ -423,7 +443,7 @@ describe("LightboxNavigationViewModel", () => {
         const ev1 = mkImageEvent("$img1", "first");
         const ev2 = mkImageEvent("$img2", "second");
         const timeline = mockRoomTimeline([ev1, ev2]);
-        let resolveTimeline!: (t: unknown) => void;
+        let resolveTimeline!: (timeline: EventTimeline) => void;
         mockClient.getEventTimeline.mockReturnValue(new Promise((resolve) => (resolveTimeline = resolve)));
 
         const vm = createViewModel(ev1);

@@ -8,21 +8,16 @@ Please see LICENSE files in the repository root for full details.
 
 // @vitest-environment happy-dom
 
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi, type MockedObject } from "vitest";
 import React from "react";
 import { render, screen, waitFor } from "test-utils-rtl";
 import userEvent from "@testing-library/user-event";
+import { type EventTimeline, type EventTimelineSet, type MatrixClient, type Room } from "matrix-js-sdk/src/matrix";
+import { getMockClientWithEventEmitter } from "test-utils";
 
 import NavigableImageViewDialog from "./NavigableImageViewDialog";
 
-const { mockImageView, mockClient } = vi.hoisted(() => ({
-    mockImageView: vi.fn(),
-    mockClient: {
-        getRoom: vi.fn(),
-        getEventTimeline: vi.fn(),
-        paginateEventTimeline: vi.fn(),
-    },
-}));
+const { mockImageView } = vi.hoisted(() => ({ mockImageView: vi.fn() }));
 
 // ---- Mock ImageView ----
 vi.mock("../elements/ImageView", async () => {
@@ -53,13 +48,6 @@ vi.mock("../../../utils/MediaEventHelper", () => ({
     },
 }));
 
-// ---- Mock MatrixClientPeg.safeGet() ----
-vi.mock("../../../MatrixClientPeg", () => ({
-    MatrixClientPeg: {
-        safeGet: () => mockClient,
-    },
-}));
-
 // Helper to create minimal MatrixEvent-like image events
 function mkImageEvent(id: string, roomId: string, body: string) {
     return {
@@ -75,15 +63,21 @@ function mkImageEvent(id: string, roomId: string, body: string) {
 
 describe("NavigableImageViewDialog", () => {
     const roomId = "!room:server";
+    let mockClient: MockedObject<MatrixClient>;
 
     beforeEach(() => {
         vi.clearAllMocks();
+        mockClient = getMockClientWithEventEmitter({
+            getRoom: vi.fn(),
+            getEventTimeline: vi.fn(),
+            paginateEventTimeline: vi.fn(),
+        });
     });
 
     function mockTimeline(events: unknown[]): void {
-        const timeline = { getEvents: () => events };
-        const timelineSet = { getLiveTimeline: () => timeline };
-        mockClient.getRoom.mockReturnValue({ getUnfilteredTimelineSet: () => timelineSet });
+        const timeline = { getEvents: () => events } as unknown as EventTimeline;
+        const timelineSet = { getLiveTimeline: () => timeline } as unknown as EventTimelineSet;
+        mockClient.getRoom.mockReturnValue({ getUnfilteredTimelineSet: () => timelineSet } as unknown as Room);
         mockClient.getEventTimeline.mockResolvedValue(timeline);
     }
 
