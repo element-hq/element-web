@@ -24,11 +24,17 @@ type Props = Readonly<{
      * URL of the initial image, shown until the image's own URL has been resolved.
      */
     initialSrc: string;
+    /**
+     * Creates permalinks to the image currently shown, for its timestamp link and options menu.
+     */
     permalinkCreator?: RoomPermalinkCreator;
     /**
      * Position and size of the clicked thumbnail, which the initial image animates in from.
      */
     thumbnailInfo?: ComponentProps<typeof ImageView>["thumbnailInfo"];
+    /**
+     * Called to close the lightbox; provided by `Modal.createDialog`.
+     */
     onFinished(): void;
 }>;
 

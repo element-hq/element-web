@@ -345,8 +345,11 @@ export default class ImageView extends React.Component<IProps, IState> {
                 if (!navigation || this.state.contextMenuDisplayed) break;
                 ev.stopPropagation();
                 ev.preventDefault();
-                if (action === KeyBindingAction.ArrowLeft) navigation.goToPrevious();
-                else navigation.goToNext();
+                if (action === KeyBindingAction.ArrowLeft) {
+                    navigation.goToPrevious();
+                } else {
+                    navigation.goToNext();
+                }
                 break;
             }
             case KeyBindingAction.Escape:
