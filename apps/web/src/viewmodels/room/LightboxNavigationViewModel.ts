@@ -260,14 +260,12 @@ export class LightboxNavigationViewModel
         let src: string | null = null;
         try {
             const content = event.getContent<ImageContent>();
-            const isEncrypted = Boolean(content.file);
-            // Encrypted images of a type we do not render inline are shown through their
-            // thumbnail, as in the timeline.
-            const [preferred, fallback] =
-                isEncrypted && !isMimeTypeAllowed(content.info?.mimetype ?? "")
-                    ? [helper.thumbnailUrl, helper.sourceUrl]
-                    : [helper.sourceUrl, helper.thumbnailUrl];
-            src = (await preferred.value) ?? (await fallback.value);
+            // Encrypted images of a type we do not render inline are shown only through their thumbnail, as in
+            // the timeline. Never fall back to the source: for security, we do not show it.
+            const isUnsafeType = Boolean(content.file) && !isMimeTypeAllowed(content.info?.mimetype ?? "");
+            src = isUnsafeType
+                ? await helper.thumbnailUrl.value
+                : ((await helper.sourceUrl.value) ?? (await helper.thumbnailUrl.value));
         } catch {
             // Fall back to the initial URL below
         }
