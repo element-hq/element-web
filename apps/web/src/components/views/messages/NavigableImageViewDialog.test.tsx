@@ -9,37 +9,43 @@ Please see LICENSE files in the repository root for full details.
 // @vitest-environment happy-dom
 
 import { beforeEach, describe, expect, it, vi, type MockedObject } from "vitest";
-import React from "react";
+import React, { type ComponentProps } from "react";
 import { render, screen, waitFor } from "test-utils-rtl";
 import userEvent from "@testing-library/user-event";
-import { type EventTimeline, type EventTimelineSet, type MatrixClient, type Room } from "matrix-js-sdk/src/matrix";
+import {
+    type EventTimeline,
+    type EventTimelineSet,
+    type MatrixClient,
+    type MatrixEvent,
+    type Room,
+} from "matrix-js-sdk/src/matrix";
 import { getMockClientWithEventEmitter } from "test-utils";
 
 import NavigableImageViewDialog from "./NavigableImageViewDialog";
+import type ImageView from "../elements/ImageView";
 
 const { mockImageView } = vi.hoisted(() => ({ mockImageView: vi.fn() }));
 
-// ---- Mock ImageView ----
+// Shows what the dialog passes to the lightbox, with a button to step to the next image
 vi.mock("../elements/ImageView", async () => {
     const { useViewModel } = await import("@element-hq/web-shared-components");
     return {
-        default: function MockImageView(props: any) {
+        default: function MockImageView(props: ComponentProps<typeof ImageView>) {
             mockImageView(props);
-            const { canGoToNext } = useViewModel(props.navigation) as any;
+            const { canGoToNext } = useViewModel(props.navigation!);
             return (
                 <div>
                     <div data-testid="name">{props.name}</div>
                     <div data-testid="src">{props.src}</div>
-                    <div data-testid="hasNext">{String(canGoToNext)}</div>
+                    <div data-testid="canGoToNext">{String(canGoToNext)}</div>
 
-                    <button onClick={() => props.navigation.goToNext()}>next</button>
+                    <button onClick={() => props.navigation!.goToNext()}>next</button>
                 </div>
             );
         },
     };
 });
 
-// ---- Mock MediaEventHelper ----
 vi.mock("../../../utils/MediaEventHelper", () => ({
     MediaEventHelper: class {
         public sourceUrl = { value: Promise.resolve("blob:mock-src") };
@@ -48,8 +54,8 @@ vi.mock("../../../utils/MediaEventHelper", () => ({
     },
 }));
 
-// Helper to create minimal MatrixEvent-like image events
-function mkImageEvent(id: string, roomId: string, body: string) {
+// Minimal MatrixEvent-like image event
+function mkImageEvent(id: string, roomId: string, body: string): MatrixEvent {
     return {
         getId: () => id,
         getRoomId: () => roomId,
@@ -58,7 +64,7 @@ function mkImageEvent(id: string, roomId: string, body: string) {
         getContent: () => ({ msgtype: "m.image", body }),
         getThread: () => undefined,
         isThreadRoot: false,
-    } as any;
+    } as unknown as MatrixEvent;
 }
 
 describe("NavigableImageViewDialog", () => {
@@ -74,7 +80,8 @@ describe("NavigableImageViewDialog", () => {
         });
     });
 
-    function mockTimeline(events: unknown[]): void {
+    // Only what the view model reads from the room's timeline
+    function mockTimeline(events: MatrixEvent[]): void {
         const timeline = { getEvents: () => events } as unknown as EventTimeline;
         const timelineSet = { getLiveTimeline: () => timeline } as unknown as EventTimelineSet;
         mockClient.getRoom.mockReturnValue({ getUnfilteredTimelineSet: () => timelineSet } as unknown as Room);
@@ -93,7 +100,7 @@ describe("NavigableImageViewDialog", () => {
             expect(screen.getByTestId("src")).toHaveTextContent("blob:mock-src");
         });
         await waitFor(() => {
-            expect(screen.getByTestId("hasNext")).toHaveTextContent("true");
+            expect(screen.getByTestId("canGoToNext")).toHaveTextContent("true");
         });
 
         await userEvent.click(screen.getByText("next"));
