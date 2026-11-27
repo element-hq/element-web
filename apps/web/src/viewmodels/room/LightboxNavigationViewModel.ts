@@ -122,7 +122,7 @@ export class LightboxNavigationViewModel
         const { canGoToPrevious, isNavigating } = this.snapshot.current;
         if (!canGoToPrevious || isNavigating) return;
 
-        const index = this.currentIndex();
+        const index = this.indexOfEvent(this.snapshot.current.currentEvent);
         if (index > 0) {
             this.showImage(this.images[index - 1]);
             return;
@@ -136,13 +136,18 @@ export class LightboxNavigationViewModel
         } catch (e) {
             logger.error("Failed to load older history for the image lightbox", e);
         } finally {
-            if (!this.isDisposed) this.snapshot.merge({ isNavigating: false, ...this.navigationState() });
+            if (!this.isDisposed) {
+                this.snapshot.merge({
+                    isNavigating: false,
+                    ...this.navigationState(this.snapshot.current.currentEvent),
+                });
+            }
         }
     };
 
     public goToNext = (): void => {
         if (this.snapshot.current.isNavigating) return;
-        const index = this.currentIndex();
+        const index = this.indexOfEvent(this.snapshot.current.currentEvent);
         if (index < 0 || index >= this.images.length - 1) return;
         this.showImage(this.images[index + 1]);
     };
@@ -176,7 +181,7 @@ export class LightboxNavigationViewModel
 
         this.timeline = timeline;
         this.images = timeline?.getEvents().filter(isImageEvent) ?? [];
-        this.snapshot.merge(this.navigationState());
+        this.snapshot.merge(this.navigationState(this.snapshot.current.currentEvent));
     }
 
     /**
@@ -184,7 +189,7 @@ export class LightboxNavigationViewModel
      * show it, the start of the history is reached, or {@link MAX_PAGES_PER_STEP} pages were fetched.
      */
     private async showOlderImageFromHistory(timeline: EventTimeline): Promise<void> {
-        const currentId = this.snapshot.current.currentEvent.getId();
+        const currentEvent = this.snapshot.current.currentEvent;
 
         for (let page = 0; page < MAX_PAGES_PER_STEP && this.canPaginateBackwards; page++) {
             const hasMore = await this.props.client.paginateEventTimeline(timeline, {
@@ -195,7 +200,7 @@ export class LightboxNavigationViewModel
             this.canPaginateBackwards = hasMore === true;
 
             const images = timeline.getEvents().filter(isImageEvent);
-            const index = images.findIndex((ev) => ev.getId() === currentId);
+            const index = this.indexOfEvent(currentEvent, images);
             // The current image fell out of the timeline: keep the known images and look further back
             if (index === -1) continue;
 
@@ -209,8 +214,16 @@ export class LightboxNavigationViewModel
         // "Previous" looks further back
     }
 
-    private currentIndex(currentEvent = this.snapshot.current.currentEvent): number {
-        return this.images.findIndex((ev) => ev.getId() === currentEvent.getId());
+    /**
+     * Position of an event among the given images.
+     *
+     * @param event - The event to look for.
+     * @param images - The images to search. Defaults to the known images; {@link showOlderImageFromHistory}
+     *     passes the freshly fetched images, to check them before they replace the known ones.
+     * @returns The index of the event, or -1 if it is not among the images.
+     */
+    private indexOfEvent(event: MatrixEvent, images: MatrixEvent[] = this.images): number {
+        return images.findIndex((ev) => ev.getId() === event.getId());
     }
 
     private showImage(event: MatrixEvent): void {
@@ -219,12 +232,16 @@ export class LightboxNavigationViewModel
     }
 
     /**
-     * Which navigation buttons to offer for the given image.
+     * Which navigation buttons to offer for an image.
+     *
+     * @param event - The image to offer them for. {@link showImage} passes the image it is about
+     *     to show, so the image and its buttons change in the same snapshot update.
+     * @returns Whether to show the "Previous" and "Next" buttons.
      */
     private navigationState(
-        currentEvent = this.snapshot.current.currentEvent,
+        event: MatrixEvent,
     ): Pick<LightboxNavigationViewSnapshot, "canGoToPrevious" | "canGoToNext"> {
-        const index = this.currentIndex(currentEvent);
+        const index = this.indexOfEvent(event);
         return {
             // An older image is known, or the history not fetched yet may hold one
             canGoToPrevious: index > 0 || (this.timeline !== null && this.canPaginateBackwards),
