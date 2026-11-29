@@ -438,6 +438,20 @@ describe("<TextualBody />", () => {
             expect(expand).toHaveAttribute("style", copy.getAttribute("style"));
         });
 
+        it("expands and collapses a long code block with its expand button", () => {
+            const ev = mkFormattedMessage("```\n1\n2\n3\n4\n5\n```", "<pre><code>1\n2\n3\n4\n5\n</code></pre>\n");
+            const { container } = getComponent({ mxEvent: ev }, matrixClient);
+            const pre = container.querySelector("pre");
+            expect(pre).toHaveClass("mx_EventTile_collapsedCodeBlock");
+
+            fireEvent.click(screen.getByRole("button", { name: "Expand" }));
+            expect(pre).not.toHaveClass("mx_EventTile_collapsedCodeBlock");
+
+            fireEvent.click(screen.getByRole("button", { name: "Collapse" }));
+            expect(pre).toHaveClass("mx_EventTile_collapsedCodeBlock");
+            expect(screen.getByRole("button", { name: "Expand" })).toBeInTheDocument();
+        });
+
         // If pills were rendered within a Portal/same shadow DOM then it'd be easier to test
         it("pills get injected correctly into the DOM", () => {
             const ev = mkFormattedMessage("Hey User", 'Hey <a href="https://matrix.to/#/@user:server">Member</a>');
