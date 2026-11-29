@@ -6,7 +6,14 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
-import { type EventTimeline, EventType, type MatrixClient, type MatrixEvent, MsgType } from "matrix-js-sdk/src/matrix";
+import {
+    Direction,
+    type EventTimeline,
+    EventType,
+    type MatrixClient,
+    type MatrixEvent,
+    MsgType,
+} from "matrix-js-sdk/src/matrix";
 import { type ImageContent } from "matrix-js-sdk/src/types";
 import { logger } from "matrix-js-sdk/src/logger";
 import {
@@ -21,8 +28,8 @@ import { isMimeTypeAllowed } from "../../utils/blobs";
 import { shouldImageFallbackToFileBody } from "../../utils/media/imageEvents";
 
 /**
- * How many pages of older history to fetch, at most, per "Previous" when looking for an older image.
- * The user can press "Previous" again to look further back.
+ * How many pages of history to fetch, at most, per "Previous" or "Next" when looking for an older or
+ * newer image. The user can press the button again to look further.
  */
 const MAX_PAGES_PER_STEP = 5;
 const PAGE_SIZE = 50;
@@ -77,8 +84,8 @@ function eventToName(ev: MatrixEvent): string {
 
 /**
  * Previous/next navigation for the image lightbox: which image is shown, and stepping to the
- * previous (older) and next (newer) image of the same timeline, paginating further back in the
- * history when needed.
+ * previous (older) and next (newer) image of the same timeline, fetching more history in either
+ * direction when needed.
  *
  * The collection navigated is the images of the timeline the event was opened from: the room's
  * main timeline, or, for a reply inside a thread, that thread. Only `m.image` events are included
@@ -91,10 +98,12 @@ export class LightboxNavigationViewModel
 {
     /** The timeline holding the initial event, once loaded. */
     private timeline: EventTimeline | null = null;
-    /** The known image events of the timeline, oldest first. */
+    /** The known image events of the timeline and the newer timelines linked after it, oldest first. */
     private images: MatrixEvent[] = [];
     /** Whether the timeline may hold older history that has not been fetched yet. */
     private canPaginateBackwards = true;
+    /** Whether newer history may follow that has not been fetched yet, e.g. when opened from an older point. */
+    private canPaginateForwards = false;
     /** Helper resolving the URL of the current image. Destroying it revokes the URLs it created. */
     private mediaHelper: MediaEventHelper | null = null;
 
@@ -145,11 +154,30 @@ export class LightboxNavigationViewModel
         }
     };
 
-    public goToNext = (): void => {
-        if (this.snapshot.current.isNavigating) return;
+    public goToNext = async (): Promise<void> => {
+        const { canGoToNext, isNavigating } = this.snapshot.current;
+        if (!canGoToNext || isNavigating) return;
+
         const index = this.indexOfEvent(this.snapshot.current.currentEvent);
-        if (index < 0 || index >= this.images.length - 1) return;
-        this.showImage(this.images[index + 1]);
+        if (index < this.images.length - 1) {
+            this.showImage(this.images[index + 1]);
+            return;
+        }
+
+        // Look for a newer image in the history not fetched yet
+        this.snapshot.merge({ isNavigating: true });
+        try {
+            await this.showNewerImageFromHistory();
+        } catch (e) {
+            logger.error("Failed to load newer history for the image lightbox", e);
+        } finally {
+            if (!this.isDisposed) {
+                this.snapshot.merge({
+                    isNavigating: false,
+                    ...this.navigationState(this.snapshot.current.currentEvent),
+                });
+            }
+        }
     };
 
     /**
@@ -180,7 +208,8 @@ export class LightboxNavigationViewModel
         }
 
         this.timeline = timeline;
-        this.images = timeline?.getEvents().filter(isImageEvent) ?? [];
+        this.images = this.readImages();
+        this.canPaginateForwards = Boolean(this.newestTimeline()?.getPaginationToken(Direction.Forward));
         this.snapshot.merge(this.navigationState(this.snapshot.current.currentEvent));
     }
 
@@ -199,7 +228,7 @@ export class LightboxNavigationViewModel
             if (this.isDisposed) return;
             this.canPaginateBackwards = hasMore === true;
 
-            const images = timeline.getEvents().filter(isImageEvent);
+            const images = this.readImages();
             const index = this.indexOfEvent(currentEvent, images);
             // The current image fell out of the timeline: keep the known images and look further back
             if (index === -1) continue;
@@ -212,6 +241,58 @@ export class LightboxNavigationViewModel
         }
         // No older image was found yet; unless the start of the history was reached, another
         // "Previous" looks further back
+    }
+
+    /**
+     * Fetch newer history, a page at a time, until an image newer than the current one turns up and
+     * show it, the newest history is reached, or {@link MAX_PAGES_PER_STEP} pages were fetched.
+     */
+    private async showNewerImageFromHistory(): Promise<void> {
+        const currentEvent = this.snapshot.current.currentEvent;
+
+        for (let page = 0; page < MAX_PAGES_PER_STEP && this.canPaginateForwards; page++) {
+            const newest = this.newestTimeline()!;
+            const hasMore = await this.props.client.paginateEventTimeline(newest, {
+                backwards: false,
+                limit: PAGE_SIZE,
+            });
+            if (this.isDisposed) return;
+            // Both are needed: reaching the newest events keeps the token but returns false, and meeting
+            // an already loaded timeline returns true but clears the token
+            this.canPaginateForwards =
+                hasMore === true && Boolean(this.newestTimeline()?.getPaginationToken(Direction.Forward));
+
+            this.images = this.readImages();
+            const index = this.indexOfEvent(currentEvent);
+            if (index >= 0 && index < this.images.length - 1) {
+                this.showImage(this.images[index + 1]);
+                return;
+            }
+        }
+    }
+
+    /**
+     * The timeline holding the initial event, followed by the newer timelines linked after it.
+     * Fetching newer history links the timeline to the next one once they meet, rather than adding
+     * the events to it, so the newer images are in those timelines.
+     */
+    private timelines(): EventTimeline[] {
+        const timelines: EventTimeline[] = [];
+        for (let t = this.timeline; t; t = t.getNeighbouringTimeline(Direction.Forward)) {
+            timelines.push(t);
+        }
+        return timelines;
+    }
+
+    private newestTimeline(): EventTimeline | undefined {
+        return this.timelines().at(-1);
+    }
+
+    /** The images of {@link timelines}, oldest first. */
+    private readImages(): MatrixEvent[] {
+        return this.timelines()
+            .flatMap((timeline) => timeline.getEvents())
+            .filter(isImageEvent);
     }
 
     /**
@@ -245,7 +326,8 @@ export class LightboxNavigationViewModel
         return {
             // An older image is known, or the history not fetched yet may hold one
             canGoToPrevious: index > 0 || (this.timeline !== null && this.canPaginateBackwards),
-            canGoToNext: index >= 0 && index < this.images.length - 1,
+            // A newer image is known, or the history not fetched yet may hold one
+            canGoToNext: index >= 0 && (index < this.images.length - 1 || this.canPaginateForwards),
         };
     }
 

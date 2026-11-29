@@ -82,7 +82,11 @@ describe("NavigableImageViewDialog", () => {
 
     // Only what the view model reads from the room's timeline
     function mockTimeline(events: MatrixEvent[]): void {
-        const timeline = { getEvents: () => events } as unknown as EventTimeline;
+        const timeline = {
+            getEvents: () => events,
+            getPaginationToken: () => null,
+            getNeighbouringTimeline: () => null,
+        } as unknown as EventTimeline;
         const timelineSet = { getLiveTimeline: () => timeline } as unknown as EventTimelineSet;
         mockClient.getRoom.mockReturnValue({ getUnfilteredTimelineSet: () => timelineSet } as unknown as Room);
         mockClient.getEventTimeline.mockResolvedValue(timeline);

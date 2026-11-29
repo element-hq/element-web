@@ -10,6 +10,7 @@ Please see LICENSE files in the repository root for full details.
 
 import { beforeEach, describe, expect, it, vi, type MockedObject } from "vitest";
 import {
+    Direction,
     type EventTimeline,
     type EventTimelineSet,
     type MatrixClient,
@@ -74,7 +75,11 @@ function mkImageEvent(id: string, body: string, thread?: { thread: unknown; isRo
 
 // Minimal timeline, timeline set and room: only what the view model reads
 function mkTimeline(events: MatrixEvent[]): EventTimeline {
-    return { getEvents: () => events } as unknown as EventTimeline;
+    return {
+        getEvents: () => events,
+        getPaginationToken: () => null,
+        getNeighbouringTimeline: () => null,
+    } as unknown as EventTimeline;
 }
 
 function mkTimelineSet(liveTimeline?: EventTimeline): EventTimelineSet {
@@ -156,7 +161,7 @@ describe("LightboxNavigationViewModel", () => {
         // Older history may still hold an image
         expect(vm.getSnapshot()).toMatchObject({ canGoToPrevious: true, canGoToNext: true });
 
-        vm.goToNext();
+        await vm.goToNext();
         expect(vm.getSnapshot()).toMatchObject({ currentEvent: ev2, name: "second", canGoToNext: false });
         expect(vm.getSnapshot().canGoToPrevious).toBe(true);
 
@@ -238,7 +243,7 @@ describe("LightboxNavigationViewModel", () => {
         await loaded(vm);
         const navigation = vm.goToPrevious();
 
-        vm.goToNext();
+        await vm.goToNext();
         await vm.goToPrevious();
         expect(vm.getSnapshot().currentEvent).toBe(ev1);
         expect(mockClient.paginateEventTimeline).toHaveBeenCalledTimes(1);
@@ -276,6 +281,36 @@ describe("LightboxNavigationViewModel", () => {
         expect(vm.getSnapshot()).toMatchObject({ currentEvent: ev1, canGoToPrevious: true, isNavigating: false });
     });
 
+    it("paginates forwards and navigates to a newer image when opened from an older point in the history", async () => {
+        const ev1 = mkImageEvent("$img1", "first");
+        const ev2 = mkImageEvent("$img2", "newer");
+        const liveTimeline = mkTimeline([ev2]);
+        // The event's timeline ends before the newest events, until fetching newer history meets the live
+        // timeline: the SDK then links the live timeline after it, instead of adding the events to it
+        let next: EventTimeline | null = null;
+        const olderTimeline = {
+            getEvents: () => [ev1],
+            getPaginationToken: (direction: Direction) =>
+                direction === Direction.Forward && !next ? "forward-token" : null,
+            getNeighbouringTimeline: (direction: Direction) => (direction === Direction.Forward ? next : null),
+        } as unknown as EventTimeline;
+        mockClient.getRoom.mockReturnValue(mkRoom(mkTimelineSet(liveTimeline)));
+        mockClient.getEventTimeline.mockResolvedValue(olderTimeline);
+        mockClient.paginateEventTimeline.mockImplementation(async () => {
+            next = liveTimeline;
+            return true;
+        });
+
+        const vm = createViewModel(ev1);
+        await loaded(vm);
+        expect(vm.getSnapshot().canGoToNext).toBe(true);
+
+        await vm.goToNext();
+
+        expect(mockClient.paginateEventTimeline).toHaveBeenCalledWith(olderTimeline, { backwards: false, limit: 50 });
+        expect(vm.getSnapshot()).toMatchObject({ currentEvent: ev2, canGoToNext: false, isNavigating: false });
+    });
+
     it("navigates the thread's images when opened from a reply inside a thread", async () => {
         const roomTimeline = mkTimeline([mkImageEvent("$roomimg", "room image")]);
         const roomTimelineSet = mkTimelineSet(roomTimeline);
@@ -296,7 +331,7 @@ describe("LightboxNavigationViewModel", () => {
         expect(mockClient.getEventTimeline).toHaveBeenCalledWith(threadTimelineSet, "$reply1");
         expect(mockClient.getEventTimeline).not.toHaveBeenCalledWith(roomTimelineSet, "$reply1");
 
-        vm.goToNext();
+        await vm.goToNext();
         expect(vm.getSnapshot()).toMatchObject({ currentEvent: reply2, canGoToNext: false });
     });
 
@@ -310,7 +345,7 @@ describe("LightboxNavigationViewModel", () => {
         await loaded(vm);
 
         expect(mockClient.getEventTimeline).not.toHaveBeenCalledWith(thread.timelineSet, "$root");
-        vm.goToNext();
+        await vm.goToNext();
         expect(vm.getSnapshot().currentEvent).toBe(later);
     });
 
@@ -341,7 +376,7 @@ describe("LightboxNavigationViewModel", () => {
         const vm = createViewModel(img1);
         await loaded(vm);
 
-        vm.goToNext();
+        await vm.goToNext();
         expect(vm.getSnapshot()).toMatchObject({ currentEvent: img2, canGoToNext: false });
         await vm.goToPrevious();
         expect(vm.getSnapshot().currentEvent).toBe(img1);
@@ -360,7 +395,7 @@ describe("LightboxNavigationViewModel", () => {
 
         const vm = createViewModel(png);
         await loaded(vm);
-        vm.goToNext();
+        await vm.goToNext();
 
         await vi.waitFor(() => expect(vm.getSnapshot().src).toBe("https://server/_matrix/media/drawing.svg"));
     });
@@ -382,7 +417,7 @@ describe("LightboxNavigationViewModel", () => {
 
         const vm = createViewModel(png);
         await loaded(vm);
-        vm.goToNext();
+        await vm.goToNext();
 
         await vi.waitFor(() => expect(vm.getSnapshot().src).toBe("blob:decrypted-thumb"));
     });
@@ -395,7 +430,7 @@ describe("LightboxNavigationViewModel", () => {
 
         const vm = createViewModel(ev1);
         await loaded(vm);
-        vm.goToNext();
+        await vm.goToNext();
 
         await vi.waitFor(() => expect(vm.getSnapshot()).toMatchObject({ currentEvent: ev2, src: null }));
     });
@@ -411,8 +446,8 @@ describe("LightboxNavigationViewModel", () => {
 
         const vm = createViewModel(ev1);
         await loaded(vm);
-        vm.goToNext();
-        vm.goToNext();
+        await vm.goToNext();
+        await vm.goToNext();
         await vi.waitFor(() => expect(vm.getSnapshot().src).toBe("blob:third"));
 
         resolveSlow("blob:second");
@@ -427,7 +462,7 @@ describe("LightboxNavigationViewModel", () => {
 
         const vm = createViewModel(ev1);
         await loaded(vm);
-        vm.goToNext();
+        await vm.goToNext();
 
         const [first, second] = helperInstances;
         expect(first.destroy).toHaveBeenCalled();
