@@ -317,6 +317,7 @@ describe("<Notifications />", () => {
         }),
         setAccountData: vi.fn(),
         sendReadReceipt: vi.fn(),
+        setRoomReadMarkers: vi.fn(),
         supportsThreads: vi.fn().mockReturnValue(true),
         isInitialSyncComplete: vi.fn().mockReturnValue(false),
         addPushRule: vi.fn().mockResolvedValue({}),
