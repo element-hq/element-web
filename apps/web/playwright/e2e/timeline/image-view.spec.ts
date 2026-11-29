@@ -15,7 +15,7 @@ test.describe("Image view", () => {
         displayName: "Alice",
     });
 
-    test("keeps the top bar at its full height", async ({ page, app }) => {
+    test("keeps the top bar at its full height", async ({ page, app, user }) => {
         const roomId = await app.client.createRoom({ name: "Pictures" });
         const upload = await app.client.uploadContent(IMAGE_FILE, { name: "image.png", type: "image/png" });
         await app.client.sendEvent(roomId, null, "m.room.message", {
