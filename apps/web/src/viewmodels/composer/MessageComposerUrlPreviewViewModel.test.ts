@@ -496,7 +496,7 @@ describe("MessageComposerUrlPreviewViewModel", () => {
                 expect(vm.getSnapshot().entries).toHaveLength(0);
                 expect(vm.getSnapshotForSending()).toBeUndefined();
                 expect(client.getUrlPreview).not.toHaveBeenCalled();
-            })
+            });
         });
 
         it("should preview the links once previews are made visible", async () => {

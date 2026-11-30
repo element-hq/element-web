@@ -8,7 +8,7 @@
 // @vitest-environment happy-dom
 
 import { MsgType, type MatrixClient } from "matrix-js-sdk/src/matrix";
-import { vi, describe, it, expect, type Mock, type MockedObject } from "vitest";
+import { vi, describe, it, expect, afterEach, type Mock, type MockedObject } from "vitest";
 
 import { MAX_PREVIEWS_WHEN_LIMITED, UrlPreviewGroupViewModel, type UrlPreviewKind } from "./UrlPreviewGroupViewModel";
 import type { UrlPreview } from "shared-types";
@@ -281,6 +281,11 @@ describe("UrlPreviewGroupViewModel", () => {
     });
 
     describe("bundled link previews (MSC4095)", () => {
+        afterEach(() => {
+            // Clear local storage used by VM when hiding previews.
+            localStorage.clear();
+        });
+
         it("should render bundled previews when the message is text and the bundle is enabled", async () => {
             const { vm, client } = getViewModel({
                 urlPreviewKind: "preferbundled",
@@ -436,14 +441,9 @@ describe("UrlPreviewGroupViewModel", () => {
             await vm.updateEventElement(msg);
             expect(vm.getSnapshot().previews).toHaveLength(1);
 
-            try {
-                await vm.onHideClick();
-                expect(vm.getSnapshot().previews).toEqual([]);
-                expect(vm.isPreviewHiddenByUser).toBe(true);
-            } finally {
-                // Hiding is persisted in local storage, which would hide previews in later tests.
-                await vm.onShowClick();
-            }
+            await vm.onHideClick();
+            expect(vm.getSnapshot().previews).toEqual([]);
+            expect(vm.isPreviewHiddenByUser).toBe(true);
         });
 
         it("should render bundled previews sent in the unstable format", async () => {
