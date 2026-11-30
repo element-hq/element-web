@@ -141,6 +141,47 @@ describe("CapabilityText", () => {
         });
     });
 
+    describe("timeline events", () => {
+        it.each([
+            ["m.room.redaction", "Remove messages as you in this room", "See when messages are removed in this room"],
+            ["m.reaction", "React to messages as you in this room", "See reactions in this room"],
+            ["m.room.encrypted", "Send encrypted messages as you in this room", "See encrypted messages in this room"],
+            ["m.call.invite", "Make and answer calls as you in this room", "See calls in this room"],
+            ["m.call.hangup", "Make and answer calls as you in this room", "See calls in this room"],
+            [
+                "org.matrix.msc4143.rtc.member",
+                "Join and leave calls as you in this room",
+                "See who is in calls in this room",
+            ],
+            ["m.rtc.member", "Join and leave calls as you in this room", "See who is in calls in this room"],
+            [
+                "org.matrix.msc4075.rtc.notification",
+                "Notify people of calls as you in this room",
+                "See call notifications in this room",
+            ],
+            [
+                "org.matrix.msc4310.rtc.decline",
+                "Decline calls as you in this room",
+                "See when calls are declined in this room",
+            ],
+            ["m.poll.start", "Start polls as you in this room", "See polls in this room"],
+            ["org.matrix.msc3381.poll.start", "Start polls as you in this room", "See polls in this room"],
+            ["m.poll.response", "Vote in polls as you in this room", "See votes in polls in this room"],
+            ["m.poll.end", "End polls as you in this room", "See when polls end in this room"],
+            ["m.beacon", "Share your live location in this room", "See live locations shared in this room"],
+        ])("describes %s", (eventType, sendText, receiveText) => {
+            const sendCap = WidgetEventCapability.forRoomEvent(Send, eventType).raw;
+            const receiveCap = WidgetEventCapability.forRoomEvent(Receive, eventType).raw;
+            expect(CapabilityText.for(sendCap, WidgetKind.Room)).toEqual({ primary: sendText });
+            expect(CapabilityText.for(receiveCap, WidgetKind.Room)).toEqual({ primary: receiveText });
+        });
+
+        it("describes a timeline event for a non-room widget", () => {
+            const cap = WidgetEventCapability.forRoomEvent(Send, "m.reaction").raw;
+            expect(primaryText(cap, WidgetKind.Account)).toBe("React to messages as you in your active room");
+        });
+    });
+
     describe("other events", () => {
         it.each([
             [Send, WidgetKind.Room, "Send org.example.custom events as you in this room"],

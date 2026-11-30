@@ -18,7 +18,15 @@ import {
     WidgetEventCapability,
     WidgetKind,
 } from "matrix-widget-api";
-import { EventType, M_BEACON_INFO, MsgType } from "matrix-js-sdk/src/matrix";
+import {
+    EventType,
+    M_BEACON,
+    M_BEACON_INFO,
+    M_POLL_END,
+    M_POLL_RESPONSE,
+    M_POLL_START,
+    MsgType,
+} from "matrix-js-sdk/src/matrix";
 import React from "react";
 
 import { _t, _td, type TranslatedString } from "../languageHandler";
@@ -323,6 +331,256 @@ export class CapabilityText {
             [GENERIC_WIDGET_KIND]: {
                 [EventDirection.Send]: _td("widget|capability|send_stickers_active_room_as_you"),
                 [EventDirection.Receive]: _td("widget|capability|see_sticker_posted_active_room"),
+            },
+        },
+        [EventType.RoomRedaction]: {
+            [WidgetKind.Room]: {
+                [EventDirection.Send]: _td("widget|capability|remove_messages_this_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_removed_messages_this_room"),
+            },
+            [GENERIC_WIDGET_KIND]: {
+                [EventDirection.Send]: _td("widget|capability|remove_messages_active_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_removed_messages_active_room"),
+            },
+        },
+        [EventType.Reaction]: {
+            [WidgetKind.Room]: {
+                [EventDirection.Send]: _td("widget|capability|send_reactions_this_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_reactions_this_room"),
+            },
+            [GENERIC_WIDGET_KIND]: {
+                [EventDirection.Send]: _td("widget|capability|send_reactions_active_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_reactions_active_room"),
+            },
+        },
+        [EventType.RoomMessageEncrypted]: {
+            [WidgetKind.Room]: {
+                [EventDirection.Send]: _td("widget|capability|send_encrypted_events_this_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_encrypted_events_this_room"),
+            },
+            [GENERIC_WIDGET_KIND]: {
+                [EventDirection.Send]: _td("widget|capability|send_encrypted_events_active_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_encrypted_events_active_room"),
+            },
+        },
+        [EventType.CallInvite]: {
+            [WidgetKind.Room]: {
+                [EventDirection.Send]: _td("widget|capability|make_answer_calls_this_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_calls_this_room"),
+            },
+            [GENERIC_WIDGET_KIND]: {
+                [EventDirection.Send]: _td("widget|capability|make_answer_calls_active_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_calls_active_room"),
+            },
+        },
+        [EventType.CallCandidates]: {
+            [WidgetKind.Room]: {
+                [EventDirection.Send]: _td("widget|capability|make_answer_calls_this_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_calls_this_room"),
+            },
+            [GENERIC_WIDGET_KIND]: {
+                [EventDirection.Send]: _td("widget|capability|make_answer_calls_active_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_calls_active_room"),
+            },
+        },
+        [EventType.CallAnswer]: {
+            [WidgetKind.Room]: {
+                [EventDirection.Send]: _td("widget|capability|make_answer_calls_this_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_calls_this_room"),
+            },
+            [GENERIC_WIDGET_KIND]: {
+                [EventDirection.Send]: _td("widget|capability|make_answer_calls_active_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_calls_active_room"),
+            },
+        },
+        [EventType.CallHangup]: {
+            [WidgetKind.Room]: {
+                [EventDirection.Send]: _td("widget|capability|make_answer_calls_this_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_calls_this_room"),
+            },
+            [GENERIC_WIDGET_KIND]: {
+                [EventDirection.Send]: _td("widget|capability|make_answer_calls_active_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_calls_active_room"),
+            },
+        },
+        [EventType.CallReject]: {
+            [WidgetKind.Room]: {
+                [EventDirection.Send]: _td("widget|capability|make_answer_calls_this_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_calls_this_room"),
+            },
+            [GENERIC_WIDGET_KIND]: {
+                [EventDirection.Send]: _td("widget|capability|make_answer_calls_active_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_calls_active_room"),
+            },
+        },
+        [EventType.CallSelectAnswer]: {
+            [WidgetKind.Room]: {
+                [EventDirection.Send]: _td("widget|capability|make_answer_calls_this_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_calls_this_room"),
+            },
+            [GENERIC_WIDGET_KIND]: {
+                [EventDirection.Send]: _td("widget|capability|make_answer_calls_active_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_calls_active_room"),
+            },
+        },
+        [EventType.CallNegotiate]: {
+            [WidgetKind.Room]: {
+                [EventDirection.Send]: _td("widget|capability|make_answer_calls_this_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_calls_this_room"),
+            },
+            [GENERIC_WIDGET_KIND]: {
+                [EventDirection.Send]: _td("widget|capability|make_answer_calls_active_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_calls_active_room"),
+            },
+        },
+        [EventType.CallSDPStreamMetadataChanged]: {
+            [WidgetKind.Room]: {
+                [EventDirection.Send]: _td("widget|capability|make_answer_calls_this_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_calls_this_room"),
+            },
+            [GENERIC_WIDGET_KIND]: {
+                [EventDirection.Send]: _td("widget|capability|make_answer_calls_active_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_calls_active_room"),
+            },
+        },
+        [EventType.CallSDPStreamMetadataChangedPrefix]: {
+            [WidgetKind.Room]: {
+                [EventDirection.Send]: _td("widget|capability|make_answer_calls_this_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_calls_this_room"),
+            },
+            [GENERIC_WIDGET_KIND]: {
+                [EventDirection.Send]: _td("widget|capability|make_answer_calls_active_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_calls_active_room"),
+            },
+        },
+        [EventType.RTCMembership]: {
+            [WidgetKind.Room]: {
+                [EventDirection.Send]: _td("widget|capability|join_leave_calls_this_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_call_members_this_room"),
+            },
+            [GENERIC_WIDGET_KIND]: {
+                [EventDirection.Send]: _td("widget|capability|join_leave_calls_active_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_call_members_active_room"),
+            },
+        },
+        [EventType.RTCMembershipStable]: {
+            [WidgetKind.Room]: {
+                [EventDirection.Send]: _td("widget|capability|join_leave_calls_this_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_call_members_this_room"),
+            },
+            [GENERIC_WIDGET_KIND]: {
+                [EventDirection.Send]: _td("widget|capability|join_leave_calls_active_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_call_members_active_room"),
+            },
+        },
+        [EventType.CallNotify]: {
+            [WidgetKind.Room]: {
+                [EventDirection.Send]: _td("widget|capability|send_call_notifications_this_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_call_notifications_this_room"),
+            },
+            [GENERIC_WIDGET_KIND]: {
+                [EventDirection.Send]: _td("widget|capability|send_call_notifications_active_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_call_notifications_active_room"),
+            },
+        },
+        [EventType.RTCNotification]: {
+            [WidgetKind.Room]: {
+                [EventDirection.Send]: _td("widget|capability|send_call_notifications_this_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_call_notifications_this_room"),
+            },
+            [GENERIC_WIDGET_KIND]: {
+                [EventDirection.Send]: _td("widget|capability|send_call_notifications_active_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_call_notifications_active_room"),
+            },
+        },
+        [EventType.RTCDecline]: {
+            [WidgetKind.Room]: {
+                [EventDirection.Send]: _td("widget|capability|decline_calls_this_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_declined_calls_this_room"),
+            },
+            [GENERIC_WIDGET_KIND]: {
+                [EventDirection.Send]: _td("widget|capability|decline_calls_active_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_declined_calls_active_room"),
+            },
+        },
+        [M_POLL_START.name]: {
+            [WidgetKind.Room]: {
+                [EventDirection.Send]: _td("widget|capability|start_polls_this_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_polls_this_room"),
+            },
+            [GENERIC_WIDGET_KIND]: {
+                [EventDirection.Send]: _td("widget|capability|start_polls_active_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_polls_active_room"),
+            },
+        },
+        [M_POLL_START.altName]: {
+            [WidgetKind.Room]: {
+                [EventDirection.Send]: _td("widget|capability|start_polls_this_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_polls_this_room"),
+            },
+            [GENERIC_WIDGET_KIND]: {
+                [EventDirection.Send]: _td("widget|capability|start_polls_active_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_polls_active_room"),
+            },
+        },
+        [M_POLL_RESPONSE.name]: {
+            [WidgetKind.Room]: {
+                [EventDirection.Send]: _td("widget|capability|vote_in_polls_this_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_poll_votes_this_room"),
+            },
+            [GENERIC_WIDGET_KIND]: {
+                [EventDirection.Send]: _td("widget|capability|vote_in_polls_active_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_poll_votes_active_room"),
+            },
+        },
+        [M_POLL_RESPONSE.altName]: {
+            [WidgetKind.Room]: {
+                [EventDirection.Send]: _td("widget|capability|vote_in_polls_this_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_poll_votes_this_room"),
+            },
+            [GENERIC_WIDGET_KIND]: {
+                [EventDirection.Send]: _td("widget|capability|vote_in_polls_active_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_poll_votes_active_room"),
+            },
+        },
+        [M_POLL_END.name]: {
+            [WidgetKind.Room]: {
+                [EventDirection.Send]: _td("widget|capability|end_polls_this_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_ended_polls_this_room"),
+            },
+            [GENERIC_WIDGET_KIND]: {
+                [EventDirection.Send]: _td("widget|capability|end_polls_active_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_ended_polls_active_room"),
+            },
+        },
+        [M_POLL_END.altName]: {
+            [WidgetKind.Room]: {
+                [EventDirection.Send]: _td("widget|capability|end_polls_this_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_ended_polls_this_room"),
+            },
+            [GENERIC_WIDGET_KIND]: {
+                [EventDirection.Send]: _td("widget|capability|end_polls_active_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_ended_polls_active_room"),
+            },
+        },
+        [M_BEACON.name]: {
+            [WidgetKind.Room]: {
+                [EventDirection.Send]: _td("widget|capability|share_live_location_this_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_live_locations_this_room"),
+            },
+            [GENERIC_WIDGET_KIND]: {
+                [EventDirection.Send]: _td("widget|capability|share_live_location_active_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_live_locations_active_room"),
+            },
+        },
+        [M_BEACON.altName]: {
+            [WidgetKind.Room]: {
+                [EventDirection.Send]: _td("widget|capability|share_live_location_this_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_live_locations_this_room"),
+            },
+            [GENERIC_WIDGET_KIND]: {
+                [EventDirection.Send]: _td("widget|capability|share_live_location_active_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_live_locations_active_room"),
             },
         },
     };
