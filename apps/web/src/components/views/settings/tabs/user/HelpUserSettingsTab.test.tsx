@@ -53,7 +53,7 @@ describe("<HelpUserSettingsTab />", () => {
         expect(items[4]).toHaveTextContent("Second module credit");
     });
 
-    it("spaces the update check from the versions, as a separate item of the subsection", async () => {
+    it("shows the update check next to the versions", async () => {
         mockPlatformPeg({
             getAppVersion: vi.fn().mockResolvedValue("1.2.3"),
             canSelfUpdate: vi.fn().mockResolvedValue(true),
@@ -62,9 +62,7 @@ describe("<HelpUserSettingsTab />", () => {
             getComponent(new ElementWebExtrasApi());
 
             const button = await screen.findByRole("button", { name: "Check for update" });
-            const itemOf = (element: HTMLElement): Element | null =>
-                element.closest(".mx_SettingsSubsection_content > *");
-            expect(itemOf(button)).not.toBe(itemOf(screen.getByText(/Crypto version/)));
+            expect(screen.getByText(/Crypto version/).parentElement).toContainElement(button);
         } finally {
             unmockPlatformPeg();
         }
