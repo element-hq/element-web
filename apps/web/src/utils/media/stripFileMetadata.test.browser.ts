@@ -6,23 +6,23 @@ Please see LICENSE files in the repository root for full details.
 */
 
 /*
- * Tests which need a real browser: Ultra HDR XMP is handled with DOMParser, whose namespace support
+ * Tests which need a real browser: SVG and Ultra HDR XMP are handled with DOMParser, whose namespace support
  * happy-dom does not implement faithfully, and decoding the stripped images checks that a browser still
  * displays them as it did the originals. Everything else is covered by stripFileMetadata.test.ts.
  */
 
 import { describe, expect, it } from "vitest";
 import { commands } from "vitest/browser";
+// Imported directly, as the SDK's main entry point needs Node's `events`, which isn't available here.
+// eslint-disable-next-line no-restricted-imports
+import { decodeBase64 } from "matrix-js-sdk/src/base64";
 
 import { stripFileMetadata } from "./stripFileMetadata";
+import { MetadataStripError } from "./MetadataStripError";
 import { dataView } from "./bytes";
 
 // Paths given to readFile are relative to the project root.
 const fixturesDir = "test/unit-tests/images";
-
-function decodeBase64(base64: string): Uint8Array<ArrayBuffer> {
-    return Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
-}
 
 async function fixture(name: string, type: string): Promise<File> {
     const base64 = await commands.readFile(`${fixturesDir}/${name}`, "base64");
@@ -85,6 +85,7 @@ describe("stripFileMetadata in a browser", () => {
         ["photo.webp", "image/webp"],
         ["animated.gif", "image/gif"],
         ["photo.avif", "image/avif"],
+        ["drawing.svg", "image/svg+xml"],
     ])("still displays %s as before", async (name, type) => {
         const file = await fixture(name, type);
         const stripped = await stripFileMetadata(file);
@@ -139,6 +140,75 @@ describe("stripFileMetadata in a browser", () => {
             expect(text).not.toContain("MPF\0");
             expect(text).not.toContain("hdrgm");
             expect(await displayedSize(stripped)).toEqual([24, 12]);
+        });
+    });
+
+    describe("SVG", () => {
+        it("removes metadata, comments and editor data but keeps what is drawn", async () => {
+            const stripped = await stripFileMetadata(await fixture("drawing.svg", "image/svg+xml"));
+            const text = await stripped.text();
+
+            expect(text).not.toContain("Leaky");
+            expect(text).not.toContain("inkscape");
+            expect(text).not.toContain("sodipodi");
+            expect(text).not.toContain("<metadata");
+            expect(text).not.toContain("<!--");
+            expect(text).not.toContain("purl.org");
+            expect(text).toContain("<title");
+            expect(text).toContain("<desc");
+            expect(text).toContain("<?xml-stylesheet");
+            expect(text).toContain('fill="#ff0000"');
+
+            // The embedded photo has had its metadata removed too.
+            const embedded = /href="data:image\/jpeg;base64,([^"]+)"/.exec(text)![1];
+            const photo = decodeBase64(embedded);
+            expect(new TextDecoder("latin1").decode(photo)).not.toContain("Leaky");
+            expect(await displayedSize(new Blob([photo], { type: "image/jpeg" }))).toEqual([12, 24]);
+
+            await expect(stripFileMetadata(stripped)).resolves.toBe(stripped);
+        });
+
+        it("returns an SVG without metadata unchanged", async () => {
+            const file = new File(
+                ['<svg xmlns="http://www.w3.org/2000/svg"><rect width="1" height="1"/></svg>'],
+                "a.svg",
+                {
+                    type: "image/svg+xml",
+                },
+            );
+            await expect(stripFileMetadata(file)).resolves.toBe(file);
+        });
+
+        it("strips a gzip-compressed SVG", async () => {
+            const svg = await (await fixture("drawing.svg", "image/svg+xml")).arrayBuffer();
+            const compressed = await new Response(
+                new Blob([svg]).stream().pipeThrough(new CompressionStream("gzip")),
+            ).blob();
+            const stripped = await stripFileMetadata(new File([compressed], "a.svgz", { type: "image/svg+xml" }));
+
+            const bytes = new Uint8Array(await stripped.arrayBuffer());
+            expect([bytes[0], bytes[1]]).toEqual([0x1f, 0x8b]);
+            const text = await new Response(
+                new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip")),
+            ).text();
+            expect(text).toContain("<svg");
+            expect(text).not.toContain("Leaky");
+        });
+
+        it("honours the encoding in the XML declaration", async () => {
+            const svg =
+                '<?xml version="1.0" encoding="ISO-8859-1"?><!-- Leaky -->' +
+                '<svg xmlns="http://www.w3.org/2000/svg"><title>Caf\xe9</title></svg>';
+            const file = new File([Uint8Array.from(svg, (c) => c.charCodeAt(0))], "a.svg", { type: "image/svg+xml" });
+
+            const text = await (await stripFileMetadata(file)).text();
+            expect(text).toContain("<title>Café</title>");
+            expect(text).not.toContain("Leaky");
+        });
+
+        it("rejects a file which is not an SVG", async () => {
+            const file = new File(["<html><body>not an svg"], "a.svg", { type: "image/svg+xml" });
+            await expect(stripFileMetadata(file)).rejects.toBeInstanceOf(MetadataStripError);
         });
     });
 });

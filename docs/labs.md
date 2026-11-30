@@ -141,6 +141,7 @@ Supported formats:
 - BMP
 - TIFF
 - HEIC, HEIF and AVIF
+- SVG, including images embedded in them
 - MP4, QuickTime (MOV), M4V and 3GP video
 - M4A, MP3, FLAC and WAV audio
 
