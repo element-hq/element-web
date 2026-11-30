@@ -350,9 +350,9 @@ describe("<JoinRuleSettings />", () => {
 
     describe("knock_restricted join rule", () => {
         const spaceId = "!space:server.org";
-        const getCheckbox = () =>
+        const getCheckbox = (spaceName = "authorised spaces") =>
             screen.queryByRole("checkbox", {
-                name: "Everyone in authorised spaces can join but everyone else must request access.",
+                name: `Everyone in ${spaceName} can join but everyone else must request access.`,
             });
         let room: Room;
 
@@ -367,13 +367,18 @@ describe("<JoinRuleSettings />", () => {
 
         it("should switch from knock to knock_restricted with the selected spaces", async () => {
             setRoomStateEvents(room, PreferredRoomVersions.KnockRestrictedRooms, JoinRule.Knock);
+            const space = new Room(spaceId, client, userId);
+            space.name = "Team";
+            const activeSpaceSpy = vi
+                .spyOn(SDKContextClass.instance.spaceStore, "activeSpaceRoom", "get")
+                .mockReturnValue(space);
             vi.spyOn(Modal, "createDialog").mockReturnValueOnce({
                 finished: Promise.resolve([[spaceId]]),
                 close: vi.fn(),
             });
             getComponent({ room });
 
-            fireEvent.click(getCheckbox()!);
+            fireEvent.click(getCheckbox("Team")!);
             await act(async () => await flushPromises());
 
             expect(client.sendStateEvent).toHaveBeenCalledWith(
@@ -382,6 +387,7 @@ describe("<JoinRuleSettings />", () => {
                 { join_rule: JoinRule.KnockRestricted, allow: [{ type: "m.room_membership", room_id: spaceId }] },
                 "",
             );
+            activeSpaceSpy.mockRestore();
         });
 
         it("should show knock_restricted as ask to join and switch back to knock, even when not in a space", async () => {

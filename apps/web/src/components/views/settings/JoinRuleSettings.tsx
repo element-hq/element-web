@@ -88,6 +88,7 @@ const JoinRuleSettings: React.FC<JoinRuleSettingsProps> = ({
 
     // Only offer knock_restricted for rooms in a space
     const isInSpace = SDKContextClass.instance.spaceStore.getKnownParents(room.roomId).size > 0;
+    const activeSpaceRoom = SDKContextClass.instance.spaceStore.activeSpaceRoom;
     const showKnockRestricted =
         joinRule === JoinRule.KnockRestricted ||
         (isInSpace && (roomSupportsKnockRestricted || !!preferredKnockRestrictedVersion));
@@ -384,7 +385,13 @@ const JoinRuleSettings: React.FC<JoinRuleSettingsProps> = ({
                         <LabelledCheckbox
                             className="mx_JoinRuleSettings_labelledCheckbox"
                             disabled={!isKnockJoinRule(joinRule)}
-                            label={_t("room_settings|security|join_rule_knock_restricted")}
+                            label={
+                                activeSpaceRoom
+                                    ? _t("room_settings|security|join_rule_knock_restricted", {
+                                          spaceName: activeSpaceRoom.name,
+                                      })
+                                    : _t("room_settings|security|join_rule_knock_restricted_authorised_spaces")
+                            }
                             onChange={onKnockRestrictedChange}
                             value={joinRule === JoinRule.KnockRestricted}
                         />

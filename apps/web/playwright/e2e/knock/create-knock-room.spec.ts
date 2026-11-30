@@ -115,7 +115,7 @@ test.describe("Create Knock Room", () => {
         await expect(settingsGroup.getByRole("radio", { name: "Ask to join" })).toBeChecked();
         await expect(
             settingsGroup.getByRole("checkbox", {
-                name: "Everyone in authorised spaces can join but everyone else must request access.",
+                name: "Everyone in Team can join but everyone else must request access.",
             }),
         ).toBeChecked();
         await expect(settingsGroup.getByRole("heading", { name: "Authorised spaces" })).toBeVisible();
@@ -139,7 +139,7 @@ test.describe("Create Knock Room", () => {
         const settingsGroup = page.getByRole("group", { name: "Access" });
         await expect(settingsGroup.getByRole("radio", { name: "Ask to join" })).toBeChecked();
         const checkbox = settingsGroup.getByRole("checkbox", {
-            name: "Everyone in authorised spaces can join but everyone else must request access.",
+            name: "Everyone in Team can join but everyone else must request access.",
         });
         await checkbox.click();
 
