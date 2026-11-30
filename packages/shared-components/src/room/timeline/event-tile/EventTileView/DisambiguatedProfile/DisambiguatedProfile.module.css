@@ -32,6 +32,10 @@
     .userStatus {
         margin-inline-start: 5px;
     }
+
+    .decoration {
+        margin-inline-start: var(--cpd-space-2x);
+    }
 }
 
 .disambiguatedProfile[data-event-density="compact"] {
