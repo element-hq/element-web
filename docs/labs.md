@@ -137,6 +137,7 @@ Supported formats:
 - PNG/APNG
 - WebP
 - GIF
+- JPEG XL
 - BMP
 - HEIC, HEIF and AVIF
 - MP4, QuickTime (MOV), M4V and 3GP video
