@@ -749,7 +749,7 @@
     },
     "credits": {
         "default_cover_photo": "Autorem <photo>domyślnego zdjęcia okładkowego</photo> jest <author>Jesús Roncero</author> na licencji <terms>CC-BY-SA 4.0</terms>.",
-        "twemoji": "Czcionka <twemoji>Twemoji</twemoji> jest w użyciu na warunkach licencji <terms>CC-BY 4.0</terms>. <author>© Twitter, Inc i pozostali kontrybutorzy</author>.",
+        "twemoji": "Czcionka <twemoji>Twemoji</twemoji> jest w użyciu na warunkach licencji <terms>CC-BY 4.0</terms> wraz z dodatkowymi materiałami od <sable>Sable</sable>. <author>© Twitter, Inc i pozostali kontrybutorzy</author>.",
         "twemoji_colr": "Czcionka <colr>twemoji-colr</colr> jest w użyciu na warunkach licencji <terms>Apache 2.0</terms>. <author>© Mozilla Foundation</author>."
     },
     "decline_invitation_dialog": {
@@ -2534,16 +2534,16 @@
             "timeline_image_size": "Rozmiar obrazu na osi czasu"
         },
         "automatic_language_detection_syntax_highlight": "Włącz automatyczne rozpoznawanie języka dla podświetlania składni",
-        "autoplay_gifs": "Auto odtwarzanie GIF'ów",
-        "autoplay_videos": "Auto odtwarzanie filmów",
+        "autoplay_gifs": "Autoodtwarzanie GIF'ów",
+        "autoplay_videos": "Autoodtwarzanie filmów",
         "big_emoji": "Aktywuj duże emoji na czacie",
         "code_block_expand_default": "Domyślnie rozwijaj bloki kodu",
         "code_block_line_numbers": "Pokazuj numery wierszy w blokach kodu",
-        "disable_historical_profile": "Pokaż bieżące zdjęcie i nazwę użytkowników w historii wiadomości",
+        "disable_historical_profile": "Pokaż aktualne zdjęcie i nazwę użytkowników w historii wiadomości",
         "discovery": {
             "title": "Jak Cię znaleźć"
         },
-        "emoji_autocomplete": "Włącz podpowiedzi Emoji podczas pisania",
+        "emoji_autocomplete": "Włącz podpowiedzi emoji podczas pisania",
         "enable_markdown": "Włącz Markdown",
         "enable_markdown_description": "Rozpocznij wiadomość z <code>/plain</code>, aby nie zawierała markdownu.",
         "encryption": {
@@ -2918,7 +2918,7 @@
         },
         "send_read_receipts": "Wysyłaj potwierdzenia przeczytania",
         "send_read_receipts_unsupported": "Twój serwer nie wspiera wyłączenia wysyłania potwierdzeń przeczytania.",
-        "send_typing_notifications": "Wyślij powiadomienia o pisaniu",
+        "send_typing_notifications": "Wysyłaj powiadomienia o pisaniu",
         "sessions": {
             "best_security_note": "Sprawdź swoje urządzenia i usuń te, których nie rozpoznajesz lub których już nie używasz.",
             "confirm_sign_out": {
@@ -3030,7 +3030,7 @@
         "show_join_leave": "Pokaż wiadomości dołączenia/opuszczenia pokoju (nie dotyczy wiadomości zaproszenia/wyrzucenia/banów)",
         "show_message_previews": "Pokaż podglądy wiadomości",
         "show_nsfw_content": "Pokaż zawartość NSFW",
-        "show_people_sections": "Pokazuj ludzi w sekcji",
+        "show_people_sections": "Pokaż osoby w osobnej sekcji",
         "show_read_receipts": "Pokaż potwierdzenia odczytania wysyłane przez innych użytkowników",
         "show_redaction_placeholder": "Pokaż symbol zastępczy dla usuniętych wiadomości",
         "show_sections": "Pokaż sekcje",

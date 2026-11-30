@@ -485,7 +485,7 @@
         "disabled_by_homeserver": "已被账户提供者禁用",
         "edited": "已编辑",
         "email_address": "邮件地址",
-        "emoji": "表情符号",
+        "emoji": "Emoji",
         "encrypted": "已加密",
         "error": "错误",
         "faq": "常见问答集",
@@ -741,7 +741,7 @@
     },
     "credits": {
         "default_cover_photo": "<photo>默认封面照片</photo> © <author>Jesús Roncero</author>，根据 <terms>CC-BY-SA 4.0</terms> 的条款使用。",
-        "twemoji": "<twemoji>Twemoji</twemoji> Emoji 艺术 © <author>Twitter, Inc 及其他贡献者</author> 根据 <terms>CC-BY 4.0</terms> 的条款使用。",
+        "twemoji": "根据 <terms>CC-BY 4.0</terms> 的条款使用包括 <twemoji>Twemoji</twemoji> Emoji 艺术，© <author>Twitter, Inc 及其他贡献者</author>在内以及 <sable>Sable</sable> 的额外贡献。",
         "twemoji_colr": "<colr>twemoji-colr</colr> 样式 © <author>Mozilla Foundation</author>，根据 <terms>Apache 2.0</terms> 的条款使用。"
     },
     "decline_invitation_dialog": {

@@ -744,7 +744,7 @@
     },
     "credits": {
         "default_cover_photo": "Det <photo>förvalda omslagsfotot</photo> är © <author>Jesús Roncero</author> och används under villkoren i <terms>CC-BY-SA 4.0</terms>.",
-        "twemoji": "Emojigrafiken <twemoji>Twemoji</twemoji> är © <author>Twitter, Inc och andra bidragsgivare</author> och används under villkoren i <terms>CC-BY 4.0</terms>.",
+        "twemoji": "<twemoji>Twemoji</twemoji> emoji-konsten är © <author>Twitter, Inc och andra bidragsgivare</author> och används enligt villkoren i <terms>CC-BY 4.0</terms> med ytterligare bidrag från <sable>Sable</sable>.",
         "twemoji_colr": "Teckensnittet <colr>twemoji-colr</colr> är © <author>Mozilla Foundation</author> och används under villkoren för <terms>Apache 2.0</terms>."
     },
     "decline_invitation_dialog": {
@@ -2553,6 +2553,12 @@
                 "description": "Detta gör att du kan se din chatthistorik på alla nya enheter och krävs för säkerhetskopiering av chattar och digital identitet. <a>Läs mer</a>",
                 "recovery_requires_key_storage": "Nyckellagring måste vara aktiverad för att konfigurera återställning",
                 "title": "Nyckellagring"
+            },
+            "offline_device": {
+                "offline_device_active": "Aktiv",
+                "offline_device_description": "Med funktionen för offlineenheter kan du ta emot krypterade meddelanden även när du inte är inloggad på någon enhet.",
+                "offline_device_not_available": "Ej tillgänglig",
+                "title": "Enhet i offline-läge"
             },
             "recovery": {
                 "backup_set_up_hint": "För att ändra din återställningsnyckel, gå till <b>Inställningar → Kryptering → Säkerhetskopiering</b>",

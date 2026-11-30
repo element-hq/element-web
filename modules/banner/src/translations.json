@@ -1,4 +1,12 @@
 {
+    "be": {
+        "close_label": "Закрыць меню",
+        "logo_alt": "Лагатып партала",
+        "logo_link_label": "Паказаць партал",
+        "menu_label": "Меню",
+        "trigger_label": "Паказаць меню",
+        "univention_error": "Не ўдалося атрымаць цэнтральную навігацыю з партала"
+    },
     "de_DE": {
         "close_label": "Menü schließen",
         "logo_alt": "Portal Logo",
