@@ -511,6 +511,79 @@ describe("stripFileMetadata", () => {
         });
     });
 
+    describe.each([
+        ["little-endian", "photo.tif"],
+        ["big-endian", "photo-be.tif"],
+    ])("%s TIFF", (_, name) => {
+        /** Lists the tags of the first IFD of a TIFF, and the IFDs it points to, keyed by IFD name. */
+        function tiffTags(bytes: Uint8Array): Record<string, number[]> {
+            const view = dataView(bytes);
+            const littleEndian = bytes[0] === 0x49;
+            const tags = (offset: number): number[] =>
+                Array.from({ length: view.getUint16(offset, littleEndian) }, (_, i) =>
+                    view.getUint16(offset + 2 + i * 12, littleEndian),
+                );
+            const pointer = (offset: number, tag: number): number | undefined => {
+                const index = tags(offset).indexOf(tag);
+                return index === -1 ? undefined : view.getUint32(offset + 2 + index * 12 + 8, littleEndian);
+            };
+            const ifd0 = view.getUint32(4, littleEndian);
+            const result: Record<string, number[]> = { ifd0: tags(ifd0) };
+            const exif = pointer(ifd0, 0x8769);
+            if (exif !== undefined) {
+                result.exif = tags(exif);
+                const interop = pointer(exif, 0xa005);
+                if (interop !== undefined) result.interop = tags(interop);
+            }
+            return result;
+        }
+
+        it("removes metadata tags in place, keeping those needed to display the image", async () => {
+            const original = await bytesOf(fixture(name, "image/tiff"));
+            const stripped = await stripFileMetadata(fixture(name, "image/tiff"));
+            const bytes = await bytesOf(stripped);
+
+            expect(containsAscii(original, "LeakyMake")).toBe(true);
+            expect(bytes.length).toBe(original.length);
+            expect(containsAscii(bytes, "Leaky")).toBe(false);
+
+            const tags = tiffTags(bytes);
+            // No Make, Model, Software, Artist, ImageDescription, DateTime, HostComputer, XMP, IPTC or GPS.
+            for (const tag of [0x010f, 0x0110, 0x0131, 0x013b, 0x010e, 0x0132, 0x013c, 0x02bc, 0x83bb, 0x8825]) {
+                expect(tags.ifd0).not.toContain(tag);
+            }
+            expect(tags.ifd0).toEqual(expect.arrayContaining([0x0100, 0x0101, 0x0111, 0x0117]));
+            if (name === "photo.tif") {
+                expect(tags.ifd0).toContain(ORIENTATION_TAG);
+                expect(tags.exif).toEqual([0x9000, COLOR_SPACE_TAG, 0xa005]);
+                expect(tags.interop).toEqual([INTEROP_INDEX_TAG, 0x0002]);
+            }
+
+            // The image data has not moved.
+            const view = dataView(bytes);
+            const littleEndian = bytes[0] === 0x49;
+            const ifd0 = view.getUint32(4, littleEndian);
+            const stripOffsetsIndex = tags.ifd0.indexOf(0x0111);
+            const stripOffset = view.getUint32(ifd0 + 2 + stripOffsetsIndex * 12 + 8, littleEndian);
+            expect(bytes.subarray(stripOffset)).toEqual(original.subarray(stripOffset));
+
+            await expect(stripFileMetadata(stripped)).resolves.toBe(stripped);
+        });
+    });
+
+    describe("TIFF", () => {
+        it("rejects BigTIFF", async () => {
+            const file = new File([latin1("II+\0\x08\0\0\0\0\0\0\0\0\0\0\0")], "a.tif", { type: "image/tiff" });
+            await expect(stripFileMetadata(file)).rejects.toThrow("BigTIFF");
+        });
+
+        it("rejects an IFD which runs past the end of the file", async () => {
+            const bytes = await bytesOf(fixture("photo.tif", "image/tiff"));
+            const file = new File([bytes.subarray(0, 40)], "a.tif", { type: "image/tiff" });
+            await expect(stripFileMetadata(file)).rejects.toBeInstanceOf(MetadataStripError);
+        });
+    });
+
     describe("BMP", () => {
         /** Builds a 1x1 BMP with a BITMAPV5HEADER and the given colour space and profile. */
         function bmp(colourSpace: string, profile: string, reserved = 0): Uint8Array<ArrayBuffer> {
@@ -601,6 +674,7 @@ describe("canStripFileMetadata", () => {
         "image/apng",
         "image/webp",
         "image/gif",
+        "image/tiff",
         "image/bmp",
         "image/heic",
         "image/avif",
@@ -616,16 +690,10 @@ describe("canStripFileMetadata", () => {
         expect(canStripFileMetadata(type)).toBe(true);
     });
 
-    it.each([
-        "text/plain",
-        "application/pdf",
-        "video/webm",
-        "image/svg+xml",
-        "image/tiff",
-        "image/x-icon",
-        "",
-        "constructor",
-    ])("does not support %s", (type) => {
-        expect(canStripFileMetadata(type)).toBe(false);
-    });
+    it.each(["text/plain", "application/pdf", "video/webm", "image/svg+xml", "image/x-icon", "", "constructor"])(
+        "does not support %s",
+        (type) => {
+            expect(canStripFileMetadata(type)).toBe(false);
+        },
+    );
 });

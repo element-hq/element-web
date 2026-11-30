@@ -14,6 +14,7 @@ import { stripJxlMetadata } from "./stripJxlMetadata";
 import { MetadataStripError } from "./MetadataStripError";
 import { stripMp3Metadata } from "./stripMp3Metadata";
 import { stripPngMetadata } from "./stripPngMetadata";
+import { stripTiffMetadata } from "./stripTiffMetadata";
 import { stripWavMetadata } from "./stripWavMetadata";
 import { stripWebpMetadata } from "./stripWebpMetadata";
 
@@ -34,6 +35,7 @@ const STRIP_IMPLEMENTATIONS = new Map<string, StripImplementation>([
     ["image/apng", stripPngMetadata],
     ["image/webp", stripWebpMetadata],
     ["image/gif", stripGifMetadata],
+    ["image/tiff", stripTiffMetadata],
     ["image/bmp", stripBmpMetadata],
     ["image/x-bmp", stripBmpMetadata],
     ["image/x-ms-bmp", stripBmpMetadata],
