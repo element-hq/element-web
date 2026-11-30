@@ -11,7 +11,13 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { render } from "test-utils-rtl";
 import { stubClient } from "test-utils";
 import React from "react";
-import { type Capability, EventDirection, WidgetEventCapability, WidgetKind } from "matrix-widget-api";
+import {
+    type Capability,
+    EventDirection,
+    MatrixCapabilities,
+    WidgetEventCapability,
+    WidgetKind,
+} from "matrix-widget-api";
 import { MsgType } from "matrix-js-sdk/src/matrix";
 
 import { CapabilityText } from "./CapabilityText";
@@ -210,6 +216,26 @@ describe("CapabilityText", () => {
             const cap = WidgetEventCapability.forStateEvent(Send, "m.room.topic").raw;
             expect(CapabilityText.for(cap, WidgetKind.Room)).toEqual({ primary: "Change the topic of this room" });
         });
+    });
+
+    it.each([
+        [MatrixCapabilities.MSC4039UploadFile, "Upload files to the media repository"],
+        [MatrixCapabilities.Screenshots, "Share screenshots of itself"],
+        [MatrixCapabilities.RequiresClient, "Stay in the room instead of opening in a separate tab"],
+        [MatrixCapabilities.MSC3846TurnServers, "Use your homeserver's servers to connect calls"],
+        [MatrixCapabilities.MSC3973UserDirectorySearch, "Search the user directory"],
+        [MatrixCapabilities.MSC4157SendDelayedEvent, "Schedule events to be sent as you later"],
+        [MatrixCapabilities.MSC4157UpdateDelayedEvent, "Change or cancel events scheduled to be sent as you"],
+        [MatrixCapabilities.MSC4407SendStickyEvent, "Send temporary status updates as you"],
+        [MatrixCapabilities.MSC4407ReceiveStickyEvent, "See temporary status updates from other people"],
+        [MatrixCapabilities.MSC4515RtcTransports, "See which call services your homeserver offers"],
+        [MatrixCapabilities.MSC4533RtcLivekitGetToken, "Connect to your homeserver's call service as you"],
+        [
+            MatrixCapabilities.MSC4533RtcLivekitDelegateDelayedLeave,
+            "Ask your homeserver's call service to remove you from calls if you disconnect",
+        ],
+    ])("describes the %s capability", (capability, expected) => {
+        expect(CapabilityText.for(capability, WidgetKind.Room)).toEqual({ primary: expected });
     });
 
     it("names an unknown capability", () => {

@@ -69,6 +69,43 @@ export class CapabilityText {
         [MatrixCapabilities.MSC4039DownloadFile]: {
             [GENERIC_WIDGET_KIND]: _td("widget|capability|download_file"),
         },
+        [MatrixCapabilities.MSC4039UploadFile]: {
+            [GENERIC_WIDGET_KIND]: _td("widget|capability|upload_file"),
+        },
+        [MatrixCapabilities.Screenshots]: {
+            [GENERIC_WIDGET_KIND]: _td("widget|capability|screenshots"),
+        },
+        // Same value as MatrixCapabilities.RequiresClient
+        [ElementWidgetCapabilities.RequiresClient]: {
+            [GENERIC_WIDGET_KIND]: _td("widget|capability|requires_client"),
+        },
+        [MatrixCapabilities.MSC3846TurnServers]: {
+            [GENERIC_WIDGET_KIND]: _td("widget|capability|turn_servers"),
+        },
+        [MatrixCapabilities.MSC3973UserDirectorySearch]: {
+            [GENERIC_WIDGET_KIND]: _td("widget|capability|user_directory_search"),
+        },
+        [MatrixCapabilities.MSC4157SendDelayedEvent]: {
+            [GENERIC_WIDGET_KIND]: _td("widget|capability|send_delayed_events"),
+        },
+        [MatrixCapabilities.MSC4157UpdateDelayedEvent]: {
+            [GENERIC_WIDGET_KIND]: _td("widget|capability|update_delayed_events"),
+        },
+        [MatrixCapabilities.MSC4407SendStickyEvent]: {
+            [GENERIC_WIDGET_KIND]: _td("widget|capability|send_sticky_events"),
+        },
+        [MatrixCapabilities.MSC4407ReceiveStickyEvent]: {
+            [GENERIC_WIDGET_KIND]: _td("widget|capability|receive_sticky_events"),
+        },
+        [MatrixCapabilities.MSC4515RtcTransports]: {
+            [GENERIC_WIDGET_KIND]: _td("widget|capability|rtc_transports"),
+        },
+        [MatrixCapabilities.MSC4533RtcLivekitGetToken]: {
+            [GENERIC_WIDGET_KIND]: _td("widget|capability|rtc_get_token"),
+        },
+        [MatrixCapabilities.MSC4533RtcLivekitDelegateDelayedLeave]: {
+            [GENERIC_WIDGET_KIND]: _td("widget|capability|rtc_delegate_delayed_leave"),
+        },
     };
 
     private static stateSendRecvCaps: SendRecvStaticCapText = {
