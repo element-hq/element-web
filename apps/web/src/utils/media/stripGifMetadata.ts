@@ -28,12 +28,12 @@ function colourTableSize(packed: number): number {
  * Returns the offset just past a run of data sub-blocks, which ends with an empty block.
  */
 function skipSubBlocks(bytes: Uint8Array, offset: number): number {
-    for (;;) {
-        if (offset >= bytes.length) throw new MetadataStripError("Unexpected end of file");
+    while (offset < bytes.length) {
         const size = bytes[offset];
         offset += 1 + size;
         if (size === 0) return offset;
     }
+    throw new MetadataStripError("Unexpected end of file");
 }
 
 /**
@@ -53,15 +53,8 @@ export async function stripGifMetadata(file: File): Promise<File> {
     const parts: FilePart[] = [file.slice(0, offset)];
     let changed = false;
 
-    for (;;) {
-        if (offset >= bytes.length) throw new MetadataStripError("Unexpected end of file");
+    while (offset < bytes.length && bytes[offset] !== TRAILER) {
         const introducer = bytes[offset];
-
-        if (introducer === TRAILER) {
-            parts.push(file.slice(offset, offset + 1));
-            if (offset + 1 < bytes.length) changed = true;
-            break;
-        }
 
         if (introducer === IMAGE_SEPARATOR) {
             if (offset + 10 > bytes.length) throw new MetadataStripError("Unexpected end of file");
@@ -90,6 +83,11 @@ export async function stripGifMetadata(file: File): Promise<File> {
         }
         offset = end;
     }
+
+    if (offset >= bytes.length) throw new MetadataStripError("Unexpected end of file");
+    parts.push(file.slice(offset, offset + 1));
+    // Anything after the trailer is not part of the image, so is dropped.
+    if (offset + 1 < bytes.length) changed = true;
 
     return changed ? assembleFile(file, parts) : file;
 }
