@@ -411,6 +411,45 @@ describe("stripFileMetadata", () => {
         });
     });
 
+    describe("JPEG XL", () => {
+        function box(type: string, payload: string): Uint8Array<ArrayBuffer> {
+            const bytes = new Uint8Array(8 + payload.length);
+            dataView(bytes).setUint32(0, bytes.length);
+            bytes.set(Buffer.from(type + payload, "latin1"), 4);
+            return bytes;
+        }
+        const signature = box("JXL ", "\r\n\x87\n");
+        const ftyp = box("ftyp", "jxl \0\0\0\0jxl ");
+        const codestream = box("jxlc", "\xff\x0afake-codestream");
+
+        it("removes metadata boxes from the container", async () => {
+            const file = new File(
+                [
+                    signature,
+                    ftyp,
+                    box("Exif", "\0\0\0\0LeakyExif"),
+                    box("xml ", "LeakyXmp"),
+                    box("brob", "Exif..."),
+                    codestream,
+                ],
+                "a.jxl",
+                { type: "image/jxl" },
+            );
+            const bytes = await bytesOf(await stripFileMetadata(file));
+            expect(bytes).toEqual(concatBytes(signature, ftyp, codestream));
+        });
+
+        it("returns a bare codestream unchanged", async () => {
+            const file = new File([latin1("\xff\x0afake-codestream")], "a.jxl", { type: "image/jxl" });
+            await expect(stripFileMetadata(file)).resolves.toBe(file);
+        });
+
+        it("returns a container without metadata unchanged", async () => {
+            const file = new File([signature, ftyp, codestream], "a.jxl", { type: "image/jxl" });
+            await expect(stripFileMetadata(file)).resolves.toBe(file);
+        });
+    });
+
     describe("MP3", () => {
         it("removes ID3v2 and ID3v1 tags", async () => {
             const stripped = await stripFileMetadata(fixture("audio.mp3", "audio/mpeg"));
@@ -565,6 +604,7 @@ describe("canStripFileMetadata", () => {
         "image/bmp",
         "image/heic",
         "image/avif",
+        "image/jxl",
         "video/mp4",
         "video/quicktime",
         "audio/mp4",
@@ -582,7 +622,6 @@ describe("canStripFileMetadata", () => {
         "video/webm",
         "image/svg+xml",
         "image/tiff",
-        "image/jxl",
         "image/x-icon",
         "",
         "constructor",
