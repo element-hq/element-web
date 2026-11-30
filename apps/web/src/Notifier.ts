@@ -48,6 +48,8 @@ import ToastStore from "./stores/ToastStore";
 import { stripPlainReply } from "./utils/Reply";
 import { BackgroundAudio } from "./audio/BackgroundAudio";
 import { type MatrixDispatcher } from "./dispatcher/dispatcher.ts";
+import { shouldShowComponent } from "./customisations/helpers/UIComponents";
+import { UIComponent } from "./settings/UIFeature";
 
 /*
  * Dispatches:
@@ -474,6 +476,7 @@ export default class Notifier extends TypedEventEmitter<keyof EmittedEvents, Emi
         const isGuest = client.isGuest();
         return (
             !isGuest &&
+            shouldShowComponent(UIComponent.OnboardingToasts) &&
             this.supportsDesktopNotifications() &&
             !isPushNotifyDisabled() &&
             !this.isEnabled() &&
@@ -520,6 +523,8 @@ export default class Notifier extends TypedEventEmitter<keyof EmittedEvents, Emi
         if (!this.isSyncing) return; // don't alert for any messages initially
         if (ev.getSender() === this.sdkContext.client.getUserId()) return;
         if (data.timeline.getTimelineSet().threadListType !== null) return; // Ignore events on the thread list generated timelines
+        // The notification timeline set gets a second copy of each highlight already seen on its room's own timeline
+        if (data.timeline.getTimelineSet() === this.sdkContext.client.getNotifTimelineSet()) return;
 
         void this.sdkContext.client.decryptEventIfNeeded(ev);
 
