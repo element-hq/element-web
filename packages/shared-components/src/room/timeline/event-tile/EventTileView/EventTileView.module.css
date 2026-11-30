@@ -968,6 +968,11 @@
     &.stateOwnEvent .slotThreadInfo {
         margin-inline-start: auto;
         margin-inline-end: -11px;
+
+        /* A long reply preview stretches the slot to the full tile width, which
+           leaves the auto margin nothing to absorb, while the summary itself
+           stops at its maximum width. Keep it at the bubble edge in that case. */
+        justify-content: flex-end;
     }
 
     &:hover::before,
