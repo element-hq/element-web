@@ -139,6 +139,7 @@ Supported formats:
 - GIF
 - JPEG XL
 - BMP
+- TIFF
 - HEIC, HEIF and AVIF
 - MP4, QuickTime (MOV), M4V and 3GP video
 - M4A, MP3, FLAC and WAV audio
