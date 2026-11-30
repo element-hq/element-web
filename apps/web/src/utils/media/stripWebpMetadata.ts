@@ -10,11 +10,18 @@ import { buildExif, emptyExifFields, readExifDisplayFields } from "./exif";
 import { MetadataStripError } from "./MetadataStripError";
 import { buildRiffHeader, readRiffChunks } from "./riff";
 
-/** Chunks needed to decode an image. `EXIF`, `XMP` and anything unrecognised are dropped. */
+/**
+ * Chunks needed to decode an image: the extended format header (`VP8X`), lossy or lossless image data
+ * (`VP8 `, `VP8L`), the alpha channel (`ALPH`), animation settings and frames (`ANIM`, `ANMF`) and the colour
+ * profile (`ICCP`). `EXIF`, `XMP ` and anything unrecognised are dropped.
+ */
 const KEPT_CHUNKS = new Set(["VP8X", "VP8 ", "VP8L", "ALPH", "ANIM", "ANMF", "ICCP"]);
 
+/** Bits in the first byte of the `VP8X` chunk's data saying whether the file has `EXIF` and `XMP ` chunks. */
 const VP8X_EXIF_FLAG = 0x08;
 const VP8X_XMP_FLAG = 0x04;
+/** Offset of that flags byte within the `VP8X` chunk, after its 8-byte chunk header. */
+const VP8X_FLAGS_OFFSET = 8;
 
 /** Builds an `EXIF` chunk holding the given TIFF structure. */
 function buildExifChunk(tiff: Uint8Array): Uint8Array<ArrayBuffer> {
@@ -43,6 +50,7 @@ export async function stripWebpMetadata(file: File): Promise<File> {
     let originalExif: Uint8Array | undefined;
     let exifFields = emptyExifFields();
     let vp8xIndex: number | undefined;
+    // Anything after the end of the RIFF data is not part of the image, so is dropped.
     let changed = end < bytes.length;
 
     for (const chunk of chunks) {
@@ -50,6 +58,7 @@ export async function stripWebpMetadata(file: File): Promise<File> {
             if (chunk.id === "VP8X") vp8xIndex = parts.length;
             parts.push(bytes.subarray(chunk.offset, chunk.end));
         } else if (chunk.id === "EXIF" && originalExif === undefined) {
+            // The new `EXIF` chunk is built from the first one. Any others fall through to be dropped below.
             originalExif = bytes.subarray(chunk.offset, chunk.end);
             let tiff = bytes.subarray(chunk.dataOffset, chunk.dataOffset + chunk.size);
             // Some writers wrongly include the JPEG-style prefix.
@@ -62,8 +71,9 @@ export async function stripWebpMetadata(file: File): Promise<File> {
 
     let exif: Uint8Array<ArrayBuffer> | undefined;
     if (originalExif) {
+        // `buildExif` gives nothing if none of the fields which affect display were set, in which case the chunk
+        // is dropped entirely. Only the extended format, which starts with `VP8X`, can carry Exif.
         const tiff = buildExif(exifFields);
-        // Only the extended format can carry Exif.
         if (tiff && vp8xIndex !== undefined) {
             exif = buildExifChunk(tiff);
             // Metadata chunks belong after the image data.
@@ -79,7 +89,8 @@ export async function stripWebpMetadata(file: File): Promise<File> {
     // The extended format's header flags which metadata chunks are present, so they must match what we kept.
     if (vp8xIndex !== undefined) {
         const vp8x = parts[vp8xIndex].slice();
-        vp8x[8] = (vp8x[8] & ~(VP8X_EXIF_FLAG | VP8X_XMP_FLAG)) | (exif ? VP8X_EXIF_FLAG : 0);
+        vp8x[VP8X_FLAGS_OFFSET] =
+            (vp8x[VP8X_FLAGS_OFFSET] & ~(VP8X_EXIF_FLAG | VP8X_XMP_FLAG)) | (exif ? VP8X_EXIF_FLAG : 0);
         parts[vp8xIndex] = vp8x;
     }
 
