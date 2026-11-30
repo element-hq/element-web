@@ -1,4 +1,15 @@
 {
+    "be": {
+        "join_cta": "Далучыцца як госць",
+        "join_message": "Далучыцеся да пакоя, каб удзельнічаць",
+        "register_dialog_busy": "Стварэнне ўліковага запісу...",
+        "register_dialog_continue_label": "Працягнуць як госць",
+        "register_dialog_error": "Не ўдалося стварыць уліковы запіс.",
+        "register_dialog_existing_account": "У мяне ўжо ёсць уліковы запіс.",
+        "register_dialog_field_label": "Імя",
+        "register_dialog_register_username_label": "Імя карыстальніка",
+        "register_dialog_title": "Запытаць доступ"
+    },
     "de_DE": {
         "join_cta": "Als Gast beitreten",
         "join_message": "Treten Sie dem Raum bei, um teilzunehmen",
