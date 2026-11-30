@@ -99,11 +99,13 @@ function mockRoomTimeline(events: MatrixEvent[]): EventTimeline {
 }
 
 function createViewModel(initialEvent: MatrixEvent): LightboxNavigationViewModel {
-    return new LightboxNavigationViewModel({
+    const vm = new LightboxNavigationViewModel({
         client: mockClient,
         initialEvent,
         initialSrc: "blob:initial-src",
     });
+    vm.start();
+    return vm;
 }
 
 /** Wait until the timeline has loaded, which is when navigation becomes possible. */

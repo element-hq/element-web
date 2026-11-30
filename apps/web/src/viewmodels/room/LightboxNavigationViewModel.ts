@@ -122,9 +122,16 @@ export class LightboxNavigationViewModel
             this.mediaHelper?.destroy();
             this.mediaHelper = null;
         });
+    }
 
-        void this.resolveSrc(props.initialEvent);
-        void this.loadTimeline();
+    /**
+     * Start loading the initial image and the timeline around it. Call once the lightbox is shown.
+     */
+    public start(): void {
+        // In development, React can call this on a view model it has already disposed
+        if (this.isDisposed) return;
+        this.resolveSrc(this.props.initialEvent).catch((e) => logger.error("Failed to load the lightbox image", e));
+        this.loadTimeline().catch((e) => logger.error("Failed to load the timeline for the image lightbox", e));
     }
 
     public goToPrevious = async (): Promise<void> => {
@@ -309,7 +316,7 @@ export class LightboxNavigationViewModel
 
     private showImage(event: MatrixEvent): void {
         this.snapshot.merge({ currentEvent: event, name: eventToName(event), ...this.navigationState(event) });
-        void this.resolveSrc(event);
+        this.resolveSrc(event).catch((e) => logger.error("Failed to load the lightbox image", e));
     }
 
     /**
