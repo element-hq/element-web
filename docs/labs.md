@@ -115,9 +115,9 @@ Renders Element Call as a React component instead of a widget.
 
 ## Remove location and other metadata from uploads (`feature_strip_upload_metadata`)
 
-Removes metadata which could identify the sender from images, video and audio before they are uploaded. The media itself
-is not re-encoded, so its quality is unchanged, and the parts needed to display it correctly are kept: orientation,
-colour space, etc.
+Removes metadata which could identify the sender from images, video and audio before they are uploaded. The media
+itself is not re-encoded, so its quality is unchanged, and the parts needed to display it correctly are kept:
+orientation, colour space, etc.
 
 The upload dialog shows a "Remove location and other metadata" option, ticked by default, for files whose
 format is supported. Untick it to send a file exactly as it is. If the metadata can't be removed from a file
@@ -125,7 +125,7 @@ then it is not uploaded. Profile, room and space avatars are always stripped whi
 
 Supported formats:
 
-- JPEG
+- JPEG, including Ultra HDR photos with gain maps
 - PNG/APNG
 - WebP
 - GIF
@@ -137,4 +137,4 @@ Supported formats:
 - MP4, QuickTime (MOV), M4V and 3GP video
 - M4A, MP3, FLAC and WAV audio
 
-Other files, including other image, video and audio formats, are uploaded unchanged.
+Other files are uploaded unchanged.
