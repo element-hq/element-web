@@ -609,32 +609,62 @@ export class CapabilityText {
         },
         [MsgType.Image]: {
             [WidgetKind.Room]: {
-                [EventDirection.Send]: _td("widget|capability|send_images_this_room"),
-                [EventDirection.Receive]: _td("widget|capability|see_images_sent_this_room"),
+                [EventDirection.Send]: _td("widget|capability|send_media_this_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_media_sent_this_room"),
             },
             [GENERIC_WIDGET_KIND]: {
-                [EventDirection.Send]: _td("widget|capability|send_images_active_room"),
-                [EventDirection.Receive]: _td("widget|capability|see_images_sent_active_room"),
+                [EventDirection.Send]: _td("widget|capability|send_media_active_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_media_sent_active_room"),
             },
         },
         [MsgType.Video]: {
             [WidgetKind.Room]: {
-                [EventDirection.Send]: _td("widget|capability|send_videos_this_room"),
-                [EventDirection.Receive]: _td("widget|capability|see_videos_sent_this_room"),
+                [EventDirection.Send]: _td("widget|capability|send_media_this_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_media_sent_this_room"),
             },
             [GENERIC_WIDGET_KIND]: {
-                [EventDirection.Send]: _td("widget|capability|send_videos_active_room"),
-                [EventDirection.Receive]: _td("widget|capability|see_videos_sent_active_room"),
+                [EventDirection.Send]: _td("widget|capability|send_media_active_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_media_sent_active_room"),
+            },
+        },
+        [MsgType.Audio]: {
+            [WidgetKind.Room]: {
+                [EventDirection.Send]: _td("widget|capability|send_media_this_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_media_sent_this_room"),
+            },
+            [GENERIC_WIDGET_KIND]: {
+                [EventDirection.Send]: _td("widget|capability|send_media_active_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_media_sent_active_room"),
             },
         },
         [MsgType.File]: {
             [WidgetKind.Room]: {
-                [EventDirection.Send]: _td("widget|capability|send_files_this_room"),
-                [EventDirection.Receive]: _td("widget|capability|see_sent_files_this_room"),
+                [EventDirection.Send]: _td("widget|capability|send_media_this_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_media_sent_this_room"),
             },
             [GENERIC_WIDGET_KIND]: {
-                [EventDirection.Send]: _td("widget|capability|send_files_active_room"),
-                [EventDirection.Receive]: _td("widget|capability|see_sent_files_active_room"),
+                [EventDirection.Send]: _td("widget|capability|send_media_active_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_media_sent_active_room"),
+            },
+        },
+        [MsgType.Notice]: {
+            [WidgetKind.Room]: {
+                [EventDirection.Send]: _td("widget|capability|send_notices_this_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_notices_sent_this_room"),
+            },
+            [GENERIC_WIDGET_KIND]: {
+                [EventDirection.Send]: _td("widget|capability|send_notices_active_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_notices_sent_active_room"),
+            },
+        },
+        [MsgType.Location]: {
+            [WidgetKind.Room]: {
+                [EventDirection.Send]: _td("widget|capability|send_locations_this_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_locations_sent_this_room"),
+            },
+            [GENERIC_WIDGET_KIND]: {
+                [EventDirection.Send]: _td("widget|capability|send_locations_active_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_locations_sent_active_room"),
             },
         },
     };
