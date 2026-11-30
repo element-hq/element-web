@@ -301,6 +301,46 @@ for (const auth of ["mas", "legacy"] as const) {
                             await expect(page.getByRole("search")).not.toBeVisible();
                         },
                     );
+
+                    test(
+                        "should show a guest badge next to guests in the timeline and member list",
+                        { tag: ["@screenshot"] },
+                        async ({ page, homeserver, bot, user, testRoomId }) => {
+                            // Any user whose ID matches the guest prefix is shown as a guest
+                            const guest = await homeserver.registerUser("guest-jim", "pAs5w0rD!", "Jim");
+                            const room = encodeURIComponent(testRoomId);
+                            for (const member of [guest, user]) {
+                                await homeserver.csApi.request("POST", `/v3/rooms/${room}/invite`, bot.accessToken, {
+                                    user_id: member.userId,
+                                });
+                                await homeserver.csApi.request("POST", `/v3/join/${room}`, member.accessToken, {});
+                            }
+                            await homeserver.csApi.request(
+                                "PUT",
+                                `/v3/rooms/${room}/send/m.room.message/guest-message`,
+                                guest.accessToken,
+                                { msgtype: "m.text", body: "Hello from a guest" },
+                            );
+
+                            await page.goto(`/#/room/${testRoomId}`);
+                            const tile = page.getByRole("listitem").filter({ hasText: "Hello from a guest" });
+                            await expect(tile.getByText("Guest", { exact: true })).toBeVisible();
+                            await expect(tile).toMatchScreenshot("guest-badge-timeline.png", {
+                                // The timestamp changes on every run
+                                css: ".mx_MessageTimestamp { visibility: hidden; }",
+                            });
+
+                            await page.getByRole("button", { name: "Room info" }).first().click();
+                            const rightPanel = page.getByRole("complementary");
+                            await rightPanel.getByRole("menuitem", { name: "People" }).click();
+                            const guestTile = rightPanel.getByRole("option", { name: /Jim/ });
+                            await expect(guestTile.getByText("Guest", { exact: true })).toBeVisible();
+                            await expect(
+                                rightPanel.getByRole("option", { name: /Bot/ }).getByText("Guest"),
+                            ).toHaveCount(0);
+                            await expect(guestTile).toMatchScreenshot("guest-badge-member-list.png");
+                        },
+                    );
                 } else {
                     test("should show the module login ux", { tag: ["@screenshot"] }, async ({ page }) => {
                         const button = page.getByRole("button", { name: "Join as guest", exact: true });

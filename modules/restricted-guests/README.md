@@ -24,6 +24,10 @@ In order to make the feature work, **knocking has to be enabled** via config.jso
 
 If you want to make it more obvious to users how to copy the link, you can modify the link a user gets from "Copy link" in the right sidebar by using `permalink_prefix` in config.json. If you don't do that, users will have to copy the URL from the address bar.
 
+## Guest badge
+
+Guests (users whose Matrix ID starts with `guest_user_prefix`) are shown with a "Guest" badge next to their name in the timeline and in the room member list.
+
 ## Copyright & License
 
 Copyright (c) 2025 New Vector Ltd
