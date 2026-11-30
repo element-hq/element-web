@@ -11,9 +11,13 @@ import { vi, describe, it, expect, beforeEach } from "vitest";
 import { render, screen } from "test-utils-rtl";
 import { stubClient } from "test-utils";
 import React from "react";
+import userEvent from "@testing-library/user-event";
 import { WidgetKind } from "matrix-widget-api";
 
-import WidgetCapabilitiesPromptDialog from "./WidgetCapabilitiesPromptDialog";
+import { WidgetCapabilitiesPromptDialog } from "./WidgetCapabilitiesPromptDialog";
+
+const RECEIVE_MESSAGES = "org.matrix.msc2762.receive.event:m.room.message";
+const NAVIGATE = "org.matrix.msc2931.navigate";
 
 describe("WidgetCapabilitiesPromptDialog", () => {
     const onFinished = vi.fn();
@@ -23,104 +27,40 @@ describe("WidgetCapabilitiesPromptDialog", () => {
         onFinished.mockClear();
     });
 
-    describe("capability sorting", () => {
-        it("should sort non-timeline capabilities before timeline capabilities", () => {
-            // Create a mix of timeline and non-timeline capabilities
-            const capabilities = new Set([
-                "org.matrix.msc2762.timeline:*",
-                "org.matrix.msc2762.receive.event:m.room.message",
-                "org.matrix.msc2762.timeline:!room:example.com",
-                "org.matrix.msc2931.navigate",
-                "org.matrix.msc2762.receive.state_event:m.room.member#@user:example.com",
-            ]);
+    function renderDialog(): void {
+        render(
+            <WidgetCapabilitiesPromptDialog
+                requestedCapabilities={new Set([RECEIVE_MESSAGES, NAVIGATE])}
+                widgetKind={WidgetKind.Room}
+                onFinished={onFinished}
+            />,
+        );
+    }
 
-            const { container } = render(
-                <WidgetCapabilitiesPromptDialog
-                    requestedCapabilities={capabilities}
-                    widgetKind={WidgetKind.Room}
-                    onFinished={onFinished}
-                />,
-            );
+    it("shows a checkbox for each requested capability", () => {
+        renderDialog();
 
-            const checkboxes = container.querySelectorAll(".mx_WidgetCapabilitiesPromptDialog_cap");
+        expect(screen.getByRole("dialog", { name: "Approve widget permissions" })).toBeInTheDocument();
+        expect(screen.getAllByRole("checkbox")).toHaveLength(2);
+    });
 
-            // Verify that we have all the capabilities rendered
-            expect(checkboxes.length).toBe(5);
+    it("finishes with the capabilities the user left ticked", async () => {
+        const user = userEvent.setup();
+        renderDialog();
 
-            // The dialog should render successfully with the mixed capabilities
-            expect(screen.getByText("Approve widget permissions")).toBeInTheDocument();
-        });
+        await user.click(screen.getAllByRole("checkbox")[0]);
+        await user.click(screen.getByRole("button", { name: "Approve" }));
 
-        it("should sort capabilities lexicographically within the same type", () => {
-            // Create multiple non-timeline capabilities
-            const capabilities = new Set([
-                "org.matrix.msc2931.navigate",
-                "org.matrix.msc2762.receive.event:m.room.message",
-                "org.matrix.msc2762.receive.state_event:m.room.member",
-            ]);
+        expect(onFinished).toHaveBeenCalledWith({ approved: [NAVIGATE], remember: true });
+    });
 
-            render(
-                <WidgetCapabilitiesPromptDialog
-                    requestedCapabilities={capabilities}
-                    widgetKind={WidgetKind.Room}
-                    onFinished={onFinished}
-                />,
-            );
+    it("finishes with nothing approved when the user declines all", async () => {
+        const user = userEvent.setup();
+        renderDialog();
 
-            // The dialog should render without errors and show the capabilities
-            expect(screen.getByText("Approve widget permissions")).toBeInTheDocument();
-        });
+        await user.click(screen.getByRole("switch", { name: "Remember my selection for this widget" }));
+        await user.click(screen.getByRole("button", { name: "Decline All" }));
 
-        it("should handle only timeline capabilities", () => {
-            const capabilities = new Set([
-                "org.matrix.msc2762.timeline:!room1:example.com",
-                "org.matrix.msc2762.timeline:!room2:example.com",
-                "org.matrix.msc2762.timeline:*",
-            ]);
-
-            const { container } = render(
-                <WidgetCapabilitiesPromptDialog
-                    requestedCapabilities={capabilities}
-                    widgetKind={WidgetKind.Room}
-                    onFinished={onFinished}
-                />,
-            );
-
-            const checkboxes = container.querySelectorAll(".mx_WidgetCapabilitiesPromptDialog_cap");
-            expect(checkboxes.length).toBe(3);
-        });
-
-        it("should handle only non-timeline capabilities", () => {
-            const capabilities = new Set([
-                "org.matrix.msc2931.navigate",
-                "org.matrix.msc2762.receive.event:m.room.message",
-            ]);
-
-            const { container } = render(
-                <WidgetCapabilitiesPromptDialog
-                    requestedCapabilities={capabilities}
-                    widgetKind={WidgetKind.Room}
-                    onFinished={onFinished}
-                />,
-            );
-
-            const checkboxes = container.querySelectorAll(".mx_WidgetCapabilitiesPromptDialog_cap");
-            expect(checkboxes.length).toBe(2);
-        });
-
-        it("should handle empty capabilities", () => {
-            const capabilities = new Set<string>([]);
-
-            const { container } = render(
-                <WidgetCapabilitiesPromptDialog
-                    requestedCapabilities={capabilities}
-                    widgetKind={WidgetKind.Room}
-                    onFinished={onFinished}
-                />,
-            );
-
-            const checkboxes = container.querySelectorAll(".mx_WidgetCapabilitiesPromptDialog_cap");
-            expect(checkboxes.length).toBe(0);
-        });
+        expect(onFinished).toHaveBeenCalledWith({ approved: [], remember: false });
     });
 });
