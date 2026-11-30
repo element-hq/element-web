@@ -119,6 +119,74 @@ export class CapabilityText {
         },
     };
 
+    // Keyed by msgtype. Only covers common message types; others get a generic string naming the msgtype.
+    private static msgTypeSendRecvCaps: SendRecvStaticCapText = {
+        [MsgType.Text]: {
+            [WidgetKind.Room]: {
+                [EventDirection.Send]: _td("widget|capability|send_text_messages_this_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_text_messages_sent_this_room"),
+            },
+            [GENERIC_WIDGET_KIND]: {
+                [EventDirection.Send]: _td("widget|capability|send_text_messages_active_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_text_messages_sent_active_room"),
+            },
+        },
+        [MsgType.Emote]: {
+            [WidgetKind.Room]: {
+                [EventDirection.Send]: _td("widget|capability|send_emotes_this_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_sent_emotes_this_room"),
+            },
+            [GENERIC_WIDGET_KIND]: {
+                [EventDirection.Send]: _td("widget|capability|send_emotes_active_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_sent_emotes_active_room"),
+            },
+        },
+        [MsgType.Image]: {
+            [WidgetKind.Room]: {
+                [EventDirection.Send]: _td("widget|capability|send_images_this_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_images_sent_this_room"),
+            },
+            [GENERIC_WIDGET_KIND]: {
+                [EventDirection.Send]: _td("widget|capability|send_images_active_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_images_sent_active_room"),
+            },
+        },
+        [MsgType.Video]: {
+            [WidgetKind.Room]: {
+                [EventDirection.Send]: _td("widget|capability|send_videos_this_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_videos_sent_this_room"),
+            },
+            [GENERIC_WIDGET_KIND]: {
+                [EventDirection.Send]: _td("widget|capability|send_videos_active_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_videos_sent_active_room"),
+            },
+        },
+        [MsgType.File]: {
+            [WidgetKind.Room]: {
+                [EventDirection.Send]: _td("widget|capability|send_files_this_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_sent_files_this_room"),
+            },
+            [GENERIC_WIDGET_KIND]: {
+                [EventDirection.Send]: _td("widget|capability|send_files_active_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_sent_files_active_room"),
+            },
+        },
+    };
+
+    /**
+     * Look up static text for a type in one of the send/receive tables, preferring the text for the widget's
+     * kind and falling back to the generic text.
+     */
+    private static staticTextFor(
+        table: SendRecvStaticCapText,
+        type: string,
+        kind: WidgetKind,
+        direction: EventDirection,
+    ): TranslationKey | undefined {
+        const textForKind = table[type];
+        return (textForKind?.[kind] || textForKind?.[GENERIC_WIDGET_KIND])?.[direction];
+    }
+
     private static bylineFor(eventCap: WidgetEventCapability): TranslatedString {
         if (eventCap.kind === EventKind.State) {
             return !eventCap.keyStr
@@ -192,15 +260,10 @@ export class CapabilityText {
                 eventCap.kind === EventKind.State
                     ? CapabilityText.stateSendRecvCaps
                     : CapabilityText.nonStateSendRecvCaps;
-            if (evSendRecv[eventCap.eventType]) {
-                const textForKind = evSendRecv[eventCap.eventType];
-                const textForDirection = textForKind?.[kind] || textForKind?.[GENERIC_WIDGET_KIND];
-                if (textForDirection?.[eventCap.direction]) {
-                    return {
-                        primary: _t(textForDirection[eventCap.direction]),
-                        // no byline because we would have already represented the event properly
-                    };
-                }
+            const staticText = CapabilityText.staticTextFor(evSendRecv, eventCap.eventType, kind, eventCap.direction);
+            if (staticText) {
+                // no byline because we would have already represented the event properly
+                return { primary: _t(staticText) };
             }
 
             // We don't have anything simple, so just return a generic string for the event cap
@@ -277,7 +340,7 @@ export class CapabilityText {
     }
 
     private static forRoomMessageCap(eventCap: WidgetEventCapability, kind: WidgetKind): TranslatedCapabilityText {
-        // First handle the case of "all messages" to make the switch later on a bit clearer
+        // First handle the case of "all messages", which has no msgtype
         if (!eventCap.keyStr) {
             if (eventCap.direction === EventDirection.Send) {
                 return {
@@ -296,143 +359,62 @@ export class CapabilityText {
             }
         }
 
-        // Now handle all the message types we care about. There are more message types available, however
-        // they are not as common so we don't bother rendering them. They'll fall into the generic case.
-        switch (eventCap.keyStr) {
-            case MsgType.Text: {
-                if (eventCap.direction === EventDirection.Send) {
-                    return {
-                        primary:
-                            kind === WidgetKind.Room
-                                ? _t("widget|capability|send_text_messages_this_room")
-                                : _t("widget|capability|send_text_messages_active_room"),
-                    };
-                } else {
-                    return {
-                        primary:
-                            kind === WidgetKind.Room
-                                ? _t("widget|capability|see_text_messages_sent_this_room")
-                                : _t("widget|capability|see_text_messages_sent_active_room"),
-                    };
-                }
+        // Use friendly text for the message types we know about. Other message types fall back to a generic
+        // string naming the msgtype.
+        const msgTypeText = CapabilityText.staticTextFor(
+            CapabilityText.msgTypeSendRecvCaps,
+            eventCap.keyStr,
+            kind,
+            eventCap.direction,
+        );
+        if (msgTypeText) return { primary: _t(msgTypeText) };
+
+        let primary: TranslatedString;
+        if (eventCap.direction === EventDirection.Send) {
+            if (kind === WidgetKind.Room) {
+                primary = _t(
+                    "widget|capability|send_msgtype_this_room",
+                    {
+                        msgtype: eventCap.keyStr,
+                    },
+                    {
+                        b: (sub) => <strong>{sub}</strong>,
+                    },
+                );
+            } else {
+                primary = _t(
+                    "widget|capability|send_msgtype_active_room",
+                    {
+                        msgtype: eventCap.keyStr,
+                    },
+                    {
+                        b: (sub) => <strong>{sub}</strong>,
+                    },
+                );
             }
-            case MsgType.Emote: {
-                if (eventCap.direction === EventDirection.Send) {
-                    return {
-                        primary:
-                            kind === WidgetKind.Room
-                                ? _t("widget|capability|send_emotes_this_room")
-                                : _t("widget|capability|send_emotes_active_room"),
-                    };
-                } else {
-                    return {
-                        primary:
-                            kind === WidgetKind.Room
-                                ? _t("widget|capability|see_sent_emotes_this_room")
-                                : _t("widget|capability|see_sent_emotes_active_room"),
-                    };
-                }
-            }
-            case MsgType.Image: {
-                if (eventCap.direction === EventDirection.Send) {
-                    return {
-                        primary:
-                            kind === WidgetKind.Room
-                                ? _t("widget|capability|send_images_this_room")
-                                : _t("widget|capability|send_images_active_room"),
-                    };
-                } else {
-                    return {
-                        primary:
-                            kind === WidgetKind.Room
-                                ? _t("widget|capability|see_images_sent_this_room")
-                                : _t("widget|capability|see_images_sent_active_room"),
-                    };
-                }
-            }
-            case MsgType.Video: {
-                if (eventCap.direction === EventDirection.Send) {
-                    return {
-                        primary:
-                            kind === WidgetKind.Room
-                                ? _t("widget|capability|send_videos_this_room")
-                                : _t("widget|capability|send_videos_active_room"),
-                    };
-                } else {
-                    return {
-                        primary:
-                            kind === WidgetKind.Room
-                                ? _t("widget|capability|see_videos_sent_this_room")
-                                : _t("widget|capability|see_videos_sent_active_room"),
-                    };
-                }
-            }
-            case MsgType.File: {
-                if (eventCap.direction === EventDirection.Send) {
-                    return {
-                        primary:
-                            kind === WidgetKind.Room
-                                ? _t("widget|capability|send_files_this_room")
-                                : _t("widget|capability|send_files_active_room"),
-                    };
-                } else {
-                    return {
-                        primary:
-                            kind === WidgetKind.Room
-                                ? _t("widget|capability|see_sent_files_this_room")
-                                : _t("widget|capability|see_sent_files_active_room"),
-                    };
-                }
-            }
-            default: {
-                let primary: TranslatedString;
-                if (eventCap.direction === EventDirection.Send) {
-                    if (kind === WidgetKind.Room) {
-                        primary = _t(
-                            "widget|capability|send_msgtype_this_room",
-                            {
-                                msgtype: eventCap.keyStr,
-                            },
-                            {
-                                b: (sub) => <strong>{sub}</strong>,
-                            },
-                        );
-                    } else {
-                        primary = _t(
-                            "widget|capability|send_msgtype_active_room",
-                            {
-                                msgtype: eventCap.keyStr,
-                            },
-                            {
-                                b: (sub) => <strong>{sub}</strong>,
-                            },
-                        );
-                    }
-                } else {
-                    if (kind === WidgetKind.Room) {
-                        primary = _t(
-                            "widget|capability|see_msgtype_sent_this_room",
-                            {
-                                msgtype: eventCap.keyStr,
-                            },
-                            {
-                                b: (sub) => <strong>{sub}</strong>,
-                            },
-                        );
-                    } else {
-                        primary = _t(
-                            "widget|capability|see_msgtype_sent_active_room",
-                            {
-                                msgtype: eventCap.keyStr,
-                            },
-                            {
-                                b: (sub) => <strong>{sub}</strong>,
-                            },
-                        );
-                    }
-                }
-                return { primary };
+        } else {
+            if (kind === WidgetKind.Room) {
+                primary = _t(
+                    "widget|capability|see_msgtype_sent_this_room",
+                    {
+                        msgtype: eventCap.keyStr,
+                    },
+                    {
+                        b: (sub) => <strong>{sub}</strong>,
+                    },
+                );
+            } else {
+                primary = _t(
+                    "widget|capability|see_msgtype_sent_active_room",
+                    {
+                        msgtype: eventCap.keyStr,
+                    },
+                    {
+                        b: (sub) => <strong>{sub}</strong>,
+                    },
+                );
             }
         }
+        return { primary };
     }
 }
