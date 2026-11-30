@@ -18,7 +18,7 @@ import {
     WidgetEventCapability,
     WidgetKind,
 } from "matrix-widget-api";
-import { EventType, MsgType } from "matrix-js-sdk/src/matrix";
+import { EventType, M_BEACON_INFO, MsgType } from "matrix-js-sdk/src/matrix";
 import React from "react";
 
 import { _t, _td, type TranslatedString } from "../languageHandler";
@@ -32,7 +32,7 @@ const GENERIC_WIDGET_KIND: GENERIC_WIDGET_KIND = "generic";
 type SendRecvStaticCapText = Partial<
     Record<
         EventType | string,
-        Partial<Record<WidgetKind | GENERIC_WIDGET_KIND, Record<EventDirection, TranslationKey>>>
+        Partial<Record<WidgetKind | GENERIC_WIDGET_KIND, Partial<Record<EventDirection, TranslationKey>>>>
     >
 >;
 
@@ -102,6 +102,214 @@ export class CapabilityText {
             [GENERIC_WIDGET_KIND]: {
                 [EventDirection.Send]: _td("widget|capability|remove_ban_invite_leave_active_room"),
                 [EventDirection.Receive]: _td("widget|capability|receive_membership_active_room"),
+            },
+        },
+        [EventType.RoomPowerLevels]: {
+            [WidgetKind.Room]: {
+                [EventDirection.Send]: _td("widget|capability|change_permissions_this_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_permissions_this_room"),
+            },
+            [GENERIC_WIDGET_KIND]: {
+                [EventDirection.Send]: _td("widget|capability|change_permissions_active_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_permissions_active_room"),
+            },
+        },
+        [EventType.RoomJoinRules]: {
+            [WidgetKind.Room]: {
+                [EventDirection.Send]: _td("widget|capability|change_join_rules_this_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_join_rules_this_room"),
+            },
+            [GENERIC_WIDGET_KIND]: {
+                [EventDirection.Send]: _td("widget|capability|change_join_rules_active_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_join_rules_active_room"),
+            },
+        },
+        [EventType.RoomCanonicalAlias]: {
+            [WidgetKind.Room]: {
+                [EventDirection.Send]: _td("widget|capability|change_main_address_this_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_main_address_this_room"),
+            },
+            [GENERIC_WIDGET_KIND]: {
+                [EventDirection.Send]: _td("widget|capability|change_main_address_active_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_main_address_active_room"),
+            },
+        },
+        [EventType.RoomHistoryVisibility]: {
+            [WidgetKind.Room]: {
+                [EventDirection.Send]: _td("widget|capability|change_history_visibility_this_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_history_visibility_this_room"),
+            },
+            [GENERIC_WIDGET_KIND]: {
+                [EventDirection.Send]: _td("widget|capability|change_history_visibility_active_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_history_visibility_active_room"),
+            },
+        },
+        [EventType.RoomGuestAccess]: {
+            [WidgetKind.Room]: {
+                [EventDirection.Send]: _td("widget|capability|change_guest_access_this_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_guest_access_this_room"),
+            },
+            [GENERIC_WIDGET_KIND]: {
+                [EventDirection.Send]: _td("widget|capability|change_guest_access_active_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_guest_access_active_room"),
+            },
+        },
+        [EventType.RoomEncryption]: {
+            [WidgetKind.Room]: {
+                [EventDirection.Send]: _td("widget|capability|change_encryption_this_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_encryption_this_room"),
+            },
+            [GENERIC_WIDGET_KIND]: {
+                [EventDirection.Send]: _td("widget|capability|change_encryption_active_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_encryption_active_room"),
+            },
+        },
+        [EventType.RoomPinnedEvents]: {
+            [WidgetKind.Room]: {
+                [EventDirection.Send]: _td("widget|capability|change_pinned_messages_this_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_pinned_messages_this_room"),
+            },
+            [GENERIC_WIDGET_KIND]: {
+                [EventDirection.Send]: _td("widget|capability|change_pinned_messages_active_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_pinned_messages_active_room"),
+            },
+        },
+        [EventType.RoomServerAcl]: {
+            [WidgetKind.Room]: {
+                [EventDirection.Send]: _td("widget|capability|change_server_acl_this_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_server_acl_this_room"),
+            },
+            [GENERIC_WIDGET_KIND]: {
+                [EventDirection.Send]: _td("widget|capability|change_server_acl_active_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_server_acl_active_room"),
+            },
+        },
+        [EventType.RoomTombstone]: {
+            [WidgetKind.Room]: {
+                [EventDirection.Send]: _td("widget|capability|upgrade_room_this_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_room_upgrade_this_room"),
+            },
+            [GENERIC_WIDGET_KIND]: {
+                [EventDirection.Send]: _td("widget|capability|upgrade_room_active_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_room_upgrade_active_room"),
+            },
+        },
+        [EventType.RoomCreate]: {
+            [WidgetKind.Room]: {
+                [EventDirection.Receive]: _td("widget|capability|see_room_creation_this_room"),
+            },
+            [GENERIC_WIDGET_KIND]: {
+                [EventDirection.Receive]: _td("widget|capability|see_room_creation_active_room"),
+            },
+        },
+        [EventType.RoomThirdPartyInvite]: {
+            [WidgetKind.Room]: {
+                [EventDirection.Send]: _td("widget|capability|invite_by_email_this_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_email_invites_this_room"),
+            },
+            [GENERIC_WIDGET_KIND]: {
+                [EventDirection.Send]: _td("widget|capability|invite_by_email_active_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_email_invites_active_room"),
+            },
+        },
+        [EventType.SpaceChild]: {
+            [WidgetKind.Room]: {
+                [EventDirection.Send]: _td("widget|capability|change_space_children_this_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_space_children_this_room"),
+            },
+            [GENERIC_WIDGET_KIND]: {
+                [EventDirection.Send]: _td("widget|capability|change_space_children_active_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_space_children_active_room"),
+            },
+        },
+        [EventType.SpaceParent]: {
+            [WidgetKind.Room]: {
+                [EventDirection.Send]: _td("widget|capability|change_space_parents_this_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_space_parents_this_room"),
+            },
+            [GENERIC_WIDGET_KIND]: {
+                [EventDirection.Send]: _td("widget|capability|change_space_parents_active_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_space_parents_active_room"),
+            },
+        },
+        [EventType.PolicyRuleUser]: {
+            [WidgetKind.Room]: {
+                [EventDirection.Send]: _td("widget|capability|change_policy_rules_this_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_policy_rules_this_room"),
+            },
+            [GENERIC_WIDGET_KIND]: {
+                [EventDirection.Send]: _td("widget|capability|change_policy_rules_active_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_policy_rules_active_room"),
+            },
+        },
+        [EventType.PolicyRuleRoom]: {
+            [WidgetKind.Room]: {
+                [EventDirection.Send]: _td("widget|capability|change_policy_rules_this_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_policy_rules_this_room"),
+            },
+            [GENERIC_WIDGET_KIND]: {
+                [EventDirection.Send]: _td("widget|capability|change_policy_rules_active_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_policy_rules_active_room"),
+            },
+        },
+        [EventType.PolicyRuleServer]: {
+            [WidgetKind.Room]: {
+                [EventDirection.Send]: _td("widget|capability|change_policy_rules_this_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_policy_rules_this_room"),
+            },
+            [GENERIC_WIDGET_KIND]: {
+                [EventDirection.Send]: _td("widget|capability|change_policy_rules_active_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_policy_rules_active_room"),
+            },
+        },
+        [M_BEACON_INFO.name]: {
+            [WidgetKind.Room]: {
+                [EventDirection.Send]: _td("widget|capability|share_live_location_this_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_live_locations_this_room"),
+            },
+            [GENERIC_WIDGET_KIND]: {
+                [EventDirection.Send]: _td("widget|capability|share_live_location_active_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_live_locations_active_room"),
+            },
+        },
+        [M_BEACON_INFO.altName]: {
+            [WidgetKind.Room]: {
+                [EventDirection.Send]: _td("widget|capability|share_live_location_this_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_live_locations_this_room"),
+            },
+            [GENERIC_WIDGET_KIND]: {
+                [EventDirection.Send]: _td("widget|capability|share_live_location_active_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_live_locations_active_room"),
+            },
+        },
+        [EventType.GroupCallPrefix]: {
+            [WidgetKind.Room]: {
+                [EventDirection.Send]: _td("widget|capability|start_end_calls_this_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_calls_this_room"),
+            },
+            [GENERIC_WIDGET_KIND]: {
+                [EventDirection.Send]: _td("widget|capability|start_end_calls_active_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_calls_active_room"),
+            },
+        },
+        [EventType.RTCSlot]: {
+            [WidgetKind.Room]: {
+                [EventDirection.Send]: _td("widget|capability|start_end_calls_this_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_calls_this_room"),
+            },
+            [GENERIC_WIDGET_KIND]: {
+                [EventDirection.Send]: _td("widget|capability|start_end_calls_active_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_calls_active_room"),
+            },
+        },
+        [EventType.GroupCallMemberPrefix]: {
+            [WidgetKind.Room]: {
+                [EventDirection.Send]: _td("widget|capability|join_leave_calls_this_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_call_members_this_room"),
+            },
+            [GENERIC_WIDGET_KIND]: {
+                [EventDirection.Send]: _td("widget|capability|join_leave_calls_active_room"),
+                [EventDirection.Receive]: _td("widget|capability|see_call_members_active_room"),
             },
         },
     };

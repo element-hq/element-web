@@ -59,6 +59,88 @@ describe("CapabilityText", () => {
         });
     });
 
+    describe("state events", () => {
+        it.each([
+            [
+                "m.room.power_levels",
+                "Change the permissions of users in this room",
+                "See the permissions of users in this room",
+            ],
+            ["m.room.join_rules", "Change who can join this room", "See who can join this room"],
+            ["m.room.canonical_alias", "Change the main address of this room", "See the main address of this room"],
+            [
+                "m.room.history_visibility",
+                "Change who can read the history of this room",
+                "See who can read the history of this room",
+            ],
+            [
+                "m.room.guest_access",
+                "Change whether guests can join this room",
+                "See whether guests can join this room",
+            ],
+            [
+                "m.room.encryption",
+                "Change the encryption settings of this room",
+                "See the encryption settings of this room",
+            ],
+            ["m.room.pinned_events", "Pin and unpin messages in this room", "See pinned messages in this room"],
+            [
+                "m.room.server_acl",
+                "Change which servers can take part in this room",
+                "See which servers can take part in this room",
+            ],
+            ["m.room.tombstone", "Upgrade this room", "See when this room is upgraded"],
+            [
+                "m.room.third_party_invite",
+                "Invite people to this room by email",
+                "See invites to this room sent by email",
+            ],
+            ["m.space.child", "Add or remove rooms in this space", "See the rooms in this space"],
+            ["m.space.parent", "Change which spaces this room belongs to", "See which spaces this room belongs to"],
+            ["m.policy.rule.user", "Add or remove moderation rules in this room", "See moderation rules in this room"],
+            ["m.policy.rule.room", "Add or remove moderation rules in this room", "See moderation rules in this room"],
+            [
+                "m.policy.rule.server",
+                "Add or remove moderation rules in this room",
+                "See moderation rules in this room",
+            ],
+            ["m.beacon_info", "Share your live location in this room", "See live locations shared in this room"],
+            [
+                "org.matrix.msc3672.beacon_info",
+                "Share your live location in this room",
+                "See live locations shared in this room",
+            ],
+            ["org.matrix.msc3401.call", "Start and end calls in this room", "See calls in this room"],
+            ["org.matrix.msc4143.rtc.slot", "Start and end calls in this room", "See calls in this room"],
+            [
+                "org.matrix.msc3401.call.member",
+                "Join and leave calls as you in this room",
+                "See who is in calls in this room",
+            ],
+        ])("describes %s", (eventType, sendText, receiveText) => {
+            const sendCap = WidgetEventCapability.forStateEvent(Send, eventType, "key").raw;
+            const receiveCap = WidgetEventCapability.forStateEvent(Receive, eventType).raw;
+            expect(CapabilityText.for(sendCap, WidgetKind.Room)).toEqual({ primary: sendText });
+            expect(CapabilityText.for(receiveCap, WidgetKind.Room)).toEqual({ primary: receiveText });
+        });
+
+        it.each([
+            [Send, "m.room.power_levels", "Change the permissions of users in your active room"],
+            [Receive, "m.room.join_rules", "See who can join your active room"],
+            [Send, "m.space.child", "Add or remove rooms in your active space"],
+        ])("describes a %s %s capability for a non-room widget", (direction, eventType, expected) => {
+            const cap = WidgetEventCapability.forStateEvent(direction, eventType).raw;
+            expect(primaryText(cap, WidgetKind.Account)).toBe(expected);
+        });
+
+        it("describes seeing m.room.create but names sending it", () => {
+            const receiveCap = WidgetEventCapability.forStateEvent(Receive, "m.room.create").raw;
+            const sendCap = WidgetEventCapability.forStateEvent(Send, "m.room.create").raw;
+            expect(primaryText(receiveCap, WidgetKind.Room)).toBe("See how this room was created");
+            expect(primaryText(sendCap, WidgetKind.Room)).toBe("Send m.room.create events as you in this room");
+        });
+    });
+
     describe("other events", () => {
         it.each([
             [Send, WidgetKind.Room, "Send org.example.custom events as you in this room"],
