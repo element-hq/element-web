@@ -179,13 +179,12 @@ export class UrlPreviewGroupViewModel
         const loadMedia = this.visibility === PreviewVisibility.Visible;
         let previews: (UrlPreview | null)[] | undefined;
 
-        if (this.visibility <= PreviewVisibility.UserHidden) {
-            previews = [];
-        }
-
         const content = this.props.mxEvent.getContent();
         const urlPreviewKind = this.props.urlPreviewKind;
-        if (
+        if (this.visibility <= PreviewVisibility.UserHidden) {
+            // Hidden previews must not be rendered from the bundle either, nor be resolved via the server.
+            previews = [];
+        } else if (
             bundledPreviews &&
             content.msgtype === MsgType.Text &&
             (urlPreviewKind === "bundledonly" || urlPreviewKind === "preferbundled")
