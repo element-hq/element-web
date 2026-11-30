@@ -34,10 +34,11 @@ export const InitialCryptoSetupDialog: React.FC<Props> = ({ onCancelled }) => {
     const status = useInitialCryptoSetupStatus(InitialCryptoSetupStore.sharedInstance());
 
     let content;
-    if (status === "error") {
+    if (status.status === "error") {
         content = (
             <div>
                 <p>{_t("encryption|unable_to_setup_keys_error")}</p>
+                <pre>{String(status.lastError)}</pre>
                 <div className="mx_Dialog_buttons">
                     <DialogButtons
                         primaryButton={_t("action|retry")}

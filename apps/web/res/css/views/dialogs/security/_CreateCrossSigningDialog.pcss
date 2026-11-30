@@ -14,8 +14,10 @@ Please see LICENSE files in the repository root for full details.
     /* never asked. */
     width: 560px;
 
-    details .mx_AccessibleButton {
-        margin: 1em 0; /* emulate paragraph spacing because we can't put this button in a paragraph due to HTML rules */
+    /* Wrap the error message, if present */
+    pre {
+        white-space: pre-wrap; /* keep spaces and newlines, but wrap long lines */
+        line-break: anywhere; /* allow a line break on overflow */
     }
 }
 

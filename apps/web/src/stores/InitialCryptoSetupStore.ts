@@ -13,7 +13,12 @@ import { useEffect, useState } from "react";
 
 import { createCrossSigning } from "../CreateCrossSigning";
 
-type Status = "in_progress" | "complete" | "error" | undefined;
+type Status = {
+    status: "in_progress" | "complete" | "error" | undefined;
+
+    /** The last error. Only useful if {@link status} is or was `error`. */
+    lastError: unknown;
+};
 
 export const useInitialCryptoSetupStatus = (store: InitialCryptoSetupStore): Status => {
     const [status, setStatus] = useState<Status>(store.getStatus());
@@ -42,7 +47,8 @@ export const useInitialCryptoSetupStatus = (store: InitialCryptoSetupStore): Sta
  * from the user in some form.
  */
 export class InitialCryptoSetupStore extends EventEmitter {
-    private status: Status = undefined;
+    private status: "in_progress" | "complete" | "error" | undefined = undefined;
+    private lastError: unknown = undefined;
 
     private client?: MatrixClient;
     private onFinished?: (success: boolean) => void;
@@ -53,7 +59,10 @@ export class InitialCryptoSetupStore extends EventEmitter {
     }
 
     public getStatus(): Status {
-        return this.status;
+        return {
+            status: this.status,
+            lastError: this.lastError,
+        };
     }
 
     /**
@@ -118,6 +127,7 @@ export class InitialCryptoSetupStore extends EventEmitter {
         } catch (e) {
             logger.error("Error bootstrapping cross-signing", e);
             this.status = "error";
+            this.lastError = e;
             this.emit("update");
         }
     }

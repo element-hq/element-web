@@ -53,7 +53,7 @@ describe("InitialCryptoSetupStore", () => {
         createCrossSigningResolve();
 
         await waitFor(() => expect(updateSpy).toHaveBeenCalled());
-        expect(testStore.getStatus()).toBe("complete");
+        expect(testStore.getStatus().status).toBe("complete");
     });
 
     it("emits an update event when createCrossSigning rejects", async () => {
@@ -64,7 +64,8 @@ describe("InitialCryptoSetupStore", () => {
         createCrossSigningReject(new Error("Test error"));
 
         await waitFor(() => expect(updateSpy).toHaveBeenCalled());
-        expect(testStore.getStatus()).toBe("error");
+        expect(testStore.getStatus().status).toBe("error");
+        expect(testStore.getStatus().lastError).toMatch("Test error");
     });
 
     it("should fail to retry once complete", async () => {
