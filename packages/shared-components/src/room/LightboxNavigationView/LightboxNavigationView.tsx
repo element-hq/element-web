@@ -92,9 +92,11 @@ export function LightboxNavigationView({
     const shown = useRef({ canGoToPrevious, canGoToNext });
 
     // Reaching the first or last image removes that end's button. If it had focus, focus falls to the page
-    // body, outside the lightbox, and the dialog's focus lock does not always bring it back. The lightbox's
-    // keyboard shortcuts (arrow keys, Escape) only work while focus is inside it, so move focus to the button
-    // that is left, or to this view if neither is.
+    // body, outside the lightbox, where its keyboard shortcuts (arrow keys, Escape) stop working. The
+    // lightbox's focus lock brings focus back in Chrome but not in Safari, which fires no event when a
+    // focused element is removed, so the lock never notices. Move focus to the button that is left, or to
+    // this view if neither is. This can be removed once react-focus-lock handles it:
+    // https://github.com/theKashey/react-focus-lock/issues/435
     useEffect(() => {
         const lostPrevious = shown.current.canGoToPrevious && !canGoToPrevious;
         const lostNext = shown.current.canGoToNext && !canGoToNext;
