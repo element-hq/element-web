@@ -50,7 +50,7 @@ catalog:
     # nx
     nx: 24.1.0
     # oxc
-    oxlint: 1.94.0
+    oxlint: 1.95.0
 
 catalogs:
     ts6:
