@@ -507,7 +507,7 @@ importers:
         version: 7.29.14
       '@element-hq/element-call-component':
         specifier: 0.29.0
-        version: 0.29.0(@vector-im/compound-design-tokens@11.3.0)(@vector-im/compound-web@10.5.0)(matrix-js-sdk@https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/98cf8e38421e6ca24733c856a3d33df4452917de)(react-dom@19.3.1)(react@19.3.1)
+        version: 0.29.0(@vector-im/compound-design-tokens@11.3.0)(@vector-im/compound-web@10.5.0)(matrix-js-sdk@https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/389395b82f1ce850d3d769f26d3a0cb42de78f0c)(react-dom@19.3.1)(react@19.3.1)
       '@element-hq/element-web-module-api':
         specifier: workspace:*
         version: link:../../packages/module-api
@@ -633,7 +633,7 @@ importers:
         version: 1.0.3
       matrix-js-sdk:
         specifier: github:matrix-org/matrix-js-sdk#develop
-        version: https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/98cf8e38421e6ca24733c856a3d33df4452917de
+        version: https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/389395b82f1ce850d3d769f26d3a0cb42de78f0c
       matrix-widget-api:
         specifier: ^1.20.0
         version: 1.20.0
@@ -1314,7 +1314,7 @@ importers:
     dependencies:
       '@axe-core/playwright':
         specifier: ^4.10.1
-        version: 4.14.0(playwright-core@1.65.1)
+        version: 4.14.1(playwright-core@1.65.1)
       '@playwright/test':
         specifier: 'catalog:'
         version: 1.65.1
@@ -1692,8 +1692,8 @@ packages:
     resolution: {integrity: sha512-vDobFhMGZtHk7phye58k+aS3oAwINS7CSoB5K9CL088xHf3H0TS66wdSfv64z/m0l1Q4edf2z2Nuq1pIS5YfdQ==}
     engines: {node: '>=22'}
 
-  '@axe-core/playwright@4.14.0':
-    resolution: {integrity: sha512-SGUhG5PIHd2eMdpgBF2PyQLOhX+qyDR2PT4cmoS4Qk2ak+jX/rrSvst9l0PGv5WTHolKpUMvVmoHpr4cZgf1RQ==}
+  '@axe-core/playwright@4.14.1':
+    resolution: {integrity: sha512-cSN1ijrWLnlOof22sPN4RtWGSoPpt7GzOVyOKomyhnPsy1fPNoRdBiJAUziuCRs8KoK50kKufiMUFt7itAuwOg==}
     engines: {node: '>=22.12.0'}
     peerDependencies:
       playwright-core: '>= 1.0.0'
@@ -7116,8 +7116,8 @@ packages:
   aws4@1.13.2:
     resolution: {integrity: sha512-lHe62zvbTB5eEABUVi/AwVh0ZKY9rMMDhmm+eeyuuUQbQ3+J+fONVQOZyj+DdrvD4BY33uYniyRJ4UJIaSKAfw==}
 
-  axe-core@4.14.0:
-    resolution: {integrity: sha512-9WTZxEjsZ7b13TH8JPmbV2z8CHbl80/2hm3XPEG4JgNdQLK81IBRXmSxHfMAOkSqQeRxT/0dwNDz2GOm3zzpcQ==}
+  axe-core@4.14.1:
+    resolution: {integrity: sha512-FHfa+lmNjQZfJz1q8wKqIDwC6DExcHt/pkjNQb09a3NPjCKg2rhu5qb2S4r76ASyFNNtuFooJpZe37OgudVGtQ==}
     engines: {node: '>=4'}
 
   axios@1.20.0:
@@ -9867,8 +9867,8 @@ packages:
   matrix-events-sdk@0.0.1:
     resolution: {integrity: sha512-1QEOsXO+bhyCroIe2/A5OwaxHvBm7EsSQ46DEDn8RBIfQwN5HWBpFvyWWR4QY0KHPPnnJdI99wgRiAl7Ad5qaA==}
 
-  matrix-js-sdk@https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/98cf8e38421e6ca24733c856a3d33df4452917de:
-    resolution: {gitHosted: true, integrity: sha512-8TqK3FRfxJIPACi29FvDkUfHHJrtXqmz3QETr0gIgDN1gsOEqa4qFIisAEqOsNX0FTkXgMU0YO5CFtVrw89oMw==, tarball: https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/98cf8e38421e6ca24733c856a3d33df4452917de}
+  matrix-js-sdk@https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/389395b82f1ce850d3d769f26d3a0cb42de78f0c:
+    resolution: {gitHosted: true, integrity: sha512-jYlEdFZeHTRxlJFqSYEpFiIqNhpefyx/3NBDS8kwgRGKQ0P1EVYKGMJ3ZXCHxivncf5fGoWrcQGz4hS2XY5e8A==, tarball: https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/389395b82f1ce850d3d769f26d3a0cb42de78f0c}
     version: 45.2.0
     engines: {node: '>=22.0.0'}
 
@@ -13189,9 +13189,9 @@ snapshots:
       lightningcss: 1.33.0
       typescript: '@typescript/typescript6@6.0.2'
 
-  '@axe-core/playwright@4.14.0(playwright-core@1.65.1)':
+  '@axe-core/playwright@4.14.1(playwright-core@1.65.1)':
     dependencies:
-      axe-core: 4.14.0
+      axe-core: 4.14.1
       playwright-core: 1.65.1
 
   '@babel/code-frame@7.29.7':
@@ -15403,11 +15403,11 @@ snapshots:
       - supports-color
     optional: true
 
-  '@element-hq/element-call-component@0.29.0(@vector-im/compound-design-tokens@11.3.0)(@vector-im/compound-web@10.5.0)(matrix-js-sdk@https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/98cf8e38421e6ca24733c856a3d33df4452917de)(react-dom@19.3.1)(react@19.3.1)':
+  '@element-hq/element-call-component@0.29.0(@vector-im/compound-design-tokens@11.3.0)(@vector-im/compound-web@10.5.0)(matrix-js-sdk@https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/389395b82f1ce850d3d769f26d3a0cb42de78f0c)(react-dom@19.3.1)(react@19.3.1)':
     dependencies:
       '@vector-im/compound-design-tokens': 11.3.0(@types/react@19.3.0)(react@19.3.1)
       '@vector-im/compound-web': 10.5.0(@fontsource/inconsolata@5.3.0)(@fontsource/inter@5.3.0)(@types/react-dom@19.3.0)(@types/react@19.3.0)(@vector-im/compound-design-tokens@11.3.0)(react-dom@19.3.1)(react@19.3.1)
-      matrix-js-sdk: https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/98cf8e38421e6ca24733c856a3d33df4452917de
+      matrix-js-sdk: https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/389395b82f1ce850d3d769f26d3a0cb42de78f0c
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
@@ -17941,7 +17941,7 @@ snapshots:
   '@storybook/addon-a11y@10.6.8(storybook@10.6.8)':
     dependencies:
       '@storybook/global': 5.0.0
-      axe-core: 4.14.0
+      axe-core: 4.14.1
       storybook: 10.6.8(@types/react@19.3.0)(prettier@2.8.8)(react@19.3.1)
 
   '@storybook/addon-designs@12.0.0(@storybook/addon-docs@10.6.8)(@types/react@19.3.0)(react-dom@19.3.1)(react@19.3.1)(storybook@10.6.8)':
@@ -19455,7 +19455,7 @@ snapshots:
 
   aws4@1.13.2: {}
 
-  axe-core@4.14.0: {}
+  axe-core@4.14.1: {}
 
   axios@1.20.0(debug@4.4.3)(supports-color@7.2.0):
     dependencies:
@@ -22694,7 +22694,7 @@ snapshots:
 
   matrix-events-sdk@0.0.1: {}
 
-  matrix-js-sdk@https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/98cf8e38421e6ca24733c856a3d33df4452917de:
+  matrix-js-sdk@https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/389395b82f1ce850d3d769f26d3a0cb42de78f0c:
     dependencies:
       '@babel/runtime': 8.0.7
       '@matrix-org/matrix-sdk-crypto-wasm': 19.0.1
