@@ -19,7 +19,6 @@ import RightPanelStore from "../../../stores/right-panel/RightPanelStore";
 import { RightPanelPhases } from "../../../stores/right-panel/RightPanelStorePhases";
 import Modal from "../../../Modal";
 import { ShareDialog } from "../../views/dialogs/ShareDialog";
-import ExportDialog from "../../views/dialogs/ExportDialog";
 import { PollHistoryDialog } from "../../views/dialogs/PollHistoryDialog";
 import { ReportRoomDialog } from "../../views/dialogs/ReportRoomDialog";
 import { inviteToRoom } from "../../../utils/room/inviteToRoom";
@@ -161,7 +160,10 @@ describe("useRoomSummaryCardViewModel", () => {
             await act(async () => {
                 await result.current.onRoomExportClick();
             });
-            expect(createDialogSpy).toHaveBeenCalledWith(ExportDialog, { room });
+            expect(createDialogSpy).toHaveBeenCalledWith(
+                expect.objectContaining({ $$typeof: Symbol.for("react.lazy") }),
+                { room },
+            );
         });
 
         it("should handle room poll history click", async () => {
