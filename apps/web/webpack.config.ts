@@ -173,8 +173,9 @@ export default (env: string, argv: Record<string, any>): webpack.Configuration =
                 },
             },
 
-            // Readable IDs for better debugging
-            moduleIds: "named",
+            // Readable IDs for better debugging in development. Production uses short hashed IDs instead, as file
+            // paths add ~640KB to the bundles, and its source maps already map stack traces back to the files.
+            moduleIds: devMode ? "named" : "deterministic",
 
             // Minification is normally enabled by default for webpack in production mode, but
             // we use a CSS optimizer too and need to manage it ourselves.
