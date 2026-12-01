@@ -5,6 +5,8 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
+import type { JSX } from "react";
+
 /**
  * Describes a file to preview, so that a preview can be picked before its contents are fetched.
  * @alpha Subject to change.
@@ -45,6 +47,23 @@ export interface DocumentPreviewFile {
 export type DocumentPreviewOpener = (file: DocumentPreviewFile) => void;
 
 /**
+ * A view that a module renders inside the document preview, for documents Element cannot read itself,
+ * such as one opened in an online editor.
+ * @alpha Subject to change.
+ */
+export interface DocumentPreviewCustomView {
+    /**
+     * Shown as the title of the preview. If absent, a generic title is shown.
+     */
+    name?: string;
+    /**
+     * Renders the view. It is called again whenever the preview re-renders, e.g. when the panel is
+     * resized, so it must return the same component each time for the view to keep its state.
+     */
+    render: () => JSX.Element;
+}
+
+/**
  * API for showing in-app document previews.
  * @alpha Subject to change.
  */
@@ -57,4 +76,14 @@ export interface DocumentPreviewApi {
      * @alpha Subject to change.
      */
     getPreviewOpener(file: DocumentPreviewFileInfo): DocumentPreviewOpener | null;
+
+    /**
+     * Open a view the module renders itself in the document preview, in the right panel of the room
+     * currently being viewed.
+     *
+     * @param view - The view to show.
+     * @throws If no room is being viewed.
+     * @alpha Subject to change.
+     */
+    openCustomView(view: DocumentPreviewCustomView): void;
 }

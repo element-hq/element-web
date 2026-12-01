@@ -267,6 +267,13 @@ export type DialogProps<M> = {
 // @alpha
 export interface DocumentPreviewApi {
     getPreviewOpener(file: DocumentPreviewFileInfo): DocumentPreviewOpener | null;
+    openCustomView(view: DocumentPreviewCustomView): void;
+}
+
+// @alpha
+export interface DocumentPreviewCustomView {
+    name?: string;
+    render: () => JSX.Element;
 }
 
 // @alpha
