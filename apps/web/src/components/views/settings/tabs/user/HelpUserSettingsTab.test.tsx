@@ -10,13 +10,7 @@ Please see LICENSE in the repository root for full details.
 import React from "react";
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, within } from "test-utils-rtl";
-import {
-    getMockClientWithEventEmitter,
-    mockClientMethodsUser,
-    mockClientMethodsServer,
-    mockPlatformPeg,
-    unmockPlatformPeg,
-} from "test-utils";
+import { getMockClientWithEventEmitter, mockClientMethodsUser, mockClientMethodsServer } from "test-utils";
 
 import HelpUserSettingsTab from "./HelpUserSettingsTab";
 import MatrixClientContext from "../../../../../contexts/MatrixClientContext";
@@ -51,20 +45,5 @@ describe("<HelpUserSettingsTab />", () => {
         expect(items).toHaveLength(5);
         expect(items[3]).toHaveTextContent("First module credit");
         expect(items[4]).toHaveTextContent("Second module credit");
-    });
-
-    it("shows the update check next to the versions", async () => {
-        mockPlatformPeg({
-            getAppVersion: vi.fn().mockResolvedValue("1.2.3"),
-            canSelfUpdate: vi.fn().mockResolvedValue(true),
-        });
-        try {
-            getComponent(new ElementWebExtrasApi());
-
-            const button = await screen.findByRole("button", { name: "Check for update" });
-            expect(screen.getByText(/Crypto version/).parentElement).toContainElement(button);
-        } finally {
-            unmockPlatformPeg();
-        }
     });
 });

@@ -8,7 +8,6 @@ Please see LICENSE files in the repository root for full details.
 
 import React, { type JSX, type ReactNode } from "react";
 import { logger } from "matrix-js-sdk/src/logger";
-import { Box, Flex } from "@element-hq/web-shared-components";
 
 import AccessibleButton from "../../../elements/AccessibleButton";
 import { _t } from "../../../../../languageHandler";
@@ -205,12 +204,7 @@ export default class HelpUserSettingsTab extends React.Component<IProps, IState>
 
         let updateButton: JSX.Element | undefined;
         if (this.state.canUpdate) {
-            // The versions wrap inside their box rather than squeeze the button or move it under them
-            updateButton = (
-                <Box shrink="0">
-                    <UpdateCheckButton />
-                </Box>
-            );
+            updateButton = <UpdateCheckButton />;
         }
 
         let bugReportingSection;
@@ -252,15 +246,13 @@ export default class HelpUserSettingsTab extends React.Component<IProps, IState>
                     <SettingsSubsection heading={_t("common|faq")} description={faqText} />
                     <SettingsSubsection heading={_t("setting|help_about|versions")}>
                         <SettingsSubsectionText>
-                            <Flex align="center" gap="var(--cpd-space-4x)">
-                                <CopyableText getTextToCopy={this.getVersionTextToCopy}>
-                                    {appVersion}
-                                    <br />
-                                    {cryptoVersion}
-                                    <br />
-                                </CopyableText>
-                                {updateButton}
-                            </Flex>
+                            <CopyableText getTextToCopy={this.getVersionTextToCopy}>
+                                {appVersion}
+                                <br />
+                                {cryptoVersion}
+                                <br />
+                            </CopyableText>
+                            {updateButton}
                         </SettingsSubsectionText>
                     </SettingsSubsection>
                     {this.renderLegal()}
