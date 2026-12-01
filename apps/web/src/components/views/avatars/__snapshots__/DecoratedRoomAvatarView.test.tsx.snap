@@ -18,7 +18,7 @@ exports[`<DecoratedRoomAvatarView /> > should not render a decoration 1`] = `
       height="32px"
       loading="lazy"
       referrerpolicy="no-referrer"
-      src="http://this.is.a.url/avatar.url/room.png"
+      src="https://matrix-client.matrix.org/_matrix/media/v3/thumbnail/avatar.url/room?width=32&height=32&method=crop&allow_redirect=true"
       width="32px"
     />
   </span>
@@ -47,13 +47,12 @@ exports[`<DecoratedRoomAvatarView /> > should render a low priority room decorat
         height="32px"
         loading="lazy"
         referrerpolicy="no-referrer"
-        src="http://this.is.a.url/avatar.url/room.png"
+        src="https://matrix-client.matrix.org/_matrix/media/v3/thumbnail/avatar.url/room?width=32&height=32&method=crop&allow_redirect=true"
         width="32px"
       />
     </span>
     <svg
       aria-label="This is a low priority room"
-      aria-labelledby="react-use-id-1"
       class="mx_RoomAvatarView_icon"
       color="var(--cpd-color-icon-tertiary)"
       fill="currentColor"
@@ -92,13 +91,12 @@ exports[`<DecoratedRoomAvatarView /> > should render a public room decoration 1`
         height="32px"
         loading="lazy"
         referrerpolicy="no-referrer"
-        src="http://this.is.a.url/avatar.url/room.png"
+        src="https://matrix-client.matrix.org/_matrix/media/v3/thumbnail/avatar.url/room?width=32&height=32&method=crop&allow_redirect=true"
         width="32px"
       />
     </span>
     <svg
       aria-label="This room is public"
-      aria-labelledby="react-use-id-1"
       class="mx_RoomAvatarView_icon"
       color="var(--cpd-color-icon-info-primary)"
       fill="currentColor"
@@ -137,13 +135,12 @@ exports[`<DecoratedRoomAvatarView /> > should render a video room decoration 1`]
         height="32px"
         loading="lazy"
         referrerpolicy="no-referrer"
-        src="http://this.is.a.url/avatar.url/room.png"
+        src="https://matrix-client.matrix.org/_matrix/media/v3/thumbnail/avatar.url/room?width=32&height=32&method=crop&allow_redirect=true"
         width="32px"
       />
     </span>
     <svg
       aria-label="This room is a video room"
-      aria-labelledby="react-use-id-1"
       class="mx_RoomAvatarView_icon"
       color="var(--cpd-color-icon-tertiary)"
       fill="currentColor"
@@ -182,13 +179,12 @@ exports[`<DecoratedRoomAvatarView /> > should render the busy presence 1`] = `
         height="32px"
         loading="lazy"
         referrerpolicy="no-referrer"
-        src="http://this.is.a.url/avatar.url/room.png"
+        src="https://matrix-client.matrix.org/_matrix/media/v3/thumbnail/avatar.url/room?width=32&height=32&method=crop&allow_redirect=true"
         width="32px"
       />
     </span>
     <svg
       aria-label="Busy"
-      aria-labelledby="react-use-id-1"
       class="mx_RoomAvatarView_PresenceDecoration"
       color="var(--cpd-color-icon-tertiary)"
       fill="currentColor"
@@ -242,13 +238,12 @@ exports[`<DecoratedRoomAvatarView /> > should render the offline presence 1`] = 
         height="32px"
         loading="lazy"
         referrerpolicy="no-referrer"
-        src="http://this.is.a.url/avatar.url/room.png"
+        src="https://matrix-client.matrix.org/_matrix/media/v3/thumbnail/avatar.url/room?width=32&height=32&method=crop&allow_redirect=true"
         width="32px"
       />
     </span>
     <svg
       aria-label="Offline"
-      aria-labelledby="react-use-id-1"
       class="mx_RoomAvatarView_PresenceDecoration"
       color="var(--cpd-color-icon-tertiary)"
       fill="currentColor"
@@ -302,13 +297,12 @@ exports[`<DecoratedRoomAvatarView /> > should render the online presence 1`] = `
         height="32px"
         loading="lazy"
         referrerpolicy="no-referrer"
-        src="http://this.is.a.url/avatar.url/room.png"
+        src="https://matrix-client.matrix.org/_matrix/media/v3/thumbnail/avatar.url/room?width=32&height=32&method=crop&allow_redirect=true"
         width="32px"
       />
     </span>
     <svg
       aria-label="Online"
-      aria-labelledby="react-use-id-1"
       class="mx_RoomAvatarView_PresenceDecoration"
       color="var(--cpd-color-icon-accent-primary)"
       fill="currentColor"
@@ -360,13 +354,12 @@ exports[`<DecoratedRoomAvatarView /> > should render the unavailable presence 1`
         height="32px"
         loading="lazy"
         referrerpolicy="no-referrer"
-        src="http://this.is.a.url/avatar.url/room.png"
+        src="https://matrix-client.matrix.org/_matrix/media/v3/thumbnail/avatar.url/room?width=32&height=32&method=crop&allow_redirect=true"
         width="32px"
       />
     </span>
     <svg
       aria-label="Away"
-      aria-labelledby="react-use-id-1"
       class="mx_RoomAvatarView_PresenceDecoration"
       color="var(--cpd-color-icon-quaternary)"
       fill="currentColor"
