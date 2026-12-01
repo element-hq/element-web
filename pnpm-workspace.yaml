@@ -48,7 +48,7 @@ catalog:
     "@vitejs/plugin-react": 6.3.0
     unplugin-dts: 1.1.2
     # nx
-    nx: 24.0.6
+    nx: 24.1.0
     # oxc
     oxlint: 1.94.0
 
