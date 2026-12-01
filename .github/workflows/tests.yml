@@ -49,7 +49,7 @@ jobs:
                   repository: ${{ inputs.matrix-js-sdk-sha && 'element-hq/element-web' || github.repository }}
                   persist-credentials: false
 
-            - uses: pnpm/setup@fa36a5ef7dcdefc3a7cb25655c122e00cf6e636e # v3.1.2
+            - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
               with:
                   cache: true
                   # PR & merge queue caches are scoped to their own ref so nothing else can restore them
@@ -132,7 +132,8 @@ jobs:
               with:
                   repository: ${{ inputs.matrix-js-sdk-sha && 'element-hq/element-web' || github.repository }}
                   persist-credentials: false
-                  fetch-depth: 0 # Full history, fastest for diff-cover
+                  # Full history, fastest for diff-cover, which only runs with coverage
+                  fetch-depth: ${{ env.ENABLE_COVERAGE != 'true' && 1 || 0 }}
 
             - name: Download coverage artifacts
               uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
@@ -178,7 +179,7 @@ jobs:
                       exit 1
                   fi
 
-            - uses: pnpm/setup@fa36a5ef7dcdefc3a7cb25655c122e00cf6e636e # v3.1.2
+            - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
               if: always() # Needed for the report merger, next
               with:
                   cache: true

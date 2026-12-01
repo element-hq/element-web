@@ -61,6 +61,8 @@ import { DirectoryMember } from "../../utils/direct-messages";
 import { createDmLocalRoom } from "../../utils/dm/createDmLocalRoom";
 import { UPDATE_EVENT } from "../../stores/AsyncStore";
 import { SDKContext } from "../../contexts/SDKContext";
+import { SDKContextClass } from "../../contexts/SDKContextClass";
+import { RoomNotificationStateStore } from "../../stores/notifications/RoomNotificationStateStore";
 import WidgetUtils from "../../utils/WidgetUtils";
 import { WidgetType } from "../../widgets/WidgetType";
 import WidgetStore from "../../stores/WidgetStore";
@@ -113,6 +115,7 @@ describe("RoomView", () => {
     let rooms: Map<string, Room>;
     let stores: TestSDKContext;
     let crypto: CryptoApi;
+    const globalContext = SDKContextClass.instance;
 
     // mute some noise
     filterConsole("RVS update", "does not have an m.room.create event", "Current version: 1", "Version capability");
@@ -137,6 +140,10 @@ describe("RoomView", () => {
 
         DMRoomMap.makeShared(cli);
         stores = new TestSDKContext();
+        // Stores which use the global context, such as RightPanelStore, would otherwise give it its own
+        // room view store, which reacts to every room this file views and is never torn down
+        // @ts-ignore the global context is read-only
+        SDKContextClass.instance = stores;
         stores._client = cli;
         stores.rightPanelStore.useUnitTestClient(cli);
 
@@ -145,6 +152,9 @@ describe("RoomView", () => {
     });
 
     afterEach(() => {
+        // @ts-ignore the global context is read-only
+        SDKContextClass.instance = globalContext;
+        RoomNotificationStateStore.instance.clearRoomStates();
         unmockPlatformPeg();
         vi.clearAllMocks();
 
@@ -896,15 +906,19 @@ describe("RoomView", () => {
         it("shows the join prompt when peeking fails", async () => {
             cli.getRoomSummary.mockResolvedValue({
                 room_id: room.roomId,
+                name: "Summary name",
                 world_readable: true,
                 guest_can_join: true,
                 num_joined_members: 1,
             });
             cli.peekInRoom.mockRejectedValue(new MatrixError({ errcode: "M_FORBIDDEN" }));
 
-            const instance = await getRoomViewInstance();
+            const ref = createRef<RoomView>();
+            await mountRoomView(ref, { oobData: { name: undefined } });
+            const instance = ref.current!;
 
             expect(screen.getByRole("button", { name: "Join the discussion" })).toBeInTheDocument();
+            expect(screen.getByText("Summary name can't be previewed. Do you want to join it?")).toBeInTheDocument();
             expect(instance.state.isPeeking).toBe(false);
         });
 
