@@ -561,7 +561,7 @@ const StoryFooter = (): React.ReactElement => {
             "aria-label": "Thumbs up, 2 reactions",
             "tooltipVm": useStoryReactionTooltipVm("Thumbs up"),
         },
-        { onClick: fn() },
+        { onClick: fn(), setHoveredOrFocused: fn() },
     );
     const heartVm = useMockedViewModel(
         {
@@ -571,7 +571,7 @@ const StoryFooter = (): React.ReactElement => {
             "aria-label": "Red heart, 1 reaction",
             "tooltipVm": useStoryReactionTooltipVm("Red heart"),
         },
-        { onClick: fn() },
+        { onClick: fn(), setHoveredOrFocused: fn() },
     );
     return (
         <ReactionsRowView vm={vm} className={styles.storyReactions}>
@@ -595,9 +595,20 @@ const storyThreadPreview: ThreadMessagePreviewViewSnapshot = {
 
 const StoryNarrowContext = React.createContext(false);
 
-const StoryThreadInfo = (): React.ReactElement => {
+/** A latest reply too long to fit, so the summary grows to its maximum width and truncates the preview. */
+const storyLongThreadPreviewContent =
+    "Can you review the draft? I have reworked the introduction and both middle sections, so it needs a full read rather than a skim.";
+
+const StoryThreadInfo = ({ previewContent }: { previewContent?: string }): React.ReactElement => {
     const narrow = React.useContext(StoryNarrowContext);
-    const previewVm = useMockedViewModel({ ...storyThreadPreview, showDisplayName: !narrow }, {});
+    const previewVm = useMockedViewModel(
+        {
+            ...storyThreadPreview,
+            showDisplayName: !narrow,
+            ...(previewContent === undefined ? {} : { previewContent, previewTooltip: previewContent }),
+        },
+        {},
+    );
     const threadSummaryVm = useMockedViewModel(
         {
             isVisible: true,
@@ -886,7 +897,16 @@ type EventTileStoryProps = Omit<EventTileViewProps, "root"> & {
      */
     hideTimestamp?: boolean;
     state?: Partial<EventTileViewProps["root"]["state"]>;
-    roomMessages?: "boundaries" | "alice" | "bob" | "media" | "threeEach" | "informational" | "alignedBetween" | "rich";
+    roomMessages?:
+        | "boundaries"
+        | "alice"
+        | "bob"
+        | "media"
+        | "threeEach"
+        | "informational"
+        | "alignedBetween"
+        | "rich"
+        | "longThreadPreview";
     searchMessages?: "result";
     /** Whether contextual search messages should use the interactive opacity styling. */
     showSearchContextOpacity?: boolean;
@@ -1261,6 +1281,35 @@ function EventTileViewStoryContent({
             );
         }
 
+        if (roomMessages === "longThreadPreview") {
+            const slots = {
+                ...roomSlots,
+                threadInfo: <StoryThreadInfo previewContent={storyLongThreadPreviewContent} />,
+            };
+            return (
+                <>
+                    {renderTile(
+                        false,
+                        "long-thread-bob",
+                        { continuation: false, lastInSection: true },
+                        false,
+                        <StoryShortBody />,
+                        undefined,
+                        slots,
+                    )}
+                    {renderTile(
+                        true,
+                        "long-thread-alice",
+                        { continuation: false, lastInSection: true },
+                        true,
+                        <StoryShortBody />,
+                        undefined,
+                        slots,
+                    )}
+                </>
+            );
+        }
+
         if (roomMessages === "alice") {
             return renderTile(true, "alice-single", { continuation: false, lastInSection: true }, true);
         }
@@ -1293,8 +1342,8 @@ function EventTileViewStoryContent({
                         <StoryInformationalBody>Alex changed the room name.</StoryInformationalBody>,
                     )}
                     {renderTile(
-                        false,
-                        "informational-second",
+                        true,
+                        "informational-notifications-own",
                         { info: true, continuation: false, lastInSection: false },
                         false,
                         <StoryInformationalBody>Notifications are enabled.</StoryInformationalBody>,
@@ -1302,12 +1351,38 @@ function EventTileViewStoryContent({
                     {renderTile(
                         false,
                         "informational-last",
-                        { info: true, continuation: false, lastInSection: true },
-                        true,
+                        { info: true, continuation: false, lastInSection: false },
+                        false,
                         <StoryInformationalBody>
                             This longer informational event demonstrates how shared textual event styling handles a
                             detailed message that wraps across two rows in the timeline.
                         </StoryInformationalBody>,
+                    )}
+                    {renderTile(
+                        true,
+                        "informational-reaction-own",
+                        { info: true, continuation: false, lastInSection: false },
+                        false,
+                        <StoryInformationalBody>Info message with reaction</StoryInformationalBody>,
+                        undefined,
+                        {
+                            ...props.slots,
+                            body: <StoryInformationalBody>Info message with reaction</StoryInformationalBody>,
+                            footer: <StoryFooter />,
+                        },
+                    )}
+                    {renderTile(
+                        false,
+                        "informational-reaction-received",
+                        { info: true, continuation: false, lastInSection: true },
+                        true,
+                        <StoryInformationalBody>Info message with reaction</StoryInformationalBody>,
+                        undefined,
+                        {
+                            ...props.slots,
+                            body: <StoryInformationalBody>Info message with reaction</StoryInformationalBody>,
+                            footer: <StoryFooter />,
+                        },
                     )}
                 </>
             );
@@ -1478,6 +1553,7 @@ const storyHelpers = {
     StoryEditedMessageBody,
     StoryMessageComposer,
     StoryEmoteBody,
+    StoryFooter,
     StoryHighlightedBody,
     StoryInformationalBody,
     StoryLinkedTimestamp,
@@ -1643,6 +1719,20 @@ export const RoomBubbleDefault: Story = {
     tags: visualTags,
     globals: bubbleGlobals,
     args: Room.args,
+};
+
+/**
+ * The host is wider than the summary's maximum width, so each summary has room
+ * to sit on either side and must stay on its own bubble's side.
+ */
+export const RoomBubbleLongThreadPreview: Story = {
+    name: "Room - Bubble - Long thread preview",
+    tags: visualTags,
+    globals: bubbleGlobals,
+    args: {
+        roomMessages: "longThreadPreview",
+        containerWidth: 960,
+    },
 };
 
 export const RoomIrcDefault: Story = {
