@@ -1,4 +1,12 @@
 {
+    "be": {
+        "close_label": "Закрыць меню",
+        "logo_alt": "Лагатып партала",
+        "logo_link_label": "Паказаць партал",
+        "menu_label": "Меню",
+        "trigger_label": "Паказаць меню",
+        "univention_error": "Не ўдалося атрымаць цэнтральную навігацыю з партала"
+    },
     "de_DE": {
         "close_label": "Menü schließen",
         "logo_alt": "Portal Logo",
@@ -39,6 +47,14 @@
         "trigger_label": "Prikaži izbornik",
         "univention_error": "Nije moguće dohvatiti središnju navigaciju s portala"
     },
+    "hu": {
+        "close_label": "Menü bezárása",
+        "logo_alt": "Portál logó",
+        "logo_link_label": "Portál megjelenítése",
+        "menu_label": "Menü",
+        "trigger_label": "Menü megjelenítése",
+        "univention_error": "Nem sikerült lekérni a portál központi navigációs elemeit"
+    },
     "pl": {
         "close_label": "Zamknij menu",
         "logo_alt": "Logo portalu",
@@ -52,7 +68,16 @@
         "logo_alt": "Portalens logotyp",
         "logo_link_label": "Visa portal",
         "menu_label": "Meny",
-        "trigger_label": "Visa meny"
+        "trigger_label": "Visa meny",
+        "univention_error": "Det gick inte att hämta den centrala navigeringen från portalen"
+    },
+    "uk": {
+        "close_label": "Закрити меню",
+        "logo_alt": "Логотип порталу",
+        "logo_link_label": "Показати портал",
+        "menu_label": "Меню",
+        "trigger_label": "Показати меню",
+        "univention_error": "Не вдалося отримати центральну навігацію з порталу"
     },
     "zh_Hans": {
         "close_label": "关闭菜单",

@@ -215,7 +215,7 @@
             "check_recovery_key_title": "Make sure you have access to your recovery key before removing this device",
             "continue": "Continue to remove this device",
             "description": "Are you sure you want to remove this device?",
-            "generate_recovery_key": "Generate new recovery key",
+            "generate_recovery_key": "Create new recovery key",
             "keep_access_description": "Make sure you always have access to another verified device or your recovery key to avoid losing your encrypted chat history.",
             "key_checked_title": "Your recovery key is active",
             "setup_key_backup_title": "You're about to lose access to your encrypted chats",
@@ -560,7 +560,6 @@
         "save": "Save",
         "saved": "Saved",
         "saving": "Saving…",
-        "secure_backup": "Secure Backup",
         "select_all": "Select all",
         "server": "Server",
         "settings": "Settings",
@@ -745,7 +744,7 @@
     },
     "credits": {
         "default_cover_photo": "The <photo>default cover photo</photo> is © <author>Jesús Roncero</author> used under the terms of <terms>CC-BY-SA 4.0</terms>.",
-        "twemoji": "The <twemoji>Twemoji</twemoji> emoji art is © <author>Twitter, Inc and other contributors</author> used under the terms of <terms>CC-BY 4.0</terms>.",
+        "twemoji": "The <twemoji>Twemoji</twemoji> emoji art is © <author>Twitter, Inc and other contributors</author> used under the terms of <terms>CC-BY 4.0</terms> with additional contributions from <sable>Sable</sable>.",
         "twemoji_colr": "The <colr>twemoji-colr</colr> font is © <author>Mozilla Foundation</author> used under the terms of <terms>Apache 2.0</terms>."
     },
     "decline_invitation_dialog": {
@@ -1590,8 +1589,6 @@
         "strip_upload_metadata": "Remove location and other metadata from uploads",
         "strip_upload_metadata_description": "You can choose to keep it for each upload.",
         "unrealiable_e2e": "Unreliable in encrypted rooms",
-        "url_preview_bundle": "URL Preview Bundle (MSC4095)",
-        "url_preview_bundle_description": "Sends URL previews bundled with the message content",
         "video_rooms": "Video rooms",
         "video_rooms_a_new_way_to_chat": "A new way to chat over voice and video in %(brand)s.",
         "video_rooms_always_on_voip_channels": "Video rooms are always-on VoIP channels embedded within a room in %(brand)s.",
@@ -2521,7 +2518,7 @@
                 "breadcrumb_description": "If you don't have access to any other verified devices and you don't have your recovery key, then you'll need to reset your digital identity to continue using the app.",
                 "breadcrumb_description_no_verification_method": "You don't have access to any other verified devices or a recovery key, so you'll need to reset your digital identity to continue using the app. ",
                 "breadcrumb_first_description": "Your account details, contacts, preferences, and chat list will be kept",
-                "breadcrumb_first_description_no_encrypted_devices": "It looks like you don't have any chats yet. If this is correct, you can safely proceed with resetting your digital identity",
+                "breadcrumb_first_description_no_encrypted_chats": "It looks like you don't have any encrypted chats yet. If this is correct, you can safely proceed with resetting your digital identity.",
                 "breadcrumb_fourth_description": "Any devices you're signed in to will need to be reconfirmed",
                 "breadcrumb_page": "Reset encryption",
                 "breadcrumb_second_description": "You'll lose any encrypted chat history that's stored only on the server",
@@ -2557,6 +2554,12 @@
                 "description": "This will allow you to view your chat history on any new devices and is required for backup of chats and digital identity. <a>Learn more</a>",
                 "recovery_requires_key_storage": "Key storage must be turned on to set up recovery",
                 "title": "Key storage"
+            },
+            "offline_device": {
+                "offline_device_active": "Active",
+                "offline_device_description": "The offline device feature allows you to receive encrypted messages even when you are not signed in to any devices.",
+                "offline_device_not_available": "Not available",
+                "title": "Offline device"
             },
             "recovery": {
                 "backup_set_up_hint": "To change your recovery key, go to <b>Settings → Encryption → Backup</b>",
@@ -2842,8 +2845,6 @@
             "bulk_options_accept_all_invites": "Accept all %(invitedRooms)s invites",
             "bulk_options_reject_all_invites": "Reject all %(invitedRooms)s invites",
             "bulk_options_section": "Bulk options",
-            "dehydrated_device_description": "The offline device feature allows you to receive encrypted messages even when you are not logged in to any devices",
-            "dehydrated_device_enabled": "Offline device enabled",
             "dialog_title": "<strong>Settings:</strong> Security & Privacy",
             "e2ee_default_disabled_warning": "Your account provider has disabled end-to-end encryption by default in private rooms & Direct Messages.",
             "enable_message_search": "Enable message search in encrypted rooms",
