@@ -596,8 +596,15 @@ test.describe("Element Call", () => {
                     await expect(page.locator("iframe")).toHaveCount(0);
                     // What the real component does when the user joins: tell the host, and ask to stay on screen
                     await reactCall(page).getByRole("button", { name: "notifyJoined" }).click();
-                    await reactCall(page).getByRole("button", { name: "setAlwaysOnScreen(true)" }).click();
+                    // Joining re-renders the mock (its status, participant list and buttons) once the membership
+                    // is sent. Let that settle first: a click landing mid-render is lost, and without
+                    // setAlwaysOnScreen the call is torn down rather than moved into PiP on leaving the room.
                     await expect(reactCall(page).getByText(/in call/)).toBeVisible();
+                    await expect(reactCall(page).getByText(/– you$/)).toBeVisible();
+                    await reactCall(page).getByRole("button", { name: "setAlwaysOnScreen(true)" }).click();
+                    await expect(
+                        reactCall(page).getByRole("button", { name: "setAlwaysOnScreen(false)" }),
+                    ).toBeVisible();
                 }
 
                 // Wait for Element Web to pickup the RTC session and update the room list entry.
