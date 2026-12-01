@@ -24,7 +24,6 @@ import {
 } from "electron";
 import * as Sentry from "@sentry/electron/main";
 import path from "node:path";
-import windowStateKeeper from "electron-window-state";
 import { URL, fileURLToPath } from "node:url";
 
 import "./ipc.js";
@@ -43,6 +42,7 @@ import { setDisplayMediaCallback } from "./displayMediaCallback.js";
 import { setupMacosTitleBar } from "./macos-titlebar.js";
 import { setupMediaAuth } from "./media-auth.js";
 import { handleWindowClose, revealMainWindow } from "./window-close.js";
+import { applyLegacyDisplayMode, takeLegacyWindowState } from "./legacy-window-state.js";
 import { type RendererRecovery, setupRendererRecovery } from "./renderer-recovery.js";
 import { getBuildConfig } from "./build-config.js";
 import { getAsarPath } from "./asar.js";
@@ -246,11 +246,9 @@ app.on("ready", async () => {
         store,
     });
 
-    // Load the previous window state with fallback to defaults
-    const mainWindowState = windowStateKeeper({
-        defaultWidth: 1024,
-        defaultHeight: 768,
-    });
+    // Electron restores the window state it saved last time, overriding the bounds below. The legacy state only
+    // seeds the first launch after migrating away from electron-window-state.
+    const legacyWindowState = takeLegacyWindowState();
 
     console.debug("Opening main window");
     const preloadScript = path.normalize(`${__dirname}/preload.cjs`);
@@ -265,10 +263,14 @@ app.on("ready", async () => {
         show: false,
         autoHideMenuBar: store.get("autoHideMenuBar"),
 
-        x: mainWindowState.x,
-        y: mainWindowState.y,
-        width: mainWindowState.width,
-        height: mainWindowState.height,
+        x: legacyWindowState?.bounds.x,
+        y: legacyWindowState?.bounds.y,
+        width: legacyWindowState?.bounds.width ?? 1024,
+        height: legacyWindowState?.bounds.height ?? 768,
+        // Saves position, size, maximised and fullscreen state as they change. The maximised/fullscreen state is
+        // only applied when the window is first shown, so starting hidden in the tray works.
+        windowStatePersistence: true,
+        name: "main",
         webPreferences: {
             preload: preloadScript,
             nodeIntegration: false,
@@ -279,6 +281,7 @@ app.on("ready", async () => {
     });
 
     global.mainWindow.setContentProtection(store.get("enableContentProtection"));
+    if (legacyWindowState) applyLegacyDisplayMode(global.mainWindow, legacyWindowState);
 
     try {
         console.debug("Ensuring storage is ready");
@@ -302,15 +305,7 @@ app.on("ready", async () => {
     if (store.get("minimizeToTray")) await tray.create();
 
     global.mainWindow.once("ready-to-show", () => {
-        if (!global.mainWindow) return;
-        mainWindowState.manage(global.mainWindow);
-
-        if (!args.hidden) {
-            global.mainWindow.show();
-        } else {
-            // hide here explicitly because window manage above sometimes shows it
-            global.mainWindow.hide();
-        }
+        if (!args.hidden) global.mainWindow?.show();
     });
 
     global.mainWindow.webContents.on("before-input-event", (event: Event, input: Input): void => {
