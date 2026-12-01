@@ -169,6 +169,10 @@ overrides:
     # cf https://github.com/element-hq/element-web/pull/31851
     matrix-widget-api: "^1.20.0"
 
+    # matrix-wysiwyg is published with a `link:` dependency on its wasm bindings, which pnpm rejects in registry
+    # packages since 12.24 (ERR_PNPM_LOCAL_SUBDEP_NOT_ALLOWED). The bindings are bundled in its tarball, so drop it.
+    "@vector-im/matrix-wysiwyg>@vector-im/matrix-wysiwyg-wasm": "-"
+
     "@types/node": 25.9.3
     config-file-ts: 0.2.8-rc1
     node-abi: 4.43.0
