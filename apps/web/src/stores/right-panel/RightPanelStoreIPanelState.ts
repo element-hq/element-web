@@ -10,7 +10,7 @@ import { type MatrixEvent, type Room, type RoomMember, type User } from "matrix-
 import { type VerificationRequest } from "matrix-js-sdk/src/crypto-api";
 
 import { type RightPanelPhases } from "./RightPanelStorePhases";
-import { type DocumentFile } from "../../@types/document-viewer";
+import { type DocumentCustomView, type DocumentFile } from "../../@types/document-viewer";
 
 export interface IRightPanelCardState {
     member?: RoomMember | User;
@@ -26,8 +26,8 @@ export interface IRightPanelCardState {
     initialEventScrollIntoView?: boolean;
     // room summary
     focusRoomSearch?: boolean;
-    // document viewer: Either an event or file that's been attached.
-    documentViewer?: { event: MatrixEvent } | { file: DocumentFile };
+    // document viewer: An event or file that's been attached, or a view a module renders.
+    documentViewer?: { event: MatrixEvent } | { file: DocumentFile } | { custom: DocumentCustomView };
 }
 
 export interface IRightPanelCardStateStored {
