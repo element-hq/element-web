@@ -29,6 +29,7 @@ import postcssNested from "postcss-nested";
 import pkgJson from "./package.json" with { type: "json" };
 import { I18nWebpackPlugin } from "./I18nWebpackPlugin.ts";
 import { getMinimumBrowserVersions } from "./supportedBrowsers.ts";
+import { parseEmojiDataWithoutSkins } from "./emojiData.ts";
 import type { sentryWebpackPlugin as sentryWebpackPluginType } from "@sentry/webpack-plugin/webpack5";
 
 // Environment variables
@@ -275,6 +276,12 @@ export default (env: string, argv: Record<string, any>): webpack.Configuration =
                     // component runs, so the warning is noise: this rule stops webpack treating it as critical.
                     test: /element-call-component[\\/]dist[\\/]element-call\.js$/,
                     parser: { exprContextCritical: false },
+                },
+                {
+                    // Drop the unused skin tone variations from the emoji data, which is loaded at startup
+                    test: /emojibase-data[\\/]en[\\/]compact\.json$/,
+                    type: "json",
+                    parser: { parse: parseEmojiDataWithoutSkins },
                 },
                 {
                     // Match imports containing the ?raw query string

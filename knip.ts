@@ -55,6 +55,7 @@ export default {
                 "res/themes/*/css/*.pcss!",
                 "I18nWebpackPlugin.ts!",
                 "supportedBrowsers.ts!",
+                "emojiData.ts!",
                 // Keep for now
                 "src/hooks/useLocalStorageState.ts!",
                 "src/hooks/useIsReleaseAnnouncementOpen.ts!",
