@@ -169,6 +169,10 @@ overrides:
     # cf https://github.com/element-hq/element-web/pull/31851
     matrix-widget-api: "^1.20.0"
 
+    # commonmark pins entities ~3, whose decode tables are CommonJS so can't be tree-shaken out of the build.
+    # It only uses decodeHTMLStrict, which entities 8 (also used by htmlparser2) provides with the same behaviour.
+    "commonmark>entities": ^8.1.0
+
     "@types/node": 25.9.3
     config-file-ts: 0.2.8-rc1
     node-abi: 4.43.0
