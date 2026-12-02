@@ -271,7 +271,7 @@ overrides:
   pretty-format@30>react-is: 19.3.1
   '@types/react': ^19.2.10
   '@types/react-dom': ^19.2.3
-  caniuse-lite: 1.0.30001826
+  caniuse-lite: 1.0.30001829
   matrix-widget-api: ^1.20.0
   commonmark>entities: ^8.1.0
   '@vector-im/matrix-wysiwyg>@vector-im/matrix-wysiwyg-wasm': '-'
@@ -525,7 +525,7 @@ importers:
         version: 7.29.16
       '@element-hq/element-call-component':
         specifier: 0.29.0
-        version: 0.29.0(@vector-im/compound-design-tokens@11.3.0)(@vector-im/compound-web@10.5.0)(matrix-js-sdk@https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/85fd814ed0fff730c0a621b8a5480fa4a55c48da)(react-dom@19.3.1)(react@19.3.1)
+        version: 0.29.0(@vector-im/compound-design-tokens@11.3.0)(@vector-im/compound-web@10.5.0)(matrix-js-sdk@https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/9428badd2b14661f0cc6f080a1742f9b680ced2a)(react-dom@19.3.1)(react@19.3.1)
       '@element-hq/element-web-module-api':
         specifier: workspace:*
         version: link:../../packages/module-api
@@ -648,7 +648,7 @@ importers:
         version: 1.0.3
       matrix-js-sdk:
         specifier: github:matrix-org/matrix-js-sdk#develop
-        version: https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/85fd814ed0fff730c0a621b8a5480fa4a55c48da
+        version: https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/9428badd2b14661f0cc6f080a1742f9b680ced2a
       matrix-widget-api:
         specifier: ^1.20.0
         version: 1.20.0
@@ -7487,8 +7487,8 @@ packages:
   caniuse-api@3.0.0:
     resolution: {integrity: sha512-bsTwuIg/BZZK/vreVTYYbSWoe2F+71P7K5QGEX+pT250DZbfU1MQ5prOKpPR+LL6uWKK3KMwMCAS74QB3Um1uw==}
 
-  caniuse-lite@1.0.30001826:
-    resolution: {integrity: sha512-wTB+9tIbLro/BCXwLuNV1meHE4L9dS6dArMDwgYfNBPMYScqClHyGunhkCSDtHhe/69Xl0sHlKgBVZ+fNsYtWA==}
+  caniuse-lite@1.0.30001829:
+    resolution: {integrity: sha512-FeVvlaVr3r+cdHIYXyZhtVkqroSYjYaoNxItxQNjusurUE+IqODawDsbzk02HJgi2RdKiaGGFm+EKbXku+yITg==}
 
   ccount@2.0.1:
     resolution: {integrity: sha512-eyrF0jiFpY+3drT6383f1qhkbGsLSifNAjA61IUjZjmLCWjItY6LB9ft9YhoDgwfmclB2zhu51Lc7+95b8NRAg==}
@@ -9884,8 +9884,8 @@ packages:
   matrix-events-sdk@0.0.1:
     resolution: {integrity: sha512-1QEOsXO+bhyCroIe2/A5OwaxHvBm7EsSQ46DEDn8RBIfQwN5HWBpFvyWWR4QY0KHPPnnJdI99wgRiAl7Ad5qaA==}
 
-  matrix-js-sdk@https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/85fd814ed0fff730c0a621b8a5480fa4a55c48da:
-    resolution: {gitHosted: true, integrity: sha512-MtZAQ7ftvAVhn4P1qPZVSuRDPNUuTHlJIOIgYChdXJctYIQqsPxoTozWYvGRxJebuXPlpiGsaS0JHjcYQ1R1eA==, tarball: https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/85fd814ed0fff730c0a621b8a5480fa4a55c48da}
+  matrix-js-sdk@https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/9428badd2b14661f0cc6f080a1742f9b680ced2a:
+    resolution: {gitHosted: true, integrity: sha512-FgsE0RDQ7i2eqyRlU7uihA8WZi7UP5nSOuU6nkTbi/YeMhUMcLdVYDKV9FPIZgL3rt6K0AQZVL6MdWgpbWH41Q==, tarball: https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/9428badd2b14661f0cc6f080a1742f9b680ced2a}
     version: 45.2.0
     engines: {node: '>=22.0.0'}
 
@@ -15447,11 +15447,11 @@ snapshots:
       - supports-color
     optional: true
 
-  '@element-hq/element-call-component@0.29.0(@vector-im/compound-design-tokens@11.3.0)(@vector-im/compound-web@10.5.0)(matrix-js-sdk@https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/85fd814ed0fff730c0a621b8a5480fa4a55c48da)(react-dom@19.3.1)(react@19.3.1)':
+  '@element-hq/element-call-component@0.29.0(@vector-im/compound-design-tokens@11.3.0)(@vector-im/compound-web@10.5.0)(matrix-js-sdk@https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/9428badd2b14661f0cc6f080a1742f9b680ced2a)(react-dom@19.3.1)(react@19.3.1)':
     dependencies:
       '@vector-im/compound-design-tokens': 11.3.0(@types/react@19.3.3)(react@19.3.1)
       '@vector-im/compound-web': 10.5.0(@fontsource/inconsolata@5.3.0)(@fontsource/inter@5.3.0)(@types/react-dom@19.3.0)(@types/react@19.3.3)(@vector-im/compound-design-tokens@11.3.0)(react-dom@19.3.1)(react@19.3.1)
-      matrix-js-sdk: https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/85fd814ed0fff730c0a621b8a5480fa4a55c48da
+      matrix-js-sdk: https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/9428badd2b14661f0cc6f080a1742f9b680ced2a
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
@@ -19466,7 +19466,7 @@ snapshots:
   autoprefixer@10.7.1(postcss@8.5.34):
     dependencies:
       browserslist: 4.29.6
-      caniuse-lite: 1.0.30001826
+      caniuse-lite: 1.0.30001829
       fraction.js: 5.3.4
       picocolors: 1.1.1
       postcss: 8.5.34
@@ -19849,7 +19849,7 @@ snapshots:
   browserslist@4.29.6:
     dependencies:
       baseline-browser-mapping: 2.11.41
-      caniuse-lite: 1.0.30001826
+      caniuse-lite: 1.0.30001829
       electron-to-chromium: 1.5.495
       node-releases: 2.0.66
       update-browserslist-db: 1.4.0(browserslist@4.29.6)
@@ -19978,11 +19978,11 @@ snapshots:
   caniuse-api@3.0.0:
     dependencies:
       browserslist: 4.29.6
-      caniuse-lite: 1.0.30001826
+      caniuse-lite: 1.0.30001829
       lodash.memoize: 4.1.2
       lodash.uniq: 4.5.0
 
-  caniuse-lite@1.0.30001826: {}
+  caniuse-lite@1.0.30001829: {}
 
   ccount@2.0.1: {}
 
@@ -22715,7 +22715,7 @@ snapshots:
 
   matrix-events-sdk@0.0.1: {}
 
-  matrix-js-sdk@https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/85fd814ed0fff730c0a621b8a5480fa4a55c48da:
+  matrix-js-sdk@https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/9428badd2b14661f0cc6f080a1742f9b680ced2a:
     dependencies:
       '@babel/runtime': 8.0.7
       '@matrix-org/matrix-sdk-crypto-wasm': 19.0.1
