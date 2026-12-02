@@ -11,7 +11,6 @@ import { MessageComposerUrlPreviewView, useViewModel } from "@element-hq/web-sha
 import { type MessageComposerUrlPreviewViewModel } from "../../../viewmodels/composer/MessageComposerUrlPreviewViewModel";
 import { useScopedRoomContext } from "../../../contexts/ScopedRoomContext";
 import { ModuleApi } from "../../../modules/Api";
-import { useSettingValue } from "../../../hooks/useSettings";
 
 export function MessageComposerUrlPreviewWrapper({
     urlPreviewVm: vm,
@@ -23,13 +22,8 @@ export function MessageComposerUrlPreviewWrapper({
     const { roomId } = useScopedRoomContext("showUrlPreview", "roomId");
     const { content } = useViewModel(vm);
 
-    const urlPreviewBundlesEnabled = useSettingValue("feature_msc4095_url_preview_bundle");
-
     const makeDefaultComposer = (): JSX.Element => (
-        <MessageComposerUrlPreviewView
-            vm={vm}
-            removePreview={urlPreviewBundlesEnabled ? vm.removePreview : undefined}
-        />
+        <MessageComposerUrlPreviewView vm={vm} removePreview={vm.removePreview} />
     );
 
     const customComponent = moduleApi.customComponents.renderComposerPreview(

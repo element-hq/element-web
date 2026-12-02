@@ -7,6 +7,7 @@ Please see LICENSE files in the repository root for full details.
 
 import React from "react";
 import { render, waitFor } from "test-utils-rtl";
+import userEvent from "@testing-library/user-event";
 import { test, describe, beforeEach, expect, vi, afterEach } from "vitest";
 import { getMockClientWithEventEmitter, getRoomContext, mkRoom, mockClientMethodsUser } from "test-utils";
 import type { I18nApi } from "@element-hq/element-web-module-api";
@@ -110,6 +111,19 @@ describe("MessageComposerUrlPreview", () => {
             },
             { timeout: DEBOUNCE_REQUEST_TIMEOUT_MS },
         );
+    });
+    test("to remove a preview with its close button without the URL preview bundle feature", async () => {
+        const { getByText, getByRole, queryByText } = wrapComponent(
+            <MessageComposerUrlPreviewWrapper urlPreviewVm={getUrlPreviewVm(client, "https://example.org")} />,
+        );
+        await waitFor(() => {
+            expect(getByText("This is an example!")).toBeDefined();
+        });
+        expect(getByRole("button", { name: "Clear all" })).toBeDefined();
+
+        await userEvent.click(getByRole("button", { name: "Remove URL preview" }));
+
+        expect(queryByText("This is an example!")).toBeNull();
     });
     test("to allow overriding with a module component", async () => {
         const modApi = {

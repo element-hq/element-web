@@ -22,7 +22,7 @@ import { withViewDocs } from "../../../../.storybook/withViewDocs";
 
 type MessageComposerUrlPreviewWrapperProps = Pick<MessageComposerUrlPreviewSnapshot, "entries"> & {
     /**
-     * Set to render the remove buttons, as the app does when the URL preview bundle feature is enabled.
+     * Set to render the remove buttons and the "Clear all" button, as the app does.
      */
     removePreview?: (url: string) => void;
 };
@@ -168,8 +168,8 @@ LoadingAndFailed.args = {
 };
 
 /**
- * The app only passes `removePreview` when the URL preview bundle feature is enabled, which adds the remove
- * button beside each card.
+ * Passing `removePreview`, as the app does, adds a remove button to each card and a "Clear all" button to the
+ * heading.
  */
 export const WithRemoveButtons = Template.bind({});
 WithRemoveButtons.args = {
