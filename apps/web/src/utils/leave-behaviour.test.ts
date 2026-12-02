@@ -121,6 +121,17 @@ describe("leaveRoomBehaviour", () => {
         expect(isRoomLeftPendingSync(room.roomId)).toBe(false);
     });
 
+    it("does not remember the room as left when sync reports the leave before the leave request returns", async () => {
+        client.leaveRoomChain.mockImplementationOnce(async () => {
+            room.getMyMembership.mockReturnValue(KnownMembership.Leave);
+            room.emit(RoomEvent.MyMembership, room, KnownMembership.Leave, KnownMembership.Join);
+            return {};
+        });
+        await leaveRoomBehaviour(client, room.roomId);
+
+        expect(isRoomLeftPendingSync(room.roomId)).toBe(false);
+    });
+
     it("returns to the home page after leaving a room outside of a space that was being viewed", async () => {
         viewRoom(room);
 
