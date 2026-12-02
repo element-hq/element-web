@@ -339,6 +339,20 @@ for (const auth of ["mas", "legacy"] as const) {
                                 rightPanel.getByRole("option", { name: /Bot/ }).getByText("Guest"),
                             ).toHaveCount(0);
                             await expect(guestTile).toMatchScreenshot("guest-badge-member-list.png");
+
+                            // The IRC name column is too narrow for the badge, which shows on hover instead
+                            await page.evaluate(() =>
+                                // mxSettingsStore is exposed by Element Web but not typed in the module tests
+                                (
+                                    window as unknown as {
+                                        mxSettingsStore: { setValue(...args: unknown[]): Promise<void> };
+                                    }
+                                ).mxSettingsStore.setValue("layout", null, "device", "irc"),
+                            );
+                            await tile.getByText("Jim", { exact: true }).hover();
+                            await expect(tile).toMatchScreenshot("guest-badge-irc-hover.png", {
+                                css: ".mx_MessageTimestamp { visibility: hidden; }",
+                            });
                         },
                     );
                 } else {
