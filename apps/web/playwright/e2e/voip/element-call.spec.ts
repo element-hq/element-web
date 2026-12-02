@@ -568,6 +568,7 @@ test.describe("Element Call", () => {
                 config: {
                     features: {
                         feature_element_call_react: embedding === "react",
+                        feature_element_call_document_pip: embedding === "react",
                     },
                 },
             });
@@ -924,6 +925,7 @@ test.describe("Element Call", () => {
             config: {
                 features: {
                     feature_element_call_react: true,
+                    feature_element_call_document_pip: true,
                 },
             },
         });
