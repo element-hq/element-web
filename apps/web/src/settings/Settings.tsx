@@ -259,6 +259,7 @@ export interface Settings {
     "showAvatarChanges": IBaseSetting<boolean>;
     "showDisplaynameChanges": IBaseSetting<boolean>;
     "showReadReceipts": IBaseSetting<boolean>;
+    "stripHtmlColours": IBaseSetting<boolean>;
     "showTwelveHourTimestamps": IBaseSetting<boolean>;
     "alwaysShowTimestamps": IBaseSetting<boolean>;
     "userTimezone": IBaseSetting<string>;
@@ -818,6 +819,11 @@ export const SETTINGS: Settings = {
         displayName: _td("settings|show_read_receipts"),
         default: true,
         invertedSettingName: "hideReadReceipts",
+    },
+    "stripHtmlColours": {
+        supportedLevels: LEVELS_ROOM_SETTINGS,
+        displayName: _td("settings|strip_html_colours"),
+        default: false,
     },
     "showTwelveHourTimestamps": {
         supportedLevels: LEVELS_ACCOUNT_SETTINGS,
