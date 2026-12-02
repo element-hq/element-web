@@ -5,6 +5,8 @@ SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
 Please see LICENSE in the repository root for full details.
 */
 
+// @vitest-environment happy-dom
+
 import React from "react";
 import { describe, expect, it } from "vitest";
 import { render } from "test-utils-rtl";
