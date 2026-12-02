@@ -50,8 +50,12 @@ export function formatLogArg(arg: unknown, depth = 0): string {
         return arg as string;
     }
 
-    if (arg.cause !== undefined && depth < MAX_ERROR_CAUSE_DEPTH) {
-        text += `\nCaused by: ${formatLogArg(arg.cause, depth + 1)}`;
+    if (arg.cause !== undefined) {
+        if (depth >= MAX_ERROR_CAUSE_DEPTH) {
+            text += `\nMaximum error cause depth exceeded!`;
+        } else {
+            text += `\nCaused by: ${formatLogArg(arg.cause, depth + 1)}`;
+        }
     }
     return text;
 }
