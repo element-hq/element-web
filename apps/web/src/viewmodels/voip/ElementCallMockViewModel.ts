@@ -80,8 +80,8 @@ export interface LiveProps {
 export interface Props extends LiveProps {
     /** The host's client, which the mock reads the session from and publishes its membership with. */
     client: MatrixClient;
-    /** The room to call in. */
-    roomId: string;
+    /** The room to call in, as the host gave it to Element Call. */
+    room: ElementCallProps["room"];
     /** What `initializeElementCall` was last given, or null if the host never called it. */
     initializedWith: ConfigOptions | null;
 }
@@ -146,11 +146,12 @@ export class ElementCallMockViewModel
     private started = false;
 
     public constructor(props: Props) {
-        const room = props.client.getRoom(props.roomId);
+        // The RTC session needs the client's own Room; a room the client does not know shows an error
+        const room = props.client.getRoom(props.room.roomId);
         const rtcSession = room === null ? null : props.client.matrixRTC.getRoomSession(room);
         super(props, {
             unknownRoom: rtcSession === null,
-            roomId: props.roomId,
+            roomId: props.room.roomId,
             intent: props.intent,
             joined: false,
             ...presentationOf(props),
@@ -170,7 +171,7 @@ export class ElementCallMockViewModel
 
         if (rtcSession === null) {
             logger.error(
-                `Element Call was asked to call in ${props.roomId}, which its host's client does not know about`,
+                `Element Call was asked to call in ${props.room.roomId}, which its host's client does not know about`,
             );
         } else {
             this.disposables.trackListener(rtcSession, MatrixRTCSessionEvent.MembershipsChanged, this.onMemberships);
@@ -266,9 +267,9 @@ export class ElementCallMockViewModel
 
     /** "Joining" publishes an RTC membership for this device and tells the host. */
     private async joinCall(): Promise<void> {
-        const { client, roomId } = this.props;
+        const { client, room } = this.props;
         await client.sendStateEvent(
-            roomId,
+            room.roomId,
             EventType.GroupCallMemberPrefix,
             mockMembership(client.getDeviceId() ?? ""),
             this.membershipStateKey,
@@ -287,8 +288,8 @@ export class ElementCallMockViewModel
     }
 
     private clearMembership(): Promise<unknown> {
-        const { client, roomId } = this.props;
-        return client.sendStateEvent(roomId, EventType.GroupCallMemberPrefix, {}, this.membershipStateKey);
+        const { client, room } = this.props;
+        return client.sendStateEvent(room.roomId, EventType.GroupCallMemberPrefix, {}, this.membershipStateKey);
     }
 
     private async setAlwaysOnScreen(alwaysOnScreen: boolean): Promise<void> {
