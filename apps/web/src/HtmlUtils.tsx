@@ -288,6 +288,7 @@ export interface EventRenderOpts {
      */
     mediaIsVisible?: boolean;
     linkify?: boolean;
+    stripHtmlColours?: boolean;
 }
 
 function analyseEvent(content: IContent, highlights?: string[], opts: EventRenderOpts = {}): EventAnalysis {
@@ -311,6 +312,34 @@ function analyseEvent(content: IContent, highlights?: string[], opts: EventRende
                 img: (tagName) => {
                     // Remove element
                     return { tagName, attribs: {} };
+                },
+            },
+        };
+    }
+
+    if (opts.stripHtmlColours && sanitizeParams.transformTags?.["*"]) {
+        const colourTransform = sanitizeParams.transformTags["*"];
+        sanitizeParams = {
+            ...sanitizeParams,
+            transformTags: {
+                ...sanitizeParams.transformTags,
+                "*": (tagName, attribs) => {
+                    const result = colourTransform(tagName, attribs);
+                    delete result.attribs.color;
+                    delete result.attribs["data-mx-color"];
+                    delete result.attribs["data-mx-bg-color"];
+                    if (result.attribs.style) {
+                        const style = result.attribs.style
+                            .replace(/(?:^|;)\s*(?:background-color|color)\s*:[^;]*/gi, "")
+                            .replace(/;+/g, ";")
+                            .replace(/^;|;$/g, "");
+                        if (style) {
+                            result.attribs.style = style;
+                        } else {
+                            delete result.attribs.style;
+                        }
+                    }
+                    return result;
                 },
             },
         };
