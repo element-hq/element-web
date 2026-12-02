@@ -395,6 +395,51 @@ describe("HTMLExport", () => {
         expect(await file.text()).toBe(avatarContent);
     });
 
+    it("should link avatars in the exported HTML to the local avatar files", async () => {
+        const EVENT_MEMBER: IStateEvent = {
+            event_id: "$member",
+            type: EventType.RoomMember,
+            sender: "@bob:example.com",
+            origin_server_ts: 2,
+            state_key: "@bob:example.com",
+            content: {
+                membership: "join",
+                displayname: "Bob",
+            },
+        };
+        mockMessages(EVENT_MESSAGE, EVENT_MEMBER);
+
+        vi.spyOn(RoomMember.prototype, "getMxcAvatarUrl").mockReturnValue("mxc://example.org/avatar");
+
+        const avatarContent = "this is a bitmap all the pixels are red :^-)";
+        mockMxc("mxc://example.org/avatar", avatarContent);
+        // Avatars are rendered at different sizes depending on the event type.
+        const media = mediaFromMxc("mxc://example.org/avatar", client);
+        for (const size of [14, 20, 24, 30, 32]) {
+            fetchMock.get(media.getThumbnailOfSourceHttp(size, size, "crop")!, avatarContent);
+        }
+
+        const exporter = new HTMLExporter(
+            room,
+            ExportType.LastNMessages,
+            {
+                attachmentsIncluded: false,
+                maxSize: 1_024 * 1_024,
+                numberOfMessages: 40,
+            },
+            () => {},
+        );
+
+        await exporter.export();
+
+        const files = getFiles(exporter);
+        expect(files["users/@bob-example.com.png"]).not.toBeUndefined();
+
+        const html = await getMessageFile(exporter).text();
+        expect(html).toContain('src="users/@bob-example.com.png"');
+        expect(html).not.toContain("/_matrix/media/");
+    });
+
     it("should escape the user ID in avatar file paths", async () => {
         const userId = '@alice"><img src=x onerror=alert(1)/>:example.com';
         mockMessages({ ...EVENT_MESSAGE, sender: userId });

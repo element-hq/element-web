@@ -16,7 +16,6 @@ import { TooltipProvider } from "@vector-im/compound-web";
 import { DateSeparatorView, EventPresentationProvider, I18nContext } from "@element-hq/web-shared-components";
 
 import Exporter from "./Exporter";
-import { mediaFromMxc } from "../../customisations/Media";
 import { Layout } from "../../settings/enums/Layout";
 import { shouldFormContinuation } from "../../components/structures/MessagePanel";
 import { formatFullDateNoDayNoTime, wantsDateSeparator } from "../../DateUtils";
@@ -35,7 +34,16 @@ import { SDKContextClass } from "../../contexts/SDKContextClass";
 import { DateSeparatorViewModel } from "../../viewmodels/room/timeline/DateSeparatorViewModel";
 import exportJS from "./exportJS.js?raw";
 
+const unescapeHtmlAttribute = (s: string): string =>
+    s
+        .replace(/&quot;/g, '"')
+        .replace(/&lt;/g, "<")
+        .replace(/&gt;/g, ">")
+        .replace(/&#0?39;|&#x27;/gi, "'")
+        .replace(/&amp;/g, "&");
+
 export default class HTMLExporter extends Exporter {
+    /** Tracks, per Matrix user ID, whether their avatar file was saved into the export. */
     protected avatars: Map<string, boolean>;
     protected permalinkCreator: RoomPermalinkCreator;
     protected totalSize: number;
@@ -235,33 +243,12 @@ export default class HTMLExporter extends Exporter {
         </html>`;
     }
 
-    protected getAvatarURL(event: MatrixEvent): string | null {
-        const member = event.sender;
-        const avatarUrl = member?.getMxcAvatarUrl();
-        return avatarUrl ? mediaFromMxc(avatarUrl).getThumbnailOfSourceHttp(30, 30, "crop") : null;
-    }
-
     /**
      * The path, inside the export, of the avatar file for the given user.
      * The path is sanitized in case of malicious content.
      */
     private getAvatarFilePath(userId: string): string {
         return `users/${escapeHtml(userId.replace(/:/g, "-").replace(/\//g, "-"))}.png`;
-    }
-
-    protected async saveAvatarIfNeeded(event: MatrixEvent): Promise<void> {
-        const member = event.sender!;
-        if (!this.avatars.has(member.userId)) {
-            try {
-                const avatarUrl = this.getAvatarURL(event);
-                this.avatars.set(member.userId, true);
-                const image = await fetch(avatarUrl!);
-                const blob = await image.blob();
-                this.addFile(this.getAvatarFilePath(member.userId), blob);
-            } catch (err) {
-                logger.log("Failed to fetch user's avatar" + err);
-            }
-        }
     }
 
     protected getDateSeparator(event: MatrixEvent): string {
@@ -329,9 +316,6 @@ export default class HTMLExporter extends Exporter {
     }
 
     protected async getEventTileMarkup(mxEv: MatrixEvent, continuation: boolean, filePath?: string): Promise<string> {
-        const avatarUrl = this.getAvatarURL(mxEv);
-        const hasAvatar = !!avatarUrl;
-        if (hasAvatar) await this.saveAvatarIfNeeded(mxEv);
         // We have to wait for the component to be rendered before we can get the markup
         // so pass a deferred as a ref to the component.
         const deferred = Promise.withResolvers<void>();
@@ -360,11 +344,70 @@ export default class HTMLExporter extends Exporter {
             eventTileMarkup = eventTileMarkup.split(mxc).join(filePath);
         }
         eventTileMarkup = eventTileMarkup.replace(/<span class="mx_MFileBody".*?>.*?<\/span>/, "");
-        if (hasAvatar) {
-            eventTileMarkup = eventTileMarkup.replace(
-                encodeURI(avatarUrl).replace(/&/g, "&amp;"),
-                this.getAvatarFilePath(mxEv.sender!.userId),
-            );
+        eventTileMarkup = await this.localiseAvatar(eventTileMarkup, mxEv);
+        return eventTileMarkup;
+    }
+
+    /**
+     * Downloads the sender's avatar as rendered in the event tile markup and rewrites the markup
+     * to point at the copy saved inside the export.
+     */
+    private async localiseAvatar(eventTileMarkup: string, event: MatrixEvent): Promise<string> {
+        const sender = event.sender;
+        if (!sender) return eventTileMarkup;
+        const avatarMarker = 'data-testid="avatar-img"';
+        const avatarMarkerIndex = eventTileMarkup.indexOf(avatarMarker);
+        if (avatarMarkerIndex === -1) return eventTileMarkup;
+
+        // Attribute values may contain raw `>` characters, so the avatar element's content is
+        // located by its closing tag rather than by parsing the opening tag.
+        const contentStart = eventTileMarkup.indexOf(">", avatarMarkerIndex) + 1;
+        const contentEnd = eventTileMarkup.indexOf("</", contentStart);
+        const avatarContent = eventTileMarkup.slice(contentStart, contentEnd === -1 ? undefined : contentEnd);
+        const avatarSrc = /<img[^>]*?\ssrc="([^"]+)"/.exec(avatarContent)?.[1];
+        if (!avatarSrc?.startsWith("http")) {
+            return eventTileMarkup;
+        }
+
+        // The avatar may belong to a different user than the event sender (e.g. third-party
+        // invites), so prefer the user ID rendered as the avatar's title when there is one.
+        let avatarUserId = sender.userId;
+        let titleIndex = eventTileMarkup.lastIndexOf('title="', avatarMarkerIndex);
+        // Skip matches that are the tail of a longer attribute name such as `data-title`.
+        while (titleIndex > 0 && /[\w-]/.test(eventTileMarkup[titleIndex - 1])) {
+            titleIndex = eventTileMarkup.lastIndexOf('title="', titleIndex - 1);
+        }
+        if (titleIndex !== -1) {
+            const titleEnd = eventTileMarkup.indexOf('"', titleIndex + 'title="'.length);
+            if (titleEnd !== -1 && titleEnd < avatarMarkerIndex) {
+                const title = unescapeHtmlAttribute(eventTileMarkup.slice(titleIndex + 'title="'.length, titleEnd));
+                if (title.startsWith("@")) {
+                    avatarUserId = title;
+                }
+            }
+        }
+
+        const avatarFilePath = this.getAvatarFilePath(avatarUserId);
+        let avatarSaved = this.avatars.get(avatarUserId);
+        if (avatarSaved === undefined) {
+            avatarSaved = false;
+            try {
+                const image = await fetch(avatarSrc.replace(/&amp;/g, "&"));
+                const blob = await image.blob();
+                this.addFile(avatarFilePath, blob);
+                avatarSaved = true;
+            } catch (err) {
+                logger.log("Failed to fetch user's avatar" + err);
+            }
+            this.avatars.set(avatarUserId, avatarSaved);
+        }
+        if (!avatarSaved) {
+            return eventTileMarkup;
+        }
+        eventTileMarkup = eventTileMarkup.split(avatarSrc).join(avatarFilePath);
+        const unescapedAvatarSrc = avatarSrc.replace(/&amp;/g, "&");
+        if (unescapedAvatarSrc !== avatarSrc) {
+            eventTileMarkup = eventTileMarkup.split(unescapedAvatarSrc).join(avatarFilePath);
         }
         return eventTileMarkup;
     }
