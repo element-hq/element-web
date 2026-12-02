@@ -478,17 +478,46 @@ describe("MessageComposerUrlPreviewViewModel", () => {
             });
         });
 
-        it("should render no entries when previews are not visible", () => {
-            const { vm, client } = restoreViewModel(
+        it.each([
+            { name: "a full entry", entry: BUNDLE_ENTRY_ONE },
+            { name: "a bare matched URL", entry: { "matrix:matched_url": BUNDLE_ENTRY_ONE["matrix:matched_url"] } },
+        ])("should neither render nor request $name when previews are not visible", async ({ entry }) => {
+            const client = getMockClient();
+            client.getUrlPreview.mockResolvedValue(BASIC_PREVIEW_OGDATA);
+            const { vm } = restoreViewModel(
+                {
+                    "msgtype": MsgType.Text,
+                    "body": BUNDLE_ENTRY_ONE["matrix:matched_url"],
+                    "m.url_previews": [entry],
+                },
+                { visible: false, client },
+            );
+            await vi.waitFor(() => {
+                expect(vm.getSnapshot().entries).toHaveLength(0);
+                expect(vm.getSnapshotForSending()).toBeUndefined();
+                expect(client.getUrlPreview).not.toHaveBeenCalled();
+            });
+        });
+
+        it("should preview the links once previews are made visible", async () => {
+            const client = getMockClient();
+            client.getUrlPreview.mockResolvedValue(BASIC_PREVIEW_OGDATA);
+            const { vm } = restoreViewModel(
                 {
                     "msgtype": MsgType.Text,
                     "body": BUNDLE_ENTRY_ONE["matrix:matched_url"],
                     "m.url_previews": [BUNDLE_ENTRY_ONE],
                 },
-                { visible: false },
+                { visible: false, client },
             );
-            expect(vm.getSnapshot().entries).toHaveLength(0);
-            expect(client.getUrlPreview).not.toHaveBeenCalled();
+
+            vm.updateUrlPreviewVisible(true);
+
+            await vi.waitFor(() => {
+                expect(vm.getSnapshot().entries.map(getEntrySummary)).toEqual([
+                    { matched_url: BUNDLE_ENTRY_ONE["matrix:matched_url"], include: true, status: "loaded" },
+                ]);
+            });
         });
     });
 });

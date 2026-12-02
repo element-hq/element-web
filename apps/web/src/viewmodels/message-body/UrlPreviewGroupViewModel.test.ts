@@ -8,7 +8,7 @@
 // @vitest-environment happy-dom
 
 import { MsgType, type MatrixClient } from "matrix-js-sdk/src/matrix";
-import { vi, describe, it, expect, type Mock, type MockedObject } from "vitest";
+import { vi, describe, it, expect, afterEach, type Mock, type MockedObject } from "vitest";
 
 import { MAX_PREVIEWS_WHEN_LIMITED, UrlPreviewGroupViewModel, type UrlPreviewKind } from "./UrlPreviewGroupViewModel";
 import type { UrlPreview } from "shared-types";
@@ -281,6 +281,11 @@ describe("UrlPreviewGroupViewModel", () => {
     });
 
     describe("bundled link previews (MSC4095)", () => {
+        afterEach(() => {
+            // Clear local storage used by VM when hiding previews.
+            localStorage.clear();
+        });
+
         it("should render bundled previews when the message is text and the bundle is enabled", async () => {
             const { vm, client } = getViewModel({
                 urlPreviewKind: "preferbundled",
@@ -401,6 +406,46 @@ describe("UrlPreviewGroupViewModel", () => {
         });
 
         // Messages sent before MSC4095 was accepted use different field names.
+        it.each([
+            { name: "a full entry", entry: BUNDLE_PREVIEW_ONE },
+            { name: "a bare matched URL", entry: { "matrix:matched_url": BUNDLE_PREVIEW_ONE["matrix:matched_url"] } },
+        ])("should not render $name from the bundle when previews are hidden", async ({ entry }) => {
+            const { vm, client } = getViewModel({
+                visible: false,
+                urlPreviewKind: "preferbundled",
+                content: {
+                    msgtype: MsgType.Text,
+                    body: BUNDLE_PREVIEW_ONE["matrix:matched_url"],
+                    [BUNDLED_URL_PREVIEWS]: [entry],
+                },
+            });
+            client.getUrlPreview.mockResolvedValue(BASIC_PREVIEW_OGDATA);
+            const msg = document.createElement("div");
+            msg.innerHTML = '<a href="https://example.org/1">Test1</a>';
+            await vm.updateEventElement(msg);
+            expect(vm.getSnapshot().previews).toEqual([]);
+            expect(client.getUrlPreview).not.toHaveBeenCalled();
+        });
+
+        it("should not render bundled previews once the user hides them", async () => {
+            const { vm } = getViewModel({
+                urlPreviewKind: "preferbundled",
+                content: {
+                    msgtype: MsgType.Text,
+                    body: BUNDLE_PREVIEW_ONE["matrix:matched_url"],
+                    [BUNDLED_URL_PREVIEWS]: [BUNDLE_PREVIEW_ONE],
+                },
+            });
+            const msg = document.createElement("div");
+            msg.innerHTML = '<a href="https://example.org/1">Test1</a>';
+            await vm.updateEventElement(msg);
+            expect(vm.getSnapshot().previews).toHaveLength(1);
+
+            await vm.onHideClick();
+            expect(vm.getSnapshot().previews).toEqual([]);
+            expect(vm.isPreviewHiddenByUser).toBe(true);
+        });
+
         it("should render bundled previews sent in the unstable format", async () => {
             const { vm, client } = getViewModel({
                 urlPreviewKind: "bundledonly",
