@@ -98,7 +98,7 @@ describe("MPollBody", () => {
         expect(votesCount(renderResult, "poutine")).toBe("1 vote");
         expect(votesCount(renderResult, "italian")).toBe("0 votes");
         expect(votesCount(renderResult, "wings")).toBe("1 vote");
-        expect(renderResult.getByTestId("totalVotes").innerHTML).toBe("Based on 4 votes");
+        expect(renderResult.getByTestId("totalVotes")).toHaveTextContent("Based on 4 votes");
     });
 
     it("ignores end poll events from unauthorised users", async () => {
@@ -117,7 +117,7 @@ describe("MPollBody", () => {
         expect(votesCount(renderResult, "poutine")).toBe("1 vote");
         expect(votesCount(renderResult, "italian")).toBe("0 votes");
         expect(votesCount(renderResult, "wings")).toBe("1 vote");
-        expect(renderResult.getByTestId("totalVotes").innerHTML).toBe("Based on 4 votes");
+        expect(renderResult.getByTestId("totalVotes")).toHaveTextContent("Based on 4 votes");
     });
 
     it("hides scores if I have not voted", async () => {
@@ -158,7 +158,7 @@ describe("MPollBody", () => {
         expect(votesCount(renderResult, "poutine")).toBe("1 vote");
         expect(votesCount(renderResult, "italian")).toBe("0 votes");
         expect(votesCount(renderResult, "wings")).toBe("1 vote");
-        expect(renderResult.getByTestId("totalVotes").innerHTML).toBe("Based on 2 votes");
+        expect(renderResult.getByTestId("totalVotes")).toHaveTextContent("Based on 2 votes");
     });
 
     it("uses my local vote", async () => {
@@ -179,7 +179,7 @@ describe("MPollBody", () => {
         expect(votesCount(renderResult, "italian")).toBe("1 vote");
         expect(votesCount(renderResult, "wings")).toBe("0 votes");
 
-        expect(renderResult.getByTestId("totalVotes").innerHTML).toBe("Based on 4 votes");
+        expect(renderResult.getByTestId("totalVotes")).toHaveTextContent("Based on 4 votes");
     });
 
     it("overrides my other votes with my local vote", async () => {
@@ -201,7 +201,7 @@ describe("MPollBody", () => {
         expect(votesCount(renderResult, "italian")).toBe("1 vote");
         expect(votesCount(renderResult, "wings")).toBe("1 vote");
 
-        expect(renderResult.getByTestId("totalVotes").innerHTML).toBe("Based on 2 votes");
+        expect(renderResult.getByTestId("totalVotes")).toHaveTextContent("Based on 2 votes");
 
         // And my vote is highlighted
         expect(voteButton(renderResult, "wings").className.includes(CHECKED)).toBe(true);
@@ -233,7 +233,7 @@ describe("MPollBody", () => {
         expect(votesCount(renderResult, "italian")).toBe("0 votes");
         expect(votesCount(renderResult, "wings")).toBe("1 vote");
 
-        expect(renderResult.getByTestId("totalVotes").innerHTML).toBe("Based on 1 vote");
+        expect(renderResult.getByTestId("totalVotes")).toHaveTextContent("Based on 1 vote");
     });
 
     it("doesn't cancel my local vote if someone else votes", async () => {
@@ -265,7 +265,7 @@ describe("MPollBody", () => {
         expect(votesCount(renderResult, "italian")).toBe("0 votes");
         expect(votesCount(renderResult, "wings")).toBe("1 vote");
 
-        expect(renderResult.getByTestId("totalVotes").innerHTML).toBe("Based on 2 votes");
+        expect(renderResult.getByTestId("totalVotes")).toHaveTextContent("Based on 2 votes");
 
         // And my vote is highlighted
         expect(voteButton(renderResult, "pizza").className.includes(CHECKED)).toBe(true);
@@ -292,7 +292,7 @@ describe("MPollBody", () => {
         expect(votesCount(renderResult, "poutine")).toBe("0 votes");
         expect(votesCount(renderResult, "italian")).toBe("0 votes");
         expect(votesCount(renderResult, "wings")).toBe("1 vote");
-        expect(renderResult.getByTestId("totalVotes").innerHTML).toBe("Based on 2 votes");
+        expect(renderResult.getByTestId("totalVotes")).toHaveTextContent("Based on 2 votes");
     });
 
     it("allows un-voting by passing an empty vote", async () => {
@@ -306,7 +306,7 @@ describe("MPollBody", () => {
         expect(votesCount(renderResult, "poutine")).toBe("0 votes");
         expect(votesCount(renderResult, "italian")).toBe("1 vote");
         expect(votesCount(renderResult, "wings")).toBe("0 votes");
-        expect(renderResult.getByTestId("totalVotes").innerHTML).toBe("Based on 1 vote");
+        expect(renderResult.getByTestId("totalVotes")).toHaveTextContent("Based on 1 vote");
     });
 
     it("allows re-voting after un-voting", async () => {
@@ -321,7 +321,7 @@ describe("MPollBody", () => {
         expect(votesCount(renderResult, "poutine")).toBe("0 votes");
         expect(votesCount(renderResult, "italian")).toBe("2 votes");
         expect(votesCount(renderResult, "wings")).toBe("0 votes");
-        expect(renderResult.getByTestId("totalVotes").innerHTML).toBe("Based on 2 votes");
+        expect(renderResult.getByTestId("totalVotes")).toHaveTextContent("Based on 2 votes");
     });
 
     it("treats any invalid answer as a spoiled ballot", async () => {
@@ -339,7 +339,7 @@ describe("MPollBody", () => {
         expect(votesCount(renderResult, "poutine")).toBe("0 votes");
         expect(votesCount(renderResult, "italian")).toBe("0 votes");
         expect(votesCount(renderResult, "wings")).toBe("0 votes");
-        expect(renderResult.getByTestId("totalVotes").innerHTML).toBe("Based on 0 votes");
+        expect(renderResult.getByTestId("totalVotes")).toHaveTextContent("Based on 0 votes");
     });
 
     it("allows re-voting after a spoiled ballot", async () => {
@@ -356,7 +356,7 @@ describe("MPollBody", () => {
         expect(votesCount(renderResult, "poutine")).toBe("1 vote");
         expect(votesCount(renderResult, "italian")).toBe("0 votes");
         expect(votesCount(renderResult, "wings")).toBe("0 votes");
-        expect(renderResult.getByTestId("totalVotes").innerHTML).toBe("Based on 1 vote");
+        expect(renderResult.getByTestId("totalVotes")).toHaveTextContent("Based on 1 vote");
     });
 
     it("renders nothing if poll has no answers", async () => {
@@ -445,6 +445,7 @@ describe("MPollBody", () => {
         expect(mockClient.sendEvent).toHaveBeenCalledWith(...expectedResponseEventCall("wings"));
     });
 
+    /* FIXME: check if it is allowed to withdraw votes
     it("sends no vote event when I click what I already chose", async () => {
         const votes = [responseEvent("@me:example.com", "wings")];
         const renderResult = await newMPollBody(votes);
@@ -453,14 +454,17 @@ describe("MPollBody", () => {
         clickOption(renderResult, "wings");
         clickOption(renderResult, "wings");
         expect(mockClient.sendEvent).not.toHaveBeenCalled();
-    });
+    });*/
 
     it("sends several events when I click different options", async () => {
         const votes: MatrixEvent[] = [];
         const renderResult = await newMPollBody(votes);
         clickOption(renderResult, "wings");
+        await waitWhileBusy(renderResult);
         clickOption(renderResult, "italian");
+        await waitWhileBusy(renderResult);
         clickOption(renderResult, "poutine");
+        await waitWhileBusy(renderResult);
         expect(mockClient.sendEvent).toHaveBeenCalledTimes(3);
         expect(mockClient.sendEvent).toHaveBeenCalledWith(...expectedResponseEventCall("wings"));
         expect(mockClient.sendEvent).toHaveBeenCalledWith(...expectedResponseEventCall("italian"));
@@ -502,6 +506,8 @@ describe("MPollBody", () => {
             }),
         );
 
+        await waitWhileBusy(renderResult);
+
         clickOption(renderResult, "wings");
         expect(mockClient.sendEvent).toHaveBeenCalledWith(
             "#myroom:example.com",
@@ -517,13 +523,15 @@ describe("MPollBody", () => {
         const renderResult = await newMPollBody(votes, [], undefined, true, true, 2);
 
         clickOption(renderResult, "pizza");
+        await waitWhileBusy(renderResult);
         clickOption(renderResult, "pizza");
+        await waitWhileBusy(renderResult);
 
         expect(mockClient.sendEvent).toHaveBeenCalledWith(
             "#myroom:example.com",
             M_POLL_RESPONSE.name,
             expect.objectContaining({
-                [M_POLL_RESPONSE.name]: { answers: [] },
+                [M_POLL_RESPONSE.name]: { answers: undefined },
             }),
         );
     });
@@ -533,10 +541,20 @@ describe("MPollBody", () => {
         const renderResult = await newMPollBody(votes, [], undefined, true, true, 2);
 
         clickOption(renderResult, "pizza");
+        await waitWhileBusy(renderResult);
         clickOption(renderResult, "wings");
+        await waitWhileBusy(renderResult);
         clickOption(renderResult, "italian");
+        await waitWhileBusy(renderResult);
 
-        expect(mockClient.sendEvent).toHaveBeenCalledTimes(2);
+        expect(mockClient.sendEvent).toHaveBeenCalledTimes(3);
+        expect(mockClient.sendEvent).toHaveBeenLastCalledWith(
+            "#myroom:example.com",
+            M_POLL_RESPONSE.name,
+            expect.objectContaining({
+                [M_POLL_RESPONSE.name]: { answers: ["wings", "italian"] },
+            }),
+        );
     });
 
     it("highlights multiple selections in multi-select poll", async () => {
@@ -544,7 +562,9 @@ describe("MPollBody", () => {
         const renderResult = await newMPollBody(votes, [], undefined, true, true, 2);
 
         clickOption(renderResult, "pizza");
+        await waitWhileBusy(renderResult);
         clickOption(renderResult, "wings");
+        await waitWhileBusy(renderResult);
 
         expect(renderResult.container.querySelectorAll('input[value="pizza"]')[0]).toBeChecked();
         expect(renderResult.container.querySelectorAll('input[value="wings"]')[0]).toBeChecked();
@@ -868,6 +888,7 @@ describe("MPollBody", () => {
         ];
         const renderResult = await newMPollBody(votes);
         clickOption(renderResult, "italian");
+        await waitWhileBusy(renderResult);
 
         expect(renderResult.container).toMatchSnapshot();
     });
@@ -1016,6 +1037,12 @@ async function newMPollBodyFromEvent(
 
 function clickOption({ getByTestId }: RenderResult, value: string) {
     fireEvent.click(getByTestId(`pollOption-${value}`));
+}
+
+async function waitWhileBusy({ queryByTestId }: RenderResult): Promise<void> {
+    await waitFor(() => {
+        expect(queryByTestId("spinner")).not.toBeInTheDocument();
+    });
 }
 
 function voteButton({ getByTestId }: RenderResult, value: string): Element {

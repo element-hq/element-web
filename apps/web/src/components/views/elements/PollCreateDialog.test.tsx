@@ -365,13 +365,12 @@ describe("PollCreateDialog", () => {
         changeValue(dialog, "Question or topic", "Q");
         changeValue(dialog, "Option 1", "A1");
         changeValue(dialog, "Option 2", "A2");
-        changeValue(dialog, "Option 3", "A3");
 
         fireEvent.click(dialog.container.querySelectorAll(".mx_PollCreateDialog_maxSelectionsButton")[1]);
         expect(dialog.container.querySelector(".mx_PollCreateDialog_maxSelectionsValue")).toHaveTextContent("2");
 
-        const removeButtons = dialog.container.querySelectorAll(".mx_PollCreateDialog_optionRemove");
-        fireEvent.click(removeButtons[2]);
+        const removeButtons = dialog.container.querySelectorAll(".mx_PollCreateDialog_removeOption");
+        fireEvent.click(removeButtons[1]);
 
         expect(dialog.container.querySelector(".mx_PollCreateDialog_maxSelectionsValue")).toHaveTextContent("1");
     });
