@@ -308,7 +308,7 @@ patchedDependencies:
   '@tanstack/virtual-core@3': 530725d29f16ff8df1f4e58a292a80396ab587fb78c3c174d2ac1ce1377af46c
   '@types/auto-launch': b60dc9846a11a1684ce52c55493f29ea398d3dc44b88f66ab44e9843d6c01538
   '@vector-im/matrix-wysiwyg': 7bdf6150f2905bc2f055a6bcaa7b9d78fa7ffde82e800bcc454ac7b0096bd65e
-  knip: 65f5f004ad90eb9d044dd3af5aa76468c1aec19bf7b245606aa1742cd1e69f7a
+  knip: b6261929beedee701787dd4061927d6a96fd102b4e2042f45a462413bf241515
   linkify-html: 1761c1eabe25d9fae83f74f27a20b3d24515840a4a8747bb04828df46bcfdea2
   plist: 7a3c35087f0ab2a8efbac9e2899990f07d61e2b3e41d8d962ef0bdb0786e1af7
   postcss-mixins: 30fc882486b610a1c252340c87a99f1030c50e698a3c57c837eff7232e29d6d0
@@ -364,7 +364,7 @@ importers:
         version: 9.1.7
       knip:
         specifier: 6.49.0
-        version: 6.49.0(patch_hash=65f5f004ad90eb9d044dd3af5aa76468c1aec19bf7b245606aa1742cd1e69f7a)(@clack/prompts@1.7.0)
+        version: 6.49.0(patch_hash=b6261929beedee701787dd4061927d6a96fd102b4e2042f45a462413bf241515)(@clack/prompts@1.7.0)
       lint-staged:
         specifier: ^17.6.0
         version: 17.6.3
@@ -22467,7 +22467,7 @@ snapshots:
 
   kind-of@6.0.3: {}
 
-  knip@6.49.0(patch_hash=65f5f004ad90eb9d044dd3af5aa76468c1aec19bf7b245606aa1742cd1e69f7a)(@clack/prompts@1.7.0):
+  knip@6.49.0(patch_hash=b6261929beedee701787dd4061927d6a96fd102b4e2042f45a462413bf241515)(@clack/prompts@1.7.0):
     dependencies:
       formatly: 0.12.3(@clack/prompts@1.7.0)
       get-tsconfig: 4.14.3
