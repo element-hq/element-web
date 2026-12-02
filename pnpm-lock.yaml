@@ -624,9 +624,6 @@ importers:
       is-ip:
         specifier: ^5.0.0
         version: 5.0.1
-      jsrsasign:
-        specifier: ^11.0.0
-        version: 11.1.5
       jszip:
         specifier: ^3.7.0
         version: 3.10.2
@@ -820,9 +817,6 @@ importers:
       '@types/jsdom':
         specifier: ^30.0.0
         version: 30.0.0
-      '@types/jsrsasign':
-        specifier: ^10.5.4
-        version: 10.5.15
       '@types/lodash':
         specifier: ^4.14.168
         version: 4.17.27
@@ -6284,9 +6278,6 @@ packages:
   '@types/json-schema@7.0.15':
     resolution: {integrity: sha512-5+fP8P8MFNC+AyZCDxrB2pkZFPGzqQWUzpSeuuVLvm8VMcorNYavBqoFcxK8bQz4Qsbn4oUEEem4wDLfcysGHA==}
 
-  '@types/jsrsasign@10.5.15':
-    resolution: {integrity: sha512-3stUTaSRtN09PPzVWR6aySD9gNnuymz+WviNHoTb85dKu+BjaV4uBbWWGykBBJkfwPtcNZVfTn2lbX00U+yhpQ==}
-
   '@types/keyv@3.1.4':
     resolution: {integrity: sha512-BQ5aZNSCpj7D6K2ksrRCTmKRLEpnPvWDiLPfoGyhZ++8YtiK9d/3DBKPJgry359X/P1PfruyYwvnvwFjuEiEIg==}
 
@@ -9589,10 +9580,6 @@ packages:
 
   jsqr@1.4.0:
     resolution: {integrity: sha512-dxLob7q65Xg2DvstYkRpkYtmKm2sPJ9oFhrhmudT1dZvNFFTlroai3AWSpLey/w5vMcLBXRgOJsbXpdN9HzU/A==}
-
-  jsrsasign@11.1.5:
-    resolution: {integrity: sha512-i6mAjey0/4UQmlOaNS2vROl8EkWV8Ei436reJAby2OPQ3lF6uXSs1VYpnM8hndmmCMFIzNc04Uw2GF+0JVLFbg==}
-    deprecated: This package is no longer maintained.
 
   jszip@3.10.2:
     resolution: {integrity: sha512-3l+rb15IOWtUhU0H5MFqES/T6Kh7abYwjosBey/vD6hDt8zoEffkSC5Ws5SGtgVw3gBx2NEbhTeSW1+kWkpyTQ==}
@@ -18536,8 +18523,6 @@ snapshots:
 
   '@types/json-schema@7.0.15': {}
 
-  '@types/jsrsasign@10.5.15': {}
-
   '@types/keyv@3.1.4':
     dependencies:
       '@types/node': 25.9.3
@@ -22441,8 +22426,6 @@ snapshots:
       graceful-fs: 4.2.11
 
   jsqr@1.4.0: {}
-
-  jsrsasign@11.1.5: {}
 
   jszip@3.10.2:
     dependencies:
