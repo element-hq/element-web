@@ -20,11 +20,13 @@
         "new_room": "New room",
         "new_section": "New section",
         "new_video_room": "New video room",
+        "next": "Next",
         "no": "No",
         "open_menu": "Open menu",
         "pause": "Pause",
         "pin": "Pin",
         "play": "Play",
+        "previous": "Previous",
         "react": "React",
         "remove": "Remove",
         "remove_this_device": "Remove this device",
@@ -43,8 +45,7 @@
         "encryption_enabled": "Encryption enabled",
         "loading": "Loading…",
         "options": "Options",
-        "preferences": "Preferences",
-        "state_encryption_enabled": "Experimental state encryption enabled"
+        "preferences": "Preferences"
     },
     "composer": {
         "url_preview": {
@@ -209,6 +210,7 @@
         "empty": {
             "no_chats": "No chats yet",
             "no_chats_description": "Get started by messaging someone or by creating a room",
+            "no_chats_description_no_dm": "Get started by creating a room",
             "no_chats_description_no_room_rights": "Get started by messaging someone",
             "no_invites": "You don't have any unread invites",
             "no_mentions": "You don't have any unread mentions",
@@ -280,6 +282,7 @@
             "be_right_back": "Be right back",
             "choose_emoji": "Choose Emoji",
             "custom": "Custom…",
+            "custom_status_placeholder": "Status (required)",
             "focus_time": "Focus Time",
             "in_a_meeting": "In a meeting",
             "on_the_road": "On the road",
@@ -370,7 +373,6 @@
             "enabled_dm": "Messages here are end-to-end encrypted. Verify %(displayName)s in their profile — select their profile picture.",
             "enabled_local": "Messages in this chat will be end-to-end encrypted.",
             "parameters_changed": "Some encryption parameters have been changed.",
-            "state_enabled": "Messages and state events in this room are end-to-end encrypted. When people join, you can verify them in their profile, just select their profile picture.",
             "unsupported": "The encryption used by this room isn't supported."
         },
         "mab": {

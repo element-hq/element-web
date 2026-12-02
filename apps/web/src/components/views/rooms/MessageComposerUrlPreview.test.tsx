@@ -112,7 +112,7 @@ describe("MessageComposerUrlPreview", () => {
             { timeout: DEBOUNCE_REQUEST_TIMEOUT_MS },
         );
     });
-    test("to remove a preview with its close button without the URL preview bundle feature", async () => {
+    test("to remove a preview with its close button", async () => {
         const { getByText, getByRole, queryByText } = wrapComponent(
             <MessageComposerUrlPreviewWrapper urlPreviewVm={getUrlPreviewVm(client, "https://example.org")} />,
         );
