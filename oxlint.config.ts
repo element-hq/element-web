@@ -554,8 +554,10 @@ export default defineConfig({
         {
             files: [
                 "{packages,apps,modules}/*/src/**/*.{test,stories}.{ts,tsx}",
+                "{packages,apps,modules}/*/scripts/**/*.test.ts",
                 "{packages,apps,modules}/*/src/{tests,test}/**/*.{ts,tsx}",
                 "{packages,apps,modules}/*/src/**/__mocks__/*.{ts,tsx}",
+                "{packages,apps,modules}/*/src/**/*-{mock,mocks}.{ts,tsx}",
                 "{packages,apps,modules}/*/{test,playwright,e2e}/**/*",
                 "{packages,apps,modules}/*/playwright.config.ts",
                 "{packages,apps,modules}/*/.storybook/**/*",
@@ -615,6 +617,8 @@ export default defineConfig({
                 "react/iframe-missing-sandbox": "off",
                 "promise/no-promise-in-callback": "off",
                 "react/globals": "off",
+                // Tests stand in partial object literals for class instances
+                "typescript/no-unsafe-class-instance-assignment": "off",
 
                 // This would be good to enable in the future
                 "typescript/await-thenable": "off",

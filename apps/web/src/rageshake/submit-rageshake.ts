@@ -20,7 +20,7 @@ import * as rageshake from "./rageshake";
 import SettingsStore from "../settings/SettingsStore";
 import SdkConfig from "../SdkConfig";
 import { getServerVersionFromFederationApi } from "../components/views/dialogs/devtools/ServerInfo";
-import type * as Tar from "tar-js";
+import type Tar from "tar-js";
 import { BugReportEndpointURLLocal } from "../IConfigOptions";
 import { getBrowserSupport } from "../SupportedBrowser";
 
