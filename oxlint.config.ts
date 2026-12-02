@@ -32,6 +32,17 @@ const defaultRestrictedGlobals = [
     },
 ];
 
+/**
+ * Libraries whose default export bundles every function, so importing it defeats tree-shaking.
+ * Restricting `default` also catches `import * as`, `export *` and `export { default }` from them.
+ * Spread into every `no-restricted-imports` config, as an override replaces the list rather than merging with it.
+ */
+const treeShakingRestrictedImportPaths = ["lodash", "lodash-es"].map((name) => ({
+    name,
+    importNames: ["default"],
+    message: `This pulls in all of ${name}. Use named imports, e.g. \`import { debounce } from "${name}"\`.`,
+}));
+
 export default defineConfig({
     $schema: "./node_modules/oxlint/configuration_schema.json",
     plugins: [
@@ -179,6 +190,7 @@ export default defineConfig({
         "unicorn/no-instanceof-array": "error",
         "no-restricted-globals": ["error", ...defaultRestrictedGlobals],
         "no-restricted-properties": ["error", ...defaultRestrictedProperties],
+        "no-restricted-imports": ["error", { paths: treeShakingRestrictedImportPaths }],
         "import/no-duplicates": ["error"],
 
         "element-call/copyright-header": [
@@ -348,6 +360,7 @@ export default defineConfig({
                                 name: "@testing-library/react",
                                 message: "Please use @test-utils instead",
                             },
+                            ...treeShakingRestrictedImportPaths,
                         ],
                     },
                 ],
@@ -461,6 +474,7 @@ export default defineConfig({
                                 allowTypeImports: true,
                                 message: "Please use the logger from matrix-js-sdk/src/logger instead.",
                             },
+                            ...treeShakingRestrictedImportPaths,
                         ],
                         patterns: [
                             {
