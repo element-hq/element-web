@@ -267,6 +267,7 @@ overrides:
   '@types/react-dom': ^19.2.3
   caniuse-lite: 1.0.30001826
   matrix-widget-api: ^1.20.0
+  commonmark>entities: ^8.1.0
   '@vector-im/matrix-wysiwyg>@vector-im/matrix-wysiwyg-wasm': '-'
   '@types/node': 25.9.3
   config-file-ts: 0.2.8-rc1
@@ -8508,10 +8509,6 @@ packages:
 
   entities@2.2.0:
     resolution: {integrity: sha512-p92if5Nz619I0w+akJrLZH0MX0Pb5DX39XOwQTtXSdQQOaYH03S1uIQp4mhOZtAXrxq4ViO67YTiLBo2638o9A==}
-
-  entities@3.0.1:
-    resolution: {integrity: sha512-WiyBqoomrwMdFG1e0kqvASYfnlb0lp8M5o5Fw2OFq1hNZxxcNk8Ik0Xm7LxzBhuidnZB/UtBqVCgUz3kBOP51Q==}
-    engines: {node: '>=0.12'}
 
   entities@4.5.0:
     resolution: {integrity: sha512-V0hjH4dGPh9Ao5p0MoRY6BVqtwCjhz6vI5LT8AJ55H+4g9/4vbHx1I54fS0XuclLhDHArPQCiMjDxjaL8fPxhw==}
@@ -20128,7 +20125,7 @@ snapshots:
 
   commonmark@0.31.2:
     dependencies:
-      entities: 3.0.1
+      entities: 8.1.0
       mdurl: 1.0.1
       minimist: 1.2.8
 
@@ -21144,8 +21141,6 @@ snapshots:
       tapable: 2.3.4
 
   entities@2.2.0: {}
-
-  entities@3.0.1: {}
 
   entities@4.5.0: {}
 
