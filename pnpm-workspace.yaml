@@ -36,19 +36,19 @@ catalog:
     # fonts
     "@fontsource/inter": 5.3.0
     # vite
-    vite: 8.3.8
+    vite: 8.4.0
     vite-plugin-node-polyfills: 0.28.0
     vite-plugin-svgr: 5.2.0
-    vitest: 5.1.1
-    "@vitest/coverage-v8": 5.1.1
-    "@vitest/browser-playwright": 5.1.1
-    "@vitest/browser": 5.1.1
-    "@vitest/spy": 5.1.1
-    "@vitest/ui": 5.1.1
+    vitest: 5.1.2
+    "@vitest/coverage-v8": 5.1.2
+    "@vitest/browser-playwright": 5.1.2
+    "@vitest/browser": 5.1.2
+    "@vitest/spy": 5.1.2
+    "@vitest/ui": 5.1.2
     "@vitejs/plugin-react": 6.3.0
     unplugin-dts: 1.1.2
     # nx
-    nx: 24.0.6
+    nx: 24.1.0
     # oxc
     oxlint: 1.94.0
 
@@ -169,6 +169,10 @@ overrides:
     # cf https://github.com/element-hq/element-web/pull/31851
     matrix-widget-api: "^1.20.0"
 
+    # matrix-wysiwyg is published with a `link:` dependency on its wasm bindings, which pnpm rejects in registry
+    # packages since 12.24 (ERR_PNPM_LOCAL_SUBDEP_NOT_ALLOWED). The bindings are bundled in its tarball, so drop it.
+    "@vector-im/matrix-wysiwyg>@vector-im/matrix-wysiwyg-wasm": "-"
+
     "@types/node": 25.9.3
     config-file-ts: 0.2.8-rc1
     node-abi: 4.43.0
@@ -178,7 +182,7 @@ overrides:
     axios@>1.0.0 <=1.16.1: ^1.16.1
     # https://github.com/advisories/GHSA-g7r4-m6w7-qqqr
     esbuild@0 <0.28.1: 0.28.1
-    vitepress>vite: 8.3.8
+    vitepress>vite: 8.4.0
     # https://github.com/advisories/GHSA-qxg6-89mg-rqv8
     "@vitest/mocker@4 <4.1.12": ^4.1.12
     # https://github.com/advisories/GHSA-g2r8-wvmj-jf5w
