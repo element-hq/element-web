@@ -112,7 +112,7 @@
         "@vitejs/plugin-react": "catalog:",
         "@vitest/browser-playwright": "catalog:",
         "expect": "^30.5.1",
-        "oxfmt": "0.79.0",
+        "oxfmt": "catalog:",
         "storybook": "10.6.8",
         "storybook-addon-vis": "^4.0.0",
         "typedoc": "^0.28.16",

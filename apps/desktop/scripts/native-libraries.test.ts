@@ -9,7 +9,7 @@ import * as fsp from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { type AfterPackContext, Arch, log } from "electron-builder";
+import { type AfterPackContext, Arch, LinuxPackager, log } from "electron-builder";
 
 import { assertNativeLibraries } from "./native-libraries.ts";
 import type { Exec } from "./exec.ts";
@@ -49,7 +49,7 @@ describe("assertNativeLibraries", () => {
             appOutDir,
             arch,
             electronPlatformName,
-            packager: { executableName: "element-desktop" },
+            packager: Object.assign(Object.create(LinuxPackager.prototype), { executableName: "element-desktop" }),
         }) as unknown as AfterPackContext;
 
     beforeEach(async () => {
