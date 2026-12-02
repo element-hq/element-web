@@ -1492,10 +1492,12 @@ export class RoomView extends React.Component<IRoomProps, IRoomState> {
         void this.updateRoomEncrypted(room);
 
         if (
-            this.getMainSplitContentType(room) !== MainSplitContentType.Timeline &&
-            this.context.roomNotificationStateStore.getRoomState(room).isUnread
+            isVideoRoom(room) ||
+            (this.getMainSplitContentType(room) !== MainSplitContentType.Timeline &&
+                this.context.roomNotificationStateStore.getRoomState(room).isUnread)
         ) {
-            // Automatically open the chat panel to make unread messages easier to discover
+            // Video rooms show the call in the main view, so show the chat next to it by default.
+            // For other calls, open the chat panel only to make unread messages easier to discover.
             this.context.rightPanelStore.setCard({ phase: RightPanelPhases.Timeline }, true, room.roomId);
         }
 
