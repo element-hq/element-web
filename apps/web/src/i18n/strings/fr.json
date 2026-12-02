@@ -744,7 +744,7 @@
     },
     "credits": {
         "default_cover_photo": "La <photo>photo d’illustration par défaut</photo> est © <author>Jesús Roncero</author> utilisée selon les termes <terms>CC-BY-SA 4.0</terms>.",
-        "twemoji": "L’art émoji <twemoji>Twemoji</twemoji> est © <author>Twitter, Inc et autres contributeurs</author> utilisé sous licence <terms>CC-BY 4.0</terms>.",
+        "twemoji": "Les illustrations des emoji <twemoji>Twemoji</twemoji> sont © <author>Twitter, Inc et d'autres contributeurs</author> utilisées selon les termes de la licence <terms>CC-BY 4.0</terms> avec des contributions supplémentaires de <sable>Sable</sable>.",
         "twemoji_colr": "La police <colr>twemoji-colr</colr> est © <author>Mozilla Foundation</author> utilisée sous licence <terms>Apache 2.0</terms>."
     },
     "decline_invitation_dialog": {
@@ -2517,6 +2517,7 @@
                 "breadcrumb_description": "Si vous n'avez accès à aucun autre appareil vérifié et que vous ne possédez pas votre clé de récupération, vous devez réinitialiser votre identité numérique pour continuer à utiliser l'application.",
                 "breadcrumb_description_no_verification_method": "Vous n'avez accès à aucun autre appareil vérifié ni à une clé de récupération . Vous devrez réinitialiser votre identité numérique pour continuer à utiliser l'application. ",
                 "breadcrumb_first_description": "Les détails de votre compte, vos contacts, vos préférences et votre liste de discussions seront conservés",
+                "breadcrumb_first_description_no_encrypted_chats": "Il semble que vous n'ayez pas encore de discussions chiffrées. Si c'est bien le cas, vous pouvez procéder en toute sécurité à la réinitialisation de votre identité numérique.",
                 "breadcrumb_fourth_description": "Tous les appareils sur lesquels vous êtes connecté devront être vérifiés à nouveau.",
                 "breadcrumb_page": "Réinitialiser le chiffrement",
                 "breadcrumb_second_description": "Vous perdrez tout l'historique des discussions chiffrées stockées uniquement sur le serveur.",
@@ -2552,6 +2553,12 @@
                 "description": "Cela vous permettra de consulter votre historique de discussions sur tous vos nouveaux appareils. Nécessaire pour la sauvegarde de vos discussions et de votre identité numérique.<a>En savoir plus</a>",
                 "recovery_requires_key_storage": "Le stockage des clés doit être activé pour configurer la récupération",
                 "title": "Stockage des clés"
+            },
+            "offline_device": {
+                "offline_device_active": "Actif",
+                "offline_device_description": "La fonctionnalité hors ligne vous permet de recevoir des messages chiffrés même lorsque vous n'êtes connecté à aucun appareil.",
+                "offline_device_not_available": "Indisponible",
+                "title": "Appareil hors ligne"
             },
             "recovery": {
                 "backup_set_up_hint": "Pour modifier votre clé de récupération, accédez à <b>Paramètres → Chiffrement → Sauvegarde</b>",
@@ -4076,8 +4083,6 @@
             "see_avatar_change_this_room": "Voir quand l’avatar change dans ce salon",
             "see_event_type_sent_active_room": "Voir les évènements <b>%(eventType)s</b> publiés dans votre salon actuel",
             "see_event_type_sent_this_room": "Voir les évènements <b>%(eventType)s</b> envoyés dans ce salon",
-            "see_images_sent_active_room": "Voir les images publiées dans votre salon actif",
-            "see_images_sent_this_room": "Voir les images envoyées dans ce salon",
             "see_messages_sent_active_room": "Voir les messages envoyés dans le salon actuel",
             "see_messages_sent_this_room": "Voir les messages envoyés dans ce salon",
             "see_msgtype_sent_active_room": "Voir les messages de type <b>%(msgtype)s</b> envoyés dans le salon actuel",
@@ -4086,24 +4091,16 @@
             "see_name_change_this_room": "Suivre quand le nom de ce salon change",
             "see_sent_emotes_active_room": "Voir les réactions envoyées dans le salon actuel",
             "see_sent_emotes_this_room": "Voir les réactions envoyées dans ce salon",
-            "see_sent_files_active_room": "Voir les fichiers postés dans votre salon actuel",
-            "see_sent_files_this_room": "Voir les fichiers envoyés dans ce salon",
             "see_sticker_posted_active_room": "Voir quand n’importe qui envoie un autocollant dans le salon actuel",
             "see_sticker_posted_this_room": "Voir quand un autocollant est envoyé dans ce salon",
             "see_text_messages_sent_active_room": "Voir les messages textuels dans le salon actif",
             "see_text_messages_sent_this_room": "Voir les messages textuels envoyés dans ce salon",
             "see_topic_change_active_room": "Voir quand le sujet change dans le salon actuel",
             "see_topic_change_this_room": "Voir quand le sujet change dans ce salon",
-            "see_videos_sent_active_room": "Voir les vidéos publiées dans votre salon actif",
-            "see_videos_sent_this_room": "Voir les vidéos envoyées dans ce salon",
             "send_emotes_active_room": "Envoyer des réactions sous votre nom dans le salon actuel",
             "send_emotes_this_room": "Envoyer des réactions sous votre nom dans ce salon",
             "send_event_type_active_room": "Envoie des évènements <b>%(eventType)s</b> sous votre nom dans votre salon actuel",
             "send_event_type_this_room": "Envoie des évènements <b>%(eventType)s</b> sous votre nom dans ce salon",
-            "send_files_active_room": "Envoyer des fichiers sous votre nom dans votre salon actif",
-            "send_files_this_room": "Envoyer des fichiers sous votre nom dans ce salon",
-            "send_images_active_room": "Envoie des images sous votre nom dans le salon actuel",
-            "send_images_this_room": "Envoie des images sous votre nom dans ce salon",
             "send_messages_active_room": "Envoie des messages sous votre nom dans votre salon actif",
             "send_messages_this_room": "Envoie des messages sous votre nom dans ce salon",
             "send_msgtype_active_room": "Envoie des messages de type <b>%(msgtype)s</b> sous votre nom dans votre salon actif",
@@ -4114,8 +4111,6 @@
             "send_stickers_this_room_as_you": "Envoyer des autocollants dans ce salon sous votre nom",
             "send_text_messages_active_room": "Envoyez des messages textuels sous votre nom dans le salon actif",
             "send_text_messages_this_room": "Envoyez des messages textuels sous votre nom dans ce salon",
-            "send_videos_active_room": "Envoie des vidéos sous votre nom dans votre salon actuel",
-            "send_videos_this_room": "Envoie des vidéos sous votre nom dans ce salon",
             "specific_room": "Comme ci-dessus, mais également dans <Room />",
             "switch_room": "Changer le salon que vous êtes en train de lire",
             "switch_room_message_user": "Changer le salon, message, ou la personne que vous visualisez"
