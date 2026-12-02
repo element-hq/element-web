@@ -305,8 +305,12 @@ for (const auth of ["mas", "legacy"] as const) {
                     test(
                         "should show a guest badge next to guests in the timeline and member list",
                         { tag: ["@screenshot"] },
-                        async ({ page, homeserver, bot, user, testRoomId }) => {
-                            // Any user whose ID matches the guest prefix is shown as a guest
+                        async ({ page, config, guestHomeserver, homeserver, bot, user, testRoomId }) => {
+                            // The homeservers don't federate, so the guest has to be on the room's homeserver
+                            config["io.element.element-web-modules.restricted-guests"] = {
+                                guest_user_homeserver_url: guestHomeserver.baseUrl,
+                                guest_user_server_name: "localhost",
+                            };
                             const guest = await homeserver.registerUser("guest-jim", "pAs5w0rD!", "Jim");
                             const room = encodeURIComponent(testRoomId);
                             for (const member of [guest, user]) {
@@ -323,6 +327,8 @@ for (const auth of ["mas", "legacy"] as const) {
                             );
 
                             await page.goto(`/#/room/${testRoomId}`);
+                            // Reload so the module picks up the config above
+                            await page.reload();
                             const tile = page.getByRole("listitem").filter({ hasText: "Hello from a guest" });
                             await expect(tile.getByText("Guest", { exact: true })).toBeVisible();
                             await expect(tile).toMatchScreenshot("guest-badge-timeline.png", {

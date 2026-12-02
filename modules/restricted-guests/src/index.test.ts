@@ -67,13 +67,21 @@ describe("RestrictedGuestsModule", () => {
     });
 
     describe("user name decoration", () => {
-        it("should render the guest badge only for users with the guest prefix", async () => {
-            const api = makeApi(VALID_CONFIG);
+        it("should render the guest badge only for guests of the guest homeserver", async () => {
+            const api = makeApi({ ...VALID_CONFIG, guest_user_server_name: "guest.local" });
             await new RestrictedGuestsModule(api).load();
 
             const renderDecoration = vi.mocked(api.customComponents.registerUserNameDecoration).mock.calls[0][0];
-            expect(renderDecoration({ userId: "@guest-jim:server" })).not.toBeNull();
-            expect(renderDecoration({ userId: "@alice:server" })).toBeNull();
+            expect(renderDecoration({ userId: "@guest-jim:guest.local" })).not.toBeNull();
+            expect(renderDecoration({ userId: "@guest-jim:other.server" })).toBeNull();
+            expect(renderDecoration({ userId: "@alice:guest.local" })).toBeNull();
+        });
+
+        it("should not register the guest badge without a guest server name", async () => {
+            const api = makeApi(VALID_CONFIG);
+            await new RestrictedGuestsModule(api).load();
+
+            expect(api.customComponents.registerUserNameDecoration).not.toHaveBeenCalled();
         });
     });
 

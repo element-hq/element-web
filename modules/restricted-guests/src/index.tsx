@@ -69,11 +69,14 @@ class RestrictedGuestsModule implements Module {
         this.api.customisations.registerShouldShowComponent(this.shouldShowComponent);
 
         // Badge next to the name of the guests, in the timeline and in the member list
-        this.api.customComponents.registerUserNameDecoration(({ userId }) =>
-            userId.startsWith(this.config!.guest_user_prefix) ? (
-                <GuestBadge label={i18n.translate("guest_badge")} />
-            ) : null,
-        );
+        const guestServerName = this.config.guest_user_server_name;
+        if (guestServerName) {
+            this.api.customComponents.registerUserNameDecoration(({ userId }) =>
+                userId.startsWith(this.config!.guest_user_prefix) && userId.endsWith(`:${guestServerName}`) ? (
+                    <GuestBadge label={i18n.translate("guest_badge")} />
+                ) : null,
+            );
+        }
 
         // Login component customisations (for no guest support)
         this.api.customComponents.registerLoginComponent((props, OriginalComponent) => (

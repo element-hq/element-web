@@ -8,6 +8,7 @@ Supports the following configuration options under the configuration key `io.ele
 | ------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | guest_user_homeserver_url | string  | URL of the homeserver on which to register the guest, must be running the synapse module.                                                       |
 | guest_user_prefix         | string  | Prefix to apply to all guests registered via the module, defaults to `@guest-`.                                                                 |
+| guest_user_server_name    | string  | Server name of the guest homeserver (the server part of the guests' user IDs). Optional, enables the guest badge.                               |
 | skip_single_sign_on       | boolean | If true, the user will be forwarded to the login page instead of to the SSO login. This is only required if the home server has no SSO support. |
 
 ## Knocking ("ask to join") has to be enabled
@@ -26,7 +27,7 @@ If you want to make it more obvious to users how to copy the link, you can modif
 
 ## Guest badge
 
-Guests (users whose Matrix ID starts with `guest_user_prefix`) are shown with a "Guest" badge next to their name in the timeline and in the room member list.
+When `guest_user_server_name` is set, guests (users whose Matrix ID starts with `guest_user_prefix` and is on `guest_user_server_name`) are shown with a "Guest" badge next to their name in the timeline and in the room member list.
 
 ## Copyright & License
 
