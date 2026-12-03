@@ -19,13 +19,12 @@ import {
     type Input,
     type Event,
     session,
-    protocol,
     desktopCapturer,
 } from "electron";
 import * as Sentry from "@sentry/electron/main";
 import path from "node:path";
 import windowStateKeeper from "electron-window-state";
-import { URL, fileURLToPath } from "node:url";
+import { fileURLToPath } from "node:url";
 
 import "./ipc.js";
 import "./seshat.js";
@@ -49,6 +48,7 @@ import { getAsarPath } from "./asar.js";
 import { getIconPath } from "./icon.js";
 import { getArgs } from "./args.js";
 import { configureSpellChecker } from "./spellcheck.js";
+import { registerVectorProtocol, registerVectorSchemeAsPrivileged } from "./vector-protocol.js";
 import { type ConfigOptions, loadConfig } from "./config.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -106,21 +106,7 @@ if (!gotLock) {
     app.exit();
 }
 
-// Register the scheme the app is served from as 'standard'
-// which allows things like relative URLs and IndexedDB to
-// work.
-// Also mark it as secure (ie. accessing resources from this
-// protocol and HTTPS won't trigger mixed content warnings).
-protocol.registerSchemesAsPrivileged([
-    {
-        scheme: "vector",
-        privileges: {
-            standard: true,
-            secure: true,
-            supportFetchAPI: true,
-        },
-    },
-]);
+registerVectorSchemeAsPrivileged();
 
 // Turn the sandbox on for *all* windows we might generate. Doing this means we don't
 // have to specify a `sandbox: true` to each BrowserWindow.
@@ -174,57 +160,7 @@ app.on("ready", async () => {
         }
     }
 
-    protocol.registerFileProtocol("vector", (request, callback) => {
-        if (request.method !== "GET") {
-            callback({ error: -322 }); // METHOD_NOT_SUPPORTED from chromium/src/net/base/net_error_list.h
-            return null;
-        }
-
-        const parsedUrl = new URL(request.url);
-        if (parsedUrl.protocol !== "vector:") {
-            callback({ error: -302 }); // UNKNOWN_URL_SCHEME
-            return;
-        }
-        if (parsedUrl.host !== "vector") {
-            callback({ error: -105 }); // NAME_NOT_RESOLVED
-            return;
-        }
-
-        const target = parsedUrl.pathname.split("/");
-
-        // path starts with a '/'
-        if (target[0] !== "") {
-            callback({ error: -6 }); // FILE_NOT_FOUND
-            return;
-        }
-
-        if (target[target.length - 1] == "") {
-            target[target.length - 1] = "index.html";
-        }
-
-        let baseDir: string;
-        if (target[1] === "webapp") {
-            baseDir = asarPath;
-        } else {
-            callback({ error: -6 }); // FILE_NOT_FOUND
-            return;
-        }
-
-        // Normalise the base dir and the target path separately, then make sure
-        // the target path isn't trying to back out beyond its root
-        baseDir = path.normalize(baseDir);
-
-        const relTarget = path.normalize(path.join(...target.slice(2)));
-        if (relTarget.startsWith("..")) {
-            callback({ error: -6 }); // FILE_NOT_FOUND
-            return;
-        }
-        const absTarget = path.join(baseDir, relTarget);
-
-        callback({
-            path: absTarget,
-        });
-    });
+    registerVectorProtocol(asarPath);
 
     if (!args.update) {
         console.log("Auto update disabled via command line flag");
