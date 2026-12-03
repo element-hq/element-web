@@ -8,6 +8,7 @@ Please see LICENSE files in the repository root for full details.
 
 import React, { type JSX } from "react";
 import { type Capability, type WidgetKind } from "matrix-widget-api";
+import { type MatrixClient } from "matrix-js-sdk/src/matrix";
 import { useCreateAutoDisposedViewModel, WidgetCapabilitiesPromptView } from "@element-hq/web-shared-components";
 
 import BaseDialog from "./BaseDialog";
@@ -27,6 +28,11 @@ interface WidgetCapabilitiesPromptDialogProps {
      */
     widgetKind: WidgetKind; // TODO: Refactor into the Widget class
     /**
+     * The client, used to look up rooms named by the capabilities. Passed in because modals render outside
+     * the MatrixClientContext provider.
+     */
+    client: MatrixClient;
+    /**
      * Called with the user's answer, or with no result if the dialog was dismissed.
      */
     onFinished: (result?: WidgetCapabilitiesPromptResult) => void;
@@ -38,10 +44,11 @@ interface WidgetCapabilitiesPromptDialogProps {
 export function WidgetCapabilitiesPromptDialog({
     requestedCapabilities,
     widgetKind,
+    client,
     onFinished,
 }: WidgetCapabilitiesPromptDialogProps): JSX.Element {
     const vm = useCreateAutoDisposedViewModel(
-        () => new WidgetCapabilitiesPromptViewModel({ requestedCapabilities, widgetKind, onFinished }),
+        () => new WidgetCapabilitiesPromptViewModel({ requestedCapabilities, widgetKind, onFinished, client }),
     );
 
     return (

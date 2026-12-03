@@ -13,6 +13,7 @@ import {
 } from "@element-hq/web-shared-components";
 import { type Capability, isTimelineCapability, type WidgetKind } from "matrix-widget-api";
 import { lexicographicCompare } from "matrix-js-sdk/src/utils";
+import { type MatrixClient } from "matrix-js-sdk/src/matrix";
 
 import { CapabilityText } from "../../widgets/CapabilityText";
 
@@ -37,6 +38,10 @@ interface WidgetCapabilitiesPromptViewModelProps {
      * Called with the user's answer when they approve or decline.
      */
     onFinished: (result: WidgetCapabilitiesPromptResult) => void;
+    /**
+     * The client, used to look up rooms named by the capabilities.
+     */
+    client: MatrixClient;
 }
 
 /**
@@ -64,7 +69,7 @@ export class WidgetCapabilitiesPromptViewModel
         const capabilities = [...props.requestedCapabilities]
             .sort(compareCapabilities)
             .map((id): WidgetCapabilitiesPromptCapability => {
-                const text = CapabilityText.for(id, props.widgetKind);
+                const text = CapabilityText.for(id, props.widgetKind, props.client);
                 return { id, label: text.primary, description: text.byline ?? undefined, approved: true };
             });
         super(props, { capabilities, rememberSelection: true });

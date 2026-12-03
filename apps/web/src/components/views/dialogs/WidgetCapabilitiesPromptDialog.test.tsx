@@ -13,6 +13,7 @@ import { stubClient } from "test-utils";
 import React from "react";
 import userEvent from "@testing-library/user-event";
 import { WidgetKind } from "matrix-widget-api";
+import { type MatrixClient } from "matrix-js-sdk/src/matrix";
 
 import { WidgetCapabilitiesPromptDialog } from "./WidgetCapabilitiesPromptDialog";
 
@@ -21,9 +22,10 @@ const NAVIGATE = "org.matrix.msc2931.navigate";
 
 describe("WidgetCapabilitiesPromptDialog", () => {
     const onFinished = vi.fn();
+    let client: MatrixClient;
 
     beforeEach(() => {
-        stubClient();
+        client = stubClient();
         onFinished.mockClear();
     });
 
@@ -32,6 +34,7 @@ describe("WidgetCapabilitiesPromptDialog", () => {
             <WidgetCapabilitiesPromptDialog
                 requestedCapabilities={new Set([RECEIVE_MESSAGES, NAVIGATE])}
                 widgetKind={WidgetKind.Room}
+                client={client}
                 onFinished={onFinished}
             />,
         );

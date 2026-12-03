@@ -10,6 +10,7 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { stubClient, tearDownAfterTest } from "test-utils";
 import { MatrixCapabilities, WidgetKind } from "matrix-widget-api";
+import { type MatrixClient } from "matrix-js-sdk/src/matrix";
 
 import { WidgetCapabilitiesPromptViewModel } from "./WidgetCapabilitiesPromptViewModel";
 
@@ -21,9 +22,10 @@ const CUSTOM_STATE = "org.matrix.msc2762.receive.state_event:org.example.state#k
 
 describe("WidgetCapabilitiesPromptViewModel", () => {
     const onFinished = vi.fn();
+    let client: MatrixClient;
 
     beforeEach(() => {
-        stubClient();
+        client = stubClient();
         onFinished.mockClear();
     });
 
@@ -33,6 +35,7 @@ describe("WidgetCapabilitiesPromptViewModel", () => {
                 requestedCapabilities: new Set(capabilities),
                 widgetKind: WidgetKind.Room,
                 onFinished,
+                client,
             }),
         );
     }

@@ -281,6 +281,7 @@ export class ElementWidgetDriver extends WidgetDriver {
                 const [result] = await Modal.createDialog(WidgetCapabilitiesPromptDialog, {
                     requestedCapabilities: missing,
                     widgetKind: this.forWidgetKind,
+                    client: MatrixClientPeg.safeGet(),
                 }).finished;
                 result?.approved?.forEach((cap) => allowedSoFar.add(cap));
                 rememberApproved = !!result?.remember;

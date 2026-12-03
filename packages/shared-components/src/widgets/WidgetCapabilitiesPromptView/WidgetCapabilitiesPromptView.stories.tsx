@@ -61,7 +61,7 @@ const meta = {
                         See <strong>org.example.state</strong> events posted to this room
                     </>
                 ),
-                description: "with state key key",
+                description: "with state key 'key'",
                 approved: true,
             },
             {
