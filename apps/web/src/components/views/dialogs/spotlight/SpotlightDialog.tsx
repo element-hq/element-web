@@ -94,7 +94,7 @@ import { isLocalRoom } from "../../../../utils/localRoom/isLocalRoom";
 import RoomAvatar from "../../avatars/RoomAvatar";
 import { filterBoolean } from "../../../../utils/arrays";
 import { transformSearchTerm } from "../../../../utils/SearchInput";
-import { SearchQuery, SearchQueryMatch } from "../../../../utils/SearchQuery";
+import QueryMatcher from "../../../../autocomplete/QueryMatcher";
 import { Filter } from "./Filter";
 
 const MAX_RECENT_SEARCHES = 10;
@@ -388,9 +388,19 @@ const SpotlightDialog: React.FC<IProps> = ({ initialText = "", initialFilter = n
     const shownPublicRooms =
         filter === Filter.PublicRooms || filter === Filter.PublicSpaces ? publicRooms : NO_PUBLIC_ROOMS;
 
-    const possibleResults = useMemo<Result[]>(() => {
+    // The rooms are gathered once, rather than on every search, so that the matcher only prepares their names once.
+    const { visibleRooms, roomResults, roomMatcher } = useMemo(() => {
         const visibleRooms = findVisibleRooms(cli);
         const roomResults = visibleRooms.map(toRoomResult);
+        const roomMatcher = new QueryMatcher<IRoomResult>(roomResults, {
+            keys: [],
+            funcs: [(r) => r.room.name, (r) => r.room.getCanonicalAlias() ?? "", (r) => r.query ?? []],
+            matchAllWords: true,
+        });
+        return { visibleRooms, roomResults, roomMatcher };
+    }, [cli]);
+
+    const possibleResults = useMemo<Result[]>(() => {
         const userResults: IMemberResult[] = [];
 
         // If we already have a DM with the user we're looking for, we will show that DM instead of the user themselves
@@ -439,7 +449,7 @@ const SpotlightDialog: React.FC<IProps> = ({ initialText = "", initialFilter = n
             ...userResults,
             ...shownPublicRooms.map(toPublicRoomResult),
         ].filter((result) => filter === null || result.filter.includes(filter));
-    }, [cli, userDirectorySearchResults, profile, shownPublicRooms, filter]);
+    }, [cli, visibleRooms, roomResults, userDirectorySearchResults, profile, shownPublicRooms, filter]);
 
     const results = useMemo<Record<Section, Result[]>>(() => {
         const results: Record<Section, Result[]> = {
@@ -450,13 +460,15 @@ const SpotlightDialog: React.FC<IProps> = ({ initialText = "", initialFilter = n
             [Section.PublicRoomsAndSpaces]: [],
         };
 
-        // How well each room result matched the query, used to rank results below
-        const roomMatches = new Map<IRoomResult, SearchQueryMatch>();
+        // The room results matching the query, and whether they contain the whole query rather than only its words
+        const roomMatches = new Map<IRoomResult, boolean>();
 
         // Group results in their respective sections
         if (trimmedQuery) {
             const lcQuery = trimmedQuery.toLowerCase();
-            const searchQuery = new SearchQuery(trimmedQuery);
+            for (const { object, matchedWholeQuery } of roomMatcher.matchWithDetails(trimmedQuery)) {
+                roomMatches.set(object, matchedWholeQuery);
+            }
 
             possibleResults.forEach((entry) => {
                 if (isRoomResult(entry)) {
@@ -464,15 +476,9 @@ const SpotlightDialog: React.FC<IProps> = ({ initialText = "", initialFilter = n
                     // we can assume the user is a relevant result, so include the DM with them too.
                     const userId = DMRoomMap.shared().getUserIdForRoomId(entry.room.roomId);
                     if (userDirectorySearchResults.some((user) => user.userId === userId)) {
-                        roomMatches.set(entry, SearchQueryMatch.Phrase);
-                    } else {
-                        const match = Math.max(
-                            searchQuery.matchNormalized(entry.room.normalizedName),
-                            searchQuery.matchIgnoringCase(entry.room.getCanonicalAlias() ?? undefined),
-                            ...(entry.query ?? []).map((q) => searchQuery.matchIgnoringCase(q)),
-                        );
-                        if (match === SearchQueryMatch.None) return; // bail, does not match query
-                        roomMatches.set(entry, match);
+                        roomMatches.set(entry, true);
+                    } else if (!roomMatches.has(entry)) {
+                        return; // bail, does not match query
                     }
                 } else if (isMemberResult(entry)) {
                     if (!entry.alreadyFiltered && !entry.query?.some((q) => q.includes(lcQuery))) return; // bail, does not match query
@@ -511,8 +517,7 @@ const SpotlightDialog: React.FC<IProps> = ({ initialText = "", initialFilter = n
                     if (!isRoomResult(a)) return -1;
 
                     // Rooms containing the whole query come before rooms that only contain each of its words
-                    const matchOrder =
-                        (roomMatches.get(b) ?? SearchQueryMatch.None) - (roomMatches.get(a) ?? SearchQueryMatch.None);
+                    const matchOrder = Number(roomMatches.get(b) ?? false) - Number(roomMatches.get(a) ?? false);
                     if (matchOrder !== 0) return matchOrder;
 
                     return compareRoomsByRecency(a.room, b.room, myUserId);
@@ -528,7 +533,7 @@ const SpotlightDialog: React.FC<IProps> = ({ initialText = "", initialFilter = n
         }
 
         return results;
-    }, [cli, trimmedQuery, filter, possibleResults, userDirectorySearchResults, memberComparator]);
+    }, [cli, trimmedQuery, filter, possibleResults, roomMatcher, userDirectorySearchResults, memberComparator]);
 
     const numResults = sum(Object.values(results).map((it) => it.length));
     useWebSearchMetrics(numResults, query.length, true);

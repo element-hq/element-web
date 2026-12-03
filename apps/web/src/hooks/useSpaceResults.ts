@@ -10,10 +10,9 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { type Room, RoomType, type HierarchyRoom } from "matrix-js-sdk/src/matrix";
 import { KnownMembership } from "matrix-js-sdk/src/types";
 import { RoomHierarchy } from "matrix-js-sdk/src/room-hierarchy";
-import { normalize } from "matrix-js-sdk/src/utils";
 
 import { MatrixClientPeg } from "../MatrixClientPeg";
-import { SearchQuery, SearchQueryMatch } from "../utils/SearchQuery";
+import QueryMatcher from "../autocomplete/QueryMatcher";
 
 export const useSpaceResults = (space: Room | undefined, query: string): [HierarchyRoom[], boolean] => {
     const [rooms, setRooms] = useState<HierarchyRoom[]>([]);
@@ -43,25 +42,26 @@ export const useSpaceResults = (space: Room | undefined, query: string): [Hierar
         };
     }, [space, hierarchy]);
 
+    // Built when more rooms load rather than on every search, so that the names are only prepared once
+    const matcher = useMemo(
+        () =>
+            new QueryMatcher<HierarchyRoom>(rooms, {
+                keys: ["name", "canonical_alias"],
+                matchAllWords: true,
+            }),
+        [rooms],
+    );
+
     const results = useMemo(() => {
-        const searchQuery = new SearchQuery(query);
         const cli = MatrixClientPeg.safeGet();
-
-        const matches: { room: HierarchyRoom; match: SearchQueryMatch }[] = [];
-        for (const room of rooms) {
-            if (room.room_type === RoomType.Space) continue;
-            if (cli.getRoom(room.room_id)?.getMyMembership() === KnownMembership.Join) continue;
-
-            const match = Math.max(
-                searchQuery.matchNormalized(normalize(room.name || "")),
-                searchQuery.matchIgnoringCase(room.canonical_alias),
-            );
-            if (match !== SearchQueryMatch.None) matches.push({ room, match });
-        }
-
-        // Rooms containing the whole query come first, otherwise keep the hierarchy order
-        return matches.sort((a, b) => b.match - a.match).map(({ room }) => room);
-    }, [rooms, query]);
+        // Rooms containing the whole query come first
+        const matches = query.trim() ? matcher.match(query) : rooms;
+        return matches.filter(
+            (room) =>
+                room.room_type !== RoomType.Space &&
+                cli.getRoom(room.room_id)?.getMyMembership() !== KnownMembership.Join,
+        );
+    }, [rooms, matcher, query]);
 
     return [results, hierarchy?.loading ?? false];
 };

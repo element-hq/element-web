@@ -90,4 +90,14 @@ describe("useSpaceResults", () => {
         const resultIds = renderResultIds("#weekly-sync");
         await waitFor(() => expect(resultIds()).toEqual(["!alias:example.org"]));
     });
+
+    it("should list every room for an empty query", async () => {
+        hierarchy.rooms = [
+            mkHierarchyRoom("!first:example.org", { name: "Team Updates" }),
+            mkHierarchyRoom("!second:example.org", { name: "Random" }),
+        ];
+
+        const resultIds = renderResultIds("  ");
+        await waitFor(() => expect(resultIds()).toEqual(["!first:example.org", "!second:example.org"]));
+    });
 });
