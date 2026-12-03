@@ -131,6 +131,31 @@ describe("MediaPreviewComponents", () => {
             expect(onExpand).not.toHaveBeenCalled();
         });
 
+        it("keeps buttons that share a label apart by their id", async () => {
+            const user = userEvent.setup();
+            const consoleError = vi.spyOn(console, "error");
+            const onFirst = vi.fn();
+            const onSecond = vi.fn();
+            const buttons = [
+                { id: "first:0", label: "Share", icon: <span>first</span>, onClick: onFirst },
+                { id: "second:0", label: "Share", icon: <span>second</span>, onClick: onSecond },
+            ];
+
+            const { rerender } = render(<Buttons buttons={buttons} />);
+            rerender(<Buttons buttons={[...buttons].reverse()} />);
+
+            const rendered = screen.getAllByRole("button", { name: "Share" });
+            expect(rendered.map((button) => button.textContent)).toEqual(["second", "first"]);
+            await user.click(rendered[0]);
+            expect(onSecond).toHaveBeenCalledTimes(1);
+            expect(onFirst).not.toHaveBeenCalled();
+            expect(consoleError).not.toHaveBeenCalledWith(
+                expect.stringContaining("Encountered two children with the same key"),
+                expect.anything(),
+            );
+            consoleError.mockRestore();
+        });
+
         it("renders nothing for an empty list", () => {
             render(<Buttons buttons={[]} />);
 

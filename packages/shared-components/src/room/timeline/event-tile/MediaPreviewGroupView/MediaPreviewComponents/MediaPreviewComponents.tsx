@@ -85,8 +85,8 @@ export function Icon({
 export function Buttons({ buttons }: { buttons: Array<MediaPreviewEntryButton> }): JSX.Element {
     return (
         <div className={styles.buttonGroup}>
-            {buttons.map(({ icon, onClick, label }) => (
-                <button key={label} aria-label={label} type="button" className={styles.button} onClick={onClick}>
+            {buttons.map(({ icon, onClick, label, id }) => (
+                <button key={id ?? label} aria-label={label} type="button" className={styles.button} onClick={onClick}>
                     {icon}
                 </button>
             ))}
