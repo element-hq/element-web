@@ -2510,6 +2510,7 @@
             "title": "How to find you"
         },
         "emoji_autocomplete": "Enable Emoji suggestions while typing",
+        "enable_click_to_copy": "Copy numbers and codes in messages with a click",
         "enable_markdown": "Enable Markdown",
         "enable_markdown_description": "Start messages with <code>/plain</code> to send without markdown.",
         "encryption": {

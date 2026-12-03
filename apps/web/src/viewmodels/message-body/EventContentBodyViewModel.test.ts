@@ -22,6 +22,7 @@ import {
     spoilerRenderer,
     codeBlockRenderer,
     emoticonRenderer,
+    copyableCodeRenderer,
 } from "../../renderer";
 import PlatformPeg from "../../PlatformPeg";
 import type BasePlatform from "../../BasePlatform";
@@ -40,6 +41,7 @@ vi.mock("../../renderer", () => ({
     ambiguousLinkTooltipRenderer: vi.fn(),
     codeBlockRenderer: vi.fn(),
     emoticonRenderer: vi.fn(),
+    copyableCodeRenderer: vi.fn(),
     spoilerRenderer: vi.fn(),
 }));
 
@@ -492,5 +494,42 @@ describe("EventContentBodyViewModel", () => {
         tearDownAfterTest(vm);
 
         expect(mockedCombineRenderers).toHaveBeenCalledWith(mentionPillRenderer, emoticonRenderer);
+    });
+
+    it("puts the copyable code renderer before the pill renderers and leaves out copying by default", () => {
+        mockedCombineRenderers.mockReturnValue(() => vi.fn());
+        mockedBodyToNode.mockReturnValue({
+            strippedBody: "Hello world",
+            formattedBody: undefined,
+            emojiBodyElements: undefined,
+            className: "mx_EventTile_body",
+        });
+
+        const vm = new EventContentBodyViewModel(defaultProps({ renderMentionPills: true }));
+        tearDownAfterTest(vm);
+        expect(mockedCombineRenderers).toHaveBeenLastCalledWith(mentionPillRenderer, emoticonRenderer);
+
+        vm.setRenderCopyableCodes(true);
+        expect(mockedCombineRenderers).toHaveBeenLastCalledWith(
+            copyableCodeRenderer,
+            mentionPillRenderer,
+            emoticonRenderer,
+        );
+    });
+
+    it("keeps the replacer when the copy options are set to the value they have", () => {
+        mockedCombineRenderers.mockImplementation(() => () => vi.fn());
+        mockedBodyToNode.mockReturnValue({
+            strippedBody: "Hello world",
+            formattedBody: undefined,
+            emojiBodyElements: undefined,
+            className: "mx_EventTile_body",
+        });
+
+        const vm = new EventContentBodyViewModel(defaultProps({ renderCopyableCodes: true }));
+        tearDownAfterTest(vm);
+        const { replacer } = vm.getSnapshot();
+        vm.setRenderCopyableCodes(true);
+        expect(vm.getSnapshot().replacer).toBe(replacer);
     });
 });

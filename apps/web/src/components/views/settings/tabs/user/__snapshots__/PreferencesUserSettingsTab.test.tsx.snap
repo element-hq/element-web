@@ -1513,7 +1513,7 @@ exports[`PreferencesUserSettingsTab > should render 1`] = `
                       class="_label"
                       for="mx_SettingsFlag_FLEpLCb0jpp6"
                     >
-                      Jump to the bottom of the timeline when you send a message
+                      Copy numbers and codes in messages with a click
                     </label>
                   </div>
                 </div>
@@ -1545,6 +1545,39 @@ exports[`PreferencesUserSettingsTab > should render 1`] = `
                     <label
                       class="_label"
                       for="mx_SettingsFlag_NQFWldEwbV3q"
+                    >
+                      Jump to the bottom of the timeline when you send a message
+                    </label>
+                  </div>
+                </div>
+                <div
+                  class="_inline-field"
+                >
+                  <div
+                    class="_inline-field-control"
+                  >
+                    <div
+                      class="_container"
+                    >
+                      <input
+                        checked=""
+                        class="_input"
+                        disabled=""
+                        id="mx_SettingsFlag_5ZjibYJT2HFm"
+                        role="switch"
+                        type="checkbox"
+                      />
+                      <div
+                        class="_ui"
+                      />
+                    </div>
+                  </div>
+                  <div
+                    class="_inline-field-body"
+                  >
+                    <label
+                      class="_label"
+                      for="mx_SettingsFlag_5ZjibYJT2HFm"
                     >
                       Show current profile picture and name for users in message history
                     </label>
@@ -1794,7 +1827,7 @@ exports[`PreferencesUserSettingsTab > should render 1`] = `
                       <input
                         class="_input"
                         disabled=""
-                        id="mx_SettingsFlag_5ZjibYJT2HFm"
+                        id="mx_SettingsFlag_mTnTitfNlxc2"
                         role="switch"
                         type="checkbox"
                       />
@@ -1808,7 +1841,7 @@ exports[`PreferencesUserSettingsTab > should render 1`] = `
                   >
                     <label
                       class="_label"
-                      for="mx_SettingsFlag_5ZjibYJT2HFm"
+                      for="mx_SettingsFlag_mTnTitfNlxc2"
                     >
                       Show NSFW content
                     </label>
@@ -1848,7 +1881,7 @@ exports[`PreferencesUserSettingsTab > should render 1`] = `
                         checked=""
                         class="_input"
                         disabled=""
-                        id="mx_SettingsFlag_mTnTitfNlxc2"
+                        id="mx_SettingsFlag_XGIAmbtYRSKz"
                         role="switch"
                         type="checkbox"
                       />
@@ -1862,7 +1895,7 @@ exports[`PreferencesUserSettingsTab > should render 1`] = `
                   >
                     <label
                       class="_label"
-                      for="mx_SettingsFlag_mTnTitfNlxc2"
+                      for="mx_SettingsFlag_XGIAmbtYRSKz"
                     >
                       Prompt before sending invites to potentially invalid matrix IDs
                     </label>
