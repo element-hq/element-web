@@ -33,9 +33,9 @@ const KEPT_NAMESPACES = new Set<string | null>([
 type EmbeddedStripper = (file: File) => Promise<File>;
 
 /**
- * Decodes the text of an XML file, honouring a byte order mark or the encoding in its XML declaration.
+ * Converts the bytes of an XML file into a string, honouring a byte order mark or the encoding in its XML declaration.
  */
-function decodeXml(bytes: Uint8Array): string {
+function xmlBytesToString(bytes: Uint8Array): string {
     let encoding = "utf-8";
     if (bytes[0] === 0xfe && bytes[1] === 0xff) {
         encoding = "utf-16be";
@@ -165,7 +165,7 @@ export async function stripSvgMetadata(file: File, stripEmbedded: EmbeddedStripp
     const compressed = isGzip(bytes);
     if (compressed) bytes = await transform(bytes, new DecompressionStream("gzip"));
 
-    const doc = new DOMParser().parseFromString(decodeXml(bytes), "image/svg+xml");
+    const doc = new DOMParser().parseFromString(xmlBytesToString(bytes), "image/svg+xml");
     // DOMParser doesn't throw on malformed XML: it returns a document holding a `parsererror` element.
     if (doc.getElementsByTagName("parsererror").length > 0 || doc.documentElement.localName !== "svg") {
         throw new MetadataStripError("Malformed SVG");
