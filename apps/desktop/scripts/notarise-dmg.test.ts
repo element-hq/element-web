@@ -8,7 +8,7 @@ Please see LICENSE in the repository root for full details.
 import * as fsp from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { type ArtifactCreated, Platform } from "electron-builder";
+import { type ArtifactCreated, MacPackager, Platform } from "electron-builder";
 
 import { notariseDmg } from "./notarise-dmg.ts";
 import type { Exec } from "./exec.ts";
@@ -31,11 +31,19 @@ describe("notariseDmg", () => {
         return "";
     });
 
-    /** Builds the event for an artifact built for a platform. */
-    const event = (file: string, platform = Platform.MAC): Pick<ArtifactCreated, "file" | "packager"> => ({
-        file,
-        packager: { platform, helper: { notarizeIfProvided } } as unknown as ArtifactCreated["packager"],
-    });
+    /**
+     * Builds the event for an artifact built for a platform, by a `MacPackager` unless specified otherwise.
+     * Only the fields used are set, without running the packager's constructor, which needs a whole build.
+     */
+    const event = (
+        file: string,
+        platform = Platform.MAC,
+        macPackager = platform === Platform.MAC,
+    ): Pick<ArtifactCreated, "file" | "packager"> => {
+        const packager: object = macPackager ? Object.create(MacPackager.prototype) : {};
+        Object.assign(packager, { platform, helper: { notarizeIfProvided } });
+        return { file, packager: packager as unknown as ArtifactCreated["packager"] };
+    };
 
     /** The commands run, with the temporary mount point replaced by `<mount>`. */
     const commands = (): string[][] =>

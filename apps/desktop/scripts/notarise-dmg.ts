@@ -8,7 +8,7 @@ Please see LICENSE in the repository root for full details.
 import * as fsp from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { type ArtifactCreated, log, type MacPackager, Platform } from "electron-builder";
+import { type ArtifactCreated, log, MacPackager, Platform } from "electron-builder";
 import { MacTargetHelper } from "app-builder-lib/out/mac/MacTargetHelper.js";
 
 import { defaultExec, type Exec } from "./exec.ts";
@@ -90,7 +90,8 @@ export async function notariseDmg(
         return;
     }
 
-    await (event.packager as MacPackager).helper.notarizeIfProvided(event.file);
+    if (!(event.packager instanceof MacPackager)) throw new Error("Expected the DMG to be built by a MacPackager");
+    await event.packager.helper.notarizeIfProvided(event.file);
     // Only the Apple ID credentials carry the team, API keys & keychain profiles do not
     const teamId = "teamId" in options ? options.teamId : undefined;
     await verifyDmg(event.file, teamId, exec);
