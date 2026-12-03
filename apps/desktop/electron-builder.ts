@@ -29,6 +29,7 @@ import { writeMacReleasesJson } from "./scripts/mac-releases.ts";
 import { assertArtifactsPresent } from "./scripts/artifacts.ts";
 import { assertNativeLibraries } from "./scripts/native-libraries.ts";
 import { toSquirrelVersion } from "./scripts/squirrel-version.ts";
+import { notariseDmg } from "./scripts/notarise-dmg.ts";
 
 /**
  * This script has different outputs depending on your os platform.
@@ -289,6 +290,7 @@ const config: Omit<Writable<Configuration>, "electronFuses" | "publish"> & {
     },
     artifactBuildCompleted: async (event: ArtifactCreated) => {
         await assertNoHardLinks(event);
+        await notariseDmg(event);
     },
     afterAllArtifactBuild: async (buildResult: BuildResult): Promise<string[]> => {
         await assertArtifactsPresent(buildResult);
