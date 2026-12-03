@@ -67,7 +67,8 @@ test.describe("EventTileView application coverage", () => {
 
     test(
         "renders image message with a caption in bubble layout",
-        { tag: "@screenshot" },
+        // Firefox and WebKit block the service worker, so the authenticated image never loads there.
+        { tag: ["@screenshot", "@no-firefox", "@no-webkit"] },
         async ({ page, app, bot }) => {
             const roomId = await app.client.createRoom({ name: "EventTile caption" });
             const upload = await app.client.uploadContent(IMAGE_FILE, { name: "image.png", type: "image/png" });
