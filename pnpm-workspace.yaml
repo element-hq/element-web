@@ -4,6 +4,7 @@ ignoreWorkspaceRootCheck: true
 minimumReleaseAgeStrict: true
 dedupePeerDependents: true
 dedupePeers: true
+strictPeerDependencies: true
 
 packages:
     - "apps/*"
@@ -35,21 +36,23 @@ catalog:
     # fonts
     "@fontsource/inter": 5.3.0
     # vite
-    vite: 8.3.8
+    vite: 8.4.0
     vite-plugin-node-polyfills: 0.28.0
     vite-plugin-svgr: 5.2.0
-    vitest: 5.1.0
-    "@vitest/coverage-v8": 5.1.0
-    "@vitest/browser-playwright": 5.1.0
-    "@vitest/browser": 5.1.0
-    "@vitest/spy": 5.1.0
-    "@vitest/ui": 5.1.0
+    vitest: 5.1.2
+    "@vitest/coverage-v8": 5.1.2
+    "@vitest/browser-playwright": 5.1.2
+    "@vitest/browser": 5.1.2
+    "@vitest/spy": 5.1.2
+    "@vitest/ui": 5.1.2
     "@vitejs/plugin-react": 6.3.0
     unplugin-dts: 1.1.2
     # nx
-    nx: 24.0.6
+    nx: 24.1.0
     # oxc
-    oxlint: 1.93.0
+    oxfmt: 0.80.0
+    oxlint: 1.95.0
+    oxlint-tsgolint: 7.0.2009
 
 catalogs:
     ts6:
@@ -57,32 +60,25 @@ catalogs:
         "@types/node": ts6.0
 
 packageExtensions:
+    testcontainers:
+        dependencies:
+            # Keep a single testcontainers instance across workspaces. Otherwise debug's optional
+            # supports-color peer can resolve differently per workspace, splitting testcontainers into
+            # several copies, and exposeHostPorts() then registers the port forwarder in a different copy
+            # to the one starting the homeserver, so host.testcontainers.internal doesn't resolve.
+            supports-color: "^10.2.2"
     fdir:
         dependencies:
             # Fix missing type dependency
             "@types/picomatch": 4.0.2
-    "@joshwooding/vite-plugin-react-docgen-typescript":
-        peerDependencies:
-            # Silence warning
-            vite: "^8.0.0"
-    "@vitest/mocker":
-        peerDependencies:
-            vite: "^8.0.0"
-    vitest:
-        peerDependencies:
-            vite: "^8.0.0"
 
 allowBuilds:
     matrix-js-sdk: true
     # Needed to make the git dependency in layered.sh happy
     "matrix-js-sdk@git+https://github.com/matrix-org/matrix-js-sdk.git": true
     "matrix-js-sdk@file:matrix-js-sdk/matrix-js-sdk.tgz": true
-    # Installs the CLI, which we do not need
-    "@sentry/cli": false
     # Installs nx cloud client, which we do not need
     nx: false
-    # Runs `vp config` to set up git hooks, which we do not need
-    unrs-resolver: false
     # Prints funding banner
     core-js: false
     # Builds native bindings, which we do not need
@@ -98,11 +94,9 @@ allowBuilds:
     # The following are to make wrangler-action happy - https://github.com/cloudflare/wrangler-action/issues/436
     sharp: true
     workerd: true
-    # Optionally builds itself from source if a specific environment variable is present, which we do not need
-    "@parcel/watcher": false
     # Builds native bindings, which we do not need as they are handled by `electron-builder install-app-deps`
     pkcs11js: false
-    "@vector-im/compound-web@https://codeload.github.com/element-hq/compound-web/tar.gz/f54284c6d38afff4f4a64d8d8776a06cf1e4e5b1": true
+    "@vector-im/compound-web@https://codeload.github.com/element-hq/compound-web/tar.gz/8da8e3ba8092fa09ce428a1152aa4fb01e3094a8": true
 
 patchedDependencies:
     # Workaround for missing types export
@@ -129,92 +123,98 @@ patchedDependencies:
     storybook-addon-vis@4: patches/storybook-addon-vis@4.8.0.patch
     # Bundled types squash `@ts-expect-error` comments onto the line they cover, so they fail type checks
     # https://github.com/storybookjs/storybook/issues/37336
-    "@storybook/react@10.6.7": patches/@storybook__react@10.6.7.patch
+    "@storybook/react@10.6.9": patches/@storybook__react@10.6.9.patch
 
 peerDependencyRules:
     allowedVersions:
+        # react-beautiful-dnd 13 and its react-redux 7 & use-memo-one dependencies only declare up to React 18
         react: "19"
+        # react-beautiful-dnd 13 only declares up to React 18
         react-dom: "19"
-        eslint: "8"
+        # vitepress 1's @vitejs/plugin-vue 5 only declares vite 5 & 6, we override vitepress's vite to 8
         vite: "8"
-        nx: "23"
+        # storybook-addon-vis, vitest-plugin-vis and @vitest/browser 4 (via @storybook/addon-vitest) declare vitest 4
+        vitest: "5"
+        # vitest-plugin-vis declares @vitest/browser-playwright 4
+        "@vitest/browser-playwright": "5"
+        # vitepress-plugin-mermaid declares mermaid 10 & 11
+        mermaid: "12"
+        # Only loaded by typescript-estree's opt-in experimental tsgo backend, which needs TS 7.1 and we don't enable
+        "@typescript-eslint/typescript-estree>@typescript/native": "7"
 
 allowedDeprecatedVersions:
-    eslint: "8"
     react-beautiful-dnd: "13"
 
 overrides:
-    pretty-format@30>react-is: 19.3.1
     "@types/react": "catalog:"
     "@types/react-dom": "catalog:"
-    caniuse-lite: 1.0.30001826
+    caniuse-lite: 1.0.30001829
 
     # Make sure we only have one instance of the widget API in the build;
     # failure to do so results in (unspecified) breakage in downstream builds
     # cf https://github.com/element-hq/element-web/pull/31851
     matrix-widget-api: "^1.20.0"
 
+    # commonmark pins entities ~3, whose decode tables are CommonJS so can't be tree-shaken out of the build.
+    # It only uses decodeHTMLStrict, which entities 8 (also used by htmlparser2) provides with the same behaviour.
+    "commonmark>entities": ^8.1.0
+
+    # matrix-wysiwyg is published with a `link:` dependency on its wasm bindings, which pnpm rejects in registry
+    # packages since 12.24 (ERR_PNPM_LOCAL_SUBDEP_NOT_ALLOWED). The bindings are bundled in its tarball, so drop it.
+    "@vector-im/matrix-wysiwyg>@vector-im/matrix-wysiwyg-wasm": "-"
+
     "@types/node": 25.9.3
-    config-file-ts: 0.2.8-rc1
-    node-abi: 4.40.0
+    node-abi: 4.43.0
 
     # https://github.com/advisories/GHSA-6v5v-wf23-fmfq
     markdown-it: ^14.3.0
-    axios@>1.0.0 <=1.16.1: ^1.16.1
-    # https://github.com/advisories/GHSA-g7r4-m6w7-qqqr
-    esbuild@0 <0.28.1: 0.28.1
-    vitepress>vite: 8.3.8
+    vitepress>vite: 8.4.0
     # https://github.com/advisories/GHSA-qxg6-89mg-rqv8
     "@vitest/mocker@4 <4.1.12": ^4.1.12
     # https://github.com/advisories/GHSA-g2r8-wvmj-jf5w
     nx: "catalog:"
-    # https://github.com/advisories/GHSA-2p49-hgcm-8545
-    # https://github.com/advisories/GHSA-4vpr-x523-8j87
-    # https://github.com/advisories/GHSA-w27v-7q3p-w38r
-    svgo@3 <3.3.5: ^3.3.5
-    # https://github.com/advisories/GHSA-2p49-hgcm-8545
-    # https://github.com/advisories/GHSA-4vpr-x523-8j87
-    # https://github.com/advisories/GHSA-w27v-7q3p-w38r
-    svgo@4 <4.1.0: ^4.1.0
-    # https://github.com/advisories/GHSA-6w3j-5fw6-r9vr
-    # https://github.com/advisories/GHSA-gg4h-3hg2-grpc
-    joi@18 <18.2.4: ^18.2.4
-    # https://github.com/advisories/GHSA-6h8r-xr42-gp59
-    # https://github.com/advisories/GHSA-6gmq-8vp8-gcm6
-    # https://github.com/advisories/GHSA-93r5-fhx6-vmg9
-    # https://github.com/advisories/GHSA-965w-775f-mr7g
-    # https://github.com/advisories/GHSA-x4fp-j954-r2f4
-    # https://github.com/advisories/GHSA-8344-3jmq-59r6
-    # https://github.com/advisories/GHSA-27p8-2357-5qqv
-    # https://github.com/advisories/GHSA-c7q8-3ch8-vqpv
-    # https://github.com/advisories/GHSA-4w3w-2rp5-g8jm
-    # https://github.com/advisories/GHSA-w2rr-34g9-rvrj
-    "@xmldom/xmldom@>=0.7.0 <=0.8.14": 0.8.15
-    # https://github.com/advisories/GHSA-2wm5-q62r-hmrv
-    colord@2 <2.9.4: ^2.9.4
-    # https://github.com/advisories/GHSA-px8p-9vwx-vf98
-    fflate@>=0.4.5 <0.4.9: 0.4.9
-    # https://github.com/advisories/GHSA-5jgf-p345-68v8
-    # https://github.com/advisories/GHSA-f65p-4m7j-42xc
-    # https://github.com/advisories/GHSA-fph4-wmhf-6fwf
-    # https://github.com/advisories/GHSA-jqff-g426-hqxp
-    fast-uri@3 <3.1.6: ^3.1.6
-    # https://github.com/advisories/GHSA-4mjr-xmp4-gh2g
-    # https://github.com/advisories/GHSA-x5fp-wj9c-mxmx
-    qs@6 <6.16.0: ^6.16.0
-    # https://github.com/advisories/GHSA-2883-xcg3-v3hh
-    js-yaml@3 <3.15.2: ^3.15.2
-    # https://github.com/advisories/GHSA-2883-xcg3-v3hh
-    js-yaml@4 <4.3.2: ^4.3.2
-    # https://github.com/advisories/GHSA-vc2v-76pw-4v95
-    compression@1 <1.8.2: ^1.8.2
 
-    # Convince api-extractor to use a newer Typescript version
-    "unplugin-dts>typescript": "catalog:ts6"
-    "@microsoft/api-extractor>typescript": "catalog:ts6"
     # Hold some things back from ts7
     "@arcmantle/vite-plugin-import-css-sheet>typescript": "catalog:ts6"
-    "react-docgen-typescript>typescript": "catalog:ts6"
+
+auditConfig:
+    ignoreGhsas:
+        # tar 7: fixed only in tar 8, a rewrite with a new API, which app-builder-lib & node-gyp (via @electron/rebuild)
+        # do not support yet. Only used when building Element Desktop, on archives we build or download with checksums.
+        - GHSA-25mm-r35j-6hgm
+        - GHSA-3wwj-8j6r-q339
+        - GHSA-4pf9-5fpx-xmr6
+        - GHSA-6wwr-g865-f46r
+        - GHSA-72fp-85cc-g945
+        - GHSA-7c32-79xj-j3jp
+        - GHSA-98v3-7xjr-fg83
+        - GHSA-9hmx-4f52-v64x
+        - GHSA-ffhw-4r4q-5cwv
+        - GHSA-gvrf-jx37-rjv5
+        - GHSA-hqgx-p3r3-2cfg
+        - GHSA-jmj2-9c5q-vw73
+        - GHSA-mhqm-9wj8-w7r4
+        - GHSA-mpg7-vg3p-wc3m
+        - GHSA-p96f-8xj2-g85p
+        - GHSA-qv2w-fc3h-pm27
+        - GHSA-rgjp-p5j7-w36x
+        - GHSA-wpwg-r92p-fjjh
+        - GHSA-xm6h-2993-3ch9
+        # minimatch <11.0.8: fixed only in minimatch 11, which removes APIs its dependents use. Only used by build
+        # tooling, matching patterns we write.
+        - GHSA-g3hv-75wg-m249
+        - GHSA-c859-jr93-m5j4
+        # glob 10 & 13: fixed only in glob 14, whose dependents (archiver-utils via testcontainers, and
+        # @joshwooding/vite-plugin-react-docgen-typescript via storybook) pin older versions. Only used by tests &
+        # Storybook, walking our own files without an abort signal.
+        - GHSA-3g3m-2fjr-6pw4
+        - GHSA-qxr8-q827-836c
+        # csv-parse 5: only reachable with `columns: true` & `group_columns_by_name`, which @nx-tools/core does not use.
+        - GHSA-8cw4-87c7-c6xx
+        # counterpart: no fixed version exists. Only processes our own translation keys & strings.
+        - GHSA-2488-w585-72ch
+        # elliptic: no fixed version exists. Only reachable through the crypto polyfill, which the modules do not include.
+        - GHSA-848j-6mx2-7j84
 
 minimumReleaseAgeExclude:
     - "matrix-js-sdk"

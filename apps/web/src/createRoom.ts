@@ -45,6 +45,7 @@ import { MEGOLM_ENCRYPTION_ALGORITHM } from "./utils/crypto";
 import { ElementCallMemberEventType } from "./call-types";
 import { SDKContextClass } from "./contexts/SDKContextClass.ts";
 import SdkConfig from "./SdkConfig";
+import { stripFileMetadataIfEnabled } from "./utils/media/stripFileMetadataIfEnabled";
 
 // we define a number of interfaces which take their names from the js-sdk
 export interface IOpts {
@@ -236,18 +237,28 @@ export default async function createRoom(client: MatrixClient, opts: IOpts): Pro
         createOpts.room_version = PreferredRoomVersions.KnockRooms;
     }
 
+    if (
+        opts.joinRule === JoinRule.KnockRestricted &&
+        !doesRoomVersionSupport(defaultRoomVersion, PreferredRoomVersions.KnockRestrictedRooms)
+    ) {
+        createOpts.room_version = PreferredRoomVersions.KnockRestrictedRooms;
+    }
+
     if (opts.parentSpace) {
         createOpts.initial_state.push(makeSpaceParentEvent(opts.parentSpace, true));
 
-        if (opts.joinRule === JoinRule.Restricted) {
-            if (!doesRoomVersionSupport(defaultRoomVersion, PreferredRoomVersions.KnockRooms)) {
+        if (opts.joinRule === JoinRule.Restricted || opts.joinRule === JoinRule.KnockRestricted) {
+            if (
+                opts.joinRule === JoinRule.Restricted &&
+                !doesRoomVersionSupport(defaultRoomVersion, PreferredRoomVersions.KnockRooms)
+            ) {
                 createOpts.room_version = PreferredRoomVersions.RestrictedRooms;
             }
 
             createOpts.initial_state.push({
                 type: EventType.RoomJoinRules,
                 content: {
-                    join_rule: JoinRule.Restricted,
+                    join_rule: opts.joinRule,
                     allow: [
                         {
                             type: RestrictedAllowType.RoomMembership,
@@ -259,8 +270,8 @@ export default async function createRoom(client: MatrixClient, opts: IOpts): Pro
         }
     }
 
-    // we handle the restricted join rule in the parentSpace handling block above
-    if (opts.joinRule && opts.joinRule !== JoinRule.Restricted) {
+    // we handle the restricted and knock_restricted join rules in the parentSpace handling block above
+    if (opts.joinRule && opts.joinRule !== JoinRule.Restricted && opts.joinRule !== JoinRule.KnockRestricted) {
         createOpts.initial_state.push({
             type: EventType.RoomJoinRules,
             content: { join_rule: opts.joinRule },
@@ -278,7 +289,8 @@ export default async function createRoom(client: MatrixClient, opts: IOpts): Pro
     if (opts.avatar) {
         let url = opts.avatar;
         if (opts.avatar instanceof File) {
-            ({ content_uri: url } = await client.uploadContent(opts.avatar));
+            const avatar = await stripFileMetadataIfEnabled(opts.avatar);
+            ({ content_uri: url } = await client.uploadContent(avatar));
         }
 
         createOpts.initial_state.push({

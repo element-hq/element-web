@@ -56,8 +56,8 @@ flowchart TD
 
 ## Model — the store
 
-`RoomListStoreV3` (the "V3" is the third implementation) is a singleton exposed as
-`RoomListStoreV3.instance`. Unlike the previous implementations, which re-computed lists on
+`RoomListStoreV3` (the "V3" is the third implementation) is created by the `SDKContext` and exposed as
+`SDKContext.roomListStore`. Unlike the previous implementations, which re-computed lists on
 demand, V3 keeps every room permanently sorted so retrieval is cheap.
 
 **The skip list.** The core data structure is a
