@@ -183,4 +183,54 @@ describe("QueryMatcher", function () {
 
         expect(qm.match("bob").map((it) => it.name)).toEqual(["B.O.B"]);
     });
+
+    describe("matchAllWords", function () {
+        const ROOMS = [
+            { name: "IT Support (Internal)", alias: "#IT-Support:example.org" },
+            { name: "Unicorn Cafe", alias: "#unicorns:example.org" },
+        ];
+        const qm = new QueryMatcher(ROOMS, { keys: ["name", "alias"], matchAllWords: true });
+
+        it.each([
+            ["IT Support (Internal)", true],
+            ["support int", true],
+            // whitespace is stripped, so a query without spaces still matches across words
+            ["ITSupport", true],
+            ["IT Internal", false],
+            ["internal it", false],
+            ["  IT   -  Internal  ", false],
+            ["example.org support", false],
+        ])("matches %j, containing the whole query: %s", function (query, matchedWholeQuery) {
+            expect(qm.matchWithDetails(query)).toEqual([{ object: ROOMS[0], matchedWholeQuery }]);
+        });
+
+        it.each(["IT External", "helpdesk", "   "])("does not match %j", function (query) {
+            expect(qm.matchWithDetails(query)).toEqual([]);
+        });
+
+        it("ignores homoglyphs and diacritics", function () {
+            expect(qm.match("Café Ünicorn")).toEqual([ROOMS[1]]);
+        });
+
+        it("lists objects containing the whole query before those containing only its words", function () {
+            const objects = [{ name: "Updates for the Team" }, { name: "Team Updates" }, { name: "Random" }];
+            const matcher = new QueryMatcher(objects, { keys: ["name"], matchAllWords: true });
+
+            expect(matcher.match("team updates").map((it) => it.name)).toEqual([
+                "Team Updates",
+                "Updates for the Team",
+            ]);
+        });
+
+        it("reports the best match of an object across its keys", function () {
+            const objects = [{ name: "Updates for the Team", nick: "Team Updates" }];
+            const matcher = new QueryMatcher(objects, { keys: ["name", "nick"], matchAllWords: true });
+
+            expect(matcher.matchWithDetails("team updates")).toEqual([{ object: objects[0], matchedWholeQuery: true }]);
+        });
+
+        it("is off by default", function () {
+            expect(new QueryMatcher(ROOMS, { keys: ["name"] }).match("IT Internal")).toEqual([]);
+        });
+    });
 });
