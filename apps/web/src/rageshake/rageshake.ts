@@ -33,7 +33,8 @@ Please see LICENSE files in the repository root for full details.
 import { logger } from "matrix-js-sdk/src/logger";
 import { secureRandomString } from "matrix-js-sdk/src/randomstring";
 
-import { getCircularReplacer } from "../utils/JSON";
+import { consoleFunctionsToLevels, formatLogArg, type LogFunctionName } from "./logFormat";
+import { listenForWorkerLogs } from "./workerLogs";
 
 const FLUSH_RATE_MS = 30 * 1000;
 
@@ -50,51 +51,8 @@ const MAX_LOG_SIZE = 1024 * 1024 * 5; // 5 MB
 const MAX_LOG_SIZE_24H = 1024 * 1024 * 100; // 100 MB
 
 type LogFunction = (...args: (Error | DOMException | object | string)[]) => void;
-const consoleFunctionsToLevels = {
-    log: "I",
-    info: "I",
-    warn: "W",
-    error: "E",
-    debug: "D",
-} as const;
-type LogFunctionName = keyof typeof consoleFunctionsToLevels;
 
 // A class which monkey-patches the global console and stores log lines.
-/**
- * The deepest `Error.cause` to include in a log line. Stops a chain which refers back to itself from
- * looping forever.
- */
-const MAX_ERROR_CAUSE_DEPTH = 5;
-
-/**
- * Convert a value passed to a console function into the text written to the log.
- *
- * Errors include their `cause`, as that often holds the underlying error (for example the
- * `DOMException` from a failed IndexedDB request) which explains the error being logged.
- *
- * @param arg - the value passed to the console function.
- * @param depth - how many causes deep this value is.
- * @returns the text to write to the log.
- */
-function formatLogArg(arg: unknown, depth = 0): string {
-    let text: string;
-    if (arg instanceof DOMException) {
-        text = arg.message + ` (${arg.name} | ${arg.code})`;
-    } else if (arg instanceof Error) {
-        text = arg.message + (arg.stack ? `\n${arg.stack}` : "");
-    } else if (typeof arg === "object") {
-        return JSON.stringify(arg, getCircularReplacer());
-    } else {
-        // Left as-is so that joining the line handles it as it always has.
-        return arg as string;
-    }
-
-    if (arg.cause !== undefined && depth < MAX_ERROR_CAUSE_DEPTH) {
-        text += `\nCaused by: ${formatLogArg(arg.cause, depth + 1)}`;
-    }
-    return text;
-}
-
 export class ConsoleLogger {
     private logs = "";
     private originalFunctions: { [key in LogFunctionName]?: LogFunction } = {};
@@ -548,6 +506,16 @@ export function init(setUpPersistence = true): Promise<void> {
     global.mx_rage_logger = new ConsoleLogger();
     global.mx_rage_logger.monkeyPatch(window.console);
     logUncaughtErrors(window, global.mx_rage_logger);
+
+    // Workers have their own console, so they send their lines here to be stored with ours.
+    listenForWorkerLogs(({ source, level, line }) => {
+        global.mx_rage_logger.log(level, `[${source}]`, line);
+    });
+
+    // log unhandled rejections in the rageshake
+    window.addEventListener("unhandledrejection", (event) => {
+        global.mx_rage_logger.log("error", `Unhandled promise rejection: ${event.reason}`);
+    });
 
     if (setUpPersistence) {
         return tryInitStorage();

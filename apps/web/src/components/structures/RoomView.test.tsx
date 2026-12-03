@@ -630,14 +630,8 @@ describe("RoomView", () => {
             await SettingsStore.setValue("feature_video_rooms", null, SettingLevel.DEVICE, true);
         });
 
-        it("normally doesn't open the chat panel", async () => {
+        it("opens the chat panel by default", async () => {
             vi.spyOn(NotificationState.prototype, "isUnread", "get").mockReturnValue(false);
-            await mountRoomView();
-            expect(stores.rightPanelStore.isOpen).toEqual(false);
-        });
-
-        it("opens the chat panel if there are unread messages", async () => {
-            vi.spyOn(NotificationState.prototype, "isUnread", "get").mockReturnValue(true);
             await mountRoomView();
             expect(stores.rightPanelStore.isOpen).toEqual(true);
             expect(stores.rightPanelStore.currentCard.phase).toEqual(RightPanelPhases.Timeline);
@@ -674,6 +668,17 @@ describe("RoomView", () => {
         beforeEach(async () => {
             await setupAsyncStoreWithClient(CallStore.instance, MatrixClientPeg.safeGet());
             vi.spyOn(room, "getMyMembership").mockReturnValue(KnownMembership.Join);
+        });
+
+        it("opens the chat panel if there are unread messages while a widget is maximised", async () => {
+            const maximisedSpy = vi.spyOn(stores.widgetLayoutStore, "hasMaximisedWidget").mockReturnValue(true);
+            const unreadSpy = vi.spyOn(NotificationState.prototype, "isUnread", "get").mockReturnValue(true);
+            await mountRoomView();
+            expect(stores.rightPanelStore.isOpen).toEqual(true);
+            expect(stores.rightPanelStore.currentCard.phase).toEqual(RightPanelPhases.Timeline);
+            // This file does not restore mocks between tests, and both spies are on shared objects
+            maximisedSpy.mockRestore();
+            unreadSpy.mockRestore();
         });
 
         it("hides the right panel chat when closing a call", async () => {
@@ -995,6 +1000,27 @@ describe("RoomView", () => {
 
             expect(screen.getByRole("heading", { name: "Ask to join?" })).toBeInTheDocument();
             expect(cli.peekInRoom).not.toHaveBeenCalled();
+        });
+
+        it("shows the join prompt instead of asking to join for a member of an allowed space", async () => {
+            const spaceId = "!space:example.org";
+            const space = new Room(spaceId, cli, cli.getSafeUserId());
+            vi.spyOn(space, "getMyMembership").mockReturnValue(KnownMembership.Join);
+            rooms.set(spaceId, space);
+            rooms.delete(room.roomId);
+            cli.getRoomSummary.mockResolvedValue({
+                room_id: room.roomId,
+                join_rule: JoinRule.KnockRestricted,
+                allowed_room_ids: [spaceId],
+                world_readable: false,
+                guest_can_join: false,
+                num_joined_members: 1,
+            });
+
+            await mountRoomView();
+
+            expect(screen.getByRole("button", { name: "Join the discussion" })).toBeInTheDocument();
+            expect(screen.queryByRole("heading", { name: "Ask to join?" })).not.toBeInTheDocument();
         });
 
         it("shows the join prompt when the room summary cannot be fetched", async () => {
