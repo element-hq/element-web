@@ -89,7 +89,7 @@
         "resedit": "1.7.2",
         "rimraf": "^6.0.0",
         "shared-types": "workspace:*",
-        "tar": "^7.5.8",
+        "tar": "^8.0.0",
         "typescript": "catalog:ts6",
         "vitest": "catalog:"
     },

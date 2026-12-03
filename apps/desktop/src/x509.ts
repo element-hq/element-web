@@ -175,6 +175,7 @@ async function ipcLogIntoKey(serialNumber: string, pin: string): Promise<X509Log
         result.data.session.login(pin);
         result.data.authenticated = true;
         // No data returned, but `undefined` is a little unclear.
+        // oxlint-disable-next-line typescript/no-meaningless-void-operator
         return ok(void null);
     } catch (e) {
         const { error } = failFrom(e);
