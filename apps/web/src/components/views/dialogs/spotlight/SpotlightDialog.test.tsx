@@ -9,7 +9,7 @@ Please see LICENSE files in the repository root for full details.
 // @vitest-environment happy-dom
 
 import React from "react";
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
     ConnectionError,
     type IProtocol,
@@ -39,6 +39,7 @@ import { MetaSpace } from "../../../../stores/spaces";
 import { SDKContextClass } from "../../../../contexts/SDKContextClass";
 import { shouldShowComponent } from "../../../../customisations/helpers/UIComponents";
 import { UIComponent } from "../../../../settings/UIFeature";
+import { RoomNotificationStateStore } from "../../../../stores/notifications/RoomNotificationStateStore";
 
 vi.useFakeTimers({ shouldAdvanceTime: true });
 
@@ -188,6 +189,11 @@ describe("Spotlight Dialog", () => {
         });
 
         vi.mocked(mockedClient.getVisibleRooms).mockReturnValue([testRoom, testLocalRoom, testDM]);
+    });
+
+    afterEach(() => {
+        // Rendering room results creates notification states in the shared store, which listen for updates
+        RoomNotificationStateStore.instance.clearRoomStates();
     });
 
     it("should not fall into a filter when the query matches nothing", async () => {
