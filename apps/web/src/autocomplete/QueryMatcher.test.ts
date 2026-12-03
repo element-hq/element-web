@@ -164,4 +164,23 @@ describe("QueryMatcher", function () {
         expect(results).toHaveLength(1);
         expect(results[0].name).toBe("bob");
     });
+
+    it("Matches letters and numbers from any script with words-only on", function () {
+        const qm = new QueryMatcher(
+            [{ name: "Спорт (2024)" }, { name: "Новости (2024)" }, { name: "日本語チャット" }],
+            {
+                keys: ["name"],
+            },
+        );
+
+        expect(qm.match("новости 2024").map((it) => it.name)).toEqual(["Новости (2024)"]);
+        expect(qm.match("チャット").map((it) => it.name)).toEqual(["日本語チャット"]);
+    });
+
+    it("Matches objects set after construction", function () {
+        const qm = new QueryMatcher<{ name: string }>([], { keys: ["name"] });
+        qm.setObjects([{ name: "B.O.B" }]);
+
+        expect(qm.match("bob").map((it) => it.name)).toEqual(["B.O.B"]);
+    });
 });

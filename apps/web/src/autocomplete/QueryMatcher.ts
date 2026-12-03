@@ -39,18 +39,20 @@ interface IOptions<T extends object> {
  */
 export default class QueryMatcher<T extends object> {
     private _options: IOptions<T>;
-    private _items = new Map<string, { object: T; keyWeight: number }[]>();
+    // Keyed by the processed key value. `searchKey` is the text the query is matched against, prepared once here
+    // rather than on every call to match().
+    private _items = new Map<string, { searchKey: string; candidates: { object: T; keyWeight: number }[] }>();
 
     public constructor(objects: T[], options: IOptions<T> = { keys: [] }) {
         this._options = options;
 
-        this.setObjects(objects);
-
-        // By default, we remove any non-alphanumeric characters ([^A-Za-z0-9_]) from the
-        // query and the value being queried before matching
+        // By default, we remove any characters which are not letters, numbers or underscores from the
+        // query and the value being queried before matching. This must be set before setObjects() prepares the keys.
         if (this._options.shouldMatchWordsOnly === undefined) {
             this._options.shouldMatchWordsOnly = true;
         }
+
+        this.setObjects(objects);
     }
 
     public setObjects(objects: T[]): void {
@@ -78,9 +80,9 @@ export default class QueryMatcher<T extends object> {
                 if (!keyValue) continue; // skip falsy keyValues
                 const key = this.processQuery(keyValue);
                 if (!this._items.has(key)) {
-                    this._items.set(key, []);
+                    this._items.set(key, { searchKey: this.stripNonWordChars(key), candidates: [] });
                 }
-                this._items.get(key)!.push({
+                this._items.get(key)!.candidates.push({
                     keyWeight: Number(index),
                     object,
                 });
@@ -89,10 +91,7 @@ export default class QueryMatcher<T extends object> {
     }
 
     public match(query: string, limit = -1): T[] {
-        query = this.processQuery(query);
-        if (this._options.shouldMatchWordsOnly) {
-            query = query.replace(/[^\w]/g, "");
-        }
+        query = this.stripNonWordChars(this.processQuery(query));
         if (query.length === 0) {
             return [];
         }
@@ -104,12 +103,8 @@ export default class QueryMatcher<T extends object> {
         // Iterate through the map & check each key.
         // ES6 Map iteration order is defined to be insertion order, so results
         // here will come out in the order they were put in.
-        for (const [key, candidates] of this._items.entries()) {
-            let resultKey = key;
-            if (this._options.shouldMatchWordsOnly) {
-                resultKey = resultKey.replace(/[^\w]/g, "");
-            }
-            const index = resultKey.indexOf(query);
+        for (const { searchKey, candidates } of this._items.values()) {
+            const index = searchKey.indexOf(query);
             if (index !== -1) {
                 matches.push(...candidates.map((candidate) => ({ index, ...candidate })));
             }
@@ -136,6 +131,15 @@ export default class QueryMatcher<T extends object> {
         const maxLength = limit === -1 ? dedupped.length : limit;
 
         return dedupped.slice(0, maxLength);
+    }
+
+    /**
+     * Removes everything but letters, numbers and underscores when matching words only. Letters and numbers from
+     * every script are kept, so that names in non-Latin scripts can still be matched.
+     */
+    private stripNonWordChars(text: string): string {
+        if (!this._options.shouldMatchWordsOnly) return text;
+        return text.replace(/[^\p{L}\p{M}\p{N}_]/gu, "");
     }
 
     private processQuery(query: string): string {
