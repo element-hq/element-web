@@ -303,7 +303,7 @@ const config: Omit<Writable<Configuration>, "electronFuses" | "publish"> & {
     },
     afterAllArtifactBuild: async (buildResult: BuildResult): Promise<string[]> => {
         await assertArtifactsPresent(buildResult);
-        await assertAsarIntegrity(packagedAppPaths);
+        await assertAsarIntegrity(buildResult, packagedAppPaths);
         return writeMacReleasesJson(buildResult, config.extraMetadata.version ?? pkg.version, process.env.ED_BASE_URL);
     },
 };

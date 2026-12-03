@@ -9,7 +9,7 @@ import { createHash } from "node:crypto";
 import * as fsp from "node:fs/promises";
 import path from "node:path";
 import { getRawHeader } from "@electron/asar";
-import { type AfterPackContext, log } from "electron-builder";
+import { type AfterPackContext, type BuildResult, log, Platform } from "electron-builder";
 import { FuseState, FuseV1Options, getCurrentFuseWire } from "@electron/fuses";
 import { NtExecutable, NtExecutableResource } from "resedit";
 
@@ -153,24 +153,56 @@ export function getPackagedAppPath(
 }
 
 /**
- * Asserts that the given apps pass {@link checkAsarIntegrity}, throwing an error listing the problems if not.
+ * The platforms on which Electron validates asar integrity, so whose builds must have an app to check.
+ */
+const INTEGRITY_PLATFORMS = [Platform.MAC, Platform.WINDOWS];
+
+/**
+ * Gets the platform of a path from {@link getPackagedAppPath}.
+ */
+function getPlatformOfApp(appPath: string): Platform {
+    return appPath.endsWith(".exe") ? Platform.WINDOWS : Platform.MAC;
+}
+
+/**
+ * Asserts that the apps built for each platform supporting asar integrity pass {@link checkAsarIntegrity}, throwing an
+ * error listing the problems if not.
  * Apps which no longer exist are skipped, as for a universal macOS build the per-architecture apps are removed once
- * merged.
+ * merged, but each macOS or Windows build must leave at least one app to check, or its paths were not recorded
+ * correctly and nothing was checked.
+ * @param buildResult the result of the build, giving the platforms built.
  * @param appPaths the paths to the `.app` bundles on macOS, or the `.exe` files on Windows.
  * @param exec runs external commands, overridable for tests.
  */
-export async function assertAsarIntegrity(appPaths: Iterable<string>, exec: Exec = defaultExec): Promise<void> {
+export async function assertAsarIntegrity(
+    buildResult: Pick<BuildResult, "platformToTargets">,
+    appPaths: Iterable<string>,
+    exec: Exec = defaultExec,
+): Promise<void> {
+    const paths = [...appPaths];
     const problems: string[] = [];
-    for (const appPath of appPaths) {
+    const checkedPlatforms = new Set<Platform>();
+    for (const appPath of paths) {
         try {
             await fsp.access(appPath);
         } catch {
             continue;
         }
+        checkedPlatforms.add(getPlatformOfApp(appPath));
         const appProblems = await checkAsarIntegrity(appPath, exec);
         if (appProblems.length === 0) log.info({ app: log.filePath(appPath) }, "asar integrity validation is in place");
         problems.push(...appProblems.map((problem) => `${appPath}: ${problem}`));
     }
+
+    for (const platform of INTEGRITY_PLATFORMS) {
+        if (!buildResult.platformToTargets.has(platform) || checkedPlatforms.has(platform)) continue;
+        const recorded = paths.filter((appPath) => getPlatformOfApp(appPath) === platform);
+        problems.push(
+            `No ${platform.buildConfigurationKey} app was found to check, from the paths recorded: ` +
+                (recorded.length > 0 ? recorded.join(", ") : "none"),
+        );
+    }
+
     if (problems.length > 0) {
         throw new Error(`Apps will not detect tampering with their asar archives:\n${problems.join("\n")}`);
     }

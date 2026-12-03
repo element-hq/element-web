@@ -12,7 +12,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createPackage, getRawHeader } from "@electron/asar";
 import { FuseState, FuseV1Options } from "@electron/fuses";
-import type { AfterPackContext } from "electron-builder";
+import { type AfterPackContext, type BuildResult, Platform } from "electron-builder";
 import { NtExecutable, NtExecutableResource } from "resedit";
 
 import { assertAsarIntegrity, checkAsarIntegrity, getPackagedAppPath } from "./check-asar-integrity.ts";
@@ -36,6 +36,8 @@ type Hashes = Record<string, { algorithm: string; hash: string }>;
  */
 interface PlatformFixture {
     name: string;
+    /** The platform electron-builder builds the app for. */
+    platform: Platform;
     /** The path of the packaged app, relative to its output directory. */
     app: string;
     /** The directory holding the asar archives, as named in the integrity hashes. */
@@ -51,6 +53,7 @@ interface PlatformFixture {
 
 const MAC: PlatformFixture = {
     name: "macOS",
+    platform: Platform.MAC,
     app: "Element.app",
     resources: "Resources",
     root: path.join("Element.app", "Contents"),
@@ -68,6 +71,7 @@ const MAC: PlatformFixture = {
 
 const WINDOWS: PlatformFixture = {
     name: "Windows",
+    platform: Platform.WINDOWS,
     app: "Element.exe",
     resources: "resources",
     root: "",
@@ -95,6 +99,11 @@ const WINDOWS: PlatformFixture = {
         return vi.fn<Exec>().mockRejectedValue(new Error("Unexpected command"));
     },
 };
+
+/** Builds the result of a build for the given platforms. */
+function built(...platforms: Platform[]): Pick<BuildResult, "platformToTargets"> {
+    return { platformToTargets: new Map(platforms.map((platform) => [platform, new Map()])) };
+}
 
 /** Marks an executable as signed, as signtool does, by appending a certificate table and pointing the header at it. */
 function addCertificateTable(exe: Buffer): Buffer {
@@ -241,14 +250,19 @@ describe.each([MAC, WINDOWS, SIGNED_WINDOWS])("asar integrity on $name", (platfo
     });
 
     describe("assertAsarIntegrity", () => {
+        /** The other platform supporting asar integrity, to build alongside this one. */
+        const otherPlatform = platform.platform === Platform.MAC ? Platform.WINDOWS : Platform.MAC;
+
         it("passes apps validating all their archives", async () => {
-            await expect(assertAsarIntegrity([appPath], await embed())).resolves.toBeUndefined();
+            await expect(
+                assertAsarIntegrity(built(platform.platform), [appPath], await embed()),
+            ).resolves.toBeUndefined();
         });
 
         it("throws listing the problems of each app", async () => {
             const exec = await embed({ fuses: [FuseV1Options.OnlyLoadAppFromAsar] });
 
-            await expect(assertAsarIntegrity([appPath], exec)).rejects.toThrow(
+            await expect(assertAsarIntegrity(built(platform.platform), [appPath], exec)).rejects.toThrow(
                 `Apps will not detect tampering with their asar archives:\n` +
                     `${appPath}: Fuse EnableEmbeddedAsarIntegrityValidation is not enabled`,
             );
@@ -257,8 +271,45 @@ describe.each([MAC, WINDOWS, SIGNED_WINDOWS])("asar integrity on $name", (platfo
         it("skips apps which have since been removed", async () => {
             const removed = path.join(outDir, "removed", platform.app);
 
-            await expect(assertAsarIntegrity([removed, appPath], await embed())).resolves.toBeUndefined();
+            await expect(
+                assertAsarIntegrity(built(platform.platform), [removed, appPath], await embed()),
+            ).resolves.toBeUndefined();
         });
+
+        it("throws when none of the apps recorded for a platform built exist, as their paths must be wrong", async () => {
+            const removed = path.join(outDir, "removed", platform.app);
+
+            await expect(assertAsarIntegrity(built(platform.platform), [removed], await embed())).rejects.toThrow(
+                `No ${platform.platform.buildConfigurationKey} app was found to check, from the paths recorded: ${removed}`,
+            );
+        });
+
+        it("throws when no app was recorded for a platform built", async () => {
+            await expect(assertAsarIntegrity(built(platform.platform), [], await embed())).rejects.toThrow(
+                `No ${platform.platform.buildConfigurationKey} app was found to check, from the paths recorded: none`,
+            );
+        });
+
+        it("requires an app for each platform built", async () => {
+            await expect(
+                assertAsarIntegrity(built(platform.platform, otherPlatform), [appPath], await embed()),
+            ).rejects.toThrow(`No ${otherPlatform.buildConfigurationKey} app was found to check`);
+        });
+
+        it("does not count the app of another platform towards the platform built", async () => {
+            await expect(assertAsarIntegrity(built(otherPlatform), [appPath], await embed())).rejects.toThrow(
+                `No ${otherPlatform.buildConfigurationKey} app was found to check`,
+            );
+        });
+    });
+});
+
+describe("assertAsarIntegrity", () => {
+    it("passes a Linux build, as Electron does not validate asar integrity there", async () => {
+        const exec = vi.fn<Exec>();
+
+        await expect(assertAsarIntegrity(built(Platform.LINUX), [], exec)).resolves.toBeUndefined();
+        expect(exec).not.toHaveBeenCalled();
     });
 });
 
