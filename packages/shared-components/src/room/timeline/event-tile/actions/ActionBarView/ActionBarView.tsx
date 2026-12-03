@@ -8,9 +8,12 @@
 import React, { type JSX, useCallback, useMemo, useRef } from "react";
 import classNames from "classnames";
 import {
+    CheckIcon,
     CollapseIcon,
+    CopyIcon,
     DeleteIcon,
     EditIcon,
+    ErrorIcon,
     ExpandIcon,
     InlineCodeIcon,
     LinkIcon,
@@ -45,6 +48,8 @@ export interface ActionBarViewSnapshot {
     actions: ActionBarAction[];
     /** Whether actions should render as icon buttons or label buttons. */
     presentation?: "icon" | "label";
+    /** The outcome of the last copy, shown on the copy action for a moment. Undefined while there is none to show. */
+    copyResult?: ActionBarCopyResult;
     /** Whether an in-progress download should be presented as decrypting rather than downloading. */
     isDownloadEncrypted: boolean;
     /** Whether a media download or decryption is currently in progress. */
@@ -65,6 +70,7 @@ export interface ActionBarViewSnapshot {
  */
 export interface ActionBarViewActions {
     onCancelClick?: (anchor: HTMLElement | null) => void;
+    onCopyClick?: (anchor: HTMLElement | null) => void;
     onCopyLinkClick?: (anchor: HTMLElement | null) => void;
     onDownloadClick?: (anchor: HTMLElement | null) => void;
     onEditClick?: (anchor: HTMLElement | null) => void;
@@ -91,6 +97,7 @@ export type ActionBarViewModel = ViewModel<ActionBarViewSnapshot, ActionBarViewA
  */
 export enum ActionBarAction {
     Cancel = "cancel",
+    Copy = "copy",
     CopyLink = "copyLink",
     Download = "download",
     Edit = "edit",
@@ -105,6 +112,12 @@ export enum ActionBarAction {
     Resend = "resend",
     ViewInRoom = "viewInRoom",
     ViewSource = "viewSource",
+}
+
+/** The outcome of copying a message with the copy action. */
+export enum ActionBarCopyResult {
+    Copied = "copied",
+    Failed = "failed",
 }
 
 interface ToolbarButtonMeta {
@@ -135,6 +148,7 @@ export function ActionBarView({ vm, className }: Readonly<ActionBarViewProps>): 
     const {
         actions,
         presentation = "icon",
+        copyResult,
         isThreadReplyAllowed,
         isDownloadEncrypted,
         isDownloadLoading,
@@ -192,6 +206,26 @@ export function ActionBarView({ vm, className }: Readonly<ActionBarViewProps>): 
             label={_t("action|delete")}
             onActivate={vm.onCancelClick}
             icon={DeleteIcon}
+        />
+    );
+
+    let copyIcon = CopyIcon;
+    let copyLabel = _t("action|copy");
+    if (copyResult === ActionBarCopyResult.Copied) {
+        copyIcon = CheckIcon;
+        copyLabel = _t("timeline|mab|copied");
+    } else if (copyResult === ActionBarCopyResult.Failed) {
+        copyIcon = ErrorIcon;
+        copyLabel = _t("timeline|mab|copy_failed");
+    }
+    actionButtons[ActionBarAction.Copy] = (
+        <ActionBarButton
+            key={ActionBarAction.Copy}
+            presentation={presentation}
+            buttonRef={actionButtonRefSetters[ActionBarAction.Copy]}
+            label={copyLabel}
+            onActivate={vm.onCopyClick}
+            icon={copyIcon}
         />
     );
 

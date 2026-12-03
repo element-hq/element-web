@@ -14,6 +14,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import * as stories from "./ActionBarView.stories.tsx";
 import {
     ActionBarAction,
+    ActionBarCopyResult,
     type ActionBarViewActions,
     ActionBarView,
     type ActionBarViewSnapshot,
@@ -93,6 +94,36 @@ describe("ActionBarView", () => {
 
         const threadButton = screen.getByRole("button", { name: /reply in thread/i });
         expect(threadButton).toHaveAttribute("aria-disabled", "true");
+    });
+
+    it.each([
+        { copyResult: undefined, label: "Copy" },
+        { copyResult: ActionBarCopyResult.Copied, label: "Copied!" },
+        { copyResult: ActionBarCopyResult.Failed, label: "Failed to copy" },
+    ])("labels the copy action $label", async ({ copyResult, label }) => {
+        const user = userEvent.setup();
+        const onCopyClick = vi.fn();
+
+        class ActionBarViewModel extends MockViewModel<ActionBarViewSnapshot> implements ActionBarViewActions {
+            public onCopyClick = onCopyClick;
+        }
+
+        const vm = new ActionBarViewModel({
+            actions: [ActionBarAction.Copy],
+            presentation: "icon",
+            copyResult,
+            isDownloadEncrypted: false,
+            isDownloadLoading: false,
+            isPinned: false,
+            isQuoteExpanded: false,
+            isThreadReplyAllowed: true,
+        });
+
+        render(<ActionBarView vm={vm} />);
+
+        const button = screen.getByRole("button", { name: label });
+        await user.click(button);
+        expect(onCopyClick).toHaveBeenCalledWith(button);
     });
 
     it("renders thread-list actions in icon mode", () => {
