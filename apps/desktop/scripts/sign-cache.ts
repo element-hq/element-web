@@ -10,14 +10,10 @@ import * as fsp from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { log } from "electron-builder";
-import {
-    type CustomWindowsSign,
-    type CustomWindowsSignTaskConfiguration,
-    WindowsSignToolManager,
-    type WinPackager,
-} from "app-builder-lib";
+import { type CustomWindowsSign, type CustomWindowsSignTaskConfiguration, type WinPackager } from "app-builder-lib";
 
 import { defaultExec, type Exec } from "./exec.ts";
+import { getAuthenticodeSignature, getSignToolManager } from "./win-sign.ts";
 
 /**
  * Configuration for the Windows signed file cache.
@@ -45,50 +41,6 @@ const CACHEABLE_FILES = ["Squirrel.exe"];
 
 function isCacheable(file: string): boolean {
     return CACHEABLE_EXTS.includes(path.extname(file)) || CACHEABLE_FILES.includes(path.basename(file));
-}
-
-/**
- * The Authenticode signature of a file, as seen by Windows.
- */
-export interface AuthenticodeSignature {
-    /** The signature status, e.g. `Valid`, `NotSigned` or `UnknownError` for an untrusted certificate. */
-    status: string;
-    /** Upper-case thumbprint of the signing certificate, if the file is signed. */
-    thumbprint?: string;
-}
-
-/**
- * Checks the Authenticode signature of a file using PowerShell's `Get-AuthenticodeSignature`. Windows only.
- * @param file the path of the file to check.
- * @param exec runs external commands, overridable for tests.
- */
-export async function getAuthenticodeSignature(file: string, exec: Exec = defaultExec): Promise<AuthenticodeSignature> {
-    // Pass the path via the environment to avoid having to quote it for PowerShell
-    const stdout = await exec(
-        "powershell",
-        [
-            "-NoProfile",
-            "-NonInteractive",
-            "-Command",
-            "$s = Get-AuthenticodeSignature -LiteralPath $env:ED_SIGN_FILE; " +
-                'Write-Output "$($s.Status) $($s.SignerCertificate.Thumbprint)"',
-        ],
-        { ...process.env, ED_SIGN_FILE: file },
-    );
-    const [status, thumbprint] = stdout.trim().split(/\s+/);
-    return { status, thumbprint: thumbprint?.toUpperCase() || undefined };
-}
-
-/**
- * Gets the packager's signtool signing manager, which our custom signing delegates to.
- * @param packager the Windows packager.
- * @returns the signing manager.
- */
-export async function getSignToolManager(packager: WinPackager): Promise<WindowsSignToolManager> {
-    const manager = await packager.signingManager.value;
-    if (!(manager instanceof WindowsSignToolManager))
-        throw new Error("Expected Windows files to be signed with signtool");
-    return manager;
 }
 
 /**
