@@ -7,10 +7,10 @@ Please see LICENSE files in the repository root for full details.
 
 // @vitest-environment happy-dom
 
-import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, onTestFinished, vi } from "vitest";
 import { EventType, KnownMembership, MatrixEvent, Room } from "matrix-js-sdk/src/matrix";
 import { logger } from "matrix-js-sdk/src/logger";
-import { mkEvent, mkMessage, mkSpace, mkStubRoom, stubClient, upsertRoomStateEvents, TestSDKContext } from "test-utils";
+import { mkEvent, mkMessage, mkSpace, mkStubRoom, stubClient, upsertRoomStateEvents } from "test-utils";
 
 import type { MatrixClient } from "matrix-js-sdk/src/matrix";
 import type { RoomNotificationState } from "../notifications/RoomNotificationState";
@@ -42,12 +42,20 @@ import { SDKContextClass } from "../../contexts/SDKContextClass.ts";
 import { UPDATE_EVENT } from "../AsyncStore.ts";
 
 describe("RoomListStoreV3", () => {
+    /** Creates a store which is destroyed when the test finishes, so stores do not pile up across tests. */
+    function createStore(): RoomListStoreV3 {
+        // The tests mock the stores of the global context, such as its space store
+        const store = new RoomListStoreV3(dispatcher, SDKContextClass.instance);
+        onTestFinished(() => store.destroy());
+        return store;
+    }
+
     async function getRoomListStore() {
         const client = stubClient();
         const rooms = getMockedRooms(client);
         client.getVisibleRooms = vi.fn().mockReturnValue(rooms);
         vi.spyOn(AsyncStoreWithClient.prototype, "matrixClient", "get").mockReturnValue(client);
-        const store = new RoomListStoreV3(dispatcher, new TestSDKContext());
+        const store = createStore();
         await store.start();
         return { client, rooms, store, dispatcher };
     }
@@ -79,6 +87,19 @@ describe("RoomListStoreV3", () => {
 
     afterEach(() => {
         vi.restoreAllMocks();
+    });
+
+    it("should stop listening to the dispatcher, settings and space store when destroyed", async () => {
+        const { store } = await getRoomListStore();
+        const unregisterSpy = vi.spyOn(dispatcher, "unregister");
+        const unwatchSpy = vi.spyOn(SettingsStore, "unwatchSetting");
+        const offSpy = vi.spyOn(SDKContextClass.instance.spaceStore, "off");
+
+        store.destroy();
+
+        expect(unregisterSpy).toHaveBeenCalledTimes(2);
+        expect(unwatchSpy).toHaveBeenCalledTimes(5);
+        expect(offSpy).toHaveBeenCalledWith(UPDATE_SELECTED_SPACE, expect.any(Function));
     });
 
     it("Provides an unsorted list of rooms", async () => {
@@ -349,17 +370,32 @@ describe("RoomListStoreV3", () => {
             expect(fn).toHaveBeenCalled();
         });
 
-        it("emits ROOM_TAGGED_EVENT on a local user tag action", async () => {
+        it("emits ROOM_TAGGED_EVENT on a local user tag action when showToast is true", async () => {
             const { store, dispatcher } = await getRoomListStore();
             const fn = vi.fn();
             store.on(ROOM_TAGGED_EVENT, fn);
             dispatcher.dispatch(
                 {
                     action: "RoomListActions.tagRoom.success",
+                    result: { showToast: true },
                 },
                 true,
             );
             expect(fn).toHaveBeenCalled();
+        });
+
+        it("does not emit ROOM_TAGGED_EVENT when showToast is false", async () => {
+            const { store, dispatcher } = await getRoomListStore();
+            const fn = vi.fn();
+            store.on(ROOM_TAGGED_EVENT, fn);
+            dispatcher.dispatch(
+                {
+                    action: "RoomListActions.tagRoom.success",
+                    result: { showToast: false },
+                },
+                true,
+            );
+            expect(fn).not.toHaveBeenCalled();
         });
 
         it("Room is re-inserted on decryption", async () => {
@@ -491,7 +527,7 @@ describe("RoomListStoreV3", () => {
                 const { client, rooms } = getClientAndRooms();
                 const infoSpy = vi.spyOn(logger, "info");
 
-                const store = new RoomListStoreV3(dispatcher, new TestSDKContext());
+                const store = createStore();
                 await store.start();
 
                 // Create a space and let the store know about it
@@ -525,7 +561,7 @@ describe("RoomListStoreV3", () => {
                     return false;
                 });
 
-                const store = new RoomListStoreV3(dispatcher, new TestSDKContext());
+                const store = createStore();
                 await store.start();
                 const fn = vi.fn();
                 store.on(LISTS_UPDATE_EVENT, fn);
@@ -578,7 +614,7 @@ describe("RoomListStoreV3", () => {
                     return "watcher-id";
                 });
 
-                const store = new RoomListStoreV3(dispatcher, new TestSDKContext());
+                const store = createStore();
                 await store.start();
                 const fn = vi.fn();
                 store.on(LISTS_UPDATE_EVENT, fn);
@@ -618,7 +654,7 @@ describe("RoomListStoreV3", () => {
                 });
 
                 setupMocks(spaceRoom, roomIds);
-                const store = new RoomListStoreV3(dispatcher, new TestSDKContext());
+                const store = createStore();
                 await store.start();
 
                 // Sorted, filtered rooms should be 8, 27 and 75
@@ -642,7 +678,7 @@ describe("RoomListStoreV3", () => {
                 });
 
                 setupMocks(spaceRoom, roomIds);
-                const store = new RoomListStoreV3(dispatcher, new TestSDKContext());
+                const store = createStore();
                 await store.start();
 
                 // Let's say 27 got unfavourited
@@ -692,7 +728,7 @@ describe("RoomListStoreV3", () => {
                     });
 
                     setupMocks(spaceRoom, roomIds);
-                    const store = new RoomListStoreV3(dispatcher, new TestSDKContext());
+                    const store = createStore();
                     await store.start();
 
                     // Should only give us rooms at index 8 and 27 when Notifications.activityIsUnread=false
@@ -712,7 +748,7 @@ describe("RoomListStoreV3", () => {
                 const { spaceRoom, roomIds } = createSpace(rooms, [6, 8, 13, 27, 75], client);
 
                 setupMocks(spaceRoom, roomIds);
-                const store = new RoomListStoreV3(dispatcher, new TestSDKContext());
+                const store = createStore();
                 await store.start();
 
                 // Since there's no unread yet, we expect zero results
@@ -757,7 +793,7 @@ describe("RoomListStoreV3", () => {
                 });
 
                 setupMocks(spaceRoom, roomIds);
-                const store = new RoomListStoreV3(dispatcher, new TestSDKContext());
+                const store = createStore();
                 await store.start();
 
                 // When we ask which rooms to display
@@ -786,7 +822,7 @@ describe("RoomListStoreV3", () => {
                 }) as () => DMRoomMap);
 
                 setupMocks(spaceRoom, roomIds);
-                const store = new RoomListStoreV3(dispatcher, new TestSDKContext());
+                const store = createStore();
                 await store.start();
 
                 // Should only give us rooms at index 8 and 27
@@ -822,7 +858,7 @@ describe("RoomListStoreV3", () => {
                 // Let's choose 5 rooms to put in space
                 const { spaceRoom, roomIds } = createSpace(rooms, [6, 8, 100, 101, 102, 103, 104], client);
                 setupMocks(spaceRoom, roomIds);
-                const store = new RoomListStoreV3(dispatcher, new TestSDKContext());
+                const store = createStore();
                 await store.start();
 
                 const result = store
@@ -848,7 +884,7 @@ describe("RoomListStoreV3", () => {
                 });
 
                 setupMocks(spaceRoom, roomIds);
-                const store = new RoomListStoreV3(dispatcher, new TestSDKContext());
+                const store = createStore();
                 await store.start();
 
                 // Should only give us rooms at index 8 and 27
@@ -872,7 +908,7 @@ describe("RoomListStoreV3", () => {
                 });
 
                 setupMocks(spaceRoom, roomIds);
-                const store = new RoomListStoreV3(dispatcher, new TestSDKContext());
+                const store = createStore();
                 await store.start();
 
                 // Sorted, filtered rooms should be 8, 27 and 75
@@ -902,7 +938,7 @@ describe("RoomListStoreV3", () => {
                 });
 
                 setupMocks(spaceRoom, roomIds);
-                const store = new RoomListStoreV3(dispatcher, new TestSDKContext());
+                const store = createStore();
                 await store.start();
 
                 // Should give us only room at 8 since that's the only room which matches both filters
@@ -1002,7 +1038,7 @@ describe("RoomListStoreV3", () => {
                 vi.spyOn(SDKContextClass.instance.roomViewStore, "getRoomId").mockReturnValue(rooms[13].roomId);
 
                 setupMocks(spaceRoom, roomIds);
-                const store = new RoomListStoreV3(dispatcher, new TestSDKContext());
+                const store = createStore();
                 await store.start();
 
                 // Then the current room is in the room list
@@ -1027,6 +1063,48 @@ describe("RoomListStoreV3", () => {
                 expect(noShowboldRooms).not.toContain(rooms[75]);
                 expect(showboldRooms).toHaveLength(2);
             });
+
+            it("re-applies the filters when the current room changed", async () => {
+                // Ensure that Notifications.showbold is off
+                vi.spyOn(SettingsStore, "getValue").mockImplementation(() => false);
+
+                // Given room 27 is unread
+                const { client, rooms } = getClientAndRooms();
+                const { spaceRoom, roomIds } = createSpace(rooms, [6, 8, 13, 27, 75], client);
+
+                vi.spyOn(RoomNotificationStateStore.instance, "getRoomState").mockImplementation((room) => {
+                    const state = {
+                        // Only 27 has notifications
+                        hasUnreadCount: [rooms[27]].includes(room),
+                        on: vi.fn(),
+                        off: vi.fn(),
+                    } as unknown as RoomNotificationState;
+                    return state;
+                });
+
+                // And we are in room 13, which is read
+                vi.spyOn(SDKContextClass.instance.roomViewStore, "getRoomId").mockReturnValue(rooms[13].roomId);
+
+                setupMocks(spaceRoom, roomIds);
+                const store = createStore();
+                await store.start();
+
+                const unreadRooms = (): Room[] =>
+                    store.getSortedRoomsInActiveSpace([FilterEnum.UnreadFilter]).sections.flatMap((s) => s.rooms);
+
+                // Then room 13 is kept in the list even though it is read
+                expect(unreadRooms()).toEqual(expect.arrayContaining([rooms[27], rooms[13]]));
+
+                // But when we move to room 75 and the room list refreshes
+                vi.spyOn(SDKContextClass.instance.roomViewStore, "getRoomId").mockReturnValue(rooms[75].roomId);
+                store.updateRoomSkipList();
+
+                // Then room 75 is kept instead of room 13
+                const afterRoomChange = unreadRooms();
+                expect(afterRoomChange).toContain(rooms[27]);
+                expect(afterRoomChange).toContain(rooms[75]);
+                expect(afterRoomChange).not.toContain(rooms[13]);
+            });
         });
 
         describe("getServerNoticeRooms", () => {
@@ -1036,7 +1114,7 @@ describe("RoomListStoreV3", () => {
                 // Tag rooms 8 and 27 as server notice rooms
                 [8, 27].forEach((i) => (rooms[i].tags[DefaultTagID.ServerNotice] = {}));
 
-                const store = new RoomListStoreV3(dispatcher, new TestSDKContext());
+                const store = createStore();
                 await store.start();
 
                 const result = store.getServerNoticeRooms();
@@ -1048,7 +1126,7 @@ describe("RoomListStoreV3", () => {
 
             it("returns an empty array when there are no server notice rooms", async () => {
                 getClientAndRooms();
-                const store = new RoomListStoreV3(dispatcher, new TestSDKContext());
+                const store = createStore();
                 await store.start();
                 expect(store.getServerNoticeRooms()).toEqual([]);
             });
@@ -1064,7 +1142,7 @@ describe("RoomListStoreV3", () => {
 
                 // Activate the space
                 setupMocks(spaceRoom, roomIds);
-                const store = new RoomListStoreV3(dispatcher, new TestSDKContext());
+                const store = createStore();
                 await store.start();
 
                 // Only the server notice room within the active space is returned
@@ -1085,7 +1163,7 @@ describe("RoomListStoreV3", () => {
                     };
                 }) as () => DMRoomMap);
 
-                const store = new RoomListStoreV3(dispatcher, new TestSDKContext());
+                const store = createStore();
                 await store.start();
 
                 const result = store.getDmRooms();
@@ -1098,7 +1176,7 @@ describe("RoomListStoreV3", () => {
             it("returns an empty array when there are no DM rooms", async () => {
                 // The top-level beforeEach mocks the DM map to match no rooms.
                 getClientAndRooms();
-                const store = new RoomListStoreV3(dispatcher, new TestSDKContext());
+                const store = createStore();
                 await store.start();
                 expect(store.getDmRooms()).toEqual([]);
             });
@@ -1118,7 +1196,7 @@ describe("RoomListStoreV3", () => {
 
                 // Activate the space
                 setupMocks(spaceRoom, roomIds);
-                const store = new RoomListStoreV3(dispatcher, new TestSDKContext());
+                const store = createStore();
                 await store.start();
 
                 // Only the DM room within the active space is returned
@@ -1129,9 +1207,10 @@ describe("RoomListStoreV3", () => {
     });
 
     describe("Sections", () => {
-        function enableSections(): void {
+        function enableSections(showPeopleSection = false): void {
             vi.spyOn(SettingsStore, "getValue").mockImplementation((setting: string) => {
                 if (setting === "RoomList.showSections") return true;
+                if (setting === "RoomList.showPeopleSection") return showPeopleSection;
                 if (setting === "RoomList.OrderedCustomSections") return [];
                 if (setting === "RoomList.CustomSectionData") return {};
                 return false;
@@ -1142,6 +1221,15 @@ describe("RoomListStoreV3", () => {
             return sections.find((s) => s.tag === tag);
         }
 
+        function mockDmRooms(dmRooms: Room[]): void {
+            const dmRoomIds = dmRooms.map((room) => room.roomId);
+            vi.spyOn(DMRoomMap, "shared").mockImplementation((() => {
+                return {
+                    getUserIdForRoomId: (id: string) => (dmRoomIds.includes(id) ? "@myuser:matrix.org" : ""),
+                };
+            }) as () => DMRoomMap);
+        }
+
         function getClientAndRooms() {
             const client = stubClient();
             const rooms = getMockedRooms(client);
@@ -1150,18 +1238,74 @@ describe("RoomListStoreV3", () => {
             return { client, rooms };
         }
 
-        it("returns three sections in the correct order", async () => {
+        it("returns the default sections in the correct order", async () => {
             enableSections();
             getClientAndRooms();
 
-            const store = new RoomListStoreV3(dispatcher, new TestSDKContext());
+            const store = createStore();
             await store.start();
 
             const result = store.getSortedRoomsInActiveSpace();
-            expect(result.sections).toHaveLength(3);
-            expect(result.sections[0].tag).toBe(DefaultTagID.Favourite);
-            expect(result.sections[1].tag).toBe(CHATS_TAG);
-            expect(result.sections[2].tag).toBe(DefaultTagID.LowPriority);
+            expect(result.sections.map((s) => s.tag)).toEqual([
+                DefaultTagID.Invite,
+                DefaultTagID.Favourite,
+                CHATS_TAG,
+                DefaultTagID.LowPriority,
+            ]);
+        });
+
+        it("moves a room to another section when it is tagged at runtime", async () => {
+            enableSections();
+            const { rooms } = getClientAndRooms();
+
+            const store = createStore();
+            await store.start();
+
+            // Given an untagged room sits in the Chats section
+            const room = rooms[3];
+            let sections = store.getSortedRoomsInActiveSpace().sections;
+            expect(findSection(sections, CHATS_TAG)!.rooms).toContain(room);
+            expect(findSection(sections, DefaultTagID.Favourite)!.rooms).not.toContain(room);
+
+            // When the user favourites it
+            room.tags[DefaultTagID.Favourite] = {};
+            dispatcher.dispatch({ action: "MatrixActions.Room.tags", room }, true);
+
+            // Then it moves to the Favourites section
+            sections = store.getSortedRoomsInActiveSpace().sections;
+            expect(findSection(sections, DefaultTagID.Favourite)!.rooms).toContain(room);
+            expect(findSection(sections, CHATS_TAG)!.rooms).not.toContain(room);
+        });
+
+        it("does not load the sections before the matrix client is ready", () => {
+            enableSections();
+            const getOrderedSectionTagsSpy = vi.spyOn(sectionModule, "getOrderedSectionTags");
+
+            // Constructing the store must not read the sections yet: at this point account data
+            // (e.g. custom section ordering) may not have been loaded, so sections would be empty.
+            const store = createStore();
+
+            expect(getOrderedSectionTagsSpy).not.toHaveBeenCalled();
+            expect(store.orderedSectionTags).toEqual([]);
+        });
+
+        it("loads the sections once the store becomes ready", async () => {
+            enableSections();
+            getClientAndRooms();
+            const getOrderedSectionTagsSpy = vi.spyOn(sectionModule, "getOrderedSectionTags");
+
+            const store = createStore();
+            expect(getOrderedSectionTagsSpy).not.toHaveBeenCalled();
+
+            await store.start();
+
+            expect(getOrderedSectionTagsSpy).toHaveBeenCalled();
+            expect(store.orderedSectionTags).toEqual([
+                DefaultTagID.Invite,
+                DefaultTagID.Favourite,
+                CHATS_TAG,
+                DefaultTagID.LowPriority,
+            ]);
         });
 
         describe("RoomList.showSections disabled", () => {
@@ -1181,7 +1325,7 @@ describe("RoomListStoreV3", () => {
                 rooms[3].tags[DefaultTagID.Favourite] = {};
                 rooms[7].tags[DefaultTagID.LowPriority] = {};
 
-                const store = new RoomListStoreV3(dispatcher, new TestSDKContext());
+                const store = createStore();
                 await store.start();
 
                 const { sections } = store.getSortedRoomsInActiveSpace();
@@ -1189,6 +1333,95 @@ describe("RoomListStoreV3", () => {
                 expect(sections[0].tag).toBe(CHATS_TAG);
                 expect(sections[0].rooms).toContain(rooms[3]);
                 expect(sections[0].rooms).toContain(rooms[7]);
+            });
+        });
+
+        describe("RoomList.showPeopleSection enabled", () => {
+            const customTag = "element.io.section.custom";
+
+            it("adds the People section above the other reorderable sections", async () => {
+                enableSections(true);
+                getClientAndRooms();
+
+                const store = createStore();
+                await store.start();
+
+                const { sections } = store.getSortedRoomsInActiveSpace();
+                expect(sections.map((section) => section.tag)).toEqual([
+                    DefaultTagID.Invite,
+                    DefaultTagID.Favourite,
+                    DefaultTagID.DM,
+                    CHATS_TAG,
+                    DefaultTagID.LowPriority,
+                ]);
+            });
+
+            it("places direct messages only in the People section", async () => {
+                enableSections(true);
+                const { rooms } = getClientAndRooms();
+                mockDmRooms([rooms[3], rooms[7]]);
+
+                const store = createStore();
+                await store.start();
+
+                const { sections } = store.getSortedRoomsInActiveSpace();
+                const peopleSection = findSection(sections, DefaultTagID.DM)!;
+                const chatsSection = findSection(sections, CHATS_TAG)!;
+
+                expect(peopleSection.rooms).toHaveLength(2);
+                for (const i of [3, 7]) {
+                    expect(peopleSection.rooms).toContain(rooms[i]);
+                    expect(chatsSection.rooms).not.toContain(rooms[i]);
+                }
+            });
+
+            it.each([DefaultTagID.Favourite, DefaultTagID.LowPriority, customTag])(
+                "places a direct message tagged with %s in that section only",
+                async (tag) => {
+                    const { rooms } = getClientAndRooms();
+                    mockDmRooms([rooms[3]]);
+                    rooms[3].tags[tag] = {};
+
+                    vi.spyOn(SettingsStore, "getValue").mockImplementation((setting: string) => {
+                        if (setting === "RoomList.showSections") return true;
+                        if (setting === "RoomList.showPeopleSection") return true;
+                        if (setting === "RoomList.OrderedCustomSections") return [customTag];
+                        if (setting === "RoomList.CustomSectionData")
+                            return { [customTag]: { tag: customTag, name: "Custom" } };
+                        return false;
+                    });
+
+                    const store = createStore();
+                    await store.start();
+
+                    const { sections } = store.getSortedRoomsInActiveSpace();
+                    expect(findSection(sections, tag)!.rooms).toContain(rooms[3]);
+                    expect(findSection(sections, DefaultTagID.DM)!.rooms).not.toContain(rooms[3]);
+                    expect(findSection(sections, CHATS_TAG)!.rooms).not.toContain(rooms[3]);
+                },
+            );
+
+            it("moves the direct messages into the People section when the setting is turned on", async () => {
+                enableSections();
+                const { rooms } = getClientAndRooms();
+                mockDmRooms([rooms[3]]);
+
+                let settingsWatcher: () => void = () => {};
+                vi.spyOn(SettingsStore, "watchSetting").mockImplementation((settingName, _roomId, callback) => {
+                    if (settingName === "RoomList.showPeopleSection") settingsWatcher = callback as () => void;
+                    return "watcher-id";
+                });
+
+                const store = createStore();
+                await store.start();
+
+                expect(findSection(store.getSortedRoomsInActiveSpace().sections, DefaultTagID.DM)).toBeUndefined();
+
+                enableSections(true);
+                await Promise.resolve(settingsWatcher());
+
+                const peopleSection = findSection(store.getSortedRoomsInActiveSpace().sections, DefaultTagID.DM)!;
+                expect(peopleSection.rooms).toEqual([rooms[3]]);
             });
         });
 
@@ -1202,7 +1435,7 @@ describe("RoomListStoreV3", () => {
                 return "watcher-id";
             });
 
-            const store = new RoomListStoreV3(dispatcher, new TestSDKContext());
+            const store = createStore();
             await store.start();
 
             const listsUpdateListener = vi.fn();
@@ -1225,7 +1458,7 @@ describe("RoomListStoreV3", () => {
                 rooms[i].tags[tag] = {};
             });
 
-            const store = new RoomListStoreV3(dispatcher, new TestSDKContext());
+            const store = createStore();
             await store.start();
 
             const { sections } = store.getSortedRoomsInActiveSpace();
@@ -1246,7 +1479,7 @@ describe("RoomListStoreV3", () => {
             rooms[0].tags[DefaultTagID.Favourite] = {};
             rooms[1].tags[DefaultTagID.LowPriority] = {};
 
-            const store = new RoomListStoreV3(dispatcher, new TestSDKContext());
+            const store = createStore();
             await store.start();
 
             const { sections } = store.getSortedRoomsInActiveSpace();
@@ -1260,7 +1493,7 @@ describe("RoomListStoreV3", () => {
             expect(lowPrioritySection.rooms).not.toContain(rooms[5]);
         });
 
-        it("all rooms are accounted for across all sections", async () => {
+        it("all rooms appear in exactly one section", async () => {
             enableSections();
             const { rooms } = getClientAndRooms();
 
@@ -1270,14 +1503,46 @@ describe("RoomListStoreV3", () => {
             [11].forEach((i) => {
                 rooms[i].tags[DefaultTagID.LowPriority] = {};
             });
+            // Room 5 is both a favourite and a DM, and room 8 is only a DM
+            mockDmRooms([rooms[5], rooms[8]]);
+            // Room 2 is a favourite with a pending invitation
+            vi.spyOn(rooms[2], "getMyMembership").mockReturnValue(KnownMembership.Invite);
 
-            const store = new RoomListStoreV3(dispatcher, new TestSDKContext());
+            const store = createStore();
             await store.start();
 
             const { sections } = store.getSortedRoomsInActiveSpace();
-            const totalRooms = sections.flatMap((s) => s.rooms).length;
-            // All 100 rooms should be distributed across the three sections
-            expect(totalRooms).toBe(rooms.length);
+            const allRooms = sections.flatMap((s) => s.rooms);
+            // All 100 rooms should be distributed across the sections, without any duplicate
+            expect(allRooms).toHaveLength(rooms.length);
+            expect(new Set(allRooms).size).toBe(rooms.length);
+            // Without a People section, the untagged DM sits in the Chats section
+            expect(findSection(sections, DefaultTagID.DM)).toBeUndefined();
+            expect(findSection(sections, CHATS_TAG)!.rooms).toContain(rooms[8]);
+        });
+
+        it("places rooms with a pending invitation only in the Invites section", async () => {
+            enableSections();
+            const { rooms } = getClientAndRooms();
+
+            // Room 3 is only invited, room 7 is invited while also being a favourite DM
+            vi.spyOn(rooms[3], "getMyMembership").mockReturnValue(KnownMembership.Invite);
+            vi.spyOn(rooms[7], "getMyMembership").mockReturnValue(KnownMembership.Invite);
+            rooms[7].tags[DefaultTagID.Favourite] = {};
+            mockDmRooms([rooms[7]]);
+
+            const store = createStore();
+            await store.start();
+
+            const { sections } = store.getSortedRoomsInActiveSpace();
+            const invitesSection = findSection(sections, DefaultTagID.Invite)!;
+
+            expect(invitesSection.rooms).toHaveLength(2);
+            for (const i of [3, 7]) {
+                expect(invitesSection.rooms).toContain(rooms[i]);
+                expect(findSection(sections, DefaultTagID.Favourite)!.rooms).not.toContain(rooms[i]);
+                expect(findSection(sections, CHATS_TAG)!.rooms).not.toContain(rooms[i]);
+            }
         });
 
         it("applies additional filter keys within each section", async () => {
@@ -1295,7 +1560,7 @@ describe("RoomListStoreV3", () => {
                 return state;
             });
 
-            const store = new RoomListStoreV3(dispatcher, new TestSDKContext());
+            const store = createStore();
             await store.start();
 
             const { sections } = store.getSortedRoomsInActiveSpace([FilterEnum.UnreadFilter]);
@@ -1319,7 +1584,7 @@ describe("RoomListStoreV3", () => {
                 return state;
             });
 
-            const store = new RoomListStoreV3(dispatcher, new TestSDKContext());
+            const store = createStore();
             await store.start();
 
             // With the unread filter, only the Favourite section has matching rooms.
@@ -1335,12 +1600,13 @@ describe("RoomListStoreV3", () => {
             getClientAndRooms();
 
             // No rooms are tagged, so Favourite and LowPriority sections will be empty
-            const store = new RoomListStoreV3(dispatcher, new TestSDKContext());
+            const store = createStore();
             await store.start();
 
             const { sections } = store.getSortedRoomsInActiveSpace();
-            // All three sections should be present even though Favourite/LowPriority are empty
-            expect(sections).toHaveLength(3);
+            // All the sections should be present even though Invite/Favourite/LowPriority are empty
+            expect(sections).toHaveLength(4);
+            expect(findSection(sections, DefaultTagID.Invite)!.rooms).toHaveLength(0);
             expect(findSection(sections, DefaultTagID.Favourite)!.rooms).toHaveLength(0);
             expect(findSection(sections, DefaultTagID.LowPriority)!.rooms).toHaveLength(0);
         });
@@ -1360,7 +1626,7 @@ describe("RoomListStoreV3", () => {
             });
             vi.spyOn(SDKContextClass.instance.spaceStore, "activeSpace", "get").mockImplementation(() => spaceRoomId);
 
-            const store = new RoomListStoreV3(dispatcher, new TestSDKContext());
+            const store = createStore();
             await store.start();
 
             const { sections, spaceId } = store.getSortedRoomsInActiveSpace();
@@ -1387,7 +1653,7 @@ describe("RoomListStoreV3", () => {
                 getClientAndRooms();
                 vi.spyOn(sectionModule, "createSection").mockResolvedValue("element.io.section.test-tag");
 
-                const store = new RoomListStoreV3(dispatcher, new TestSDKContext());
+                const store = createStore();
                 await store.start();
 
                 const sectionCreatedListener = vi.fn();
@@ -1404,7 +1670,7 @@ describe("RoomListStoreV3", () => {
                 getClientAndRooms();
                 vi.spyOn(sectionModule, "createSection").mockResolvedValue(undefined);
 
-                const store = new RoomListStoreV3(dispatcher, new TestSDKContext());
+                const store = createStore();
                 await store.start();
 
                 const sectionCreatedListener = vi.fn();
@@ -1422,7 +1688,7 @@ describe("RoomListStoreV3", () => {
                 getClientAndRooms();
                 const editSectionSpy = vi.spyOn(sectionModule, "editSection").mockResolvedValue(undefined);
 
-                const store = new RoomListStoreV3(dispatcher, new TestSDKContext());
+                const store = createStore();
                 await store.start();
 
                 await store.editSection("element.io.section.test-tag");
@@ -1436,7 +1702,7 @@ describe("RoomListStoreV3", () => {
                 getClientAndRooms();
                 vi.spyOn(sectionModule, "deleteSection").mockResolvedValue(undefined);
 
-                const store = new RoomListStoreV3(dispatcher, new TestSDKContext());
+                const store = createStore();
                 await store.start();
 
                 const listsUpdateListener = vi.fn();
@@ -1467,11 +1733,11 @@ describe("RoomListStoreV3", () => {
                 return false;
             });
 
-            const store = new RoomListStoreV3(dispatcher, new TestSDKContext());
+            const store = createStore();
             await store.start();
 
-            // Initial state: 3 sections (Favourite, Chats, LowPriority)
-            expect(store.getSortedRoomsInActiveSpace().sections).toHaveLength(3);
+            // Initial state: 5 sections (Invite, Favourite, Chats, LowPriority)
+            expect(store.getSortedRoomsInActiveSpace().sections).toHaveLength(4);
 
             // Mark a room with the custom tag and update the settings
             rooms[0].tags = { [customTag]: { order: 0 } };
@@ -1486,8 +1752,8 @@ describe("RoomListStoreV3", () => {
             // Trigger the settings watcher
             await Promise.resolve(settingsWatcher("RoomList.OrderedCustomSections"));
 
-            // Now there should be 4 sections (Favourite, custom, Chats, LowPriority)
-            expect(store.getSortedRoomsInActiveSpace().sections).toHaveLength(4);
+            // Now there should be 6 sections (Invite, Favourite, custom, Chats, LowPriority)
+            expect(store.getSortedRoomsInActiveSpace().sections).toHaveLength(5);
             const customSection = findSection(store.getSortedRoomsInActiveSpace().sections, customTag)!;
             expect(customSection.rooms).toContain(rooms[0]);
         });
@@ -1510,7 +1776,7 @@ describe("RoomListStoreV3", () => {
 
             client.getVisibleRooms = vi.fn().mockReturnValue(rooms);
             vi.spyOn(AsyncStoreWithClient.prototype, "matrixClient", "get").mockReturnValue(client);
-            const store = new RoomListStoreV3(dispatcher, new TestSDKContext());
+            const store = createStore();
             await store.start();
             return { client, rooms, mutedIndices, mutedRooms, store, dispatcher };
         }
@@ -1596,7 +1862,7 @@ describe("RoomListStoreV3", () => {
 
             client.getVisibleRooms = vi.fn().mockReturnValue(rooms);
             vi.spyOn(AsyncStoreWithClient.prototype, "matrixClient", "get").mockReturnValue(client);
-            const store = new RoomListStoreV3(dispatcher, new TestSDKContext());
+            const store = createStore();
             await store.start();
 
             // We expect the following order: Low Priority -> Low Priority & Muted -> Muted

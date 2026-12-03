@@ -6,21 +6,15 @@
  */
 
 import { MsgType, type MatrixClient, type MatrixEvent } from "matrix-js-sdk/src/matrix";
-import {
-    BaseViewModel,
-    type UrlPreview,
-    type UrlPreviewGroupViewActions,
-    type UrlPreviewGroupViewSnapshot,
-} from "@element-hq/web-shared-components";
+import { BaseViewModel } from "@element-hq/web-shared-components";
+import { type UrlPreview, type UrlPreviewGroupViewActions, type UrlPreviewGroupViewSnapshot } from "shared-types";
 import { type UrlPreviewVisibilityChanged } from "@matrix-org/analytics-events/types/typescript/UrlPreviewVisibilityChanged";
 
 import { PosthogAnalytics } from "../../PosthogAnalytics";
 import { isPermalinkHost } from "../../utils/permalinks/Permalinks";
 import { UrlPreviewFetcher } from "../../utils/UrlPreviewFetcher";
-import { type RoomMessageEventContent } from "../../../@types/url-preview";
-
-// From https://github.com/matrix-org/matrix-spec-proposals/pull/4095
-export const BUNDLED_LINK_PREVIEWS = "com.beeper.linkpreviews";
+import { getBundledUrlPreviews } from "../../utils/bundledUrlPreviews";
+import type { UrlPreviewApi } from "../../modules/UrlPreviewApi";
 
 export const MAX_PREVIEWS_WHEN_LIMITED = 2;
 
@@ -35,6 +29,14 @@ export enum PreviewVisibility {
     Visible,
 }
 
+/**
+ * where to get the URL previews from?
+ * - fetch only: get previews from homeserver only
+ * - bundle only: get previews from bundle only, don't request any content not in the bundle (except for the image file)
+ * - prefer bundled: use bundle if exists, otherwise fallback to fetched previews
+ */
+export type UrlPreviewKind = "fetchonly" | "bundledonly" | "preferbundled";
+
 export interface UrlPreviewGroupViewModelProps {
     client: MatrixClient;
     mxEvent: MatrixEvent;
@@ -42,7 +44,8 @@ export interface UrlPreviewGroupViewModelProps {
     mediaVisible: boolean;
     showTooltips: boolean;
     onImageClicked: (preview: UrlPreview) => void;
-    urlPreviewBundleEnabled: boolean;
+    urlPreviewKind: UrlPreviewKind;
+    moduleUrlPreviewApi: UrlPreviewApi;
 }
 
 export class UrlPreviewGroupViewModel
@@ -134,7 +137,12 @@ export class UrlPreviewGroupViewModel
         this.urlPreviewVisible = props.visible;
         this.mediaVisible = props.mediaVisible;
         this.urlPreviewEnabledByUser = globalThis.localStorage.getItem(this.storageKey) !== "1";
-        this.fetcher = new UrlPreviewFetcher(props.client, props.mxEvent.getTs(), props.showTooltips);
+        this.fetcher = new UrlPreviewFetcher(
+            props.client,
+            props.mxEvent.getTs(),
+            props.showTooltips,
+            props.moduleUrlPreviewApi,
+        );
     }
 
     /**
@@ -157,10 +165,10 @@ export class UrlPreviewGroupViewModel
      */
     private async computeSnapshot(): Promise<void> {
         // MSC4095: an empty bundled previews array means the sender opted out of previews.
-        const bundledLinkPreviews = this.props.mxEvent.getContent()[BUNDLED_LINK_PREVIEWS];
-        if (Array.isArray(bundledLinkPreviews) && bundledLinkPreviews.length === 0) {
+        const bundledPreviews = getBundledUrlPreviews(this.props.mxEvent.getContent());
+        if (bundledPreviews?.length === 0) {
             this.snapshot.merge({
-                previews: [],
+                previews: this.stablePreviews([]),
                 totalPreviewCount: 0,
                 previewsLimited: false,
                 overPreviewLimit: false,
@@ -171,34 +179,43 @@ export class UrlPreviewGroupViewModel
         const loadMedia = this.visibility === PreviewVisibility.Visible;
         let previews: (UrlPreview | null)[] | undefined;
 
-        if (this.visibility <= PreviewVisibility.UserHidden) {
-            previews = [];
-        }
-
         const content = this.props.mxEvent.getContent();
-        if (content.msgtype === MsgType.Text && this.props.urlPreviewBundleEnabled) {
-            const messageContent = content as RoomMessageEventContent;
-            const bundledPreviews = messageContent[BUNDLED_LINK_PREVIEWS];
-
-            if (bundledPreviews && Array.isArray(bundledPreviews)) {
-                previews = (
-                    await Promise.all(
-                        bundledPreviews
-                            .slice(0, this.limitPreviews ? MAX_PREVIEWS_WHEN_LIMITED : undefined)
-                            .map((preview) => this.fetcher.previewFromBundle(preview, content.body, loadMedia)),
-                    )
-                ).filter((p) => !!p);
-            }
+        const urlPreviewKind = this.props.urlPreviewKind;
+        if (this.visibility <= PreviewVisibility.UserHidden) {
+            // Hidden previews must not be rendered from the bundle either, nor be resolved via the server.
+            previews = [];
+        } else if (
+            bundledPreviews &&
+            content.msgtype === MsgType.Text &&
+            (urlPreviewKind === "bundledonly" || urlPreviewKind === "preferbundled")
+        ) {
+            // In "bundledonly" the user has asked that nothing about this encrypted message
+            // reaches the homeserver, so entries carrying only a matched URL are dropped
+            // rather than resolved via /preview_url.
+            const allowServerFallback = urlPreviewKind !== "bundledonly";
+            previews = (
+                await Promise.all(
+                    bundledPreviews
+                        .slice(0, this.limitPreviews ? MAX_PREVIEWS_WHEN_LIMITED : undefined)
+                        .map((preview) =>
+                            this.fetcher
+                                .previewFromBundle(preview, this.props.mxEvent, loadMedia, allowServerFallback)
+                                .catch((_) => null),
+                        ),
+                )
+            ).filter((p) => !!p);
         }
 
-        previews ??= await Promise.all(
-            this.links
-                .slice(0, this.limitPreviews ? MAX_PREVIEWS_WHEN_LIMITED : undefined)
-                .map((link) => this.fetcher.fetchPreview(link, loadMedia)),
-        );
+        if (urlPreviewKind === "fetchonly" || urlPreviewKind === "preferbundled") {
+            previews ??= await Promise.all(
+                this.links
+                    .slice(0, this.limitPreviews ? MAX_PREVIEWS_WHEN_LIMITED : undefined)
+                    .map((link) => this.fetcher.fetchPreview(link, loadMedia, this.props.mxEvent).catch((_) => null)),
+            );
+        }
 
         this.snapshot.merge({
-            previews: previews.filter((p) => !!p),
+            previews: this.stablePreviews((previews ?? []).filter((p) => !!p)),
             totalPreviewCount: this.links.length,
             previewsLimited: this.limitPreviews,
             overPreviewLimit: this.links.length > MAX_PREVIEWS_WHEN_LIMITED,
@@ -206,10 +223,30 @@ export class UrlPreviewGroupViewModel
     }
 
     /**
+     * Returns the list already in the snapshot when it and the new list are both empty.
+     *
+     * The snapshot only notifies its subscribers when a field changes identity, and most
+     * messages have nothing to preview: a new empty list each time the snapshot is recomputed
+     * would render every one of them again for no change.
+     * @param previews The newly computed previews.
+     */
+    private stablePreviews(previews: UrlPreview[]): UrlPreview[] {
+        const current = this.snapshot.current.previews;
+        return previews.length === 0 && current.length === 0 ? current : previews;
+    }
+
+    /**
      * Trigger a recalculation of the links in an event.
      * @param eventElement
      */
     public async updateEventElement(eventElement: HTMLDivElement | HTMLSpanElement): Promise<void> {
+        const previewBundle = getBundledUrlPreviews(this.props.mxEvent.getContent());
+
+        if (previewBundle !== undefined) {
+            this.links = previewBundle.map((entry) => entry["matrix:matched_url"]);
+            return this.computeSnapshot();
+        }
+
         const newLinks = UrlPreviewGroupViewModel.findLinks([eventElement]);
         if (newLinks.some((x) => !this.links.includes(x)) || this.links.some((x) => !newLinks.includes(x))) {
             this.links = newLinks;

@@ -13,7 +13,7 @@ import { getConfig } from "./config.js";
 
 const isMac = process.platform === "darwin";
 
-export function buildMenuTemplate(): Menu {
+export function buildMenuTemplate(): Electron.Menu {
     // Menu template from http://electron.atom.io/docs/api/menu/, edited
     const template: Array<MenuItemConstructorOptions | MenuItem> = [
         {

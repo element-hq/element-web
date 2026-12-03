@@ -22,7 +22,6 @@ import SpaceHierarchy, { showRoom, toLocalRoom, joinRoom } from "./SpaceHierarch
 import { Action } from "../../dispatcher/actions";
 import MatrixClientContext from "../../contexts/MatrixClientContext";
 import DMRoomMap from "../../utils/DMRoomMap";
-import SettingsStore from "../../settings/SettingsStore";
 import { type RoomViewStore } from "../../stores/RoomViewStore";
 
 describe("SpaceHierarchy", () => {
@@ -169,34 +168,6 @@ describe("SpaceHierarchy", () => {
             expect(localRoomV2.room_id).toEqual(roomV2.roomId);
             const localRoomV3 = toLocalRoom(client, { room_id: roomV3.roomId } as HierarchyRoom, hierarchy);
             expect(localRoomV3.room_id).toEqual(roomV3.roomId);
-        });
-
-        describe("If the feature_dynamic_room_predecessors is not enabled", () => {
-            beforeEach(() => {
-                vi.spyOn(SettingsStore, "getValue").mockReturnValue(false);
-            });
-            it("Passes through the dynamic predecessor setting", async () => {
-                vi.mocked(client.getRoomUpgradeHistory).mockClear();
-                const hierarchy = { roomMap: new Map([]) } as RoomHierarchy;
-                toLocalRoom(client, { room_id: roomV1.roomId } as HierarchyRoom, hierarchy);
-                expect(client.getRoomUpgradeHistory).toHaveBeenCalledWith(roomV1.roomId, true, false);
-            });
-        });
-
-        describe("If the feature_dynamic_room_predecessors is enabled", () => {
-            beforeEach(() => {
-                // Turn on feature_dynamic_room_predecessors setting
-                vi.spyOn(SettingsStore, "getValue").mockImplementation(
-                    (settingName) => settingName === "feature_dynamic_room_predecessors",
-                );
-            });
-
-            it("Passes through the dynamic predecessor setting", async () => {
-                vi.mocked(client.getRoomUpgradeHistory).mockClear();
-                const hierarchy = { roomMap: new Map([]) } as RoomHierarchy;
-                toLocalRoom(client, { room_id: roomV1.roomId } as HierarchyRoom, hierarchy);
-                expect(client.getRoomUpgradeHistory).toHaveBeenCalledWith(roomV1.roomId, true, true);
-            });
         });
     });
 
@@ -413,6 +384,35 @@ describe("SpaceHierarchy", () => {
             expect(getAllByText("Nested space")).toHaveLength(1);
             expect(queryByText("Space 1")).not.toBeInTheDocument();
             expect(asFragment()).toMatchSnapshot();
+        });
+
+        it("should allow admins to toggle checkbox on children", async () => {
+            vi.mocked(client.getRoomHierarchy).mockResolvedValue({
+                rooms: [
+                    hierarchyRoot,
+                    { ...hierarchyRoom1, name: "Room 1" },
+                    hierarchyRoom2,
+                    hierarchySpace1,
+                    hierarchyRoom3,
+                    hierarchyKnockRoom1,
+                ],
+            });
+
+            const { getByText } = render(getComponent());
+            await waitForElementToBeRemoved(screen.getAllByRole("progressbar"));
+
+            const roomTile = getByText("Room 1")!.closest("li")!;
+            const checkbox = roomTile.querySelector<HTMLInputElement>('input[type="checkbox"]')!;
+
+            expect(checkbox.checked).toBe(false);
+            expect(roomTile).not.toHaveAttribute("aria-selected", "true");
+
+            fireEvent.click(checkbox);
+
+            // The click on the checkbox bubbles up to the parent tile which also toggles on click,
+            // so without stopping propagation on the checkbox itself this would immediately untoggle again.
+            expect(checkbox.checked).toBe(true);
+            expect(roomTile).toHaveAttribute("aria-selected", "true");
         });
     });
 });

@@ -10,6 +10,7 @@ import { Field, Link, Menu, Root, TextControl } from "@vector-im/compound-web";
 
 import { _t, type UserStatus } from "..";
 import { EmojiPicker } from "../core/EmojiPicker";
+import { limitUserStatusInputText } from "../core/userStatus";
 import styles from "./CustomStatusView.module.css";
 import classNames from "classnames";
 
@@ -123,9 +124,12 @@ export function CustomStatusView({
             <Field name="custom-status" className={styles.textField}>
                 <TextControl
                     value={text}
-                    onChange={(ev) => setText(ev.currentTarget.value)}
-                    placeholder={_t("status|set_status|set_status_prompt")}
+                    onChange={(ev) => setText(limitUserStatusInputText(ev.currentTarget.value))}
+                    placeholder={_t("status|set_status|custom_status_placeholder")}
                     aria-label={_t("status|set_status|set_status_prompt")}
+                    // Not the native `required` attribute, as that would make the browser block an empty submit
+                    // with its own validation message; an empty submit is already ignored in onSubmit.
+                    aria-required="true"
                     autoFocus
                 />
             </Field>

@@ -173,4 +173,24 @@ describe("Markdown parser test", () => {
             expect(md.toHTML()).toEqual(expectedResult);
         });
     });
+
+    it("decodes HTML entity references as the CommonMark spec requires", () => {
+        // Based on the spec's entity reference examples; a reference without a semicolon is left as text
+        const md = new Markdown("&nbsp; &amp; &copy; &AElig; &Dcaron; &frac34; &HilbertSpace; &ngE; &#x1F98A; &copy");
+        expect(md.toHTML()).toEqual("\u00a0 &amp; © Æ Ď ¾ ℋ ≧̸ 🦊 &amp;copy");
+    });
+});
+
+describe("Markdown soft breaks", () => {
+    const wrapped = "First line\nsecond line\n\nNext paragraph";
+
+    it("turns soft breaks into line breaks by default, as messages want", () => {
+        expect(new Markdown(wrapped).toHTML()).toEqual("<p>First line<br />second line</p>\n<p>Next paragraph</p>\n");
+    });
+
+    it("keeps soft breaks as newlines when asked, as a wrapped document wants", () => {
+        expect(new Markdown(wrapped).toHTML({ hardSoftBreaks: false })).toEqual(
+            "<p>First line\nsecond line</p>\n<p>Next paragraph</p>\n",
+        );
+    });
 });

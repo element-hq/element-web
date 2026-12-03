@@ -13,7 +13,7 @@ import {
     type Section,
     type UserStatus,
 } from "@element-hq/web-shared-components";
-import { ClientEvent, RoomEvent } from "matrix-js-sdk/src/matrix";
+import { ClientEvent, KnownMembership, RoomEvent } from "matrix-js-sdk/src/matrix";
 import { CallType } from "matrix-js-sdk/src/webrtc/call";
 import { logger } from "matrix-js-sdk/src/logger";
 
@@ -28,6 +28,8 @@ import SettingsStore from "../../settings/SettingsStore";
 import { NotificationLevel } from "../../stores/notifications/NotificationLevel";
 import { hasAccessToNotificationMenu, hasAccessToOptionsMenu } from "./utils";
 import { EchoChamber } from "../../stores/local-echo/EchoChamber";
+import { PROPERTY_UPDATED } from "../../stores/local-echo/GenericEchoChamber";
+import { CachedRoomKey } from "../../stores/local-echo/RoomEchoChamber";
 import { RoomNotifState as ElementRoomNotifState } from "../../RoomNotifs";
 import { shouldShowComponent } from "../../customisations/helpers/UIComponents";
 import { UIComponent } from "../../settings/UIFeature";
@@ -102,6 +104,14 @@ export class RoomListItemViewModel
         // Subscribe to notification state changes for this room
         this.disposables.trackListener(this.notifState, NotificationStateEvents.Update, this.onNotificationChanged);
 
+        // Subscribe to changes of the room's notification setting (all messages, mentions only, ...).
+        // The notification state above does not report a change between the non-mute settings.
+        this.disposables.trackListener(
+            EchoChamber.forRoom(props.room),
+            PROPERTY_UPDATED,
+            this.onEchoChamberPropertyUpdated,
+        );
+
         // Subscribe to message preview changes for this specific room
         this.disposables.trackListener(
             MessagePreviewStore.instance,
@@ -171,6 +181,10 @@ export class RoomListItemViewModel
 
     private onNotificationChanged = (): void => {
         this.updateItem();
+    };
+
+    private onEchoChamberPropertyUpdated = (key: unknown): void => {
+        if (key === CachedRoomKey.NotificationVolume) this.updateItem();
     };
 
     private onMessagePreviewChanged = (): void => {
@@ -382,6 +396,10 @@ export class RoomListItemViewModel
         const sections: Section[] = RoomListItemViewModel.buildSections(roomTags, availableSections);
         const areSectionsEnabled = SettingsStore.getValue("RoomList.showSections");
 
+        // A room with a pending invitation always sits in the Invites section, so it can't be moved
+        // to another one, by dragging it or through the menu entries that assign a section.
+        const canChangeSection = room.getMyMembership() !== KnownMembership.Invite;
+
         return {
             id: room.roomId,
             room,
@@ -404,6 +422,7 @@ export class RoomListItemViewModel
             showNotificationMenu,
             isFavourite,
             isLowPriority,
+            isDm,
             canInvite,
             canCopyRoomLink,
             canMarkAsRead,
@@ -411,6 +430,7 @@ export class RoomListItemViewModel
             roomNotifState,
             sections,
             areSectionsEnabled,
+            canChangeSection,
         };
     }
 
@@ -498,14 +518,14 @@ export class RoomListItemViewModel
     };
 
     public onToggleSection = (tag: string): void => {
-        tagRoom(this.props.room, tag);
+        tagRoom(this.props.room, tag, true);
     };
 
     public onRemoveFromSection = (): void => {
         const roomTags = this.props.room.tags;
         const sectionTag = this.props.roomListStore.orderedSectionTags.find((tag) => Boolean(roomTags[tag]));
         if (sectionTag) {
-            tagRoom(this.props.room, sectionTag);
+            tagRoom(this.props.room, sectionTag, true);
         }
     };
 

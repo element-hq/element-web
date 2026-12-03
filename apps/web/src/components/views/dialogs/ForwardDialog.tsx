@@ -30,6 +30,7 @@ import { _t } from "../../../languageHandler";
 import dis from "../../../dispatcher/dispatcher";
 import { useSettingValue } from "../../../hooks/useSettings";
 import { Layout } from "../../../settings/enums/Layout";
+import { EventPresentationContextProvider } from "../../../utils/EventPresentationContextProvider";
 import BaseDialog from "./BaseDialog";
 import { avatarUrlForUser } from "../../../Avatar";
 import EventTile from "../rooms/EventTile";
@@ -270,6 +271,8 @@ const ForwardDialog: React.FC<IProps> = ({ matrixClient: cli, event, permalinkCr
         room_id: event.getRoomId(),
         origin_server_ts: event.getTs(),
     });
+    // Only the parts of the sender which the message preview renders
+    // oxlint-disable-next-line typescript/no-unsafe-class-instance-assignment
     mockEvent.sender = {
         name: profileInfo.displayname || userId,
         rawDisplayName: profileInfo.displayname,
@@ -284,17 +287,16 @@ const ForwardDialog: React.FC<IProps> = ({ matrixClient: cli, event, permalinkCr
     const lcQuery = query.toLowerCase();
 
     const previewLayout = useSettingValue("layout");
-    const msc3946DynamicRoomPredecessors = useSettingValue("feature_dynamic_room_predecessors");
 
     let rooms = useMemo(
         () =>
             sortRoomsByRecency(
                 cli
-                    .getVisibleRooms(msc3946DynamicRoomPredecessors)
+                    .getVisibleRooms()
                     .filter((room) => room.getMyMembership() === KnownMembership.Join && !room.isSpaceRoom()),
                 cli.getSafeUserId(),
             ),
-        [cli, msc3946DynamicRoomPredecessors],
+        [cli],
     );
 
     if (lcQuery) {
@@ -345,13 +347,15 @@ const ForwardDialog: React.FC<IProps> = ({ matrixClient: cli, event, permalinkCr
                     mx_IRCLayout: previewLayout == Layout.IRC,
                 })}
             >
-                <EventTile
-                    mxEvent={mockEvent}
-                    layout={previewLayout}
-                    permalinkCreator={permalinkCreator}
-                    as="div"
-                    inhibitInteraction
-                />
+                <EventPresentationContextProvider layout={previewLayout}>
+                    <EventTile
+                        mxEvent={mockEvent}
+                        layout={previewLayout}
+                        permalinkCreator={permalinkCreator}
+                        as="div"
+                        inhibitInteraction
+                    />
+                </EventPresentationContextProvider>
             </div>
             <hr />
             <RovingTabIndexProvider

@@ -7,12 +7,13 @@
 
 import { logger } from "matrix-js-sdk/src/logger";
 import { MapWithDefault } from "matrix-js-sdk/src/utils";
-import _ from "lodash";
-import { type TranslationStringsObject } from "@matrix-org/react-sdk-module-api";
+import { set } from "lodash";
 import { KEY_SEPARATOR, registerTranslations } from "@element-hq/web-shared-components";
+import { type Translation } from "matrix-web-i18n";
 
 import SdkConfig from "../SdkConfig";
-import { ModuleRunner } from "../modules/ModuleRunner";
+
+export type TranslationStringsObject = { [lang: string]: { [key: string]: Translation } };
 
 let cachedCustomTranslations: TranslationStringsObject | undefined;
 let cachedCustomTranslationsExpire = 0; // zero to trigger expiration right away
@@ -30,9 +31,6 @@ export async function registerCustomTranslations({
 }: {
     testOnlyIgnoreCustomTranslationsCache?: boolean;
 } = {}): Promise<void> {
-    const moduleTranslations = ModuleRunner.instance.allTranslations;
-    doRegisterTranslations(moduleTranslations);
-
     const lookupUrl = SdkConfig.get().custom_translations_url;
     if (!lookupUrl) return; // easy - nothing to do
 
@@ -71,7 +69,7 @@ function doRegisterTranslations(customTranslations: TranslationStringsObject): v
     const langs: MapWithDefault<string, Record<string, string>> = new MapWithDefault(() => ({}));
     for (const [translationKey, translations] of Object.entries(customTranslations)) {
         for (const [lang, translation] of Object.entries(translations)) {
-            _.set(langs.getOrCreate(lang), translationKey.split(KEY_SEPARATOR), translation);
+            set(langs.getOrCreate(lang), translationKey.split(KEY_SEPARATOR), translation);
         }
     }
 

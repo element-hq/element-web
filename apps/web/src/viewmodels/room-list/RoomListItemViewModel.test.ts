@@ -11,14 +11,19 @@ import EventEmitter from "node:events";
 import { vi, describe, it, expect, beforeEach, afterEach, type Mock } from "vitest";
 import {
     type MatrixClient,
-    type MatrixEvent,
+    MatrixEvent,
+    ClientEvent,
+    EventType,
+    KnownMembership,
     Room,
     RoomEvent,
     PendingEventOrdering,
+    PushRuleActionName,
     type RoomMember,
 } from "matrix-js-sdk/src/matrix";
+import { RoomNotifState } from "@element-hq/web-shared-components";
 import { CallType } from "matrix-js-sdk/src/webrtc/call";
-import { createTestClient, flushPromises, TestSDKContext } from "test-utils";
+import { createTestClient, flushPromises, tearDownAfterTest } from "test-utils";
 
 import { RoomNotificationState } from "../../stores/notifications/RoomNotificationState";
 import { RoomNotificationStateStore } from "../../stores/notifications/RoomNotificationStateStore";
@@ -35,6 +40,9 @@ import { RoomListItemViewModel } from "./RoomListItemViewModel";
 import * as tagRoomModule from "../../utils/room/tagRoom";
 import { CHATS_TAG } from "../../stores/room-list-v3/section";
 import { SDKContextClass } from "../../contexts/SDKContextClass.ts";
+import { EchoChamber } from "../../stores/local-echo/EchoChamber";
+import { RoomEchoChamber } from "../../stores/local-echo/RoomEchoChamber";
+import { RoomEchoContext } from "../../stores/local-echo/RoomEchoContext";
 
 vi.mock("./utils", () => ({
     hasAccessToOptionsMenu: vi.fn().mockReturnValue(true),
@@ -61,7 +69,6 @@ describe("RoomListItemViewModel", () => {
     let room: Room;
     let notificationState: RoomNotificationState;
     let viewModel: RoomListItemViewModel;
-    const sdkContext = new TestSDKContext();
 
     beforeEach(() => {
         matrixClient = createTestClient();
@@ -72,7 +79,7 @@ describe("RoomListItemViewModel", () => {
         // Set room name
         room.name = "Test Room";
 
-        notificationState = new RoomNotificationState(room, false);
+        notificationState = tearDownAfterTest(new RoomNotificationState(room, false));
         vi.spyOn(RoomNotificationStateStore.instance, "getRoomState").mockReturnValue(notificationState);
 
         const dmRoomMap = {
@@ -223,6 +230,52 @@ describe("RoomListItemViewModel", () => {
             await flushPromises();
 
             expect(viewModel.getSnapshot().notification.invited).toBe(true);
+        });
+
+        describe("Notification setting", () => {
+            beforeEach(() => {
+                matrixClient.getRoomPushRule = vi.fn().mockReturnValue(undefined);
+                matrixClient.addPushRule = vi.fn().mockResolvedValue({});
+
+                const echoChamber = new RoomEchoChamber(new RoomEchoContext(room));
+                echoChamber.setClient(matrixClient);
+                vi.spyOn(EchoChamber, "forRoom").mockReturnValue(echoChamber);
+            });
+
+            it("should update when the setting is changed between non-mute options", () => {
+                viewModel = new RoomListItemViewModel({
+                    room,
+                    client: matrixClient,
+                    roomListStore: SDKContextClass.instance.roomListStore,
+                });
+                expect(viewModel.getSnapshot().roomNotifState).toBe(RoomNotifState.AllMessages);
+
+                viewModel.onSetRoomNotifState(RoomNotifState.MentionsOnly);
+                expect(viewModel.getSnapshot().roomNotifState).toBe(RoomNotifState.MentionsOnly);
+
+                viewModel.onSetRoomNotifState(RoomNotifState.AllMessagesLoud);
+                expect(viewModel.getSnapshot().roomNotifState).toBe(RoomNotifState.AllMessagesLoud);
+            });
+
+            it("should update when the push rules change outside of this view model", () => {
+                viewModel = new RoomListItemViewModel({
+                    room,
+                    client: matrixClient,
+                    roomListStore: SDKContextClass.instance.roomListStore,
+                });
+                expect(viewModel.getSnapshot().roomNotifState).toBe(RoomNotifState.AllMessages);
+
+                // e.g. another session sets "Mentions and keywords" and the rule arrives over sync
+                vi.mocked(matrixClient.getRoomPushRule).mockReturnValue({
+                    rule_id: room.roomId,
+                    enabled: true,
+                    default: false,
+                    actions: [PushRuleActionName.DontNotify],
+                });
+                matrixClient.emit(ClientEvent.AccountData, new MatrixEvent({ type: EventType.PushRules, content: {} }));
+
+                expect(viewModel.getSnapshot().roomNotifState).toBe(RoomNotifState.MentionsOnly);
+            });
         });
     });
 
@@ -588,6 +641,7 @@ describe("RoomListItemViewModel", () => {
 
             await flushPromises();
 
+            expect(viewModel.getSnapshot().isDm).toBe(true);
             // DM rooms should not show copy room link option
             expect(viewModel.getSnapshot().canCopyRoomLink).toBe(false);
         });
@@ -604,6 +658,7 @@ describe("RoomListItemViewModel", () => {
 
             await flushPromises();
 
+            expect(viewModel.getSnapshot().isDm).toBe(false);
             expect(viewModel.getSnapshot().canCopyRoomLink).toBe(true);
         });
     });
@@ -732,7 +787,7 @@ describe("RoomListItemViewModel", () => {
 
             viewModel.onToggleSection(DefaultTagID.Favourite);
 
-            expect(tagRoomSpy).toHaveBeenCalledWith(room, DefaultTagID.Favourite);
+            expect(tagRoomSpy).toHaveBeenCalledWith(room, DefaultTagID.Favourite, true);
         });
     });
 
@@ -822,7 +877,7 @@ describe("RoomListItemViewModel", () => {
             viewModel = new RoomListItemViewModel({
                 room,
                 client: matrixClient,
-                roomListStore: sdkContext.roomListStore,
+                roomListStore: SDKContextClass.instance.roomListStore,
             });
             expect(viewModel.getSnapshot().areSectionsEnabled).toBe(true);
         });
@@ -837,7 +892,7 @@ describe("RoomListItemViewModel", () => {
             viewModel = new RoomListItemViewModel({
                 room,
                 client: matrixClient,
-                roomListStore: sdkContext.roomListStore,
+                roomListStore: SDKContextClass.instance.roomListStore,
             });
             expect(viewModel.getSnapshot().areSectionsEnabled).toBe(false);
 
@@ -849,6 +904,20 @@ describe("RoomListItemViewModel", () => {
             watchCallback("RoomList.showSections", null, null as any, null, null);
 
             expect(viewModel.getSnapshot().areSectionsEnabled).toBe(true);
+        });
+
+        it.each([
+            { membership: KnownMembership.Join, expected: true },
+            { membership: KnownMembership.Invite, expected: false },
+        ])("should set canChangeSection to $expected when membership is $membership", ({ membership, expected }) => {
+            vi.spyOn(room, "getMyMembership").mockReturnValue(membership);
+
+            viewModel = new RoomListItemViewModel({
+                room,
+                client: matrixClient,
+                roomListStore: SDKContextClass.instance.roomListStore,
+            });
+            expect(viewModel.getSnapshot().canChangeSection).toBe(expected);
         });
     });
 

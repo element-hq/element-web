@@ -278,6 +278,11 @@ export default class PreferencesUserSettingsTab extends React.Component<EmptyObj
                     <SettingsSubsection heading={_t("settings|preferences|room_list_heading")} formWrap>
                         <SettingsFlag name="RoomList.showMessagePreview" level={SettingLevel.DEVICE} />
                         <SettingsFlag name="RoomList.showSections" level={SettingLevel.ACCOUNT} />
+                        <SettingsFlag
+                            name="RoomList.showPeopleSection"
+                            level={SettingLevel.ACCOUNT}
+                            requires={["RoomList.showSections"]}
+                        />
                     </SettingsSubsection>
 
                     <SettingsSubsection heading={_t("common|spaces")} formWrap>
@@ -350,6 +355,11 @@ export default class PreferencesUserSettingsTab extends React.Component<EmptyObj
                             name="urlPreviewsEnabled_e2ee"
                             level={SettingLevel.DEVICE}
                             requires={["urlPreviewsEnabled"]}
+                        />
+                        <SettingsFlag
+                            name="urlPreviewsEnabled_e2ee_bundled_only"
+                            level={SettingLevel.DEVICE}
+                            requires={["urlPreviewsEnabled", "urlPreviewsEnabled_e2ee"]}
                         />
                     </SettingsSubsection>
 

@@ -33,7 +33,6 @@ import {
     GuestAccess,
     HistoryVisibility,
     type HierarchyRoom,
-    JoinRule,
 } from "matrix-js-sdk/src/matrix";
 import { RoomHierarchy } from "matrix-js-sdk/src/room-hierarchy";
 import classNames from "classnames";
@@ -43,6 +42,7 @@ import { KnownMembership, type SpaceChildEventContent } from "matrix-js-sdk/src/
 import { ChevronDownIcon, CheckIcon } from "@vector-im/compound-design-tokens/assets/web/icons";
 import { LinkedText } from "@element-hq/web-shared-components";
 
+import { isKnockJoinRule } from "../../utils/room/isKnockJoinRule";
 import defaultDispatcher from "../../dispatcher/dispatcher";
 import { _t } from "../../languageHandler";
 import AccessibleButton, { type ButtonEvent } from "../views/elements/AccessibleButton";
@@ -69,7 +69,6 @@ import { KeyBindingAction } from "../../accessibility/KeyboardShortcuts";
 import { getKeyBindingsManager } from "../../KeyBindingsManager";
 import { getTopic } from "../../hooks/room/useTopic";
 import { getDisplayAliasForAliasSet } from "../../Rooms";
-import SettingsStore from "../../settings/SettingsStore";
 import { filterBoolean } from "../../utils/arrays.ts";
 import { type RoomViewStore } from "../../stores/RoomViewStore.tsx";
 import RoomContext from "../../contexts/RoomContext.ts";
@@ -153,7 +152,7 @@ const Tile: React.FC<ITileProps> = ({
                 <Spinner size={24} />
             </AccessibleButton>
         );
-    } else if (joinedRoom || room.join_rule === JoinRule.Knock) {
+    } else if (joinedRoom || isKnockJoinRule(room.join_rule)) {
         // If the room is knockable, show the "View" button even if we are not a member; that
         // allows us to reuse the "request to join" UX in RoomView.
         button = (
@@ -182,6 +181,10 @@ const Tile: React.FC<ITileProps> = ({
                     aria-labelledby={checkboxLabelId}
                     checked={!!selected}
                     tabIndex={-1}
+                    onClick={(e) => {
+                        // Stop clicks propagating to the parent as that also causes a toggle
+                        e.stopPropagation();
+                    }}
                     onChange={(e) => {
                         e.stopPropagation();
                         onToggleClick();
@@ -465,11 +468,7 @@ interface IHierarchyLevelProps {
 }
 
 export const toLocalRoom = (cli: MatrixClient, room: HierarchyRoom, hierarchy: RoomHierarchy): HierarchyRoom => {
-    const history = cli.getRoomUpgradeHistory(
-        room.room_id,
-        true,
-        SettingsStore.getValue("feature_dynamic_room_predecessors"),
-    );
+    const history = cli.getRoomUpgradeHistory(room.room_id, true);
 
     // Pick latest room that is actually part of the hierarchy
     let cliRoom: Room | null = null;
