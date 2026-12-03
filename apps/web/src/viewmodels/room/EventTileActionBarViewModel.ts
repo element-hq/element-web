@@ -17,8 +17,10 @@ import {
     type MatrixEvent,
 } from "matrix-js-sdk/src/matrix";
 import { logger } from "matrix-js-sdk/src/logger";
+import { copyPlainTextToClipboard, copyRichTextToClipboard } from "@element-hq/element-web-shared-utils";
 import {
     ActionBarAction,
+    ActionBarCopyResult,
     BaseViewModel,
     type ActionBarViewActions,
     type ActionBarViewSnapshot,
@@ -35,6 +37,7 @@ import Resend from "../../Resend";
 import PinningUtils from "../../utils/PinningUtils";
 import PosthogTrackers from "../../PosthogTrackers";
 import { shouldDisplayReply } from "../../utils/Reply";
+import { getCopyableMessageContent, isCopyableMessage } from "../../utils/getCopyableMessageContent";
 import { MediaEventHelper } from "../../utils/MediaEventHelper";
 import SettingsStore from "../../settings/SettingsStore";
 import { type SettingKey } from "../../settings/Settings";
@@ -44,6 +47,9 @@ import { _t } from "../../languageHandler";
 import Modal from "../../Modal";
 import ErrorDialog from "../../components/views/dialogs/ErrorDialog";
 import { ModuleApi } from "../../modules/Api";
+
+/** How long the outcome of a copy stays visible. */
+const COPY_RESULT_DURATION_MS = 2000;
 
 /** Props for the event-tile action bar view model. */
 export interface EventTileActionBarViewModelProps {
@@ -78,6 +84,7 @@ interface LocalActionBarState {
 
 interface DerivedEventState {
     showCancel: boolean;
+    showCopy: boolean;
     showEdit: boolean;
     showPinOrUnpin: boolean;
     showReact: boolean;
@@ -110,6 +117,7 @@ export class EventTileActionBarViewModel
     private isDownloadLoading = false;
     private readonly downloader = new FileDownloader();
     private downloadedBlob?: Blob;
+    private copyResultTimer?: ReturnType<typeof setTimeout>;
 
     public constructor(props: EventTileActionBarViewModelProps) {
         super(
@@ -166,6 +174,9 @@ export class EventTileActionBarViewModel
         if (eventState.showReply && eventState.showReplyInThread) {
             actions.push(ActionBarAction.ReplyInThread);
         }
+        if (eventState.showCopy) {
+            actions.push(ActionBarAction.Copy);
+        }
         if (eventState.showEdit) {
             actions.push(ActionBarAction.Edit);
         }
@@ -196,6 +207,7 @@ export class EventTileActionBarViewModel
 
         return {
             showCancel: canCancel(mxEvent.status) || canCancel(editStatus) || canCancel(redactStatus),
+            showCopy: contentActionable && isCopyableMessage(mxEvent),
             showEdit: canEditContent(client, mxEvent),
             showPinOrUnpin: PinningUtils.canPin(client, mxEvent) || PinningUtils.canUnpin(client, mxEvent),
             showReact: contentActionable && props.canReact && !props.isSearch,
@@ -295,9 +307,17 @@ export class EventTileActionBarViewModel
     };
 
     private resetEventState(): void {
+        this.setCopyResult(undefined);
         this.downloadedBlob = undefined;
         this.canDownload = true;
         this.isDownloadLoading = false;
+    }
+
+    /** Shows the outcome of a copy for a moment, or clears it. */
+    private setCopyResult(copyResult: ActionBarCopyResult | undefined): void {
+        clearTimeout(this.copyResultTimer);
+        this.copyResultTimer = copyResult && setTimeout(() => this.setCopyResult(undefined), COPY_RESULT_DURATION_MS);
+        this.snapshot.merge({ copyResult });
     }
 
     private isCurrentDownloadPermissionRequest(requestId: number, mxEvent: MatrixEvent): boolean {
@@ -384,6 +404,7 @@ export class EventTileActionBarViewModel
 
     /** Removes listeners and releases resources owned by the view model. */
     public override dispose(): void {
+        clearTimeout(this.copyResultTimer);
         this.teardownListeners();
         super.dispose();
     }
@@ -395,6 +416,21 @@ export class EventTileActionBarViewModel
             event: this.props.mxEvent,
             context: this.props.timelineRenderingType,
         });
+    };
+
+    /** Copies the whole message to the clipboard, as HTML and markdown when it is formatted. */
+    public onCopyClick = async (_anchor: HTMLElement | null): Promise<void> => {
+        const { mxEvent } = this.props;
+        const content = getCopyableMessageContent(mxEvent, MatrixClientPeg.safeGet());
+
+        let copied = false;
+        if (content) {
+            const { html, plain } = content;
+            copied = await (html ? copyRichTextToClipboard(html, plain) : copyPlainTextToClipboard(plain));
+        }
+
+        if (this.isDisposed || this.props.mxEvent !== mxEvent) return;
+        this.setCopyResult(copied ? ActionBarCopyResult.Copied : ActionBarCopyResult.Failed);
     };
 
     /** Opens the edit composer for the current event. */
