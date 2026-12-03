@@ -138,7 +138,7 @@ patchedDependencies:
     storybook-addon-vis@4: patches/storybook-addon-vis@4.8.0.patch
     # Bundled types squash `@ts-expect-error` comments onto the line they cover, so they fail type checks
     # https://github.com/storybookjs/storybook/issues/37336
-    "@storybook/react@10.6.8": patches/@storybook__react@10.6.8.patch
+    "@storybook/react@10.6.9": patches/@storybook__react@10.6.9.patch
 
 peerDependencyRules:
     allowedVersions:
@@ -164,7 +164,7 @@ overrides:
     pretty-format@30>react-is: 19.3.1
     "@types/react": "catalog:"
     "@types/react-dom": "catalog:"
-    caniuse-lite: 1.0.30001826
+    caniuse-lite: 1.0.30001829
 
     # Make sure we only have one instance of the widget API in the build;
     # failure to do so results in (unspecified) breakage in downstream builds
