@@ -65,6 +65,33 @@ test.describe("EventTileView application coverage", () => {
         },
     );
 
+    for (const layout of [Layout.Group, Layout.Bubble, Layout.IRC]) {
+        test(`keeps the whole action bar visible in a narrow timeline in ${layout} layout`, async ({
+            page,
+            app,
+            user,
+            bot,
+        }) => {
+            const roomId = await app.client.createRoom({ name: "Narrow timeline" });
+            await app.client.inviteUser(roomId, bot.credentials!.userId);
+            await bot.joinRoom(roomId);
+            await app.settings.setValue("layout", null, SettingLevel.DEVICE, layout);
+            const events = [
+                await app.client.sendMessage(roomId, "Hello from Alice"),
+                await bot.sendMessage(roomId, "Hello from Bob"),
+            ];
+
+            await page.setViewportSize({ width: 768, height: 800 });
+            await app.viewRoomById(roomId);
+
+            for (const { event_id: eventId } of events) {
+                const tile = page.locator(`.mx_EventTile[data-event-id="${eventId}"]`);
+                await tile.getByTestId("event-tile-slot-body").hover();
+                await expect(tile.getByRole("toolbar", { name: "Message actions" })).toBeInViewport({ ratio: 1 });
+            }
+        });
+    }
+
     test(
         "renders image message with a caption in bubble layout",
         // Firefox and WebKit block the service worker, so the authenticated image never loads there.
