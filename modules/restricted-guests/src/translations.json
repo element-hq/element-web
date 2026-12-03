@@ -22,6 +22,7 @@
         "register_dialog_title": "Zugriff anfordern"
     },
     "en": {
+        "guest_badge": "Guest",
         "join_cta": "Join as guest",
         "join_message": "Join the room to participate",
         "register_dialog_busy": "Creating your account...",
