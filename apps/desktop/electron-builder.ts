@@ -233,6 +233,8 @@ const config: Omit<Writable<Configuration>, "electronFuses" | "publish"> & {
         x64ArchFiles: "**/@matrix-org/seshat-darwin-*/*.node",
     },
     dmg: {
+        // Sign the DMG itself, not just the app inside it, so the download can be verified
+        sign: true,
         badgeIcon: "build/icon.icon",
         // Skip the blockmap used for electron-updater differential updates
         writeUpdateInfo: false,
