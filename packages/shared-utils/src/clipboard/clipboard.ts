@@ -45,3 +45,29 @@ export async function copyPlainTextToClipboard(text: string): Promise<boolean> {
     }
     return false;
 }
+
+/**
+ * Copy formatted text to the user's clipboard, as HTML plus a plaintext alternative.
+ * The application the user pastes into picks the format it understands.
+ * Falls back to {@link copyPlainTextToClipboard} when the browser cannot write rich content
+ * (no `ClipboardItem`, no `clipboard.write`, or the write is refused).
+ * In certain browsers it may only work if triggered by a user action or may ask user for permissions
+ * @param html the HTML to put in the user's clipboard
+ * @param plain the plaintext to put in the user's clipboard alongside the HTML
+ * @returns true if either the rich or the plaintext copy succeeded
+ */
+export async function copyRichTextToClipboard(html: string, plain: string): Promise<boolean> {
+    try {
+        if (typeof ClipboardItem !== "undefined" && navigator?.clipboard?.write) {
+            const item = new ClipboardItem({
+                "text/html": new Blob([html], { type: "text/html" }),
+                "text/plain": new Blob([plain], { type: "text/plain" }),
+            });
+            await navigator.clipboard.write([item]);
+            return true;
+        }
+    } catch (e) {
+        console.warn("copyRichTextToClipboard failed, falling back to plaintext", e);
+    }
+    return copyPlainTextToClipboard(plain);
+}
