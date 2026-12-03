@@ -159,7 +159,10 @@ exports[`WidgetCapabilitiesPromptView > Storybook snapshots > renders some capab
               class="_message_1o4d9_86 _help-message_1o4d9_92"
               id="react-use-id-1-capability-2-description"
             >
-              with state key key
+              with state key 
+              <code>
+                @alice:example.com
+              </code>
             </span>
           </div>
         </div>
@@ -434,7 +437,10 @@ exports[`WidgetCapabilitiesPromptView > Storybook snapshots > renders the defaul
               class="_message_1o4d9_86 _help-message_1o4d9_92"
               id="react-use-id-1-capability-2-description"
             >
-              with state key key
+              with state key 
+              <code>
+                @alice:example.com
+              </code>
             </span>
           </div>
         </div>
@@ -710,7 +716,10 @@ exports[`WidgetCapabilitiesPromptView > Storybook snapshots > renders without re
               class="_message_1o4d9_86 _help-message_1o4d9_92"
               id="react-use-id-1-capability-2-description"
             >
-              with state key key
+              with state key 
+              <code>
+                @alice:example.com
+              </code>
             </span>
           </div>
         </div>

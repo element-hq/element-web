@@ -55,13 +55,17 @@ const meta = {
                 approved: true,
             },
             {
-                id: "org.matrix.msc2762.receive.state_event:org.example.state#key",
+                id: "org.matrix.msc2762.receive.state_event:org.example.state#@alice:example.com",
                 label: (
                     <>
                         See <strong>org.example.state</strong> events posted to this room
                     </>
                 ),
-                description: "with state key 'key'",
+                description: (
+                    <>
+                        with state key <code>@alice:example.com</code>
+                    </>
+                ),
                 approved: true,
             },
             {
