@@ -349,7 +349,7 @@ importers:
         version: 3.51.0
       eslint-plugin-element-call:
         specifier: github:element-hq/element-call#main&path:/eslint
-        version: https://codeload.github.com/element-hq/element-call/tar.gz/ab8340e3c2de7f823ceb8eadd5fab195c62d9095#path:/eslint
+        version: https://codeload.github.com/element-hq/element-call/tar.gz/965e77be36de539a22b799cbf60fd6b3ef0998e8#path:/eslint
       eslint-plugin-element-web:
         specifier: workspace:*
         version: link:packages/eslint-plugin-element-web
@@ -1334,8 +1334,8 @@ importers:
         specifier: ^12.0.0
         version: 12.2.2
       glob:
-        specifier: ^14.0.0
-        version: 14.0.6
+        specifier: ^15.0.0
+        version: 15.0.0
       lodash-es:
         specifier: ^4.17.23
         version: 4.18.1
@@ -8596,8 +8596,8 @@ packages:
     resolution: {integrity: sha512-/veY75JbMK4j1yjvuUxuVsiS/hr/4iHs9FTT6cgTexxdE0Ly/glccBAkloH/DofkjRbZU3bnoj38mOmhkZ0lHw==}
     engines: {node: '>=12'}
 
-  eslint-plugin-element-call@https://codeload.github.com/element-hq/element-call/tar.gz/ab8340e3c2de7f823ceb8eadd5fab195c62d9095#path:/eslint:
-    resolution: {gitHosted: true, integrity: sha512-ZKbSDrMNGqCHd72zFJrNg+avZU+EyrVNpOaMuoKjnqLmhHOJ0E+sswcFFCwdPZzkZ+pS1X9c7V6INvAF5+cQpw==, path: /eslint, tarball: https://codeload.github.com/element-hq/element-call/tar.gz/ab8340e3c2de7f823ceb8eadd5fab195c62d9095}
+  eslint-plugin-element-call@https://codeload.github.com/element-hq/element-call/tar.gz/965e77be36de539a22b799cbf60fd6b3ef0998e8#path:/eslint:
+    resolution: {gitHosted: true, integrity: sha512-OYUg/3XBz1OjWetZYnCasd5J71J9ODXJY6hB1L77h1J5E9xjO/Dn/Mdiix+yJ2vVWYWSZ1P3Uih+ap1cyFYf4g==, path: /eslint, tarball: https://codeload.github.com/element-hq/element-call/tar.gz/965e77be36de539a22b799cbf60fd6b3ef0998e8}
     version: 0.0.0
 
   eslint-plugin-react-web-api@5.30.7:
@@ -8990,6 +8990,10 @@ packages:
   glob@14.0.6:
     resolution: {integrity: sha512-OwXjVP2svY5EyLY75Vek96C8qK43gqrt4xsZ+qSILdnaEiJPXkd62mcfUSNx/TQErQRdu5uM5kF67sfONragKw==}
     engines: {node: 18 || 20 || >=22}
+
+  glob@15.0.0:
+    resolution: {integrity: sha512-tiRK5MxAsWTadBLU7T3r2hanLM785BdqH9cfQ9wSTQNU+yULR5gTNiHjB1jpp88qIbX1U+rdrCUXhNv9A2G91g==}
+    engines: {node: 20 || >=22}
 
   glob@7.2.3:
     resolution: {integrity: sha512-nFR0zLpU2YCaRxwoCJvL6UvCH2JFyFVIvwTLsIf21AuHlMskA1hhTdk+LlYJtOlYt9v6dvszD2BGRqBL+iQK9Q==}
@@ -10525,6 +10529,10 @@ packages:
   path-scurry@3.0.0:
     resolution: {integrity: sha512-1pTbQqH1wIwMi/eleQ5leFTTCkzFsPcgXNjwOA8YGGW/W4/kHT3dssE7Z6NH+zuqNLOzOB0uaD61yl7cAcVhgg==}
     engines: {node: 18 || 20 || >=22}
+
+  path-scurry@4.1.0:
+    resolution: {integrity: sha512-V/lmmLwmIUkQzwMR7vAvmTfFH6Pq3QLJryRRO7QSEH5ZpjxpWXA5hGVH1fVnUaT8q8qb1J08NGaaTu501JLRnA==}
+    engines: {node: 20 || >=22}
 
   path-to-regexp@3.3.0:
     resolution: {integrity: sha512-qyCH421YQPS2WFDxDjftfc1ZR5WKQzVzqsp4n9M2kQhVOo/ByahFoUNJfl58kOcEGfQ//7weFTDhm+ss8Ecxgw==}
@@ -21238,7 +21246,7 @@ snapshots:
 
   escape-string-regexp@5.0.0: {}
 
-  eslint-plugin-element-call@https://codeload.github.com/element-hq/element-call/tar.gz/ab8340e3c2de7f823ceb8eadd5fab195c62d9095#path:/eslint: {}
+  eslint-plugin-element-call@https://codeload.github.com/element-hq/element-call/tar.gz/965e77be36de539a22b799cbf60fd6b3ef0998e8#path:/eslint: {}
 
   eslint-plugin-react-web-api@5.30.7(@typescript/typescript6@6.0.2)(eslint@10.12.0)(supports-color@7.2.0)(typescript@7.0.2):
     dependencies:
@@ -21784,6 +21792,11 @@ snapshots:
       minimatch: 11.0.8
       minipass: 7.1.3
       path-scurry: 3.0.0
+
+  glob@15.0.0:
+    dependencies:
+      minimatch: 11.0.8
+      path-scurry: 4.1.0
 
   glob@7.2.3:
     dependencies:
@@ -23620,6 +23633,8 @@ snapshots:
     dependencies:
       lru-cache: 11.5.3
       minipass: 7.1.3
+
+  path-scurry@4.1.0: {}
 
   path-to-regexp@3.3.0: {}
 
