@@ -131,10 +131,7 @@ export function DisambiguatedProfileView({
             <span className={displayNameClasses} dir="auto">
                 {displayName}
             </span>
-            {/* mx_DisambiguatedProfile_decoration is required for the member tile PCSS layout */}
-            {children && (
-                <span className={classNames("mx_DisambiguatedProfile_decoration", styles.decoration)}>{children}</span>
-            )}
+            {children && <span className={styles.decoration}>{children}</span>}
             {userStatus && (
                 <Tooltip description={userStatus.text} maxWidth="30ch" maxLines={1}>
                     <Text
