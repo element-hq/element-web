@@ -135,7 +135,9 @@ export class MessageComposerUrlPreviewViewModel extends BaseViewModel<
         props: MessageComposerUrlPreviewViewModelRestoreProps,
     ): MessageComposerUrlPreviewViewModel {
         const content = props.mxEvent.getContent<RoomMessageEventContent>();
-        const bundleContent = getBundledUrlPreviews(content);
+        // With previews turned off the bundle is ignored, as resolving it may ask the homeserver
+        // to preview its links. Turning previews on later fetches them like any typed link.
+        const bundleContent = props.visible ? getBundledUrlPreviews(content) : undefined;
         const linksInMessage = linksIn(content.body);
         const linksInBundle = new Set(bundleContent?.map((entry) => entry["matrix:matched_url"]));
 

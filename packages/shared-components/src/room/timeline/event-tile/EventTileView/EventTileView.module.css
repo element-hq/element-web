@@ -968,6 +968,11 @@
     &.stateOwnEvent .slotThreadInfo {
         margin-inline-start: auto;
         margin-inline-end: -11px;
+
+        /* A long reply preview stretches the slot to the full tile width, which
+           leaves the auto margin nothing to absorb, while the summary itself
+           stops at its maximum width. Keep it at the bubble edge in that case. */
+        justify-content: flex-end;
     }
 
     &:hover::before,
@@ -1212,6 +1217,9 @@
                 "reply reply" auto
                 "shield body" auto
                 / auto 1fr;
+            /* The reply row is empty unless the event quotes a reply, so the gap
+               below it belongs to the reply instead. */
+            row-gap: 0;
         }
 
         .slotPadlock {
@@ -1219,12 +1227,16 @@
             margin-block: auto;
         }
 
-        .slotBody {
+        /* The body and reply-chain slots are display: contents in this layout,
+           so their contents are the grid items. The body goes beside the
+           shield; without one, as in ThreadView, it keeps the first column. */
+        .slotPadlock ~ .slotBody > * {
             grid-area: body;
         }
 
-        .slotReplyChain {
+        .slotReplyChain > * {
             grid-area: reply;
+            margin-block-end: var(--event-tile-bubble-gap);
         }
 
         &.stateInfo .line {
@@ -1235,7 +1247,7 @@
                 / auto 1fr;
         }
 
-        &.stateInfo .slotBody {
+        &.stateInfo .slotPadlock ~ .slotBody > * {
             grid-area: source;
         }
     }
@@ -1253,8 +1265,13 @@
        regular room bubble margins would overflow the thread card because the
        thread shell is otherwise full-width. */
     &.layoutBubble {
+        --event-tile-thread-bubble-margin-inline-end: var(--event-tile-thread-margin-inline);
+
         width: auto;
-        margin-inline: var(--event-tile-thread-margin-inline);
+        margin-inline: var(--event-tile-thread-margin-inline) var(--event-tile-thread-bubble-margin-inline-end);
+        /* The receipts are positioned in the line, so they measure the row
+           with container units to find its end. */
+        container-type: inline-size;
 
         .line {
             /* Reserve the legacy body-to-receipt gap even though the receipt
@@ -1265,16 +1282,25 @@
                 flex: 0 0 0;
             }
 
+            /* The line is only as wide as its bubble, so place the receipts
+               from the row instead: 100% - 100cqi + the line's start margin
+               puts their end at the row's end, and the row's end margin moves
+               it on to the timeline's content edge. Every receipt then ends in
+               one column, however long the bubble is. */
             > .slotReceipt {
                 position: absolute;
                 z-index: 1;
                 inset-block-end: -3px;
-                inset-inline-end: -78px;
+                inset-inline-end: calc(
+                    100% - 100cqi + var(--event-tile-bubble-line-margin-inline-start) -
+                        var(--event-tile-thread-bubble-margin-inline-end)
+                );
             }
         }
 
         &::before {
-            inset-inline: calc(-1 * var(--event-tile-thread-margin-inline));
+            inset-inline: calc(-1 * var(--event-tile-thread-margin-inline))
+                calc(-1 * var(--event-tile-thread-bubble-margin-inline-end));
             z-index: auto;
         }
 
@@ -1283,8 +1309,21 @@
             position: relative;
         }
 
+        /* Your own bubbles keep the room's 60px end margin, which leaves room
+           for the receipts beside them. */
         &.stateOwnEvent {
+            --event-tile-thread-bubble-margin-inline-end: var(--event-tile-bubble-margin-inline-end);
+
             align-items: flex-end;
+        }
+
+        /* Your own lines end at the row's end, overhanging it by the line's
+           negative end margin, so their receipts reach the same content edge
+           from the line's end. */
+        &.stateOwnEvent .line > .slotReceipt {
+            inset-inline-end: calc(
+                -1 * var(--event-tile-thread-bubble-margin-inline-end) - var(--event-tile-bubble-line-margin-inline-end)
+            );
         }
     }
 
@@ -1420,8 +1459,8 @@
             padding-top: 0;
 
             /* The generic thread gutter follows the state-specific reset above.
-               Restore it for grouped timelines; bubble info events intentionally
-               retain the zero line padding. */
+               Restore it for grouped timelines; the bubble layout restores it
+               further down. */
             .line {
                 padding-inline-start: var(--event-tile-thread-spacing-inline-start);
             }
@@ -1449,9 +1488,28 @@
             margin-inline-start: calc(var(--event-tile-thread-spacing-inline-start) + 14px + 6px);
         }
 
+        /* ThreadView stacks the row in a column, so the room's alignment
+           would center the line across the row, or end it for your own
+           events. Start it at the row's start, which the text inset below
+           is measured from. */
         &.layoutBubble {
+            align-items: flex-start;
+
+            /* As in the group layout, the avatar sits 6px before the text. */
             .senderDetails .slotAvatar {
+                inset-inline-start: var(--event-tile-thread-spacing-inline-start);
+            }
+
+            /* The room's 77px offset puts the time outside the thread panel.
+               As in the group layout, it sits at the row's start instead. */
+            .slotTimestamp > * {
                 inset-inline-start: 0;
+            }
+
+            /* As in the group layout, the line starts with the thread gutter,
+               which holds the time and the avatar. */
+            .line {
+                padding-inline-start: var(--event-tile-thread-spacing-inline-start);
             }
 
             .line .slotBody {

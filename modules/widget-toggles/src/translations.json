@@ -1,4 +1,8 @@
 {
+    "be": {
+        "hide_widget": "Схаваць %(name)s",
+        "show_widget": "Паказаць %(name)s"
+    },
     "en": {
         "hide_widget": "Hide %(name)s",
         "show_widget": "Show %(name)s"
