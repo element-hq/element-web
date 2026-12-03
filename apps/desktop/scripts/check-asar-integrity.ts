@@ -64,7 +64,7 @@ async function readMacIntegrity(appPath: string, exec: Exec): Promise<EmbeddedIn
  * Reads the `INTEGRITY/ELECTRONASAR` resource from a Windows app's executable.
  */
 async function readWindowsIntegrity(exePath: string): Promise<EmbeddedIntegrity> {
-    const executable = NtExecutable.from(await fsp.readFile(exePath));
+    const executable = NtExecutable.from(await fsp.readFile(exePath), { ignoreCert: true });
     const entry = NtExecutableResource.from(executable).entries.find(
         ({ type, id }) => type === "INTEGRITY" && id === "ELECTRONASAR",
     );

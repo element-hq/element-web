@@ -96,7 +96,35 @@ const WINDOWS: PlatformFixture = {
     },
 };
 
-describe.each([MAC, WINDOWS])("asar integrity on $name", (platform) => {
+/** Marks an executable as signed, as signtool does, by appending a certificate table and pointing the header at it. */
+function addCertificateTable(exe: Buffer): Buffer {
+    // A WIN_CERTIFICATE header: its length, revision 2.0 and type PKCS_SIGNED_DATA, padded to 8 bytes
+    const cert = Buffer.alloc(16);
+    cert.writeUInt32LE(cert.length, 0);
+    cert.writeUInt16LE(0x200, 4);
+    cert.writeUInt16LE(2, 6);
+    const signed = Buffer.concat([exe, cert]);
+    const optionalHeader = signed.readUInt32LE(0x3c) + 4 + 20;
+    const isPe32Plus = signed.readUInt16LE(optionalHeader) === 0x20b;
+    // The certificate table is the fifth data directory entry, of 8 bytes each
+    const certificateEntry = optionalHeader + (isPe32Plus ? 112 : 96) + 4 * 8;
+    signed.writeUInt32LE(exe.length, certificateEntry);
+    signed.writeUInt32LE(cert.length, certificateEntry + 4);
+    return signed;
+}
+
+/** A signed Windows app, as the executable is signed by the time the build completes. */
+const SIGNED_WINDOWS: PlatformFixture = {
+    ...WINDOWS,
+    name: "Windows (signed)",
+    async embed(appPath, fuseWire, hashes) {
+        const exec = await WINDOWS.embed(appPath, fuseWire, hashes);
+        await fsp.writeFile(appPath, addCertificateTable(await fsp.readFile(appPath)));
+        return exec;
+    },
+};
+
+describe.each([MAC, WINDOWS, SIGNED_WINDOWS])("asar integrity on $name", (platform) => {
     let outDir: string;
     let appPath: string;
     let resourcesDir: string;
