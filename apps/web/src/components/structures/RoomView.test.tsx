@@ -61,6 +61,8 @@ import { DirectoryMember } from "../../utils/direct-messages";
 import { createDmLocalRoom } from "../../utils/dm/createDmLocalRoom";
 import { UPDATE_EVENT } from "../../stores/AsyncStore";
 import { SDKContext } from "../../contexts/SDKContext";
+import { SDKContextClass } from "../../contexts/SDKContextClass";
+import { RoomNotificationStateStore } from "../../stores/notifications/RoomNotificationStateStore";
 import WidgetUtils from "../../utils/WidgetUtils";
 import { WidgetType } from "../../widgets/WidgetType";
 import WidgetStore from "../../stores/WidgetStore";
@@ -113,6 +115,7 @@ describe("RoomView", () => {
     let rooms: Map<string, Room>;
     let stores: TestSDKContext;
     let crypto: CryptoApi;
+    const globalContext = SDKContextClass.instance;
 
     // mute some noise
     filterConsole("RVS update", "does not have an m.room.create event", "Current version: 1", "Version capability");
@@ -137,6 +140,10 @@ describe("RoomView", () => {
 
         DMRoomMap.makeShared(cli);
         stores = new TestSDKContext();
+        // Stores which use the global context, such as RightPanelStore, would otherwise give it its own
+        // room view store, which reacts to every room this file views and is never torn down
+        // @ts-ignore the global context is read-only
+        SDKContextClass.instance = stores;
         stores._client = cli;
         stores.rightPanelStore.useUnitTestClient(cli);
 
@@ -145,6 +152,9 @@ describe("RoomView", () => {
     });
 
     afterEach(() => {
+        // @ts-ignore the global context is read-only
+        SDKContextClass.instance = globalContext;
+        RoomNotificationStateStore.instance.clearRoomStates();
         unmockPlatformPeg();
         vi.clearAllMocks();
 
@@ -985,6 +995,27 @@ describe("RoomView", () => {
 
             expect(screen.getByRole("heading", { name: "Ask to join?" })).toBeInTheDocument();
             expect(cli.peekInRoom).not.toHaveBeenCalled();
+        });
+
+        it("shows the join prompt instead of asking to join for a member of an allowed space", async () => {
+            const spaceId = "!space:example.org";
+            const space = new Room(spaceId, cli, cli.getSafeUserId());
+            vi.spyOn(space, "getMyMembership").mockReturnValue(KnownMembership.Join);
+            rooms.set(spaceId, space);
+            rooms.delete(room.roomId);
+            cli.getRoomSummary.mockResolvedValue({
+                room_id: room.roomId,
+                join_rule: JoinRule.KnockRestricted,
+                allowed_room_ids: [spaceId],
+                world_readable: false,
+                guest_can_join: false,
+                num_joined_members: 1,
+            });
+
+            await mountRoomView();
+
+            expect(screen.getByRole("button", { name: "Join the discussion" })).toBeInTheDocument();
+            expect(screen.queryByRole("heading", { name: "Ask to join?" })).not.toBeInTheDocument();
         });
 
         it("shows the join prompt when the room summary cannot be fetched", async () => {

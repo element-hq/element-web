@@ -132,18 +132,61 @@ jobs:
               with:
                   repository: ${{ inputs.matrix-js-sdk-sha && 'element-hq/element-web' || github.repository }}
                   persist-credentials: false
-                  fetch-depth: 0 # Full history, fastest for diff-cover
+                  # Full history, fastest for diff-cover, which only runs with coverage
+                  fetch-depth: ${{ env.ENABLE_COVERAGE != 'true' && 1 || 0 }}
+
+            - name: Download vitest blobs
+              uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+              with:
+                  pattern: vitest-blob-*
+                  merge-multiple: true
+                  path: .vitest
+
+            - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+              with:
+                  cache: true
+                  # PR & merge queue caches are scoped to their own ref so nothing else can restore them
+                  save-cache: ${{ github.event_name != 'pull_request' && github.event_name != 'merge_group' }}
+                  install: true
+                  require-lockfile: true
+
+            - run: pnpm vitest --merge-reports --reporter=html
+
+            - name: Upload HTML report
+              # The merge above exits non-zero when any test failed, which is when the report is most useful
+              if: ${{ !cancelled() }}
+              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+              with:
+                  name: vitest-html-report
+                  include-hidden-files: true
+                  path: |
+                      ./.vitest
+
+            - name: Download vis results
+              if: ${{ !cancelled() }}
+              uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+              with:
+                  pattern: vis-results-*
+                  merge-multiple: true
+                  path: packages/shared-components/__vis__/linux/__results__
+
+            - name: Detect stale screenshots
+              if: ${{ !cancelled() }}
+              working-directory: packages/shared-components/__vis__/linux
+              run: |
+                  if diff -rq __baselines__ __results__ | grep "^Only in __baselines__"; then
+                      exit 1
+                  fi
 
             - name: Download coverage artifacts
               uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
-              if: needs.vitest.result == 'success' && env.ENABLE_COVERAGE == 'true'
+              if: ${{ !cancelled() && needs.vitest.result == 'success' && env.ENABLE_COVERAGE == 'true' }}
               with:
                   pattern: coverage-*
                   path: coverage
 
             - name: Diff Coverage
-              id: coverage
-              if: needs.vitest.result == 'success' && env.ENABLE_COVERAGE == 'true'
+              if: ${{ !cancelled() && needs.vitest.result == 'success' && env.ENABLE_COVERAGE == 'true' }}
               uses: Affanmir/diff-cover-action@0c892dd61c33b7bc2de45669677d23ede3e145fa # v2.2.0
               with:
                   compare-branch: origin/${{ github.base_ref || 'develop' }}
@@ -156,48 +199,6 @@ jobs:
                   annotation-type: warning
                   fail-on-threshold: ${{ contains(github.event.pull_request.labels.*.name, 'Z-Skip-Coverage') && 'false' || 'true' }}
                   fail-under: 80
-
-            - name: Download vitest blobs
-              uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
-              with:
-                  pattern: vitest-blob-*
-                  merge-multiple: true
-                  path: .vitest
-
-            - name: Download vis results
-              uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
-              with:
-                  pattern: vis-results-*
-                  merge-multiple: true
-                  path: packages/shared-components/__vis__/linux/__results__
-
-            - name: Detect stale screenshots
-              working-directory: packages/shared-components/__vis__/linux
-              run: |
-                  if diff -rq __baselines__ __results__ | grep "^Only in __baselines__"; then
-                      exit 1
-                  fi
-
-            - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
-              if: always() # Needed for the report merger, next
-              with:
-                  cache: true
-                  # PR & merge queue caches are scoped to their own ref so nothing else can restore them
-                  save-cache: ${{ github.event_name != 'pull_request' && github.event_name != 'merge_group' }}
-                  install: true
-                  require-lockfile: true
-
-            - run: pnpm vitest --merge-reports --reporter=html
-              if: always()
-
-            - name: Upload HTML report
-              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-              if: always()
-              with:
-                  name: vitest-html-report
-                  include-hidden-files: true
-                  path: |
-                      ./.vitest
 
             - name: Check status of tests
               if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')

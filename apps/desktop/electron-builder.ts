@@ -18,11 +18,10 @@ import {
     type CustomWindowsSign,
     log,
 } from "electron-builder";
-import type { WindowsSignToolManager } from "app-builder-lib";
 import { LogMessageByKey } from "app-builder-lib/out/node-module-collector/moduleManager.js";
 
 import pkg from "./package.json" with { type: "json" };
-import { createCachedSign, getAuthenticodeSignature } from "./scripts/sign-cache.ts";
+import { createCachedSign, getAuthenticodeSignature, getSignToolManager } from "./scripts/sign-cache.ts";
 import { assertNoHardLinks } from "./scripts/hard-links.ts";
 import { pruneSeshatBinaries } from "./scripts/seshat-binaries.ts";
 import { writeMacReleasesJson } from "./scripts/mac-releases.ts";
@@ -329,7 +328,7 @@ async function signUnlessSigned(...[config, packager]: Parameters<CustomWindowsS
 
     if (cachedSign) return cachedSign(config, packager);
 
-    const manager = (await packager!.signingManager.value) as WindowsSignToolManager;
+    const manager = await getSignToolManager(packager!);
     await manager.doSign(config, packager!);
 }
 
