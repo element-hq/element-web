@@ -432,6 +432,29 @@ describe("<TextualBody />", () => {
             expect(content).toMatchSnapshot();
         });
 
+        it("renders a long code block's expand button at the size of its copy button", () => {
+            const ev = mkFormattedMessage("```\n1\n2\n3\n4\n5\n```", "<pre><code>1\n2\n3\n4\n5\n</code></pre>\n");
+            getComponent({ mxEvent: ev }, matrixClient);
+
+            const expand = screen.getByRole("button", { name: "Expand" });
+            const copy = screen.getByRole("button", { name: "Copy" });
+            expect(expand).toHaveAttribute("style", copy.getAttribute("style"));
+        });
+
+        it("expands and collapses a long code block with its expand button", () => {
+            const ev = mkFormattedMessage("```\n1\n2\n3\n4\n5\n```", "<pre><code>1\n2\n3\n4\n5\n</code></pre>\n");
+            const { container } = getComponent({ mxEvent: ev }, matrixClient);
+            const pre = container.querySelector("pre");
+            expect(pre).toHaveClass("mx_EventTile_collapsedCodeBlock");
+
+            fireEvent.click(screen.getByRole("button", { name: "Expand" }));
+            expect(pre).not.toHaveClass("mx_EventTile_collapsedCodeBlock");
+
+            fireEvent.click(screen.getByRole("button", { name: "Collapse" }));
+            expect(pre).toHaveClass("mx_EventTile_collapsedCodeBlock");
+            expect(screen.getByRole("button", { name: "Expand" })).toBeInTheDocument();
+        });
+
         // If pills were rendered within a Portal/same shadow DOM then it'd be easier to test
         it("pills get injected correctly into the DOM", () => {
             const ev = mkFormattedMessage("Hey User", 'Hey <a href="https://matrix.to/#/@user:server">Member</a>');
@@ -846,33 +869,26 @@ describe("<TextualBody />", () => {
             return urlPreviewGroupProps.at(-1)!.urlPreviewKind;
         };
 
-        // Without the lab flag the bundle is ignored entirely and previews come from the server.
-        it("asks the server when the bundle feature is off", () => {
-            expect(renderAndGetKind()).toBe("fetchonly");
-        });
-
-        it("prefers the bundle when the bundle feature is on in an unencrypted room", () => {
-            enableSettings("feature_msc4095_url_preview_bundle");
+        it("prefers the bundle in an unencrypted room", () => {
             expect(renderAndGetKind({ isRoomEncrypted: false })).toBe("preferbundled");
         });
 
         // The user has not asked for the stricter behaviour, so an encrypted message whose bundle
         // is missing a preview may still be filled in by the server.
         it("prefers the bundle in an encrypted room when bundled-only is off", () => {
-            enableSettings("feature_msc4095_url_preview_bundle");
             expect(renderAndGetKind({ isRoomEncrypted: true })).toBe("preferbundled");
         });
 
         // The whole point of the setting: in an encrypted room nothing about the message, not even
         // one of its URLs, may be sent to the homeserver.
         it("uses the bundle only in an encrypted room when bundled-only is on", () => {
-            enableSettings("feature_msc4095_url_preview_bundle", "urlPreviewsEnabled_e2ee_bundled_only");
+            enableSettings("urlPreviewsEnabled_e2ee_bundled_only");
             expect(renderAndGetKind({ isRoomEncrypted: true })).toBe("bundledonly");
         });
 
         // The setting is about encrypted rooms only, so it must not restrict an unencrypted one.
         it("ignores bundled-only in an unencrypted room", () => {
-            enableSettings("feature_msc4095_url_preview_bundle", "urlPreviewsEnabled_e2ee_bundled_only");
+            enableSettings("urlPreviewsEnabled_e2ee_bundled_only");
             expect(renderAndGetKind({ isRoomEncrypted: false })).toBe("preferbundled");
         });
     });

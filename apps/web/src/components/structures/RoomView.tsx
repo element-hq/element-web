@@ -1379,8 +1379,8 @@ export class RoomView extends React.Component<IRoomProps, IRoomState> {
     };
 
     private onLocalRoomEvent(roomId: string): void {
-        if (!this.context.client || !this.state.room || roomId !== this.state.room.roomId) return;
-        void createRoomFromLocalRoom(this.context.client, this.state.room as LocalRoom);
+        if (!this.context.client || !isLocalRoom(this.state.room) || roomId !== this.state.room.roomId) return;
+        void createRoomFromLocalRoom(this.context.client, this.state.room);
     }
 
     private onRoomTimeline = (
