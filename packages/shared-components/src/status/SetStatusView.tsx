@@ -107,15 +107,6 @@ export function SetStatusView({ vm, initialCustomMode = false, variant = "listbo
     const [customMode, setCustomMode] = useState(initialCustomMode);
     const clearButtonRef = useRef<HTMLButtonElement>(null);
 
-    // Picking a status replaces the trigger with the status pill, so rather than
-    // let focus fall back to the parent menu, put it on the pill's clear button.
-    const onCloseAutoFocus = useCallback((e: Event): void => {
-        if (clearButtonRef.current) {
-            e.preventDefault();
-            clearButtonRef.current.focus();
-        }
-    }, []);
-
     const renderItem = useCallback((value: StatusValue | null): React.ReactNode => {
         if (value === null) return null;
 
@@ -210,7 +201,6 @@ export function SetStatusView({ vm, initialCustomMode = false, variant = "listbo
             disabled={disabled}
             variant={variant}
             menuTitle={_t("status|set_status|set_status_prompt")}
-            onCloseAutoFocus={onCloseAutoFocus}
         />
     );
 }
