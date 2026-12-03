@@ -1,0 +1,59 @@
+/*
+Copyright 2026 Rick van Hattem
+
+SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
+Please see LICENSE in the repository root for full details.
+*/
+
+/* No padding or margin, because at rest the code has to take up the same space as plain text. */
+.code {
+    border-radius: 4px;
+    cursor: pointer;
+
+    &:hover,
+    &:has(.icon:focus-visible) {
+        /* Drawn inwards, because the message body clips whatever sticks out of its first and last line. */
+        outline: 1px solid var(--cpd-color-border-interactive-secondary);
+        outline-offset: -1px;
+    }
+}
+
+/*
+ * Out of the flow, so it covers what comes after the code instead of moving it. It has no offsets and .code is not
+ * positioned: the icon then stays next to the code, without being clipped by the message body.
+ */
+.icon {
+    position: absolute;
+    z-index: 1;
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+    height: 1lh;
+    margin-inline-start: var(--cpd-space-0-5x);
+    padding: 0 var(--cpd-space-0-5x);
+    border: none;
+    border-radius: 4px;
+    background: var(--cpd-color-bg-canvas-default);
+    color: var(--cpd-color-icon-primary);
+    cursor: pointer;
+    font: inherit;
+    /* Not display or visibility, because a hidden button cannot get the focus. */
+    opacity: 0;
+    pointer-events: none;
+
+    svg {
+        width: 1em;
+        height: 1em;
+    }
+
+    .code:hover &,
+    &:focus-visible {
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--cpd-color-border-focused);
+    }
+}
