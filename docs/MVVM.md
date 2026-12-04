@@ -59,7 +59,7 @@ interface FooViewActions {
 }
 
 // ViewModel is an object (usually a class) that implements both the interfaces listed above.
-// https://github.com/element-hq/element-web/blob/develop/packages/shared-components/src/ViewModel.ts
+// https://github.com/element-hq/element-web/blob/develop/packages/shared-components/src/core/viewmodel/ViewModel.ts
 export type FooViewModel = ViewModel<FooViewSnapshot, FooViewActions>;
 
 interface FooViewProps {
