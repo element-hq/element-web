@@ -191,6 +191,8 @@ function UrlPreviewEntry({
             subtitle = _t("composer|url_preview|failed");
             break;
     }
+    // Name the link in the remove label; previews without a title use the host.
+    const removeLabelTitle = entry.status === "loaded" ? entry.preview.title : host;
 
     const anchor = (
         <Text
@@ -222,7 +224,7 @@ function UrlPreviewEntry({
                     size="28px"
                     onClick={onRemovePreview}
                     className={styles.removePreview}
-                    aria-label={_t("composer|url_preview|remove")}
+                    aria-label={_t("composer|url_preview|remove_named", { title: removeLabelTitle })}
                 >
                     <CloseIcon aria-hidden={true} />
                 </IconButton>

@@ -95,7 +95,7 @@ exports[`MessageComposerUrlPreview > collapsing > hides the cards but keeps the 
             </span>
           </div>
           <button
-            aria-label="Remove preview"
+            aria-label="Remove preview for UK economy rebounds as Covid restrictions ease"
             class="_icon-button_1215g_8 MessageComposerUrlPreview-module_removePreview"
             data-kind="primary"
             role="button"
@@ -153,7 +153,7 @@ exports[`MessageComposerUrlPreview > collapsing > hides the cards but keeps the 
             </span>
           </div>
           <button
-            aria-label="Remove preview"
+            aria-label="Remove preview for filepanel is missing entries · Issue #12490"
             class="_icon-button_1215g_8 MessageComposerUrlPreview-module_removePreview"
             data-kind="primary"
             role="button"
@@ -211,7 +211,7 @@ exports[`MessageComposerUrlPreview > collapsing > hides the cards but keeps the 
             </span>
           </div>
           <button
-            aria-label="Remove preview"
+            aria-label="Remove preview for Frog.jpg"
             class="_icon-button_1215g_8 MessageComposerUrlPreview-module_removePreview"
             data-kind="primary"
             role="button"
