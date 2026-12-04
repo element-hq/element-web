@@ -80,6 +80,14 @@ export default withMermaid({
     title: "Element Web & Desktop docs",
     description: "Documentation",
     srcExclude: ["changelogs"],
+    vite: {
+        optimizeDeps: {
+            // vitepress-plugin-mermaid asks for some of mermaid's dependencies to be pre-bundled by bare name, which
+            // pnpm doesn't make resolvable from here. The dev server then serves CommonJS ones such as dayjs and
+            // elkjs unconverted and the site fails to load. Pre-bundling mermaid itself covers all of them.
+            include: ["mermaid"],
+        },
+    },
     markdown: {
         anchor: { slugify: githubSlugify },
         config: (md) => {
