@@ -19,7 +19,7 @@ import {
     documentViewerForFile,
 } from "../../../utils/documentViewer";
 import { _t } from "../../../languageHandler";
-import { type DocumentFile } from "../../../@types/document-viewer";
+import { type DocumentCustomView, type DocumentFile } from "../../../@types/document-viewer";
 import { useTypedEventEmitter } from "../../../hooks/useEventEmitter";
 
 interface Props {
@@ -27,6 +27,8 @@ interface Props {
     mxEvent?: MatrixEvent;
     /** A file that does not come from an event, shown when there is no `mxEvent`. */
     file?: DocumentFile;
+    /** A view a module renders, shown when there is neither `mxEvent` nor `file`. */
+    custom?: DocumentCustomView;
     onClose: () => void;
 }
 
@@ -36,7 +38,7 @@ interface Props {
  * The card owns the media handle rather than the viewer, so that re-rendering the panel — which
  * happens on every resize — does not hand the viewer a new `blob` identity and make it reload the file.
  */
-export function DocumentViewerCard({ mxEvent, file, onClose }: Props): JSX.Element {
+export function DocumentViewerCard({ mxEvent, file, custom, onClose }: Props): JSX.Element {
     // Redaction strips the event in place, so nothing else re-renders the card. The update is only
     // scheduled here, and the render runs once the content has gone.
     const [, forceUpdate] = useReducer((count: number) => count + 1, 0);
@@ -49,6 +51,14 @@ export function DocumentViewerCard({ mxEvent, file, onClose }: Props): JSX.Eleme
         () => (mxEvent ? documentMediaForEvent(mxEvent) : file && documentMediaForFile(file)),
         [mxEvent, file],
     );
+
+    if (!mxEvent && !file && custom) {
+        return (
+            <BaseCard onClose={onClose} header={custom.name ?? _t("document_viewer|title")} withoutScrollContainer>
+                <ErrorBoundary>{custom.render()}</ErrorBoundary>
+            </BaseCard>
+        );
+    }
 
     // The store only opens the card for an event a viewer can handle, but the event can stop being
     // one while the card is open, e.g. when the attachment is redacted. A file can also have a mimetype

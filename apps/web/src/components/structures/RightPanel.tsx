@@ -286,6 +286,8 @@ export default class RightPanel extends React.Component<Props, IState> {
                         card = <DocumentViewerCard mxEvent={cardState.documentViewer.event} onClose={this.onClose} />;
                     } else if ("file" in cardState.documentViewer) {
                         card = <DocumentViewerCard file={cardState.documentViewer.file} onClose={this.onClose} />;
+                    } else if ("custom" in cardState.documentViewer) {
+                        card = <DocumentViewerCard custom={cardState.documentViewer.custom} onClose={this.onClose} />;
                     }
                 }
                 break;

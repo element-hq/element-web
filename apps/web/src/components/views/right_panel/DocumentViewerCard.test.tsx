@@ -128,4 +128,28 @@ describe("DocumentViewerCard", () => {
             expect(screen.getByRole("alert")).toHaveTextContent("Unable to load this file.");
         });
     });
+
+    describe("for a custom view", () => {
+        it("names the card after the view and renders it", () => {
+            render(
+                <DocumentViewerCard
+                    custom={{ name: "Q4 report.docx", render: () => <p>Editor contents</p> }}
+                    onClose={vi.fn()}
+                />,
+                clientAndSDKContextRenderOptions(client, sdkContext),
+            );
+
+            expect(screen.getByRole("heading", { name: "Q4 report.docx" })).toBeInTheDocument();
+            expect(screen.getByText("Editor contents")).toBeInTheDocument();
+        });
+
+        it("uses the default title when the view has no name", () => {
+            render(
+                <DocumentViewerCard custom={{ render: () => <p>Editor contents</p> }} onClose={vi.fn()} />,
+                clientAndSDKContextRenderOptions(client, sdkContext),
+            );
+
+            expect(screen.getByRole("heading", { name: "Document" })).toBeInTheDocument();
+        });
+    });
 });
