@@ -208,7 +208,7 @@ function UrlPreviewEntry({
     );
 
     return (
-        <Flex as="li" align="center" className={styles.card}>
+        <Flex as="li" align="stretch" className={styles.card}>
             <Thumbnail entry={entry} />
             <Flex direction="column" align="stretch" justify="center" className={styles.text}>
                 {showTooltipOnLink ? <Tooltip label={entry.matched_url}>{anchor}</Tooltip> : anchor}

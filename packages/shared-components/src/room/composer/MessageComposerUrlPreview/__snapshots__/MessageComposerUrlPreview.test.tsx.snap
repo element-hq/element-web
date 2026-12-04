@@ -65,7 +65,7 @@ exports[`MessageComposerUrlPreview > collapsing > hides the cards but keeps the 
       >
         <li
           class="Flex-module_flex MessageComposerUrlPreview-module_card"
-          style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: center; --mx-flex-justify: start; --mx-flex-gap: 0; --mx-flex-wrap: nowrap;"
+          style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: stretch; --mx-flex-justify: start; --mx-flex-gap: 0; --mx-flex-wrap: nowrap;"
         >
           <div
             class="Flex-module_flex MessageComposerUrlPreview-module_thumbnail MessageComposerUrlPreview-module_thumbnailImage"
@@ -123,7 +123,7 @@ exports[`MessageComposerUrlPreview > collapsing > hides the cards but keeps the 
         </li>
         <li
           class="Flex-module_flex MessageComposerUrlPreview-module_card"
-          style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: center; --mx-flex-justify: start; --mx-flex-gap: 0; --mx-flex-wrap: nowrap;"
+          style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: stretch; --mx-flex-justify: start; --mx-flex-gap: 0; --mx-flex-wrap: nowrap;"
         >
           <div
             class="Flex-module_flex MessageComposerUrlPreview-module_thumbnail MessageComposerUrlPreview-module_thumbnailLogo"
@@ -181,7 +181,7 @@ exports[`MessageComposerUrlPreview > collapsing > hides the cards but keeps the 
         </li>
         <li
           class="Flex-module_flex MessageComposerUrlPreview-module_card"
-          style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: center; --mx-flex-justify: start; --mx-flex-gap: 0; --mx-flex-wrap: nowrap;"
+          style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: stretch; --mx-flex-justify: start; --mx-flex-gap: 0; --mx-flex-wrap: nowrap;"
         >
           <div
             class="Flex-module_flex MessageComposerUrlPreview-module_thumbnail MessageComposerUrlPreview-module_thumbnailImage"
@@ -269,7 +269,7 @@ exports[`MessageComposerUrlPreview > renders a card per link, with the image, si
       >
         <li
           class="Flex-module_flex MessageComposerUrlPreview-module_card"
-          style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: center; --mx-flex-justify: start; --mx-flex-gap: 0; --mx-flex-wrap: nowrap;"
+          style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: stretch; --mx-flex-justify: start; --mx-flex-gap: 0; --mx-flex-wrap: nowrap;"
         >
           <div
             class="Flex-module_flex MessageComposerUrlPreview-module_thumbnail MessageComposerUrlPreview-module_thumbnailImage"
@@ -301,7 +301,7 @@ exports[`MessageComposerUrlPreview > renders a card per link, with the image, si
         </li>
         <li
           class="Flex-module_flex MessageComposerUrlPreview-module_card"
-          style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: center; --mx-flex-justify: start; --mx-flex-gap: 0; --mx-flex-wrap: nowrap;"
+          style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: stretch; --mx-flex-justify: start; --mx-flex-gap: 0; --mx-flex-wrap: nowrap;"
         >
           <div
             class="Flex-module_flex MessageComposerUrlPreview-module_thumbnail MessageComposerUrlPreview-module_thumbnailLogo"
@@ -333,7 +333,7 @@ exports[`MessageComposerUrlPreview > renders a card per link, with the image, si
         </li>
         <li
           class="Flex-module_flex MessageComposerUrlPreview-module_card"
-          style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: center; --mx-flex-justify: start; --mx-flex-gap: 0; --mx-flex-wrap: nowrap;"
+          style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: stretch; --mx-flex-justify: start; --mx-flex-gap: 0; --mx-flex-wrap: nowrap;"
         >
           <div
             class="Flex-module_flex MessageComposerUrlPreview-module_thumbnail MessageComposerUrlPreview-module_thumbnailImage"
@@ -365,7 +365,7 @@ exports[`MessageComposerUrlPreview > renders a card per link, with the image, si
         </li>
         <li
           class="Flex-module_flex MessageComposerUrlPreview-module_card"
-          style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: center; --mx-flex-justify: start; --mx-flex-gap: 0; --mx-flex-wrap: nowrap;"
+          style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: stretch; --mx-flex-justify: start; --mx-flex-gap: 0; --mx-flex-wrap: nowrap;"
         >
           <div
             class="Flex-module_flex MessageComposerUrlPreview-module_thumbnail"
@@ -435,7 +435,7 @@ exports[`MessageComposerUrlPreview > renders a preview with an image 1`] = `
       >
         <li
           class="Flex-module_flex MessageComposerUrlPreview-module_card"
-          style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: center; --mx-flex-justify: start; --mx-flex-gap: 0; --mx-flex-wrap: nowrap;"
+          style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: stretch; --mx-flex-justify: start; --mx-flex-gap: 0; --mx-flex-wrap: nowrap;"
         >
           <div
             class="Flex-module_flex MessageComposerUrlPreview-module_thumbnail MessageComposerUrlPreview-module_thumbnailImage"
@@ -497,7 +497,7 @@ exports[`MessageComposerUrlPreview > renders loading and failed entries 1`] = `
       >
         <li
           class="Flex-module_flex MessageComposerUrlPreview-module_card"
-          style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: center; --mx-flex-justify: start; --mx-flex-gap: 0; --mx-flex-wrap: nowrap;"
+          style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: stretch; --mx-flex-justify: start; --mx-flex-gap: 0; --mx-flex-wrap: nowrap;"
         >
           <div
             class="Flex-module_flex MessageComposerUrlPreview-module_thumbnail MessageComposerUrlPreview-module_thumbnailImage"
@@ -529,7 +529,7 @@ exports[`MessageComposerUrlPreview > renders loading and failed entries 1`] = `
         </li>
         <li
           class="Flex-module_flex MessageComposerUrlPreview-module_card"
-          style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: center; --mx-flex-justify: start; --mx-flex-gap: 0; --mx-flex-wrap: nowrap;"
+          style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: stretch; --mx-flex-justify: start; --mx-flex-gap: 0; --mx-flex-wrap: nowrap;"
         >
           <div
             class="Flex-module_flex MessageComposerUrlPreview-module_thumbnail"
@@ -572,7 +572,7 @@ exports[`MessageComposerUrlPreview > renders loading and failed entries 1`] = `
         </li>
         <li
           class="Flex-module_flex MessageComposerUrlPreview-module_card"
-          style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: center; --mx-flex-justify: start; --mx-flex-gap: 0; --mx-flex-wrap: nowrap;"
+          style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: stretch; --mx-flex-justify: start; --mx-flex-gap: 0; --mx-flex-wrap: nowrap;"
         >
           <div
             class="Flex-module_flex MessageComposerUrlPreview-module_thumbnail"
