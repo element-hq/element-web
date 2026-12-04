@@ -5,29 +5,74 @@ SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
 Please see LICENSE in the repository root for full details.
 */
 
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { withMermaid } from "vitepress-plugin-mermaid";
 
-function customPathResolver(href: string, currentPath: string): string {
+const REPO_ROOT = fileURLToPath(new URL("../..", import.meta.url));
+const GITHUB_URL = "https://github.com/element-hq/element-web";
+
+/**
+ * Pages which only `@include` a file from elsewhere in the repo, mapped to that file's path from the repo root.
+ * Links in the included file are relative to where it lives, not to the page including it.
+ */
+const INCLUDED_SOURCES: Record<string, string> = {
+    "index.md": "README.md",
+    "readme-element-web.md": "apps/web/README.md",
+    "readme-element-desktop.md": "apps/desktop/README.md",
+    "readme-shared-components.md": "packages/shared-components/README.md",
+};
+const PAGES_BY_SOURCE = Object.fromEntries(Object.entries(INCLUDED_SOURCES).map(([page, source]) => [source, page]));
+
+/**
+ * Rewrites a relative link written in the docs (or in a file they include) so that it works on the docs site.
+ * Links to pages of the site become site-absolute links, so VitePress can check them for dead links.
+ * Links to anything else in the repo point at the file on GitHub.
+ *
+ * @param href - the relative link as written in the markdown
+ * @param currentPage - the page being rendered, relative to the docs directory
+ * @returns the link to render
+ * @throws if the link points to a file which does not exist in the repo
+ */
+function customPathResolver(href: string, currentPage: string): string {
     const [link, fragment] = href.split("#", 2);
-    if (currentPath === "index.md") {
-        if (link.startsWith("./docs/")) {
-            return `../docs/${href.slice(7)}`;
-        } else if (link.startsWith("docs/")) {
-            return `../${href}`;
-        }
-    }
+    const hash = fragment ? `#${fragment}` : "";
 
-    switch (link) {
-        case "../packages/shared-components/README.md":
-            return `../docs/readme-shared-components.md#${fragment}`;
-        case "../apps/web/README.md":
-            return `../docs/readme-element-web.md#${fragment}`;
-        case "../README.md":
-            return `../docs/index.md#${fragment}`;
+    const source = INCLUDED_SOURCES[currentPage] ?? path.posix.join("docs", currentPage);
+    const target = path.posix.normalize(path.posix.join(path.posix.dirname(source), link));
 
-        default:
-            return `https://github.com/element-hq/element-web/blob/develop/${href.split("/").pop()}`;
+    const page =
+        PAGES_BY_SOURCE[target] ??
+        (target.startsWith("docs/") && target.endsWith(".md") ? target.slice("docs/".length) : undefined);
+    if (page) return `/${page}${hash}`;
+
+    // VitePress only checks links to its own pages, so check links to the rest of the repo here
+    const stat = fs.statSync(path.join(REPO_ROOT, target), { throwIfNoEntry: false });
+    if (!stat) {
+        throw new Error(`Link to missing file '${href}' in ${source}`);
     }
+    return `${GITHUB_URL}/${stat.isDirectory() ? "tree" : "blob"}/develop/${target}${hash}`;
+}
+
+/**
+ * Whether the given link is relative to the file it is written in, i.e. not an external, site-absolute or
+ * same-page link.
+ */
+function isRelativeLink(href: string): boolean {
+    return !/^([a-z][a-z0-9+.-]*:|\/|#)/i.test(href);
+}
+
+/**
+ * Generates heading IDs the same way GitHub does, so that links to a heading work both on GitHub and on the site.
+ * GitHub drops punctuation other than hyphens and underscores, and turns each space into a hyphen.
+ */
+function githubSlugify(heading: string): string {
+    return heading
+        .trim()
+        .toLowerCase()
+        .replace(/[^\p{L}\p{M}\p{N}\p{Pc} -]/gu, "")
+        .replace(/ /g, "-");
 }
 
 // https://vitepress.dev/reference/site-config
@@ -36,8 +81,9 @@ export default withMermaid({
     description: "Documentation",
     srcExclude: ["changelogs"],
     markdown: {
+        anchor: { slugify: githubSlugify },
         config: (md) => {
-            // Custom rule to fix links
+            // Rewrite relative links so they work on the site, see customPathResolver
             const defaultRender =
                 md.renderer.rules.link_open ||
                 function (tokens, idx, options, env, self) {
@@ -51,7 +97,7 @@ export default withMermaid({
                 if (hrefIndex >= 0) {
                     const href = token.attrs![hrefIndex][1];
 
-                    if (!href.includes("://") && href.split("#", 2)[0].endsWith(".md")) {
+                    if (isRelativeLink(href)) {
                         token.attrs![hrefIndex][1] = customPathResolver(href, env.relativePath);
                     }
                 }
