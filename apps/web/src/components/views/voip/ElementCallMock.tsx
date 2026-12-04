@@ -20,6 +20,7 @@
 import React, { type JSX, useEffect, useImperativeHandle } from "react";
 import { ElementCallMockView, useCreateAutoDisposedViewModel } from "@element-hq/web-shared-components";
 import { PortalRoot } from "@vector-im/compound-web";
+import { type MatrixClient } from "matrix-js-sdk/src/matrix";
 
 import { ElementCallMockViewModel } from "../../../viewmodels/voip/ElementCallMockViewModel";
 import {
@@ -43,7 +44,7 @@ const NO_HOST: ElementCallHostBridge = {};
 
 const ElementCallMock = ({
     client,
-    roomId,
+    room,
     intent = UserIntent.JoinExistingCall,
     config,
     hostBridge = NO_HOST,
@@ -55,8 +56,10 @@ const ElementCallMock = ({
     const vm = useCreateAutoDisposedViewModel(
         () =>
             new ElementCallMockViewModel({
-                client,
-                roomId,
+                // The props only promise the few methods the real component uses, but the mock reads the
+                // room's MatrixRTC session too, and its only host, Element Web, passes its whole client
+                client: client as MatrixClient,
+                room,
                 intent,
                 config,
                 hostBridge,
@@ -93,4 +96,6 @@ const ElementCallMock = ({
  *
  * Not to be confused with the `ElementCall` widget model in `models/Call.ts`.
  */
-export const ElementCall = (props: ElementCallProps): JSX.Element => <ElementCallMock key={props.roomId} {...props} />;
+export const ElementCall = (props: ElementCallProps): JSX.Element => (
+    <ElementCallMock key={props.room.roomId} {...props} />
+);

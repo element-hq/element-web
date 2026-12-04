@@ -36,9 +36,11 @@ const roomId = "!1:example.org";
 const mkMembership = (sender: string, deviceId: string): CallMembership =>
     ({ sender, deviceId, memberId: `${sender}:${deviceId}` }) as CallMembership;
 
+const room = { roomId } as Room;
+
 class MockSession extends TypedEventEmitter<MatrixRTCSessionEvent, MatrixRTCSessionEventHandlerMap> {
     public memberships: CallMembership[] = [];
-    public room = { roomId };
+    public room = room;
 
     public setMemberships(memberships: CallMembership[]): void {
         const prev = this.memberships;
@@ -58,7 +60,7 @@ describe("ElementCallMock", () => {
         vi.spyOn(client, "getUserId").mockReturnValue("@alice:example.org");
         vi.spyOn(client, "getDeviceId").mockReturnValue("ALICEDEVICE");
         vi.spyOn(client, "sendStateEvent").mockResolvedValue({ event_id: "$event" });
-        vi.spyOn(client, "getRoom").mockImplementation((id) => (id === roomId ? ({ roomId } as Room) : null));
+        vi.spyOn(client, "getRoom").mockImplementation((id) => (id === roomId ? room : null));
         vi.spyOn(client.matrixRTC, "getRoomSession").mockReturnValue(session as unknown as MatrixRTCSession);
 
         bridge = {
@@ -72,11 +74,11 @@ describe("ElementCallMock", () => {
     });
 
     const renderCall = (props: Partial<ElementCallProps> = {}): void => {
-        render(<ElementCall client={client} roomId={roomId} hostBridge={bridge} {...props} />);
+        render(<ElementCall client={client} room={room} hostBridge={bridge} {...props} />);
     };
 
     it("renders an error for a room the client does not know", () => {
-        renderCall({ roomId: "!unknown:example.org" });
+        renderCall({ room: { roomId: "!unknown:example.org" } as Room });
         expect(screen.getByText("Unknown room !unknown:example.org")).toBeInTheDocument();
     });
 
@@ -120,9 +122,9 @@ describe("ElementCallMock", () => {
     });
 
     it("shows the theme and language it is given, and follows changes to them", () => {
-        const { rerender } = render(<ElementCall client={client} roomId={roomId} theme="light" language="en" />);
+        const { rerender } = render(<ElementCall client={client} room={room} theme="light" language="en" />);
         expect(screen.getByText(/theme light · language en/)).toBeInTheDocument();
-        rerender(<ElementCall client={client} roomId={roomId} theme="dark" language="de" />);
+        rerender(<ElementCall client={client} room={room} theme="dark" language="de" />);
         expect(screen.getByText(/theme dark · language de/)).toBeInTheDocument();
     });
 
@@ -191,7 +193,7 @@ describe("ElementCallMock", () => {
 
     it("clears its membership when unmounted while in the call", async () => {
         const user = userEvent.setup();
-        const { unmount } = render(<ElementCall client={client} roomId={roomId} hostBridge={bridge} />);
+        const { unmount } = render(<ElementCall client={client} room={room} hostBridge={bridge} />);
         await user.click(screen.getByRole("button", { name: "notifyJoined" }));
         vi.mocked(client.sendStateEvent).mockClear();
 
@@ -205,7 +207,7 @@ describe("ElementCallMock", () => {
     });
 
     it("does not touch room state when unmounted while in the lobby", () => {
-        const { unmount } = render(<ElementCall client={client} roomId={roomId} hostBridge={bridge} />);
+        const { unmount } = render(<ElementCall client={client} room={room} hostBridge={bridge} />);
         unmount();
         expect(client.sendStateEvent).not.toHaveBeenCalled();
     });
@@ -252,7 +254,7 @@ describe("ElementCallMock", () => {
     it("carries out the host's requests through its handle, and says so", async () => {
         const user = userEvent.setup();
         const handle = React.createRef<ElementCallHandle>();
-        render(<ElementCall client={client} roomId={roomId} hostBridge={bridge} ref={handle} />);
+        render(<ElementCall client={client} room={room} hostBridge={bridge} ref={handle} />);
         const log = screen.getByRole("list", { name: "HostBridge log" });
         expect(handle.current).not.toBeNull();
 
@@ -275,9 +277,9 @@ describe("ElementCallMock", () => {
 
     it("talks to whichever host bridge it was most recently given", async () => {
         const user = userEvent.setup();
-        const { rerender } = render(<ElementCall client={client} roomId={roomId} hostBridge={bridge} />);
+        const { rerender } = render(<ElementCall client={client} room={room} hostBridge={bridge} />);
         const later: ElementCallHostBridge = { notifyJoined: vi.fn(async () => {}) };
-        rerender(<ElementCall client={client} roomId={roomId} hostBridge={later} />);
+        rerender(<ElementCall client={client} room={room} hostBridge={later} />);
 
         await user.click(screen.getByRole("button", { name: "notifyJoined" }));
         expect(later.notifyJoined).toHaveBeenCalled();

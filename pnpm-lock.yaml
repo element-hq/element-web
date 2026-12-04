@@ -509,8 +509,8 @@ importers:
         specifier: ^7.12.5
         version: 7.29.16
       '@element-hq/element-call-component':
-        specifier: 0.29.0
-        version: 0.29.0(@vector-im/compound-design-tokens@11.3.0)(@vector-im/compound-web@10.5.0)(matrix-js-sdk@https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/9428badd2b14661f0cc6f080a1742f9b680ced2a)(react-dom@19.3.1)(react@19.3.1)
+        specifier: 0.30.0-rc.2
+        version: 0.30.0-rc.2(@vector-im/compound-design-tokens@11.3.0)(@vector-im/compound-web@10.5.0)(react-dom@19.3.1)(react@19.3.1)
       '@element-hq/element-web-module-api':
         specifier: workspace:*
         version: link:../../packages/module-api
@@ -2822,13 +2822,11 @@ packages:
     engines: {node: '>=14.14'}
     hasBin: true
 
-  '@element-hq/element-call-component@0.29.0':
-    resolution: {integrity: sha512-r3sr+vOP2Sd0hxKUxGSeo20MQVjhycGqbkwUKBxF/bVPJg5+VS7/29PqLHcgVwBTaJC7eZnvrbHejSfHfaJzjg==}
-    version: 0.29.0
+  '@element-hq/element-call-component@0.30.0-rc.2':
+    resolution: {integrity: sha512-uratRUsGUNzzXTn+IcvjuVed0vY3piNiiacBiGXr8GcOisxbgwWBW0LYrc/5nrxWhcEpvJLJsJ4QTHKjtEjRyw==}
     peerDependencies:
       '@vector-im/compound-design-tokens': ^11.0.0
-      '@vector-im/compound-web': ^10.3.1
-      matrix-js-sdk: '*'
+      '@vector-im/compound-web': ^10.5.0
       react: ^19
       react-dom: ^19
 
@@ -15453,11 +15451,10 @@ snapshots:
       - supports-color
     optional: true
 
-  '@element-hq/element-call-component@0.29.0(@vector-im/compound-design-tokens@11.3.0)(@vector-im/compound-web@10.5.0)(matrix-js-sdk@https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/9428badd2b14661f0cc6f080a1742f9b680ced2a)(react-dom@19.3.1)(react@19.3.1)':
+  '@element-hq/element-call-component@0.30.0-rc.2(@vector-im/compound-design-tokens@11.3.0)(@vector-im/compound-web@10.5.0)(react-dom@19.3.1)(react@19.3.1)':
     dependencies:
-      '@vector-im/compound-design-tokens': 11.3.0(@types/react@19.3.3)(react@19.3.1)
-      '@vector-im/compound-web': 10.5.0(@fontsource/inconsolata@5.3.0)(@fontsource/inter@5.3.0)(@types/react-dom@19.3.0)(@types/react@19.3.3)(@vector-im/compound-design-tokens@11.3.0)(react-dom@19.3.1)(react@19.3.1)
-      matrix-js-sdk: https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/9428badd2b14661f0cc6f080a1742f9b680ced2a
+      '@vector-im/compound-design-tokens': 11.3.0(@types/react@19.3.0)(react@19.3.1)
+      '@vector-im/compound-web': 10.5.0(@fontsource/inconsolata@5.3.0)(@fontsource/inter@5.3.0)(@types/react-dom@19.3.0)(@types/react@19.3.0)(@vector-im/compound-design-tokens@11.3.0)(react-dom@19.3.1)(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
