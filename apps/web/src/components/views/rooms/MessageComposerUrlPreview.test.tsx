@@ -28,6 +28,7 @@ import { UrlPreviewApi } from "../../../modules/UrlPreviewApi";
 import dis from "../../../dispatcher/dispatcher";
 import { Action } from "../../../dispatcher/actions";
 import { TimelineRenderingType } from "../../../contexts/RoomContext";
+import { SettingLevel } from "../../../settings/SettingLevel";
 
 // @vitest-environment happy-dom
 
@@ -144,6 +145,19 @@ describe("MessageComposerUrlPreview", () => {
             action: Action.FocusAComposer,
             context: TimelineRenderingType.Room,
         });
+    });
+    test("to save the collapsed state when the previews are collapsed", async () => {
+        const setValueSpy = vi.spyOn(SettingsStore, "setValue").mockResolvedValue();
+        const { getByText, getByRole } = wrapComponent(
+            <MessageComposerUrlPreviewWrapper urlPreviewVm={getUrlPreviewVm(client, "https://example.org")} />,
+        );
+        await waitFor(() => {
+            expect(getByText("This is an example!")).toBeDefined();
+        });
+
+        await userEvent.click(getByRole("button", { name: "Collapse URL previews" }));
+
+        expect(setValueSpy).toHaveBeenCalledWith("composerUrlPreviewCollapsed", null, SettingLevel.DEVICE, true);
     });
     test("to allow overriding with a module component", async () => {
         const modApi = {

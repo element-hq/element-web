@@ -19,7 +19,7 @@ import {
 } from "./MessageComposerUrlPreview";
 import { MockViewModel } from "../../../core/viewmodel";
 
-const { Default, MultipleLinks, LoadingAndFailed, WithRemoveButtons } = composeStories(stories);
+const { Default, MultipleLinks, LoadingAndFailed, WithRemoveButtons, Collapsed } = composeStories(stories);
 
 function snapshotOf(entries: MessageComposerUrlPreviewSnapshotEntry[]): MessageComposerUrlPreviewSnapshot {
     return {
@@ -139,6 +139,36 @@ describe("MessageComposerUrlPreview", () => {
     it("renders nothing when every entry is removed", () => {
         const { container } = renderView([{ status: "failed", matched_url: "https://example.com", include: false }]);
         expect(container).toBeEmptyDOMElement();
+    });
+
+    describe("collapsing", () => {
+        it("has no collapse button without toggleCollapsed", () => {
+            render(<MultipleLinks />);
+            expect(screen.queryByRole("button", { name: /URL previews/ })).not.toBeInTheDocument();
+        });
+
+        it("shows the cards with a collapse button when expanded", () => {
+            render(<WithRemoveButtons />);
+            const button = screen.getByRole("button", { name: "Collapse URL previews" });
+            expect(button).toHaveAttribute("aria-expanded", "true");
+            expect(screen.getByRole("list")).toBeVisible();
+        });
+
+        it("hides the cards but keeps the heading when collapsed", async () => {
+            const toggleCollapsed = vi.fn();
+            const { container } = render(<Collapsed toggleCollapsed={toggleCollapsed} />);
+
+            expect(screen.getByText("3 links")).toBeVisible();
+            expect(screen.queryByRole("list")).not.toBeInTheDocument();
+            expect(container).toMatchSnapshot();
+
+            const button = screen.getByRole("button", { name: "Expand URL previews" });
+            expect(button).toHaveAttribute("aria-expanded", "false");
+            await userEvent.click(button);
+
+            expect(toggleCollapsed).toHaveBeenCalledTimes(1);
+            expect(screen.getByRole("list")).toBeVisible();
+        });
     });
 
     describe("focus after removing a preview with the keyboard", () => {

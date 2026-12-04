@@ -14,6 +14,9 @@ import { ModuleApi } from "../../../modules/Api";
 import dis from "../../../dispatcher/dispatcher";
 import { Action } from "../../../dispatcher/actions";
 import { type FocusComposerPayload } from "../../../dispatcher/payloads/FocusComposerPayload";
+import { useSettingValue } from "../../../hooks/useSettings";
+import SettingsStore from "../../../settings/SettingsStore";
+import { SettingLevel } from "../../../settings/SettingLevel";
 
 export function MessageComposerUrlPreviewWrapper({
     urlPreviewVm: vm,
@@ -25,13 +28,24 @@ export function MessageComposerUrlPreviewWrapper({
     const { roomId, timelineRenderingType } = useScopedRoomContext("showUrlPreview", "roomId", "timelineRenderingType");
     const { content } = useViewModel(vm);
 
+    const collapsed = useSettingValue("composerUrlPreviewCollapsed");
+    const toggleCollapsed = useCallback((): void => {
+        void SettingsStore.setValue("composerUrlPreviewCollapsed", null, SettingLevel.DEVICE, !collapsed);
+    }, [collapsed]);
+
     // Removing the last preview leaves focus nowhere, so put it back in this timeline's composer
     const focusComposer = useCallback((): void => {
         dis.dispatch<FocusComposerPayload>({ action: Action.FocusAComposer, context: timelineRenderingType });
     }, [timelineRenderingType]);
 
     const makeDefaultComposer = (): JSX.Element => (
-        <MessageComposerUrlPreviewView vm={vm} removePreview={vm.removePreview} onAllRemoved={focusComposer} />
+        <MessageComposerUrlPreviewView
+            vm={vm}
+            removePreview={vm.removePreview}
+            onAllRemoved={focusComposer}
+            collapsed={collapsed}
+            toggleCollapsed={toggleCollapsed}
+        />
     );
 
     const customComponent = moduleApi.customComponents.renderComposerPreview(

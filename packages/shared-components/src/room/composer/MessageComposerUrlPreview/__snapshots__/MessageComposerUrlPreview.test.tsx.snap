@@ -1,5 +1,235 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
+exports[`MessageComposerUrlPreview > collapsing > hides the cards but keeps the heading when collapsed 1`] = `
+<div>
+  <div
+    style="max-width: 480px;"
+  >
+    <div
+      class="MessageComposerUrlPreview-module_wrapper"
+    >
+      <div
+        class="MessageComposerUrlPreview-module_header"
+      >
+        <div
+          class="_typography_6v6n8_153 _font-body-sm-semibold_6v6n8_36 MessageComposerUrlPreview-module_heading"
+        >
+          3 links
+        </div>
+        <div
+          class="MessageComposerUrlPreview-module_headerActions"
+        >
+          <button
+            class="_typography_6v6n8_153 MessageComposerUrlPreview-module_clearAll"
+          >
+            Clear all
+          </button>
+          <button
+            aria-controls="react-use-id-1"
+            aria-expanded="false"
+            aria-label="Expand URL previews"
+            class="_icon-button_1215g_8 MessageComposerUrlPreview-module_collapse MessageComposerUrlPreview-module_collapsed"
+            data-kind="primary"
+            role="button"
+            style="--cpd-icon-button-size: 28px;"
+            tabindex="0"
+          >
+            <div
+              class="_indicator-icon_j097f_17"
+              style="--cpd-icon-button-size: 100%;"
+            >
+              <svg
+                aria-hidden="true"
+                fill="currentColor"
+                height="1em"
+                viewBox="0 0 24 24"
+                width="1em"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M12 14.95q-.2 0-.375-.062a.9.9 0 0 1-.325-.213l-4.6-4.6a.95.95 0 0 1-.275-.7q0-.425.275-.7a.95.95 0 0 1 .7-.275q.425 0 .7.275l3.9 3.9 3.9-3.9a.95.95 0 0 1 .7-.275q.425 0 .7.275a.95.95 0 0 1 .275.7.95.95 0 0 1-.275.7l-4.6 4.6q-.15.15-.325.212a1.1 1.1 0 0 1-.375.063"
+                />
+              </svg>
+            </div>
+          </button>
+        </div>
+      </div>
+      <ul
+        class="MessageComposerUrlPreview-module_list"
+        hidden=""
+        id="react-use-id-1"
+      >
+        <li
+          class="MessageComposerUrlPreview-module_card"
+        >
+          <div
+            class="MessageComposerUrlPreview-module_thumbnail MessageComposerUrlPreview-module_thumbnailImage"
+          >
+            <img
+              alt=""
+              src="/static/wideImage.png"
+            />
+          </div>
+          <div
+            class="MessageComposerUrlPreview-module_text"
+          >
+            <a
+              class="_typography_6v6n8_153 _font-body-md-semibold_6v6n8_55 MessageComposerUrlPreview-module_title"
+              href="https://www.bbc.co.uk/news/business-56559073"
+              rel="noreferrer noopener"
+              target="_blank"
+            >
+              UK economy rebounds as Covid restrictions ease
+            </a>
+            <span
+              class="_typography_6v6n8_153 _font-body-sm-regular_6v6n8_31 MessageComposerUrlPreview-module_host"
+            >
+              bbc.co.uk
+            </span>
+          </div>
+          <button
+            aria-label="Remove URL preview"
+            class="_icon-button_1215g_8 MessageComposerUrlPreview-module_removePreview"
+            data-kind="primary"
+            role="button"
+            style="--cpd-icon-button-size: 28px;"
+            tabindex="0"
+          >
+            <div
+              class="_indicator-icon_j097f_17"
+              style="--cpd-icon-button-size: 100%;"
+            >
+              <svg
+                aria-hidden="true"
+                fill="currentColor"
+                height="1em"
+                viewBox="0 0 24 24"
+                width="1em"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M6.293 6.293a1 1 0 0 1 1.414 0L12 10.586l4.293-4.293a1 1 0 1 1 1.414 1.414L13.414 12l4.293 4.293a1 1 0 0 1-1.414 1.414L12 13.414l-4.293 4.293a1 1 0 0 1-1.414-1.414L10.586 12 6.293 7.707a1 1 0 0 1 0-1.414"
+                />
+              </svg>
+            </div>
+          </button>
+        </li>
+        <li
+          class="MessageComposerUrlPreview-module_card"
+        >
+          <div
+            class="MessageComposerUrlPreview-module_thumbnail MessageComposerUrlPreview-module_thumbnailLogo"
+          >
+            <img
+              alt=""
+              src="/static/element.png"
+            />
+          </div>
+          <div
+            class="MessageComposerUrlPreview-module_text"
+          >
+            <a
+              class="_typography_6v6n8_153 _font-body-md-semibold_6v6n8_55 MessageComposerUrlPreview-module_title"
+              href="https://github.com/element-hq/element-web/issues/12490"
+              rel="noreferrer noopener"
+              target="_blank"
+            >
+              filepanel is missing entries · Issue #12490
+            </a>
+            <span
+              class="_typography_6v6n8_153 _font-body-sm-regular_6v6n8_31 MessageComposerUrlPreview-module_host"
+            >
+              github.com
+            </span>
+          </div>
+          <button
+            aria-label="Remove URL preview"
+            class="_icon-button_1215g_8 MessageComposerUrlPreview-module_removePreview"
+            data-kind="primary"
+            role="button"
+            style="--cpd-icon-button-size: 28px;"
+            tabindex="0"
+          >
+            <div
+              class="_indicator-icon_j097f_17"
+              style="--cpd-icon-button-size: 100%;"
+            >
+              <svg
+                aria-hidden="true"
+                fill="currentColor"
+                height="1em"
+                viewBox="0 0 24 24"
+                width="1em"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M6.293 6.293a1 1 0 0 1 1.414 0L12 10.586l4.293-4.293a1 1 0 1 1 1.414 1.414L13.414 12l4.293 4.293a1 1 0 0 1-1.414 1.414L12 13.414l-4.293 4.293a1 1 0 0 1-1.414-1.414L10.586 12 6.293 7.707a1 1 0 0 1 0-1.414"
+                />
+              </svg>
+            </div>
+          </button>
+        </li>
+        <li
+          class="MessageComposerUrlPreview-module_card"
+        >
+          <div
+            class="MessageComposerUrlPreview-module_thumbnail MessageComposerUrlPreview-module_thumbnailImage"
+          >
+            <img
+              alt=""
+              src="/static/tallImage.png"
+            />
+          </div>
+          <div
+            class="MessageComposerUrlPreview-module_text"
+          >
+            <a
+              class="_typography_6v6n8_153 _font-body-md-semibold_6v6n8_55 MessageComposerUrlPreview-module_title"
+              href="https://nextcloud.com/s/frog"
+              rel="noreferrer noopener"
+              target="_blank"
+            >
+              Frog.jpg
+            </a>
+            <span
+              class="_typography_6v6n8_153 _font-body-sm-regular_6v6n8_31 MessageComposerUrlPreview-module_host"
+            >
+              nextcloud.com
+            </span>
+          </div>
+          <button
+            aria-label="Remove URL preview"
+            class="_icon-button_1215g_8 MessageComposerUrlPreview-module_removePreview"
+            data-kind="primary"
+            role="button"
+            style="--cpd-icon-button-size: 28px;"
+            tabindex="0"
+          >
+            <div
+              class="_indicator-icon_j097f_17"
+              style="--cpd-icon-button-size: 100%;"
+            >
+              <svg
+                aria-hidden="true"
+                fill="currentColor"
+                height="1em"
+                viewBox="0 0 24 24"
+                width="1em"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M6.293 6.293a1 1 0 0 1 1.414 0L12 10.586l4.293-4.293a1 1 0 1 1 1.414 1.414L13.414 12l4.293 4.293a1 1 0 0 1-1.414 1.414L12 13.414l-4.293 4.293a1 1 0 0 1-1.414-1.414L10.586 12 6.293 7.707a1 1 0 0 1 0-1.414"
+                />
+              </svg>
+            </div>
+          </button>
+        </li>
+      </ul>
+    </div>
+  </div>
+</div>
+`;
+
 exports[`MessageComposerUrlPreview > renders a card per link, with the image, site logo or link icon 1`] = `
 <div>
   <div
@@ -19,6 +249,7 @@ exports[`MessageComposerUrlPreview > renders a card per link, with the image, si
       </div>
       <ul
         class="MessageComposerUrlPreview-module_list"
+        id="react-use-id-1"
       >
         <li
           class="MessageComposerUrlPreview-module_card"
@@ -169,6 +400,7 @@ exports[`MessageComposerUrlPreview > renders a preview with an image 1`] = `
       </div>
       <ul
         class="MessageComposerUrlPreview-module_list"
+        id="react-use-id-1"
       >
         <li
           class="MessageComposerUrlPreview-module_card"
@@ -224,6 +456,7 @@ exports[`MessageComposerUrlPreview > renders loading and failed entries 1`] = `
       </div>
       <ul
         class="MessageComposerUrlPreview-module_list"
+        id="react-use-id-1"
       >
         <li
           class="MessageComposerUrlPreview-module_card"

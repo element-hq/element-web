@@ -5,7 +5,7 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
-import React, { type JSX } from "react";
+import React, { type JSX, useState } from "react";
 import { fn } from "storybook/test";
 import type { Meta, StoryFn } from "@storybook/react-vite";
 
@@ -25,12 +25,23 @@ type MessageComposerUrlPreviewWrapperProps = Pick<MessageComposerUrlPreviewSnaps
      * Set to render the remove buttons and the "Clear all" button, as the app does.
      */
     removePreview?: (url: string) => void;
+    /**
+     * Whether the cards start hidden.
+     */
+    collapsed?: boolean;
+    /**
+     * Set to render the collapse button, as the app does. The story keeps the collapsed state itself.
+     */
+    toggleCollapsed?: () => void;
 };
 
 const MessageComposerUrlPreviewViewWrapperImpl = ({
     removePreview,
     entries,
+    collapsed: initiallyCollapsed = false,
+    toggleCollapsed,
 }: MessageComposerUrlPreviewWrapperProps): JSX.Element | null => {
+    const [collapsed, setCollapsed] = useState(initiallyCollapsed);
     const vm = useMockedViewModel(
         {
             entries,
@@ -42,7 +53,18 @@ const MessageComposerUrlPreviewViewWrapperImpl = ({
     );
     return (
         <div style={{ maxWidth: 480 }}>
-            <MessageComposerUrlPreviewView vm={vm} removePreview={removePreview} />
+            <MessageComposerUrlPreviewView
+                vm={vm}
+                removePreview={removePreview}
+                collapsed={collapsed}
+                toggleCollapsed={
+                    toggleCollapsed &&
+                    (() => {
+                        toggleCollapsed();
+                        setCollapsed(!collapsed);
+                    })
+                }
+            />
         </div>
     );
 };
@@ -168,11 +190,21 @@ LoadingAndFailed.args = {
 };
 
 /**
- * Passing `removePreview`, as the app does, adds a remove button to each card and a "Clear all" button to the
- * heading.
+ * Passing `removePreview` and `toggleCollapsed`, as the app does, adds a remove button to each card, and a
+ * "Clear all" button and a collapse button to the heading.
  */
 export const WithRemoveButtons = Template.bind({});
 WithRemoveButtons.args = {
     entries: [imageEntry, logoEntry, tallImageEntry],
     removePreview: fn(),
+    toggleCollapsed: fn(),
+};
+
+/**
+ * Collapsed, only the heading is shown. The collapse button points up to show the cards again.
+ */
+export const Collapsed = Template.bind({});
+Collapsed.args = {
+    ...WithRemoveButtons.args,
+    collapsed: true,
 };

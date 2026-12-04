@@ -5,11 +5,12 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
-import React, { type JSX, type Ref, useCallback, useEffect, useMemo, useRef } from "react";
+import React, { type JSX, type Ref, useCallback, useEffect, useId, useMemo, useRef } from "react";
 import { IconButton, InlineSpinner, Text, Tooltip } from "@vector-im/compound-web";
 import classNames from "classnames";
 import LinkIcon from "@vector-im/compound-design-tokens/assets/web/icons/link";
 import CloseIcon from "@vector-im/compound-design-tokens/assets/web/icons/close";
+import ChevronDownIcon from "@vector-im/compound-design-tokens/assets/web/icons/chevron-down";
 
 import { type UrlPreview } from "shared-types";
 import styles from "./MessageComposerUrlPreview.module.css";
@@ -77,6 +78,14 @@ export interface MessageComposerUrlPreviewProps {
      * the page. Lets the app move focus back to the composer rather than leaving it nowhere.
      */
     onAllRemoved?: () => void;
+    /**
+     * Whether the cards are hidden, leaving only the heading. Defaults to false.
+     */
+    collapsed?: boolean;
+    /**
+     * Function to call to show or hide the cards. The collapse button is only shown when this is set.
+     */
+    toggleCollapsed?: () => void;
     /**
      * Extra CSS classes to apply to the component.
      */
@@ -211,15 +220,20 @@ function UrlPreviewEntry({
  * Removing a preview removes its focused button from the page. Focus then moves to the remove button of the
  * card that takes its place, or of the last card, so keyboard users stay in the list. When no cards are left
  * `onAllRemoved` is called instead.
+ *
+ * When `toggleCollapsed` is set, the heading has a button to hide the cards, leaving only the heading.
  */
 export function MessageComposerUrlPreviewView({
     vm,
     className,
     removePreview,
     onAllRemoved,
+    collapsed = false,
+    toggleCollapsed,
 }: MessageComposerUrlPreviewProps): JSX.Element | null {
     const { translate: _t } = useI18n();
     const { entries } = useViewModel(vm);
+    const listId = useId();
     const links = useMemo(() => entries.filter((entry) => entry.include), [entries]);
 
     const removeButtons = useRef(new Map<string, HTMLButtonElement>());
@@ -260,20 +274,38 @@ export function MessageComposerUrlPreviewView({
                 <Text as="div" size="sm" weight="semibold" className={styles.heading}>
                     {_t("composer|url_preview|n_links", { count: links.length })}
                 </Text>
-                {removePreview && (
-                    <Text
-                        as="button"
-                        type="button"
-                        size="sm"
-                        weight="medium"
-                        className={styles.clearAll}
-                        onClick={clearAll}
-                    >
-                        {_t("composer|url_preview|clear_all")}
-                    </Text>
+                {(removePreview || toggleCollapsed) && (
+                    <div className={styles.headerActions}>
+                        {removePreview && (
+                            <Text
+                                as="button"
+                                type="button"
+                                size="sm"
+                                weight="medium"
+                                className={styles.clearAll}
+                                onClick={clearAll}
+                            >
+                                {_t("composer|url_preview|clear_all")}
+                            </Text>
+                        )}
+                        {toggleCollapsed && (
+                            <IconButton
+                                size="28px"
+                                className={classNames(styles.collapse, { [styles.collapsed]: collapsed })}
+                                onClick={toggleCollapsed}
+                                aria-expanded={!collapsed}
+                                aria-controls={listId}
+                                aria-label={
+                                    collapsed ? _t("composer|url_preview|expand") : _t("composer|url_preview|collapse")
+                                }
+                            >
+                                <ChevronDownIcon aria-hidden={true} />
+                            </IconButton>
+                        )}
+                    </div>
                 )}
             </div>
-            <ul className={styles.list}>
+            <ul id={listId} className={styles.list} hidden={collapsed}>
                 {links.map((entry) => (
                     <UrlPreviewEntry
                         key={entry.matched_url}

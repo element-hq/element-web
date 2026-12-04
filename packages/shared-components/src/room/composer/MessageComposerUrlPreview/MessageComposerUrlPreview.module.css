@@ -19,13 +19,35 @@
     gap: var(--cpd-space-4x);
 }
 
+.headerActions {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: var(--cpd-space-2x);
+}
+
+/* Points down while the cards are shown, as collapsing moves them down into the composer. */
+.collapse svg {
+    transition: rotate 300ms ease;
+}
+
+.collapse.collapsed svg {
+    rotate: 180deg;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .collapse svg {
+        transition: none;
+    }
+}
+
 .heading {
     color: var(--cpd-color-text-secondary);
     text-transform: uppercase;
     letter-spacing: 0.04em;
 }
 
-.list {
+.list:not([hidden]) {
     display: flex;
     flex-direction: column;
     gap: var(--cpd-space-2x);
