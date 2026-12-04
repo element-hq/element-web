@@ -6,7 +6,7 @@
  */
 
 import { logger } from "matrix-js-sdk/src/logger";
-import React, { type JSX, useState } from "react";
+import React, { type JSX, useContext, useState } from "react";
 import { Button, Separator } from "@vector-im/compound-web";
 import ComputerIcon from "@vector-im/compound-design-tokens/assets/web/icons/computer";
 
@@ -28,6 +28,8 @@ import { KeyStoragePanel } from "../../encryption/KeyStoragePanel";
 import { DeviceListener, CurrentDeviceEvents, type DeviceState } from "../../../../../device-listener";
 import { useKeyStoragePanelViewModel } from "../../../../viewmodels/settings/encryption/KeyStoragePanelViewModel";
 import { SettingsHeader } from "../../SettingsHeader";
+import MatrixClientContext  from "../../../../../contexts/MatrixClientContext";
+import {useAsyncMemo} from "../../../../../hooks/useAsyncMemo";
 
 /**
  * The state in the encryption settings tab.
@@ -97,6 +99,16 @@ export function EncryptionUserSettingsTab({
 
     const { isEnabled: isBackupEnabled } = useKeyStoragePanelViewModel();
 
+    const matrixClient = useContext(MatrixClientContext);
+    const hasRecoveryKey = useAsyncMemo<boolean | undefined>(
+        async () => {
+            // Check if the user has a recovery key
+            return Boolean(await matrixClient.secretStorage.getDefaultKeyId());
+        },
+        [matrixClient],
+        undefined,
+    );
+
     let content: JSX.Element;
 
     switch (state) {
@@ -152,6 +164,7 @@ export function EncryptionUserSettingsTab({
                                         onChangeRecoveryKeyClick={(setupNewKey) =>
                                             setupNewKey ? setState("set_recovery_key") : setState("change_recovery_key")
                                         }
+                                        hasRecoveryKey={hasRecoveryKey}
                                     />
                                     <Separator kind="section" />
                                     <OfflineDevice
