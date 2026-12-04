@@ -149,7 +149,7 @@ export function createClientWithCreds(creds: IMatrixClientCreds, oauthClientId?:
         roomNameGenerator,
     };
 
-    const newCli = createMatrixClient(opts);
+    const newCli = createMatrixClient(opts, creds.pickleKey);
     newCli.setGuest(Boolean(creds.guest));
 
     const notifTimelineSet = new EventTimelineSet(undefined, {
@@ -169,10 +169,12 @@ export function createClientWithCreds(creds: IMatrixClientCreds, oauthClientId?:
  *
  * @param opts - options to pass to Matrix.createClient. This will be
  *    extended with `store` and `useAuthorizationHeader` members.
+ * @param pickleKey - the session's pickle key, used to encrypt the unsent messages persisted to local storage. Without
+ *    it, they are stored unencrypted.
  *
  * @returns the newly-created MatrixClient
  */
-export function createMatrixClient(opts: ICreateClientOpts): MatrixClient {
+export function createMatrixClient(opts: ICreateClientOpts, pickleKey?: string): MatrixClient {
     const storeOpts: Partial<ICreateClientOpts> = {
         useAuthorizationHeader: true,
     };
@@ -183,6 +185,7 @@ export function createMatrixClient(opts: ICreateClientOpts): MatrixClient {
             dbName: "riot-web-sync",
             localStorage,
             workerFactory: indexeddbWorkerFactory,
+            pendingEventsKey: pickleKey ? new TextEncoder().encode(pickleKey) : undefined,
         });
     } else if (localStorage) {
         storeOpts.store = new MemoryStore({ localStorage });
