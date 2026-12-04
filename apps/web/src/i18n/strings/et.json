@@ -2553,6 +2553,10 @@
                 "recovery_requires_key_storage": "Taastamise seadistamiseks peab võtmete salvestamine olema lülitatud sisse",
                 "title": "Krüptovõtmete hoidla"
             },
+            "offline_device": {
+                "offline_device_active": "Aktiivne",
+                "offline_device_not_available": "Pole saadaval"
+            },
             "recovery": {
                 "backup_set_up_hint": "Taastevõtme muutmiseks ava menüüst <b>Seadistused → Krüptimine → Varundus</b>",
                 "backup_set_up_title": "Sinu varundus on nüüd täielikult seadistatud",
@@ -4063,6 +4067,7 @@
             "capability": "<b>%(capability)s</b> võimekus",
             "change_avatar_active_room": "Muuda oma aktiivse jututoa tunnuspilti",
             "change_avatar_this_room": "Muuda selle jututoa tunnuspilti",
+            "change_encryption_this_room": "Lülita krüptimine selles jututoas sisse",
             "change_name_active_room": "Muuda oma aktiivse jututoa nime",
             "change_name_this_room": "Muuda selle jututoa nime",
             "change_topic_active_room": "Muuda oma aktiivse jututoa teemat",
@@ -4106,7 +4111,9 @@
             "send_text_messages_this_room": "Saada selles jututoas oma nimel tekstisõnumeid",
             "specific_room": "Ülaltoodu, aga samuti <Room /> jututoas",
             "switch_room": "Vaheta vaadatavat jututuba",
-            "switch_room_message_user": "Muuda jututuba, sõnumit või kasutajat, mida hetkel vaatad"
+            "switch_room_message_user": "Muuda jututuba, sõnumit või kasutajat, mida hetkel vaatad",
+            "upgrade_room_active_room": "Uuenda oma aktiivset jututuba",
+            "upgrade_room_this_room": "Uuenda seda jututuba"
         },
         "close_to_view_right_panel": "Sellel paneelil kuvamiseks sulge see vidin",
         "context_menu": {
