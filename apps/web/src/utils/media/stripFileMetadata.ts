@@ -5,15 +5,16 @@ SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
 Please see LICENSE files in the repository root for full details.
 */
 
+import { MetadataStripError } from "./MetadataStripError";
 import { stripBmpMetadata } from "./stripBmpMetadata";
 import { stripFlacMetadata } from "./stripFlacMetadata";
 import { stripGifMetadata } from "./stripGifMetadata";
 import { stripIsobmffMetadata } from "./stripIsobmffMetadata";
 import { stripJpegMetadata } from "./stripJpegMetadata";
 import { stripJxlMetadata } from "./stripJxlMetadata";
-import { MetadataStripError } from "./MetadataStripError";
 import { stripMp3Metadata } from "./stripMp3Metadata";
 import { stripPngMetadata } from "./stripPngMetadata";
+import { stripSvgMetadata } from "./stripSvgMetadata";
 import { stripTiffMetadata } from "./stripTiffMetadata";
 import { stripWavMetadata } from "./stripWavMetadata";
 import { stripWebpMetadata } from "./stripWebpMetadata";
@@ -21,12 +22,8 @@ import { stripWebpMetadata } from "./stripWebpMetadata";
 type StripImplementation = (file: File) => Promise<File>;
 
 /**
- * The stripper for each supported MIME type. Only image, video and audio types are listed: other files are
- * sent exactly as they are.
- * Known omissions:
- * + SVG
- * + Video files other than MP4, QuickTime and 3GP
- * + Audio files other than M4A, MP3, FLAC and WAV
+ * The stripper for each supported MIME type. Only types which the upload dialog previews (images, video and
+ * audio) are listed: other files are sent exactly as they are.
  */
 const STRIP_IMPLEMENTATIONS = new Map<string, StripImplementation>([
     ["image/jpeg", stripJpegMetadata],
@@ -39,6 +36,8 @@ const STRIP_IMPLEMENTATIONS = new Map<string, StripImplementation>([
     ["image/bmp", stripBmpMetadata],
     ["image/x-bmp", stripBmpMetadata],
     ["image/x-ms-bmp", stripBmpMetadata],
+    // Embedded images are stripped with the same rules as uploaded ones.
+    ["image/svg+xml", (file) => stripSvgMetadata(file, stripFileMetadata)],
     ["image/heic", stripIsobmffMetadata],
     ["image/heic-sequence", stripIsobmffMetadata],
     ["image/heif", stripIsobmffMetadata],
@@ -74,8 +73,9 @@ export function canStripFileMetadata(mimeType: string): boolean {
 
 /**
  * Removes metadata which could identify the sender, such as location, device, timestamps and authorship,
- * from an image, video or audio file. The media itself is never re-encoded, and the orientation, colour and HDR
- * information needed to display an image correctly are kept.
+ * from an image, video or audio file. The media itself is never re-encoded (an SVG is re-serialised, which
+ * doesn't change what it draws), and the orientation, colour and HDR information needed to display it
+ * correctly are kept.
  *
  * The format is chosen from `file.type`; files of other types are returned unchanged.
  *
