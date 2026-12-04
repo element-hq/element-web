@@ -410,6 +410,10 @@ test.describe("Knock into a knock_restricted room", () => {
     }) => {
         await bot.inviteUser(spaceId, user.userId);
         await app.client.joinRoom(spaceId);
+        // Wait for the space join to sync, otherwise the room still looks knock-only
+        await expect
+            .poll(() => app.client.evaluate((cli, id) => cli.getRoom(id)?.getMyMembership(), spaceId))
+            .toBe("join");
 
         await app.viewRoomById(room.roomId);
 
