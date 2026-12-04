@@ -41,10 +41,11 @@ jobs:
                     - name: Analyse Dead Code
                       install: normal
                       command: "lint:knip"
-                    # strictPeerDependencies only applies when the lockfile is re-resolved, so check it as-is too
-                    - name: Peer Dependencies Check
+                    # strictPeerDependencies only applies when the lockfile is re-resolved, so check it as-is too,
+                    # and check the lockfile is deduplicated so updates outside Renovate don't add duplicate packages
+                    - name: Dependencies Check
                       install: normal
-                      command: "lint:peers"
+                      command: "lint:deps"
                     - name: Rethemendex Check
                       command: "rethemendex"
                       assert-diff: true

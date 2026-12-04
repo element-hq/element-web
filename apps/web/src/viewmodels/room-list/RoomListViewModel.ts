@@ -23,11 +23,8 @@ import { type ViewRoomDeltaPayload } from "../../dispatcher/payloads/ViewRoomDel
 import { type ViewRoomPayload } from "../../dispatcher/payloads/ViewRoomPayload";
 import { type RoomListSectionsCollapseStateChangedPayload } from "../../dispatcher/payloads/RoomListSectionsCollapseStateChangedPayload";
 import type SpaceStore from "../../stores/spaces/SpaceStore";
-import RoomListStoreV3, {
-    RoomListStoreV3Event,
-    type RoomsResult,
-    type Section,
-} from "../../stores/room-list-v3/RoomListStoreV3";
+import type RoomListStoreV3 from "../../stores/room-list-v3/RoomListStoreV3";
+import { RoomListStoreV3Event, type RoomsResult, type Section } from "../../stores/room-list-v3/RoomListStoreV3";
 import { FilterEnum } from "../../stores/room-list-v3/skip-list/filters";
 import {
     RoomNotificationStateStore,
@@ -71,6 +68,7 @@ interface RoomListViewModelProps {
     client: MatrixClient;
     roomViewStore: RoomViewStore;
     spaceStore: SpaceStore;
+    roomListStore: RoomListStoreV3;
 }
 
 const filterKeyToIdMap: Map<FilterEnum, FilterId> = new Map([
@@ -243,7 +241,7 @@ export class RoomListViewModel
 
         // Get initial rooms
         const filterKeys = activeFilter !== undefined ? [activeFilter] : undefined;
-        const roomsResult = RoomListStoreV3.instance.getSortedRoomsInActiveSpace(filterKeys);
+        const roomsResult = props.roomListStore.getSortedRoomsInActiveSpace(filterKeys);
         const canCreateRoom = hasCreateRoomRights(props.client, activeSpace);
 
         const filterIds = getVisibleFilterIds();
@@ -256,7 +254,7 @@ export class RoomListViewModel
 
         super(props, {
             // Initial view state - start with empty, will populate in async init
-            isLoadingRooms: RoomListStoreV3.instance.isLoadingRooms,
+            isLoadingRooms: props.roomListStore.isLoadingRooms,
             isRoomListEmpty,
             filterIds,
             activeFilterId: activeFilter !== undefined ? filterKeyToIdMap.get(activeFilter) : undefined,
@@ -279,20 +277,20 @@ export class RoomListViewModel
         this.updateRoomsMap(roomsResult);
 
         // Subscribe to room list updates
-        this.disposables.trackListener(RoomListStoreV3.instance, RoomListStoreV3Event.ListsUpdate, this.onListsUpdate);
+        this.disposables.trackListener(this.props.roomListStore, RoomListStoreV3Event.ListsUpdate, this.onListsUpdate);
 
         // Subscribe to room list loaded
-        this.disposables.trackListener(RoomListStoreV3.instance, RoomListStoreV3Event.ListsLoaded, this.onListsLoaded);
+        this.disposables.trackListener(this.props.roomListStore, RoomListStoreV3Event.ListsLoaded, this.onListsLoaded);
 
         // Subscribe to section creation
         this.disposables.trackListener(
-            RoomListStoreV3.instance,
+            this.props.roomListStore,
             RoomListStoreV3Event.SectionCreated,
             this.onSectionCreated as (...args: unknown[]) => void,
         );
 
         // Subscribe to room tagging
-        this.disposables.trackListener(RoomListStoreV3.instance, RoomListStoreV3Event.RoomTagged, this.onRoomTagged);
+        this.disposables.trackListener(this.props.roomListStore, RoomListStoreV3Event.RoomTagged, this.onRoomTagged);
 
         // Recompute the "unread activity below" toast when room notification state
         // changes (e.g. a room below the fold becomes unread, or is marked read).
@@ -439,7 +437,7 @@ export class RoomListViewModel
 
         // Update rooms result with new filter
         const filterKeys = this.activeFilter !== undefined ? [this.activeFilter] : undefined;
-        this.roomsResult = RoomListStoreV3.instance.getSortedRoomsInActiveSpace(filterKeys);
+        this.roomsResult = this.props.roomListStore.getSortedRoomsInActiveSpace(filterKeys);
 
         // Update roomsMap immediately before clearing VMs
         this.updateRoomsMap(this.roomsResult);
@@ -456,7 +454,7 @@ export class RoomListViewModel
         this.activeFilter = undefined;
         persistFilter(undefined);
         this.clearViewModels();
-        this.roomsResult = RoomListStoreV3.instance.getSortedRoomsInActiveSpace();
+        this.roomsResult = this.props.roomListStore.getSortedRoomsInActiveSpace();
         this.updateRoomsMap(this.roomsResult);
         this.snapshot.merge({ filterIds: getVisibleFilterIds() });
         void this.updateRoomListData();
@@ -538,6 +536,7 @@ export class RoomListViewModel
             viewModel = new RoomListItemViewModel({
                 room,
                 client: this.props.client,
+                roomListStore: this.props.roomListStore,
             });
 
             this.roomItemViewModels.set(roomId, viewModel);
@@ -555,6 +554,7 @@ export class RoomListViewModel
             title: getSectionTitle(tag),
             spaceId: this.roomsResult.spaceId,
             onToggleExpanded: () => this.updateRoomListData(),
+            roomListStore: this.props.roomListStore,
         });
         this.roomSectionHeaderViewModels.set(tag, viewModel);
         return viewModel;
@@ -870,7 +870,7 @@ export class RoomListViewModel
         const oldSpaceId = this.roomsResult.spaceId;
 
         // Refresh room data from store
-        this.roomsResult = RoomListStoreV3.instance.getSortedRoomsInActiveSpace(filterKeys);
+        this.roomsResult = this.props.roomListStore.getSortedRoomsInActiveSpace(filterKeys);
         const newSpaceId = this.roomsResult.spaceId;
 
         // Detect space change
@@ -996,7 +996,7 @@ export class RoomListViewModel
         scrollToSectionTag: string | undefined = undefined,
     ): Promise<void> {
         // Store is still loading rooms - don't update the list yet, we'll get another update when loading finishes
-        if (RoomListStoreV3.instance.isLoadingRooms) return;
+        if (this.props.roomListStore.isLoadingRooms) return;
 
         // Determine the room ID to use for calculations
         // Use override if provided (e.g., during space changes), otherwise fall back to RoomViewStore
@@ -1054,7 +1054,7 @@ export class RoomListViewModel
 
         const activeFilterId = this.activeFilter !== undefined ? filterKeyToIdMap.get(this.activeFilter) : undefined;
         const isRoomListEmpty = roomsResult.sections.every((section) => section.rooms.length === 0);
-        const isLoadingRooms = RoomListStoreV3.instance.isLoadingRooms;
+        const isLoadingRooms = this.props.roomListStore.isLoadingRooms;
         const previousSections = this.snapshot.current.sections;
 
         // Single atomic snapshot update
@@ -1075,7 +1075,7 @@ export class RoomListViewModel
         this.updateUnreadActivityBelow();
 
         // Ensure the room list updates its filters based on the new rooms data
-        RoomListStoreV3.instance.updateRoomSkipList();
+        this.props.roomListStore.updateRoomSkipList();
 
         // The list has settled, so a scroll waiting on a space switch can now happen.
         void this.retryScrollRoomIntoView();
@@ -1126,7 +1126,7 @@ export class RoomListViewModel
     public onSectionCreated = (tag: string): void => {
         // Refresh roomsResult so the new section lands in the same snapshot as the scroll-to.
         const filterKeys = this.activeFilter !== undefined ? [this.activeFilter] : undefined;
-        this.roomsResult = RoomListStoreV3.instance.getSortedRoomsInActiveSpace(filterKeys);
+        this.roomsResult = this.props.roomListStore.getSortedRoomsInActiveSpace(filterKeys);
         this.updateRoomsMap(this.roomsResult);
         void this.updateRoomListData(false, null, tag);
         this.showToast("section_created");
@@ -1170,10 +1170,10 @@ export class RoomListViewModel
     }
 
     public changeSectionOrder = async (sourceTag: string, targetTag: string): Promise<void> => {
-        await RoomListStoreV3.instance.reorderSection(sourceTag, targetTag);
+        await this.props.roomListStore.reorderSection(sourceTag, targetTag);
         // Scroll to the section after it moved
         const filterKeys = this.activeFilter !== undefined ? [this.activeFilter] : undefined;
-        this.roomsResult = RoomListStoreV3.instance.getSortedRoomsInActiveSpace(filterKeys);
+        this.roomsResult = this.props.roomListStore.getSortedRoomsInActiveSpace(filterKeys);
         this.updateRoomsMap(this.roomsResult);
         void this.updateRoomListData(false, null, sourceTag);
     };
