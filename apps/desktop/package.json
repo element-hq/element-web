@@ -35,7 +35,6 @@
         "lint:types:node": "tsc --noEmit -p tsconfig.node.json",
         "lint:types:test": "tsc --noEmit -p playwright/tsconfig.json",
         "lint:types:scripts": "tsc --noEmit -p scripts/tsconfig.json",
-        "build:32": "nx build --ia32",
         "build:64": "nx build --x64",
         "build:universal": "nx build --universal",
         "build": "nx build --",
