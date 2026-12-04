@@ -78,4 +78,48 @@ describe("SetStatusView", () => {
         expect(screen.getByRole("combobox")).toBeInTheDocument();
         expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
     });
+
+    describe("menu variant", () => {
+        const trigger = (): HTMLElement => screen.getByRole("button", { name: "What's your status?" });
+
+        it("shows the statuses as a menu", async () => {
+            const vm = new SetStatusViewModel({});
+            render(<SetStatusView vm={vm} variant="menu" />);
+            expect(trigger()).toHaveAttribute("aria-haspopup", "menu");
+
+            await userEvent.click(trigger());
+
+            expect(screen.getByRole("menu", { name: "What's your status?" })).toBeInTheDocument();
+            expect(screen.getByRole("menuitem", { name: "🌴Away" })).toBeInTheDocument();
+        });
+
+        it("sets a preset status", async () => {
+            const vm = new SetStatusViewModel({});
+            render(<SetStatusView vm={vm} variant="menu" />);
+
+            await userEvent.click(trigger());
+            await userEvent.click(screen.getByRole("menuitem", { name: "🌴Away" }));
+
+            expect(vm.setStatus).toHaveBeenCalledWith({ emoji: "🌴", text: "Away" });
+        });
+
+        it("opens the custom editor from the menu", async () => {
+            const vm = new SetStatusViewModel({});
+            render(<SetStatusView vm={vm} variant="menu" />);
+
+            await userEvent.click(trigger());
+            await userEvent.click(screen.getByRole("menuitem", { name: "✍️Custom…" }));
+
+            expect(screen.getByRole("textbox", { name: "What's your status?" })).toBeInTheDocument();
+        });
+
+        it("does not open when disabled", async () => {
+            const vm = new SetStatusViewModel({ disabled: true });
+            render(<SetStatusView vm={vm} variant="menu" />);
+
+            await userEvent.click(trigger());
+
+            expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+        });
+    });
 });
