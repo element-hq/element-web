@@ -72,7 +72,6 @@ import { MEGOLM_ENCRYPTION_ALGORITHM } from "../../utils/crypto";
 import MatrixClientContext from "../../contexts/MatrixClientContext";
 import { type ViewUserPayload } from "../../dispatcher/payloads/ViewUserPayload.ts";
 import { CallStore } from "../../stores/CallStore.ts";
-import RoomScrollStateStore from "../../stores/RoomScrollStateStore";
 import MediaDeviceHandler, { MediaDeviceKindEnum } from "../../MediaDeviceHandler.ts";
 import Modal, { type ComponentProps } from "../../Modal.tsx";
 import ErrorDialog from "../views/dialogs/ErrorDialog.tsx";
@@ -375,10 +374,6 @@ describe("RoomView", () => {
             room.getUnfilteredTimelineSet().addLiveEvent(event, { addToState: false });
         });
 
-        afterEach(() => {
-            RoomScrollStateStore.setScrollState(room.roomId, null);
-        });
-
         // See https://github.com/element-hq/element-web/issues/27312
         it("stops showing a highlighted permalink when the room is viewed again without an event", async () => {
             const ref = createRef<RoomView>();
@@ -415,7 +410,7 @@ describe("RoomView", () => {
         });
 
         it("keeps a restored scroll position when the store updates without an event", async () => {
-            RoomScrollStateStore.setScrollState(room.roomId, { focussedEvent: event.getId()!, pixelOffset: 10 });
+            stores.roomScrollStateStore.setScrollState(room.roomId, { focussedEvent: event.getId()!, pixelOffset: 10 });
             const ref = createRef<RoomView>();
             await mountRoomView(ref);
             expect(ref.current!.state.initialEventId).toBe(event.getId());

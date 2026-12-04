@@ -56,7 +56,6 @@ import { ConnectionState, ElementCall } from "../models/Call";
 import { isVideoRoom } from "../utils/video-rooms";
 import { ModuleApi } from "../modules/Api";
 import ActiveWidgetStore from "./ActiveWidgetStore";
-import RoomScrollStateStore from "./RoomScrollStateStore";
 
 const NUM_JOIN_RETRY = 5;
 
@@ -458,7 +457,7 @@ export class RoomViewStore extends EventEmitter {
             // When switching to a room without an event, go back to where the user was when they last left it.
             // Viewing the current room again without an event jumps to the live timeline instead.
             if (!payload.event_id && isRoomSwitch) {
-                const scrollState = RoomScrollStateStore.getScrollState(payload.room_id);
+                const scrollState = this.stores.roomScrollStateStore.getScrollState(payload.room_id);
                 if (scrollState) {
                     newState.initialEventId = scrollState.focussedEvent;
                     newState.initialEventPixelOffset = scrollState.pixelOffset;

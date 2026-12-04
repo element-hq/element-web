@@ -65,7 +65,7 @@ import defaultDispatcher from "../../dispatcher/dispatcher";
 import * as Rooms from "../../Rooms";
 import MainSplit from "./MainSplit";
 import RightPanel from "./RightPanel";
-import RoomScrollStateStore, { type ScrollState } from "../../stores/RoomScrollStateStore";
+import { type ScrollState } from "../../stores/RoomScrollStateStore";
 import WidgetEchoStore from "../../stores/WidgetEchoStore";
 import SettingsStore from "../../settings/SettingsStore";
 import { Layout } from "../../settings/enums/Layout";
@@ -1104,7 +1104,7 @@ export class RoomView extends React.Component<IRoomProps, IRoomState> {
 
         // update the scroll map before we get unmounted
         if (this.state.roomId) {
-            RoomScrollStateStore.setScrollState(this.state.roomId, this.getScrollState());
+            this.context.roomScrollStateStore.setScrollState(this.state.roomId, this.getScrollState());
         }
 
         if (this.state.shouldPeek) {

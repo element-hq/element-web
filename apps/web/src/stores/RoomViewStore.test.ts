@@ -27,7 +27,6 @@ import {
 } from "test-utils";
 
 import { RoomViewStore } from "./RoomViewStore";
-import RoomScrollStateStore from "./RoomScrollStateStore";
 import { Action } from "../dispatcher/actions";
 import SettingsStore from "../settings/SettingsStore";
 import { SlidingSyncManager } from "../SlidingSyncManager";
@@ -424,13 +423,8 @@ describe("RoomViewStore", function () {
     });
 
     describe("initial event", () => {
-        afterEach(() => {
-            RoomScrollStateStore.setScrollState(roomId, null);
-            RoomScrollStateStore.setScrollState(roomId2, null);
-        });
-
         it("restores where the user was when switching to a room without an event", async () => {
-            RoomScrollStateStore.setScrollState(roomId2, { focussedEvent: "$saved", pixelOffset: 42 });
+            stores.roomScrollStateStore.setScrollState(roomId2, { focussedEvent: "$saved", pixelOffset: 42 });
             dis.dispatch({ action: Action.ViewRoom, room_id: roomId });
             await untilDispatch(Action.ActiveRoomChanged, dis);
 
@@ -442,7 +436,7 @@ describe("RoomViewStore", function () {
         });
 
         it("prefers the given event over where the user was", async () => {
-            RoomScrollStateStore.setScrollState(roomId, { focussedEvent: "$saved", pixelOffset: 42 });
+            stores.roomScrollStateStore.setScrollState(roomId, { focussedEvent: "$saved", pixelOffset: 42 });
 
             dis.dispatch({ action: Action.ViewRoom, room_id: roomId, event_id: "$permalink" });
             await untilDispatch(Action.ActiveRoomChanged, dis);
@@ -453,7 +447,7 @@ describe("RoomViewStore", function () {
 
         // See https://github.com/element-hq/element-web/issues/27312
         it("clears the event when viewing the current room again without an event", async () => {
-            RoomScrollStateStore.setScrollState(roomId, { focussedEvent: "$saved", pixelOffset: 42 });
+            stores.roomScrollStateStore.setScrollState(roomId, { focussedEvent: "$saved", pixelOffset: 42 });
             dis.dispatch({ action: Action.ViewRoom, room_id: roomId, event_id: "$permalink", highlighted: true });
             await untilDispatch(Action.ActiveRoomChanged, dis);
 
@@ -710,7 +704,7 @@ describe("RoomViewStore", function () {
 
         it("restores where the user was when switching to a room without an event", async () => {
             vi.spyOn(slidingSyncManager, "setRoomVisible").mockReturnValue(Promise.resolve());
-            RoomScrollStateStore.setScrollState(roomId2, { focussedEvent: "$saved", pixelOffset: 42 });
+            stores.roomScrollStateStore.setScrollState(roomId2, { focussedEvent: "$saved", pixelOffset: 42 });
 
             dis.dispatch({ action: Action.ViewRoom, room_id: roomId2 });
             // Sliding sync views the room once it has subscribed to it
@@ -721,7 +715,6 @@ describe("RoomViewStore", function () {
 
             expect(roomViewStore.getInitialEventId()).toBe("$saved");
             expect(roomViewStore.getInitialEventPixelOffset()).toBe(42);
-            RoomScrollStateStore.setScrollState(roomId2, null);
         });
 
         // Previously a regression test for an in-the-wild bug where rooms would rapidly switch forever in sliding sync mode

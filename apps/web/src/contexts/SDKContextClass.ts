@@ -33,6 +33,7 @@ import SettingController from "../settings/controllers/SettingController.ts";
 import { CallStore } from "../stores/CallStore";
 import { LatestRtcNotificationEventStore } from "../stores/LatestRtcNotificationEventStore";
 import { DocumentPipStore } from "../stores/DocumentPipStore";
+import { RoomScrollStateStore } from "../stores/RoomScrollStateStore";
 
 /**
  * A class which (mostly) lazily initialises stores as and when they are requested, ensuring they remain
@@ -84,6 +85,7 @@ export class SDKContextClass {
     protected _CallStore?: CallStore;
     protected _LatestRtcNotificationEventStore?: LatestRtcNotificationEventStore;
     protected _DocumentPipStore?: DocumentPipStore;
+    protected _RoomScrollStateStore?: RoomScrollStateStore;
 
     // Kept so that test contexts can stop listening to the dispatcher
     protected dispatcherRef?: string;
@@ -236,8 +238,15 @@ export class SDKContextClass {
         return this._DocumentPipStore;
     }
 
+    public get roomScrollStateStore(): RoomScrollStateStore {
+        this._RoomScrollStateStore ??= new RoomScrollStateStore();
+        return this._RoomScrollStateStore;
+    }
+
     public onLoggedOut(): void {
         this._UserProfilesStore = undefined;
+        // Scroll positions refer to the logged out account's rooms
+        this._RoomScrollStateStore = undefined;
         this._client = undefined;
     }
 }
