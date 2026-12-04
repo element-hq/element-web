@@ -45,6 +45,7 @@ export function MessageComposerUrlPreviewWrapper({
             onAllRemoved={focusComposer}
             collapsed={collapsed}
             toggleCollapsed={toggleCollapsed}
+            togglePreviewLimit={vm.togglePreviewLimit}
         />
     );
 

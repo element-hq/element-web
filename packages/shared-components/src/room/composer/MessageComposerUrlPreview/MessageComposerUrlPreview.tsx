@@ -6,7 +6,7 @@
  */
 
 import React, { type JSX, type Ref, useCallback, useEffect, useId, useMemo, useRef } from "react";
-import { IconButton, InlineSpinner, Text, Tooltip } from "@vector-im/compound-web";
+import { Button, IconButton, InlineSpinner, Text, Tooltip } from "@vector-im/compound-web";
 import classNames from "classnames";
 import LinkIcon from "@vector-im/compound-design-tokens/assets/web/icons/link";
 import CloseIcon from "@vector-im/compound-design-tokens/assets/web/icons/close";
@@ -51,6 +51,9 @@ export type MessageComposerUrlPreviewSnapshotEntry = MessageComposerUrlPreviewSn
     matched_url: string;
 };
 
+/** How many cards are shown before the rest are hidden behind a "Show N other previews" button. */
+export const MAX_PREVIEWS_WHEN_LIMITED = 3;
+
 /** Snapshot data for rendering a URL preview attached to the composer. */
 export interface MessageComposerUrlPreviewSnapshot {
     /** URL preview to render. */
@@ -61,6 +64,8 @@ export interface MessageComposerUrlPreviewSnapshot {
     contentLinks: Set<string>;
     /** Whether the entries have been changed by removing it */
     isModified: boolean;
+    /** Whether every card is shown, rather than only the first {@link MAX_PREVIEWS_WHEN_LIMITED}. Defaults to false. */
+    showAllPreviews?: boolean;
 }
 
 /** Props for MessageComposerUrlPreviewView. */
@@ -86,6 +91,11 @@ export interface MessageComposerUrlPreviewProps {
      * Function to call to show or hide the cards. The collapse button is only shown when this is set.
      */
     toggleCollapsed?: () => void;
+    /**
+     * Function to call to show every card, or only the first {@link MAX_PREVIEWS_WHEN_LIMITED} again. The cards
+     * are only limited when this is set, so that the hidden ones can always be shown.
+     */
+    togglePreviewLimit?: () => void;
     /**
      * Extra CSS classes to apply to the component.
      */
@@ -222,6 +232,9 @@ function UrlPreviewEntry({
  * `onAllRemoved` is called instead.
  *
  * When `toggleCollapsed` is set, the heading has a button to hide the cards, leaving only the heading.
+ *
+ * When `togglePreviewLimit` is set and there are more than {@link MAX_PREVIEWS_WHEN_LIMITED} links, only the
+ * first few cards are shown, with a button below them to show the rest.
  */
 export function MessageComposerUrlPreviewView({
     vm,
@@ -230,9 +243,10 @@ export function MessageComposerUrlPreviewView({
     onAllRemoved,
     collapsed = false,
     toggleCollapsed,
+    togglePreviewLimit,
 }: MessageComposerUrlPreviewProps): JSX.Element | null {
     const { translate: _t } = useI18n();
-    const { entries } = useViewModel(vm);
+    const { entries, showAllPreviews = false } = useViewModel(vm);
     const listId = useId();
     const links = useMemo(() => entries.filter((entry) => entry.include), [entries]);
 
@@ -267,6 +281,9 @@ export function MessageComposerUrlPreviewView({
     if (links.length === 0) {
         return null;
     }
+
+    const canLimit = togglePreviewLimit !== undefined && links.length > MAX_PREVIEWS_WHEN_LIMITED;
+    const visibleLinks = canLimit && !showAllPreviews ? links.slice(0, MAX_PREVIEWS_WHEN_LIMITED) : links;
 
     return (
         <div className={classNames(styles.wrapper, className)}>
@@ -306,7 +323,7 @@ export function MessageComposerUrlPreviewView({
                 )}
             </div>
             <ul id={listId} className={styles.list} hidden={collapsed}>
-                {links.map((entry) => (
+                {visibleLinks.map((entry) => (
                     <UrlPreviewEntry
                         key={entry.matched_url}
                         entry={entry}
@@ -318,6 +335,15 @@ export function MessageComposerUrlPreviewView({
                     />
                 ))}
             </ul>
+            {canLimit && !collapsed && (
+                <Button className={styles.limitToggle} kind="tertiary" size="md" onClick={togglePreviewLimit}>
+                    {showAllPreviews
+                        ? _t("composer|url_preview|show_fewer")
+                        : _t("composer|url_preview|show_n_more", {
+                              count: links.length - MAX_PREVIEWS_WHEN_LIMITED,
+                          })}
+                </Button>
+            )}
         </div>
     );
 }

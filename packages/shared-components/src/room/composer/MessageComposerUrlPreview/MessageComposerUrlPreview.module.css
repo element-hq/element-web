@@ -129,6 +129,13 @@
     color: var(--cpd-color-text-secondary);
 }
 
+/* Centred under the cards, as the timeline's "Show N other previews" button is. */
+.limitToggle[data-kind="tertiary"] {
+    align-self: center;
+    color: var(--cpd-color-text-action-accent);
+    text-decoration: none;
+}
+
 .removePreview {
     flex-shrink: 0;
     margin-inline-end: var(--cpd-space-3x);

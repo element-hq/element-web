@@ -19,7 +19,7 @@ import {
 } from "./MessageComposerUrlPreview";
 import { MockViewModel } from "../../../core/viewmodel";
 
-const { Default, MultipleLinks, LoadingAndFailed, WithRemoveButtons, Collapsed } = composeStories(stories);
+const { Default, MultipleLinks, LoadingAndFailed, WithRemoveButtons, Collapsed, ManyLinks } = composeStories(stories);
 
 function snapshotOf(entries: MessageComposerUrlPreviewSnapshotEntry[]): MessageComposerUrlPreviewSnapshot {
     return {
@@ -168,6 +168,38 @@ describe("MessageComposerUrlPreview", () => {
 
             expect(toggleCollapsed).toHaveBeenCalledTimes(1);
             expect(screen.getByRole("list")).toBeVisible();
+        });
+    });
+
+    describe("limiting the cards", () => {
+        it("shows only the first three cards with a button for the rest", () => {
+            render(<ManyLinks />);
+            expect(screen.getByText("5 links")).toBeInTheDocument();
+            expect(screen.getAllByRole("listitem")).toHaveLength(3);
+            expect(screen.getByRole("button", { name: "Show 2 other previews" })).toBeInTheDocument();
+        });
+
+        it("shows every card after the button is clicked, and can limit them again", async () => {
+            const togglePreviewLimit = vi.fn();
+            render(<ManyLinks togglePreviewLimit={togglePreviewLimit} />);
+
+            await userEvent.click(screen.getByRole("button", { name: "Show 2 other previews" }));
+            expect(togglePreviewLimit).toHaveBeenCalledTimes(1);
+            expect(screen.getAllByRole("listitem")).toHaveLength(5);
+
+            await userEvent.click(screen.getByRole("button", { name: "Show fewer previews" }));
+            expect(screen.getAllByRole("listitem")).toHaveLength(3);
+        });
+
+        it("shows every card without togglePreviewLimit, so none are unreachable", () => {
+            render(<ManyLinks togglePreviewLimit={undefined} />);
+            expect(screen.getAllByRole("listitem")).toHaveLength(5);
+            expect(screen.queryByRole("button", { name: /other previews/ })).not.toBeInTheDocument();
+        });
+
+        it("hides the button while collapsed", () => {
+            render(<ManyLinks collapsed={true} />);
+            expect(screen.queryByRole("button", { name: "Show 2 other previews" })).not.toBeInTheDocument();
         });
     });
 

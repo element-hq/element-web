@@ -33,6 +33,11 @@ type MessageComposerUrlPreviewWrapperProps = Pick<MessageComposerUrlPreviewSnaps
      * Set to render the collapse button, as the app does. The story keeps the collapsed state itself.
      */
     toggleCollapsed?: () => void;
+    /**
+     * Set to limit the cards to the first few, with a button to show the rest, as the app does. The story keeps
+     * the shown state itself.
+     */
+    togglePreviewLimit?: () => void;
 };
 
 const MessageComposerUrlPreviewViewWrapperImpl = ({
@@ -40,14 +45,17 @@ const MessageComposerUrlPreviewViewWrapperImpl = ({
     entries,
     collapsed: initiallyCollapsed = false,
     toggleCollapsed,
+    togglePreviewLimit,
 }: MessageComposerUrlPreviewWrapperProps): JSX.Element | null => {
     const [collapsed, setCollapsed] = useState(initiallyCollapsed);
+    const [showAllPreviews, setShowAllPreviews] = useState(false);
     const vm = useMockedViewModel(
         {
             entries,
             content: entries.map((entry) => entry.matched_url).join(" "),
             contentLinks: new Set(entries.map((entry) => entry.matched_url)),
             isModified: false,
+            showAllPreviews,
         },
         {},
     );
@@ -62,6 +70,13 @@ const MessageComposerUrlPreviewViewWrapperImpl = ({
                     (() => {
                         toggleCollapsed();
                         setCollapsed(!collapsed);
+                    })
+                }
+                togglePreviewLimit={
+                    togglePreviewLimit &&
+                    (() => {
+                        togglePreviewLimit();
+                        setShowAllPreviews(!showAllPreviews);
                     })
                 }
             />
@@ -207,4 +222,21 @@ export const Collapsed = Template.bind({});
 Collapsed.args = {
     ...WithRemoveButtons.args,
     collapsed: true,
+};
+
+/**
+ * With more than three links, as the app shows them: only the first three cards, with a button to show the rest.
+ */
+export const ManyLinks = Template.bind({});
+ManyLinks.args = {
+    entries: [
+        imageEntry,
+        logoEntry,
+        tallImageEntry,
+        plainEntry,
+        { status: "failed", matched_url: "https://example.com", include: true },
+    ],
+    removePreview: fn(),
+    toggleCollapsed: fn(),
+    togglePreviewLimit: fn(),
 };

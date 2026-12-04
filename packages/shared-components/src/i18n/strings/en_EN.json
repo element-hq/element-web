@@ -58,7 +58,12 @@
                 "one": "%(count)s link",
                 "other": "%(count)s links"
             },
-            "remove": "Remove URL preview"
+            "remove": "Remove URL preview",
+            "show_fewer": "Show fewer previews",
+            "show_n_more": {
+                "one": "Show %(count)s other preview",
+                "other": "Show %(count)s other previews"
+            }
         }
     },
     "devtools": {
