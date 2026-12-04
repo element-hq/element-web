@@ -113,6 +113,14 @@ Note, this does not affect the existing `Link new device` flow using the same MS
 
 Renders Element Call as a React component instead of a widget.
 
+## Element Call Document Picture-in-Picture (`feature_element_call_document_pip`)
+
+Offers a room header button to move an ongoing call into a floating browser window, using the browser's
+[Document Picture-in-Picture API](https://developer.mozilla.org/en-US/docs/Web/API/Document_Picture-in-Picture_API)
+(Chromium only for now). Only has an effect together with `feature_element_call_react`; otherwise Element Web's
+own in-app Picture-in-Picture is used. Element Web only: the flag is greyed out and kept off in Element Desktop,
+which does not support these windows yet.
+
 ## Remove location and other metadata from uploads (`feature_strip_upload_metadata`)
 
 Removes metadata which could identify the sender from images and audio before they are uploaded. The media itself
