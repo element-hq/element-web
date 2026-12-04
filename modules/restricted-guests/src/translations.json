@@ -34,6 +34,7 @@
         "register_dialog_title": "Request access"
     },
     "et": {
+        "guest_badge": "Külaline",
         "join_cta": "Liitu külalisena",
         "join_message": "Osalemiseks liitu jututoaga",
         "register_dialog_busy": "Loon sinu kasutajakontot...",
@@ -78,6 +79,7 @@
         "register_dialog_title": "Hozzáférés kérése"
     },
     "pl": {
+        "guest_badge": "Gość",
         "join_cta": "Dołącz jako gość",
         "join_message": "Dołącz do pokoju, aby uczestniczyć",
         "register_dialog_busy": "Tworzenie konta...",
