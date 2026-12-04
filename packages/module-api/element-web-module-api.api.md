@@ -674,13 +674,9 @@ export interface X509Api {
 
 // @public
 export interface X509ClientInitOpts {
-    signer?: (item: Uint8Array) => Promise<{
-        signature_bytes: Uint8Array;
-        certificate_chain: string;
-        signature_scheme: "RsaPssSha512";
-    }>;
+    signer?: X509SignFn;
     userVerificationCaCertsPem?: string;
-    validity?: () => number;
+    validity?: X509ValidityFn;
 }
 
 // @alpha
@@ -722,6 +718,24 @@ export type X509LoginResult = X509Result<void, X509LoginError>;
 
 // @alpha
 export type X509Result<T, E extends X509IpcError = X509IpcError> = { ok: true; data: T } | { ok: false; error: E };
+
+// @public
+export type X509SignerResult = {
+    signature_bytes: Uint8Array;
+    certificate_chain: string;
+    signature_scheme: "RsaPssSha512";
+};
+
+// @public
+export type X509SignFn = (message: Uint8Array, options: X509SignFnOptions) => Promise<X509SignerResult>;
+
+// @public
+export type X509SignFnOptions = {
+    certMatchesUserId(user_id: string, certificate_pem: string): boolean;
+};
+
+// @public
+export type X509ValidityFn = () => number;
 
 // (No @packageDocumentation comment for this package)
 
