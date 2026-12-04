@@ -125,7 +125,7 @@ describe("MessageComposerUrlPreview", () => {
         });
         expect(getByRole("button", { name: "Clear all" })).toBeDefined();
 
-        await userEvent.click(getByRole("button", { name: "Remove URL preview" }));
+        await userEvent.click(getByRole("button", { name: "Remove preview" }));
 
         expect(queryByText("This is an example!")).toBeNull();
     });
@@ -138,7 +138,7 @@ describe("MessageComposerUrlPreview", () => {
             expect(getByText("This is an example!")).toBeDefined();
         });
 
-        getByRole("button", { name: "Remove URL preview" }).focus();
+        getByRole("button", { name: "Remove preview" }).focus();
         await userEvent.keyboard("{Enter}");
 
         expect(dispatchSpy).toHaveBeenCalledWith({

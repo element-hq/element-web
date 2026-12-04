@@ -88,7 +88,7 @@ exports[`MessageComposerUrlPreview > collapsing > hides the cards but keeps the 
             </span>
           </div>
           <button
-            aria-label="Remove URL preview"
+            aria-label="Remove preview"
             class="_icon-button_1215g_8 MessageComposerUrlPreview-module_removePreview"
             data-kind="primary"
             role="button"
@@ -143,7 +143,7 @@ exports[`MessageComposerUrlPreview > collapsing > hides the cards but keeps the 
             </span>
           </div>
           <button
-            aria-label="Remove URL preview"
+            aria-label="Remove preview"
             class="_icon-button_1215g_8 MessageComposerUrlPreview-module_removePreview"
             data-kind="primary"
             role="button"
@@ -198,7 +198,7 @@ exports[`MessageComposerUrlPreview > collapsing > hides the cards but keeps the 
             </span>
           </div>
           <button
-            aria-label="Remove URL preview"
+            aria-label="Remove preview"
             class="_icon-button_1215g_8 MessageComposerUrlPreview-module_removePreview"
             data-kind="primary"
             role="button"
