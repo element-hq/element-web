@@ -268,7 +268,6 @@ catalogs:
       version: 6.0.2
 
 overrides:
-  pretty-format@30>react-is: 19.3.1
   '@types/react': ^19.2.10
   '@types/react-dom': ^19.2.3
   caniuse-lite: 1.0.30001829
@@ -276,31 +275,14 @@ overrides:
   commonmark>entities: ^8.1.0
   '@vector-im/matrix-wysiwyg>@vector-im/matrix-wysiwyg-wasm': '-'
   '@types/node': 25.9.3
-  config-file-ts: 0.2.8-rc1
   node-abi: 4.43.0
   markdown-it: ^14.3.0
-  axios@>1.0.0 <=1.16.1: ^1.16.1
-  esbuild@0 <0.28.1: 0.28.1
   vitepress>vite: 8.4.0
   '@vitest/mocker@4 <4.1.12': ^4.1.12
   nx: 24.1.0
-  svgo@3 <3.3.5: ^3.3.5
-  svgo@4 <4.1.0: ^4.1.0
-  joi@18 <18.2.4: ^18.2.4
-  '@xmldom/xmldom@>=0.7.0 <=0.8.14': 0.8.15
-  colord@2 <2.9.4: ^2.9.4
-  fflate@>=0.4.5 <0.4.9: 0.4.9
-  fast-uri@3 <3.1.6: ^3.1.6
-  qs@6 <6.16.0: ^6.16.0
-  js-yaml@3 <3.15.2: ^3.15.2
-  js-yaml@4 <4.3.2: ^4.3.2
-  compression@1 <1.8.2: ^1.8.2
-  unplugin-dts>typescript: npm:@typescript/typescript6@6.0.2
-  '@microsoft/api-extractor>typescript': npm:@typescript/typescript6@6.0.2
   '@arcmantle/vite-plugin-import-css-sheet>typescript': npm:@typescript/typescript6@6.0.2
-  react-docgen-typescript>typescript: npm:@typescript/typescript6@6.0.2
 
-packageExtensionsChecksum: sha256-w7V6tqVsF2WjtxVzd9Hbt0GS1k9eNxjhreyYUpcu3X0=
+packageExtensionsChecksum: sha256-Rffopo3b+4Jm98TF7UpFE26uN2DE/ipgBCB7fURu6O4=
 
 patchedDependencies:
   '@arcmantle/vite-plugin-import-css-sheet': 8019aa9feca17db6bab3483612b4150c911d70b58fddc52bf2d7258a1484a747
@@ -349,7 +331,7 @@ importers:
         version: 3.51.0
       eslint-plugin-element-call:
         specifier: github:element-hq/element-call#main&path:/eslint
-        version: https://codeload.github.com/element-hq/element-call/tar.gz/965e77be36de539a22b799cbf60fd6b3ef0998e8#path:/eslint
+        version: https://codeload.github.com/element-hq/element-call/tar.gz/69a34fd6a9fa07e34dcc4736487c03767b999518#path:/eslint
       eslint-plugin-element-web:
         specifier: workspace:*
         version: link:packages/eslint-plugin-element-web
@@ -394,7 +376,7 @@ importers:
         version: '@typescript/typescript6@6.0.2'
       vitepress:
         specifier: ^1.6.4
-        version: 1.6.4(@algolia/client-search@5.59.0)(@types/node@25.9.3)(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(axios@1.20.0)(esbuild@0.28.1)(jiti@2.7.0)(postcss@8.5.34)(qrcode@1.5.4)(search-insights@2.17.3)(sugarss@5.0.2)(terser@5.51.2)(yaml@2.9.1)
+        version: 1.6.4(@algolia/client-search@5.59.0)(@types/node@25.9.3)(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(axios@1.20.0)(esbuild@0.28.1)(jiti@2.7.0)(postcss@8.5.34)(qrcode@1.5.4)(search-insights@2.17.3)(sugarss@5.0.2)(terser@5.51.4)(yaml@2.9.1)
       vitepress-plugin-mermaid:
         specifier: ^2.0.17
         version: 2.0.17(mermaid@12.4.0)(vitepress@1.6.4)
@@ -495,6 +477,9 @@ importers:
       mkdirp:
         specifier: ^3.0.0
         version: 3.0.1
+      resedit:
+        specifier: 3.1.1
+        version: 3.1.1
       rimraf:
         specifier: ^6.0.0
         version: 6.1.4
@@ -502,8 +487,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/shared-types
       tar:
-        specifier: ^8.0.0
-        version: 8.0.3
+        specifier: ^8.0.5
+        version: 8.0.5
       typescript:
         specifier: catalog:ts6
         version: '@typescript/typescript6@6.0.2'
@@ -525,7 +510,7 @@ importers:
         version: 7.29.16
       '@element-hq/element-call-component':
         specifier: 0.29.0
-        version: 0.29.0(@vector-im/compound-design-tokens@11.3.0)(@vector-im/compound-web@10.5.0)(matrix-js-sdk@https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/9428badd2b14661f0cc6f080a1742f9b680ced2a)(react-dom@19.3.1)(react@19.3.1)
+        version: 0.29.0(@vector-im/compound-design-tokens@11.3.0)(@vector-im/compound-web@10.5.0)(matrix-js-sdk@https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/ba4a5ccd06d80d9adfeeadadb3f8422938a009fd)(react-dom@19.3.1)(react@19.3.1)
       '@element-hq/element-web-module-api':
         specifier: workspace:*
         version: link:../../packages/module-api
@@ -648,7 +633,7 @@ importers:
         version: 1.0.3
       matrix-js-sdk:
         specifier: github:matrix-org/matrix-js-sdk#develop
-        version: https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/9428badd2b14661f0cc6f080a1742f9b680ced2a
+        version: https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/ba4a5ccd06d80d9adfeeadadb3f8422938a009fd
       matrix-widget-api:
         specifier: ^1.20.0
         version: 1.20.0
@@ -1109,7 +1094,7 @@ importers:
         version: 7.0.2
       vite:
         specifier: 'catalog:'
-        version: 8.4.0(@types/node@25.9.3)(esbuild@0.28.1)(jiti@2.7.0)(sugarss@5.0.2)(terser@5.51.2)(yaml@2.9.1)
+        version: 8.4.0(@types/node@25.9.3)(esbuild@0.28.1)(jiti@2.7.0)(sugarss@5.0.2)(terser@5.51.4)(yaml@2.9.1)
       vite-plugin-node-polyfills:
         specifier: 'catalog:'
         version: 0.28.0(rollup@4.64.2)(vite@8.4.0)
@@ -1161,7 +1146,7 @@ importers:
         version: 7.0.2
       vite:
         specifier: 'catalog:'
-        version: 8.4.0(@types/node@25.9.3)(esbuild@0.28.1)(jiti@2.7.0)(sugarss@5.0.2)(terser@5.51.2)(yaml@2.9.1)
+        version: 8.4.0(@types/node@25.9.3)(esbuild@0.28.1)(jiti@2.7.0)(sugarss@5.0.2)(terser@5.51.4)(yaml@2.9.1)
       vite-plugin-node-polyfills:
         specifier: 'catalog:'
         version: 0.28.0(rollup@4.64.2)(vite@8.4.0)
@@ -1183,7 +1168,7 @@ importers:
         version: 7.0.2
       vite:
         specifier: 'catalog:'
-        version: 8.4.0(@types/node@25.9.3)(esbuild@0.28.1)(jiti@2.7.0)(sugarss@5.0.2)(terser@5.51.2)(yaml@2.9.1)
+        version: 8.4.0(@types/node@25.9.3)(esbuild@0.28.1)(jiti@2.7.0)(sugarss@5.0.2)(terser@5.51.4)(yaml@2.9.1)
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@25.9.3)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jsdom@31.0.1)(vite@8.4.0)
@@ -1244,7 +1229,7 @@ importers:
         version: 7.0.2
       vite:
         specifier: 'catalog:'
-        version: 8.4.0(@types/node@25.9.3)(esbuild@0.28.1)(jiti@2.7.0)(sugarss@5.0.2)(terser@5.51.2)(yaml@2.9.1)
+        version: 8.4.0(@types/node@25.9.3)(esbuild@0.28.1)(jiti@2.7.0)(sugarss@5.0.2)(terser@5.51.4)(yaml@2.9.1)
       vite-plugin-node-polyfills:
         specifier: 'catalog:'
         version: 0.28.0(rollup@4.64.2)(vite@8.4.0)
@@ -1317,7 +1302,7 @@ importers:
         version: 1.1.2(@microsoft/api-extractor@7.60.2)(@typescript/typescript6@6.0.2)(esbuild@0.28.1)(rolldown@1.3.4)(rollup@4.64.2)(supports-color@8.1.1)(vite@8.4.0)(webpack@5.113.0)
       vite:
         specifier: 'catalog:'
-        version: 8.4.0(@types/node@25.9.3)(esbuild@0.28.1)(jiti@2.7.0)(sugarss@5.0.2)(terser@5.51.2)(yaml@2.9.1)
+        version: 8.4.0(@types/node@25.9.3)(esbuild@0.28.1)(jiti@2.7.0)(sugarss@5.0.2)(terser@5.51.4)(yaml@2.9.1)
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@25.9.3)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jsdom@31.0.1)(vite@8.4.0)
@@ -1550,7 +1535,7 @@ importers:
         version: 1.1.2(@microsoft/api-extractor@7.60.2)(@typescript/typescript6@6.0.2)(esbuild@0.28.1)(rolldown@1.3.4)(rollup@4.64.2)(supports-color@8.1.1)(vite@8.4.0)(webpack@5.113.0)
       vite:
         specifier: 'catalog:'
-        version: 8.4.0(@types/node@25.9.3)(esbuild@0.28.1)(jiti@2.7.0)(sugarss@5.0.2)(terser@5.51.2)(yaml@2.9.1)
+        version: 8.4.0(@types/node@25.9.3)(esbuild@0.28.1)(jiti@2.7.0)(sugarss@5.0.2)(terser@5.51.4)(yaml@2.9.1)
       vite-plugin-node-polyfills:
         specifier: ^0.28.0
         version: 0.28.0(rollup@4.64.2)(vite@8.4.0)
@@ -1593,7 +1578,7 @@ importers:
         version: 1.1.2(@microsoft/api-extractor@7.60.2)(@typescript/typescript6@6.0.2)(esbuild@0.28.1)(rolldown@1.3.4)(rollup@4.64.2)(supports-color@7.2.0)(vite@8.4.0)(webpack@5.113.0)
       vite:
         specifier: 'catalog:'
-        version: 8.4.0(@types/node@25.9.3)(esbuild@0.28.1)(jiti@2.7.0)(sugarss@5.0.2)(terser@5.51.2)(yaml@2.9.1)
+        version: 8.4.0(@types/node@25.9.3)(esbuild@0.28.1)(jiti@2.7.0)(sugarss@5.0.2)(terser@5.51.4)(yaml@2.9.1)
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@25.9.3)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jsdom@31.0.1)(vite@8.4.0)
@@ -3525,8 +3510,8 @@ packages:
   '@matrix-org/emojibase-bindings@1.5.0':
     resolution: {integrity: sha512-+W9/ow2Z3iQa7ZOF698PBhwNcgGkn36B5Sr8VDPx8N8CH7+Uw+7TrtbtKPZVdgf4m/THmgmfX40jS5YDBsLaYg==}
 
-  '@matrix-org/matrix-sdk-crypto-wasm@19.0.1':
-    resolution: {integrity: sha512-8KtzFk8xGxUGVVCAK4FWB1poOQoKLzy2Z98iudD7cbaciZ6UIkxivYgMA4/f2z3L0nVSAPiWaBp4mwWv2BBocQ==}
+  '@matrix-org/matrix-sdk-crypto-wasm@19.1.0':
+    resolution: {integrity: sha512-MVK6KQN/Mk19KFGJYL7kjvwlikl0dfjf7GSHrFttgSDQiRXOsVtqk4avzW8VggNZhLTR5JskGHh3t6zLbMmqMw==}
     engines: {node: '>= 18'}
 
   '@matrix-org/seshat-darwin-arm64@6.0.1':
@@ -6790,7 +6775,7 @@ packages:
     resolution: {integrity: sha512-fbGYivgK5uBTRt7p5F3zy6VrETlV9RtZjBqd1/HxGdjdckBgBM4ugP8LHpjolqTj14TXTxSK1ZfgPbHYyGuH7g==}
     peerDependencies:
       async-validator: ^4
-      axios: ^1.16.1
+      axios: ^1
       change-case: ^5
       drauu: ^0.4
       focus-trap: ^7
@@ -7814,8 +7799,8 @@ packages:
   cross-dirname@0.1.0:
     resolution: {integrity: sha512-+R08/oI0nl3vfPcqftZRpytksBXDzOUveBq/NBVx0sUp1axwzPQrKinNx5yd5sxPu8j1wIy8AfnVQ+5eFdha6Q==}
 
-  cross-spawn@7.0.6:
-    resolution: {integrity: sha512-uV2QOWP2nWzsy2aMp8aRibhi9dlzF5Hgh5SHaB9OiTGEyDTiJJyx0uy51QXdyWbtAHNua4XJzUKca3OzKUd3vA==}
+  cross-spawn@7.1.2:
+    resolution: {integrity: sha512-8BPK2r+sKWC8sDinRwLwrFMq2lXTBBwzYYEB9LiCznfMurOi4FOvQflq3XOLGG+HPdMSVpe+k/s96+AtDEOgPg==}
     engines: {node: '>= 8'}
 
   crypto-browserify@3.12.1:
@@ -8596,8 +8581,8 @@ packages:
     resolution: {integrity: sha512-/veY75JbMK4j1yjvuUxuVsiS/hr/4iHs9FTT6cgTexxdE0Ly/glccBAkloH/DofkjRbZU3bnoj38mOmhkZ0lHw==}
     engines: {node: '>=12'}
 
-  eslint-plugin-element-call@https://codeload.github.com/element-hq/element-call/tar.gz/965e77be36de539a22b799cbf60fd6b3ef0998e8#path:/eslint:
-    resolution: {gitHosted: true, integrity: sha512-OYUg/3XBz1OjWetZYnCasd5J71J9ODXJY6hB1L77h1J5E9xjO/Dn/Mdiix+yJ2vVWYWSZ1P3Uih+ap1cyFYf4g==, path: /eslint, tarball: https://codeload.github.com/element-hq/element-call/tar.gz/965e77be36de539a22b799cbf60fd6b3ef0998e8}
+  eslint-plugin-element-call@https://codeload.github.com/element-hq/element-call/tar.gz/69a34fd6a9fa07e34dcc4736487c03767b999518#path:/eslint:
+    resolution: {gitHosted: true, integrity: sha512-9Bc0cFQnwqo/ZmM91PRxo6K2RJUa7Kqye0DTdv+lA4Y9zOd3C4xYfqXtAtIR/Pp896tmrUhSH6L7Yp2Fyd89dg==, path: /eslint, tarball: https://codeload.github.com/element-hq/element-call/tar.gz/69a34fd6a9fa07e34dcc4736487c03767b999518}
     version: 0.0.0
 
   eslint-plugin-react-web-api@5.30.7:
@@ -9165,8 +9150,8 @@ packages:
     resolution: {integrity: sha512-T1gkAiYYDWYx3V5Bmyu7HcfcvL7mUrTWiM6yOfa3PIphViJ/gFPbvidQ+veqSOHci/PxBcDabeUNCzpOODJZig==}
     engines: {node: '>= 14'}
 
-  http-proxy-middleware@4.2.0:
-    resolution: {integrity: sha512-ZA+oNOoM+GLoFTIzhkJptVQov73Srep2LBqhF8hG8CIPKO3nam1jonXVQ/QUH8RbwsmaaVz2SOJdzBNBHNtKbw==}
+  http-proxy-middleware@4.2.2:
+    resolution: {integrity: sha512-GHP6tbjWsdSZbWSyqYvwPwoR76ozJ2IccVYoBR702N9vfqO0KBIwJ9vkDRErxwbb5Z6ej2Wn+9D/YitlUTseSQ==}
     engines: {node: ^22.15.0 || ^24.0.0 || >=26.0.0}
 
   http2-wrapper@1.0.3:
@@ -9184,8 +9169,8 @@ packages:
     resolution: {integrity: sha512-vK9P5/iUfdl95AI+JVyUuIcVtd4ofvtrOr3HNtM2yxC9bnMbEdp3x01OhQNnjb8IJYi38VlTE3mBXwcfvywuSw==}
     engines: {node: '>= 14'}
 
-  httpxy@0.5.5:
-    resolution: {integrity: sha512-uDjmnPyp1q4Sgzf3w+J/Fc6UqcCEj0x4Wjp7OqK5dGhNeDgpyrAmnS6ey8QWrX3SWDon2DMKf9sBa5X9+CVyMA==}
+  httpxy@0.5.6:
+    resolution: {integrity: sha512-iqc3nOxvNb5FxbhJozt8wNmHgjlmk4zzba512jMEXVwHCEBCbGAj49eGfy5PI8ts3/LFSFq8siiSNqwfY1AlfQ==}
 
   husky@9.1.7:
     resolution: {integrity: sha512-5gs5ytaNjBrh5Ow3zrvdUUY+0VxIuWVL4i9irt6friV+BqdCfmV11CQTWMiBYWHbXhco+J1kHfTOUkePhCDvMA==}
@@ -9877,8 +9862,8 @@ packages:
   matrix-events-sdk@0.0.1:
     resolution: {integrity: sha512-1QEOsXO+bhyCroIe2/A5OwaxHvBm7EsSQ46DEDn8RBIfQwN5HWBpFvyWWR4QY0KHPPnnJdI99wgRiAl7Ad5qaA==}
 
-  matrix-js-sdk@https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/9428badd2b14661f0cc6f080a1742f9b680ced2a:
-    resolution: {gitHosted: true, integrity: sha512-FgsE0RDQ7i2eqyRlU7uihA8WZi7UP5nSOuU6nkTbi/YeMhUMcLdVYDKV9FPIZgL3rt6K0AQZVL6MdWgpbWH41Q==, tarball: https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/9428badd2b14661f0cc6f080a1742f9b680ced2a}
+  matrix-js-sdk@https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/ba4a5ccd06d80d9adfeeadadb3f8422938a009fd:
+    resolution: {gitHosted: true, integrity: sha512-qthdqrX8ObqIpLKeHBwcWzi0RLR31MXQi/rPW3IKrnzRjtq8d1nIhAudzF3Nm8OR3Y8+4ck5ZBm11x7M0KEiPQ==, tarball: https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/ba4a5ccd06d80d9adfeeadadb3f8422938a009fd}
     version: 45.2.0
     engines: {node: '>=22.0.0'}
 
@@ -10566,6 +10551,10 @@ packages:
   pe-library@0.4.1:
     resolution: {integrity: sha512-eRWB5LBz7PpDu4PUlwT0PhnQfTQJlDDdPa35urV4Osrm0t0AqQFGn+UIkU3klZvwJ8KPO3VbBFsXquA6p6kqZw==}
     engines: {node: '>=12', npm: '>=6'}
+
+  pe-library@2.0.3:
+    resolution: {integrity: sha512-+iR+uRyBpBfhnxgP2ia1hh1rQ2Gu+TzCV75E0nSql/pWGQw/BwY2QUaOWX8/qIsrQiqVdYaOIIYRfrBuRu4PXw==}
+    engines: {node: '>=20'}
 
   perfect-debounce@1.0.0:
     resolution: {integrity: sha512-xCy9V055GLEqoFaHoC1SoLIaLmWctgCUaBaWxDZ7/Zx4CTyX7cJQLJOok/orfjZAh9kEYpjJa4d0KcJmCbctZA==}
@@ -11503,6 +11492,10 @@ packages:
     resolution: {integrity: sha512-vHjcY2MlAITJhC0eRD/Vv8Vlgmu9Sd3LX9zZvtGzU5ZImdTN3+d6e/4mnTyV8vEbyf1sgNIrWxhWlrys52OkEA==}
     engines: {node: '>=12', npm: '>=6'}
 
+  resedit@3.1.1:
+    resolution: {integrity: sha512-YP6HNcXm2VIZN9Fl2iq8En3RpEfBFtKY2lKd1HLpnwjokr6nk39pnTO5Eby8OeQVjhRI4qZeUt4brWf43K/EGg==}
+    engines: {node: '>=20'}
+
   resolve-alpn@1.2.1:
     resolution: {integrity: sha512-0a1F4l73/ZFZOakJnQ3FvkJ2+gSTQWz/r2KE5OdDY0TxPm5h4GkqkWWfM47T7HsbnOtcJVEF4epCVy6u7Q3K+g==}
 
@@ -12091,12 +12084,12 @@ packages:
   tar-stream@3.2.2:
     resolution: {integrity: sha512-+8NeqHRjQWH9nYlwo2gamAMImZCVzI4UoEgDpWorBt9OEfppiZn+uSkskzQKPWIZyji/C8fpWO7u69G0DX0tbg==}
 
-  tar@7.5.23:
-    resolution: {integrity: sha512-lkukzdoGngZHJZXxW4S/E4Fp9ghTDlyZXrQGRNoJ/LXvDKcXUTq2sg5yQe74po7Voea6n/IN09+wE/QvJMiifA==}
+  tar@7.5.24:
+    resolution: {integrity: sha512-to/OxuCk5DeVONcjjODT7aeoRq5NIPPlfPc0tNML+wLlnf6u5BcJz97Uukv3pT3jzorkFhUevylkAiBr+ZmV2w==}
     engines: {node: '>=18'}
 
-  tar@8.0.3:
-    resolution: {integrity: sha512-S+Gnl5H2+dD5DF7h4e6BOftgFcCqPv3rDRXCvhPLPeX7o2hnQ/aCax5bjdzRBb886xvBGR1vs+wHComyXbnRhQ==}
+  tar@8.0.5:
+    resolution: {integrity: sha512-iYroSHv/iVs5Bfy7uXCZVTye64oecqEETP3jvxksDcJlf8E3hreHYyhT+Qu7b+JgniditLaQbk4ZujNAnPEX9w==}
     engines: {node: '>=22'}
 
   teex@1.0.1:
@@ -12161,8 +12154,8 @@ packages:
       uglify-js:
         optional: true
 
-  terser@5.51.2:
-    resolution: {integrity: sha512-bWnjSNscmuI+GJze6ZupnHP8G/cTcsJF+bXCeQknk2SHQsgbNJnLrqiH9jZ2W4STPVXH2mDKKRX3iwPhc9Cn/Q==}
+  terser@5.51.4:
+    resolution: {integrity: sha512-VPi1CkDvCWLGUVIToctNBG+NdHbSXwOPjHJnQ3pdB0XknaldnI76wSkAFOGxV2ZdkzOP5d6gpQ5c58XvDghRvw==}
     engines: {node: '>=10'}
     hasBin: true
 
@@ -12487,7 +12480,7 @@ packages:
       '@microsoft/api-extractor': '>=7'
       '@rspack/core': ^1
       '@vue/language-core': ^3.1.5
-      esbuild: 0.28.1
+      esbuild: '*'
       rolldown: '*'
       rollup: '>=3'
       typescript: '>=4'
@@ -12620,7 +12613,7 @@ packages:
     peerDependencies:
       '@types/node': 25.9.3
       '@vitejs/devtools': ^0.7.1 || ^0.8.0
-      esbuild: 0.28.1
+      esbuild: ^0.27.0 || ^0.28.0
       jiti: '>=1.21.0'
       less: ^4.0.0
       sass: ^1.70.0
@@ -12803,7 +12796,7 @@ packages:
     hasBin: true
     peerDependencies:
       '@bomb.sh/tab': ^0.0.22
-      js-yaml: ^4.3.2
+      js-yaml: ^4.0.0 || ^5.0.0
       json5: ^2.2.3
       toml: ^3.0.0 || ^4.0.0 || ^5.0.0
       webpack: ^5.101.0
@@ -15468,11 +15461,11 @@ snapshots:
       - supports-color
     optional: true
 
-  '@element-hq/element-call-component@0.29.0(@vector-im/compound-design-tokens@11.3.0)(@vector-im/compound-web@10.5.0)(matrix-js-sdk@https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/9428badd2b14661f0cc6f080a1742f9b680ced2a)(react-dom@19.3.1)(react@19.3.1)':
+  '@element-hq/element-call-component@0.29.0(@vector-im/compound-design-tokens@11.3.0)(@vector-im/compound-web@10.5.0)(matrix-js-sdk@https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/ba4a5ccd06d80d9adfeeadadb3f8422938a009fd)(react-dom@19.3.1)(react@19.3.1)':
     dependencies:
       '@vector-im/compound-design-tokens': 11.3.0(@types/react@19.3.3)(react@19.3.1)
       '@vector-im/compound-web': 10.5.0(@fontsource/inconsolata@5.3.0)(@fontsource/inter@5.3.0)(@types/react-dom@19.3.0)(@types/react@19.3.3)(@vector-im/compound-design-tokens@11.3.0)(react-dom@19.3.1)(react@19.3.1)
-      matrix-js-sdk: https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/9428badd2b14661f0cc6f080a1742f9b680ced2a
+      matrix-js-sdk: https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/ba4a5ccd06d80d9adfeeadadb3f8422938a009fd
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
@@ -15908,7 +15901,7 @@ snapshots:
     dependencies:
       glob: 13.0.6
       react-docgen-typescript: 2.4.0(@typescript/typescript6@6.0.2)
-      vite: 8.4.0(@types/node@25.9.3)(esbuild@0.28.1)(jiti@2.7.0)(sugarss@5.0.2)(terser@5.51.2)(yaml@2.9.1)
+      vite: 8.4.0(@types/node@25.9.3)(esbuild@0.28.1)(jiti@2.7.0)(sugarss@5.0.2)(terser@5.51.4)(yaml@2.9.1)
     optionalDependencies:
       typescript: '@typescript/typescript6@6.0.2'
 
@@ -16099,7 +16092,7 @@ snapshots:
 
   '@malept/cross-spawn-promise@2.0.0':
     dependencies:
-      cross-spawn: 7.0.6
+      cross-spawn: 7.1.2
 
   '@malept/flatpak-bundler@0.4.0(supports-color@8.1.1)':
     dependencies:
@@ -16154,7 +16147,7 @@ snapshots:
       emojibase: 17.0.0
       emojibase-data: 17.0.0(emojibase@17.0.0)
 
-  '@matrix-org/matrix-sdk-crypto-wasm@19.0.1': {}
+  '@matrix-org/matrix-sdk-crypto-wasm@19.1.0': {}
 
   '@matrix-org/seshat-darwin-arm64@6.0.1':
     optional: true
@@ -16228,7 +16221,7 @@ snapshots:
       resolve: 1.22.13
       semver: 7.7.4
       source-map: 0.6.1
-      typescript: '@typescript/typescript6@6.0.2'
+      typescript: 6.0.3
     transitivePeerDependencies:
       - '@types/node'
 
@@ -18026,7 +18019,7 @@ snapshots:
     dependencies:
       storybook: 10.6.9(@types/react@19.3.3)(prettier@2.8.8)(react@19.3.1)
       ts-dedent: 2.3.0
-      vite: 8.4.0(@types/node@25.9.3)(esbuild@0.28.1)(jiti@2.7.0)(sugarss@5.0.2)(terser@5.51.2)(yaml@2.9.1)
+      vite: 8.4.0(@types/node@25.9.3)(esbuild@0.28.1)(jiti@2.7.0)(sugarss@5.0.2)(terser@5.51.4)(yaml@2.9.1)
 
   '@storybook/global@5.0.0': {}
 
@@ -18057,7 +18050,7 @@ snapshots:
       resolve: 1.22.13
       storybook: 10.6.9(@types/react@19.3.3)(prettier@2.8.8)(react@19.3.1)
       tsconfig-paths: 4.2.0
-      vite: 8.4.0(@types/node@25.9.3)(esbuild@0.28.1)(jiti@2.7.0)(sugarss@5.0.2)(terser@5.51.2)(yaml@2.9.1)
+      vite: 8.4.0(@types/node@25.9.3)(esbuild@0.28.1)(jiti@2.7.0)(sugarss@5.0.2)(terser@5.51.4)(yaml@2.9.1)
     optionalDependencies:
       typescript: '@typescript/typescript6@6.0.2'
     transitivePeerDependencies:
@@ -18834,11 +18827,11 @@ snapshots:
   '@vitejs/plugin-react@6.3.0(vite@8.4.0)':
     dependencies:
       '@rolldown/pluginutils': 1.0.1
-      vite: 8.4.0(@types/node@25.9.3)(esbuild@0.28.1)(jiti@2.7.0)(sugarss@5.0.2)(terser@5.51.2)(yaml@2.9.1)
+      vite: 8.4.0(@types/node@25.9.3)(esbuild@0.28.1)(jiti@2.7.0)(sugarss@5.0.2)(terser@5.51.4)(yaml@2.9.1)
 
   '@vitejs/plugin-vue@5.2.4(vite@8.4.0)(vue@3.5.43)':
     dependencies:
-      vite: 8.4.0(@types/node@25.9.3)(esbuild@0.28.1)(jiti@2.7.0)(sugarss@5.0.2)(terser@5.51.2)(yaml@2.9.1)
+      vite: 8.4.0(@types/node@25.9.3)(esbuild@0.28.1)(jiti@2.7.0)(sugarss@5.0.2)(terser@5.51.4)(yaml@2.9.1)
       vue: 3.5.43(@typescript/typescript6@6.0.2)
 
   '@vitest/browser-playwright@5.1.2(playwright@1.65.1)(vite@8.4.0)(vitest@5.1.2)':
@@ -18923,7 +18916,7 @@ snapshots:
       estree-walker: 3.0.3
       magic-string: 0.30.21
     optionalDependencies:
-      vite: 8.4.0(@types/node@25.9.3)(esbuild@0.28.1)(jiti@2.7.0)(sugarss@5.0.2)(terser@5.51.2)(yaml@2.9.1)
+      vite: 8.4.0(@types/node@25.9.3)(esbuild@0.28.1)(jiti@2.7.0)(sugarss@5.0.2)(terser@5.51.4)(yaml@2.9.1)
 
   '@vitest/mocker@5.1.2(vite@8.4.0)':
     dependencies:
@@ -18932,7 +18925,7 @@ snapshots:
       estree-walker: 3.0.3
       magic-string: 1.4.5
     optionalDependencies:
-      vite: 8.4.0(@types/node@25.9.3)(esbuild@0.28.1)(jiti@2.7.0)(sugarss@5.0.2)(terser@5.51.2)(yaml@2.9.1)
+      vite: 8.4.0(@types/node@25.9.3)(esbuild@0.28.1)(jiti@2.7.0)(sugarss@5.0.2)(terser@5.51.4)(yaml@2.9.1)
 
   '@vitest/pretty-format@3.2.4':
     dependencies:
@@ -19359,7 +19352,7 @@ snapshots:
       proper-lockfile: 4.1.2
       resedit: 1.7.2
       semver: 7.7.4
-      tar: 7.5.23
+      tar: 7.5.24
       temp-file: 3.4.0
       tiny-async-pool: 1.3.0
       unzipper: 0.12.5
@@ -19906,7 +19899,7 @@ snapshots:
       '@types/debug': 4.1.13
       builder-util-runtime: 9.7.0(supports-color@8.1.1)
       chalk: 4.1.2
-      cross-spawn: 7.0.6
+      cross-spawn: 7.1.2
       debug: 4.4.3(supports-color@8.1.1)
       fs-extra: 10.1.0
       http-proxy-agent: 7.0.2(supports-color@8.1.1)
@@ -20360,7 +20353,7 @@ snapshots:
   cross-dirname@0.1.0:
     optional: true
 
-  cross-spawn@7.0.6:
+  cross-spawn@7.1.2:
     dependencies:
       path-key: 3.1.1
       shebang-command: 2.0.0
@@ -21246,7 +21239,7 @@ snapshots:
 
   escape-string-regexp@5.0.0: {}
 
-  eslint-plugin-element-call@https://codeload.github.com/element-hq/element-call/tar.gz/965e77be36de539a22b799cbf60fd6b3ef0998e8#path:/eslint: {}
+  eslint-plugin-element-call@https://codeload.github.com/element-hq/element-call/tar.gz/69a34fd6a9fa07e34dcc4736487c03767b999518#path:/eslint: {}
 
   eslint-plugin-react-web-api@5.30.7(@typescript/typescript6@6.0.2)(eslint@10.12.0)(supports-color@7.2.0)(typescript@7.0.2):
     dependencies:
@@ -21299,7 +21292,7 @@ snapshots:
       '@humanwhocodes/retry': 0.4.3
       '@types/estree': 1.0.9
       ajv: 6.15.0
-      cross-spawn: 7.0.6
+      cross-spawn: 7.1.2
       debug: 4.4.3(supports-color@7.2.0)
       escape-string-regexp: 4.0.0
       eslint-scope: 9.1.2
@@ -21632,7 +21625,7 @@ snapshots:
 
   foreground-child@3.3.1:
     dependencies:
-      cross-spawn: 7.0.6
+      cross-spawn: 7.1.2
       signal-exit: 4.1.0
 
   form-data@4.0.6:
@@ -21973,7 +21966,7 @@ snapshots:
       he: 1.2.0
       param-case: 3.0.4
       relateurl: 0.2.7
-      terser: 5.51.2
+      terser: 5.51.4
 
   html-react-parser@6.1.10(@types/react@19.3.3)(react@19.3.1):
     dependencies:
@@ -22036,30 +22029,30 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  http-proxy-middleware@4.2.0(supports-color@10.2.2):
+  http-proxy-middleware@4.2.2(supports-color@10.2.2):
     dependencies:
       debug: 4.4.3(supports-color@10.2.2)
-      httpxy: 0.5.5
+      httpxy: 0.5.6
       is-glob: 4.0.3
       is-plain-obj: 4.1.0
       micromatch: 4.0.8
     transitivePeerDependencies:
       - supports-color
 
-  http-proxy-middleware@4.2.0(supports-color@7.2.0):
+  http-proxy-middleware@4.2.2(supports-color@7.2.0):
     dependencies:
       debug: 4.4.3(supports-color@7.2.0)
-      httpxy: 0.5.5
+      httpxy: 0.5.6
       is-glob: 4.0.3
       is-plain-obj: 4.1.0
       micromatch: 4.0.8
     transitivePeerDependencies:
       - supports-color
 
-  http-proxy-middleware@4.2.0(supports-color@8.1.1):
+  http-proxy-middleware@4.2.2(supports-color@8.1.1):
     dependencies:
       debug: 4.4.3(supports-color@8.1.1)
-      httpxy: 0.5.5
+      httpxy: 0.5.6
       is-glob: 4.0.3
       is-plain-obj: 4.1.0
       micromatch: 4.0.8
@@ -22095,7 +22088,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  httpxy@0.5.5: {}
+  httpxy@0.5.6: {}
 
   husky@9.1.7: {}
 
@@ -22746,10 +22739,10 @@ snapshots:
 
   matrix-events-sdk@0.0.1: {}
 
-  matrix-js-sdk@https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/9428badd2b14661f0cc6f080a1742f9b680ced2a:
+  matrix-js-sdk@https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/ba4a5ccd06d80d9adfeeadadb3f8422938a009fd:
     dependencies:
       '@babel/runtime': 8.0.7
-      '@matrix-org/matrix-sdk-crypto-wasm': 19.0.1
+      '@matrix-org/matrix-sdk-crypto-wasm': 19.1.0
       another-json: 0.2.0
       bs58: 6.0.0
       content-type: 3.1.1
@@ -22974,7 +22967,7 @@ snapshots:
     dependencies:
       jest-worker: 27.5.1
       schema-utils: 4.8.5(webpack@5.113.0)
-      terser: 5.51.2
+      terser: 5.51.4
       webpack: 5.113.0(clean-css@5.3.3)(cssnano@7.1.9)(csso@5.0.5)(esbuild@0.28.1)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3)(webpack-cli@7.3.1)
     optionalDependencies:
       clean-css: 5.3.3
@@ -23102,7 +23095,7 @@ snapshots:
       nopt: 9.0.0
       proc-log: 6.1.0
       semver: 7.7.4
-      tar: 7.5.23
+      tar: 7.5.24
       tinyglobby: 0.2.17
       undici: 6.29.1
       which: 6.0.1
@@ -23664,6 +23657,8 @@ snapshots:
       '@napi-rs/canvas': 1.1.0
 
   pe-library@0.4.1: {}
+
+  pe-library@2.0.3: {}
 
   perfect-debounce@1.0.0: {}
 
@@ -24675,6 +24670,10 @@ snapshots:
     dependencies:
       pe-library: 0.4.1
 
+  resedit@3.1.1:
+    dependencies:
+      pe-library: 2.0.3
+
   resolve-alpn@1.2.1: {}
 
   resolve-from@4.0.0: {}
@@ -25531,7 +25530,7 @@ snapshots:
       - bare-buffer
       - react-native-b4a
 
-  tar@7.5.23:
+  tar@7.5.24:
     dependencies:
       '@isaacs/fs-minipass': 4.0.1
       chownr: 3.0.0
@@ -25539,7 +25538,7 @@ snapshots:
       minizlib: 3.1.0
       yallist: 5.0.0
 
-  tar@8.0.3: {}
+  tar@8.0.5: {}
 
   teex@1.0.1:
     dependencies:
@@ -25572,7 +25571,7 @@ snapshots:
       '@jridgewell/trace-mapping': 0.3.31
       jest-worker: 27.5.1
       schema-utils: 4.8.5(webpack@5.113.0)
-      terser: 5.51.2
+      terser: 5.51.4
       webpack: 5.113.0(clean-css@5.3.3)(cssnano@7.1.9)(csso@5.0.5)(esbuild@0.28.1)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3)(webpack-cli@7.3.1)
     optionalDependencies:
       clean-css: 5.3.3
@@ -25584,7 +25583,7 @@ snapshots:
       postcss: 8.5.34
       uglify-js: 3.19.3
 
-  terser@5.51.2:
+  terser@5.51.4:
     dependencies:
       '@jridgewell/source-map': 0.3.11
       acorn: 8.19.0
@@ -25896,7 +25895,7 @@ snapshots:
       esbuild: 0.28.1
       rolldown: 1.3.4
       rollup: 4.64.2
-      vite: 8.4.0(@types/node@25.9.3)(esbuild@0.28.1)(jiti@2.7.0)(sugarss@5.0.2)(terser@5.51.2)(yaml@2.9.1)
+      vite: 8.4.0(@types/node@25.9.3)(esbuild@0.28.1)(jiti@2.7.0)(sugarss@5.0.2)(terser@5.51.4)(yaml@2.9.1)
       webpack: 5.113.0(clean-css@5.3.3)(cssnano@7.1.9)(csso@5.0.5)(esbuild@0.28.1)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3)(webpack-cli@7.3.1)
     transitivePeerDependencies:
       - supports-color
@@ -25918,7 +25917,7 @@ snapshots:
       esbuild: 0.28.1
       rolldown: 1.3.4
       rollup: 4.64.2
-      vite: 8.4.0(@types/node@25.9.3)(esbuild@0.28.1)(jiti@2.7.0)(sugarss@5.0.2)(terser@5.51.2)(yaml@2.9.1)
+      vite: 8.4.0(@types/node@25.9.3)(esbuild@0.28.1)(jiti@2.7.0)(sugarss@5.0.2)(terser@5.51.4)(yaml@2.9.1)
       webpack: 5.113.0(clean-css@5.3.3)(cssnano@7.1.9)(csso@5.0.5)(esbuild@0.28.1)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3)(webpack-cli@7.3.1)
     transitivePeerDependencies:
       - supports-color
@@ -26030,7 +26029,7 @@ snapshots:
     dependencies:
       '@rollup/plugin-inject': 5.0.5(rollup@4.64.2)
       node-stdlib-browser: 1.3.1
-      vite: 8.4.0(@types/node@25.9.3)(esbuild@0.28.1)(jiti@2.7.0)(sugarss@5.0.2)(terser@5.51.2)(yaml@2.9.1)
+      vite: 8.4.0(@types/node@25.9.3)(esbuild@0.28.1)(jiti@2.7.0)(sugarss@5.0.2)(terser@5.51.4)(yaml@2.9.1)
     transitivePeerDependencies:
       - rollup
 
@@ -26039,7 +26038,7 @@ snapshots:
       '@rollup/pluginutils': 5.4.0(rollup@4.64.2)
       '@svgr/core': 8.1.0(@typescript/typescript6@6.0.2)(supports-color@10.2.2)
       '@svgr/plugin-jsx': 8.1.0(@svgr/core@8.1.0)(supports-color@10.2.2)
-      vite: 8.4.0(@types/node@25.9.3)(esbuild@0.28.1)(jiti@2.7.0)(sugarss@5.0.2)(terser@5.51.2)(yaml@2.9.1)
+      vite: 8.4.0(@types/node@25.9.3)(esbuild@0.28.1)(jiti@2.7.0)(sugarss@5.0.2)(terser@5.51.4)(yaml@2.9.1)
     transitivePeerDependencies:
       - rollup
       - supports-color
@@ -26050,13 +26049,13 @@ snapshots:
       '@rollup/pluginutils': 5.4.0(rollup@4.64.2)
       '@svgr/core': 8.1.0(supports-color@8.1.1)(typescript@7.0.2)
       '@svgr/plugin-jsx': 8.1.0(@svgr/core@8.1.0)(supports-color@8.1.1)
-      vite: 8.4.0(@types/node@25.9.3)(esbuild@0.28.1)(jiti@2.7.0)(sugarss@5.0.2)(terser@5.51.2)(yaml@2.9.1)
+      vite: 8.4.0(@types/node@25.9.3)(esbuild@0.28.1)(jiti@2.7.0)(sugarss@5.0.2)(terser@5.51.4)(yaml@2.9.1)
     transitivePeerDependencies:
       - rollup
       - supports-color
       - typescript
 
-  vite@8.4.0(@types/node@25.9.3)(esbuild@0.28.1)(jiti@2.7.0)(sugarss@5.0.2)(terser@5.51.2)(yaml@2.9.1):
+  vite@8.4.0(@types/node@25.9.3)(esbuild@0.28.1)(jiti@2.7.0)(sugarss@5.0.2)(terser@5.51.4)(yaml@2.9.1):
     dependencies:
       lightningcss: 1.33.0
       picomatch: 4.0.7
@@ -26070,17 +26069,17 @@ snapshots:
       jiti: 2.7.0
       napi-windows-process-start-time: 0.1.0
       sugarss: 5.0.2(postcss@8.5.34)
-      terser: 5.51.2
+      terser: 5.51.4
       yaml: 2.9.1
 
   vitepress-plugin-mermaid@2.0.17(mermaid@12.4.0)(vitepress@1.6.4):
     dependencies:
       mermaid: 12.4.0
-      vitepress: 1.6.4(@algolia/client-search@5.59.0)(@types/node@25.9.3)(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(axios@1.20.0)(esbuild@0.28.1)(jiti@2.7.0)(postcss@8.5.34)(qrcode@1.5.4)(search-insights@2.17.3)(sugarss@5.0.2)(terser@5.51.2)(yaml@2.9.1)
+      vitepress: 1.6.4(@algolia/client-search@5.59.0)(@types/node@25.9.3)(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(axios@1.20.0)(esbuild@0.28.1)(jiti@2.7.0)(postcss@8.5.34)(qrcode@1.5.4)(search-insights@2.17.3)(sugarss@5.0.2)(terser@5.51.4)(yaml@2.9.1)
     optionalDependencies:
       '@mermaid-js/mermaid-mindmap': 9.3.0
 
-  vitepress@1.6.4(@algolia/client-search@5.59.0)(@types/node@25.9.3)(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(axios@1.20.0)(esbuild@0.28.1)(jiti@2.7.0)(postcss@8.5.34)(qrcode@1.5.4)(search-insights@2.17.3)(sugarss@5.0.2)(terser@5.51.2)(yaml@2.9.1):
+  vitepress@1.6.4(@algolia/client-search@5.59.0)(@types/node@25.9.3)(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(axios@1.20.0)(esbuild@0.28.1)(jiti@2.7.0)(postcss@8.5.34)(qrcode@1.5.4)(search-insights@2.17.3)(sugarss@5.0.2)(terser@5.51.4)(yaml@2.9.1):
     dependencies:
       '@docsearch/css': 3.8.2
       '@docsearch/js': 3.8.2(@algolia/client-search@5.59.0)(@types/react@19.3.3)(search-insights@2.17.3)
@@ -26098,7 +26097,7 @@ snapshots:
       mark.js: 8.11.1
       minisearch: 7.2.0
       shiki: 2.5.0
-      vite: 8.4.0(@types/node@25.9.3)(esbuild@0.28.1)(jiti@2.7.0)(sugarss@5.0.2)(terser@5.51.2)(yaml@2.9.1)
+      vite: 8.4.0(@types/node@25.9.3)(esbuild@0.28.1)(jiti@2.7.0)(sugarss@5.0.2)(terser@5.51.4)(yaml@2.9.1)
       vue: 3.5.43(@typescript/typescript6@6.0.2)
     optionalDependencies:
       postcss: 8.5.34
@@ -26174,7 +26173,7 @@ snapshots:
       tinybench: 6.2.5
       tinyexec: 1.4.0
       tinyglobby: 0.2.17
-      vite: 8.4.0(@types/node@25.9.3)(esbuild@0.28.1)(jiti@2.7.0)(sugarss@5.0.2)(terser@5.51.2)(yaml@2.9.1)
+      vite: 8.4.0(@types/node@25.9.3)(esbuild@0.28.1)(jiti@2.7.0)(sugarss@5.0.2)(terser@5.51.4)(yaml@2.9.1)
       why-is-node-running: 3.2.1
     optionalDependencies:
       '@opentelemetry/api': 1.9.1
@@ -26309,7 +26308,7 @@ snapshots:
       connect-history-api-fallback: 2.0.0
       express: 5.3.0(supports-color@10.2.2)
       graceful-fs: 4.2.11
-      http-proxy-middleware: 4.2.0(supports-color@10.2.2)
+      http-proxy-middleware: 4.2.2(supports-color@10.2.2)
       ipaddr.js: 2.5.0
       launch-editor: 2.14.2
       open: 11.0.4
@@ -26343,7 +26342,7 @@ snapshots:
       connect-history-api-fallback: 2.0.0
       express: 5.3.0(supports-color@7.2.0)
       graceful-fs: 4.2.11
-      http-proxy-middleware: 4.2.0(supports-color@7.2.0)
+      http-proxy-middleware: 4.2.2(supports-color@7.2.0)
       ipaddr.js: 2.5.0
       launch-editor: 2.14.2
       open: 11.0.4
@@ -26377,7 +26376,7 @@ snapshots:
       connect-history-api-fallback: 2.0.0
       express: 5.3.0(supports-color@8.1.1)
       graceful-fs: 4.2.11
-      http-proxy-middleware: 4.2.0(supports-color@8.1.1)
+      http-proxy-middleware: 4.2.2(supports-color@8.1.1)
       ipaddr.js: 2.5.0
       launch-editor: 2.14.2
       open: 11.0.4
