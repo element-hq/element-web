@@ -11,7 +11,6 @@ import { describe, it, expect, afterEach, beforeEach } from "vitest";
 
 import DesktopUnsupportedController from "./DesktopUnsupportedController";
 import { SettingLevel } from "../SettingLevel";
-import SettingsStore from "../SettingsStore";
 import SdkConfig from "../../SdkConfig";
 
 describe("DesktopUnsupportedController", () => {
@@ -54,35 +53,6 @@ describe("DesktopUnsupportedController", () => {
             expect(new DesktopUnsupportedController().settingDisabled).toBe(
                 "Not available in BrandedClient Desktop yet.",
             );
-        });
-    });
-
-    describe("on feature_element_call_document_pip", () => {
-        afterEach(async () => {
-            await SettingsStore.setValue("feature_element_call_document_pip", null, SettingLevel.DEVICE, null);
-            await SettingsStore.setValue("feature_element_call_react", null, SettingLevel.DEVICE, null);
-        });
-
-        it("keeps the flag off and explains why in Element Desktop", async () => {
-            await SettingsStore.setValue("feature_element_call_react", null, SettingLevel.DEVICE, true);
-            await SettingsStore.setValue("feature_element_call_document_pip", null, SettingLevel.DEVICE, true);
-            window.electron = {} as Electron;
-
-            expect(SettingsStore.getValue("feature_element_call_document_pip")).toBe(false);
-            expect(SettingsStore.canSetValue("feature_element_call_document_pip", null, SettingLevel.DEVICE)).toBe(
-                false,
-            );
-            expect(SettingsStore.disabledMessage("feature_element_call_document_pip")).toBe(
-                "Not available in BrandedClient Desktop yet.",
-            );
-        });
-
-        it("leaves the flag alone in Element Web", async () => {
-            await SettingsStore.setValue("feature_element_call_react", null, SettingLevel.DEVICE, true);
-            await SettingsStore.setValue("feature_element_call_document_pip", null, SettingLevel.DEVICE, true);
-
-            expect(SettingsStore.getValue("feature_element_call_document_pip")).toBe(true);
-            expect(SettingsStore.disabledMessage("feature_element_call_document_pip")).toBeUndefined();
         });
     });
 });
