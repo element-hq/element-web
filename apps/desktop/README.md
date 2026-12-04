@@ -58,7 +58,7 @@ ln -s ../web/webapp ./
 
 TODO: List native pre-requisites
 
-Support for searching in encrypted rooms is provided by [prebuilt native modules](https://github.com/element-hq/element-web/blob/develop/docs/native-node-modules.md)
+Support for searching in encrypted rooms is provided by [prebuilt native modules](../../docs/native-node-modules.md)
 which are installed automatically by `pnpm install`.
 
 Then, run
@@ -138,9 +138,9 @@ providing the `--config $YOUR_CONFIG_JSON_FILE` to the process, or via the
 
 # Translations
 
-To add a new translation, head to the [translating doc](https://github.com/vector-im/element-web/blob/develop/docs/translating.md).
+To add a new translation, head to the [translating doc](../../docs/translating.md).
 
-For a developer guide, see the [translating dev doc](https://github.com/vector-im/element-web/blob/develop/docs/translating-dev.md).
+For a developer guide, see the [translating dev doc](../../docs/translating-dev.md).
 
 # Report bugs & give feedback
 

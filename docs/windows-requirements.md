@@ -2,7 +2,7 @@
 
 ## Requirements to build
 
-We rely on Github Actions `windows-2025` as per [the workflow](https://github.com/element-hq/element-web/blob/develop/.github/workflows/build_desktop_windows.yaml).
+We rely on Github Actions `windows-2025` as per [the workflow](../.github/workflows/build_desktop_windows.yaml).
 
 If you want to build Element Desktop on Windows, make sure that the following tools are installed on your system.
 
