@@ -10,9 +10,11 @@ import { stripFlacMetadata } from "./stripFlacMetadata";
 import { stripGifMetadata } from "./stripGifMetadata";
 import { stripIsobmffMetadata } from "./stripIsobmffMetadata";
 import { stripJpegMetadata } from "./stripJpegMetadata";
+import { stripJxlMetadata } from "./stripJxlMetadata";
 import { MetadataStripError } from "./MetadataStripError";
 import { stripMp3Metadata } from "./stripMp3Metadata";
 import { stripPngMetadata } from "./stripPngMetadata";
+import { stripTiffMetadata } from "./stripTiffMetadata";
 import { stripWavMetadata } from "./stripWavMetadata";
 import { stripWebpMetadata } from "./stripWebpMetadata";
 
@@ -22,17 +24,18 @@ type StripImplementation = (file: File) => Promise<File>;
  * The stripper for each supported MIME type. Only image, video and audio types are listed: other files are
  * sent exactly as they are.
  * Known omissions:
- * + JPEG XL
  * + SVG
  * + Video files other than MP4, QuickTime and 3GP
  * + Audio files other than M4A, MP3, FLAC and WAV
  */
 const STRIP_IMPLEMENTATIONS = new Map<string, StripImplementation>([
     ["image/jpeg", stripJpegMetadata],
+    ["image/jxl", stripJxlMetadata],
     ["image/png", stripPngMetadata],
     ["image/apng", stripPngMetadata],
     ["image/webp", stripWebpMetadata],
     ["image/gif", stripGifMetadata],
+    ["image/tiff", stripTiffMetadata],
     ["image/bmp", stripBmpMetadata],
     ["image/x-bmp", stripBmpMetadata],
     ["image/x-ms-bmp", stripBmpMetadata],
