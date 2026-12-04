@@ -668,6 +668,7 @@ export class RoomView extends React.Component<IRoomProps, IRoomState> {
             wasContextSwitch: wasContextSwitch,
             mainSplitContentType: room ? this.getMainSplitContentType(room) : undefined,
             initialEventId: undefined, // default to clearing this, will get set later in the method if needed
+            isInitialEventHighlighted: false, // likewise
             showRightPanel: roomId ? this.context.rightPanelStore.isOpenForRoom(roomId) : false,
             promptAskToJoin: promptAskToJoin,
         };
@@ -684,7 +685,8 @@ export class RoomView extends React.Component<IRoomProps, IRoomState> {
             newState.showRightPanel = false;
         }
 
-        const initialEventId = this.roomViewStore.getInitialEventId() ?? this.state.initialEventId;
+        // The store also holds the restored scroll position when switching rooms
+        const initialEventId = this.roomViewStore.getInitialEventId();
         if (initialEventId) {
             let initialEvent = room?.findEventById(initialEventId);
             // The event does not exist in the current sync data
@@ -700,8 +702,7 @@ export class RoomView extends React.Component<IRoomProps, IRoomState> {
                 if (this.unmounted) return;
             }
 
-            // If we have an initial event, we want to reset the event pixel offset to ensure it ends up visible
-            newState.initialEventPixelOffset = undefined;
+            newState.initialEventPixelOffset = this.roomViewStore.getInitialEventPixelOffset() ?? undefined;
 
             const thread = initialEvent?.getThread();
             // Handle the use case of a link to a thread message
@@ -768,20 +769,6 @@ export class RoomView extends React.Component<IRoomProps, IRoomState> {
             if (newState.room) {
                 newState.showApps = this.shouldShowApps(newState.room);
                 this.onRoomLoaded(newState.room);
-            }
-        }
-
-        if (this.state.roomId === undefined && newState.roomId !== undefined) {
-            // Get the scroll state for the new room
-
-            // If an event ID wasn't specified, default to the one saved for this room
-            // in the scroll state store. Assume initialEventPixelOffset should be set.
-            if (!newState.initialEventId && newState.roomId) {
-                const roomScrollState = RoomScrollStateStore.getScrollState(newState.roomId);
-                if (roomScrollState) {
-                    newState.initialEventId = roomScrollState.focussedEvent;
-                    newState.initialEventPixelOffset = roomScrollState.pixelOffset;
-                }
             }
         }
 

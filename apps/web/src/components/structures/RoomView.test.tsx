@@ -72,6 +72,7 @@ import { MEGOLM_ENCRYPTION_ALGORITHM } from "../../utils/crypto";
 import MatrixClientContext from "../../contexts/MatrixClientContext";
 import { type ViewUserPayload } from "../../dispatcher/payloads/ViewUserPayload.ts";
 import { CallStore } from "../../stores/CallStore.ts";
+import RoomScrollStateStore from "../../stores/RoomScrollStateStore";
 import MediaDeviceHandler, { MediaDeviceKindEnum } from "../../MediaDeviceHandler.ts";
 import Modal, { type ComponentProps } from "../../Modal.tsx";
 import ErrorDialog from "../views/dialogs/ErrorDialog.tsx";
@@ -363,6 +364,74 @@ describe("RoomView", () => {
         // Check that the pinned message banner is not rendered
         await expect(screen.findByTestId("pinned-message-banner")).rejects.toThrow();
         expect(asFragment()).toMatchSnapshot();
+    });
+
+    describe("initial event", () => {
+        let event: MatrixEvent;
+
+        beforeEach(() => {
+            vi.spyOn(room, "getMyMembership").mockReturnValue(KnownMembership.Join);
+            event = mkMessage({ room: room.roomId, user: "@bob:example.org", msg: "Hello", event: true });
+            room.getUnfilteredTimelineSet().addLiveEvent(event, { addToState: false });
+        });
+
+        afterEach(() => {
+            RoomScrollStateStore.setScrollState(room.roomId, null);
+        });
+
+        // See https://github.com/element-hq/element-web/issues/27312
+        it("stops showing a highlighted permalink when the room is viewed again without an event", async () => {
+            const ref = createRef<RoomView>();
+            await mountRoomView(ref);
+
+            // Open a permalink, as clicking a search result does
+            await act(() =>
+                stores.roomViewStore.viewRoom({
+                    action: Action.ViewRoom,
+                    room_id: room.roomId,
+                    event_id: event.getId(),
+                    highlighted: true,
+                    metricsTrigger: undefined,
+                }),
+            );
+            await flushPromises();
+            expect(ref.current!.state.initialEventId).toBe(event.getId());
+            expect(ref.current!.state.isInitialEventHighlighted).toBe(true);
+
+            // Jump to the bottom, which views the room without an event
+            await act(() =>
+                stores.roomViewStore.viewRoom({
+                    action: Action.ViewRoom,
+                    room_id: room.roomId,
+                    metricsTrigger: undefined,
+                }),
+            );
+            await flushPromises();
+
+            expect(ref.current!.state.initialEventId).toBeUndefined();
+            expect(ref.current!.state.isInitialEventHighlighted).toBe(false);
+            // The timeline must not put the old event back into the store once it has loaded
+            expect(stores.roomViewStore.getInitialEventId()).toBeNull();
+        });
+
+        it("keeps a restored scroll position when the store updates without an event", async () => {
+            RoomScrollStateStore.setScrollState(room.roomId, { focussedEvent: event.getId()!, pixelOffset: 10 });
+            const ref = createRef<RoomView>();
+            await mountRoomView(ref);
+            expect(ref.current!.state.initialEventId).toBe(event.getId());
+
+            // A store update which is not about the timeline position
+            await act(() =>
+                defaultDispatcher.dispatch(
+                    { action: "reply_to_event", event, context: TimelineRenderingType.Room },
+                    true,
+                ),
+            );
+            expect(stores.roomViewStore.getQuotingEvent()).toBe(event);
+            await flushPromises();
+
+            expect(ref.current!.state.initialEventId).toBe(event.getId());
+        });
     });
 
     describe("enableReadReceiptsAndMarkersOnActivity", () => {
