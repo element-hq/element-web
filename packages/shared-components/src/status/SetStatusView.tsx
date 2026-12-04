@@ -5,7 +5,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
-import React, { type JSX, useState, useCallback, useRef } from "react";
+import React, { type JSX, useState, useCallback } from "react";
 import { Dropdown, type DropdownTriggerProps, Link, Text } from "@vector-im/compound-web";
 import { ReactionIcon } from "@vector-im/compound-design-tokens/assets/web/icons";
 
@@ -105,7 +105,6 @@ function StatusOption({ value }: { value: StatusValue }): React.ReactNode {
 export function SetStatusView({ vm, initialCustomMode = false, variant = "listbox" }: SetStatusViewProps): JSX.Element {
     const { userStatus, recentEmojis, disabled } = useViewModel(vm);
     const [customMode, setCustomMode] = useState(initialCustomMode);
-    const clearButtonRef = useRef<HTMLButtonElement>(null);
 
     const renderItem = useCallback((value: StatusValue | null): React.ReactNode => {
         if (value === null) return null;
