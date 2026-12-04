@@ -16,6 +16,7 @@ import { type UrlPreview } from "shared-types";
 import styles from "./MessageComposerUrlPreview.module.css";
 import { useViewModel, type ViewModel } from "../../../core/viewmodel";
 import { useI18n } from "../../../core/i18n/i18nContext";
+import { Flex } from "../../../core/utils/Flex";
 
 export interface MessageComposerUrlPreviewSnapshotEntryLoaded {
     status: "loaded";
@@ -119,33 +120,41 @@ function Thumbnail({ entry }: { entry: MessageComposerUrlPreviewSnapshotEntry })
     switch (entry.status) {
         case "loading":
             return (
-                <div className={styles.thumbnail}>
+                <Flex align="center" justify="center" className={styles.thumbnail}>
                     <InlineSpinner />
-                </div>
+                </Flex>
             );
         case "loaded": {
             const { image, siteIcon } = entry.preview;
             if (image?.imageThumb) {
                 return (
-                    <div className={classNames(styles.thumbnail, styles.thumbnailImage)}>
+                    <Flex
+                        align="center"
+                        justify="center"
+                        className={classNames(styles.thumbnail, styles.thumbnailImage)}
+                    >
                         <img src={image.imageThumb} alt={image.alt ?? ""} />
-                    </div>
+                    </Flex>
                 );
             }
             if (siteIcon) {
                 return (
-                    <div className={classNames(styles.thumbnail, styles.thumbnailLogo)}>
+                    <Flex
+                        align="center"
+                        justify="center"
+                        className={classNames(styles.thumbnail, styles.thumbnailLogo)}
+                    >
                         <img src={siteIcon} alt="" />
-                    </div>
+                    </Flex>
                 );
             }
             break;
         }
     }
     return (
-        <div className={styles.thumbnail}>
+        <Flex align="center" justify="center" className={styles.thumbnail}>
             <LinkIcon aria-hidden={true} />
-        </div>
+        </Flex>
     );
 }
 
@@ -199,14 +208,14 @@ function UrlPreviewEntry({
     );
 
     return (
-        <li className={styles.card}>
+        <Flex as="li" align="center" className={styles.card}>
             <Thumbnail entry={entry} />
-            <div className={styles.text}>
+            <Flex direction="column" align="stretch" justify="center" className={styles.text}>
                 {showTooltipOnLink ? <Tooltip label={entry.matched_url}>{anchor}</Tooltip> : anchor}
                 <Text as="span" size="sm" className={styles.host}>
                     {subtitle}
                 </Text>
-            </div>
+            </Flex>
             {removePreview && (
                 <IconButton
                     ref={removeButtonRef}
@@ -218,7 +227,7 @@ function UrlPreviewEntry({
                     <CloseIcon aria-hidden={true} />
                 </IconButton>
             )}
-        </li>
+        </Flex>
     );
 }
 
@@ -286,13 +295,18 @@ export function MessageComposerUrlPreviewView({
     const visibleLinks = canLimit && !showAllPreviews ? links.slice(0, MAX_PREVIEWS_WHEN_LIMITED) : links;
 
     return (
-        <div className={classNames(styles.wrapper, className)}>
-            <div className={styles.header}>
+        <Flex
+            direction="column"
+            align="stretch"
+            gap="var(--cpd-space-2x)"
+            className={classNames(styles.wrapper, className)}
+        >
+            <Flex align="center" justify="space-between" gap="var(--cpd-space-4x)">
                 <Text as="div" size="sm" weight="semibold" className={styles.heading}>
                     {_t("composer|url_preview|n_links", { count: links.length })}
                 </Text>
                 {(removePreview || toggleCollapsed) && (
-                    <div className={styles.headerActions}>
+                    <Flex align="center" gap="var(--cpd-space-2x)" className={styles.headerActions}>
                         {removePreview && (
                             <Text
                                 as="button"
@@ -319,10 +333,18 @@ export function MessageComposerUrlPreviewView({
                                 <ChevronDownIcon aria-hidden={true} />
                             </IconButton>
                         )}
-                    </div>
+                    </Flex>
                 )}
-            </div>
-            <ul id={listId} className={styles.list} hidden={collapsed}>
+            </Flex>
+            <Flex
+                as="ul"
+                direction="column"
+                align="stretch"
+                gap="var(--cpd-space-2x)"
+                id={listId}
+                className={styles.list}
+                hidden={collapsed}
+            >
                 {visibleLinks.map((entry) => (
                     <UrlPreviewEntry
                         key={entry.matched_url}
@@ -334,7 +356,7 @@ export function MessageComposerUrlPreviewView({
                         }}
                     />
                 ))}
-            </ul>
+            </Flex>
             {canLimit && !collapsed && (
                 <Button className={styles.limitToggle} kind="tertiary" size="md" onClick={togglePreviewLimit}>
                     {showAllPreviews
@@ -344,6 +366,6 @@ export function MessageComposerUrlPreviewView({
                           })}
                 </Button>
             )}
-        </div>
+        </Flex>
     );
 }

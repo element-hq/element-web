@@ -6,24 +6,11 @@
  */
 
 .wrapper {
-    display: flex;
-    flex-direction: column;
-    gap: var(--cpd-space-2x);
     padding: var(--cpd-space-2x) 0;
 }
 
-.header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--cpd-space-4x);
-}
-
 .headerActions {
-    display: flex;
     flex-shrink: 0;
-    align-items: center;
-    gap: var(--cpd-space-2x);
 }
 
 /* Points down while the cards are shown, as collapsing moves them down into the composer. */
@@ -47,18 +34,18 @@
     letter-spacing: 0.04em;
 }
 
-.list:not([hidden]) {
-    display: flex;
-    flex-direction: column;
-    gap: var(--cpd-space-2x);
+.list {
     margin: 0;
     padding: 0;
     list-style: none;
 }
 
+/* Flex sets `display`, which would otherwise override the `hidden` attribute while collapsed. */
+.list[hidden] {
+    display: none;
+}
+
 .card {
-    display: flex;
-    align-items: center;
     height: 52px;
     overflow: hidden;
     border: 1px solid var(--cpd-color-gray-400);
@@ -68,10 +55,7 @@
 
 /* Square box on the left of the card, divided from the text by a border. */
 .thumbnail {
-    display: flex;
     flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
     width: 56px;
     height: 100%;
     border-inline-end: 1px solid var(--cpd-color-gray-400);
@@ -98,9 +82,6 @@
 }
 
 .text {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
     flex-grow: 1;
     min-width: 0;
     padding: 0 var(--cpd-space-3x);
