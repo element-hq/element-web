@@ -129,6 +129,50 @@ test.describe("URL Preview API", () => {
         });
     });
 
+    test.describe("extension buttons", () => {
+        test("should add a module button that is given the event", async ({ page, room, app, user }) => {
+            await mockHomeserverPreviews(page);
+            await app.viewRoomById(room.roomId);
+            await app.client.sendMessage(room.roomId, "Look at https://module.example.org/page");
+
+            const tile = page.locator(".mx_EventTile").last();
+            await expect(tile.getByRole("link", { name: `Module preview from ${user.userId}` })).toBeVisible();
+            // The "broken" handler fails, which should not hide the preview or the other buttons.
+            await expect(tile.getByRole("button", { name: "Open link" })).toBeVisible();
+            const moduleButton = tile.getByRole("button", {
+                name: `Module action for m.room.message in ${room.roomId}`,
+            });
+            await moduleButton.click();
+
+            await expect
+                .poll(() =>
+                    page.evaluate(() => (window as { urlPreviewModuleClicks?: string[] }).urlPreviewModuleClicks),
+                )
+                .toEqual(["https://module.example.org/page"]);
+        });
+
+        test("should show buttons from different handlers that share a label", async ({ page, room, app, user }) => {
+            await mockHomeserverPreviews(page);
+            await app.viewRoomById(room.roomId);
+            await app.client.sendMessage(room.roomId, "Look at https://module.example.org/page");
+
+            const tile = page.locator(".mx_EventTile").last();
+            await expect(tile.getByRole("link", { name: `Module preview from ${user.userId}` })).toBeVisible();
+            await expect(tile.getByRole("button", { name: "Duplicate module action" })).toHaveCount(2);
+        });
+
+        test("should not add buttons when the handlers decline the preview", async ({ page, room, app }) => {
+            await mockHomeserverPreviews(page);
+            await app.viewRoomById(room.roomId);
+            await app.client.sendMessage(room.roomId, "Look at https://unhandled.example.org/page");
+
+            const tile = page.locator(".mx_EventTile").last();
+            await expect(tile.getByRole("link", { name: "Homeserver preview" })).toBeVisible();
+            await expect(tile.getByRole("button", { name: "Open link" })).toBeVisible();
+            await expect(tile.getByRole("button", { name: /Module action/ })).toHaveCount(0);
+        });
+    });
+
     test.describe("in the composer", () => {
         test("should preview a URL handled by a module, without an event", async ({ page, room, app, user }) => {
             const previewRequestCount = await mockHomeserverPreviews(page);
