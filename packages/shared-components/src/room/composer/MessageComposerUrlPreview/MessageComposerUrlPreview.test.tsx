@@ -8,7 +8,7 @@
 import { render, screen } from "@test-utils";
 import { composeStories } from "@storybook/react-vite";
 import { describe, it, expect, vi } from "vitest";
-import React from "react";
+import React, { type JSX, useMemo, useState } from "react";
 import userEvent from "@testing-library/user-event";
 
 import * as stories from "./MessageComposerUrlPreview.stories.tsx";
@@ -20,6 +20,40 @@ import {
 import { MockViewModel } from "../../../core/viewmodel";
 
 const { Default, MultipleLinks, LoadingAndFailed, WithRemoveButtons } = composeStories(stories);
+
+function snapshotOf(entries: MessageComposerUrlPreviewSnapshotEntry[]): MessageComposerUrlPreviewSnapshot {
+    return {
+        content: entries.map((entry) => entry.matched_url).join(" "),
+        contentLinks: new Set(entries.map((entry) => entry.matched_url)),
+        entries,
+        isModified: false,
+    };
+}
+
+/** Renders the view with entries that are really removed when their remove button is used. */
+function RemovableHarness({
+    initialEntries,
+    onAllRemoved,
+}: {
+    initialEntries: MessageComposerUrlPreviewSnapshotEntry[];
+    onAllRemoved: () => void;
+}): JSX.Element {
+    const [entries, setEntries] = useState(initialEntries);
+    const vm = useMemo(() => new MockViewModel(snapshotOf(entries)), [entries]);
+    return (
+        <MessageComposerUrlPreviewView
+            vm={vm}
+            removePreview={(url) => setEntries((current) => current.filter((entry) => entry.matched_url !== url))}
+            onAllRemoved={onAllRemoved}
+        />
+    );
+}
+
+const threeLinks: MessageComposerUrlPreviewSnapshotEntry[] = [
+    "https://one.org",
+    "https://two.org",
+    "https://three.org",
+].map((url) => ({ status: "failed", matched_url: url, include: true }));
 
 function renderView(
     entries: MessageComposerUrlPreviewSnapshotEntry[],
@@ -105,5 +139,84 @@ describe("MessageComposerUrlPreview", () => {
     it("renders nothing when every entry is removed", () => {
         const { container } = renderView([{ status: "failed", matched_url: "https://example.com", include: false }]);
         expect(container).toBeEmptyDOMElement();
+    });
+
+    describe("focus after removing a preview with the keyboard", () => {
+        it("moves focus to the remove button of the card that takes its place", async () => {
+            const onAllRemoved = vi.fn();
+            render(<RemovableHarness initialEntries={threeLinks} onAllRemoved={onAllRemoved} />);
+
+            screen.getAllByRole("button", { name: "Remove URL preview" })[1].focus();
+            await userEvent.keyboard("{Enter}");
+
+            expect(screen.queryByText("two.org")).not.toBeInTheDocument();
+            const buttons = screen.getAllByRole("button", { name: "Remove URL preview" });
+            expect(buttons).toHaveLength(2);
+            // three.org is now the second card
+            expect(buttons[1]).toHaveFocus();
+            expect(onAllRemoved).not.toHaveBeenCalled();
+        });
+
+        it("moves focus to the previous card when the last card is removed", async () => {
+            render(<RemovableHarness initialEntries={threeLinks} onAllRemoved={vi.fn()} />);
+
+            screen.getAllByRole("button", { name: "Remove URL preview" })[2].focus();
+            await userEvent.keyboard("{Enter}");
+
+            expect(screen.getAllByRole("button", { name: "Remove URL preview" })[1]).toHaveFocus();
+        });
+
+        it("calls onAllRemoved when the only card is removed", async () => {
+            const onAllRemoved = vi.fn();
+            render(<RemovableHarness initialEntries={threeLinks.slice(0, 1)} onAllRemoved={onAllRemoved} />);
+
+            screen.getByRole("button", { name: "Remove URL preview" }).focus();
+            await userEvent.keyboard("{Enter}");
+
+            expect(screen.queryByRole("list")).not.toBeInTheDocument();
+            expect(onAllRemoved).toHaveBeenCalledTimes(1);
+        });
+
+        it("calls onAllRemoved when clear all is used", async () => {
+            const onAllRemoved = vi.fn();
+            render(<RemovableHarness initialEntries={threeLinks} onAllRemoved={onAllRemoved} />);
+
+            screen.getByRole("button", { name: "Clear all" }).focus();
+            await userEvent.keyboard("{Enter}");
+
+            expect(screen.queryByRole("list")).not.toBeInTheDocument();
+            expect(onAllRemoved).toHaveBeenCalledTimes(1);
+        });
+
+        it("leaves focus alone when a preview goes away while focus is elsewhere", () => {
+            const onAllRemoved = vi.fn();
+            const { rerender } = render(
+                <>
+                    <input aria-label="Composer" />
+                    <MessageComposerUrlPreviewView
+                        vm={new MockViewModel(snapshotOf(threeLinks.slice(0, 1)))}
+                        removePreview={vi.fn()}
+                        onAllRemoved={onAllRemoved}
+                    />
+                </>,
+            );
+            const composer = screen.getByRole("textbox", { name: "Composer" });
+            composer.focus();
+
+            // As when the link's text is deleted from the composer
+            rerender(
+                <>
+                    <input aria-label="Composer" />
+                    <MessageComposerUrlPreviewView
+                        vm={new MockViewModel(snapshotOf([]))}
+                        removePreview={vi.fn()}
+                        onAllRemoved={onAllRemoved}
+                    />
+                </>,
+            );
+
+            expect(composer).toHaveFocus();
+            expect(onAllRemoved).not.toHaveBeenCalled();
+        });
     });
 });

@@ -5,7 +5,7 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
-import React, { type JSX, useCallback } from "react";
+import React, { type JSX, type Ref, useCallback, useEffect, useMemo, useRef } from "react";
 import { IconButton, InlineSpinner, Text, Tooltip } from "@vector-im/compound-web";
 import classNames from "classnames";
 import LinkIcon from "@vector-im/compound-design-tokens/assets/web/icons/link";
@@ -73,6 +73,11 @@ export interface MessageComposerUrlPreviewProps {
      */
     removePreview?: (url: string) => void;
     /**
+     * Called when removing a preview left no previews and focus was on the removed button, which is no longer on
+     * the page. Lets the app move focus back to the composer rather than leaving it nowhere.
+     */
+    onAllRemoved?: () => void;
+    /**
      * Extra CSS classes to apply to the component.
      */
     className?: string;
@@ -129,9 +134,11 @@ function Thumbnail({ entry }: { entry: MessageComposerUrlPreviewSnapshotEntry })
 function UrlPreviewEntry({
     entry,
     removePreview,
+    removeButtonRef,
 }: {
     entry: MessageComposerUrlPreviewSnapshotEntry;
     removePreview?: (url: string) => void;
+    removeButtonRef?: Ref<HTMLButtonElement>;
 }): JSX.Element {
     const { translate: _t } = useI18n();
     const onRemovePreview = useCallback((): void => {
@@ -183,6 +190,7 @@ function UrlPreviewEntry({
             </div>
             {removePreview && (
                 <IconButton
+                    ref={removeButtonRef}
                     size="28px"
                     onClick={onRemovePreview}
                     className={styles.removePreview}
@@ -199,15 +207,44 @@ function UrlPreviewEntry({
  * MessageComposerUrlPreviewView renders a preview card for each previewable URL above the message composer,
  * under a heading counting the links. When `removePreview` is set, each card has a remove button and the
  * heading has a button to remove them all.
+ *
+ * Removing a preview removes its focused button from the page. Focus then moves to the remove button of the
+ * card that takes its place, or of the last card, so keyboard users stay in the list. When no cards are left
+ * `onAllRemoved` is called instead.
  */
 export function MessageComposerUrlPreviewView({
     vm,
     className,
     removePreview,
+    onAllRemoved,
 }: MessageComposerUrlPreviewProps): JSX.Element | null {
     const { translate: _t } = useI18n();
     const { entries } = useViewModel(vm);
-    const links = entries.filter((entry) => entry.include);
+    const links = useMemo(() => entries.filter((entry) => entry.include), [entries]);
+
+    const removeButtons = useRef(new Map<string, HTMLButtonElement>());
+    // The links the last render showed, to tell which card has just been removed
+    const shownLinks = useRef(links.map((entry) => entry.matched_url));
+
+    // Removing a card removes its focused remove button, so focus falls to the page body. Element then sends
+    // keyboard input to the timeline, so move focus to the card that took its place instead.
+    useEffect(() => {
+        const previous = shownLinks.current;
+        const current = links.map((entry) => entry.matched_url);
+        shownLinks.current = current;
+
+        const removedIndex = previous.findIndex((url) => !current.includes(url));
+        if (removedIndex === -1) return;
+        // Leave focus alone if it is still somewhere, e.g. in the composer after deleting the link's text
+        if (document.activeElement && document.activeElement !== document.body) return;
+
+        if (current.length === 0) {
+            onAllRemoved?.();
+            return;
+        }
+        const nextLink = current[Math.min(removedIndex, current.length - 1)];
+        removeButtons.current.get(nextLink)?.focus();
+    }, [links, onAllRemoved]);
 
     const clearAll = useCallback((): void => {
         links.forEach((entry) => removePreview?.(entry.matched_url));
@@ -238,7 +275,15 @@ export function MessageComposerUrlPreviewView({
             </div>
             <ul className={styles.list}>
                 {links.map((entry) => (
-                    <UrlPreviewEntry key={entry.matched_url} entry={entry} removePreview={removePreview} />
+                    <UrlPreviewEntry
+                        key={entry.matched_url}
+                        entry={entry}
+                        removePreview={removePreview}
+                        removeButtonRef={(button) => {
+                            if (button) removeButtons.current.set(entry.matched_url, button);
+                            else removeButtons.current.delete(entry.matched_url);
+                        }}
+                    />
                 ))}
             </ul>
         </div>

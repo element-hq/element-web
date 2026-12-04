@@ -25,6 +25,9 @@ import {
 } from "../../../viewmodels/composer/MessageComposerUrlPreviewViewModel";
 import SettingsStore from "../../../settings/SettingsStore";
 import { UrlPreviewApi } from "../../../modules/UrlPreviewApi";
+import dis from "../../../dispatcher/dispatcher";
+import { Action } from "../../../dispatcher/actions";
+import { TimelineRenderingType } from "../../../contexts/RoomContext";
 
 // @vitest-environment happy-dom
 
@@ -124,6 +127,23 @@ describe("MessageComposerUrlPreview", () => {
         await userEvent.click(getByRole("button", { name: "Remove URL preview" }));
 
         expect(queryByText("This is an example!")).toBeNull();
+    });
+    test("to focus the composer after the last preview is removed with the keyboard", async () => {
+        const dispatchSpy = vi.spyOn(dis, "dispatch");
+        const { getByText, getByRole } = wrapComponent(
+            <MessageComposerUrlPreviewWrapper urlPreviewVm={getUrlPreviewVm(client, "https://example.org")} />,
+        );
+        await waitFor(() => {
+            expect(getByText("This is an example!")).toBeDefined();
+        });
+
+        getByRole("button", { name: "Remove URL preview" }).focus();
+        await userEvent.keyboard("{Enter}");
+
+        expect(dispatchSpy).toHaveBeenCalledWith({
+            action: Action.FocusAComposer,
+            context: TimelineRenderingType.Room,
+        });
     });
     test("to allow overriding with a module component", async () => {
         const modApi = {
