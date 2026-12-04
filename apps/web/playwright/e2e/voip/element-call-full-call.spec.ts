@@ -181,5 +181,42 @@ for (const embedding of ["widget", "react"] as const) {
                 await bobContext.close();
             },
         );
+
+        test.describe("in a video room", () => {
+            test.use({
+                config: {
+                    features: {
+                        feature_element_call_react: embedding === "react",
+                        feature_video_rooms: true,
+                        feature_element_call_video_rooms: true,
+                    },
+                },
+            });
+
+            test(
+                "starts with the microphone and camera off",
+                { tag: ["@no-firefox", "@no-webkit"] },
+                async ({ page, app, user }) => {
+                    await settleNewSession(page);
+                    const roomId = await app.client.createRoom({
+                        name: "Video room",
+                        creation_content: { type: "org.matrix.msc3417.call" },
+                    });
+
+                    // A video room opens Element Call's lobby straight away
+                    await app.viewRoomById(roomId);
+                    await expect(callScope(page).getByTestId("lobby_joinCall")).toBeVisible({ timeout: 60_000 });
+
+                    // The switches are only usable once Element Call has found the (fake) devices, which it would
+                    // otherwise turn on
+                    const microphone = callScope(page).getByRole("switch", { name: /microphone$/ });
+                    const camera = callScope(page).getByRole("switch", { name: /video$/ });
+                    await expect(microphone).toBeEnabled();
+                    await expect(camera).toBeEnabled();
+                    await expect(microphone).not.toBeChecked();
+                    await expect(camera).not.toBeChecked();
+                },
+            );
+        });
     });
 }
