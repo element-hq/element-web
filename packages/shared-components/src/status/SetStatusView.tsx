@@ -144,27 +144,14 @@ export function SetStatusView({ vm, initialCustomMode = false, variant = "listbo
 
         return (
             <div className={styles.setStatusContainer}>
-                {variant === "menu" ? (
-                    // A real button, so it can be focused and opened with Enter or Space
-                    <button
-                        type="button"
-                        className={classNames(className, styles.setStatusButton)}
-                        aria-label={_t("status|set_status|set_status_prompt")}
-                        aria-disabled={disabled}
-                        {...props}
-                    >
-                        {content}
-                    </button>
-                ) : (
-                    <Link
-                        className={className}
-                        aria-label={_t("status|set_status|set_status_prompt")}
-                        aria-disabled={disabled}
-                        {...props}
-                    >
-                        {content}
-                    </Link>
-                )}
+                <Link
+                    className={className}
+                    aria-label={_t("status|set_status|set_status_prompt")}
+                    aria-disabled={disabled}
+                    {...props}
+                >
+                    {content}
+                </Link>
             </div>
         );
     };
