@@ -11,4 +11,5 @@ export {
     type ActionBarViewModel,
     type ActionBarViewSnapshot,
     ActionBarAction,
+    ActionBarCopyResult,
 } from "./ActionBarView";
