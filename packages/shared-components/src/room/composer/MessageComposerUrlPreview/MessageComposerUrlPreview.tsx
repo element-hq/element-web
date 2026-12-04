@@ -224,7 +224,7 @@ function UrlPreviewEntry({
                     size="28px"
                     onClick={onRemovePreview}
                     className={styles.removePreview}
-                    aria-label={_t("composer|url_preview|remove_named", { title: removeLabelTitle })}
+                    aria-label={`${_t("composer|url_preview|remove")} ${removeLabelTitle}`}
                 >
                     <CloseIcon aria-hidden={true} />
                 </IconButton>

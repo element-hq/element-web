@@ -100,7 +100,7 @@ describe("MessageComposerUrlPreview", () => {
 
     it("has no remove or clear all buttons without removePreview", () => {
         render(<MultipleLinks />);
-        expect(screen.queryByRole("button", { name: /^Remove preview for / })).not.toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: /^Remove preview/ })).not.toBeInTheDocument();
         expect(screen.queryByRole("button", { name: "Clear all" })).not.toBeInTheDocument();
     });
 
@@ -120,7 +120,7 @@ describe("MessageComposerUrlPreview", () => {
         const removePreview = vi.fn();
         render(<WithRemoveButtons removePreview={removePreview} />);
 
-        const buttons = screen.getAllByRole("button", { name: /^Remove preview for / });
+        const buttons = screen.getAllByRole("button", { name: /^Remove preview/ });
         expect(buttons).toHaveLength(3);
         await userEvent.click(buttons[1]);
 
@@ -130,11 +130,31 @@ describe("MessageComposerUrlPreview", () => {
     it("names the link in each remove button's label", () => {
         render(<LoadingAndFailed removePreview={vi.fn()} />);
         expect(
-            screen.getByRole("button", { name: "Remove preview for UK economy rebounds as Covid restrictions ease" }),
+            screen.getByRole("button", { name: "Remove preview UK economy rebounds as Covid restrictions ease" }),
         ).toBeInTheDocument();
         // Loading and failed previews have no title, so their host is used
-        expect(screen.getByRole("button", { name: "Remove preview for element.io" })).toBeInTheDocument();
-        expect(screen.getByRole("button", { name: "Remove preview for example.com" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Remove preview element.io" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Remove preview example.com" })).toBeInTheDocument();
+    });
+
+    it("names the link by its URL when that is its only title", () => {
+        renderView(
+            [
+                {
+                    status: "loaded",
+                    matched_url: "https://example.org/page",
+                    include: true,
+                    preview: {
+                        title: "https://example.org/page",
+                        link: "https://example.org/page",
+                        siteName: "example.org",
+                        showTooltipOnLink: false,
+                    },
+                },
+            ],
+            vi.fn(),
+        );
+        expect(screen.getByRole("button", { name: "Remove preview https://example.org/page" })).toBeInTheDocument();
     });
 
     it("hides entries that are not included", () => {
@@ -218,11 +238,11 @@ describe("MessageComposerUrlPreview", () => {
             const onAllRemoved = vi.fn();
             render(<RemovableHarness initialEntries={threeLinks} onAllRemoved={onAllRemoved} />);
 
-            screen.getAllByRole("button", { name: /^Remove preview for / })[1].focus();
+            screen.getAllByRole("button", { name: /^Remove preview/ })[1].focus();
             await userEvent.keyboard("{Enter}");
 
             expect(screen.queryByText("two.org")).not.toBeInTheDocument();
-            const buttons = screen.getAllByRole("button", { name: /^Remove preview for / });
+            const buttons = screen.getAllByRole("button", { name: /^Remove preview/ });
             expect(buttons).toHaveLength(2);
             // three.org is now the second card
             expect(buttons[1]).toHaveFocus();
@@ -232,17 +252,17 @@ describe("MessageComposerUrlPreview", () => {
         it("moves focus to the previous card when the last card is removed", async () => {
             render(<RemovableHarness initialEntries={threeLinks} onAllRemoved={vi.fn()} />);
 
-            screen.getAllByRole("button", { name: /^Remove preview for / })[2].focus();
+            screen.getAllByRole("button", { name: /^Remove preview/ })[2].focus();
             await userEvent.keyboard("{Enter}");
 
-            expect(screen.getAllByRole("button", { name: /^Remove preview for / })[1]).toHaveFocus();
+            expect(screen.getAllByRole("button", { name: /^Remove preview/ })[1]).toHaveFocus();
         });
 
         it("calls onAllRemoved when the only card is removed", async () => {
             const onAllRemoved = vi.fn();
             render(<RemovableHarness initialEntries={threeLinks.slice(0, 1)} onAllRemoved={onAllRemoved} />);
 
-            screen.getByRole("button", { name: /^Remove preview for / }).focus();
+            screen.getByRole("button", { name: /^Remove preview/ }).focus();
             await userEvent.keyboard("{Enter}");
 
             expect(screen.queryByRole("list")).not.toBeInTheDocument();
