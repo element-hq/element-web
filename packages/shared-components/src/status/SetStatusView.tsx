@@ -114,7 +114,7 @@ export function SetStatusView({ vm, initialCustomMode = false, variant = "listbo
     }, []);
 
     if (userStatus) {
-        return <StatusPillView status={userStatus} clearStatus={vm.clearStatus} clearButtonRef={clearButtonRef} />;
+        return <StatusPillView status={userStatus} clearStatus={vm.clearStatus} />;
     }
 
     if (customMode) {
