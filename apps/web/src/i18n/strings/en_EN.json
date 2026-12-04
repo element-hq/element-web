@@ -20,7 +20,6 @@
         "add": "Add",
         "add_existing_room": "Add existing room",
         "apply": "Apply",
-        "approve": "Approve",
         "ask_to_join": "Ask to join",
         "back": "Back",
         "call": "Call",
@@ -4061,9 +4060,6 @@
     "widget": {
         "added_by": "Widget added by",
         "capabilities_dialog": {
-            "content_starting_text": "This widget would like to:",
-            "decline_all_permission": "Decline All",
-            "remember_Selection": "Remember my selection for this widget",
             "title": "Approve widget permissions"
         },
         "capability": {
