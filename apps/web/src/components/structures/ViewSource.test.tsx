@@ -11,6 +11,8 @@ Please see LICENSE files in the repository root for full details.
 import { describe, it, expect, beforeEach } from "vitest";
 import { render } from "test-utils-rtl";
 import { EventType, MatrixEvent, Room } from "matrix-js-sdk/src/matrix";
+import { mkDecryptionFailureMatrixEvent } from "matrix-js-sdk/src/testing";
+import { DecryptionFailureCode } from "matrix-js-sdk/src/crypto-api";
 import React from "react";
 
 import { mkEvent, stubClient, mkMessage } from "test-utils";
@@ -60,10 +62,79 @@ describe("ViewSource", () => {
     it("doesn't error when viewing redacted encrypted messages", () => {
         // Sanity checks
         expect(redactedMessageEvent.isEncrypted()).toBeTruthy();
-        // @ts-ignore clearEvent is private, but it's being used directly <ViewSource />
-        expect(redactedMessageEvent.clearEvent).toBe(undefined);
+        expect(redactedMessageEvent.getClearContent()).toBe(null);
 
         expect(() => render(<ViewSource mxEvent={redactedMessageEvent} onFinished={() => {}} />)).not.toThrow();
+    });
+
+    describe("decrypted event source", () => {
+        const EVENT_ID = "$encrypted:example.org";
+        const plainContent = { msgtype: "m.text", body: "hello" };
+        const encryptedContent = {
+            algorithm: "m.megolm.v1.aes-sha2",
+            ciphertext: "ciphertext",
+            device_id: "DEVICE",
+            sender_key: "sender_key",
+            session_id: "session_id",
+        };
+        // The encrypted event as it comes down sync
+        const wireEvent = {
+            type: EventType.RoomMessageEncrypted,
+            event_id: EVENT_ID,
+            room_id: ROOM_ID,
+            sender: SENDER,
+            origin_server_ts: 1234,
+            content: encryptedContent,
+            unsigned: { age: 5 },
+        };
+
+        /** Parses the JSON shown in the "Decrypted event source" section. */
+        const getDecryptedSource = (container: HTMLElement): unknown =>
+            JSON.parse(container.querySelector("details pre")!.textContent!);
+
+        it("shows the same fields for events sent from this device and events received from sync", async () => {
+            // Sent from this device: encrypted locally, then updated by the remote echo
+            const sentEvent = new MatrixEvent({
+                type: EventType.RoomMessage,
+                room_id: ROOM_ID,
+                sender: SENDER,
+                content: plainContent,
+            });
+            sentEvent.makeEncrypted(EventType.RoomMessageEncrypted, encryptedContent, "curve25519", "ed25519");
+            sentEvent.handleRemoteEcho(wireEvent);
+
+            // Received from sync: the crypto library returns the decrypted payload merged with the outer metadata
+            const receivedEvent = new MatrixEvent(wireEvent);
+            await receivedEvent.attemptDecryption({
+                decryptEvent: async () => ({
+                    clearEvent: { ...wireEvent, type: EventType.RoomMessage, content: plainContent },
+                    senderCurve25519Key: "curve25519",
+                    claimedEd25519Key: "ed25519",
+                }),
+            } as unknown as Parameters<MatrixEvent["attemptDecryption"]>[0]);
+
+            const expected = { ...wireEvent, type: EventType.RoomMessage, content: plainContent };
+            const { container: sentContainer } = render(<ViewSource mxEvent={sentEvent} onFinished={() => {}} />);
+            expect(getDecryptedSource(sentContainer)).toEqual(expected);
+            const { container: receivedContainer } = render(
+                <ViewSource mxEvent={receivedEvent} onFinished={() => {}} />,
+            );
+            expect(getDecryptedSource(receivedContainer)).toEqual(expected);
+        });
+
+        it("shows that the decrypted source is unavailable for an event that failed to decrypt", async () => {
+            const event = await mkDecryptionFailureMatrixEvent({
+                roomId: ROOM_ID,
+                sender: SENDER,
+                code: DecryptionFailureCode.MEGOLM_UNKNOWN_INBOUND_SESSION_ID,
+                msg: "no session",
+            });
+
+            const { getByText, queryByText } = render(<ViewSource mxEvent={event} onFinished={() => {}} />);
+
+            expect(getByText("Decrypted source unavailable")).toBeInTheDocument();
+            expect(queryByText(/m\.bad\.encrypted/)).not.toBeInTheDocument();
+        });
     });
 
     it("should be able to edit a message", async () => {
