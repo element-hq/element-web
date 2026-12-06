@@ -8,11 +8,7 @@ Please see LICENSE files in the repository root for full details.
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { type Locator, type Page } from "@playwright/test";
-import {
-    closeReleaseAnnouncementIfExists,
-    rejectToast,
-    rejectToastIfExists,
-} from "@element-hq/element-web-playwright-common";
+import { rejectToast, rejectToastIfExists } from "@element-hq/element-web-playwright-common";
 
 import type { EventType, Preset } from "matrix-js-sdk/src/matrix";
 import { SettingLevel } from "../../../src/settings/SettingLevel";
@@ -145,8 +141,6 @@ test.describe("Element Call", () => {
 
         await rejectToast(page, "Verify this device");
         await rejectToast(page, "Notifications");
-        // Close the release announcement about the new room list sections
-        await closeReleaseAnnouncementIfExists(page, "Introducing Sections");
     });
 
     test.describe("Group Chat", () => {
@@ -574,6 +568,7 @@ test.describe("Element Call", () => {
                 config: {
                     features: {
                         feature_element_call_react: embedding === "react",
+                        feature_element_call_document_pip: embedding === "react",
                     },
                 },
             });
@@ -602,8 +597,15 @@ test.describe("Element Call", () => {
                     await expect(page.locator("iframe")).toHaveCount(0);
                     // What the real component does when the user joins: tell the host, and ask to stay on screen
                     await reactCall(page).getByRole("button", { name: "notifyJoined" }).click();
-                    await reactCall(page).getByRole("button", { name: "setAlwaysOnScreen(true)" }).click();
+                    // Joining re-renders the mock (its status, participant list and buttons) once the membership
+                    // is sent. Let that settle first: a click landing mid-render is lost, and without
+                    // setAlwaysOnScreen the call is torn down rather than moved into PiP on leaving the room.
                     await expect(reactCall(page).getByText(/in call/)).toBeVisible();
+                    await expect(reactCall(page).getByText(/– you$/)).toBeVisible();
+                    await reactCall(page).getByRole("button", { name: "setAlwaysOnScreen(true)" }).click();
+                    await expect(
+                        reactCall(page).getByRole("button", { name: "setAlwaysOnScreen(false)" }),
+                    ).toBeVisible();
                 }
 
                 // Wait for Element Web to pickup the RTC session and update the room list entry.
@@ -930,6 +932,7 @@ test.describe("Element Call", () => {
             config: {
                 features: {
                     feature_element_call_react: true,
+                    feature_element_call_document_pip: true,
                 },
             },
         });
@@ -1115,9 +1118,6 @@ test.describe("Element Call", () => {
             await app.viewRoomByName("VideoRoom");
             await app.viewRoomByName("OtherRoom");
             await app.viewRoomByName("VideoRoom");
-
-            // For this test we want to display the chat area alongside the widget
-            await page.getByRole("button", { name: "Chat" }).click();
             // Wait for the right panel to show the timeline.
             await expect(
                 page.locator(".mx_RightPanel .mx_TimelineCard").getByText("Alice created and configured the room."),

@@ -22,6 +22,7 @@ import { type WidgetPermissionStore } from "../../stores/widgets/WidgetPermissio
 import type WidgetStore from "../../stores/WidgetStore";
 import type LegacyCallHandler from "../../LegacyCallHandler.tsx";
 import { type DocumentPipStore } from "../../stores/DocumentPipStore";
+import type RoomListStoreV3 from "../../stores/room-list-v3/RoomListStoreV3";
 import { tearDownAfterTest } from "./teardown";
 
 /**
@@ -49,6 +50,7 @@ export class TestSDKContext extends SDKContextClass {
     declare public _SpaceStore?: SpaceStore;
     declare public _LegacyCallHandler?: LegacyCallHandler;
     declare public _DocumentPipStore?: DocumentPipStore;
+    declare public _RoomListStore?: RoomListStoreV3;
 
     /**
      * Stops this context listening to the dispatcher, and tears down the stores it holds, including any a
@@ -59,6 +61,9 @@ export class TestSDKContext extends SDKContextClass {
         this.dispatcherRef = undefined;
         this._RoomViewStore?.destroy();
         this._RoomViewStore = undefined;
+        // Before the space store, as the room list store stops listening to it when destroyed
+        this._RoomListStore?.destroy();
+        this._RoomListStore = undefined;
         this._SpaceStore?.destroy();
         this._SpaceStore = undefined;
         this._LatestRtcNotificationEventStore?.destroy();

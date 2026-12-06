@@ -88,6 +88,17 @@ describe("DisambiguatedProfileView", () => {
         expect(screen.getByText("Eve")).toBeInTheDocument();
     });
 
+    it("should display the decoration after the display name", () => {
+        const vm = new DisambiguatedProfileViewModel({ displayName: "Eve" });
+
+        render(
+            <DisambiguatedProfileView vm={vm}>
+                <span>Guest</span>
+            </DisambiguatedProfileView>,
+        );
+        expect(screen.getByText("Eve").nextSibling).toHaveTextContent("Guest");
+    });
+
     it("should display the MXID when provided", () => {
         const vm = new DisambiguatedProfileViewModel({
             displayName: "Test User",

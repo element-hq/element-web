@@ -32,6 +32,10 @@
     .userStatus {
         margin-inline-start: 5px;
     }
+
+    .decoration {
+        margin-inline-start: var(--cpd-space-2x);
+    }
 }
 
 .disambiguatedProfile[data-event-density="compact"] {
@@ -91,9 +95,21 @@
         padding-inline-end: var(--cpd-space-2x);
     }
 
+    .decoration {
+        visibility: collapse;
+        /* Padding instead of margin so the hover background has no gap after the name */
+        margin-inline-start: 0;
+        padding-inline-end: var(--cpd-space-2x);
+    }
+
     &:hover .disambiguatedProfile_mxid {
         visibility: visible;
         opacity: 1;
+        background-color: var(--cpd-color-bg-subtle-secondary);
+    }
+
+    &:hover .decoration {
+        visibility: visible;
         background-color: var(--cpd-color-bg-subtle-secondary);
     }
 }

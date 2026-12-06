@@ -820,3 +820,148 @@ describe("EventTileView bubble layout reactions", () => {
         expect(getComputedStyle(renderAddReactionButton(false)).order).toBe("0");
     });
 });
+
+describe("EventTileView bubble layout in a thread", () => {
+    const threadTile = (id: string, isOwnEvent: boolean, body: string): React.JSX.Element => (
+        <EventTileView
+            key={id}
+            root={{ ...renderState, id, eventId: `$${id}`, shape: "Thread", state: { isOwnEvent, hasReply: false } }}
+            slots={{
+                body: <span>{body}</span>,
+                receipt: <span style={{ display: "block", width: "34px", height: "24px" }} />,
+            }}
+        />
+    );
+
+    // ThreadView's message list in the narrowest right panel, with its 8px inline padding.
+    const renderThread = (...tiles: React.JSX.Element[]): ReturnType<typeof render> =>
+        render(
+            <ol
+                style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    boxSizing: "border-box",
+                    width: "320px",
+                    margin: 0,
+                    paddingInline: "8px",
+                    listStyle: "none",
+                }}
+            >
+                {tiles}
+            </ol>,
+            { presentation: { layout: "bubble" } },
+        );
+
+    it("ends every read receipt at the end of the thread's content box, clear of your own bubble", () => {
+        const { getByRole, getAllByTestId } = renderThread(
+            threadTile("short", false, "Can you review the draft?"),
+            threadTile("long", false, "The second section still needs a date for the venue booking"),
+            threadTile("own", true, "Sure, on it"),
+        );
+        const contentEnd = getByRole("list").getBoundingClientRect().right - 8;
+        const receipts = getAllByTestId("event-tile-slot-receipt");
+
+        expect(receipts).toHaveLength(3);
+        for (const receipt of receipts) {
+            expect(receipt.getBoundingClientRect().right).toBeCloseTo(contentEnd, 0);
+        }
+        expect(getAllByTestId("event-tile-line")[2].getBoundingClientRect().right).toBeLessThanOrEqual(
+            receipts[2].getBoundingClientRect().left,
+        );
+    });
+
+    it.each([
+        ["another user's", false],
+        ["your own", true],
+    ])("keeps the time of %s hidden event in the thread and its avatar beside the text", (_, isOwnEvent) => {
+        const { getByRole, getByTestId } = renderThread(
+            <EventTileView
+                root={{ ...renderState, shape: "Thread", state: { isOwnEvent, hasReply: false, info: true } }}
+                slots={{
+                    avatar: <span data-testid="avatar" style={{ display: "block", width: "14px", height: "14px" }} />,
+                    body: <span data-testid="body">{'{ "type": m.reaction }'}</span>,
+                    timestamp: <span data-testid="time">12:41</span>,
+                }}
+            />,
+        );
+        const contentStart = getByRole("list").getBoundingClientRect().left + 8;
+        const time = getByTestId("time").getBoundingClientRect();
+        const avatar = getByTestId("avatar").getBoundingClientRect();
+
+        expect(time.left).toBeGreaterThanOrEqual(contentStart);
+        expect(time.right).toBeLessThanOrEqual(avatar.left);
+        // The avatar ends 6px before the text, as in the group layout.
+        expect(getByTestId("body").getBoundingClientRect().left - avatar.right).toBeCloseTo(6, 0);
+    });
+});
+
+describe("EventTileView bubble layout decryption failure", () => {
+    const renderDecryptionFailure = (replyChain?: React.ReactNode): void => {
+        render(
+            <EventTileView
+                {...createProps({
+                    root: {
+                        ...renderState,
+                        state: { isOwnEvent: false, encryptionFailure: true, hasReply: replyChain !== undefined },
+                    },
+                    slots: {
+                        padlock: <span data-testid="padlock" style={{ display: "block", width: 14, height: 14 }} />,
+                        replyChain,
+                        body: <div data-testid="body">Unable to decrypt message</div>,
+                    },
+                })}
+            />,
+            { presentation: { layout: "bubble" } },
+        );
+    };
+
+    it("puts the shield beside the message on the bubble's first row", () => {
+        renderDecryptionFailure();
+        const line = screen.getByTestId("event-tile-line");
+        const shield = screen.getByTestId("padlock").getBoundingClientRect();
+        const body = screen.getByTestId("body").getBoundingClientRect();
+
+        expect(body.top).toBe(line.getBoundingClientRect().top + parseFloat(getComputedStyle(line).paddingTop));
+        expect(body.left).toBeGreaterThan(shield.right);
+        expect(shield.top + shield.height / 2).toBeCloseTo(body.top + body.height / 2, 0);
+    });
+
+    it("puts a quoted reply above the shield and the message", () => {
+        renderDecryptionFailure(<div data-testid="reply">Quoted message</div>);
+        const reply = screen.getByTestId("reply").getBoundingClientRect();
+        const shield = screen.getByTestId("padlock").getBoundingClientRect();
+        const body = screen.getByTestId("body").getBoundingClientRect();
+
+        expect(body.top).toBeGreaterThan(reply.bottom);
+        expect(body.left).toBeGreaterThan(shield.right);
+        expect(shield.top + shield.height / 2).toBeCloseTo(body.top + body.height / 2, 0);
+    });
+
+    it("lays out a message without a shield like any other bubble, as in ThreadView", () => {
+        const renderThreadTile = (encryptionFailure: boolean): { line: DOMRect; body: DOMRect } => {
+            const { container } = render(
+                <EventTileView
+                    {...createProps({
+                        root: {
+                            ...renderState,
+                            shape: "Thread",
+                            state: { isOwnEvent: false, encryptionFailure, hasReply: false },
+                        },
+                        slots: { body: <div data-testid="thread-body">Unable to decrypt message</div> },
+                    })}
+                />,
+                { presentation: { layout: "bubble" } },
+            );
+
+            return {
+                line: container.querySelector(`.${styles.line}`)!.getBoundingClientRect(),
+                body: container.querySelector("[data-testid='thread-body']")!.getBoundingClientRect(),
+            };
+        };
+        const message = renderThreadTile(false);
+        const failure = renderThreadTile(true);
+
+        expect(failure.body.left).toBe(message.body.left);
+        expect(failure.line.height).toBe(message.line.height);
+    });
+});
