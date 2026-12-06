@@ -253,6 +253,72 @@ test.describe("Audio player", { tag: ["@no-firefox", "@no-webkit"] }, () => {
         await expect(container.getByRole("button", { name: "Play" })).toBeVisible();
     });
 
+    test("should keep a voice message playing when replying to it", async ({ page, app, bot }) => {
+        await app.client.inviteUser(roomId, bot.credentials!.userId);
+        await bot.joinRoom(roomId);
+
+        // Sends a 30 second voice message from the bot, long enough to still play while we reply
+        const sendVoiceMessage = async (): Promise<string> => {
+            const file = await readFile(getSampleFilePath("voice-30sec.ogg"));
+            const upload = await bot.uploadContent(file, { name: "Voice message.ogg", type: "audio/ogg" });
+            const { event_id: eventId } = await bot.sendEvent(roomId, null, "m.room.message", {
+                "body": "Voice message.ogg",
+                "msgtype": "m.audio",
+                "url": upload.content_uri,
+                "info": { mimetype: "audio/ogg", size: file.byteLength, duration: 30000 },
+                "org.matrix.msc1767.audio": {
+                    duration: 30000,
+                    waveform: Array.from({ length: 40 }, (_, i) => 300 + (i % 4) * 200),
+                },
+                "org.matrix.msc3245.voice": {},
+            });
+            return eventId;
+        };
+        const seekBarValue = (tile: Locator): Promise<number> =>
+            tile.getByRole("slider", { name: "Audio seek bar" }).evaluate((bar: HTMLInputElement) => Number(bar.value));
+
+        // The room's timeline, as the thread panel shows the first message too
+        const timeline = page.locator(".mx_RoomView_body .mx_RoomView_MessageList");
+        const first = timeline.locator(`.mx_EventTile[data-event-id="${await sendVoiceMessage()}"]`);
+        const second = timeline.locator(`.mx_EventTile[data-event-id="${await sendVoiceMessage()}"]`);
+        // Wait until both are downloaded and decoded
+        await expect(first.getByRole("button", { name: "Play" })).toBeEnabled({ timeout: 20_000 });
+        await expect(second.getByRole("button", { name: "Play" })).toBeEnabled({ timeout: 20_000 });
+
+        // Assert that the first message plays on from where it was, and the second one hasn't started
+        const assertFirstPlaysOn = async (since: number) => {
+            await expect(first.getByRole("button", { name: "Pause" })).toBeVisible();
+            await expect.poll(() => seekBarValue(first)).toBeGreaterThan(since);
+            await expect(second.getByRole("button", { name: "Play" })).toBeVisible();
+            expect(await seekBarValue(second)).toBe(0);
+        };
+
+        // Play the first message, which would play the second one at its end
+        await first.getByRole("button", { name: "Play" }).click();
+        await expect.poll(() => seekBarValue(first)).toBeGreaterThan(0);
+
+        // Reply to it: the reply preview quotes it with a player of its own, which loads the message again
+        let since = await seekBarValue(first);
+        await clickButtonReply(first);
+        await expect(page.locator(".mx_ReplyPreview").getByRole("button", { name: "Play" })).toBeEnabled();
+        await assertFirstPlaysOn(since);
+
+        // Send the reply, which quotes the message in the timeline
+        since = await seekBarValue(first);
+        await app.getComposerField().fill("Nice tune");
+        await app.getComposerField().press("Enter");
+        const reply = timeline.locator(".mx_EventTile").filter({ hasText: "Nice tune" });
+        await expect(reply.getByTestId("reply-tile").getByRole("button", { name: "Play" })).toBeEnabled();
+        await assertFirstPlaysOn(since);
+
+        // Reply in a thread, whose root is the message again
+        since = await seekBarValue(first);
+        await first.hover();
+        await first.getByRole("button", { name: "Reply in thread" }).click();
+        await expect(page.locator(".mx_ThreadView").getByRole("button", { name: "Play" })).toBeEnabled();
+        await assertFirstPlaysOn(since);
+    });
+
     test("should support downloading an audio file", async ({ page, app }) => {
         await uploadFile(app, "1sec.ogg");
 
