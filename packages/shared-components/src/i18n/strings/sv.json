@@ -20,11 +20,13 @@
         "new_room": "Nytt rum",
         "new_section": "Ny sektion",
         "new_video_room": "Nytt videorum",
+        "next": "Nästa",
         "no": "Nej",
         "open_menu": "Öppna meny",
         "pause": "Pausa",
         "pin": "Fäst",
         "play": "Spela",
+        "previous": "Föregående",
         "react": "Reagera",
         "remove": "Ta bort",
         "remove_this_device": "Ta bort den här enheten",
@@ -43,8 +45,7 @@
         "encryption_enabled": "Kryptering aktiverad",
         "loading": "Laddar ...",
         "options": "Alternativ",
-        "preferences": "Inställningar",
-        "state_encryption_enabled": "Experimentell kryptering aktiverad"
+        "preferences": "Inställningar"
     },
     "composer": {
         "url_preview": {
@@ -210,6 +211,7 @@
         "empty": {
             "no_chats": "Inga chattar än",
             "no_chats_description": "Kom igång genom att skicka meddelanden till någon eller genom att skapa ett rum",
+            "no_chats_description_no_dm": "Börja med att skapa ett rum",
             "no_chats_description_no_room_rights": "Kom igång genom att skicka meddelanden till någon.",
             "no_invites": "Du har inga olästa inbjudningar",
             "no_mentions": "Du har inga olästa omnämnanden",
@@ -281,6 +283,7 @@
             "be_right_back": "Jag är strax tillbaka",
             "choose_emoji": "Välj emoji",
             "custom": "Anpassad…",
+            "custom_status_placeholder": "Status (obligatoriskt)",
             "focus_time": "Fokustid",
             "in_a_meeting": "I ett möte",
             "on_the_road": "På resande fot",
@@ -371,7 +374,6 @@
             "enabled_dm": "Meddelanden här är totalsträckskrypterade. Verifiera %(displayName)s i deras profil — klicka på deras profilbild.",
             "enabled_local": "Meddelanden i den här chatten kommer att vara totalsträckskrypterade.",
             "parameters_changed": "Vissa krypteringsinställningar har ändrats.",
-            "state_enabled": "Meddelanden och statushändelser i det här rummet är totalsträckskrypterade. När personer går med kan du verifiera dem i deras profil, välj bara deras profilbild.",
             "unsupported": "Krypteringen som används av det här rummet stöds inte."
         },
         "mab": {

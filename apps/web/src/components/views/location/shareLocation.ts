@@ -10,6 +10,7 @@ import {
     type MatrixClient,
     type IEventRelation,
     type MatrixError,
+    type MatrixEvent,
     THREAD_RELATION_TYPE,
     ContentHelpers,
     LocationAssetType,
@@ -23,6 +24,10 @@ import QuestionDialog, { type IQuestionDialogProps } from "../dialogs/QuestionDi
 import SdkConfig from "../../../SdkConfig";
 import { OwnBeaconStore } from "../../../stores/OwnBeaconStore";
 import { doMaybeLocalRoomAction } from "../../../utils/local-room";
+import { attachMentions } from "../../../utils/messages";
+import { addReplyToMessageContent } from "../../../utils/Reply";
+import defaultDispatcher from "../../../dispatcher/dispatcher";
+import { type TimelineRenderingType } from "../../../contexts/RoomContext";
 
 export enum LocationShareType {
     Own = "Own",
@@ -40,6 +45,12 @@ export type LocationShareProps = {
 const DEFAULT_LIVE_DURATION = 300000;
 
 export type ShareLocationFn = (props: LocationShareProps) => Promise<void>;
+
+/** The event a location is being sent in reply to, and the timeline whose composer is replying to it. */
+export interface LocationReply {
+    event: MatrixEvent;
+    timelineRenderingType: TimelineRenderingType;
+}
 
 const getPermissionsErrorParams = (
     shareType: LocationShareType,
@@ -126,6 +137,7 @@ export const shareLocation =
         shareType: LocationShareType,
         relation: IEventRelation | undefined,
         openMenu: () => void,
+        reply?: LocationReply,
     ): ShareLocationFn =>
     async ({ uri, timestamp }): Promise<void> => {
         if (!uri) return;
@@ -139,11 +151,23 @@ export const shareLocation =
                 undefined,
                 assetType,
             ) as RoomMessageEventContent;
+            attachMentions(client.getSafeUserId(), content, null, reply?.event);
+            if (reply) {
+                addReplyToMessageContent(content, reply.event);
+            }
             await doMaybeLocalRoomAction(
                 roomId,
                 (actualRoomId: string) => client.sendMessage(actualRoomId, threadId, content),
                 client,
             );
+            if (reply) {
+                // Clear the reply only once the location is sent, so it is kept if the user tries again after an error
+                defaultDispatcher.dispatch({
+                    action: "reply_to_event",
+                    event: null,
+                    context: reply.timelineRenderingType,
+                });
+            }
         } catch (error) {
             handleShareError(error, openMenu, shareType);
         }
