@@ -1,5 +1,5 @@
 diff --git a/dist/esm/index.d.ts b/dist/esm/index.d.ts
-index 0524d9a..4c350d4 100644
+index 216adc5..a6733af 100644
 --- a/dist/esm/index.d.ts
 +++ b/dist/esm/index.d.ts
 @@ -83,6 +83,12 @@ export interface VirtualizerOptions<TScrollElement extends Element | Window, TIt
@@ -15,7 +15,7 @@ index 0524d9a..4c350d4 100644
      followOnAppend?: FollowOnAppend;
      scrollEndThreshold?: number;
      isScrollingResetDelay?: number;
-@@ -196,6 +202,9 @@ export declare class Virtualizer<TScrollElement extends Element | Window, TItemE
+@@ -209,6 +215,9 @@ export declare class Virtualizer<TScrollElement extends Element | Window, TItemE
      private _momentumStop;
      private _stopMomentum;
      private _clampedBy;
@@ -26,10 +26,10 @@ index 0524d9a..4c350d4 100644
      getDistanceFromEnd: () => number;
      isAtEnd: (threshold?: number) => boolean;
 diff --git a/dist/esm/index.js b/dist/esm/index.js
-index abe4b49..3018fe4 100644
+index 510bc25..104275a 100644
 --- a/dist/esm/index.js
 +++ b/dist/esm/index.js
-@@ -5,8 +5,12 @@ import { IosGesture, isIOSWebKit, momentumOverridesWrites } from "./ios-gesture.
+@@ -5,8 +5,12 @@ import { IosGesture, isWebKit, isIOSWebKit, momentumOverridesWrites } from "./io
  import { _resetIOSDetectionForTests } from "./ios-gesture.js";
  const getRect = (element) => {
    const { clientWidth, clientHeight } = element;
@@ -62,7 +62,7 @@ index abe4b49..3018fe4 100644
    };
    handler();
    element.addEventListener("resize", handler, addEventListenerOptions);
-@@ -406,7 +409,16 @@ class Virtualizer {
+@@ -415,7 +418,16 @@ class Virtualizer {
          const didEdgeKeysChange = didCountChange || prevCount > 0 && nextCount > 0 && (merged.getItemKey(0) !== prevFirstKey || merged.getItemKey(nextCount - 1) !== prevLastKey);
          if (didEdgeKeysChange) {
            edgeKeysChanged = true;
@@ -80,7 +80,7 @@ index abe4b49..3018fe4 100644
            if (item) {
              anchor = [item.key, this.getScrollOffset() - item.start];
            }
-@@ -529,9 +541,11 @@ class Virtualizer {
+@@ -550,9 +562,11 @@ class Virtualizer {
          this.elementsCache.forEach((cached) => {
            this.observer.observe(cached);
          });
@@ -93,16 +93,16 @@ index abe4b49..3018fe4 100644
              this.maybeNotify();
            })
          );
-@@ -601,6 +615,8 @@ class Virtualizer {
+@@ -628,6 +642,8 @@ class Virtualizer {
              ((_d = this.scrollState) == null ? void 0 : _d.phase) === "queued") {
                this.scrollState = null;
              }
 +            const liveRect = this._readDefaultRect();
 +            if (liveRect !== null) this._setScrollRect(liveRect, false);
              this._flushHoldIfReady(true);
+             this._flushHoldAtTop();
              if (this.scrollState) {
-               this.scheduleScrollReconcile();
-@@ -1049,7 +1065,7 @@ class Virtualizer {
+@@ -1132,7 +1148,7 @@ class Virtualizer {
        const itemSize = this.itemSizeCache.get(key) ?? cachedSize;
        const delta = size - itemSize;
        if (delta !== 0) {
@@ -111,7 +111,7 @@ index abe4b49..3018fe4 100644
          const prevTotalSize = wasAtEnd ? this._getLayoutTotalSize() : 0;
          const scrollOffset = this.getScrollOffset();
          const isFirstMeasure = !this.itemSizeCache.has(key);
-@@ -1226,6 +1242,30 @@ class Virtualizer {
+@@ -1318,6 +1334,30 @@ class Virtualizer {
        const maxAtWrite = elementMax + this._holdOffset;
        return target > maxAtWrite + 0.5 ? { target, maxAtWrite } : null;
      };

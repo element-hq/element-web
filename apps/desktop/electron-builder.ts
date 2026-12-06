@@ -18,17 +18,18 @@ import {
     type CustomWindowsSign,
     log,
 } from "electron-builder";
-import type { WindowsSignToolManager } from "app-builder-lib";
 import { LogMessageByKey } from "app-builder-lib/out/node-module-collector/moduleManager.js";
 
 import pkg from "./package.json" with { type: "json" };
-import { createCachedSign, getAuthenticodeSignature } from "./scripts/sign-cache.ts";
+import { createCachedSign, getAuthenticodeSignature, getSignToolManager } from "./scripts/sign-cache.ts";
 import { assertNoHardLinks } from "./scripts/hard-links.ts";
 import { pruneSeshatBinaries } from "./scripts/seshat-binaries.ts";
 import { writeMacReleasesJson } from "./scripts/mac-releases.ts";
 import { assertArtifactsPresent } from "./scripts/artifacts.ts";
 import { assertNativeLibraries } from "./scripts/native-libraries.ts";
 import { toSquirrelVersion } from "./scripts/squirrel-version.ts";
+import { assertAsarIntegrity, getPackagedAppPath } from "./scripts/check-asar-integrity.ts";
+import { notariseDmg } from "./scripts/notarise-dmg.ts";
 
 /**
  * This script has different outputs depending on your os platform.
@@ -144,6 +145,12 @@ interface Configuration extends BaseConfiguration {
 }
 
 /**
+ * The macOS & Windows apps packed during the build, checked by assertAsarIntegrity once their fuses are flipped & they
+ * are signed.
+ */
+const packagedAppPaths = new Set<string>();
+
+/**
  * @type {import('electron-builder').Configuration}
  * @see https://www.electron.build/configuration/configuration
  */
@@ -233,6 +240,8 @@ const config: Omit<Writable<Configuration>, "electronFuses" | "publish"> & {
         x64ArchFiles: "**/@matrix-org/seshat-darwin-*/*.node",
     },
     dmg: {
+        // Sign the DMG itself, not just the app inside it, so the download can be verified
+        sign: true,
         badgeIcon: "build/icon.icon",
         // Skip the blockmap used for electron-updater differential updates
         writeUpdateInfo: false,
@@ -284,12 +293,17 @@ const config: Omit<Writable<Configuration>, "electronFuses" | "publish"> & {
         await pruneSeshatBinaries(context);
         // Runs after pruning, as the binaries for other architectures would fail the checks
         await assertNativeLibraries(context);
+
+        const packagedAppPath = getPackagedAppPath(context);
+        if (packagedAppPath) packagedAppPaths.add(packagedAppPath);
     },
     artifactBuildCompleted: async (event: ArtifactCreated) => {
         await assertNoHardLinks(event);
+        await notariseDmg(event);
     },
     afterAllArtifactBuild: async (buildResult: BuildResult): Promise<string[]> => {
         await assertArtifactsPresent(buildResult);
+        await assertAsarIntegrity(buildResult, packagedAppPaths);
         return writeMacReleasesJson(buildResult, config.extraMetadata.version ?? pkg.version, process.env.ED_BASE_URL);
     },
 };
@@ -329,7 +343,7 @@ async function signUnlessSigned(...[config, packager]: Parameters<CustomWindowsS
 
     if (cachedSign) return cachedSign(config, packager);
 
-    const manager = (await packager!.signingManager.value) as WindowsSignToolManager;
+    const manager = await getSignToolManager(packager!);
     await manager.doSign(config, packager!);
 }
 
