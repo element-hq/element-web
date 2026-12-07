@@ -67,6 +67,11 @@ interface IProps {
 
 interface IState {
     thread?: Thread;
+    /**
+     * Whether the timeline waits for the thread to load its first page of replies before opening at the initial
+     * event. Loading that page resets the thread timeline, which would move the timeline to the latest reply.
+     */
+    waitingForThread: boolean;
     lastReply?: MatrixEvent | null;
     layout: Layout;
     editState?: EditorStateTransfer;
@@ -96,6 +101,7 @@ export default class ThreadView extends React.Component<IProps, IState> {
             layout: SettingsStore.getValue("layout"),
             narrow: false,
             thread,
+            waitingForThread: this.isThreadLoading(thread),
             lastReply: thread?.lastReply((ev: MatrixEvent) => {
                 return ev.isRelation(THREAD_RELATION_TYPE.name) && !ev.status;
             }),
@@ -139,6 +145,7 @@ export default class ThreadView extends React.Component<IProps, IState> {
         });
 
         this.state.thread?.off(ThreadEvent.NewReply, this.updateThreadRelation);
+        this.state.thread?.off(ThreadEvent.Update, this.onThreadUpdate);
         this.props.room.off(RoomEvent.LocalEchoUpdated, this.updateThreadRelation);
         this.props.room.removeListener(ThreadEvent.New, this.onNewThread);
     }
@@ -255,6 +262,7 @@ export default class ThreadView extends React.Component<IProps, IState> {
             this.setState(
                 {
                     thread,
+                    waitingForThread: this.isThreadLoading(thread),
                     lastReply: this.threadLastReply,
                 },
                 async () => this.postThreadUpdate(thread),
@@ -275,13 +283,26 @@ export default class ThreadView extends React.Component<IProps, IState> {
     private setupThreadListeners(thread?: Thread, oldThread?: Thread): void {
         if (oldThread) {
             this.state.thread?.off(ThreadEvent.NewReply, this.updateThreadRelation);
+            this.state.thread?.off(ThreadEvent.Update, this.onThreadUpdate);
             this.props.room.off(RoomEvent.LocalEchoUpdated, this.updateThreadRelation);
         }
         if (thread) {
             thread.on(ThreadEvent.NewReply, this.updateThreadRelation);
+            thread.on(ThreadEvent.Update, this.onThreadUpdate);
             this.props.room.on(RoomEvent.LocalEchoUpdated, this.updateThreadRelation);
         }
     }
+
+    /** Whether a thread opened at the initial event is still loading its first page of replies. */
+    private isThreadLoading(thread?: Thread): boolean {
+        return !!this.props.initialEvent && !!thread && !thread.initialEventsFetched;
+    }
+
+    // The thread emits an update once its first page has loaded, and also if loading it failed: stop waiting either
+    // way, so a failed load falls back to showing the timeline
+    private onThreadUpdate = (): void => {
+        if (this.state.waitingForThread) this.setState({ waitingForThread: false });
+    };
 
     private resetJumpToEvent = (event?: string): void => {
         if (
@@ -363,7 +384,7 @@ export default class ThreadView extends React.Component<IProps, IState> {
         const threadRelation = this.threadRelation;
 
         let timeline: JSX.Element | null;
-        if (this.state.thread) {
+        if (this.state.thread && !this.state.waitingForThread) {
             if (this.props.initialEvent && this.props.initialEvent.getRoomId() !== this.state.thread.roomId) {
                 logger.warn(
                     "ThreadView attempting to render TimelinePanel with mismatched initialEvent",

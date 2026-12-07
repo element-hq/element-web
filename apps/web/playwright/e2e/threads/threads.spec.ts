@@ -704,7 +704,8 @@ async function createRoomWithLongThread(bot: Bot, userId: string): Promise<{ roo
 
 async function expectReplyHighlightedInThread(page: Page, replyId: string): Promise<void> {
     const reply = page.locator(`.mx_ThreadView .mx_EventTile[data-event-id="${replyId}"]`);
-    await expect(reply).toBeVisible();
+    // toBeVisible ignores the scroll position, so also check the thread view scrolled to the reply
+    await expect(reply).toBeInViewport();
     await expect(reply).toHaveClass(/stateSelected/);
     await expect(page.getByRole("dialog", { name: "Failed to load timeline position" })).not.toBeVisible();
 }
