@@ -23,8 +23,7 @@ import { type ElementAppPage } from "../../pages/ElementAppPage";
 async function expandMembershipSummary(page: Page, summaryText: string): Promise<void> {
     const summary = page.locator(".mx_GenericEventListSummary", { hasText: summaryText });
     await expect(summary).toBeVisible();
-    // Activate with the keyboard: the "Jump to bottom" button can overlap the link and swallow a mouse click.
-    await summary.getByRole("button", { name: "Expand" }).press("Enter");
+    await summary.getByRole("button", { name: "Expand" }).click();
 }
 
 test.describe("Manage Knocks", () => {
