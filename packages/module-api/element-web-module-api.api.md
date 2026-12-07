@@ -104,6 +104,8 @@ export interface ClientApi {
     accountData: AccountDataApi;
     // @alpha
     readonly creationManagement: ClientCreationManagementApi;
+    doAuthenticatedRequest(resource: URL | string, init?: RequestInit): Promise<Response>;
+    doUnsafeAuthenticatedRequest(resource: URL | string, init?: RequestInit): Promise<Response>;
     getRoom: (id: string) => Room | null;
     // @alpha
     readonly toDevice: ToDeviceApi;

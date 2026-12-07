@@ -113,6 +113,31 @@ export interface ClientApi {
     getRoom: (id: string) => Room | null;
 
     /**
+     * Make a `fetch` request to the homeserver with the client's access token added as an `Authorization: Bearer`
+     * header. If the token has expired, it is refreshed and the request retried.
+     * @param resource - The URL to fetch. Must have the same origin (scheme, host and port) as the homeserver.
+     * @param init - Options for the request. Must not set an `Authorization` header.
+     * @returns The response, whatever its status code. Rejects if the client isn't ready yet, the request isn't to
+     * the homeserver, the request already has an `Authorization` header, or the request could not be made.
+     */
+    doAuthenticatedRequest(resource: URL | string, init?: RequestInit): Promise<Response>;
+
+    /**
+     * Make a `fetch` request to any URL with the client's access token added as an `Authorization: Bearer` header.
+     * If the token has expired, it is refreshed and the request retried.
+     *
+     * **Warning:** this sends the user's access token to whatever URL you pass, which gives that server full
+     * access to the user's account. Only use it for services you trust with the token, such as an identity server
+     * or your own backend. For requests to the homeserver, use {@link ClientApi.doAuthenticatedRequest} instead.
+     *
+     * @param resource - The URL to fetch.
+     * @param init - Options for the request. Must not set an `Authorization` header.
+     * @returns The response, whatever its status code. Rejects if the client isn't ready yet, the request already
+     * has an `Authorization` header, or the request could not be made.
+     */
+    doUnsafeAuthenticatedRequest(resource: URL | string, init?: RequestInit): Promise<Response>;
+
+    /**
      * Wait for the client to be started.
      * Resolves immediately if the client has already started. If the user logs out, the next call waits for the
      * client to start again.

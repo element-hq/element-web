@@ -7,7 +7,7 @@ Please see LICENSE files in the repository root for full details.
 
 // @vitest-environment happy-dom
 
-import { describe, it, expect, vi } from "vitest";
+import { beforeEach, describe, it, expect, vi } from "vitest";
 import { ClientEvent, type MatrixClient, type ReceivedToDeviceMessage } from "matrix-js-sdk/src/matrix";
 import { createTestClient, stubClient } from "test-utils";
 
@@ -67,6 +67,39 @@ describe("ClientApi", () => {
         unsubscribe();
         emitMessage(secondClient);
         expect(listener).toHaveBeenCalledTimes(2);
+    });
+
+    describe("authenticated requests", () => {
+        const response = new Response();
+        let authedFetch: ReturnType<typeof vi.fn>;
+
+        beforeEach(() => {
+            const client = stubClient();
+            vi.mocked(client.getHomeserverUrl).mockReturnValue("https://matrix.example.org");
+            authedFetch = vi.fn().mockResolvedValue(response);
+            client.http = { authedFetch } as unknown as MatrixClient["http"];
+        });
+
+        it("doAuthenticatedRequest should make the request with the SDK if it is to the homeserver", async () => {
+            const api = new ClientApi(new MatrixDispatcher());
+            const init = { method: "POST" };
+            await expect(api.doAuthenticatedRequest("https://matrix.example.org/foo", init)).resolves.toBe(response);
+            expect(authedFetch).toHaveBeenCalledWith("https://matrix.example.org/foo", init);
+        });
+
+        it("doAuthenticatedRequest should refuse a request to another origin", async () => {
+            const api = new ClientApi(new MatrixDispatcher());
+            await expect(api.doAuthenticatedRequest("https://matrix.example.org.evil.com/foo")).rejects.toThrow(
+                "not to the homeserver",
+            );
+            expect(authedFetch).not.toHaveBeenCalled();
+        });
+
+        it("doUnsafeAuthenticatedRequest should make the request with the SDK to any origin", async () => {
+            const api = new ClientApi(new MatrixDispatcher());
+            await expect(api.doUnsafeAuthenticatedRequest("https://evil.example.com/foo")).resolves.toBe(response);
+            expect(authedFetch).toHaveBeenCalledWith("https://evil.example.com/foo", undefined);
+        });
     });
 
     describe("waitForClientStarted", () => {
