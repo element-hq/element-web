@@ -33,9 +33,16 @@ Please see LICENSE files in the repository root for full details.
 import { logger } from "matrix-js-sdk/src/logger";
 import { secureRandomString } from "matrix-js-sdk/src/randomstring";
 
-import { getCircularReplacer } from "../utils/JSON";
+import { consoleFunctionsToLevels, formatLogArg, type LogFunctionName } from "./logFormat";
+import { listenForWorkerLogs } from "./workerLogs";
 
 const FLUSH_RATE_MS = 30 * 1000;
+
+/**
+ * Matches the value of a `token=` URL parameter, such as an `access_token` or a `loginToken`, to remove it from
+ * log lines. It runs to the end of the parameter, as tokens can contain characters like `_`.
+ */
+const TOKEN_PATTERN = /(token=)[^&#\s"']+/gi;
 
 /** the length of log data we keep in indexeddb (and include in the reports), if there are more than 24 hours of logs */
 const MAX_LOG_SIZE = 1024 * 1024 * 5; // 5 MB
@@ -44,14 +51,6 @@ const MAX_LOG_SIZE = 1024 * 1024 * 5; // 5 MB
 const MAX_LOG_SIZE_24H = 1024 * 1024 * 100; // 100 MB
 
 type LogFunction = (...args: (Error | DOMException | object | string)[]) => void;
-const consoleFunctionsToLevels = {
-    log: "I",
-    info: "I",
-    warn: "W",
-    error: "E",
-    debug: "D",
-} as const;
-type LogFunctionName = keyof typeof consoleFunctionsToLevels;
 
 // A class which monkey-patches the global console and stores log lines.
 export class ConsoleLogger {
@@ -80,17 +79,7 @@ export class ConsoleLogger {
         const ts = new Date().toISOString();
 
         // Convert objects and errors to helpful things
-        args = args.map((arg) => {
-            if (arg instanceof DOMException) {
-                return arg.message + ` (${arg.name} | ${arg.code})`;
-            } else if (arg instanceof Error) {
-                return arg.message + (arg.stack ? `\n${arg.stack}` : "");
-            } else if (typeof arg === "object") {
-                return JSON.stringify(arg, getCircularReplacer());
-            } else {
-                return arg;
-            }
-        });
+        args = args.map((arg) => formatLogArg(arg));
 
         // Some browsers support string formatting which we're not doing here
         // so the lines are a little more ugly but easy to implement / quick to
@@ -100,7 +89,7 @@ export class ConsoleLogger {
         // eslint-disable-next-line @typescript-eslint/no-base-to-string
         let line = `${ts} ${level} ${args.join(" ")}\n`;
         // Do some cleanup
-        line = line.replace(/token=[a-zA-Z0-9-]+/gm, "token=xxxxx");
+        line = line.replace(TOKEN_PATTERN, "$1xxxxx");
         // Using + really is the quickest way in JS
         // http://jsperf.com/concat-vs-plus-vs-join
         this.logs += line;
@@ -483,6 +472,27 @@ function selectQuery<T>(
 }
 
 /**
+ * Log errors which nothing caught, as the browser reports them to the console itself, bypassing
+ * the console functions which {@link ConsoleLogger} wraps.
+ *
+ * @param target - the window to listen to.
+ * @param consoleLogger - the logger to log the errors to.
+ */
+export function logUncaughtErrors(target: Window, consoleLogger: ConsoleLogger): void {
+    target.addEventListener("error", (event) => {
+        // `error` is missing for errors from scripts on other origins, and can be any value which was thrown.
+        consoleLogger.log(
+            "E",
+            "Uncaught error:",
+            event.error ?? `${event.message} at ${event.filename}:${event.lineno}:${event.colno}`,
+        );
+    });
+    target.addEventListener("unhandledrejection", (event) => {
+        consoleLogger.log("E", "Unhandled promise rejection:", event.reason);
+    });
+}
+
+/**
  * Configure rage shaking support for sending bug reports.
  * Modifies globals.
  * @param {boolean} setUpPersistence When true (default), the persistence will
@@ -495,6 +505,12 @@ export function init(setUpPersistence = true): Promise<void> {
     }
     global.mx_rage_logger = new ConsoleLogger();
     global.mx_rage_logger.monkeyPatch(window.console);
+    logUncaughtErrors(window, global.mx_rage_logger);
+
+    // Workers have their own console, so they send their lines here to be stored with ours.
+    listenForWorkerLogs(({ source, level, line }) => {
+        global.mx_rage_logger.log(level, `[${source}]`, line);
+    });
 
     // log unhandled rejections in the rageshake
     window.addEventListener("unhandledrejection", (event) => {

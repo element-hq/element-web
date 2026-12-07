@@ -1,11 +1,11 @@
 ## Packaging nightlies
 
-Element Desktop nightly builds are build automatically by the [Github Actions workflow](https://github.com/vector-im/element-web/blob/develop/.github/workflows/build_desktop_and_deploy.yaml).
+Element Desktop nightly builds are build automatically by the [Github Actions workflow](../.github/workflows/build_desktop_and_deploy.yaml).
 The schedule is currently set for once a day at 9am UTC. It will deploy to packages.element.io upon completion.
 
 ## Triggering a manual nightly build
 
-Simply go to https://github.com/vector-im/element-web/actions/workflows/build_desktop_and_deploy.yaml
+Simply go to https://github.com/element-hq/element-web/actions/workflows/build_desktop_and_deploy.yaml
 
 1. Click `Run workflow`
 1. Feel free to make changes to the checkboxes depending on the circumstances
@@ -43,4 +43,4 @@ these land on https://packages-element-io-test.element.io/.
 
 We used to add a new distribution to match each Debian and Ubuntu release. As of April 2020, we have created a `default` distribution that everyone can use (since the packages have never differed by distribution anyway).
 
-The distribution configuration lives in https://github.com/vector-im/packages.element.io/blob/master/debian/conf/distributions as a canonical source.
+The distribution configuration lives in https://github.com/element-hq/packages.element.io/blob/master/debian/conf/distributions as a canonical source.

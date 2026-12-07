@@ -4,7 +4,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only
 Please see LICENSE files in the repository root for full details.
 */
 
-import { useEffect, useRef, useState } from "react";
+import { lazy, useEffect, useRef, useState } from "react";
 import {
     EventType,
     type HistoryVisibility,
@@ -33,7 +33,6 @@ import { RightPanelPhases } from "../../../stores/right-panel/RightPanelStorePha
 import PosthogTrackers from "../../../PosthogTrackers";
 import { PollHistoryDialog } from "../../views/dialogs/PollHistoryDialog";
 import Modal from "../../../Modal";
-import ExportDialog from "../../views/dialogs/ExportDialog";
 import { ShareDialog } from "../../views/dialogs/ShareDialog";
 import { type RoomPermalinkCreator } from "../../../utils/permalinks/Permalinks";
 import { ReportRoomDialog } from "../../views/dialogs/ReportRoomDialog";
@@ -228,9 +227,13 @@ export function useRoomSummaryCardViewModel(
     };
 
     const onRoomExportClick = async (): Promise<void> => {
-        Modal.createDialog(ExportDialog, {
-            room,
-        });
+        // Lazy-loaded as the exporters pull in react-dom/server
+        Modal.createDialog(
+            lazy(() => import("../../views/dialogs/ExportDialog")),
+            {
+                room,
+            },
+        );
     };
 
     const onRoomPollHistoryClick = (): void => {

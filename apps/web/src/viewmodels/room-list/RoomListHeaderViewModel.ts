@@ -28,10 +28,12 @@ import {
 import type { ViewRoomPayload } from "../../dispatcher/payloads/ViewRoomPayload";
 import type { RoomListSectionsCollapseStateChangedPayload } from "../../dispatcher/payloads/RoomListSectionsCollapseStateChangedPayload";
 import SettingsStore from "../../settings/SettingsStore";
-import RoomListStoreV3 from "../../stores/room-list-v3/RoomListStoreV3";
+import type RoomListStoreV3 from "../../stores/room-list-v3/RoomListStoreV3";
 import { SortingAlgorithm } from "../../stores/room-list-v3/skip-list/sorters";
 import { SettingLevel } from "../../settings/SettingLevel";
 import { createRoom, hasCreateRoomRights } from "./utils";
+import { shouldShowComponent } from "../../customisations/helpers/UIComponents";
+import { UIComponent } from "../../settings/UIFeature";
 import { ReleaseAnnouncementStore } from "../../stores/ReleaseAnnouncementStore";
 
 export interface Props {
@@ -43,6 +45,10 @@ export interface Props {
      * The space store instance.
      */
     spaceStore: SpaceStore;
+    /**
+     * The room list store instance.
+     */
+    roomListStore: RoomListStoreV3;
 }
 
 /**
@@ -198,7 +204,7 @@ export class RoomListHeaderViewModel
     };
 
     public sort = (option: SortOption): void => {
-        const oldSortingAlgorithm = RoomListStoreV3.instance.activeSortAlgorithm;
+        const oldSortingAlgorithm = this.props.roomListStore.activeSortAlgorithm;
         let newSortingAlgorithm: SortingAlgorithm;
         switch (option) {
             case "alphabetical":
@@ -211,7 +217,7 @@ export class RoomListHeaderViewModel
                 newSortingAlgorithm = SortingAlgorithm.Unread;
                 break;
         }
-        RoomListStoreV3.instance.resort(newSortingAlgorithm);
+        this.props.roomListStore.resort(newSortingAlgorithm);
         this.snapshot.merge({ activeSortOption: option });
 
         // Record analytics for this action
@@ -229,7 +235,7 @@ export class RoomListHeaderViewModel
     };
 
     public createSection = (): void => {
-        void RoomListStoreV3.instance.createSection();
+        void this.props.roomListStore.createSection();
         PosthogTrackers.trackSectionCreation("RoomListHeader");
     };
 
@@ -341,6 +347,7 @@ function computeHeaderSpaceState(
 
     return {
         title,
+        canStartChat: shouldShowComponent(UIComponent.CreateDM),
         canCreateRoom,
         canCreateVideoRoom,
         displaySpaceMenu,

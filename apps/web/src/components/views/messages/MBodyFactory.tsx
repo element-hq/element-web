@@ -29,7 +29,7 @@ import { ImageBodyViewModel } from "../../../viewmodels/message-body/ImageBodyVi
 import { RedactedBodyViewModel } from "../../../viewmodels/message-body/RedactedBodyViewModel";
 import { getRedactedBodyViewModelProps } from "../../../viewmodels/room/timeline/event-tile/EventTileRedactedBodyState";
 import { VideoBodyViewModel } from "../../../viewmodels/message-body/VideoBodyViewModel";
-import { isMimeTypeAllowed } from "../../../utils/blobs";
+import { shouldImageFallbackToFileBody } from "../../../utils/media/imageEvents";
 import { type MediaEventHelper } from "../../../utils/MediaEventHelper";
 import { MBodyTileViewModel } from "../../../viewmodels/message-body/MBodyTileViewModel";
 
@@ -59,7 +59,6 @@ function LegacyFileBody({ mxEvent, mediaEventHelper, forExport, showFileInfo }: 
     const { timelineRenderingType } = useContext(RoomContext);
     const refIFrame = useRef<HTMLIFrameElement>(null) as RefObject<HTMLIFrameElement>;
     const refLink = useRef<HTMLAnchorElement>(null) as RefObject<HTMLAnchorElement>;
-    const documentPreviewsEnabled = useSettingValue("feature_pdf_viewer");
 
     const vm = useCreateAutoDisposedViewModel(
         () =>
@@ -71,7 +70,6 @@ function LegacyFileBody({ mxEvent, mediaEventHelper, forExport, showFileInfo }: 
                 timelineRenderingType,
                 refIFrame,
                 refLink,
-                documentPreviewsEnabled,
             }),
     );
 
@@ -82,9 +80,8 @@ function LegacyFileBody({ mxEvent, mediaEventHelper, forExport, showFileInfo }: 
             forExport,
             showFileInfo,
             timelineRenderingType,
-            documentPreviewsEnabled,
         });
-    }, [mxEvent, mediaEventHelper, forExport, showFileInfo, timelineRenderingType, documentPreviewsEnabled, vm]);
+    }, [mxEvent, mediaEventHelper, forExport, showFileInfo, timelineRenderingType, vm]);
 
     return <FileBodyView vm={vm} refIFrame={refIFrame} refLink={refLink} className="mx_MFileBody" />;
 }
@@ -96,15 +93,7 @@ interface PreviewFileBodyProps {
 
 /// the new preview file tile
 function PreviewFileBody({ mxEvent, mediaEventHelper }: PreviewFileBodyProps): JSX.Element {
-    const documentPreviewsEnabled = useSettingValue("feature_pdf_viewer");
-    const vm = useCreateAutoDisposedViewModel(
-        () => new MBodyTileViewModel(mxEvent, mediaEventHelper, documentPreviewsEnabled),
-    );
-
-    // The view model is built once, so turning the lab on has to reach an already-rendered tile.
-    useEffect(() => {
-        vm.setDocumentPreviewsEnabled(documentPreviewsEnabled);
-    }, [documentPreviewsEnabled, vm]);
+    const vm = useCreateAutoDisposedViewModel(() => new MBodyTileViewModel(mxEvent, mediaEventHelper));
 
     return (
         <div className="mx_EventTile_content">
@@ -202,10 +191,10 @@ export function ImageBodyFactory({
     const [mediaVisible, setMediaVisible] = useMediaVisible(mxEvent);
     const imageRef = useRef<HTMLImageElement>(null);
     const content = mxEvent.getContent<ImageContent>();
-    const shouldFallbackToFileBody =
-        mediaEventHelper?.media.isEncrypted === true &&
-        !isMimeTypeAllowed(content.info?.mimetype ?? "") &&
-        !content.info?.thumbnail_info;
+    const shouldFallbackToFileBody = shouldImageFallbackToFileBody(
+        content,
+        mediaEventHelper?.media.isEncrypted === true,
+    );
 
     const vm = useCreateAutoDisposedViewModel(
         () =>
