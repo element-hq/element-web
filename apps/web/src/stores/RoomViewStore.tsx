@@ -77,13 +77,16 @@ interface State {
      */
     threadId: string | null;
     /**
-     * The ID of the room being subscribed to (in Sliding Sync)
+     * The ID of the room being subscribed to (in Sliding Sync), until it is viewed
      */
     subscribingRoomId: string | null;
     /**
      * The event to scroll to when the room is first viewed
      */
     initialEventId: string | null;
+    /**
+     * Where to put the initial event, in pixels from the bottom of the timeline, or null to centre it
+     */
     initialEventPixelOffset: number | null;
     /**
      * Whether to highlight the initial event
@@ -426,10 +429,16 @@ export class RoomViewStore extends EventEmitter {
                 return;
             }
 
+            // Sliding sync switches the room ID before viewing the room, so check if that is in progress too
+            const isRoomSwitch =
+                payload.room_id !== this.state.roomId || payload.room_id === this.state.subscribingRoomId;
+
             const newState: Partial<State> = {
                 roomId: payload.room_id,
+                subscribingRoomId: null,
                 roomAlias: payload.room_alias ?? null,
                 initialEventId: payload.event_id ?? null,
+                initialEventPixelOffset: null,
                 isInitialEventHighlighted: payload.highlighted ?? false,
                 initialEventScrollIntoView: payload.scroll_into_view ?? true,
                 roomLoading: false,
@@ -444,6 +453,16 @@ export class RoomViewStore extends EventEmitter {
                 wasContextSwitch: payload.context_switch ?? false,
                 viewingCall,
             };
+
+            // When switching to a room without an event, go back to where the user was when they last left it.
+            // Viewing the current room again without an event jumps to the live timeline instead.
+            if (!payload.event_id && isRoomSwitch) {
+                const scrollState = this.stores.roomScrollStateStore.getScrollState(payload.room_id);
+                if (scrollState) {
+                    newState.initialEventId = scrollState.focussedEvent;
+                    newState.initialEventPixelOffset = scrollState.pixelOffset;
+                }
+            }
 
             // Allow being given an event to be replied to when switching rooms but sanity check its for this room
             if (payload.replyingToEvent?.getRoomId() === payload.room_id) {
@@ -733,6 +752,11 @@ export class RoomViewStore extends EventEmitter {
     // The event to scroll to when the room is first viewed
     public getInitialEventId(): string | null {
         return this.state.initialEventId;
+    }
+
+    // Where to put the initial event, in pixels from the bottom of the timeline, or null to centre it
+    public getInitialEventPixelOffset(): number | null {
+        return this.state.initialEventPixelOffset;
     }
 
     // Whether to highlight the initial event
