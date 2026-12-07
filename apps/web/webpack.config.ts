@@ -283,6 +283,38 @@ export default (env: string, argv: Record<string, any>): webpack.Configuration =
                     type: "asset/source",
                 },
                 {
+                    // Match imports containing the ?url query string, such as the opus-recorder workers:
+                    // emit the file as it is and give its URL, rather than bundling and running it
+                    resourceQuery: /url/,
+                    type: "asset/resource",
+                    generator: {
+                        filename: "[name].[contenthash:7][ext]",
+                    },
+                },
+                {
+                    // Keep the names the opus-recorder files have always had, so it is clear what they are for
+                    resourceQuery: /url/,
+                    oneOf: [
+                        {
+                            test: /encoderWorker\.min\.js$/,
+                            generator: { filename: "opus-encoderWorker.min.[contenthash:7][ext]" },
+                        },
+                        {
+                            test: /decoderWorker\.min\.js$/,
+                            generator: { filename: "opus-decoderWorker.min.[contenthash:7][ext]" },
+                        },
+                        {
+                            test: /waveWorker\.min\.js$/,
+                            generator: { filename: "wave-encoderWorker.min.[contenthash:7][ext]" },
+                        },
+                        {
+                            // The decoder worker fetches its WASM by this name, so it must not be hashed
+                            test: /decoderWorker\.min\.wasm$/,
+                            generator: { filename: "decoderWorker.min.wasm" },
+                        },
+                    ],
+                },
+                {
                     test: /\.js$/,
                     enforce: "pre" as const,
                     use: ["source-map-loader"],
@@ -411,18 +443,6 @@ export default (env: string, argv: Record<string, any>): webpack.Configuration =
                     ],
                 },
                 {
-                    // Fix up the name of the opus-recorder worker (react-sdk dependency).
-                    // We more or less just want it to be clear it's for opus and not something else.
-                    test: /encoderWorker\.min\.js$/,
-                    loader: "file-loader",
-                    type: "javascript/auto",
-                    options: {
-                        // We deliberately override the name so it makes sense in debugging
-                        name: "opus-encoderWorker.min.[hash:7].[ext]",
-                        outputPath: ".",
-                    },
-                },
-                {
                     // Ideally we should use the built-in worklet support in Webpack 5 with the syntax
                     // described in https://github.com/webpack/webpack.js.org/issues/6869. However, this
                     // doesn't currently appear to work with our public path setup. So we handle this
@@ -437,46 +457,6 @@ export default (env: string, argv: Record<string, any>): webpack.Configuration =
                             loader: "babel-loader",
                         },
                     ],
-                },
-                {
-                    // This is from the same place as the encoderWorker above, but only needed
-                    // for Safari support.
-                    test: /decoderWorker\.min\.js$/,
-                    loader: "file-loader",
-                    type: "javascript/auto", // https://github.com/webpack/webpack/issues/6725
-                    options: {
-                        // We deliberately override the name so it makes sense in debugging
-                        name: "opus-decoderWorker.min.[hash:7].[ext]",
-                        outputPath: ".",
-                    },
-                },
-                {
-                    // The decoderWorker wants to load its own wasm, rather than have webpack do it.
-                    // We therefore use the `file-loader` to tell webpack to dump the contents to
-                    // a separate file and return the name, and override the default `type` for `.wasm` files
-                    // (which is `webassembly/experimental` under webpack 4) to stop webpack trying to interpret
-                    // the filename as webassembly. (see also https://github.com/webpack/webpack/issues/6725)
-                    test: /decoderWorker\.min\.wasm$/,
-                    loader: "file-loader",
-                    type: "javascript/auto",
-                    options: {
-                        // We deliberately don't change the name because the decoderWorker has this
-                        // hardcoded. This is here to avoid the default wasm rule from adding a hash.
-                        name: "decoderWorker.min.wasm",
-                        outputPath: ".",
-                    },
-                },
-                {
-                    // This is from the same place as the encoderWorker above, but only needed
-                    // for Safari support.
-                    test: /waveWorker\.min\.js$/,
-                    loader: "file-loader",
-                    type: "javascript/auto", // https://github.com/webpack/webpack/issues/6725
-                    options: {
-                        // We deliberately override the name so it makes sense in debugging
-                        name: "wave-encoderWorker.min.[hash:7].[ext]",
-                        outputPath: ".",
-                    },
                 },
                 {
                     // cache-bust languages.json file placed in

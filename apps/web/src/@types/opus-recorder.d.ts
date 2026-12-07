@@ -40,18 +40,3 @@ declare module "opus-recorder/dist/recorder.min.js" {
         public close(): void;
     }
 }
-
-declare module "opus-recorder/dist/encoderWorker.min.js" {
-    const path: string;
-    export default path;
-}
-
-declare module "opus-recorder/dist/waveWorker.min.js" {
-    const path: string;
-    export default path;
-}
-
-declare module "opus-recorder/dist/decoderWorker.min.js" {
-    const path: string;
-    export default path;
-}

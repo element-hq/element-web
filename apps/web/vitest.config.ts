@@ -14,28 +14,6 @@ import { env, platform } from "node:process";
 import rootConfig from "../../vitest.config.ts";
 import { getMinimumBrowserVersions } from "./supportedBrowsers.ts";
 
-/**
- * In the real build, webpack's file-loader turns the opus-recorder worker scripts into URLs
- * (see webpack.config.ts). Do the same here rather than letting Vitest execute them: they are
- * Emscripten builds which, when run under Node, add `process.on("uncaughtException")` and
- * `process.on("unhandledRejection")` handlers that rethrow. Vitest then assumes those errors are
- * handled by user code and stops reporting them, so the worker crashes with no test attribution
- * and no GitHub annotation.
- */
-const opusWorkerAsUrl = {
-    name: "opus-worker-as-url",
-    enforce: "pre" as const,
-    resolveId(source: string) {
-        const match = /^opus-recorder\/dist\/((?:encoder|decoder|wave)Worker\.min\.js)$/.exec(source);
-        if (match) return `\0opus-worker-url:${match[1]}`;
-    },
-    load(id: string) {
-        if (id.startsWith("\0opus-worker-url:")) {
-            return `export default ${JSON.stringify(id.slice("\0opus-worker-url:".length))};`;
-        }
-    },
-};
-
 function resolve(specifier: string): string {
     return fileURLToPath(import.meta.resolve(specifier));
 }
@@ -68,18 +46,6 @@ export default defineProject({
             {
                 find: /.*workers\/(.+)Factory/,
                 replacement: resolve("./__mocks__/workerFactoryMock.js"),
-            },
-            {
-                find: /.*waveWorker\.min\.js$/,
-                replacement: resolve("./__mocks__/empty.js"),
-            },
-            {
-                find: /.*decoderWorker\.min\.js$/,
-                replacement: resolve("./__mocks__/empty.js"),
-            },
-            {
-                find: /.*decoderWorker\.min\.wasm$/,
-                replacement: resolve("./__mocks__/empty.js"),
             },
             // Stub this out as we lack AudioWorkletProcessor in the test env
             {
@@ -147,7 +113,6 @@ export default defineProject({
                     ],
                 },
                 plugins: [
-                    opusWorkerAsUrl,
                     svgr({
                         svgrOptions: {
                             ref: true,
