@@ -300,8 +300,6 @@ export default class Notifier extends TypedEventEmitter<keyof EmittedEvents, Emi
             return null;
         }
 
-        // Ideally in here we could use MSC1310 to detect the type of file, and reject it.
-
         const url = mediaFromMxc(content.url).srcHttp;
         if (!url) {
             logger.warn("Something went wrong when generating src http url for mxc");
