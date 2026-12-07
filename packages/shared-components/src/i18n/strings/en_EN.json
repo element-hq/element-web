@@ -3,6 +3,7 @@
         "seek_bar_label": "Audio seek bar"
     },
     "action": {
+        "approve": "Approve",
         "back": "Back",
         "cancel": "Cancel",
         "click": "Select",
@@ -437,6 +438,11 @@
         }
     },
     "widget": {
+        "capabilities_dialog": {
+            "content_starting_text": "This widget would like to:",
+            "decline_all_permission": "Decline All",
+            "remember_selection": "Remember my selection for this widget"
+        },
         "context_menu": {
             "move_left": "Move left",
             "move_right": "Move right",
