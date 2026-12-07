@@ -358,7 +358,7 @@ exports[`UserMenu > renders a menu without an avatar 1`] = `
           class="UserMenu-module_actions"
         >
           <button
-            class="_item_167kj_8 _interactive_167kj_26"
+            class="_item_5dg5a_8 _interactive_5dg5a_26"
             data-kind="primary"
             data-orientation="vertical"
             data-radix-collection-item=""
@@ -367,7 +367,7 @@ exports[`UserMenu > renders a menu without an avatar 1`] = `
           >
             <svg
               aria-hidden="true"
-              class="_icon_167kj_51"
+              class="_icon_5dg5a_51"
               fill="currentColor"
               height="24"
               viewBox="0 0 24 24"
@@ -379,13 +379,13 @@ exports[`UserMenu > renders a menu without an avatar 1`] = `
               />
             </svg>
             <span
-              class="_typography_6v6n8_153 _font-body-md-medium_6v6n8_60 _label_167kj_35"
+              class="_typography_6v6n8_153 _font-body-md-medium_6v6n8_60 _label_5dg5a_35"
             >
               Link new device
             </span>
             <svg
               aria-hidden="true"
-              class="_nav-hint_167kj_63"
+              class="_nav-hint_5dg5a_63"
               fill="currentColor"
               height="24"
               viewBox="8 0 8 24"
@@ -398,7 +398,7 @@ exports[`UserMenu > renders a menu without an avatar 1`] = `
             </svg>
           </button>
           <button
-            class="_item_167kj_8 _interactive_167kj_26"
+            class="_item_5dg5a_8 _interactive_5dg5a_26"
             data-kind="primary"
             data-orientation="vertical"
             data-radix-collection-item=""
@@ -407,7 +407,7 @@ exports[`UserMenu > renders a menu without an avatar 1`] = `
           >
             <svg
               aria-hidden="true"
-              class="_icon_167kj_51"
+              class="_icon_5dg5a_51"
               fill="currentColor"
               height="24"
               viewBox="0 0 24 24"
@@ -419,13 +419,13 @@ exports[`UserMenu > renders a menu without an avatar 1`] = `
               />
             </svg>
             <span
-              class="_typography_6v6n8_153 _font-body-md-medium_6v6n8_60 _label_167kj_35"
+              class="_typography_6v6n8_153 _font-body-md-medium_6v6n8_60 _label_5dg5a_35"
             >
               Security & Privacy
             </span>
             <svg
               aria-hidden="true"
-              class="_nav-hint_167kj_63"
+              class="_nav-hint_5dg5a_63"
               fill="currentColor"
               height="24"
               viewBox="8 0 8 24"
@@ -438,7 +438,7 @@ exports[`UserMenu > renders a menu without an avatar 1`] = `
             </svg>
           </button>
           <button
-            class="_item_167kj_8 _interactive_167kj_26"
+            class="_item_5dg5a_8 _interactive_5dg5a_26"
             data-kind="primary"
             data-orientation="vertical"
             data-radix-collection-item=""
@@ -447,7 +447,7 @@ exports[`UserMenu > renders a menu without an avatar 1`] = `
           >
             <svg
               aria-hidden="true"
-              class="_icon_167kj_51"
+              class="_icon_5dg5a_51"
               fill="currentColor"
               height="24"
               viewBox="0 0 24 24"
@@ -462,13 +462,13 @@ exports[`UserMenu > renders a menu without an avatar 1`] = `
               />
             </svg>
             <span
-              class="_typography_6v6n8_153 _font-body-md-medium_6v6n8_60 _label_167kj_35"
+              class="_typography_6v6n8_153 _font-body-md-medium_6v6n8_60 _label_5dg5a_35"
             >
               Feedback
             </span>
             <svg
               aria-hidden="true"
-              class="_nav-hint_167kj_63"
+              class="_nav-hint_5dg5a_63"
               fill="currentColor"
               height="24"
               viewBox="8 0 8 24"
@@ -481,7 +481,7 @@ exports[`UserMenu > renders a menu without an avatar 1`] = `
             </svg>
           </button>
           <button
-            class="_item_167kj_8 _interactive_167kj_26"
+            class="_item_5dg5a_8 _interactive_5dg5a_26"
             data-kind="primary"
             data-orientation="vertical"
             data-radix-collection-item=""
@@ -490,7 +490,7 @@ exports[`UserMenu > renders a menu without an avatar 1`] = `
           >
             <svg
               aria-hidden="true"
-              class="_icon_167kj_51"
+              class="_icon_5dg5a_51"
               fill="currentColor"
               height="24"
               viewBox="0 0 24 24"
@@ -505,13 +505,13 @@ exports[`UserMenu > renders a menu without an avatar 1`] = `
               />
             </svg>
             <span
-              class="_typography_6v6n8_153 _font-body-md-medium_6v6n8_60 _label_167kj_35"
+              class="_typography_6v6n8_153 _font-body-md-medium_6v6n8_60 _label_5dg5a_35"
             >
               All settings
             </span>
             <svg
               aria-hidden="true"
-              class="_nav-hint_167kj_63"
+              class="_nav-hint_5dg5a_63"
               fill="currentColor"
               height="24"
               viewBox="8 0 8 24"
@@ -727,7 +727,7 @@ exports[`UserMenu > renders an open menu 1`] = `
           class="UserMenu-module_actions"
         >
           <button
-            class="_item_167kj_8 _interactive_167kj_26"
+            class="_item_5dg5a_8 _interactive_5dg5a_26"
             data-kind="primary"
             data-orientation="vertical"
             data-radix-collection-item=""
@@ -736,7 +736,7 @@ exports[`UserMenu > renders an open menu 1`] = `
           >
             <svg
               aria-hidden="true"
-              class="_icon_167kj_51"
+              class="_icon_5dg5a_51"
               fill="currentColor"
               height="24"
               viewBox="0 0 24 24"
@@ -748,13 +748,13 @@ exports[`UserMenu > renders an open menu 1`] = `
               />
             </svg>
             <span
-              class="_typography_6v6n8_153 _font-body-md-medium_6v6n8_60 _label_167kj_35"
+              class="_typography_6v6n8_153 _font-body-md-medium_6v6n8_60 _label_5dg5a_35"
             >
               Link new device
             </span>
             <svg
               aria-hidden="true"
-              class="_nav-hint_167kj_63"
+              class="_nav-hint_5dg5a_63"
               fill="currentColor"
               height="24"
               viewBox="8 0 8 24"
@@ -767,7 +767,7 @@ exports[`UserMenu > renders an open menu 1`] = `
             </svg>
           </button>
           <button
-            class="_item_167kj_8 _interactive_167kj_26"
+            class="_item_5dg5a_8 _interactive_5dg5a_26"
             data-kind="primary"
             data-orientation="vertical"
             data-radix-collection-item=""
@@ -776,7 +776,7 @@ exports[`UserMenu > renders an open menu 1`] = `
           >
             <svg
               aria-hidden="true"
-              class="_icon_167kj_51"
+              class="_icon_5dg5a_51"
               fill="currentColor"
               height="24"
               viewBox="0 0 24 24"
@@ -788,13 +788,13 @@ exports[`UserMenu > renders an open menu 1`] = `
               />
             </svg>
             <span
-              class="_typography_6v6n8_153 _font-body-md-medium_6v6n8_60 _label_167kj_35"
+              class="_typography_6v6n8_153 _font-body-md-medium_6v6n8_60 _label_5dg5a_35"
             >
               Security & Privacy
             </span>
             <svg
               aria-hidden="true"
-              class="_nav-hint_167kj_63"
+              class="_nav-hint_5dg5a_63"
               fill="currentColor"
               height="24"
               viewBox="8 0 8 24"
@@ -807,7 +807,7 @@ exports[`UserMenu > renders an open menu 1`] = `
             </svg>
           </button>
           <button
-            class="_item_167kj_8 _interactive_167kj_26"
+            class="_item_5dg5a_8 _interactive_5dg5a_26"
             data-kind="primary"
             data-orientation="vertical"
             data-radix-collection-item=""
@@ -816,7 +816,7 @@ exports[`UserMenu > renders an open menu 1`] = `
           >
             <svg
               aria-hidden="true"
-              class="_icon_167kj_51"
+              class="_icon_5dg5a_51"
               fill="currentColor"
               height="24"
               viewBox="0 0 24 24"
@@ -831,13 +831,13 @@ exports[`UserMenu > renders an open menu 1`] = `
               />
             </svg>
             <span
-              class="_typography_6v6n8_153 _font-body-md-medium_6v6n8_60 _label_167kj_35"
+              class="_typography_6v6n8_153 _font-body-md-medium_6v6n8_60 _label_5dg5a_35"
             >
               Feedback
             </span>
             <svg
               aria-hidden="true"
-              class="_nav-hint_167kj_63"
+              class="_nav-hint_5dg5a_63"
               fill="currentColor"
               height="24"
               viewBox="8 0 8 24"
@@ -850,7 +850,7 @@ exports[`UserMenu > renders an open menu 1`] = `
             </svg>
           </button>
           <button
-            class="_item_167kj_8 _interactive_167kj_26"
+            class="_item_5dg5a_8 _interactive_5dg5a_26"
             data-kind="primary"
             data-orientation="vertical"
             data-radix-collection-item=""
@@ -859,7 +859,7 @@ exports[`UserMenu > renders an open menu 1`] = `
           >
             <svg
               aria-hidden="true"
-              class="_icon_167kj_51"
+              class="_icon_5dg5a_51"
               fill="currentColor"
               height="24"
               viewBox="0 0 24 24"
@@ -874,13 +874,13 @@ exports[`UserMenu > renders an open menu 1`] = `
               />
             </svg>
             <span
-              class="_typography_6v6n8_153 _font-body-md-medium_6v6n8_60 _label_167kj_35"
+              class="_typography_6v6n8_153 _font-body-md-medium_6v6n8_60 _label_5dg5a_35"
             >
               All settings
             </span>
             <svg
               aria-hidden="true"
-              class="_nav-hint_167kj_63"
+              class="_nav-hint_5dg5a_63"
               fill="currentColor"
               height="24"
               viewBox="8 0 8 24"
