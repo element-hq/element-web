@@ -27,16 +27,6 @@ export class ClientApi implements IClientApi {
         dispatcher.register(this.onAction);
     }
 
-    public doAuthenticatedRequest = async (resource: URL | string, init?: RequestInit): Promise<Response> => {
-        const client = MatrixClientPeg.safeGet();
-        // Compare origins rather than string prefixes so that e.g. `https://matrix.org.evil.com` doesn't match.
-        // Relative URLs resolve against Element's own origin, as fetch would.
-        if (new URL(resource, document.baseURI).origin !== new URL(client.getHomeserverUrl()).origin) {
-            throw new Error("Request is not to the homeserver. Refusing to make request");
-        }
-        return this.doUnsafeAuthenticatedRequest(resource, init);
-    };
-
     public doUnsafeAuthenticatedRequest = async (resource: URL | string, init?: RequestInit): Promise<Response> => {
         return MatrixClientPeg.safeGet().http.authedFetch(resource, init);
     };

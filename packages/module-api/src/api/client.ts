@@ -113,27 +113,22 @@ export interface ClientApi {
     getRoom: (id: string) => Room | null;
 
     /**
-     * Make a `fetch` request to the homeserver with the client's access token added as an `Authorization: Bearer`
-     * header. If the token has expired, it is refreshed and the request retried.
-     * @param resource - The URL to fetch. Must have the same origin (scheme, host and port) as the homeserver.
-     * @param init - Options for the request. Must not set an `Authorization` header.
-     * @returns The response, whatever its status code. Rejects if the client isn't ready yet, the request isn't to
-     * the homeserver, the request already has an `Authorization` header, or the request could not be made.
-     */
-    doAuthenticatedRequest(resource: URL | string, init?: RequestInit): Promise<Response>;
-
-    /**
-     * Make a `fetch` request to any URL with the client's access token added as an `Authorization: Bearer` header.
-     * If the token has expired, it is refreshed and the request retried.
+     * Perform an authorised `fetch` to an arbitrary URL, returning the raw {@link Response}.
      *
-     * **Warning:** this sends the user's access token to whatever URL you pass, which gives that server full
-     * access to the user's account. Only use it for services you trust with the token, such as an identity server
-     * or your own backend. For requests to the homeserver, use {@link ClientApi.doAuthenticatedRequest} instead.
+     * This is a wrapper over standard `fetch`, that injects the `Authorization: Bearer` header and
+     * handles token refresh.
      *
-     * @param resource - The URL to fetch.
-     * @param init - Options for the request. Must not set an `Authorization` header.
-     * @returns The response, whatever its status code. Rejects if the client isn't ready yet, the request already
-     * has an `Authorization` header, or the request could not be made.
+     * If the response is a 401 with a Matrix `M_UNKNOWN_TOKEN` error, the token is refreshed and the
+     * request is retried. If token refresh fails, a {@link HttpApiEvent.SessionLoggedOut} is emitted.
+     *
+     * **NOTE:** This function will send the authentication token to any endpoint specified, so extreme
+     * care must be taken.
+     *
+     * @returns The response, regardless of status code.
+     * @throws if `init.headers` contains an `Authorization` header.
+     * @throws if the request could not be made, as `fetch` does.
+     * @throws {@link TokenRefreshError} if the access token had expired and refreshing it failed in a way
+     * which does not indicate that the session is invalid.
      */
     doUnsafeAuthenticatedRequest(resource: URL | string, init?: RequestInit): Promise<Response>;
 
