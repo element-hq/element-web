@@ -97,7 +97,9 @@ describe("ClientApi", () => {
 
         it("doUnsafeAuthenticatedRequest should make the request with the SDK to any origin", async () => {
             const api = new ClientApi(new MatrixDispatcher());
-            await expect(api.doUnsafeAuthenticatedRequest("https://differentdomain.example.org/foo")).resolves.toBe(response);
+            await expect(api.doUnsafeAuthenticatedRequest("https://differentdomain.example.org/foo")).resolves.toBe(
+                response,
+            );
             expect(authedFetch).toHaveBeenCalledWith("https://differentdomain.example.org/foo", undefined);
         });
     });
