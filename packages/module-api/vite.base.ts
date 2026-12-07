@@ -24,6 +24,9 @@ export default defineConfig({
                 }),
             ],
             output: {
+                // A module is loaded from a single URL, so keep everything in that one file,
+                // even when a dependency uses dynamic imports.
+                codeSplitting: false,
                 globals: {
                     // Reuse React from the host app
                     react: "window.React",
