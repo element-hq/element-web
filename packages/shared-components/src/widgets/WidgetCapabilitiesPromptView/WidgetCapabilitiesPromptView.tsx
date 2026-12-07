@@ -100,6 +100,7 @@ export function WidgetCapabilitiesPromptView({ vm }: Readonly<WidgetCapabilities
                         <InlineField
                             key={id}
                             name={inputId}
+                            className={styles.fieldName}
                             control={
                                 <CheckboxInput
                                     id={inputId}
@@ -118,6 +119,7 @@ export function WidgetCapabilitiesPromptView({ vm }: Readonly<WidgetCapabilities
             <Flex className={styles.footer} align="center" justify="space-between" gap="var(--cpd-space-4x)">
                 <SettingsToggleInput
                     name="remember-selection"
+                    className={styles.fieldName}
                     checked={rememberSelection}
                     onChange={(e) => vm.setRememberSelection(e.target.checked)}
                     label={_t("widget|capabilities_dialog|remember_selection")}

@@ -18,3 +18,8 @@
     flex-wrap: wrap;
     margin-top: var(--cpd-space-4x);
 }
+
+.fieldName {
+    color: var(--cpd-color-text-primary);
+    font-size: 1em;
+}
