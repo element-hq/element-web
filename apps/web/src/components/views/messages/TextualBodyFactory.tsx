@@ -160,9 +160,7 @@ export function TextualBodyFactory(props: Readonly<IBodyProps>): JSX.Element {
 
     // Side layout: image left, title/description/host right. The title is the link, so no button.
     //
-    // The page's Open Graph image is shown when cropping it to the thumbnail box keeps most of it.
-    // Otherwise (a wide banner, say) the site's logo (MSC4448) stands in, as a cropped sliver of a banner
-    // says less than a logo does. A page with neither gets a text-only tile.
+    // Show the og:image if there is one, else the site logo, else text only.
     const previewToEntry = useCallback(
         (preview: UrlPreview): MediaPreviewGroupEntry => {
             let content: MediaPreviewGroupEntryContent;
