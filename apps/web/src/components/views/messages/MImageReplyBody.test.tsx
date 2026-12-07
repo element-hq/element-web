@@ -499,9 +499,9 @@ describe("<MImageReplyBody />", () => {
                         file: { url: "mxc://server/encrypted-image" },
                         url: undefined,
                         info: {
-                            "mimetype": "image/gif",
-                            "thumbnail_info": { mimetype: "image/gif" },
-                            "org.matrix.msc4230.is_animated": true,
+                            mimetype: "image/gif",
+                            thumbnail_info: { mimetype: "image/gif" },
+                            is_animated: true,
                         },
                     },
                 }),
