@@ -33,6 +33,8 @@ import SettingController from "../settings/controllers/SettingController.ts";
 import { CallStore } from "../stores/CallStore";
 import { LatestRtcNotificationEventStore } from "../stores/LatestRtcNotificationEventStore";
 import { DocumentPipStore } from "../stores/DocumentPipStore";
+import RoomListStoreV3 from "../stores/room-list-v3/RoomListStoreV3.ts";
+import { RoomScrollStateStore } from "../stores/RoomScrollStateStore";
 
 /**
  * A class which (mostly) lazily initialises stores as and when they are requested, ensuring they remain
@@ -54,6 +56,12 @@ export class SDKContextClass {
     // It is only safe to set this once, as updating this value will NOT notify components using
     // this Context.
     protected _client?: MatrixClient;
+
+    /**
+     * Get the {@link MatrixClient}, or `undefined` if the user is not logged in.
+     *
+     * Equivalent to `useContext(MatrixClientContext)`.
+     */
     public get client(): MatrixClient | undefined {
         return this._client;
     }
@@ -74,10 +82,12 @@ export class SDKContextClass {
     protected _UserProfilesStore?: UserProfilesStore;
     protected _ResizeNotifier?: ResizeNotifier;
     protected _MultiRoomViewStore?: MultiRoomViewStore;
+    protected _RoomListStore?: RoomListStoreV3;
     protected _Notifier?: Notifier;
     protected _CallStore?: CallStore;
     protected _LatestRtcNotificationEventStore?: LatestRtcNotificationEventStore;
     protected _DocumentPipStore?: DocumentPipStore;
+    protected _RoomScrollStateStore?: RoomScrollStateStore;
 
     // Kept so that test contexts can stop listening to the dispatcher
     protected dispatcherRef?: string;
@@ -205,6 +215,14 @@ export class SDKContextClass {
         return this._MultiRoomViewStore;
     }
 
+    public get roomListStore(): RoomListStoreV3 {
+        if (!this._RoomListStore) {
+            this._RoomListStore = new RoomListStoreV3(defaultDispatcher, this);
+            void this._RoomListStore.start();
+        }
+        return this._RoomListStore;
+    }
+
     public get notifier(): Notifier {
         if (!this._Notifier) {
             this._Notifier = new Notifier(defaultDispatcher, this);
@@ -230,8 +248,15 @@ export class SDKContextClass {
         return this._DocumentPipStore;
     }
 
+    public get roomScrollStateStore(): RoomScrollStateStore {
+        this._RoomScrollStateStore ??= new RoomScrollStateStore();
+        return this._RoomScrollStateStore;
+    }
+
     public onLoggedOut(): void {
         this._UserProfilesStore = undefined;
+        // Scroll positions refer to the logged out account's rooms
+        this._RoomScrollStateStore = undefined;
         this._client = undefined;
     }
 }

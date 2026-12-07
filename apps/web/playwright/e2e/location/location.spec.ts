@@ -64,6 +64,32 @@ test.describe("Location sharing", { tag: "@no-firefox" }, () => {
         },
     );
 
+    test("sends a pin drop location as a reply", async ({ page, user, app }) => {
+        const roomId = await app.client.createRoom({});
+        await app.client.sendMessage(roomId, { msgtype: "m.text", body: "Where are you?" });
+        await page.goto(`/#/room/${roomId}`);
+
+        const originalTile = page.locator(".mx_EventTile", { hasText: "Where are you?" });
+        await expect(originalTile).toBeVisible();
+        await expect(async () => {
+            await originalTile.hover();
+            await originalTile.getByRole("button", { name: "Reply", exact: true }).click();
+        }).toPass();
+        await expect(page.getByText("Replying", { exact: true })).toBeVisible();
+
+        const composerOptions = await app.openMessageComposerOptions();
+        await composerOptions.getByRole("menuitem", { name: "Location", exact: true }).click();
+        await selectLocationShareTypeOption(page, "Pin").click();
+        await page.locator("#mx_LocationPicker_map").click();
+        await submitShareLocation(page);
+
+        // The location is sent as a reply to the message, and the composer is no longer replying
+        const locationTile = page.locator(".mx_EventTile").last();
+        await expect(locationTile.getByLabel("Map marker")).toBeVisible();
+        await expect(locationTile.locator(".mx_ReplyChain")).toContainText("Where are you?");
+        await expect(page.getByText("Replying", { exact: true })).not.toBeVisible();
+    });
+
     test(
         "is prompted for and can consent to live location sharing",
         { tag: "@screenshot" },

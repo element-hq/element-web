@@ -69,6 +69,30 @@ describe("IncompatibleController", () => {
         });
     });
 
+    describe("settingDisabled", () => {
+        it("returns the translated message when the setting is incompatible", () => {
+            settingsGetValueSpy.mockReturnValue("test");
+            const controller = new IncompatibleController(
+                "test_setting",
+                { key: null },
+                "test",
+                "labs|feature_element_call_document_pip_requires_react",
+            );
+            expect(controller.settingDisabled).toBe("Requires rendering Element Call as a React component.");
+        });
+
+        it("returns false when the setting is not incompatible", () => {
+            settingsGetValueSpy.mockReturnValue("not test");
+            const controller = new IncompatibleController(
+                "test_setting",
+                { key: null },
+                "test",
+                "labs|feature_element_call_document_pip_requires_react",
+            );
+            expect(controller.settingDisabled).toBe(false);
+        });
+    });
+
     describe("getValueOverride()", () => {
         it("returns forced value when setting is incompatible", () => {
             settingsGetValueSpy.mockReturnValue(true);

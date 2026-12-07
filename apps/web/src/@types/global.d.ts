@@ -26,7 +26,6 @@ import { type VoiceRecordingStore } from "../stores/VoiceRecordingStore";
 import type PerformanceMonitor from "../performance";
 import type UIStore from "../stores/UIStore";
 import { type SetupEncryptionStore } from "../stores/SetupEncryptionStore";
-import { type RoomScrollStateStore } from "../stores/RoomScrollStateStore";
 import { type ConsoleLogger, type IndexedDBLogStore } from "../rageshake/rageshake";
 import type ActiveWidgetStore from "../stores/ActiveWidgetStore";
 import type { CallStatusListener } from "../CallStatusListener";
@@ -36,7 +35,6 @@ import { type DeepReadonly } from "./common";
 import type MatrixChat from "../components/structures/MatrixChat";
 import { type InitialCryptoSetupStore } from "../stores/InitialCryptoSetupStore";
 import { type ModuleApiType } from "../modules/Api.ts";
-import type { RoomListStoreV3Class } from "../stores/room-list-v3/RoomListStoreV3.ts";
 import { type SDKContextClass } from "../contexts/SDKContextClass.ts";
 
 type ElectronChannel =
@@ -92,11 +90,10 @@ declare global {
         mxToastStore: ToastStore;
         mxDeviceListener: DeviceListener;
         mxCallStatusListener: CallStatusListener;
-        getRoomListStoreV3: () => RoomListStoreV3Class;
         mxPlatformPeg: PlatformPeg;
         mxIntegrationManagers: typeof IntegrationManagers;
         singletonModalManager: ModalManager;
-        mxSettingsStore: SettingsStore;
+        mxSettingsStore: typeof SettingsStore;
         mxUserActivity: UserActivity;
         mxModalWidgetStore: ModalWidgetStore;
         mxVoiceRecordingStore: VoiceRecordingStore;
@@ -106,7 +103,6 @@ declare global {
         mxUIStore: UIStore;
         mxSetupEncryptionStore?: SetupEncryptionStore;
         mxInitialCryptoStore?: InitialCryptoSetupStore;
-        mxRoomScrollStateStore?: RoomScrollStateStore;
         mxActiveWidgetStore?: ActiveWidgetStore;
         mxOnRecaptchaLoaded?: () => void;
         mxModuleLoader: ModuleLoader;
@@ -137,6 +133,8 @@ declare global {
         // Settings
         setSettingValue(settingName: string, value: any): Promise<void>;
         getSettingValue(settingName: string): Promise<any>;
+        // Logs
+        getMainProcessLogs(): Promise<string>;
         // X.509 hardware key IPC
         x509?: X509Api;
     }

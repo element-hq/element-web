@@ -182,6 +182,8 @@ describe("AppTile", () => {
 
         await expect(renderResult.findByText("Example 1")).resolves.toBeInTheDocument();
         expect(ActiveWidgetStore.instance.isLive("1", "r1")).toBe(true);
+        // The card header renders before the widget has finished starting, so wait for the loading spinner to go
+        await waitFor(() => expect(renderResult.queryByRole("progressbar")).not.toBeInTheDocument());
 
         const { asFragment } = renderResult;
         expect(asFragment()).toMatchSnapshot();
@@ -206,6 +208,37 @@ describe("AppTile", () => {
 
         expect(renderResult.queryByText("Example 1")).not.toBeInTheDocument();
         expect(ActiveWidgetStore.instance.isLive("1", "r1")).toBe(false);
+    });
+
+    it("shows an icon on the options button of a right panel widget", async () => {
+        vi.spyOn(SettingsStore, "getValue").mockImplementation((name, roomId) => {
+            if (name !== "RightPanel.phases") return realGetValue(name, roomId);
+            if (roomId === "r1") {
+                return {
+                    history: [{ phase: RightPanelPhases.Widget, state: { widgetId: "1" } }],
+                    isOpen: true,
+                };
+            }
+            return null;
+        });
+
+        const { findByRole } = render(
+            <RightPanel
+                room={r1}
+                resizeNotifier={resizeNotifier}
+                permalinkCreator={new RoomPermalinkCreator(r1, r1.roomId)}
+            />,
+            clientAndSDKContextRenderOptions(cli, sdkContext),
+        );
+        act(() =>
+            dis.dispatch({
+                action: Action.ViewRoom,
+                room_id: "r1",
+            }),
+        );
+
+        const optionsButton = await findByRole("button", { name: "Options" });
+        expect(optionsButton.querySelector("svg")).toBeInTheDocument();
     });
 
     it("distinguishes widgets with the same ID in different rooms", async () => {
