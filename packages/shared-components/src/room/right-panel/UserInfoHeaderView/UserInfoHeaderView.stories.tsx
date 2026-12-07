@@ -41,8 +41,8 @@ const meta = {
         avatarUrl: { control: "text" },
     },
     args: {
-        userId: "@alice:example.org",
-        displayName: "Alice",
+        userId: "@sally:example.org",
+        displayName: "Sally Sanderson",
         avatarUrl: profile,
         compactAvatar: false,
         presence: { state: "online", currentlyActive: true },
@@ -71,7 +71,7 @@ export const NoAvatar: Story = {
 
 export const LongName: Story = {
     args: {
-        displayName: "Alice Wonderland-Liddell, Explorer of Rabbit Holes and Looking Glasses",
+        displayName: "Sally Sanderandersonanonanonabibblybobblywooblywobblynobblynom with a name with a very long word",
     },
 };
 
