@@ -147,29 +147,22 @@ export const SingleAudio: Story = {
     args: withEntries([audioEntry]),
 };
 
-// Timeline link previews: side layout.
+// Timeline link previews, one per kind: the page's image, the site's logo and text only.
 export const LinkPreviews: Story = {
-    args: withEntries([linkPreviewEntry, textLinkPreviewEntry]),
-};
-
-// Timeline link previews showing the site's logo (MSC4448) in place of a preview image.
-export const LinkPreviewsWithSiteLogo: Story = {
-    args: withEntries([
-        {
-            ...linkPreviewEntry,
-            image: siteLogo,
-            imageAlt: "techcrunch.com",
-            imageSize: "logo",
-            imageOnClick: undefined,
-        },
-        textLinkPreviewEntry,
-    ]),
-};
-
-// Timeline link previews, each with the close button the user hides it with.
-export const LinkPreviewsDismissable: Story = {
     args: withEntries([
         { ...linkPreviewEntry, onDismiss: () => ({}) },
+        {
+            ...linkPreviewEntry,
+            id: "https://element.io/",
+            image: siteLogo,
+            imageAlt: "element.io",
+            imageSize: "logo",
+            header: "Element",
+            headerUrl: "https://element.io/",
+            body: "Secure communication for everyone",
+            footer: "element.io",
+            onDismiss: () => ({}),
+        },
         { ...textLinkPreviewEntry, onDismiss: () => ({}) },
     ]),
 };
