@@ -747,8 +747,8 @@ importers:
         specifier: ^7.12.7
         version: 7.29.16(@babel/core@7.29.16)(supports-color@10.2.2)
       '@element-hq/element-call-embedded':
-        specifier: 0.30.0
-        version: 0.30.0
+        specifier: 0.30.1
+        version: 0.30.1
       '@element-hq/element-web-playwright-common':
         specifier: workspace:*
         version: link:../../packages/playwright-common
@@ -2830,8 +2830,8 @@ packages:
       react: ^19
       react-dom: ^19
 
-  '@element-hq/element-call-embedded@0.30.0':
-    resolution: {integrity: sha512-BwD2InJMdJ+4EBetSiL42l4zrOVRti70dmTK4jVK5mbcNxyJF0mkBDLKeuoClwVYcsW14eQs3TbsZNO1AvCCCQ==}
+  '@element-hq/element-call-embedded@0.30.1':
+    resolution: {integrity: sha512-CBc8pgiic99csGrjCffIYFGud5wf9bBu8NI70dNJfrvvpH5wYqIhhLuSitGaLpZjvFebUuQIXOBvt0oO6z1RRQ==}
 
   '@emnapi/core@1.11.0':
     resolution: {integrity: sha512-l9Oo58x0HOP5znGzVhYW9U3e5wVuA4LAZU2AGezTmkhO1CgQRFDhDg4nneHsu/t3WniXg9QrG2nIXL/ZS8ln8Q==}
@@ -15459,7 +15459,7 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  '@element-hq/element-call-embedded@0.30.0': {}
+  '@element-hq/element-call-embedded@0.30.1': {}
 
   '@emnapi/core@1.11.0':
     dependencies:
