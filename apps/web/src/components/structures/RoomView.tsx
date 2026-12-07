@@ -40,6 +40,7 @@ import {
     THREAD_RELATION_TYPE,
     type MatrixClient,
     type RoomSummary,
+    RelationType,
 } from "matrix-js-sdk/src/matrix";
 import { KnownMembership, type RoomJoinRulesEventContent } from "matrix-js-sdk/src/types";
 import { logger } from "matrix-js-sdk/src/logger";
@@ -686,7 +687,7 @@ export class RoomView extends React.Component<IRoomProps, IRoomState> {
         }
 
         // The store also holds the restored scroll position when switching rooms
-        const initialEventId = this.roomViewStore.getInitialEventId();
+        let initialEventId = this.roomViewStore.getInitialEventId();
         if (initialEventId) {
             let initialEvent = room?.findEventById(initialEventId);
             // The event does not exist in the current sync data
@@ -700,6 +701,20 @@ export class RoomView extends React.Component<IRoomProps, IRoomState> {
             if (!initialEvent && this.context.client && roomId) {
                 initialEvent = (await fetchInitialEvent(this.context.client, roomId, initialEventId)) ?? undefined;
                 if (this.unmounted) return;
+            }
+
+            // An edit or a reaction has no tile of its own, so open the message it applies to
+            const appliesToId =
+                initialEvent?.isRelation(RelationType.Replace) || initialEvent?.isRelation(RelationType.Annotation)
+                    ? initialEvent.relationEventId
+                    : undefined;
+            if (appliesToId) {
+                initialEventId = appliesToId;
+                initialEvent = room?.findEventById(appliesToId);
+                if (!initialEvent && this.context.client && roomId) {
+                    initialEvent = (await fetchInitialEvent(this.context.client, roomId, appliesToId)) ?? undefined;
+                    if (this.unmounted) return;
+                }
             }
 
             newState.initialEventPixelOffset = this.roomViewStore.getInitialEventPixelOffset() ?? undefined;

@@ -683,6 +683,32 @@ test.describe("Threads", () => {
 
         await expectReplyHighlightedInThread(page, replyId);
     });
+
+    for (const target of ["the reply", "its edit"] as const) {
+        test(`opens the thread at an edited reply when following a permalink to ${target}`, async ({
+            page,
+            app,
+            user,
+            bot,
+        }) => {
+            const { roomId, replyId } = await createRoomWithLongThread(bot, user.userId);
+            const { event_id: editId } = await bot.sendEvent(roomId, null, "m.room.message", {
+                "msgtype": "m.text",
+                "body": "* I am bringing the new packing list",
+                "m.new_content": { msgtype: "m.text", body: "I am bringing the new packing list" },
+                "m.relates_to": { rel_type: "m.replace", event_id: replyId },
+            });
+            await app.client.joinRoom(roomId);
+            const otherRoomId = await app.client.createRoom({ name: "Elsewhere" });
+
+            await page.goto("/#/room/" + otherRoomId);
+            await expect(page.locator(".mx_RoomHeader").getByText("Elsewhere")).toBeVisible();
+            await page.goto(`/#/room/${roomId}/${target === "the reply" ? replyId : editId}`);
+
+            await expectReplyHighlightedInThread(page, replyId);
+            await expect(page.locator(".mx_ThreadView").getByText("I am bringing the new packing list")).toBeVisible();
+        });
+    }
 });
 
 /**

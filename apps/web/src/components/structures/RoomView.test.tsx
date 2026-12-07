@@ -18,6 +18,7 @@ import {
     type MatrixClient,
     MatrixError,
     MatrixEvent,
+    RelationType,
     Room,
     RoomEvent,
     RoomMember,
@@ -774,6 +775,58 @@ describe("RoomView", () => {
             });
 
             await expect(screen.findByTestId("right-panel")).resolves.toBeTruthy();
+        });
+    });
+
+    describe("following a link to an edit or a reaction", () => {
+        it.each([
+            ["an edit", RelationType.Replace],
+            ["a reaction", RelationType.Annotation],
+        ])("opens the thread at the reply %s applies to", async (_, relType) => {
+            vi.spyOn(room, "getMyMembership").mockReturnValue(KnownMembership.Join);
+            const rootEvent = mkEvent({
+                event: true,
+                type: EventType.RoomMessage,
+                user: "@alice:example.org",
+                room: room.roomId,
+                content: {},
+            });
+            const reply = mkEvent({
+                event: true,
+                type: EventType.RoomMessage,
+                user: "@alice:example.org",
+                room: room.roomId,
+                content: {},
+            });
+            vi.spyOn(reply, "getThread").mockReturnValue({ rootEvent } as Thread);
+            const relation = mkEvent({
+                event: true,
+                type: relType === RelationType.Replace ? EventType.RoomMessage : EventType.Reaction,
+                user: "@alice:example.org",
+                room: room.roomId,
+                content: { "m.relates_to": { rel_type: relType, event_id: reply.getId() } },
+            });
+            vi.spyOn(EventUtils, "fetchInitialEvent").mockImplementation(async (client, roomId, eventId) =>
+                eventId === relation.getId() ? relation : reply,
+            );
+            const dispatch = vi.spyOn(defaultDispatcher, "dispatch");
+
+            await act(() =>
+                stores.roomViewStore.viewRoom({
+                    action: Action.ViewRoom,
+                    room_id: room.roomId,
+                    event_id: relation.getId(),
+                    highlighted: true,
+                    metricsTrigger: undefined,
+                }),
+            );
+            await mountRoomView();
+
+            await waitFor(() =>
+                expect(dispatch).toHaveBeenCalledWith(
+                    expect.objectContaining({ action: Action.ShowThread, initialEvent: reply }),
+                ),
+            );
         });
     });
 
