@@ -409,11 +409,11 @@ test.describe("Knock into a knock_restricted room", () => {
         room,
     }) => {
         await bot.inviteUser(spaceId, user.userId);
-        await app.client.joinRoom(spaceId);
-        // Wait for the space join to sync, otherwise the room still looks knock-only
-        await expect
-            .poll(() => app.client.evaluate((cli, id) => cli.getRoom(id)?.getMyMembership(), spaceId))
-            .toBe("join");
+        // Accept the space invite in the UI
+        await app.viewSpaceByName("Team");
+        await page.getByRole("button", { name: "Accept" }).click();
+        // The space home only shows its room search once the join has synced, otherwise the room still looks knock-only
+        await expect(page.getByRole("textbox", { name: "Search names and descriptions" })).toBeVisible();
 
         await app.viewRoomById(room.roomId);
 
