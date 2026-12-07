@@ -18,13 +18,13 @@ import {
     WidgetEventCapability,
     WidgetKind,
 } from "matrix-widget-api";
-import { type MatrixClient, MsgType } from "matrix-js-sdk/src/matrix";
+import { MsgType } from "matrix-js-sdk/src/matrix";
 
-import { CapabilityText, type TranslatedCapabilityText } from "./CapabilityText";
+import { type CapabilityLimitedMatrixClient, CapabilityText, type TranslatedCapabilityText } from "./CapabilityText";
 
 const { Send, Receive } = EventDirection;
 
-let client: MatrixClient;
+let client: CapabilityLimitedMatrixClient;
 
 /** Render the primary text for a capability and return it as plain text. */
 function primaryText(capability: Capability, kind: WidgetKind): string {

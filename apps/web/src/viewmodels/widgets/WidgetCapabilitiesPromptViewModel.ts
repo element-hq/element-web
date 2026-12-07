@@ -13,9 +13,8 @@ import {
 } from "@element-hq/web-shared-components";
 import { type Capability, isTimelineCapability, type WidgetKind } from "matrix-widget-api";
 import { lexicographicCompare } from "matrix-js-sdk/src/utils";
-import { type MatrixClient } from "matrix-js-sdk/src/matrix";
 
-import { CapabilityText } from "../../widgets/CapabilityText";
+import { type CapabilityLimitedMatrixClient, CapabilityText } from "../../widgets/CapabilityText";
 
 /** The user's answer to the widget capabilities prompt. */
 export interface WidgetCapabilitiesPromptResult {
@@ -41,7 +40,7 @@ interface WidgetCapabilitiesPromptViewModelProps {
     /**
      * The client, used to look up rooms named by the capabilities.
      */
-    client: MatrixClient;
+    client: CapabilityLimitedMatrixClient;
 }
 
 /**

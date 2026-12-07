@@ -17,6 +17,7 @@ import {
     type WidgetCapabilitiesPromptResult,
     WidgetCapabilitiesPromptViewModel,
 } from "../../../viewmodels/widgets/WidgetCapabilitiesPromptViewModel";
+import { CapabilityLimitedMatrixClient } from "../../../widgets/CapabilityText";
 
 interface WidgetCapabilitiesPromptDialogProps {
     /**
@@ -31,7 +32,7 @@ interface WidgetCapabilitiesPromptDialogProps {
      * The client, used to look up rooms named by the capabilities. Passed in because modals render outside
      * the MatrixClientContext provider.
      */
-    client: MatrixClient;
+    client: CapabilityLimitedMatrixClient;
     /**
      * Called with the user's answer, or with no result if the dialog was dismissed.
      */
