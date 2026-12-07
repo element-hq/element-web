@@ -87,6 +87,6 @@ function mockClient() {
         getCrypto: vi.fn().mockReturnValue(mockCrypto),
         getUserId: vi.fn().mockReturnValue(userId),
         getDeviceId: vi.fn().mockReturnValue(deviceId),
-        secretStorage: { isStored: vi.fn().mockReturnValue({}) },
+        secretStorage: { getKey: vi.fn().mockResolvedValue(null), isStored: vi.fn().mockReturnValue({}) },
     });
 }
