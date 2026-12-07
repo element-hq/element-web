@@ -20,7 +20,6 @@
 import React, { type JSX, useEffect, useImperativeHandle } from "react";
 import { ElementCallMockView, useCreateAutoDisposedViewModel } from "@element-hq/web-shared-components";
 import { PortalRoot } from "@vector-im/compound-web";
-import { type MatrixClient } from "matrix-js-sdk/src/matrix";
 
 import { ElementCallMockViewModel } from "../../../viewmodels/voip/ElementCallMockViewModel";
 import {
@@ -42,6 +41,10 @@ export async function initializeElementCall(config: ConfigOptions = {}): Promise
 
 const NO_HOST: ElementCallHostBridge = {};
 
+/**
+ * A mocked version of the element call component. It tries to be as simple as
+ * possible to mock the lifecycle in of element-call in element web.
+ */
 const ElementCallMock = ({
     client,
     room,
@@ -56,9 +59,7 @@ const ElementCallMock = ({
     const vm = useCreateAutoDisposedViewModel(
         () =>
             new ElementCallMockViewModel({
-                // The props only promise the few methods the real component uses, but the mock reads the
-                // room's MatrixRTC session too, and its only host, Element Web, passes its whole client
-                client: client as MatrixClient,
+                client,
                 room,
                 intent,
                 config,
