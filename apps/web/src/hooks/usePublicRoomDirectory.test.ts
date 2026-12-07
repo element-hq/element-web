@@ -8,9 +8,9 @@ Please see LICENSE files in the repository root for full details.
 
 // @vitest-environment happy-dom
 
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, vi } from "vitest";
 import { waitFor, renderHook, act } from "test-utils-rtl";
-import { type IRoomDirectoryOptions, type MatrixClient } from "matrix-js-sdk/src/matrix";
+import { type IRoomDirectoryOptions, type MatrixClient, RoomType } from "matrix-js-sdk/src/matrix";
 import { stubClient } from "test-utils/test-utils";
 
 import { usePublicRoomDirectory } from "./usePublicRoomDirectory";
@@ -104,5 +104,28 @@ describe("usePublicRoomDirectory", () => {
         });
 
         expect(result.current.publicRooms).toEqual([]);
+    });
+
+    it.each([
+        ["spec v1.4", true, false, [RoomType.Space]],
+        ["the unstable MSC3827 feature", false, true, [RoomType.Space]],
+        ["neither", false, false, undefined],
+    ])("should filter by room type only when the server supports %s", async (_, v14, unstable, expectedRoomTypes) => {
+        cli.isVersionSupported = vi.fn().mockImplementation(async (version) => v14 && version === "v1.4");
+        cli.doesServerSupportUnstableFeature = vi
+            .fn()
+            .mockImplementation(async (feature) => unstable && feature === "org.matrix.msc3827.stable");
+        const publicRooms = vi.spyOn(cli, "publicRooms");
+        const { result } = render();
+
+        await act(async () => {
+            await result.current.search({ limit: 1, query: "space", roomTypes: new Set([RoomType.Space]) });
+        });
+
+        expect(publicRooms).toHaveBeenCalledWith(
+            expect.objectContaining({
+                filter: { generic_search_term: "space", room_types: expectedRoomTypes },
+            }),
+        );
     });
 });

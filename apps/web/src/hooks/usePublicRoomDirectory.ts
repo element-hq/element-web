@@ -98,13 +98,15 @@ export const usePublicRoomDirectory = (): {
             }
 
             if (query || roomTypes) {
+                const client = MatrixClientPeg.safeGet();
+                // Filtering by room type is MSC3827, stable since spec v1.4
+                const supportsRoomTypeFilter =
+                    (await client.isVersionSupported("v1.4")) ||
+                    (await client.doesServerSupportUnstableFeature("org.matrix.msc3827.stable"));
                 opts.filter = {
                     generic_search_term: query,
                     room_types:
-                        roomTypes &&
-                        (await MatrixClientPeg.safeGet().doesServerSupportUnstableFeature("org.matrix.msc3827.stable"))
-                            ? Array.from<RoomType | null>(roomTypes)
-                            : undefined,
+                        roomTypes && supportsRoomTypeFilter ? Array.from<RoomType | null>(roomTypes) : undefined,
                 };
             }
 
