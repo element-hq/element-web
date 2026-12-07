@@ -15,7 +15,7 @@ import userEvent from "@testing-library/user-event";
 import { EventType, TypedEventEmitter, type MatrixClient, type Room } from "matrix-js-sdk/src/matrix";
 import {
     type CallMembership,
-    type MatrixRTCSession,
+    MatrixRTCSession,
     MatrixRTCSessionEvent,
     type MatrixRTCSessionEventHandlerMap,
     RTC_CALL_INTENT_VIDEO,
@@ -31,6 +31,15 @@ import {
 import { ElementCall, initializeElementCall } from "./ElementCallMock";
 import { CallStore } from "../../../stores/CallStore";
 
+// The mock builds its own session from the room it is given, as the real component does: give it ours
+const rtc = vi.hoisted(() => ({ session: undefined as unknown }));
+vi.mock("matrix-js-sdk/src/matrixrtc", async (importOriginal) => ({
+    ...(await importOriginal<typeof import("matrix-js-sdk/src/matrixrtc")>()),
+    MatrixRTCSession: vi.fn(function () {
+        return rtc.session;
+    }),
+}));
+
 const roomId = "!1:example.org";
 
 const mkMembership = (sender: string, deviceId: string): CallMembership =>
@@ -41,6 +50,7 @@ const room = { roomId } as Room;
 class MockSession extends TypedEventEmitter<MatrixRTCSessionEvent, MatrixRTCSessionEventHandlerMap> {
     public memberships: CallMembership[] = [];
     public room = room;
+    public stop = vi.fn(async () => {});
 
     public setMemberships(memberships: CallMembership[]): void {
         const prev = this.memberships;
@@ -57,11 +67,10 @@ describe("ElementCallMock", () => {
     beforeEach(() => {
         client = stubClient();
         session = new MockSession();
+        rtc.session = session;
         vi.spyOn(client, "getUserId").mockReturnValue("@alice:example.org");
         vi.spyOn(client, "getDeviceId").mockReturnValue("ALICEDEVICE");
         vi.spyOn(client, "sendStateEvent").mockResolvedValue({ event_id: "$event" });
-        vi.spyOn(client, "getRoom").mockImplementation((id) => (id === roomId ? room : null));
-        vi.spyOn(client.matrixRTC, "getRoomSession").mockReturnValue(session as unknown as MatrixRTCSession);
 
         bridge = {
             setAlwaysOnScreen: vi.fn(async () => {}),
@@ -77,9 +86,9 @@ describe("ElementCallMock", () => {
         render(<ElementCall client={client} room={room} hostBridge={bridge} {...props} />);
     };
 
-    it("renders an error for a room the client does not know", () => {
-        renderCall({ room: { roomId: "!unknown:example.org" } as Room });
-        expect(screen.getByText("Unknown room !unknown:example.org")).toBeInTheDocument();
+    it("watches a session of its own for the room it is given, not the client's", () => {
+        renderCall();
+        expect(MatrixRTCSession).toHaveBeenCalledWith(client, room, { application: "m.call", id: "ROOM" });
     });
 
     it("shows the room and intent, and reports contentLoaded to the host", async () => {
@@ -198,6 +207,7 @@ describe("ElementCallMock", () => {
         vi.mocked(client.sendStateEvent).mockClear();
 
         unmount();
+        expect(session.stop).toHaveBeenCalled();
         expect(client.sendStateEvent).toHaveBeenCalledWith(
             roomId,
             EventType.GroupCallMemberPrefix,
