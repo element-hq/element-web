@@ -8,7 +8,6 @@ Please see LICENSE files in the repository root for full details.
 
 import React, { type JSX } from "react";
 import { type Capability, type WidgetKind } from "matrix-widget-api";
-import { type MatrixClient } from "matrix-js-sdk/src/matrix";
 import { useCreateAutoDisposedViewModel, WidgetCapabilitiesPromptView } from "@element-hq/web-shared-components";
 
 import BaseDialog from "./BaseDialog";
@@ -17,7 +16,7 @@ import {
     type WidgetCapabilitiesPromptResult,
     WidgetCapabilitiesPromptViewModel,
 } from "../../../viewmodels/widgets/WidgetCapabilitiesPromptViewModel";
-import { CapabilityLimitedMatrixClient } from "../../../widgets/CapabilityText";
+import type { CapabilityLimitedMatrixClient } from "../../../widgets/CapabilityText";
 
 interface WidgetCapabilitiesPromptDialogProps {
     /**

@@ -27,7 +27,7 @@ import {
     M_POLL_START,
     type MatrixClient,
     MsgType,
-    Room,
+    type Room,
 } from "matrix-js-sdk/src/matrix";
 import React from "react";
 
@@ -51,8 +51,8 @@ export interface TranslatedCapabilityText {
 }
 
 export type CapabilityLimitedMatrixClient = {
-    getRoom: (...props: Parameters<MatrixClient["getRoom"]>) => Pick<Room, "getCanonicalAlias" | "name"> | null
-}
+    getRoom: (...props: Parameters<MatrixClient["getRoom"]>) => Pick<Room, "getCanonicalAlias" | "name"> | null;
+};
 
 // oxlint-disable-next-line typescript/no-extraneous-class
 export class CapabilityText {
@@ -735,7 +735,11 @@ export class CapabilityText {
         return null; // room messages are handled specially
     }
 
-    public static for(capability: Capability, kind: WidgetKind, client: CapabilityLimitedMatrixClient): TranslatedCapabilityText {
+    public static for(
+        capability: Capability,
+        kind: WidgetKind,
+        client: CapabilityLimitedMatrixClient,
+    ): TranslatedCapabilityText {
         // TODO: Support MSC3819 (to-device capabilities)
 
         // First see if we have a super simple line of text to provide back
