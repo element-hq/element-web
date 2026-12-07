@@ -210,7 +210,7 @@ export class ElementWidgetDriver extends WidgetDriver {
                 "m.rtc.decline",
                 // MSC4310 The main membership event is sent via a room sticky event.
                 EventType.RTCMembership,
-                "m.rtc.member",
+                EventType.RTCMembershipStable,
             ];
             for (const eventType of [...sendRoomEvents, ...sendRecvRoomEvents])
                 this.allowedCapabilities.add(WidgetEventCapability.forRoomEvent(EventDirection.Send, eventType).raw);
