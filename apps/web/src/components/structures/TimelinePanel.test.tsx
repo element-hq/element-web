@@ -617,6 +617,31 @@ describe("TimelinePanel", () => {
 
             expect(paginateSpy).toHaveBeenCalledWith(EventTimeline.FORWARDS, 1, false);
         });
+
+        it("takes in live events that arrive before the message panel has mounted", async () => {
+            const [client, room, events] = setupTestData();
+            const [timeline, timelineSet] = mkTimeline(room, events);
+            // Only the live timeline is known, so the window loads on a later tick rather than during mount
+            timelineSet.getTimelineForEvent = (eventId?: string | null) => (eventId ? timeline : null);
+            const props = { ...getProps(room, events), timelineSet };
+
+            const { container } = render(
+                <TimelinePanel {...props} />,
+                clientAndSDKContextRenderOptions(client, sdkContext),
+            );
+
+            const [liveEvent] = mockEvents(room, 3).slice(2);
+            await act(async () => {
+                // Let the timeline window load, but not the render that mounts the message panel: that is held
+                // back until this act() ends, so no flushPromises() here, as it would end an act() of its own
+                await Promise.resolve();
+                expect(container.querySelector(".mx_MessagePanel")).toBeNull();
+                timeline.addEvent(liveEvent, { toStartOfTimeline: false, addToState: true });
+                client.emit(RoomEvent.Timeline, liveEvent, room, false, false, { timeline, liveEvent: true });
+            });
+
+            await waitFor(() => expectEvents(container, [...events, liveEvent]));
+        });
     });
 
     describe("when a thread updates", () => {
