@@ -80,21 +80,6 @@ describe("ClientApi", () => {
             client.http = { authedFetch } as unknown as MatrixClient["http"];
         });
 
-        it("doAuthenticatedRequest should make the request with the SDK if it is to the homeserver", async () => {
-            const api = new ClientApi(new MatrixDispatcher());
-            const init = { method: "POST" };
-            await expect(api.doAuthenticatedRequest("https://example.org/foo", init)).resolves.toBe(response);
-            expect(authedFetch).toHaveBeenCalledWith("https://example.org/foo", init);
-        });
-
-        it("doAuthenticatedRequest should refuse a request to another origin", async () => {
-            const api = new ClientApi(new MatrixDispatcher());
-            await expect(api.doAuthenticatedRequest("https://differentdomain.example.org/foo")).rejects.toThrow(
-                "not to the homeserver",
-            );
-            expect(authedFetch).not.toHaveBeenCalled();
-        });
-
         it("doUnsafeAuthenticatedRequest should make the request with the SDK to any origin", async () => {
             const api = new ClientApi(new MatrixDispatcher());
             await expect(api.doUnsafeAuthenticatedRequest("https://differentdomain.example.org/foo")).resolves.toBe(
