@@ -132,7 +132,7 @@ test.describe("RightPanel", () => {
 
             await getMemberTileByName(page, NAME).click();
             await expect(page.locator(".mx_UserInfo")).toBeVisible();
-            await expect(page.locator(".mx_UserInfo_profile").getByText(NAME)).toBeVisible();
+            await expect(page.locator(".mx_UserInfo").getByRole("heading", { name: NAME, exact: true })).toBeVisible();
 
             await page.getByTestId("base-card-back-button").click();
             await expect(page.locator(".mx_MemberListView")).toBeVisible();
@@ -157,13 +157,15 @@ test.describe("RightPanel", () => {
 
                 await getMemberTileByName(page, LONG_NAME).click();
                 await expect(page.locator(".mx_UserInfo")).toBeVisible();
-                await expect(page.locator(".mx_UserInfo_profile").getByText(LONG_NAME)).toBeVisible();
+                await expect(
+                    page.locator(".mx_UserInfo").getByRole("heading", { name: LONG_NAME, exact: true }),
+                ).toBeVisible();
 
                 await expect(page.locator(".mx_UserInfo")).toMatchScreenshot("with-long-name.png", {
-                    mask: [page.locator(".mx_UserInfo_profile_mxid")],
+                    mask: [page.getByTestId("userinfo-mxid")],
                     css: `
                         /* Use monospace font for consistent mask width */
-                        .mx_UserInfo_profile_mxid {
+                        [data-testid="userinfo-mxid"] {
                             font-family: "Fira Code" !important;
                         }
                     `,
@@ -217,7 +219,7 @@ test.describe("RightPanel", () => {
 
             await getMemberTileByName(page, NAME).click();
             await expect(page.locator(".mx_UserInfo")).toBeVisible();
-            await expect(page.locator(".mx_UserInfo_profile").getByText(NAME)).toBeVisible();
+            await expect(page.locator(".mx_UserInfo").getByRole("heading", { name: NAME, exact: true })).toBeVisible();
 
             await page.getByTestId("base-card-back-button").click();
             await expect(page.locator(".mx_MemberListView")).toBeVisible();

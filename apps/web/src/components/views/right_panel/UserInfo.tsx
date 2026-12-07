@@ -186,8 +186,6 @@ const UserInfo: React.FC<IProps> = ({ user, room, onClose, phase = RightPanelPha
     const isRoomEncrypted = useIsEncrypted(sdkContext.client!, room);
     const devices = useDevices(user.userId) ?? [];
 
-    const classes = ["mx_UserInfo"];
-
     const onEncryptionPanelClose = (): void => {
         sdkContext.rightPanelStore.popCard();
     };
@@ -198,7 +196,6 @@ const UserInfo: React.FC<IProps> = ({ user, room, onClose, phase = RightPanelPha
             content = <UserInfoBasicView room={room!} member={member} />;
             break;
         case RightPanelPhases.EncryptionPanel:
-            classes.push("mx_UserInfo_smallAvatar");
             content = (
                 <EncryptionPanel
                     {...(props as React.ComponentProps<typeof EncryptionPanel>)}
@@ -218,18 +215,19 @@ const UserInfo: React.FC<IProps> = ({ user, room, onClose, phase = RightPanelPha
         }
     }
 
+    const isEncryptionPanel = phase === RightPanelPhases.EncryptionPanel;
     const header = (
         <UserInfoHeaderView
-            hideVerificationSection={phase === RightPanelPhases.EncryptionPanel}
+            hideVerificationSection={isEncryptionPanel}
+            compactAvatar={isEncryptionPanel}
             member={member}
             devices={devices}
-            roomId={room?.roomId}
         />
     );
 
     return (
         <BaseCard
-            className={classes.join(" ")}
+            className="mx_UserInfo"
             header={_t("common|profile")}
             onClose={onClose}
             closeLabel={closeLabel}
