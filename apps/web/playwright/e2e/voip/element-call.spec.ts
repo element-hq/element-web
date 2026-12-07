@@ -568,6 +568,7 @@ test.describe("Element Call", () => {
                 config: {
                     features: {
                         feature_element_call_react: embedding === "react",
+                        feature_element_call_document_pip: embedding === "react",
                     },
                 },
             });
@@ -931,6 +932,7 @@ test.describe("Element Call", () => {
             config: {
                 features: {
                     feature_element_call_react: true,
+                    feature_element_call_document_pip: true,
                 },
             },
         });
@@ -1116,9 +1118,6 @@ test.describe("Element Call", () => {
             await app.viewRoomByName("VideoRoom");
             await app.viewRoomByName("OtherRoom");
             await app.viewRoomByName("VideoRoom");
-
-            // For this test we want to display the chat area alongside the widget
-            await page.getByRole("button", { name: "Chat" }).click();
             // Wait for the right panel to show the timeline.
             await expect(
                 page.locator(".mx_RightPanel .mx_TimelineCard").getByText("Alice created and configured the room."),

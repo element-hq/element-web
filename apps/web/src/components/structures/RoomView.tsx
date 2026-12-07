@@ -20,6 +20,7 @@ import React, {
 } from "react";
 import classNames from "classnames";
 import {
+    EventTimeline,
     type IRecommendedVersion,
     NotificationCountType,
     type Room,
@@ -28,11 +29,11 @@ import {
     RoomStateEvent,
     type MatrixEvent,
     MatrixEventEvent,
-    type EventTimeline,
     type IRoomTimelineData,
     EventType,
     HistoryVisibility,
     JoinRule,
+    RestrictedAllowType,
     ClientEvent,
     type MatrixError,
     type ISearchResults,
@@ -40,7 +41,7 @@ import {
     type MatrixClient,
     type RoomSummary,
 } from "matrix-js-sdk/src/matrix";
-import { KnownMembership } from "matrix-js-sdk/src/types";
+import { KnownMembership, type RoomJoinRulesEventContent } from "matrix-js-sdk/src/types";
 import { logger } from "matrix-js-sdk/src/logger";
 import { type CallState, type MatrixCall } from "matrix-js-sdk/src/webrtc/call";
 import { debounce, throttle } from "lodash";
@@ -64,7 +65,7 @@ import defaultDispatcher from "../../dispatcher/dispatcher";
 import * as Rooms from "../../Rooms";
 import MainSplit from "./MainSplit";
 import RightPanel from "./RightPanel";
-import RoomScrollStateStore, { type ScrollState } from "../../stores/RoomScrollStateStore";
+import { type ScrollState } from "../../stores/RoomScrollStateStore";
 import WidgetEchoStore from "../../stores/WidgetEchoStore";
 import SettingsStore from "../../settings/SettingsStore";
 import { Layout } from "../../settings/enums/Layout";
@@ -667,6 +668,7 @@ export class RoomView extends React.Component<IRoomProps, IRoomState> {
             wasContextSwitch: wasContextSwitch,
             mainSplitContentType: room ? this.getMainSplitContentType(room) : undefined,
             initialEventId: undefined, // default to clearing this, will get set later in the method if needed
+            isInitialEventHighlighted: false, // likewise
             showRightPanel: roomId ? this.context.rightPanelStore.isOpenForRoom(roomId) : false,
             promptAskToJoin: promptAskToJoin,
         };
@@ -683,7 +685,8 @@ export class RoomView extends React.Component<IRoomProps, IRoomState> {
             newState.showRightPanel = false;
         }
 
-        const initialEventId = this.roomViewStore.getInitialEventId() ?? this.state.initialEventId;
+        // The store also holds the restored scroll position when switching rooms
+        const initialEventId = this.roomViewStore.getInitialEventId();
         if (initialEventId) {
             let initialEvent = room?.findEventById(initialEventId);
             // The event does not exist in the current sync data
@@ -699,8 +702,7 @@ export class RoomView extends React.Component<IRoomProps, IRoomState> {
                 if (this.unmounted) return;
             }
 
-            // If we have an initial event, we want to reset the event pixel offset to ensure it ends up visible
-            newState.initialEventPixelOffset = undefined;
+            newState.initialEventPixelOffset = this.roomViewStore.getInitialEventPixelOffset() ?? undefined;
 
             const thread = initialEvent?.getThread();
             // Handle the use case of a link to a thread message
@@ -767,20 +769,6 @@ export class RoomView extends React.Component<IRoomProps, IRoomState> {
             if (newState.room) {
                 newState.showApps = this.shouldShowApps(newState.room);
                 this.onRoomLoaded(newState.room);
-            }
-        }
-
-        if (this.state.roomId === undefined && newState.roomId !== undefined) {
-            // Get the scroll state for the new room
-
-            // If an event ID wasn't specified, default to the one saved for this room
-            // in the scroll state store. Assume initialEventPixelOffset should be set.
-            if (!newState.initialEventId && newState.roomId) {
-                const roomScrollState = RoomScrollStateStore.getScrollState(newState.roomId);
-                if (roomScrollState) {
-                    newState.initialEventId = roomScrollState.focussedEvent;
-                    newState.initialEventPixelOffset = roomScrollState.pixelOffset;
-                }
             }
         }
 
@@ -953,15 +941,47 @@ export class RoomView extends React.Component<IRoomProps, IRoomState> {
     }
 
     /**
-     * Whether the user can ask to join the room. This is true if the room is knockable and the feature is enabled.
-     * Look first at the room object, then the room summary if the room is not available.
+     * The rooms whose members can join a knock_restricted room without knocking.
+     * @returns The room IDs of the allowed rooms.
+     */
+    private get knockRestrictedAllowedRoomIds(): string[] {
+        const room = this.state.room;
+        // Not in the room yet: the room summary lists the allowed rooms
+        if (!room) return this.state.roomSummary?.allowed_room_ids ?? [];
+
+        // Otherwise read them from the allow list of the join rules event
+        const joinRules = room
+            .getLiveTimeline()
+            .getState(EventTimeline.FORWARDS)
+            ?.getStateEvents(EventType.RoomJoinRules, "")
+            ?.getContent<RoomJoinRulesEventContent>();
+        return (
+            joinRules?.allow
+                ?.filter(({ type }) => type === RestrictedAllowType.RoomMembership)
+                .map(({ room_id: roomId }) => roomId) ?? []
+        );
+    }
+
+    /**
+     * Whether the user can ask to join the room. This is true if the feature is enabled and the room is knockable, or
+     * is knock_restricted and the user is not a member of an allowed room.
      */
     private get canAskToJoin(): boolean {
         if (!this.askToJoinEnabled) return false;
 
-        const room = this.state.room;
-        const joinRule = room ? room.getJoinRule() : this.state.roomSummary?.join_rule;
-        return joinRule === JoinRule.Knock;
+        const joinRule = this.state.room?.getJoinRule() ?? this.state.roomSummary?.join_rule;
+        // Knockable rooms can be asked to join
+        if (joinRule === JoinRule.Knock) return true;
+        // Other rooms don't accept knocks, apart from knock_restricted
+        if (joinRule !== JoinRule.KnockRestricted) return false;
+
+        // Members of an allowed room (usually a space) can join a knock_restricted room directly, so they are not asked
+        const client = this.context.client;
+        const isMemberOfAllowedRoom = this.knockRestrictedAllowedRoomIds.some(
+            (roomId) => client?.getRoom(roomId)?.getMyMembership() === KnownMembership.Join,
+        );
+        // Not a member of the allowed rooms, so have to knock
+        return !isMemberOfAllowedRoom;
     }
 
     private shouldShowApps(room: Room): boolean {
@@ -1084,7 +1104,7 @@ export class RoomView extends React.Component<IRoomProps, IRoomState> {
 
         // update the scroll map before we get unmounted
         if (this.state.roomId) {
-            RoomScrollStateStore.setScrollState(this.state.roomId, this.getScrollState());
+            this.context.roomScrollStateStore.setScrollState(this.state.roomId, this.getScrollState());
         }
 
         if (this.state.shouldPeek) {
@@ -1492,10 +1512,12 @@ export class RoomView extends React.Component<IRoomProps, IRoomState> {
         void this.updateRoomEncrypted(room);
 
         if (
-            this.getMainSplitContentType(room) !== MainSplitContentType.Timeline &&
-            this.context.roomNotificationStateStore.getRoomState(room).isUnread
+            isVideoRoom(room) ||
+            (this.getMainSplitContentType(room) !== MainSplitContentType.Timeline &&
+                this.context.roomNotificationStateStore.getRoomState(room).isUnread)
         ) {
-            // Automatically open the chat panel to make unread messages easier to discover
+            // Video rooms show the call in the main view, so show the chat next to it by default.
+            // For other calls, open the chat panel only to make unread messages easier to discover.
             this.context.rightPanelStore.setCard({ phase: RightPanelPhases.Timeline }, true, room.roomId);
         }
 

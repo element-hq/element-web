@@ -4,7 +4,7 @@ Element Web (or Desktop) can be extended via 'Modules'. These are Javascript
 scripts which are dynamically loaded at runtime by Element-Web.
 
 A number of modules are included in the [element-web git
-repository](https://github.com/element-hq/element-web/blob/develop/modules). Custom
+repository](../modules). Custom
 modules can be developed using the [#module-api].
 
 ## Configuration
@@ -21,7 +21,7 @@ Modules are loaded from the URL or path listed in `config.json` using dynamic
 import (`import()`). The modules are loaded in order after Element Web
 initializes but before the application fully starts. Modules must export a
 compatible module format that works with the [Module
-API](https://github.com/element-hq/element-web/tree/develop/packages/module-api).
+API](../packages/module-api).
 
 ## Module development
 
