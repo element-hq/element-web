@@ -5,24 +5,19 @@ SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
 Please see LICENSE in the repository root for full details.
 */
 
-import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
 import * as fsp from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { promisify } from "node:util";
 import { log } from "electron-builder";
-import type {
-    CustomWindowsSign,
-    CustomWindowsSignTaskConfiguration,
+import {
+    type CustomWindowsSign,
+    type CustomWindowsSignTaskConfiguration,
     WindowsSignToolManager,
-    WinPackager,
+    type WinPackager,
 } from "app-builder-lib";
 
-/**
- * Runs a command and resolves with its stdout, rejecting if it exits non-zero.
- */
-export type Exec = (file: string, args: string[], env?: NodeJS.ProcessEnv) => Promise<string>;
+import { defaultExec, type Exec } from "./exec.ts";
 
 /**
  * Configuration for the Windows signed file cache.
@@ -51,11 +46,6 @@ const CACHEABLE_FILES = ["Squirrel.exe"];
 function isCacheable(file: string): boolean {
     return CACHEABLE_EXTS.includes(path.extname(file)) || CACHEABLE_FILES.includes(path.basename(file));
 }
-
-const defaultExec: Exec = async (file, args, env) => {
-    const { stdout } = await promisify(execFile)(file, args, { env: env ?? process.env });
-    return stdout;
-};
 
 /**
  * The Authenticode signature of a file, as seen by Windows.
@@ -87,6 +77,18 @@ export async function getAuthenticodeSignature(file: string, exec: Exec = defaul
     );
     const [status, thumbprint] = stdout.trim().split(/\s+/);
     return { status, thumbprint: thumbprint?.toUpperCase() || undefined };
+}
+
+/**
+ * Gets the packager's signtool signing manager, which our custom signing delegates to.
+ * @param packager the Windows packager.
+ * @returns the signing manager.
+ */
+export async function getSignToolManager(packager: WinPackager): Promise<WindowsSignToolManager> {
+    const manager = await packager.signingManager.value;
+    if (!(manager instanceof WindowsSignToolManager))
+        throw new Error("Expected Windows files to be signed with signtool");
+    return manager;
 }
 
 /**
@@ -161,7 +163,7 @@ export function createCachedSign(
 
     return async (config: CustomWindowsSignTaskConfiguration, packager?: WinPackager): Promise<void> => {
         const sign = async (): Promise<void> => {
-            const manager = (await packager!.signingManager.value) as WindowsSignToolManager;
+            const manager = await getSignToolManager(packager!);
             await manager.doSign(config, packager!);
         };
 

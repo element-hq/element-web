@@ -118,7 +118,7 @@ instance. As of writing those settings are not fully documented, however a few a
     }
     ```
     These values will take priority over the hardcoded defaults for the settings. For a list of available settings, see
-    [Settings.tsx](https://github.com/element-hq/element-web/blob/develop/apps/web/src/settings/Settings.tsx).
+    [Settings.tsx](../apps/web/src/settings/Settings.tsx).
 
 ## Customisation & branding
 
@@ -547,7 +547,7 @@ decentralised.
 
 ## Desktop app configuration
 
-See https://github.com/element-hq/element-web/blob/develop/apps/desktop/README.md#user-specified-configjson
+See [User-specified config.json](../apps/desktop/README.md#user-specified-configjson).
 
 ## UI Features
 
@@ -593,7 +593,9 @@ Currently, the following UI feature flags are supported:
 
 ## Modules
 
-`modules`: An optional array of module paths to load at runtime. Each entry is a URL or path to a JavaScript module entry point that will be dynamically imported when Element Web starts.
+`modules`: An optional array of [modules](modules.md) to load at runtime.
+
+Each entry is a URL or path to a JavaScript module entry point that will be dynamically imported when Element Web starts.
 
 **Example:**
 
@@ -603,7 +605,7 @@ Currently, the following UI feature flags are supported:
 }
 ```
 
-Each module URL is loaded using dynamic import (`import()`). The modules are loaded in order after Element Web initializes but before the application fully starts. Modules must be accessible from the browser and should export a compatible module format that works with the [Module API](https://github.com/element-hq/element-web/tree/develop/packages/module-api).
+Paths must begin with `/`, and are relative to the top-level of the webapp.
 
 ## Undocumented / developer options
 
@@ -618,7 +620,7 @@ The following are undocumented or intended for developer use only.
 
 1. `update_base_url`: Specifies the URL where to acquire update packages. If specified, must be a path to a directory
    containing `macos` and `win32` directories, with the update packages within. Defaults to `https://packages.element.io/desktop/update/`
-   in production. See [document](https://github.com/element-hq/element-web/blob/develop/docs/updates.md).
+   in production. See [document](./updates.md).
 2. `web_base_url`: Specifies the Element Web URL when performing actions such as popout widget. Defaults to `https://app.element.io/`.
 3. `spell_checker_dictionary_download_url`: the URL of a directory to download spellchecker dictionaries from,
    instead of Electron's default CDN. The directory must hold the files from the `hunspell_dictionaries.zip`
@@ -630,7 +632,7 @@ The following are undocumented or intended for developer use only.
 
 ---
 
-The app contains a configuration file specified at build time using [these instructions](https://github.com/element-hq/element-web/blob/develop/apps/desktop/README.md#config).
-This config can be overwritten by the end using by creating a `config.json` file at the paths described [here](https://github.com/element-hq/element-web/blob/develop/apps/desktop/README.md#user-specified-configjson).
+The app contains a configuration file specified at build time using [these instructions](../apps/desktop/README.md#config).
+This config can be overwritten by the end using by creating a `config.json` file at the paths described [here](../apps/desktop/README.md#user-specified-configjson).
 
 After changing the config, the app will need to be exited fully (including via the task tray) and re-started.

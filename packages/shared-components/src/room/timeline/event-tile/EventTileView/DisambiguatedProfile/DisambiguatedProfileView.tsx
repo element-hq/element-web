@@ -5,7 +5,7 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
-import React, { type JSX, type KeyboardEventHandler, type MouseEventHandler } from "react";
+import React, { type JSX, type KeyboardEventHandler, type MouseEventHandler, type ReactNode } from "react";
 import classNames from "classnames";
 import { Text, Tooltip } from "@vector-im/compound-web";
 
@@ -77,6 +77,10 @@ interface DisambiguatedProfileViewProps {
      * Optional CSS class name applied to the profile container.
      */
     className?: string;
+    /**
+     * Optional decoration rendered right after the display name (e.g. a badge).
+     */
+    children?: ReactNode;
 }
 
 /**
@@ -89,7 +93,11 @@ interface DisambiguatedProfileViewProps {
  * <DisambiguatedProfileView vm={disambiguatedProfileViewModel} />
  * ```
  */
-export function DisambiguatedProfileView({ vm, className }: Readonly<DisambiguatedProfileViewProps>): JSX.Element {
+export function DisambiguatedProfileView({
+    vm,
+    className,
+    children,
+}: Readonly<DisambiguatedProfileViewProps>): JSX.Element {
     const eventPresentationAttributes = useEventPresentationAttributes();
     const { displayName, colorClass, displayIdentifier, title, emphasizeDisplayName, userStatus } = useViewModel(vm);
 
@@ -123,6 +131,7 @@ export function DisambiguatedProfileView({ vm, className }: Readonly<Disambiguat
             <span className={displayNameClasses} dir="auto">
                 {displayName}
             </span>
+            {children && <span className={styles.decoration}>{children}</span>}
             {userStatus && (
                 <Tooltip description={userStatus.text} maxWidth="30ch" maxLines={1}>
                     <Text
