@@ -7,13 +7,11 @@ Please see LICENSE files in the repository root for full details.
 */
 
 import React from "react";
-import { UnstableValue } from "matrix-js-sdk/src/NamespacedValue";
 import classNames from "classnames";
 
 import { _t } from "../../../languageHandler";
 import { formatDuration } from "../../../DateUtils";
-
-export const BUSY_PRESENCE_NAME = new UnstableValue("busy", "org.matrix.msc3026.busy");
+import { BUSY_PRESENCE_NAME } from "../../../utils/presence";
 
 interface IProps {
     // number of milliseconds ago this user was last active.

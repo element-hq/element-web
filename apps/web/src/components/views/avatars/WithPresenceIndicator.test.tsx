@@ -20,7 +20,11 @@ import WithPresenceIndicator, { Presence, usePresence } from "./WithPresenceIndi
 import { isPresenceEnabled } from "../../../utils/presence";
 import { getJoinedNonFunctionalMembers } from "../../../utils/room/getJoinedNonFunctionalMembers";
 
-vi.mock("../../../utils/presence");
+// Only mock isPresenceEnabled, so the real BUSY_PRESENCE_NAME is still used.
+vi.mock("../../../utils/presence", async (importOriginal) => ({
+    ...(await importOriginal()),
+    isPresenceEnabled: vi.fn(),
+}));
 
 vi.mock("../../../utils/room/getJoinedNonFunctionalMembers", () => ({
     getJoinedNonFunctionalMembers: vi.fn().mockReturnValue([1, 2]),
