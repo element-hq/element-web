@@ -349,17 +349,26 @@ export class EventTileActionBarViewModel
     };
 
     /**
-     * Runs an action against the failed event variant that is still actionable.
+     * Runs an action against each of the event, its edit and its redaction which the action applies to.
+     * Whether it applies is checked just before each, so an earlier action can affect it.
+     *
+     * @param fn - the action to run
+     * @param checkFn - whether the action applies to a variant; by default it applies to all of them
+     * @param eventFirst - whether to act on the event before its edit and redaction, rather than after them
      */
-    private runActionOnFailedEv(fn: (ev: MatrixEvent) => void, checkFn?: (ev: MatrixEvent) => boolean): void {
+    private runActionOnFailedEv(
+        fn: (ev: MatrixEvent) => void,
+        checkFn?: (ev: MatrixEvent) => boolean,
+        eventFirst = false,
+    ): void {
         const shouldUseEvent = checkFn ?? (() => true);
         const { mxEvent } = this.props;
         const tryOrder = [mxEvent.localRedactionEvent(), mxEvent.replacingEvent(), mxEvent];
+        if (eventFirst) tryOrder.reverse();
 
         for (const event of tryOrder) {
             if (event && shouldUseEvent(event)) {
                 fn(event);
-                break;
             }
         }
     }
@@ -407,12 +416,19 @@ export class EventTileActionBarViewModel
         );
     };
 
-    /** Retries sending the failed event variant that is still actionable. */
+    /**
+     * Retries sending the event, and its edit and redaction, if they failed to send. The event goes first, as the
+     * others cannot be sent until it has been.
+     */
     public onResendClick = (_anchor: HTMLElement | null): void => {
-        this.runActionOnFailedEv((event) => Resend.resend(MatrixClientPeg.safeGet(), event));
+        this.runActionOnFailedEv(
+            (event) => Resend.resend(MatrixClientPeg.safeGet(), event),
+            (event) => event.status === EventStatus.NOT_SENT,
+            true,
+        );
     };
 
-    /** Cancels the failed event variant that is still cancellable. */
+    /** Cancels sending the event, and its edit and redaction, if they have not been sent. */
     public onCancelClick = (_anchor: HTMLElement | null): void => {
         this.runActionOnFailedEv(
             (event) => Resend.removeFromQueue(MatrixClientPeg.safeGet(), event),

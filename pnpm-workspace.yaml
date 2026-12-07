@@ -23,12 +23,12 @@ catalog:
     "@types/react": ^19.2.10
     "@types/react-dom": ^19.2.3
     # playwright
-    "@playwright/test": 1.65.1
-    "playwright-core": 1.65.1
+    "@playwright/test": 1.65.2
+    "playwright-core": 1.65.2
     serve: 14.2.8
     # Compound
     "@vector-im/compound-design-tokens": 11.3.0
-    "@vector-im/compound-web": "10.5.0"
+    "@vector-im/compound-web": "10.8.0"
     # i18n
     matrix-web-i18n: 3.6.0
     # emojibase
@@ -74,6 +74,7 @@ packageExtensions:
 
 allowBuilds:
     matrix-js-sdk: true
+    "@element-hq/element-call-component@git+https://github.com/element-hq/element-call.git": true
     # Needed to make the git dependency in layered.sh happy
     "matrix-js-sdk@git+https://github.com/matrix-org/matrix-js-sdk.git": true
     "matrix-js-sdk@file:matrix-js-sdk/matrix-js-sdk.tgz": true
