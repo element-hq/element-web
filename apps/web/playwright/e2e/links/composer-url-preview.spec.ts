@@ -5,7 +5,6 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
-import { SettingLevel } from "../../../src/settings/SettingLevel";
 import { test, expect } from "../../element-web-test";
 
 const PREVIEW_URL_PATTERN = /.*\/_matrix\/(client\/v1\/media|media\/v3)\/preview_url.*/;
@@ -17,11 +16,6 @@ test.describe("Composer URL preview", () => {
             const roomId = await app.client.createRoom({ name: "Test room" });
             await use({ roomId });
         },
-    });
-
-    test.beforeEach(async ({ app, user /* trigger user fixture to load the app so mxSettingsStore exists */ }) => {
-        // Composer URL previews are collapsed by default; expand so the preview links render
-        await app.settings.setValue("composerUrlPreviewCollapsed", null, SettingLevel.DEVICE, false);
     });
 
     for (const editor of ["cider", "rich text"]) {
@@ -50,6 +44,27 @@ test.describe("Composer URL preview", () => {
                 await composer.press("Enter");
                 await expect(composer).toBeEmpty();
                 await expect(preview).toBeHidden();
+            });
+
+            test("collapses and expands the previews", async ({ page, room }) => {
+                await page.route(PREVIEW_URL_PATTERN, (route) =>
+                    route.fulfill({ json: { "og:title": "Example Site", "og:site_name": "example.org" } }),
+                );
+
+                await page.goto(`#/room/${room.roomId}`);
+                const composerRegion = page.getByRole("region", { name: "Message composer" });
+                await composerRegion
+                    .getByRole("textbox", { name: "Send an unencrypted message…" })
+                    .pressSequentially("https://example.org/");
+                const preview = composerRegion.getByRole("link", { name: "Example Site" });
+                await expect(preview).toBeVisible();
+
+                await composerRegion.getByRole("button", { name: "Collapse URL previews" }).click();
+                await expect(preview).toBeHidden();
+                await expect(composerRegion.getByText("1 link")).toBeVisible();
+
+                await composerRegion.getByRole("button", { name: "Expand URL previews" }).click();
+                await expect(preview).toBeVisible();
             });
 
             test("does not show a preview when the server returns a 404", async ({ page, app, room }) => {
