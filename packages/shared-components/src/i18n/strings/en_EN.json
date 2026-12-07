@@ -8,6 +8,7 @@
         "click": "Select",
         "close": "Close",
         "collapse": "Collapse",
+        "copy": "Copy",
         "delete": "Delete",
         "dismiss": "Dismiss",
         "download": "Download",
@@ -40,10 +41,12 @@
     },
     "common": {
         "attachment": "Attachment",
+        "copied": "Copied!",
         "encryption_enabled": "Encryption enabled",
         "loading": "Loading…",
         "options": "Options",
-        "preferences": "Preferences"
+        "preferences": "Preferences",
+        "user_avatar": "Profile picture"
     },
     "composer": {
         "url_preview": {
@@ -101,6 +104,7 @@
         }
     },
     "error": {
+        "failed_copy": "Failed to copy",
         "legacy_crypto_unsupported": {
             "actions": "Please either downgrade to <b>%(version)s</b> first or remove this device.",
             "description": "%(brand)s was updated from a very old version and cannot migrate your encryption store to a new format.",
@@ -137,6 +141,18 @@
         "zoom": "Zoom",
         "zoom_in": "Zoom in",
         "zoom_out": "Zoom out"
+    },
+    "presence": {
+        "busy": "Busy",
+        "idle": "Idle",
+        "idle_for": "Idle for %(duration)s",
+        "offline": "Offline",
+        "offline_for": "Offline for %(duration)s",
+        "online": "Online",
+        "online_for": "Online for %(duration)s",
+        "unknown": "Unknown",
+        "unknown_for": "Unknown for %(duration)s",
+        "unreachable": "Account provider of the user is unreachable"
     },
     "release_announcement": {
         "room_list_section_close": "Ok",
