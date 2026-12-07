@@ -308,7 +308,11 @@
         "in_n_minutes": "%(num)s minutes from now",
         "n_days_ago": "%(num)s days ago",
         "n_hours_ago": "%(num)s hours ago",
-        "n_minutes_ago": "%(num)s minutes ago"
+        "n_minutes_ago": "%(num)s minutes ago",
+        "short_days": "%(value)sd",
+        "short_hours": "%(value)sh",
+        "short_minutes": "%(value)sm",
+        "short_seconds": "%(value)ss"
     },
     "timeline": {
         "call_tile": {
