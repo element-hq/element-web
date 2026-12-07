@@ -18,7 +18,7 @@ exports[`WidgetCapabilitiesPromptView > Storybook snapshots > renders some capab
         style="--mx-flex-display: flex; --mx-flex-direction: column; --mx-flex-align: start; --mx-flex-justify: start; --mx-flex-gap: var(--cpd-space-4x); --mx-flex-wrap: nowrap;"
       >
         <div
-          class="_inline-field_1o4d9_33"
+          class="_inline-field_1o4d9_33 WidgetCapabilitiesPromptView-module_fieldName"
         >
           <div
             class="_inline-field-control_1o4d9_45"
@@ -62,7 +62,7 @@ exports[`WidgetCapabilitiesPromptView > Storybook snapshots > renders some capab
           </div>
         </div>
         <div
-          class="_inline-field_1o4d9_33"
+          class="_inline-field_1o4d9_33 WidgetCapabilitiesPromptView-module_fieldName"
         >
           <div
             class="_inline-field-control_1o4d9_45"
@@ -109,7 +109,7 @@ exports[`WidgetCapabilitiesPromptView > Storybook snapshots > renders some capab
           </div>
         </div>
         <div
-          class="_inline-field_1o4d9_33"
+          class="_inline-field_1o4d9_33 WidgetCapabilitiesPromptView-module_fieldName"
         >
           <div
             class="_inline-field-control_1o4d9_45"
@@ -167,7 +167,7 @@ exports[`WidgetCapabilitiesPromptView > Storybook snapshots > renders some capab
           </div>
         </div>
         <div
-          class="_inline-field_1o4d9_33"
+          class="_inline-field_1o4d9_33 WidgetCapabilitiesPromptView-module_fieldName"
         >
           <div
             class="_inline-field-control_1o4d9_45"
@@ -215,7 +215,7 @@ exports[`WidgetCapabilitiesPromptView > Storybook snapshots > renders some capab
         style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: center; --mx-flex-justify: space-between; --mx-flex-gap: var(--cpd-space-4x); --mx-flex-wrap: nowrap;"
       >
         <div
-          class="_inline-field_1o4d9_33"
+          class="_inline-field_1o4d9_33 WidgetCapabilitiesPromptView-module_fieldName"
         >
           <div
             class="_inline-field-control_1o4d9_45"
@@ -295,7 +295,7 @@ exports[`WidgetCapabilitiesPromptView > Storybook snapshots > renders the defaul
         style="--mx-flex-display: flex; --mx-flex-direction: column; --mx-flex-align: start; --mx-flex-justify: start; --mx-flex-gap: var(--cpd-space-4x); --mx-flex-wrap: nowrap;"
       >
         <div
-          class="_inline-field_1o4d9_33"
+          class="_inline-field_1o4d9_33 WidgetCapabilitiesPromptView-module_fieldName"
         >
           <div
             class="_inline-field-control_1o4d9_45"
@@ -339,7 +339,7 @@ exports[`WidgetCapabilitiesPromptView > Storybook snapshots > renders the defaul
           </div>
         </div>
         <div
-          class="_inline-field_1o4d9_33"
+          class="_inline-field_1o4d9_33 WidgetCapabilitiesPromptView-module_fieldName"
         >
           <div
             class="_inline-field-control_1o4d9_45"
@@ -387,7 +387,7 @@ exports[`WidgetCapabilitiesPromptView > Storybook snapshots > renders the defaul
           </div>
         </div>
         <div
-          class="_inline-field_1o4d9_33"
+          class="_inline-field_1o4d9_33 WidgetCapabilitiesPromptView-module_fieldName"
         >
           <div
             class="_inline-field-control_1o4d9_45"
@@ -445,7 +445,7 @@ exports[`WidgetCapabilitiesPromptView > Storybook snapshots > renders the defaul
           </div>
         </div>
         <div
-          class="_inline-field_1o4d9_33"
+          class="_inline-field_1o4d9_33 WidgetCapabilitiesPromptView-module_fieldName"
         >
           <div
             class="_inline-field-control_1o4d9_45"
@@ -494,7 +494,7 @@ exports[`WidgetCapabilitiesPromptView > Storybook snapshots > renders the defaul
         style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: center; --mx-flex-justify: space-between; --mx-flex-gap: var(--cpd-space-4x); --mx-flex-wrap: nowrap;"
       >
         <div
-          class="_inline-field_1o4d9_33"
+          class="_inline-field_1o4d9_33 WidgetCapabilitiesPromptView-module_fieldName"
         >
           <div
             class="_inline-field-control_1o4d9_45"
@@ -574,7 +574,7 @@ exports[`WidgetCapabilitiesPromptView > Storybook snapshots > renders without re
         style="--mx-flex-display: flex; --mx-flex-direction: column; --mx-flex-align: start; --mx-flex-justify: start; --mx-flex-gap: var(--cpd-space-4x); --mx-flex-wrap: nowrap;"
       >
         <div
-          class="_inline-field_1o4d9_33"
+          class="_inline-field_1o4d9_33 WidgetCapabilitiesPromptView-module_fieldName"
         >
           <div
             class="_inline-field-control_1o4d9_45"
@@ -618,7 +618,7 @@ exports[`WidgetCapabilitiesPromptView > Storybook snapshots > renders without re
           </div>
         </div>
         <div
-          class="_inline-field_1o4d9_33"
+          class="_inline-field_1o4d9_33 WidgetCapabilitiesPromptView-module_fieldName"
         >
           <div
             class="_inline-field-control_1o4d9_45"
@@ -666,7 +666,7 @@ exports[`WidgetCapabilitiesPromptView > Storybook snapshots > renders without re
           </div>
         </div>
         <div
-          class="_inline-field_1o4d9_33"
+          class="_inline-field_1o4d9_33 WidgetCapabilitiesPromptView-module_fieldName"
         >
           <div
             class="_inline-field-control_1o4d9_45"
@@ -724,7 +724,7 @@ exports[`WidgetCapabilitiesPromptView > Storybook snapshots > renders without re
           </div>
         </div>
         <div
-          class="_inline-field_1o4d9_33"
+          class="_inline-field_1o4d9_33 WidgetCapabilitiesPromptView-module_fieldName"
         >
           <div
             class="_inline-field-control_1o4d9_45"
@@ -773,7 +773,7 @@ exports[`WidgetCapabilitiesPromptView > Storybook snapshots > renders without re
         style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: center; --mx-flex-justify: space-between; --mx-flex-gap: var(--cpd-space-4x); --mx-flex-wrap: nowrap;"
       >
         <div
-          class="_inline-field_1o4d9_33"
+          class="_inline-field_1o4d9_33 WidgetCapabilitiesPromptView-module_fieldName"
         >
           <div
             class="_inline-field-control_1o4d9_45"
