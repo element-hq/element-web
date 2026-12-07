@@ -618,27 +618,32 @@ describe("TimelinePanel", () => {
             expect(paginateSpy).toHaveBeenCalledWith(EventTimeline.FORWARDS, 1, false);
         });
 
-        it("notifies onScroll when the events change without a scroll", async () => {
+        it("notifies onEventsChanged when the events change without a scroll", async () => {
             const [client, room] = setupTestData();
             const events = mockEvents(room, 3);
             const [timeline, timelineSet] = mkTimeline(room, events.slice(0, 2));
-            const onScroll = vi.fn();
+            const onEventsChanged = vi.fn();
             const ref = React.createRef<TimelinePanel>();
 
             const { container } = render(
-                <TimelinePanel ref={ref} {...getProps(room, events)} timelineSet={timelineSet} onScroll={onScroll} />,
+                <TimelinePanel
+                    ref={ref}
+                    {...getProps(room, events)}
+                    timelineSet={timelineSet}
+                    onEventsChanged={onEventsChanged}
+                />,
                 clientAndSDKContextRenderOptions(client, sdkContext),
             );
 
             await waitFor(() => expectEvents(container, events.slice(0, 2)));
-            expect(onScroll).toHaveBeenCalled();
-            onScroll.mockClear();
+            expect(onEventsChanged).toHaveBeenCalled();
+            onEventsChanged.mockClear();
 
             timeline.addEvent(events[2], { toStartOfTimeline: false, addToState: true });
             client.emit(RoomEvent.Timeline, events[2], room, false, false, { timeline, liveEvent: true });
 
             await waitFor(() => expectEvents(container, events));
-            expect(onScroll).toHaveBeenCalled();
+            expect(onEventsChanged).toHaveBeenCalled();
             expect(ref.current!.isAtEndOfLiveTimeline()).toBe(true);
         });
     });

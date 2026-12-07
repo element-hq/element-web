@@ -1778,6 +1778,11 @@ export class RoomView extends React.Component<IRoomProps, IRoomState> {
     };
 
     private onMessageListScroll = (): void => {
+        this.updateAtEndOfLiveTimeline();
+        this.updateTopUnreadMessagesBar();
+    };
+
+    private updateAtEndOfLiveTimeline = (): void => {
         if (this.messagePanel?.isAtEndOfLiveTimeline()) {
             this.setState({
                 numUnreadMessages: 0,
@@ -1788,7 +1793,6 @@ export class RoomView extends React.Component<IRoomProps, IRoomState> {
                 atEndOfLiveTimeline: false,
             });
         }
-        this.updateTopUnreadMessagesBar();
     };
 
     private resetJumpToEvent = (eventId?: string): void => {
@@ -2634,6 +2638,7 @@ export class RoomView extends React.Component<IRoomProps, IRoomState> {
                         eventScrollIntoView={this.state.initialEventScrollIntoView}
                         eventPixelOffset={this.state.initialEventPixelOffset}
                         onScroll={this.onMessageListScroll}
+                        onEventsChanged={this.updateAtEndOfLiveTimeline}
                         onEventScrolledIntoView={this.resetJumpToEvent}
                         onReadMarkerUpdated={this.updateTopUnreadMessagesBar}
                         showUrlPreview={this.state.showUrlPreview}

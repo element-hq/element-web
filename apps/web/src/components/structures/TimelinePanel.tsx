@@ -131,8 +131,12 @@ interface IProps {
     permalinkCreator?: RoomPermalinkCreator;
     membersLoaded?: boolean;
 
-    // callback which is called when the panel is scrolled, or when its events change.
-    onScroll?(event?: Event): void;
+    // callback which is called when the panel is scrolled.
+    onScroll?(event: Event): void;
+
+    // callback which is called when the displayed events change, as they can reach the live end
+    // without a scroll (e.g. when they fit on screen).
+    onEventsChanged?(): void;
 
     onEventScrolledIntoView?(eventId?: string): void;
 
@@ -325,9 +329,8 @@ class TimelinePanel extends React.Component<IProps, IState> {
     }
 
     public componentDidUpdate(prevProps: Readonly<IProps>, prevState: Readonly<IState>): void {
-        // The events can reach the live end without a DOM scroll (e.g. when they fit on screen), so let the
-        // parent re-check whether we're at the end. Skip while loading, when there is no message panel yet.
-        if (prevState.events !== this.state.events && this.messagePanel.current) this.props.onScroll?.();
+        // Skip while loading: there is no message panel yet, so we can't tell whether we're at the end.
+        if (prevState.events !== this.state.events && this.messagePanel.current) this.props.onEventsChanged?.();
 
         if (prevProps.timelineSet !== this.props.timelineSet) {
             // throw new Error("changing timelineSet on a TimelinePanel is not supported");
