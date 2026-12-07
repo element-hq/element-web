@@ -7,7 +7,7 @@
 
 import { logger } from "matrix-js-sdk/src/logger";
 import React, { type JSX, useContext, useState } from "react";
-import { Button, Separator } from "@vector-im/compound-web";
+import { Button, HelpMessage, Separator } from "@vector-im/compound-web";
 import ComputerIcon from "@vector-im/compound-design-tokens/assets/web/icons/computer";
 
 import SettingsTab from "../SettingsTab";
@@ -28,8 +28,9 @@ import { KeyStoragePanel } from "../../encryption/KeyStoragePanel";
 import { DeviceListener, CurrentDeviceEvents, type DeviceState } from "../../../../../device-listener";
 import { useKeyStoragePanelViewModel } from "../../../../viewmodels/settings/encryption/KeyStoragePanelViewModel";
 import { SettingsHeader } from "../../SettingsHeader";
-import MatrixClientContext  from "../../../../../contexts/MatrixClientContext";
-import {useAsyncMemo} from "../../../../../hooks/useAsyncMemo";
+import MatrixClientContext from "../../../../../contexts/MatrixClientContext";
+import { useAsyncMemo } from "../../../../../hooks/useAsyncMemo";
+import AccessibleButton from "../../../elements/AccessibleButton";
 
 /**
  * The state in the encryption settings tab.
@@ -170,6 +171,7 @@ export function EncryptionUserSettingsTab({
                                     <OfflineDevice
                                         dehydrationSupported={dehydrationSupported}
                                         dehydratedDeviceId={dehydratedDeviceId}
+                                        hasRecoveryKey={hasRecoveryKey}
                                     />
                                     <Separator kind="section" />
                                 </>
@@ -353,47 +355,69 @@ interface OfflineDeviceProps {
      * string = there is a dehydrated device with this ID
      */
     dehydratedDeviceId: string | null | undefined;
+    /**
+     * True if we have a recovery key, false if not, and `undefined` if we are
+     * still waiting for the answer.
+     */
+    hasRecoveryKey: boolean | undefined;
 }
 
-const OfflineDevice: React.FC<OfflineDeviceProps> = ({ dehydrationSupported, dehydratedDeviceId }) => {
+const OfflineDevice: React.FC<OfflineDeviceProps> = ({ dehydrationSupported, dehydratedDeviceId, hasRecoveryKey }) => {
     let hasRecommendedTag;
     let annotation;
+    let sectionBody;
 
     if (dehydratedDeviceId) {
-        // We have a dehydrated device
+        // We have a dehydrated device - show "Active".
         hasRecommendedTag = false;
         annotation = (
             <div className="mx_SettingsHeader_annotation mx_SettingsHeader_annotation_active">
                 {_t("settings|encryption|offline_device|offline_device_active")}
             </div>
         );
-    } else if (dehydrationSupported === true) {
-        // We don't have a dehydrated device (or we don't know yet) but we could
-        hasRecommendedTag = false;
-        annotation = undefined;
 
-        // AJB: for #29080 use this:
-        // if (dehydratedDeviceId === undefined) {
-        //     // Still checking whether we have a dehydrated device
-        //     hasRecommendedTag = false;
-        //     annotation = undefined;
-        // } else {
-        //     // Dehydration is supported but we are not using it
-        //     hasRecommendedTag = true;
-        //     annotation = undefined;
-        // }
+        sectionBody = null;
+    } else if (dehydrationSupported === true) {
+        if (dehydratedDeviceId === undefined) {
+            // Dehydration is supported but we are still checking whether we
+            // have a dehydrated device.
+            hasRecommendedTag = false;
+            annotation = undefined;
+            sectionBody = null;
+        } else if (!hasRecoveryKey) {
+            // Dehydration is supported but we have no recovery key, so can't
+            // have a dehydrated device.
+            sectionBody = <>{_t("settings|encryption|offline_device|create_recovery_key_to_activate")}</>;
+        } else {
+            // Dehydration is supported but we dont have a dehydrated device -
+            // show an "Activate" button.
+            hasRecommendedTag = true;
+            annotation = undefined;
+            sectionBody = (
+                <>
+                    <AccessibleButton onClick={() => alert(1)} kind="primary">
+                        {_t("settings|encryption|offline_device|activate")}
+                    </AccessibleButton>
+                    <div className="mx_SettingsSubsection_text">
+                        {_t("settings|encryption|offline_device|need_to_enter_recovery_key")}
+                    </div>
+                </>
+            );
+        }
     } else if (dehydrationSupported === undefined) {
-        // We are still checking whether dehydration is supported
+        // We are still checking whether dehydration is supported.
         hasRecommendedTag = false;
         annotation = undefined;
+        sectionBody = null;
     } else {
-        // Dehydration is not supported
+        // Dehydration is not supported - show "Not available".
         hasRecommendedTag = false;
         annotation = (
             <div className="mx_SettingsHeader_annotation">
                 {_t("settings|encryption|offline_device|offline_device_not_available")}
             </div>
         );
+        sectionBody = null;
     }
 
     return (
@@ -408,6 +432,8 @@ const OfflineDevice: React.FC<OfflineDeviceProps> = ({ dehydrationSupported, deh
             }
             subHeading={_t("settings|encryption|offline_device|offline_device_description")}
             data-testid="offlineDevice"
-        />
+        >
+            {sectionBody}
+        </SettingsSection>
     );
 };
