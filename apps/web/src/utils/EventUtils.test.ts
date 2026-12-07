@@ -21,6 +21,7 @@ import {
     Room,
     Thread,
 } from "matrix-js-sdk/src/matrix";
+import { eventMapperFor } from "matrix-js-sdk/src/event-mapper";
 import { vi, describe, it, expect, beforeEach, afterAll } from "vitest";
 import { getMockClientWithEventEmitter, makeBeaconInfoEvent, makePollStartEvent, stubClient } from "test-utils";
 
@@ -445,6 +446,45 @@ describe("EventUtils", () => {
         it("creates a thread when needed", async () => {
             await fetchInitialEvent(client, room.roomId, THREAD_REPLY);
             expect(room.getThread(THREAD_ROOT)).toBeInstanceOf(Thread);
+        });
+
+        it("attaches the event to a thread the room already has", async () => {
+            vi.spyOn(client, "getEventMapper").mockReturnValue(
+                eventMapperFor(client, { preventReEmit: true, decrypt: false }),
+            );
+            const thread = room.createThread(THREAD_ROOT, new MatrixEvent(events[THREAD_ROOT]), [], true);
+
+            const initialEvent = await fetchInitialEvent(client, room.roomId, THREAD_REPLY);
+
+            expect(initialEvent?.getThread()).toBe(thread);
+        });
+
+        it("does not attach a main timeline reply to a thread root to that thread", async () => {
+            vi.spyOn(client, "getEventMapper").mockReturnValue(
+                eventMapperFor(client, { preventReEmit: true, decrypt: false }),
+            );
+            // The root is in the main timeline, as when the room shows the thread summary
+            const rootEvent = new MatrixEvent({
+                ...events[THREAD_ROOT],
+                room_id: ROOM_ID,
+                sender: "@alice:example.org",
+            });
+            await room.addLiveEvents([rootEvent], { addToState: false });
+            room.createThread(THREAD_ROOT, rootEvent, [], true);
+            vi.spyOn(client, "fetchRoomEvent").mockResolvedValue({
+                event_id: "$rootReply",
+                type: EventType.RoomMessage,
+                content: {
+                    "body": "Reply to the thread root",
+                    "msgtype": MsgType.Text,
+                    "m.relates_to": { "m.in_reply_to": { event_id: THREAD_ROOT } },
+                },
+            });
+
+            const initialEvent = await fetchInitialEvent(client, room.roomId, "$rootReply");
+
+            // A thread would make the room view open the thread panel instead of the main timeline
+            expect(initialEvent?.getThread()).toBeUndefined();
         });
     });
 
