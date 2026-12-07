@@ -868,7 +868,7 @@ export const SETTINGS: Settings = {
             "userTimezonePublish",
             defaultWatchManager,
             [[UNSTABLE_MSC4133_EXTENDED_PROFILES], [STABLE_MSC4133_EXTENDED_PROFILES]],
-            undefined,
+            "v1.16",
             _td("labs|extended_profiles_msc_support"),
         ),
     },
