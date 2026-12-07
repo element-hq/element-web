@@ -98,6 +98,8 @@ export default defineProject({
                     name: "unit",
                     include: ["src/**/*.test.{ts,tsx}"],
                     setupFiles: [
+                        // First, so that it is in place before anything else is loaded
+                        "src/test/setupProcessErrorHandlers.ts",
                         "src/test/setupJsdomPolyfills.ts",
                         // Before setupTests, so that its afterEach runs last: a failing afterEach skips the rest
                         "src/test/setupLeakDetection.ts",
