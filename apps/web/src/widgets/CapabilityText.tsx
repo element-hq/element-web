@@ -25,13 +25,14 @@ import {
     M_POLL_END,
     M_POLL_RESPONSE,
     M_POLL_START,
+    type MatrixClient,
     MsgType,
+    type Room,
 } from "matrix-js-sdk/src/matrix";
 import React from "react";
 
 import { _t, _td, type TranslatedString } from "../languageHandler";
 import { ElementWidgetCapabilities } from "../stores/widgets/ElementWidgetCapabilities";
-import { MatrixClientPeg } from "../MatrixClientPeg";
 import TextWithTooltip from "../components/views/elements/TextWithTooltip";
 
 type GENERIC_WIDGET_KIND = "generic";
@@ -48,6 +49,10 @@ export interface TranslatedCapabilityText {
     primary: TranslatedString;
     byline?: TranslatedString;
 }
+
+export type CapabilityLimitedMatrixClient = {
+    getRoom: (...props: Parameters<MatrixClient["getRoom"]>) => Pick<Room, "getCanonicalAlias" | "name"> | null;
+};
 
 // oxlint-disable-next-line typescript/no-extraneous-class
 export class CapabilityText {
@@ -724,12 +729,17 @@ export class CapabilityText {
         if (eventCap.kind === EventKind.State) {
             return !eventCap.keyStr
                 ? _t("widget|capability|byline_empty_state_key")
-                : _t("widget|capability|byline_state_key", { stateKey: eventCap.keyStr });
+                : // Show the key as code so it stands apart from the surrounding text.
+                  _t("widget|capability|byline_state_key", { stateKey: <code>{eventCap.keyStr}</code> });
         }
         return null; // room messages are handled specially
     }
 
-    public static for(capability: Capability, kind: WidgetKind): TranslatedCapabilityText {
+    public static for(
+        capability: Capability,
+        kind: WidgetKind,
+        client: CapabilityLimitedMatrixClient,
+    ): TranslatedCapabilityText {
         // TODO: Support MSC3819 (to-device capabilities)
 
         // First see if we have a super simple line of text to provide back
@@ -749,7 +759,7 @@ export class CapabilityText {
                 return { primary: _t("widget|capability|any_room") };
             } else {
                 const roomId = getTimelineRoomIDFromCapability(capability);
-                const room = MatrixClientPeg.safeGet().getRoom(roomId);
+                const room = client.getRoom(roomId);
                 return {
                     primary: _t(
                         "widget|capability|specific_room",
