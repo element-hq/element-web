@@ -87,8 +87,28 @@ describe("SetupEncryptionStore", () => {
             setupEncryptionStore.start();
             await emitPromise(setupEncryptionStore, "update");
 
-            expect(setupEncryptionStore.keyId).toBe(null);
-            expect(setupEncryptionStore.keyInfo).toBe(null);
+            expect(setupEncryptionStore.keyId).toBeNull();
+            expect(setupEncryptionStore.keyInfo).toBeNull();
+        });
+
+        it("should not accept secret storage if the MSK doesn't use it", async () => {
+            // If a default secret storage key is present, but the it isn't used
+            // for the MSK, then we don't accept it, since we won't be able to
+            // confirm our identity with it.
+            const fakeKey = {} as SecretStorageKeyDescriptionAesV1;
+            mockSecretStorage.getKey.mockResolvedValue(["sskeyid", fakeKey]);
+            mockSecretStorage.isStored.mockResolvedValue({ othersskeyid: fakeKey });
+
+            const fakeDevice = new Device({ deviceId: "deviceId", userId: "", algorithms: [], keys: new Map() });
+            mockCrypto.getUserDeviceInfo.mockResolvedValue(
+                new Map([[client.getSafeUserId(), new Map([[fakeDevice.deviceId, fakeDevice]])]]),
+            );
+
+            setupEncryptionStore.start();
+            await emitPromise(setupEncryptionStore, "update");
+
+            expect(setupEncryptionStore.keyId).toBeNull();
+            expect(setupEncryptionStore.keyInfo).toBeNull();
         });
 
         it("should spot a signed device", async () => {
