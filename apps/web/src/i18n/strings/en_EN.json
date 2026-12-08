@@ -1578,7 +1578,6 @@
         "login_with_qr": "Log in with QR code",
         "mjolnir": "New ways to ignore people",
         "msc3531_hide_messages_pending_moderation": "Let moderators hide messages pending moderation.",
-        "multi_select_forward": "Select and forward several messages at once",
         "new_timeline": "Improved timeline scrolling and navigation",
         "not_available_on_desktop": "Not available in %(brand)s Desktop yet.",
         "notification_settings": "New Notification Settings",

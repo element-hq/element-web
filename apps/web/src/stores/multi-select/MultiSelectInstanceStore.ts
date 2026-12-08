@@ -18,8 +18,7 @@ import { MultiSelect } from "./MultiSelect";
  * - it listens for deleted events once and tells the instances;
  * - on logout it stops every instance.
  *
- * Get it from `SDKContext` (`multiSelectInstanceStore`), which only creates it when the
- * `feature_multi_select_forward` Labs flag is on.
+ * Get it from `SDKContext` (`multiSelectInstanceStore`).
  */
 export class MultiSelectInstanceStore extends AsyncStoreWithClient<Record<string, never>> {
     private readonly instances = new Set<MultiSelect>();
