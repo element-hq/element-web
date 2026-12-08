@@ -250,16 +250,6 @@ export default (env: string, argv: Record<string, any>): webpack.Configuration =
         ignoreWarnings: [/Failed to parse source map/],
 
         module: {
-            noParse: [
-                // for cross platform compatibility use [\\\/] as the path separator
-                // this ensures that the regex trips on both Windows and *nix
-
-                // don't parse the languages within highlight.js. They cause stack
-                // overflows (https://github.com/webpack/webpack/issues/1721), and
-                // there is no need for webpack to parse them - they can just be
-                // included as-is.
-                /highlight\.js[\\/]lib[\\/]languages/,
-            ],
             rules: [
                 {
                     // The Element Call component bundles MediaPipe (background blur), whose WASM loader has an
@@ -330,12 +320,6 @@ export default (env: string, argv: Record<string, any>): webpack.Configuration =
                         // path, these could be anywhere thanks to linking. We must also not
                         // include node modules inside these modules, so we add 'src'.
                         if (f.startsWith(jsSdkSrcDir)) return true;
-
-                        // Some of the syntax in this package is not understood by
-                        // either webpack or our babel setup.
-                        // When we do get to upgrade our current setup, this should
-                        // probably be removed.
-                        if (f.includes(path.join("@vector-im", "compound-web"))) return true;
 
                         // but we can't run all of our dependencies through babel (many of them still
                         // use module.exports which breaks if babel injects an 'include' for its
@@ -457,16 +441,6 @@ export default (env: string, argv: Record<string, any>): webpack.Configuration =
                             loader: "babel-loader",
                         },
                     ],
-                },
-                {
-                    // cache-bust languages.json file placed in
-                    // element-web/webapp/i18n during build by copy-res.ts
-                    test: /\.*languages.json$/,
-                    type: "javascript/auto",
-                    loader: "file-loader",
-                    options: {
-                        name: "i18n/[name].[hash:7].[ext]",
-                    },
                 },
                 {
                     test: /\.svg$/,
