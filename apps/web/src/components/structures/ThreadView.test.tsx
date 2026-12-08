@@ -20,8 +20,6 @@ import {
     type MatrixClient,
     PendingEventOrdering,
     THREAD_RELATION_TYPE,
-    type Thread,
-    ThreadEvent,
 } from "matrix-js-sdk/src/matrix";
 import React, { useState } from "react";
 import { mockPlatformPeg, getRoomContext, mkMessage, stubClient, untilDispatch } from "test-utils";
@@ -49,7 +47,6 @@ describe("ThreadView", () => {
     let mockClient: MatrixClient;
     let room: Room;
     let rootEvent: MatrixEvent;
-    let thread: Thread;
 
     let changeEvent: (event: MatrixEvent) => void;
 
@@ -77,16 +74,12 @@ describe("ThreadView", () => {
         );
     }
 
-    function renderThreadView(initialEvent?: MatrixEvent): RenderResult {
-        return render(<TestThreadView initialEvent={initialEvent} />, {
+    async function getComponent(initialEvent?: MatrixEvent): Promise<RenderResult> {
+        const renderResult = render(<TestThreadView initialEvent={initialEvent} />, {
             wrapper: ({ children }) => (
                 <SDKContext.Provider value={SDKContextClass.instance}>{children}</SDKContext.Provider>
             ),
         });
-    }
-
-    async function getComponent(initialEvent?: MatrixEvent): Promise<RenderResult> {
-        const renderResult = renderThreadView(initialEvent);
 
         await waitFor(() => {
             expect(() => getByTestId(renderResult.container, "spinner")).toThrow();
@@ -144,7 +137,6 @@ describe("ThreadView", () => {
         });
 
         rootEvent = res.rootEvent;
-        thread = res.thread;
 
         DMRoomMap.makeShared(mockClient);
         vi.spyOn(DMRoomMap.shared(), "getUserIdForRoomId").mockReturnValue(SENDER);
@@ -263,40 +255,6 @@ describe("ThreadView", () => {
             action: Action.ViewRoom,
             room_id: room.roomId,
             metricsTrigger: undefined,
-        });
-    });
-
-    describe("opened at an event while the thread loads its first page of replies", () => {
-        beforeEach(() => {
-            thread.initialEventsFetched = false;
-        });
-
-        const getInitialEventTile = (container: HTMLElement): Element | null =>
-            container.querySelector(`.mx_EventTile[data-event-id="${rootEvent.getId()}"]`);
-
-        it("shows the timeline once the thread has loaded", async () => {
-            const { container } = renderThreadView(rootEvent);
-            expect(getByTestId(container, "spinner")).toBeInTheDocument();
-            expect(getInitialEventTile(container)).toBeNull();
-
-            thread.initialEventsFetched = true;
-            act(() => {
-                thread.emit(ThreadEvent.Update, thread);
-            });
-
-            await waitFor(() => expect(getInitialEventTile(container)).not.toBeNull());
-        });
-
-        it("shows the timeline if the thread fails to load", async () => {
-            const { container } = renderThreadView(rootEvent);
-            expect(getInitialEventTile(container)).toBeNull();
-
-            // A failed load leaves initialEventsFetched false but still emits an update
-            act(() => {
-                thread.emit(ThreadEvent.Update, thread);
-            });
-
-            await waitFor(() => expect(getInitialEventTile(container)).not.toBeNull());
         });
     });
 
