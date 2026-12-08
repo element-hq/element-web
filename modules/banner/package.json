@@ -30,7 +30,6 @@
         "react-dom": "catalog:",
         "typescript": "catalog:",
         "vite": "catalog:",
-        "vite-plugin-node-polyfills": "catalog:",
         "vite-plugin-svgr": "catalog:"
     },
     "dependencies": {

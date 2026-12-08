@@ -229,15 +229,8 @@ export default (env: string, argv: Record<string, any>): webpack.Configuration =
                 "@vector-im/compound-web": getPackageRoot("@vector-im/compound-web", ""),
             },
             fallback: {
-                // Mock out the NodeFS module: The opus decoder imports this wrongly.
-                "fs": false,
-                "net": false,
-                "tls": false,
-                "crypto": false,
                 "events": import.meta.resolve("events/"),
 
-                // Polyfill needed by counterpart
-                "util": import.meta.resolve("util/"),
                 // Polyfill needed by sentry
                 "process/browser": import.meta.resolve("process/browser"),
             },
