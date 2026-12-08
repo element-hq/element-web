@@ -217,6 +217,8 @@ export class UrlPreviewFetcher {
      * previews altogether, so it counts as unsupported.
      */
     private async supportsSiteLogo(): Promise<boolean> {
+        // TODO: switch to the stable MSC4448 names once the MSC merges.
+        // See https://github.com/element-hq/element-web/issues/36218
         try {
             return await this.client.doesServerSupportUnstableFeature(UNSTABLE_MSC4448_SITE_LOGO);
         } catch (error) {
