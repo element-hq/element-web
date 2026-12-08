@@ -85,7 +85,7 @@ export const NoButtons: Story = {
 };
 
 // Timeline link preview with a thumbnail.
-export const SideBySide: Story = {
+export const LinkPreview: Story = {
     args: {
         layout: "side",
         imageSize: "thumbnail",
@@ -99,17 +99,10 @@ export const SideBySide: Story = {
     },
 };
 
-export const SideBySideWithButtons: Story = {
-    args: {
-        ...SideBySide.args,
-        buttons: [{ label: "Expand", icon: <ExpandIcon />, onClick: () => ({}) }],
-    },
-};
-
 // Timeline link preview showing the site's logo in place of a preview image.
-export const SideBySideLogo: Story = {
+export const LinkPreviewWithLogo: Story = {
     args: {
-        ...SideBySide.args,
+        ...LinkPreview.args,
         image: siteLogo,
         imageAlt: "techcrunch.com",
         imageSize: "logo",

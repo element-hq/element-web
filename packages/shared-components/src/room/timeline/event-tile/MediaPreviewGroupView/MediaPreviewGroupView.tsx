@@ -33,7 +33,7 @@ export type ImageSize = "full" | "banner" | "tallbanner" | "thumbnail" | "logo";
 
 /**
  * - stacked: media above icon, text and buttons (default)
- * - side: media left, text right, no icon
+ * - side: media left, text right, no icon; for link previews only
  */
 export type MediaPreviewLayout = "stacked" | "side";
 

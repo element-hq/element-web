@@ -98,18 +98,24 @@ exports[`ImagePreviewTile > renders the default story with its image 1`] = `
 </div>
 `;
 
-exports[`ImagePreviewTile > renders the side-by-side logo story with an unclickable logo 1`] = `
+exports[`ImagePreviewTile > renders the link preview story with a clickable thumbnail 1`] = `
 <div>
   <div
     class="MediaPreviewTile-module_tile MediaPreviewTile-module_tileSide"
   >
     <div
-      class="MediaPreviewComponents-module_image MediaPreviewComponents-module_logoImage"
+      class="MediaPreviewComponents-module_image MediaPreviewComponents-module_thumbnailImage"
+      style="background-image: url("/static/wideImage.png");"
     >
-      <img
-        alt="techcrunch.com"
-        src="/static/element.png"
-      />
+      <button
+        aria-label="View image"
+        type="button"
+      >
+        <img
+          alt="Screenshot of the annual report cover page"
+          src="/static/wideImage.png"
+        />
+      </button>
     </div>
     <div
       class="MediaPreviewComponents-module_textContent MediaPreviewComponents-module_textContentSide"
@@ -139,24 +145,18 @@ exports[`ImagePreviewTile > renders the side-by-side logo story with an unclicka
 </div>
 `;
 
-exports[`ImagePreviewTile > renders the side-by-side story with a clickable thumbnail 1`] = `
+exports[`ImagePreviewTile > renders the link preview with logo story with an unclickable logo 1`] = `
 <div>
   <div
     class="MediaPreviewTile-module_tile MediaPreviewTile-module_tileSide"
   >
     <div
-      class="MediaPreviewComponents-module_image MediaPreviewComponents-module_thumbnailImage"
-      style="background-image: url("/static/wideImage.png");"
+      class="MediaPreviewComponents-module_image MediaPreviewComponents-module_logoImage"
     >
-      <button
-        aria-label="View image"
-        type="button"
-      >
-        <img
-          alt="Screenshot of the annual report cover page"
-          src="/static/wideImage.png"
-        />
-      </button>
+      <img
+        alt="techcrunch.com"
+        src="/static/element.png"
+      />
     </div>
     <div
       class="MediaPreviewComponents-module_textContent MediaPreviewComponents-module_textContentSide"

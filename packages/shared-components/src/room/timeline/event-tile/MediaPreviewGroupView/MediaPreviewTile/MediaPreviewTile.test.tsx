@@ -26,13 +26,8 @@ import demoImage from "../../../../../../static/wideImage.png";
 import demoVideo from "../../../../../../static/videoPreviewDemo.webm?inline";
 import demoAudio from "../../../../../../static/audioDemo.ogg";
 
-const { Default: DefaultText, WithHeaderUrl, NoButtons, SideBySide: SideBySideText } = composeStories(textStories);
-const {
-    Default: DefaultImage,
-    SideBySide: SideBySideImage,
-    SideBySideWithButtons,
-    SideBySideLogo,
-} = composeStories(imageStories);
+const { Default: DefaultText, WithHeaderUrl, NoButtons, LinkPreview: LinkPreviewText } = composeStories(textStories);
+const { Default: DefaultImage, LinkPreview: LinkPreviewImage, LinkPreviewWithLogo } = composeStories(imageStories);
 const { Default: DefaultVideo } = composeStories(videoStories);
 const { Default: DefaultAudio } = composeStories(audioStories);
 
@@ -237,8 +232,8 @@ describe("TextPreviewTile", () => {
         expect(container.querySelector("img, video, audio")).toBeNull();
     });
 
-    it("renders the side-by-side story with its footer", () => {
-        render(<SideBySideText />);
+    it("renders the link preview story with its footer", () => {
+        render(<LinkPreviewText />);
 
         expect(screen.getByRole("link", { name: /The Future of Artificial Intelligence/ })).toBeInTheDocument();
         expect(screen.getByText("techcrunch.com")).toBeInTheDocument();
@@ -262,8 +257,8 @@ describe("ImagePreviewTile", () => {
         expect(container.querySelector("img")).toHaveAttribute("src", demoImage);
     });
 
-    it("renders the side-by-side story with a clickable thumbnail", async () => {
-        const { container } = render(<SideBySideImage />);
+    it("renders the link preview story with a clickable thumbnail", async () => {
+        const { container } = render(<LinkPreviewImage />);
 
         await waitForImage(container);
         expect(screen.getByRole("button", { name: "View image" })).toContainElement(container.querySelector("img"));
@@ -271,21 +266,14 @@ describe("ImagePreviewTile", () => {
         expect(container).toMatchSnapshot();
     });
 
-    it("renders the side-by-side logo story with an unclickable logo", async () => {
-        const { container } = render(<SideBySideLogo />);
+    it("renders the link preview with logo story with an unclickable logo", async () => {
+        const { container } = render(<LinkPreviewWithLogo />);
 
         await waitForImage(container);
         expect(screen.queryByRole("button", { name: "View image" })).not.toBeInTheDocument();
         expect(container.querySelector("img")).toHaveAttribute("alt", "techcrunch.com");
         expect(screen.getByText("techcrunch.com")).toBeInTheDocument();
         expect(container).toMatchSnapshot();
-    });
-
-    it("renders the side-by-side story's buttons after the text", async () => {
-        const { container } = render(<SideBySideWithButtons />);
-
-        await waitForImage(container);
-        expect(screen.getByRole("button", { name: "Expand" })).toBeInTheDocument();
     });
 });
 

@@ -61,7 +61,7 @@ export const ClickableIcon: Story = {
 };
 
 // Timeline link preview without an image.
-export const SideBySide: Story = {
+export const LinkPreview: Story = {
     args: {
         layout: "side",
         header: "The Future of Artificial Intelligence: How AI is Transforming Our Daily Lives",
