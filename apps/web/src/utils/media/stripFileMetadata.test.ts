@@ -99,6 +99,18 @@ function pngChunks(bytes: Uint8Array): string[] {
     return chunks;
 }
 
+/** Lists the chunk IDs of a RIFF file, checking the RIFF size matches the file. */
+function riffChunks(bytes: Uint8Array): string[] {
+    expect(dataView(bytes).getUint32(4, true)).toBe(bytes.length - 8);
+    const chunks: string[] = [];
+    for (let offset = 12; offset < bytes.length;) {
+        const size = dataView(bytes).getUint32(offset + 4, true);
+        chunks.push(readAscii(bytes, offset, 4));
+        offset += 8 + size + (size & 1);
+    }
+    return chunks;
+}
+
 describe("stripFileMetadata", () => {
     describe("JPEG", () => {
         it("removes Exif, XMP, IPTC and comments but keeps the orientation and colour space", async () => {
@@ -275,6 +287,120 @@ describe("stripFileMetadata", () => {
         });
     });
 
+    describe("WebP", () => {
+        it("removes Exif and XMP but keeps the orientation", async () => {
+            const stripped = await stripFileMetadata(fixture("photo.webp", "image/webp"));
+            const bytes = await bytesOf(stripped);
+
+            expect(containsAscii(bytes, "Leaky")).toBe(false);
+            expect(riffChunks(bytes)).toEqual(["VP8X", "VP8 ", "EXIF"]);
+            // The VP8X flags say there is Exif but no XMP.
+            expect(bytes[20] & 0x0c).toBe(0x08);
+            const exifStart = Buffer.from(bytes).lastIndexOf("EXIF", undefined, "latin1");
+            const exifSize = dataView(bytes).getUint32(exifStart + 4, true);
+            expect(exifStart + 8 + exifSize).toBe(bytes.length);
+            const fields = readExifDisplayFields(bytes.subarray(exifStart + 8));
+            expect(fields.ifd0.get(ORIENTATION_TAG)).toBe(6);
+
+            await expect(stripFileMetadata(stripped)).resolves.toBe(stripped);
+        });
+
+        it("returns a simple-format WebP unchanged", async () => {
+            const file = fixture("static-logo.webp", "image/webp");
+            await expect(stripFileMetadata(file)).resolves.toBe(file);
+        });
+    });
+
+    describe("GIF", () => {
+        it("removes comments and XMP but keeps the animation", async () => {
+            const original = await bytesOf(fixture("animated.gif", "image/gif"));
+            const stripped = await stripFileMetadata(fixture("animated.gif", "image/gif"));
+            const bytes = await bytesOf(stripped);
+
+            expect(containsAscii(original, "XMP DataXMP")).toBe(true);
+            expect(containsAscii(bytes, "Leaky")).toBe(false);
+            expect(containsAscii(bytes, "XMP DataXMP")).toBe(false);
+            expect(containsAscii(bytes, "NETSCAPE2.0")).toBe(true);
+            expect(bytes.at(-1)).toBe(0x3b);
+
+            await expect(stripFileMetadata(stripped)).resolves.toBe(stripped);
+        });
+
+        it("rejects a truncated file", async () => {
+            const bytes = await bytesOf(fixture("animated.gif", "image/gif"));
+            const file = new File([bytes.subarray(0, 40)], "a.gif", { type: "image/gif" });
+            await expect(stripFileMetadata(file)).rejects.toBeInstanceOf(MetadataStripError);
+        });
+    });
+
+    describe("WAV", () => {
+        it("removes the INFO list", async () => {
+            const stripped = await stripFileMetadata(fixture("audio.wav", "audio/wav"));
+            const bytes = await bytesOf(stripped);
+
+            expect(containsAscii(bytes, "Leaky")).toBe(false);
+            expect(riffChunks(bytes)).toEqual(["fmt ", "data"]);
+
+            await expect(stripFileMetadata(stripped)).resolves.toBe(stripped);
+        });
+    });
+
+    describe("BMP", () => {
+        /** Builds a 1x1 BMP with a BITMAPV5HEADER and the given colour space and profile. */
+        function bmp(colourSpace: string, profile: string, reserved = 0): Uint8Array<ArrayBuffer> {
+            const pixelOffset = 14 + 124;
+            const profileOffset = 124 + 4;
+            const bytes = new Uint8Array(pixelOffset + 4 + profile.length);
+            const view = dataView(bytes);
+            bytes.set(latin1("BM"));
+            view.setUint32(2, bytes.length, true);
+            view.setUint16(6, reserved, true);
+            view.setUint32(10, pixelOffset, true);
+            view.setUint32(14, 124, true);
+            view.setInt32(18, 1, true);
+            view.setInt32(22, 1, true);
+            view.setUint16(26, 1, true);
+            view.setUint16(28, 24, true);
+            // The colour space is stored as a big-endian four-character code read as a little-endian number.
+            bytes.set(latin1(colourSpace).reverse(), 14 + 56);
+            view.setUint32(14 + 112, profileOffset, true);
+            view.setUint32(14 + 116, profile.length, true);
+            bytes.set(latin1("\x00\x00\xff\x00"), pixelOffset);
+            bytes.set(latin1(profile), 14 + profileOffset);
+            return bytes;
+        }
+
+        it("removes the path to a linked colour profile", async () => {
+            const original = bmp("LINK", "C:\\Users\\Leaky\\profile.icc\0");
+            const stripped = await stripFileMetadata(new File([original], "a.bmp", { type: "image/bmp" }));
+            const bytes = await bytesOf(stripped);
+
+            expect(bytes.length).toBe(original.length);
+            expect(containsAscii(bytes, "Leaky")).toBe(false);
+            expect(readAscii(bytes.slice(14 + 56, 14 + 60).reverse(), 0, 4)).toBe("sRGB");
+            expect(dataView(bytes).getUint32(14 + 116, true)).toBe(0);
+            // The pixel is untouched.
+            expect(bytes.subarray(138, 142)).toEqual(original.subarray(138, 142));
+        });
+
+        it("clears the reserved header fields", async () => {
+            const stripped = await stripFileMetadata(
+                new File([bmp("sRGB", "", 0x1234)], "a.bmp", { type: "image/bmp" }),
+            );
+            expect(dataView(await bytesOf(stripped)).getUint16(6, true)).toBe(0);
+        });
+
+        it("keeps an embedded colour profile", async () => {
+            const file = new File([bmp("MBED", "fake-icc-profile")], "a.bmp", { type: "image/bmp" });
+            await expect(stripFileMetadata(file)).resolves.toBe(file);
+        });
+
+        it("rejects a file which is not a BMP", async () => {
+            const file = new File(["not a bmp at all"], "a.bmp", { type: "image/bmp" });
+            await expect(stripFileMetadata(file)).rejects.toBeInstanceOf(MetadataStripError);
+        });
+    });
+
     it("returns files of other types unchanged", async () => {
         const file = new File(["LeakyText"], "notes.txt", { type: "text/plain" });
         await expect(stripFileMetadata(file)).resolves.toBe(file);
@@ -296,7 +422,16 @@ describe("stripFileMetadata", () => {
 });
 
 describe("canStripFileMetadata", () => {
-    it.each(["image/jpeg", "image/png", "image/apng", "IMAGE/JPEG"])("supports %s", (type) => {
+    it.each([
+        "image/jpeg",
+        "image/png",
+        "image/apng",
+        "image/webp",
+        "image/gif",
+        "image/bmp",
+        "audio/wav",
+        "IMAGE/JPEG",
+    ])("supports %s", (type) => {
         expect(canStripFileMetadata(type)).toBe(true);
     });
 
@@ -309,9 +444,6 @@ describe("canStripFileMetadata", () => {
         "image/tiff",
         "image/heic",
         "image/avif",
-        "image/bmp",
-        "image/webp",
-        "image/gif",
         "image/jxl",
         "image/x-icon",
         "",

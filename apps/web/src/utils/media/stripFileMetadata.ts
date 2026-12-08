@@ -5,30 +5,41 @@ SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
 Please see LICENSE files in the repository root for full details.
 */
 
+import { stripBmpMetadata } from "./stripBmpMetadata";
+import { stripGifMetadata } from "./stripGifMetadata";
 import { stripJpegMetadata } from "./stripJpegMetadata";
 import { MetadataStripError } from "./MetadataStripError";
 import { stripPngMetadata } from "./stripPngMetadata";
+import { stripWavMetadata } from "./stripWavMetadata";
+import { stripWebpMetadata } from "./stripWebpMetadata";
 
 type StripImplementation = (file: File) => Promise<File>;
 
 /**
- * The stripper for each supported MIME type. Only image types are listed: other files are sent exactly as
- * they are.
+ * The stripper for each supported MIME type. Only image and audio types are listed: other files are sent
+ * exactly as they are.
  * Known omissions:
  * + JPEG XL
- * + WEBP
  * + HEIC
  * + HEIF
  * + AVIF
  * + SVG
- * + GIF
- * + Audio files
+ * + Audio files other than WAV
  * + Video files
  */
 const STRIP_IMPLEMENTATIONS = new Map<string, StripImplementation>([
     ["image/jpeg", stripJpegMetadata],
     ["image/png", stripPngMetadata],
     ["image/apng", stripPngMetadata],
+    ["image/webp", stripWebpMetadata],
+    ["image/gif", stripGifMetadata],
+    ["image/bmp", stripBmpMetadata],
+    ["image/x-bmp", stripBmpMetadata],
+    ["image/x-ms-bmp", stripBmpMetadata],
+    ["audio/wav", stripWavMetadata],
+    ["audio/wave", stripWavMetadata],
+    ["audio/x-wav", stripWavMetadata],
+    ["audio/vnd.wave", stripWavMetadata],
 ]);
 
 /**
@@ -42,8 +53,8 @@ export function canStripFileMetadata(mimeType: string): boolean {
 
 /**
  * Removes metadata which could identify the sender, such as location, device, timestamps and authorship,
- * from an image. The image itself is never re-encoded, and the orientation, colour and HDR information
- * needed to display it correctly are kept.
+ * from an image or audio file. The media itself is never re-encoded, and the orientation, colour and HDR
+ * information needed to display an image correctly are kept.
  *
  * The format is chosen from `file.type`; files of other types are returned unchanged.
  *

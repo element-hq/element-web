@@ -595,9 +595,20 @@ const storyThreadPreview: ThreadMessagePreviewViewSnapshot = {
 
 const StoryNarrowContext = React.createContext(false);
 
-const StoryThreadInfo = (): React.ReactElement => {
+/** A latest reply too long to fit, so the summary grows to its maximum width and truncates the preview. */
+const storyLongThreadPreviewContent =
+    "Can you review the draft? I have reworked the introduction and both middle sections, so it needs a full read rather than a skim.";
+
+const StoryThreadInfo = ({ previewContent }: { previewContent?: string }): React.ReactElement => {
     const narrow = React.useContext(StoryNarrowContext);
-    const previewVm = useMockedViewModel({ ...storyThreadPreview, showDisplayName: !narrow }, {});
+    const previewVm = useMockedViewModel(
+        {
+            ...storyThreadPreview,
+            showDisplayName: !narrow,
+            ...(previewContent === undefined ? {} : { previewContent, previewTooltip: previewContent }),
+        },
+        {},
+    );
     const threadSummaryVm = useMockedViewModel(
         {
             isVisible: true,
@@ -886,7 +897,16 @@ type EventTileStoryProps = Omit<EventTileViewProps, "root"> & {
      */
     hideTimestamp?: boolean;
     state?: Partial<EventTileViewProps["root"]["state"]>;
-    roomMessages?: "boundaries" | "alice" | "bob" | "media" | "threeEach" | "informational" | "alignedBetween" | "rich";
+    roomMessages?:
+        | "boundaries"
+        | "alice"
+        | "bob"
+        | "media"
+        | "threeEach"
+        | "informational"
+        | "alignedBetween"
+        | "rich"
+        | "longThreadPreview";
     searchMessages?: "result";
     /** Whether contextual search messages should use the interactive opacity styling. */
     showSearchContextOpacity?: boolean;
@@ -1256,6 +1276,35 @@ function EventTileViewStoryContent({
                         <StoryEditedMessageBody />,
                         undefined,
                         richOwnRoomSlots,
+                    )}
+                </>
+            );
+        }
+
+        if (roomMessages === "longThreadPreview") {
+            const slots = {
+                ...roomSlots,
+                threadInfo: <StoryThreadInfo previewContent={storyLongThreadPreviewContent} />,
+            };
+            return (
+                <>
+                    {renderTile(
+                        false,
+                        "long-thread-bob",
+                        { continuation: false, lastInSection: true },
+                        false,
+                        <StoryShortBody />,
+                        undefined,
+                        slots,
+                    )}
+                    {renderTile(
+                        true,
+                        "long-thread-alice",
+                        { continuation: false, lastInSection: true },
+                        true,
+                        <StoryShortBody />,
+                        undefined,
+                        slots,
                     )}
                 </>
             );
@@ -1670,6 +1719,20 @@ export const RoomBubbleDefault: Story = {
     tags: visualTags,
     globals: bubbleGlobals,
     args: Room.args,
+};
+
+/**
+ * The host is wider than the summary's maximum width, so each summary has room
+ * to sit on either side and must stay on its own bubble's side.
+ */
+export const RoomBubbleLongThreadPreview: Story = {
+    name: "Room - Bubble - Long thread preview",
+    tags: visualTags,
+    globals: bubbleGlobals,
+    args: {
+        roomMessages: "longThreadPreview",
+        containerWidth: 960,
+    },
 };
 
 export const RoomIrcDefault: Story = {

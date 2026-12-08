@@ -329,6 +329,59 @@ test.describe("Editing", () => {
         await expect(editComposer).toContainText("Message 👍");
     });
 
+    test("should edit a message which is still being sent, referring to its remote id", async ({
+        page,
+        context,
+        user,
+        app,
+    }) => {
+        // An encrypted room, as the edit used to be encrypted with the message's local id before the message was sent
+        const roomId = await app.client.createRoom({
+            name: "Encrypted room",
+            initial_state: [
+                { type: "m.room.encryption", state_key: "", content: { algorithm: "m.megolm.v1.aes-sha2" } },
+            ],
+        });
+        await page.goto(`#/room/${roomId}`);
+        const composer = app.getComposerField();
+        await expect(composer).toBeVisible();
+
+        // Record the wire content of each event the server accepts, and the id it gives it. The content of an
+        // encrypted edit is ciphertext, but its relation stays in the clear.
+        const sent: { content: IContent; eventId: string }[] = [];
+        page.on("response", async (response) => {
+            if (!response.url().includes("/send/") || !response.ok()) return;
+            sent.push({ content: response.request().postDataJSON(), eventId: (await response.json()).event_id });
+        });
+
+        // Send a message whilst offline, so it stays pending whilst the client retries
+        await context.setOffline(true);
+        await composer.fill("Helo world");
+        await composer.press("Enter");
+        const tile = page.locator(".mx_RoomView_MessageList .mx_EventTile").last();
+        await expect(tile).toContainText("Helo world");
+
+        // Fix the typo, using the up arrow to edit the message we just sent
+        await composer.press("ArrowUp");
+        const editComposer = page.getByRole("textbox", { name: "Edit message" });
+        await editComposer.fill("Hello world");
+        await editComposer.press("Enter");
+        await expect(tile).toContainText("Hello world");
+
+        await context.setOffline(false);
+
+        // The message is sent, then the edit, which refers to the message's remote id rather than its local one
+        await expect.poll(() => sent.length, { timeout: 30000 }).toBe(2);
+        const [message, edit] = sent;
+        expect(edit.content.algorithm).toBe("m.megolm.v1.aes-sha2");
+        expect(edit.content["m.relates_to"]).toEqual({ rel_type: "m.replace", event_id: message.eventId });
+
+        // The message is shown once, edited
+        await expect(tile).toHaveAttribute("data-event-id", message.eventId);
+        await expect(tile).toContainText("Hello world");
+        await expect(tile.getByRole("button", { name: /Edited at .*? Select to view edit history/ })).toBeVisible();
+    });
+
     test("should correctly display events which are edited, where we lack the edit event", async ({
         page,
         user,

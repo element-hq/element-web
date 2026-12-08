@@ -7,7 +7,6 @@ Please see LICENSE files in the repository root for full details.
 
 import { fileURLToPath } from "node:url";
 import react from "@vitejs/plugin-react";
-import { nodePolyfills } from "vite-plugin-node-polyfills";
 import svgr from "vite-plugin-svgr";
 import { importCSSSheet } from "@arcmantle/vite-plugin-import-css-sheet";
 import { mergeConfig } from "vitest/config";
@@ -23,12 +22,5 @@ export default mergeConfig(baseConfig, {
         },
         minify: false,
     },
-    plugins: [
-        importCSSSheet(),
-        react(),
-        svgr(),
-        nodePolyfills({
-            include: ["events"],
-        }),
-    ],
+    plugins: [importCSSSheet(), react(), svgr()],
 });

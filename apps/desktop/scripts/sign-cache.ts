@@ -10,11 +10,11 @@ import * as fsp from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { log } from "electron-builder";
-import type {
-    CustomWindowsSign,
-    CustomWindowsSignTaskConfiguration,
+import {
+    type CustomWindowsSign,
+    type CustomWindowsSignTaskConfiguration,
     WindowsSignToolManager,
-    WinPackager,
+    type WinPackager,
 } from "app-builder-lib";
 
 import { defaultExec, type Exec } from "./exec.ts";
@@ -77,6 +77,18 @@ export async function getAuthenticodeSignature(file: string, exec: Exec = defaul
     );
     const [status, thumbprint] = stdout.trim().split(/\s+/);
     return { status, thumbprint: thumbprint?.toUpperCase() || undefined };
+}
+
+/**
+ * Gets the packager's signtool signing manager, which our custom signing delegates to.
+ * @param packager the Windows packager.
+ * @returns the signing manager.
+ */
+export async function getSignToolManager(packager: WinPackager): Promise<WindowsSignToolManager> {
+    const manager = await packager.signingManager.value;
+    if (!(manager instanceof WindowsSignToolManager))
+        throw new Error("Expected Windows files to be signed with signtool");
+    return manager;
 }
 
 /**
@@ -151,7 +163,7 @@ export function createCachedSign(
 
     return async (config: CustomWindowsSignTaskConfiguration, packager?: WinPackager): Promise<void> => {
         const sign = async (): Promise<void> => {
-            const manager = (await packager!.signingManager.value) as WindowsSignToolManager;
+            const manager = await getSignToolManager(packager!);
             await manager.doSign(config, packager!);
         };
 

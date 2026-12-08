@@ -20,6 +20,7 @@ const makeApi = (config: unknown, profile: { isGuest?: boolean; userId?: string 
         i18n: {
             registerLanguage: vi.fn(),
             namespaced: vi.fn().mockReturnThis(),
+            translate: vi.fn((key: string) => key),
         },
         profile: {
             value: profile,
@@ -27,6 +28,7 @@ const makeApi = (config: unknown, profile: { isGuest?: boolean; userId?: string 
         customComponents: {
             registerRoomPreviewBar: vi.fn(),
             registerLoginComponent: vi.fn(),
+            registerUserNameDecoration: vi.fn(),
         },
         customisations: {
             registerShouldShowComponent: vi.fn(),
@@ -64,6 +66,25 @@ describe("RestrictedGuestsModule", () => {
         });
     });
 
+    describe("user name decoration", () => {
+        it("should render the guest badge only for guests of the guest homeserver", async () => {
+            const api = makeApi({ ...VALID_CONFIG, guest_user_server_name: "guest.local" });
+            await new RestrictedGuestsModule(api).load();
+
+            const renderDecoration = vi.mocked(api.customComponents.registerUserNameDecoration).mock.calls[0][0];
+            expect(renderDecoration({ userId: "@guest-jim:guest.local" })).not.toBeNull();
+            expect(renderDecoration({ userId: "@guest-jim:other.server" })).toBeNull();
+            expect(renderDecoration({ userId: "@alice:guest.local" })).toBeNull();
+        });
+
+        it("should not register the guest badge without a guest server name", async () => {
+            const api = makeApi(VALID_CONFIG);
+            await new RestrictedGuestsModule(api).load();
+
+            expect(api.customComponents.registerUserNameDecoration).not.toHaveBeenCalled();
+        });
+    });
+
     describe("shouldShowComponent", () => {
         it("should show all components if no config present", async () => {
             const module = new RestrictedGuestsModule(makeApi(null, { isGuest: true }));
@@ -90,6 +111,7 @@ describe("RestrictedGuestsModule", () => {
             expect(module.shouldShowComponent(UIComponent.ReleaseAnnouncements)).toBe(false);
             expect(module.shouldShowComponent(UIComponent.FilterContainer)).toBe(false);
             expect(module.shouldShowComponent(UIComponent.CreateDM)).toBe(false);
+            expect(module.shouldShowComponent(UIComponent.OnboardingToasts)).toBe(false);
         });
     });
 });

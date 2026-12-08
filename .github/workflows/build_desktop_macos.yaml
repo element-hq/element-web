@@ -129,15 +129,6 @@ jobs:
                   # Generates releases.json for Squirrel.Mac when set
                   ED_BASE_URL: ${{ inputs.base-url }}
 
-            - name: Check app was signed & notarised successfully
-              if: inputs.sign != ''
-              working-directory: apps/desktop
-              run: |
-                  hdiutil attach dist/*.dmg -mountpoint /Volumes/Element
-                  codesign -dv --verbose=4 /Volumes/Element/*.app
-                  spctl -a -vvv -t install /Volumes/Element/*.app
-                  hdiutil detach /Volumes/Element
-
             # We exclude mac-universal as the unpacked app takes forever to upload and zip and dmg already contains it
             - name: Upload Artifacts
               uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7

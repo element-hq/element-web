@@ -11,11 +11,10 @@ import {
     type ElementCallMockViewSnapshot,
     type ElementCallMockViewModel as ElementCallMockViewModelInterface,
 } from "@element-hq/web-shared-components";
-import { EventType, type MatrixClient } from "matrix-js-sdk/src/matrix";
-import { logger } from "matrix-js-sdk/src/logger";
+import { EventType } from "matrix-js-sdk/src/matrix";
 import {
     isUnstableLivekitTransport,
-    type MatrixRTCSession,
+    MatrixRTCSession,
     MatrixRTCSessionEvent,
     type SessionMembershipData,
 } from "matrix-js-sdk/src/matrixrtc";
@@ -78,10 +77,10 @@ export interface LiveProps {
 }
 
 export interface Props extends LiveProps {
-    /** The host's client, which the mock reads the session from and publishes its membership with. */
-    client: MatrixClient;
-    /** The room to call in. */
-    roomId: string;
+    /** The host's client, typed as Element Call takes it, which the mock publishes its membership with. */
+    client: ElementCallProps["client"];
+    /** The room to call in, as the host gave it to Element Call. */
+    room: ElementCallProps["room"];
     /** What `initializeElementCall` was last given, or null if the host never called it. */
     initializedWith: ConfigOptions | null;
 }
@@ -106,10 +105,10 @@ const factsOf = (
 });
 
 /** Everyone in the room's MatrixRTC session, our own device marked as such. */
-const participantsOf = (rtcSession: MatrixRTCSession | null, client: MatrixClient): ElementCallMockParticipant[] => {
+const participantsOf = (rtcSession: MatrixRTCSession, client: Props["client"]): ElementCallMockParticipant[] => {
     const ownUserId = client.getUserId();
     const ownDeviceId = client.getDeviceId();
-    return (rtcSession?.memberships ?? []).map((membership) => {
+    return rtcSession.memberships.map((membership) => {
         const isOwnDevice = membership.sender === ownUserId && membership.deviceId === ownDeviceId;
         const participant = `${membership.sender} (${membership.deviceId})`;
         return {
@@ -139,18 +138,24 @@ export class ElementCallMockViewModel
     extends BaseViewModel<ElementCallMockViewSnapshot, Props>
     implements ElementCallMockViewModelInterface
 {
-    private readonly rtcSession: MatrixRTCSession | null;
+    private readonly rtcSession: MatrixRTCSession;
     /** The state key our own membership lives under. */
     private readonly membershipStateKey: string;
     private nextLogId = 0;
     private started = false;
 
     public constructor(props: Props) {
-        const room = props.client.getRoom(props.roomId);
-        const rtcSession = room === null ? null : props.client.matrixRTC.getRoomSession(room);
+        // Like the real component: a session of our own from the room we were given, not the host's.
+        // The cast is needed because the type also asks for the delayed-event methods used by
+        // `joinRoomSession`, which the mock never calls: it publishes its membership itself.
+        const rtcSession = new MatrixRTCSession(
+            props.client as Props["client"] & ConstructorParameters<typeof MatrixRTCSession>[0],
+            props.room,
+            { application: "m.call", id: "ROOM" },
+        );
         super(props, {
-            unknownRoom: rtcSession === null,
-            roomId: props.roomId,
+            unknownRoom: false,
+            roomId: props.room.roomId,
             intent: props.intent,
             joined: false,
             ...presentationOf(props),
@@ -168,13 +173,8 @@ export class ElementCallMockViewModel
         this.rtcSession = rtcSession;
         this.membershipStateKey = `_${props.client.getUserId()}_${props.client.getDeviceId()}_m.call`;
 
-        if (rtcSession === null) {
-            logger.error(
-                `Element Call was asked to call in ${props.roomId}, which its host's client does not know about`,
-            );
-        } else {
-            this.disposables.trackListener(rtcSession, MatrixRTCSessionEvent.MembershipsChanged, this.onMemberships);
-        }
+        this.disposables.trackListener(rtcSession, MatrixRTCSessionEvent.MembershipsChanged, this.onMemberships);
+        this.disposables.track(() => void rtcSession.stop());
     }
 
     /**
@@ -266,9 +266,9 @@ export class ElementCallMockViewModel
 
     /** "Joining" publishes an RTC membership for this device and tells the host. */
     private async joinCall(): Promise<void> {
-        const { client, roomId } = this.props;
+        const { client, room } = this.props;
         await client.sendStateEvent(
-            roomId,
+            room.roomId,
             EventType.GroupCallMemberPrefix,
             mockMembership(client.getDeviceId() ?? ""),
             this.membershipStateKey,
@@ -287,8 +287,8 @@ export class ElementCallMockViewModel
     }
 
     private clearMembership(): Promise<unknown> {
-        const { client, roomId } = this.props;
-        return client.sendStateEvent(roomId, EventType.GroupCallMemberPrefix, {}, this.membershipStateKey);
+        const { client, room } = this.props;
+        return client.sendStateEvent(room.roomId, EventType.GroupCallMemberPrefix, {}, this.membershipStateKey);
     }
 
     private async setAlwaysOnScreen(alwaysOnScreen: boolean): Promise<void> {

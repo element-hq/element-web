@@ -5,7 +5,7 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
-import React, { type JSX } from "react";
+import React, { type JSX, type ReactNode } from "react";
 import { fn } from "storybook/test";
 
 import type { Meta, StoryObj } from "@storybook/react-vite";
@@ -22,10 +22,15 @@ type DisambiguatedProfileProps = DisambiguatedProfileViewSnapshot & Disambiguate
 const DisambiguatedProfileViewWrapperImpl = ({
     onClick,
     className,
+    children,
     ...rest
-}: DisambiguatedProfileProps & { className?: string }): JSX.Element => {
+}: DisambiguatedProfileProps & { className?: string; children?: ReactNode }): JSX.Element => {
     const vm = useMockedViewModel(rest, { onClick });
-    return <DisambiguatedProfileView vm={vm} className={className} />;
+    return (
+        <DisambiguatedProfileView vm={vm} className={className}>
+            {children}
+        </DisambiguatedProfileView>
+    );
 };
 const DisambiguatedProfileViewWrapper = withViewDocs(DisambiguatedProfileViewWrapperImpl, DisambiguatedProfileView);
 
@@ -94,6 +99,12 @@ export const WithUserStatus: Story = {
             emoji: "🏝️",
             text: "On holiday",
         },
+    },
+};
+
+export const WithDecoration: Story = {
+    args: {
+        children: <span style={{ color: "var(--cpd-color-text-badge-info)" }}>Guest</span>,
     },
 };
 

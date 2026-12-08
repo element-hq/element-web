@@ -1,4 +1,15 @@
 {
+    "be": {
+        "join_cta": "Далучыцца як госць",
+        "join_message": "Далучыцеся да пакоя, каб удзельнічаць",
+        "register_dialog_busy": "Стварэнне ўліковага запісу...",
+        "register_dialog_continue_label": "Працягнуць як госць",
+        "register_dialog_error": "Не ўдалося стварыць уліковы запіс.",
+        "register_dialog_existing_account": "У мяне ўжо ёсць уліковы запіс.",
+        "register_dialog_field_label": "Імя",
+        "register_dialog_register_username_label": "Імя карыстальніка",
+        "register_dialog_title": "Запытаць доступ"
+    },
     "de_DE": {
         "join_cta": "Als Gast beitreten",
         "join_message": "Treten Sie dem Raum bei, um teilzunehmen",
@@ -11,6 +22,7 @@
         "register_dialog_title": "Zugriff anfordern"
     },
     "en": {
+        "guest_badge": "Guest",
         "join_cta": "Join as guest",
         "join_message": "Join the room to participate",
         "register_dialog_busy": "Creating your account...",
@@ -22,6 +34,7 @@
         "register_dialog_title": "Request access"
     },
     "et": {
+        "guest_badge": "Külaline",
         "join_cta": "Liitu külalisena",
         "join_message": "Osalemiseks liitu jututoaga",
         "register_dialog_busy": "Loon sinu kasutajakontot...",
@@ -33,6 +46,7 @@
         "register_dialog_title": "Küsi ligipääsu"
     },
     "fr": {
+        "guest_badge": "Invité",
         "join_cta": "Rejoindre en tant qu'invité",
         "join_message": "Rejoindre le salon pour participer",
         "register_dialog_busy": "Création de votre compte...",
@@ -66,6 +80,7 @@
         "register_dialog_title": "Hozzáférés kérése"
     },
     "pl": {
+        "guest_badge": "Gość",
         "join_cta": "Dołącz jako gość",
         "join_message": "Dołącz do pokoju, aby uczestniczyć",
         "register_dialog_busy": "Tworzenie konta...",
@@ -77,6 +92,7 @@
         "register_dialog_title": "Poproś o dostęp"
     },
     "sv": {
+        "guest_badge": "Gäst",
         "join_cta": "Gå med som gäst",
         "join_message": "Gå med i rummet för att delta",
         "register_dialog_busy": "Skapar ditt konto...",
@@ -88,6 +104,7 @@
         "register_dialog_title": "Begär åtkomst"
     },
     "uk": {
+        "guest_badge": "Гість",
         "join_cta": "Приєднатись як гість",
         "join_message": "Приєднайтеся до кімнати, щоб взяти участь",
         "register_dialog_busy": "Створення вашого облікового запису...",
