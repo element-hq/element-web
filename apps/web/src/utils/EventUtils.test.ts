@@ -448,6 +448,16 @@ describe("EventUtils", () => {
             expect(room.getThread(THREAD_ROOT)).toBeInstanceOf(Thread);
         });
 
+        it("returns the event if its thread root cannot be fetched", async () => {
+            vi.spyOn(client, "fetchRoomEvent").mockImplementation(async (roomId, eventId) =>
+                eventId === THREAD_REPLY ? events[THREAD_REPLY] : Promise.reject(new Error("Forbidden")),
+            );
+
+            const initialEvent = await fetchInitialEvent(client, room.roomId, THREAD_REPLY);
+
+            expect(initialEvent?.getId()).toBe(THREAD_REPLY);
+        });
+
         it("attaches the event to a thread the room already has", async () => {
             vi.spyOn(client, "getEventMapper").mockReturnValue(
                 eventMapperFor(client, { preventReEmit: true, decrypt: false }),
