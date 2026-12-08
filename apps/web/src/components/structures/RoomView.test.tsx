@@ -779,10 +779,8 @@ describe("RoomView", () => {
     });
 
     describe("following a link to an edit or a reaction", () => {
-        it.each([
-            ["an edit", RelationType.Replace],
-            ["a reaction", RelationType.Annotation],
-        ])("opens the thread at the reply %s applies to", async (_, relType) => {
+        /** Link to an edit or a reaction of a thread reply that the room view has to fetch. */
+        async function followLinkToRelation(relType: RelationType) {
             vi.spyOn(room, "getMyMembership").mockReturnValue(KnownMembership.Join);
             const rootEvent = mkEvent({
                 event: true,
@@ -806,9 +804,11 @@ describe("RoomView", () => {
                 room: room.roomId,
                 content: { "m.relates_to": { rel_type: relType, event_id: reply.getId() } },
             });
-            vi.spyOn(EventUtils, "fetchInitialEvent").mockImplementation(async (client, roomId, eventId) =>
-                eventId === relation.getId() ? relation : reply,
-            );
+            const fetch = vi
+                .spyOn(EventUtils, "fetchInitialEvent")
+                .mockImplementation(async (client, roomId, eventId) =>
+                    eventId === relation.getId() ? relation : reply,
+                );
             const dispatch = vi.spyOn(defaultDispatcher, "dispatch");
 
             await act(() =>
@@ -821,12 +821,37 @@ describe("RoomView", () => {
                 }),
             );
             await mountRoomView();
+            return { reply, relation, fetch, dispatch };
+        }
+
+        it.each([
+            ["an edit", RelationType.Replace],
+            ["a reaction", RelationType.Annotation],
+        ])("opens the thread at the reply %s applies to", async (_, relType) => {
+            const { reply, dispatch } = await followLinkToRelation(relType);
 
             await waitFor(() =>
                 expect(dispatch).toHaveBeenCalledWith(
                     expect.objectContaining({ action: Action.ShowThread, initialEvent: reply }),
                 ),
             );
+        });
+
+        it("opens the edit itself when hidden events are shown, as it has its own tile then", async () => {
+            await SettingsStore.setValue("showHiddenEventsInTimeline", null, SettingLevel.DEVICE, true);
+            try {
+                const { reply, relation, fetch } = await followLinkToRelation(RelationType.Replace);
+
+                await waitFor(() =>
+                    expect(fetch).toHaveBeenCalledWith(expect.anything(), room.roomId, relation.getId()),
+                );
+                await act(async () => {
+                    for (let i = 0; i < 5; i++) await Promise.resolve();
+                });
+                expect(fetch).not.toHaveBeenCalledWith(expect.anything(), room.roomId, reply.getId());
+            } finally {
+                await SettingsStore.setValue("showHiddenEventsInTimeline", null, SettingLevel.DEVICE, null);
+            }
         });
     });
 

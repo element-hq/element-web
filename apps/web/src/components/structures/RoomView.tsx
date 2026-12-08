@@ -703,9 +703,11 @@ export class RoomView extends React.Component<IRoomProps, IRoomState> {
                 if (this.unmounted) return;
             }
 
-            // An edit or a reaction has no tile of its own, so open the message it applies to
+            // An edit or a reaction has no tile of its own unless hidden events are shown, so open the message it
+            // applies to
             const appliesToId =
-                initialEvent?.isRelation(RelationType.Replace) || initialEvent?.isRelation(RelationType.Annotation)
+                !this.state.showHiddenEvents &&
+                (initialEvent?.isRelation(RelationType.Replace) || initialEvent?.isRelation(RelationType.Annotation))
                     ? initialEvent.relationEventId
                     : undefined;
             if (appliesToId) {
