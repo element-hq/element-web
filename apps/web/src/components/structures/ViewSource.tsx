@@ -57,9 +57,16 @@ export default class ViewSource extends React.Component<IProps, IState> {
         }
 
         const isEncrypted = mxEvent.isEncrypted();
-        // @ts-ignore
-        const decryptedEventSource = mxEvent.clearEvent; // FIXME: clearEvent is private
         const originalEventSource = mxEvent.event;
+        const clearContent = mxEvent.isDecryptionFailure() ? null : mxEvent.getClearContent();
+        // Rebuild the decrypted event from the outer event and the decrypted type and content. The SDK keeps different
+        // fields for events sent from this device and events decrypted from sync, so its own copy is inconsistent.
+        const decryptedEventSource = clearContent && {
+            ...originalEventSource,
+            type: mxEvent.getType(),
+            content: clearContent,
+            state_key: mxEvent.getStateKey(),
+        };
         const copyOriginalFunc = (): string => {
             return stringify(originalEventSource);
         };

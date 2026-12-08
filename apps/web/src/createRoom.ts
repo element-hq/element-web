@@ -24,6 +24,7 @@ import {
 } from "matrix-js-sdk/src/matrix";
 import { logger } from "matrix-js-sdk/src/logger";
 import { type RoomEncryptionEventContent } from "matrix-js-sdk/src/types";
+import { type CreatedRoom as CreatedRoomEvent } from "@matrix-org/analytics-events/types/typescript/CreatedRoom";
 
 import Modal, { type IHandle } from "./Modal";
 import { _t, UserFriendlyError } from "./languageHandler";
@@ -46,6 +47,29 @@ import { ElementCallMemberEventType } from "./call-types";
 import { SDKContextClass } from "./contexts/SDKContextClass.ts";
 import SdkConfig from "./SdkConfig";
 import { stripFileMetadataIfEnabled } from "./utils/media/stripFileMetadataIfEnabled";
+import { PosthogAnalytics } from "./PosthogAnalytics";
+
+// Map from js-sdk join rule to analytics join rule.
+const ANALYTICS_JOIN_RULE: Record<JoinRule, CreatedRoomEvent["joinRule"]> = {
+    [JoinRule.Public]: "Public",
+    [JoinRule.Invite]: "Invite",
+    [JoinRule.Private]: "Invite",
+    [JoinRule.Knock]: "Knock",
+    [JoinRule.Restricted]: "Restricted",
+    [JoinRule.KnockRestricted]: "KnockRestricted",
+};
+
+/**
+ * Work out the join rule the new room actually gets, for analytics.
+ */
+function getEffectiveJoinRuleForAnalytics(opts: IOpts, preset?: Preset): CreatedRoomEvent["joinRule"] {
+    // A restricted join rule is only applied when the room is created in a space.
+    if (opts.joinRule && (opts.joinRule !== JoinRule.Restricted || opts.parentSpace)) {
+        return ANALYTICS_JOIN_RULE[opts.joinRule];
+    }
+    // Otherwise the server applies the join rule of the preset
+    return preset === Preset.PublicChat ? "Public" : "Invite";
+}
 
 // we define a number of interfaces which take their names from the js-sdk
 export interface IOpts {
@@ -237,18 +261,28 @@ export default async function createRoom(client: MatrixClient, opts: IOpts): Pro
         createOpts.room_version = PreferredRoomVersions.KnockRooms;
     }
 
+    if (
+        opts.joinRule === JoinRule.KnockRestricted &&
+        !doesRoomVersionSupport(defaultRoomVersion, PreferredRoomVersions.KnockRestrictedRooms)
+    ) {
+        createOpts.room_version = PreferredRoomVersions.KnockRestrictedRooms;
+    }
+
     if (opts.parentSpace) {
         createOpts.initial_state.push(makeSpaceParentEvent(opts.parentSpace, true));
 
-        if (opts.joinRule === JoinRule.Restricted) {
-            if (!doesRoomVersionSupport(defaultRoomVersion, PreferredRoomVersions.KnockRooms)) {
+        if (opts.joinRule === JoinRule.Restricted || opts.joinRule === JoinRule.KnockRestricted) {
+            if (
+                opts.joinRule === JoinRule.Restricted &&
+                !doesRoomVersionSupport(defaultRoomVersion, PreferredRoomVersions.KnockRooms)
+            ) {
                 createOpts.room_version = PreferredRoomVersions.RestrictedRooms;
             }
 
             createOpts.initial_state.push({
                 type: EventType.RoomJoinRules,
                 content: {
-                    join_rule: JoinRule.Restricted,
+                    join_rule: opts.joinRule,
                     allow: [
                         {
                             type: RestrictedAllowType.RoomMembership,
@@ -260,8 +294,8 @@ export default async function createRoom(client: MatrixClient, opts: IOpts): Pro
         }
     }
 
-    // we handle the restricted join rule in the parentSpace handling block above
-    if (opts.joinRule && opts.joinRule !== JoinRule.Restricted) {
+    // we handle the restricted and knock_restricted join rules in the parentSpace handling block above
+    if (opts.joinRule && opts.joinRule !== JoinRule.Restricted && opts.joinRule !== JoinRule.KnockRestricted) {
         createOpts.initial_state.push({
             type: EventType.RoomJoinRules,
             content: { join_rule: opts.joinRule },
@@ -380,6 +414,14 @@ export default async function createRoom(client: MatrixClient, opts: IOpts): Pro
         })
         .then(
             function () {
+                if (opts.roomType !== RoomType.Space) {
+                    PosthogAnalytics.instance.trackEvent<CreatedRoomEvent>({
+                        eventName: "CreatedRoom",
+                        isDM: Boolean(opts.dmUserId),
+                        joinRule: getEffectiveJoinRuleForAnalytics(opts, createOpts.preset),
+                    });
+                }
+
                 // NB we haven't necessarily blocked on the room promise, so we race
                 // here with the client knowing that the room exists, causing things
                 // like https://github.com/vector-im/vector-web/issues/1813

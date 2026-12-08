@@ -2,7 +2,7 @@
 
 ## Requirements
 
-- A working [Development Setup](../README.md#setting-up-a-dev-environment)
+- A working [Development Setup](../developer_guide.md#setting-up-a-dev-environment)
 - Latest LTS version of Node.js installed
 - Be able to understand English
 

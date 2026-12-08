@@ -35,6 +35,7 @@ import { Layout } from "./enums/Layout";
 import { TokenizerMode } from "./enums/TokenizerMode";
 import ReducedMotionController from "./controllers/ReducedMotionController";
 import IncompatibleController from "./controllers/IncompatibleController";
+import DesktopUnsupportedController from "./controllers/DesktopUnsupportedController";
 import { ImageSize } from "./enums/ImageSize";
 import { MetaSpace } from "../stores/spaces";
 import SdkConfig from "../SdkConfig";
@@ -227,6 +228,7 @@ export interface Settings {
     "feature_simplified_sliding_sync": IFeature;
     "feature_element_call_video_rooms": IFeature;
     "feature_element_call_react": IFeature;
+    "feature_element_call_document_pip": IFeature;
     "feature_matrixrtc_slots": IFeature;
     "feature_location_share_live": IFeature;
     "feature_render_reaction_images": IFeature;
@@ -615,6 +617,27 @@ export const SETTINGS: Settings = {
         displayName: _td("labs|feature_element_call_react"),
         // A call that is already mounted with one embedding (widget/component) cannot be switched to the other.
         controller: new ReloadOnChangeController(),
+        default: false,
+    },
+    "feature_element_call_document_pip": {
+        isFeature: true,
+        labsGroup: LabGroup.VoiceAndVideo,
+        supportedLevels: LEVELS_DEVICE_ONLY_SETTINGS_WITH_CONFIG_PRIORITISED,
+        supportedLevelsAreOrdered: true,
+        displayName: _td("labs|feature_element_call_document_pip"),
+        description: _td("labs|feature_element_call_document_pip_description"),
+        controller: [
+            // Element Desktop does not support Document Picture-in-Picture windows yet. Listed first so that
+            // its reason is the one shown there.
+            new DesktopUnsupportedController(),
+            // Only the React component can be moved into another window, so this is greyed out without it
+            new IncompatibleController(
+                "feature_element_call_react",
+                false,
+                false,
+                _td("labs|feature_element_call_document_pip_requires_react"),
+            ),
+        ],
         default: false,
     },
     "feature_matrixrtc_slots": {
@@ -1254,7 +1277,7 @@ export const SETTINGS: Settings = {
     },
     "composerUrlPreviewCollapsed": {
         supportedLevels: LEVELS_DEVICE_ONLY_SETTINGS,
-        default: true,
+        default: false,
     },
     "RightPanel.phasesGlobal": {
         supportedLevels: [SettingLevel.DEVICE],

@@ -471,8 +471,9 @@ describe("RoomHeader", () => {
                 vi.spyOn(room.currentState, "mayClientSendStateEvent").mockReturnValue(true);
                 vi.spyOn(CallStore.instance, "getCall").mockReturnValue(connectedElementCall());
                 vi.spyOn(DocumentPipStore, "isSupported", "get").mockReturnValue(true);
-                // The widget transport by default; the setting persists across tests, so set it explicitly
+                // The widget transport by default; the settings persist across tests, so set them explicitly
                 await SettingsStore.setValue("feature_element_call_react", null, SettingLevel.DEVICE, false);
+                await SettingsStore.setValue("feature_element_call_document_pip", null, SettingLevel.DEVICE, true);
             });
 
             it("offers minimising into PiP instead of starting a call", async () => {
@@ -531,6 +532,14 @@ describe("RoomHeader", () => {
 
             it("does not offer the browser window for the widget transport", async () => {
                 await SettingsStore.setValue("feature_element_call_react", null, SettingLevel.DEVICE, false);
+                render(<RoomHeader room={room} />, getWrapper());
+                expect(screen.queryByTestId("document-pip-button")).not.toBeInTheDocument();
+                expect(screen.getByRole("button", { name: "Maximise call" })).toBeInTheDocument();
+            });
+
+            it("does not offer the browser window without its feature flag", async () => {
+                await SettingsStore.setValue("feature_element_call_react", null, SettingLevel.DEVICE, true);
+                await SettingsStore.setValue("feature_element_call_document_pip", null, SettingLevel.DEVICE, false);
                 render(<RoomHeader room={room} />, getWrapper());
                 expect(screen.queryByTestId("document-pip-button")).not.toBeInTheDocument();
                 expect(screen.getByRole("button", { name: "Maximise call" })).toBeInTheDocument();

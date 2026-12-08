@@ -10,6 +10,9 @@ import { describe, it, expect } from "vitest";
 import { composeStories } from "@storybook/react-vite";
 import { userEvent } from "vitest/browser";
 import { fn } from "storybook/test";
+// CSS is crucial for this component to work because compound uses CSS to hide a tooltip that
+// otherwise blocks click to it.
+import "@vector-im/compound-web/dist/style.css";
 
 import * as stories from "./UploadButton.stories.tsx";
 

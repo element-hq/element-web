@@ -365,6 +365,70 @@ describe("RoomView", () => {
         expect(asFragment()).toMatchSnapshot();
     });
 
+    describe("initial event", () => {
+        let event: MatrixEvent;
+
+        beforeEach(() => {
+            vi.spyOn(room, "getMyMembership").mockReturnValue(KnownMembership.Join);
+            event = mkMessage({ room: room.roomId, user: "@bob:example.org", msg: "Hello", event: true });
+            room.getUnfilteredTimelineSet().addLiveEvent(event, { addToState: false });
+        });
+
+        // See https://github.com/element-hq/element-web/issues/27312
+        it("stops showing a highlighted permalink when the room is viewed again without an event", async () => {
+            const ref = createRef<RoomView>();
+            await mountRoomView(ref);
+
+            // Open a permalink, as clicking a search result does
+            await act(() =>
+                stores.roomViewStore.viewRoom({
+                    action: Action.ViewRoom,
+                    room_id: room.roomId,
+                    event_id: event.getId(),
+                    highlighted: true,
+                    metricsTrigger: undefined,
+                }),
+            );
+            await flushPromises();
+            expect(ref.current!.state.initialEventId).toBe(event.getId());
+            expect(ref.current!.state.isInitialEventHighlighted).toBe(true);
+
+            // Jump to the bottom, which views the room without an event
+            await act(() =>
+                stores.roomViewStore.viewRoom({
+                    action: Action.ViewRoom,
+                    room_id: room.roomId,
+                    metricsTrigger: undefined,
+                }),
+            );
+            await flushPromises();
+
+            expect(ref.current!.state.initialEventId).toBeUndefined();
+            expect(ref.current!.state.isInitialEventHighlighted).toBe(false);
+            // The timeline must not put the old event back into the store once it has loaded
+            expect(stores.roomViewStore.getInitialEventId()).toBeNull();
+        });
+
+        it("keeps a restored scroll position when the store updates without an event", async () => {
+            stores.roomScrollStateStore.setScrollState(room.roomId, { focussedEvent: event.getId()!, pixelOffset: 10 });
+            const ref = createRef<RoomView>();
+            await mountRoomView(ref);
+            expect(ref.current!.state.initialEventId).toBe(event.getId());
+
+            // A store update which is not about the timeline position
+            await act(() =>
+                defaultDispatcher.dispatch(
+                    { action: "reply_to_event", event, context: TimelineRenderingType.Room },
+                    true,
+                ),
+            );
+            expect(stores.roomViewStore.getQuotingEvent()).toBe(event);
+            await flushPromises();
+
+            expect(ref.current!.state.initialEventId).toBe(event.getId());
+        });
+    });
+
     describe("enableReadReceiptsAndMarkersOnActivity", () => {
         it.each([
             {
@@ -630,14 +694,8 @@ describe("RoomView", () => {
             await SettingsStore.setValue("feature_video_rooms", null, SettingLevel.DEVICE, true);
         });
 
-        it("normally doesn't open the chat panel", async () => {
+        it("opens the chat panel by default", async () => {
             vi.spyOn(NotificationState.prototype, "isUnread", "get").mockReturnValue(false);
-            await mountRoomView();
-            expect(stores.rightPanelStore.isOpen).toEqual(false);
-        });
-
-        it("opens the chat panel if there are unread messages", async () => {
-            vi.spyOn(NotificationState.prototype, "isUnread", "get").mockReturnValue(true);
             await mountRoomView();
             expect(stores.rightPanelStore.isOpen).toEqual(true);
             expect(stores.rightPanelStore.currentCard.phase).toEqual(RightPanelPhases.Timeline);
@@ -674,6 +732,17 @@ describe("RoomView", () => {
         beforeEach(async () => {
             await setupAsyncStoreWithClient(CallStore.instance, MatrixClientPeg.safeGet());
             vi.spyOn(room, "getMyMembership").mockReturnValue(KnownMembership.Join);
+        });
+
+        it("opens the chat panel if there are unread messages while a widget is maximised", async () => {
+            const maximisedSpy = vi.spyOn(stores.widgetLayoutStore, "hasMaximisedWidget").mockReturnValue(true);
+            const unreadSpy = vi.spyOn(NotificationState.prototype, "isUnread", "get").mockReturnValue(true);
+            await mountRoomView();
+            expect(stores.rightPanelStore.isOpen).toEqual(true);
+            expect(stores.rightPanelStore.currentCard.phase).toEqual(RightPanelPhases.Timeline);
+            // This file does not restore mocks between tests, and both spies are on shared objects
+            maximisedSpy.mockRestore();
+            unreadSpy.mockRestore();
         });
 
         it("hides the right panel chat when closing a call", async () => {
@@ -995,6 +1064,27 @@ describe("RoomView", () => {
 
             expect(screen.getByRole("heading", { name: "Ask to join?" })).toBeInTheDocument();
             expect(cli.peekInRoom).not.toHaveBeenCalled();
+        });
+
+        it("shows the join prompt instead of asking to join for a member of an allowed space", async () => {
+            const spaceId = "!space:example.org";
+            const space = new Room(spaceId, cli, cli.getSafeUserId());
+            vi.spyOn(space, "getMyMembership").mockReturnValue(KnownMembership.Join);
+            rooms.set(spaceId, space);
+            rooms.delete(room.roomId);
+            cli.getRoomSummary.mockResolvedValue({
+                room_id: room.roomId,
+                join_rule: JoinRule.KnockRestricted,
+                allowed_room_ids: [spaceId],
+                world_readable: false,
+                guest_can_join: false,
+                num_joined_members: 1,
+            });
+
+            await mountRoomView();
+
+            expect(screen.getByRole("button", { name: "Join the discussion" })).toBeInTheDocument();
+            expect(screen.queryByRole("heading", { name: "Ask to join?" })).not.toBeInTheDocument();
         });
 
         it("shows the join prompt when the room summary cannot be fetched", async () => {

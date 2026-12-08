@@ -20,7 +20,7 @@ import * as rageshake from "./rageshake";
 import SettingsStore from "../settings/SettingsStore";
 import SdkConfig from "../SdkConfig";
 import { getServerVersionFromFederationApi } from "../components/views/dialogs/devtools/ServerInfo";
-import type * as Tar from "tar-js";
+import type Tar from "tar-js";
 import { BugReportEndpointURLLocal } from "../IConfigOptions";
 import { getBrowserSupport } from "../SupportedBrowser";
 
@@ -325,6 +325,7 @@ async function collectLogs(
 
     progressCallback?.(_t("bug_reporting|collecting_logs"));
     const logs = await rageshake.getLogsForReport();
+    logs.push(...((await PlatformPeg.get()?.getExtraLogsForReport()) ?? []));
     for (const entry of logs) {
         // encode as UTF-8
         let buf = new TextEncoder().encode(entry.lines);

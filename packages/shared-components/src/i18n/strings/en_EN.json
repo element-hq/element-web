@@ -3,6 +3,7 @@
         "seek_bar_label": "Audio seek bar"
     },
     "action": {
+        "approve": "Approve",
         "back": "Back",
         "cancel": "Cancel",
         "click": "Select",
@@ -20,11 +21,13 @@
         "new_room": "New room",
         "new_section": "New section",
         "new_video_room": "New video room",
+        "next": "Next",
         "no": "No",
         "open_menu": "Open menu",
         "pause": "Pause",
         "pin": "Pin",
         "play": "Play",
+        "previous": "Previous",
         "react": "React",
         "remove": "Remove",
         "remove_this_device": "Remove this device",
@@ -49,13 +52,19 @@
         "url_preview": {
             "clear_all": "Clear all",
             "collapse": "Collapse URL previews",
-            "failed": "Failed to fetch preview",
+            "expand": "Expand URL previews",
+            "failed": "No preview available",
             "loading": "Fetching preview…",
             "n_links": {
                 "one": "%(count)s link",
                 "other": "%(count)s links"
             },
-            "remove": "Remove URL preview"
+            "remove": "Remove preview",
+            "show_fewer": "Show fewer previews",
+            "show_n_more": {
+                "one": "Show %(count)s other preview",
+                "other": "Show %(count)s other previews"
+            }
         }
     },
     "devtools": {
@@ -428,6 +437,11 @@
         }
     },
     "widget": {
+        "capabilities_dialog": {
+            "content_starting_text": "This widget would like to:",
+            "decline_all_permission": "Decline All",
+            "remember_selection": "Remember my selection for this widget"
+        },
         "context_menu": {
             "move_left": "Move left",
             "move_right": "Move right",

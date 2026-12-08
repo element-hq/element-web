@@ -7,6 +7,7 @@ Please see LICENSE files in the repository root for full details.
 
 import React from "react";
 import { render, waitFor } from "test-utils-rtl";
+import userEvent from "@testing-library/user-event";
 import { test, describe, beforeEach, expect, vi, afterEach } from "vitest";
 import { getMockClientWithEventEmitter, getRoomContext, mkRoom, mockClientMethodsUser } from "test-utils";
 import type { I18nApi } from "@element-hq/element-web-module-api";
@@ -24,6 +25,10 @@ import {
 } from "../../../viewmodels/composer/MessageComposerUrlPreviewViewModel";
 import SettingsStore from "../../../settings/SettingsStore";
 import { UrlPreviewApi } from "../../../modules/UrlPreviewApi";
+import dis from "../../../dispatcher/dispatcher";
+import { Action } from "../../../dispatcher/actions";
+import { TimelineRenderingType } from "../../../contexts/RoomContext";
+import { SettingLevel } from "../../../settings/SettingLevel";
 
 // @vitest-environment happy-dom
 
@@ -110,6 +115,49 @@ describe("MessageComposerUrlPreview", () => {
             },
             { timeout: DEBOUNCE_REQUEST_TIMEOUT_MS },
         );
+    });
+    test("to remove a preview with its close button", async () => {
+        const { getByText, getByRole, queryByText } = wrapComponent(
+            <MessageComposerUrlPreviewWrapper urlPreviewVm={getUrlPreviewVm(client, "https://example.org")} />,
+        );
+        await waitFor(() => {
+            expect(getByText("This is an example!")).toBeDefined();
+        });
+        expect(getByRole("button", { name: "Clear all" })).toBeDefined();
+
+        await userEvent.click(getByRole("button", { name: "Remove preview This is an example!" }));
+
+        expect(queryByText("This is an example!")).toBeNull();
+    });
+    test("to focus the composer after the last preview is removed with the keyboard", async () => {
+        const dispatchSpy = vi.spyOn(dis, "dispatch");
+        const { getByText, getByRole } = wrapComponent(
+            <MessageComposerUrlPreviewWrapper urlPreviewVm={getUrlPreviewVm(client, "https://example.org")} />,
+        );
+        await waitFor(() => {
+            expect(getByText("This is an example!")).toBeDefined();
+        });
+
+        getByRole("button", { name: "Remove preview This is an example!" }).focus();
+        await userEvent.keyboard("{Enter}");
+
+        expect(dispatchSpy).toHaveBeenCalledWith({
+            action: Action.FocusAComposer,
+            context: TimelineRenderingType.Room,
+        });
+    });
+    test("to save the collapsed state when the previews are collapsed", async () => {
+        const setValueSpy = vi.spyOn(SettingsStore, "setValue").mockResolvedValue();
+        const { getByText, getByRole } = wrapComponent(
+            <MessageComposerUrlPreviewWrapper urlPreviewVm={getUrlPreviewVm(client, "https://example.org")} />,
+        );
+        await waitFor(() => {
+            expect(getByText("This is an example!")).toBeDefined();
+        });
+
+        await userEvent.click(getByRole("button", { name: "Collapse URL previews" }));
+
+        expect(setValueSpy).toHaveBeenCalledWith("composerUrlPreviewCollapsed", null, SettingLevel.DEVICE, true);
     });
     test("to allow overriding with a module component", async () => {
         const modApi = {
