@@ -480,77 +480,22 @@ export default (env: string, argv: Record<string, any>): webpack.Configuration =
                     },
                 },
                 {
-                    test: /\.svg$/,
-                    issuer: /\.(js|ts|jsx|tsx|html)$/,
-                    resourceQuery: { not: [/raw/, /react/] },
-                    loader: "file-loader",
-                    options: {
-                        esModule: false,
-                        name: "[name].[hash:7].[ext]",
-                        outputPath: getAssetOutputPath,
-                        publicPath: function (url: string, resourcePath: string) {
-                            const outputPath = getAssetOutputPath(url, resourcePath);
-                            return toPublicPath(outputPath);
-                        },
+                    // SVGs used as images, rather than as React components or raw source, and other assets.
+                    // Importing one gives its URL, as it does in Vite.
+                    test: /\.(svg|gif|png|ttf|woff|woff2|xml|ico)$/,
+                    resourceQuery: { not: [/raw/, /react/, /url/] },
+                    type: "asset/resource",
+                    generator: {
+                        // Use a content-based hash in the name so that we can set a long cache
+                        // lifetime for assets while still delivering changes quickly.
+                        filename: (pathData: { filename?: string }): string =>
+                            toPublicPath(
+                                getAssetOutputPath(
+                                    "[name].[contenthash:7][ext]",
+                                    path.resolve(__dirname, pathData.filename!.split("?")[0]),
+                                ),
+                            ),
                     },
-                },
-                {
-                    test: /\.svg$/,
-                    issuer: /\.(pcss|scss|css)$/,
-                    use: [
-                        {
-                            loader: "file-loader",
-                            options: {
-                                esModule: false,
-                                name: "[name].[hash:7].[ext]",
-                                outputPath: getAssetOutputPath,
-                                publicPath: function (url: string, resourcePath: string) {
-                                    // CSS image usages end up in the `bundles/[hash]` output
-                                    // directory, so we adjust the final path to navigate up
-                                    // twice.
-                                    const outputPath = getAssetOutputPath(url, resourcePath);
-                                    return toPublicPath(path.join("../..", outputPath));
-                                },
-                            },
-                        },
-                    ],
-                },
-                {
-                    test: /\.(gif|png|ttf|woff|woff2|xml|ico)$/,
-                    // Use a content-based hash in the name so that we can set a long cache
-                    // lifetime for assets while still delivering changes quickly.
-                    oneOf: [
-                        {
-                            // Assets referenced in CSS files
-                            issuer: /\.(pcss|scss|css)$/,
-                            loader: "file-loader",
-                            options: {
-                                esModule: false,
-                                name: "[name].[hash:7].[ext]",
-                                outputPath: getAssetOutputPath,
-                                publicPath: function (url: string, resourcePath: string) {
-                                    // CSS image usages end up in the `bundles/[hash]` output
-                                    // directory, so we adjust the final path to navigate up
-                                    // twice.
-                                    const outputPath = getAssetOutputPath(url, resourcePath);
-                                    return toPublicPath(path.join("../..", outputPath));
-                                },
-                            },
-                        },
-                        {
-                            // Assets referenced in HTML and JS files
-                            loader: "file-loader",
-                            options: {
-                                esModule: false,
-                                name: "[name].[hash:7].[ext]",
-                                outputPath: getAssetOutputPath,
-                                publicPath: function (url: string, resourcePath: string) {
-                                    const outputPath = getAssetOutputPath(url, resourcePath);
-                                    return toPublicPath(outputPath);
-                                },
-                            },
-                        },
-                    ],
                 },
             ],
         },
@@ -731,6 +676,8 @@ export default (env: string, argv: Record<string, any>): webpack.Configuration =
             filename: "bundles/[fullhash]/[name].js",
             chunkFilename: "bundles/[fullhash]/[name].js",
             webassemblyModuleFilename: "bundles/[fullhash]/[modulehash].wasm",
+            // Assets with no rule of their own, such as those a dependency loads with `new URL(..., import.meta.url)`
+            assetModuleFilename: "[name].[contenthash:7][ext]",
         },
 
         // configuration for the webpack-dev-server
@@ -771,11 +718,11 @@ export default (env: string, argv: Record<string, any>): webpack.Configuration =
  * Merge assets found via CSS and imports into a single tree, while also preserving
  * directories under e.g. `res` or similar.
  *
- * @param url The adjusted name of the file, such as `warning.1234567.svg`.
+ * @param name The name to give the file, such as `[name].[contenthash:7][ext]`.
  * @param resourcePath The absolute path to the source file with unmodified name.
- * @returns The returned paths will look like `img/warning.1234567.svg`.
+ * @returns The returned paths will look like `img/[name].[contenthash:7][ext]`.
  */
-function getAssetOutputPath(url: string, resourcePath: string): string {
+function getAssetOutputPath(name: string, resourcePath: string): string {
     const isKaTeX = resourcePath.includes("KaTeX");
     const isFontSource = resourcePath.includes("@fontsource");
     const mobileGuideAssetsPath = path.join("mobile_guide", "assets");
@@ -823,7 +770,7 @@ function getAssetOutputPath(url: string, resourcePath: string): string {
         // assets loose in each asset type directory.
         outputDir = path.join(outputDir, "KaTeX");
     }
-    return path.join(outputDir, path.basename(url));
+    return path.join(outputDir, name);
 }
 
 /**
