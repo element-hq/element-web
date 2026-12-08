@@ -1477,6 +1477,27 @@ describe("SpaceStore", () => {
         });
     });
 
+    describe("visible rooms", () => {
+        it("works out the client's visible rooms once per room update", async () => {
+            mkSpace(space1, [room1]);
+            const newRoom = mkRoom(room2);
+            // A store of its own, given the room directly, as other stores in this file may also be listening to the
+            // client
+            const updatedStore = new SpaceStore(new MatrixDispatcher(), sdkContext);
+            await setupAsyncStoreWithClient(updatedStore, client);
+            try {
+                vi.mocked(client).getVisibleRooms.mockClear();
+
+                // Each call walks every room's predecessors, so one update should share it between its rebuilds
+                (updatedStore as unknown as { onRoom(room: Room): void }).onRoom(newRoom);
+
+                expect(client.getVisibleRooms).toHaveBeenCalledTimes(1);
+            } finally {
+                updatedStore.destroy();
+            }
+        });
+    });
+
     describe("startup", () => {
         it("does not recompute the spaces for each room of the cached sync replay", async () => {
             // A store started during session restore, before the client has replayed its cached sync
