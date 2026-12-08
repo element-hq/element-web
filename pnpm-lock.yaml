@@ -331,7 +331,7 @@ importers:
         version: 3.59.0
       eslint-plugin-element-call:
         specifier: github:element-hq/element-call#main&path:/eslint
-        version: https://codeload.github.com/element-hq/element-call/tar.gz/56cc722b8336743eaea3adbf02abb1cc57a465bf#path:/eslint
+        version: https://codeload.github.com/element-hq/element-call/tar.gz/47081265452dde1e96c5f64bbbdad53197a0d8ab#path:/eslint
       eslint-plugin-element-web:
         specifier: workspace:*
         version: link:packages/eslint-plugin-element-web
@@ -509,8 +509,8 @@ importers:
         specifier: ^7.12.5
         version: 7.29.16
       '@element-hq/element-call-component':
-        specifier: 0.30.0
-        version: 0.30.0(@vector-im/compound-design-tokens@11.3.0)(@vector-im/compound-web@10.8.0)(react-dom@19.3.1)(react@19.3.1)
+        specifier: 0.30.1
+        version: 0.30.1(@vector-im/compound-design-tokens@11.3.0)(@vector-im/compound-web@10.8.0)(react-dom@19.3.1)(react@19.3.1)
       '@element-hq/element-web-module-api':
         specifier: workspace:*
         version: link:../../packages/module-api
@@ -2822,8 +2822,8 @@ packages:
     engines: {node: '>=14.14'}
     hasBin: true
 
-  '@element-hq/element-call-component@0.30.0':
-    resolution: {integrity: sha512-Yafg74UqWBv6YG6HjkajpS8raWlqUR1CO0N9nTP/P3myBXIPl8Wofna0KzNjINDJCeYMmc/Nk8WvIdEQjWiClQ==}
+  '@element-hq/element-call-component@0.30.1':
+    resolution: {integrity: sha512-ppXsM1sOkfB2HaeNxd0r4idE8PcEr+SRZJS15WgcH3ElShxnaL92dAt+Xtc6OGHjtd/voK9lpwqRndfs7OGOJQ==}
     peerDependencies:
       '@vector-im/compound-design-tokens': ^11.0.0
       '@vector-im/compound-web': ^10.5.0
@@ -8564,8 +8564,8 @@ packages:
     resolution: {integrity: sha512-/veY75JbMK4j1yjvuUxuVsiS/hr/4iHs9FTT6cgTexxdE0Ly/glccBAkloH/DofkjRbZU3bnoj38mOmhkZ0lHw==}
     engines: {node: '>=12'}
 
-  eslint-plugin-element-call@https://codeload.github.com/element-hq/element-call/tar.gz/56cc722b8336743eaea3adbf02abb1cc57a465bf#path:/eslint:
-    resolution: {gitHosted: true, integrity: sha512-GegpM1K4JpXbOEIxZkLsL8r9L/5VrpQ/zAAIqJaEBbbKTsjn5GE6fSbSNJue3aMQoOkQJzwZQaB3/4XaBv/Kwg==, path: /eslint, tarball: https://codeload.github.com/element-hq/element-call/tar.gz/56cc722b8336743eaea3adbf02abb1cc57a465bf}
+  eslint-plugin-element-call@https://codeload.github.com/element-hq/element-call/tar.gz/47081265452dde1e96c5f64bbbdad53197a0d8ab#path:/eslint:
+    resolution: {gitHosted: true, integrity: sha512-9ue8IWslvSgovougPCjW/uK4IEYYkq6Id3stpbyBSNdLqr8IFJ7uaTljyxoHahKvN8g3wsrJlyo9F7u6iQuQsw==, path: /eslint, tarball: https://codeload.github.com/element-hq/element-call/tar.gz/47081265452dde1e96c5f64bbbdad53197a0d8ab}
     version: 0.0.0
 
   eslint-plugin-react-web-api@5.30.7:
@@ -15452,7 +15452,7 @@ snapshots:
       - supports-color
     optional: true
 
-  '@element-hq/element-call-component@0.30.0(@vector-im/compound-design-tokens@11.3.0)(@vector-im/compound-web@10.8.0)(react-dom@19.3.1)(react@19.3.1)':
+  '@element-hq/element-call-component@0.30.1(@vector-im/compound-design-tokens@11.3.0)(@vector-im/compound-web@10.8.0)(react-dom@19.3.1)(react@19.3.1)':
     dependencies:
       '@vector-im/compound-design-tokens': 11.3.0(@types/react@19.3.3)(react@19.3.1)
       '@vector-im/compound-web': 10.8.0(@fontsource/inconsolata@5.3.0)(@fontsource/inter@5.3.0)(@types/react-dom@19.3.0)(@types/react@19.3.3)(@vector-im/compound-design-tokens@11.3.0)(react-dom@19.3.1)(react@19.3.1)
@@ -21220,7 +21220,7 @@ snapshots:
 
   escape-string-regexp@5.0.0: {}
 
-  eslint-plugin-element-call@https://codeload.github.com/element-hq/element-call/tar.gz/56cc722b8336743eaea3adbf02abb1cc57a465bf#path:/eslint: {}
+  eslint-plugin-element-call@https://codeload.github.com/element-hq/element-call/tar.gz/47081265452dde1e96c5f64bbbdad53197a0d8ab#path:/eslint: {}
 
   eslint-plugin-react-web-api@5.30.7(@typescript/typescript6@6.0.2)(eslint@10.12.0)(supports-color@7.2.0)(typescript@7.0.2):
     dependencies:
