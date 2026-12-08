@@ -5,26 +5,23 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
-import { composeStories } from "@storybook/react-vite";
 import { render, screen } from "@test-utils";
 import React from "react";
 import { describe, expect, it } from "vitest";
 
 import { UnknownBodyView } from "./UnknownBodyView";
-import * as stories from "./UnknownBodyView.stories";
-
-const { Default, Multiline } = composeStories(stories);
+import { Default, Multiline } from "./UnknownBodyView.stories";
 
 describe("UnknownBodyView", () => {
     it("renders the default story", () => {
-        const { container } = render(<Default />);
+        const { container } = render(<Default.Component />);
 
         expect(container).toMatchSnapshot();
         expect(screen.getByText("Unsupported message body")).toBeInTheDocument();
     });
 
     it("renders multiline content", () => {
-        const { container } = render(<Multiline />);
+        const { container } = render(<Multiline.Component />);
 
         expect(container).toMatchSnapshot();
         expect(screen.getByText(/with preserved line breaks/)).toBeInTheDocument();

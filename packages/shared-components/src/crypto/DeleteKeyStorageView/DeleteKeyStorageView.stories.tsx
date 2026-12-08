@@ -5,10 +5,10 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../.storybook/preview";
 import React, { type JSX } from "react";
 import { fn } from "storybook/test";
 
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
     DeleteKeyStorageView,
     type DeleteKeyStorageViewActions,
@@ -25,7 +25,7 @@ const DeleteKeyStorageViewWrapperImpl = ({ confirm, cancel, ...snapshotProps }: 
 };
 const DeleteKeyStorageViewWrapper = withViewDocs(DeleteKeyStorageViewWrapperImpl, DeleteKeyStorageView);
 
-const meta = {
+const meta = preview.meta({
     title: "Crypto/DeleteKeyStorageView",
     component: DeleteKeyStorageViewWrapper,
     tags: ["autodocs"],
@@ -43,17 +43,13 @@ const meta = {
             </div>
         ),
     ],
-} satisfies Meta<typeof DeleteKeyStorageViewWrapper>;
+});
+export const Default = meta.story();
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
-
-export const Busy: Story = {
+export const Busy = meta.story({
     args: { busy: true },
-};
+});
 
-export const Failed: Story = {
+export const Failed = meta.story({
     args: { failed: true },
-};
+});

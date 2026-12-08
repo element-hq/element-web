@@ -5,7 +5,6 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
-import { composeStories } from "@storybook/react-vite";
 import { render, screen } from "@test-utils";
 import React from "react";
 import userEvent from "@testing-library/user-event";
@@ -18,9 +17,7 @@ import {
     type MjolnirBodyViewModel,
     type MjolnirBodyViewSnapshot,
 } from "./MjolnirBodyView";
-import * as stories from "./MjolnirBodyView.stories";
-
-const { Default } = composeStories(stories);
+import { Default } from "./MjolnirBodyView.stories";
 
 class TestMjolnirBodyViewModel extends MockViewModel<MjolnirBodyViewSnapshot> implements MjolnirBodyViewActions {
     public constructor(
@@ -33,7 +30,7 @@ class TestMjolnirBodyViewModel extends MockViewModel<MjolnirBodyViewSnapshot> im
 
 describe("MjolnirBodyView", () => {
     it("renders the default story", () => {
-        const { container } = render(<Default />);
+        const { container } = render(<Default.Component />);
 
         expect(container).toMatchSnapshot();
         expect(screen.getByText(/You have ignored this user, so their message is hidden\./)).toBeInTheDocument();

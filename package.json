@@ -43,7 +43,7 @@
         "eslint-plugin-element-call": "github:element-hq/element-call#main&path:/eslint",
         "eslint-plugin-element-web": "workspace:*",
         "eslint-plugin-react-web-api": "^5.28.8",
-        "eslint-plugin-storybook": "^10.6.5",
+        "eslint-plugin-storybook": "^11.0.2",
         "husky": "^9.1.7",
         "knip": "6.51.1",
         "lint-staged": "^17.6.0",

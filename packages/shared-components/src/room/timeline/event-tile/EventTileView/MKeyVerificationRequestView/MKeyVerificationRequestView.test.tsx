@@ -5,20 +5,17 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
-import { composeStories } from "@storybook/react-vite";
 import { render, screen } from "@test-utils";
 import React from "react";
 import { describe, expect, it } from "vitest";
 
 import { MockViewModel } from "../../../../../core/viewmodel";
 import { MKeyVerificationRequestView } from "./MKeyVerificationRequestView";
-import * as stories from "./MKeyVerificationRequestView.stories";
-
-const { Received, SentByMe, WithTimestamp } = composeStories(stories);
+import { Received, SentByMe, WithTimestamp } from "./MKeyVerificationRequestView.stories";
 
 describe("MKeyVerificationRequestView", () => {
     it("renders the Received story", () => {
-        const { container } = render(<Received />);
+        const { container } = render(<Received.Component />);
 
         expect(container).toMatchSnapshot();
         expect(screen.getByText("Alice wants to verify")).toBeInTheDocument();
@@ -26,7 +23,7 @@ describe("MKeyVerificationRequestView", () => {
     });
 
     it("renders the SentByMe story", () => {
-        const { container } = render(<SentByMe />);
+        const { container } = render(<SentByMe.Component />);
 
         expect(container).toMatchSnapshot();
         expect(screen.getByText("You sent a verification request")).toBeInTheDocument();
@@ -34,7 +31,7 @@ describe("MKeyVerificationRequestView", () => {
     });
 
     it("renders a timestamp", () => {
-        const { container } = render(<WithTimestamp />);
+        const { container } = render(<WithTimestamp.Component />);
 
         expect(container).toMatchSnapshot();
         expect(screen.getByText("14:56")).toBeInTheDocument();

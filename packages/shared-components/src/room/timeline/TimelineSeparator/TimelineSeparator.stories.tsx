@@ -5,13 +5,12 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../../.storybook/preview";
 import React from "react";
-
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import TimelineSeparator from "./TimelineSeparator";
 import styles from "./TimelineSeparator.module.css";
 
-const meta = {
+const meta = preview.meta({
     title: "Timeline/Timeline Meta/TimelineSeparator",
     component: TimelineSeparator,
     tags: ["autodocs"],
@@ -19,14 +18,11 @@ const meta = {
         label: "Label Separator",
         children: "Timeline Separator",
     },
-} satisfies Meta<typeof TimelineSeparator>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const WithHtmlChild: Story = {
+export const WithHtmlChild = meta.story({
     args: {
         label: "Custom Label",
         children: (
@@ -35,25 +31,25 @@ export const WithHtmlChild: Story = {
             </h2>
         ),
     },
-};
+});
 
-export const WithDateEvent: Story = {
+export const WithDateEvent = meta.story({
     args: {
         label: "Date Event Separator",
         children: "Wednesday",
     },
-};
+});
 
-export const WithLateEvent: Story = {
+export const WithLateEvent = meta.story({
     args: {
         label: "Late Event Separator",
         children: "Fri, Jan 9, 2026",
     },
-};
+});
 
-export const WithoutChildren: Story = {
+export const WithoutChildren = meta.story({
     args: {
         children: undefined,
         label: "Separator without children",
     },
-};
+});

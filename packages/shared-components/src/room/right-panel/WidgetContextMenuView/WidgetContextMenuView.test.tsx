@@ -9,7 +9,6 @@ import React from "react";
 import { screen, render } from "@test-utils";
 import userEvent from "@testing-library/user-event";
 import { IconButton } from "@vector-im/compound-web";
-import { composeStories } from "@storybook/react-vite";
 import TriggerIcon from "@vector-im/compound-design-tokens/assets/web/icons/overflow-horizontal";
 import { describe, vi, expect, it, afterEach } from "vitest";
 
@@ -18,12 +17,10 @@ import {
     type WidgetContextMenuViewSnapshot,
     WidgetContextMenuView,
 } from "./WidgetContextMenuView";
-import * as stories from "./WidgetContextMenuView.stories.tsx";
+import { Default, OnlyBasicModification } from "./WidgetContextMenuView.stories.tsx";
 import { MockViewModel } from "../../../core/viewmodel/MockViewModel.ts";
 import { I18nApi } from "../../../core/i18n/I18nApi.ts";
 import { I18nContext } from "../../../core/i18n/i18nContext.ts";
-
-const { Default, OnlyBasicModification } = composeStories(stories);
 
 describe("<WidgetContextMenuView />", () => {
     afterEach(() => {
@@ -31,12 +28,12 @@ describe("<WidgetContextMenuView />", () => {
     });
 
     it("renders widget contextmenu with all options", () => {
-        const { container } = render(<Default />);
+        const { container } = render(<Default.Component />);
         expect(container).toMatchSnapshot();
     });
 
     it("renders widget contextmenu without only basic modification", () => {
-        const { container } = render(<OnlyBasicModification />);
+        const { container } = render(<OnlyBasicModification.Component />);
         expect(container).toMatchSnapshot();
     });
 

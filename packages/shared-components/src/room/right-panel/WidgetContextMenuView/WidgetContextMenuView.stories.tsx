@@ -5,12 +5,11 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../../.storybook/preview";
 import React, { type JSX } from "react";
 import { fn } from "storybook/test";
 import { IconButton } from "@vector-im/compound-web";
 import TriggerIcon from "@vector-im/compound-design-tokens/assets/web/icons/overflow-horizontal";
-
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
     type WidgetContextMenuViewActions,
     type WidgetContextMenuViewSnapshot,
@@ -44,7 +43,7 @@ const WidgetContextMenuViewWrapperImpl = ({
 };
 const WidgetContextMenuViewWrapper = withViewDocs(WidgetContextMenuViewWrapperImpl, WidgetContextMenuView);
 
-const meta = {
+const meta = preview.meta({
     title: "Room/WidgetContextMenuView",
     component: WidgetContextMenuViewWrapper,
     tags: ["autodocs"],
@@ -54,9 +53,10 @@ const meta = {
         showRevokeButton: true,
         showDeleteButton: true,
         showSnapshotButton: true,
-        showMoveButtons: [true, true],
+        showMoveButtons: [true, true] as [boolean, boolean],
         canModify: true,
         isMenuOpened: true,
+        userWidget: false,
         trigger: (
             <IconButton size="24px" aria-label="context menu trigger button" inert={true} tabIndex={-1}>
                 <TriggerIcon />
@@ -70,18 +70,15 @@ const meta = {
         onFinished: fn(),
         onMoveButton: fn(),
     },
-} satisfies Meta<typeof WidgetContextMenuViewWrapper>;
+});
 
-export default meta;
-type Story = StoryObj<typeof WidgetContextMenuViewWrapper>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const OnlyBasicModification: Story = {
+export const OnlyBasicModification = meta.story({
     args: {
         showSnapshotButton: false,
-        showMoveButtons: [false, false],
+        showMoveButtons: [false, false] as [boolean, boolean],
         showStreamAudioStreamButton: false,
         showEditButton: false,
     },
-};
+});

@@ -7,38 +7,35 @@
 
 import React from "react";
 import { render } from "@test-utils";
-import { composeStories } from "@storybook/react-vite";
 import { describe, it, expect } from "vitest";
 
-import * as stories from "./ElementCallAppTileView.stories.tsx";
-
-const { Default, WithClassNames, WithOverlay, Hidden } = composeStories(stories);
+import { Default, WithClassNames, WithOverlay, Hidden } from "./ElementCallAppTileView.stories.tsx";
 
 describe("ElementCallAppTileView", () => {
     it("renders the call in a persisted root", () => {
-        const { container } = render(<Default />);
+        const { container } = render(<Default.Component />);
         expect(container).toMatchSnapshot();
     });
 
     it("puts the application's class names on the tile's elements", () => {
-        const { container } = render(<WithClassNames />);
+        const { container } = render(<WithClassNames.Component />);
         expect(container.querySelector(".tile > .persistedWrapper > .body")).not.toBeNull();
         expect(container).toMatchSnapshot();
     });
 
     it("renders the overlay inside the persisted root", () => {
-        const { container, getByTestId } = render(<WithOverlay />);
+        const { container, getByTestId } = render(<WithOverlay.Component />);
         expect(getByTestId("overlay")).toBeInTheDocument();
         expect(container).toMatchSnapshot();
     });
 
     it("renders nothing when there is no call", () => {
-        const { container } = render(<Hidden />);
+        const { container } = render(<Hidden.Component />);
         expect(container).toBeEmptyDOMElement();
     });
 
     it("applies pointerEvents to the call's body", () => {
-        const { container } = render(<WithClassNames pointerEvents="none" />);
+        const { container } = render(<WithClassNames.Component pointerEvents="none" />);
         expect(container.querySelector<HTMLElement>(".body")!.style.pointerEvents).toBe("none");
     });
 });

@@ -5,10 +5,10 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../../.storybook/preview";
 import React, { type JSX } from "react";
 import { fn } from "storybook/test";
 
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ReadMarker, type ReadMarkerProps } from "./ReadMarker";
 
 const ReadMarkerWrapper = ({
@@ -33,7 +33,7 @@ const ReadMarkerWrapper = ({
     );
 };
 
-const meta = {
+const meta = preview.meta({
     title: "Timeline/Timeline Meta/ReadMarker",
     component: ReadMarkerWrapper,
     tags: ["autodocs"],
@@ -53,28 +53,24 @@ const meta = {
         kind: "current",
         showLine: true,
     },
-} satisfies Meta<typeof ReadMarkerWrapper>;
+});
+export const Current = meta.story();
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Current: Story = {};
-
-export const HiddenCurrent: Story = {
+export const HiddenCurrent = meta.story({
     args: {
         showLine: false,
     },
-};
+});
 
 /** The labelled style: a line with the label at its right-hand end. */
-export const Labelled: Story = {
+export const Labelled = meta.story({
     args: {
         label: "New",
     },
-};
+});
 
-export const Ghost: Story = {
+export const Ghost = meta.story({
     args: {
         kind: "ghost",
     },
-};
+});

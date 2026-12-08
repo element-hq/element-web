@@ -5,10 +5,10 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../.storybook/preview";
 import React, { type JSX } from "react";
 import { fn } from "storybook/test";
 
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { GroupView, type GroupViewActions, Panel, Separator } from "..";
 import { useMockedViewModel } from "../../core/viewmodel";
 import { withViewDocs } from "../../../.storybook/withViewDocs";
@@ -37,7 +37,7 @@ const Wrapper = ({ onLeftPanelResized }: GroupViewProps): JSX.Element => {
 
 const GroupViewWrapper = withViewDocs(Wrapper, GroupView);
 
-const meta = {
+const meta = preview.meta({
     title: "Resize/GroupView",
     component: GroupViewWrapper,
     // This is a structural component, so nothing to visually test.
@@ -51,13 +51,9 @@ const meta = {
             url: "https://www.figma.com/design/vlmt46QDdE4dgXDiyBJXqp/ER-33-Left-Panel?node-id=2503-46137&t=d52sHg9vUDKnQS1Y-4",
         },
     },
-} satisfies Meta<typeof GroupViewWrapper>;
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
     decorators: [
         (Story) => (
             <div
@@ -69,4 +65,4 @@ export const Default: Story = {
             </div>
         ),
     ],
-};
+});

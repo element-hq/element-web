@@ -64,14 +64,18 @@ index f2785e2eec5deb7eefb9934b28e185832d9f477c..ed30ff99d09e6a27f4806ddfe4b146ff
  export { toMatchImageSnapshot };
  
 diff --git a/dist/client/snapshot/compare_image_snapshot.mjs b/dist/client/snapshot/compare_image_snapshot.mjs
-index 74913500f7249cb62b8c5238e4bfeba4755aa794..7c8c5a06e2f8450d03e8d811beb4babfe39bf0d7 100644
+index f0e669ff5e9f61b5df591e805fd8f649011060b6..97ee32c6f613a4200334c76532a2111ca894d192 100644
 --- a/dist/client/snapshot/compare_image_snapshot.mjs
 +++ b/dist/client/snapshot/compare_image_snapshot.mjs
-@@ -8,8 +8,9 @@ import { alignImagesToSameSize } from "../image/align_images.mjs";
- import { formatSnapshotPath, prettifyOptions } from "./compare_image_snapshot.logic.mjs";
- import { resolve } from "pathe";
+@@ -1,4 +1,5 @@
  import dedent from "dedent";
 +import { recordArtifact } from "vitest";
+ import { resolve } from "pathe";
+ import { findChangedRegions, formatChangedRegions } from "../../shared/changed_regions.mjs";
+ import { compareImage, getChangedMask } from "../../shared/compare_image.mjs";
+@@ -9,7 +10,7 @@ import { server } from "../external/vitest/vitest_browser_context_proxy.mjs";
+ import { alignImagesToSameSize } from "../image/align_images.mjs";
+ import { formatSnapshotPath, prettifyOptions } from "./compare_image_snapshot.logic.mjs";
  // src/client/snapshot/compare_image_snapshot.ts
 -async function compareImageSnapshot(commands, taskId, info, options) {
 +async function compareImageSnapshot(commands, taskId, info, options, task) {
@@ -126,10 +130,10 @@ index 74913500f7249cb62b8c5238e4bfeba4755aa794..7c8c5a06e2f8450d03e8d811beb4babf
  //# sourceMappingURL=compare_image_snapshot.mjs.map
 \ No newline at end of file
 diff --git a/dist/client/suite/auto_snapshot_matcher.mjs b/dist/client/suite/auto_snapshot_matcher.mjs
-index 501ea470e76fe01b344f045297b19501c74325db..ec48418e8bd82ce7b7a1667f02a33059efbedcc4 100644
+index c45dd9f915c1de7bd1109320d6bda2ac442d9996..2b1ba2a157f3cc5f111e3b033a7017eb9cf2c628 100644
 --- a/dist/client/suite/auto_snapshot_matcher.mjs
 +++ b/dist/client/suite/auto_snapshot_matcher.mjs
-@@ -34,7 +34,7 @@ function autoSnapshotMatcher(commands, expect) {
+@@ -35,7 +35,7 @@ function autoSnapshotMatcher(commands, expect) {
  					if (effectiveFullPage) await matchPageImageSnapshotAction(commands, toTaskId(test), {
  						...options,
  						fullPage: true

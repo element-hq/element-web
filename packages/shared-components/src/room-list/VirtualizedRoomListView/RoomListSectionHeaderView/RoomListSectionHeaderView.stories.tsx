@@ -5,12 +5,12 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../../.storybook/preview";
 import React, { type JSX } from "react";
 import { fn } from "storybook/test";
 import { DragDropProvider } from "@dnd-kit/react";
 import { PointerActivationConstraints, PointerSensor } from "@dnd-kit/dom";
 
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
     RoomListSectionHeaderView,
     type RoomListSectionHeaderViewSnapshot,
@@ -36,7 +36,11 @@ const RoomListSectionHeaderViewWrapperImpl = ({
     roomCountInSection,
     ...rest
 }: RoomListSectionHeaderProps): JSX.Element => {
-    const vm = useMockedViewModel(rest, { onClick, editSection, removeSection });
+    const vm = useMockedViewModel(rest, {
+        onClick,
+        editSection,
+        removeSection,
+    });
     return (
         <RoomListSectionHeaderView
             vm={vm}
@@ -51,7 +55,7 @@ const RoomListSectionHeaderViewWrapperImpl = ({
 };
 const RoomListSectionHeaderViewWrapper = withViewDocs(RoomListSectionHeaderViewWrapperImpl, RoomListSectionHeaderView);
 
-const meta = {
+const meta = preview.meta({
     title: "Room List/RoomListSectionHeaderView",
     component: RoomListSectionHeaderViewWrapper,
     tags: ["autodocs"],
@@ -89,7 +93,11 @@ const meta = {
             <DragDropProvider
                 sensors={[
                     PointerSensor.configure({
-                        activationConstraints: [new PointerActivationConstraints.Distance({ value: 5 })],
+                        activationConstraints: [
+                            new PointerActivationConstraints.Distance({
+                                value: 5,
+                            }),
+                        ],
                     }),
                 ]}
             >
@@ -105,45 +113,41 @@ const meta = {
             url: "https://www.figma.com/design/rTaQE2nIUSLav4Tg3nozq7/Compound-Web-Components?node-id=10657-20703&p=f",
         },
     },
-} satisfies Meta<typeof RoomListSectionHeaderViewWrapper>;
+});
+export const Default = meta.story();
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
-
-export const Collapsed: Story = {
+export const Collapsed = meta.story({
     args: {
         isExpanded: false,
     },
-};
+});
 
-export const LongTitle: Story = {
+export const LongTitle = meta.story({
     args: {
         title: "This is a very long title that should be truncated with an ellipsis",
     },
-};
+});
 
-export const FirstHeader: Story = {
+export const FirstHeader = meta.story({
     args: {
         sectionIndex: 0,
     },
-};
+});
 
-export const LastHeaderCollapsed: Story = {
+export const LastHeaderCollapsed = meta.story({
     args: {
         isExpanded: false,
         sectionIndex: 2,
     },
-};
+});
 
-export const Unread: Story = {
+export const Unread = meta.story({
     args: {
         isUnread: true,
     },
-};
+});
 
-export const WithNotificationDecoration: Story = {
+export const WithNotificationDecoration = meta.story({
     args: {
         isUnread: true,
         notification: {
@@ -160,4 +164,4 @@ export const WithNotificationDecoration: Story = {
         },
         isExpanded: false,
     },
-};
+});

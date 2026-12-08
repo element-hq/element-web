@@ -157,14 +157,14 @@ MyComponent/
 
 #### Regular Component Stories
 
-For regular React components (non-MVVM), create stories by defining a meta object and story variations:
+Stories use the CSF 4 format: create a meta with `preview.meta()` from `.storybook/preview`, and each story with `meta.story()`:
 
 ```tsx
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "../../.storybook/preview";
 import { fn } from "storybook/test";
 import { MyComponent } from "./MyComponent";
 
-const meta = {
+const meta = preview.meta({
     title: "Category/MyComponent",
     component: MyComponent,
     tags: ["autodocs"],
@@ -173,26 +173,33 @@ const meta = {
         label: "Default Label",
         onClick: fn(), // Mock function for tracking interactions
     },
-} satisfies Meta<typeof MyComponent>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 // Default story uses the default args
-export const Default: Story = {};
+export const Default = meta.story();
 
 // Override specific args for variations
-export const WithCustomLabel: Story = {
+export const WithCustomLabel = meta.story({
     args: {
         label: "Custom Label",
     },
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
     args: {
         disabled: true,
     },
-};
+});
+```
+
+Every required prop of the component must be set in the meta's `args` or in each story's `args`.
+
+In unit tests, import the stories and render their `Component`, which applies the preview's decorators:
+
+```tsx
+import { Default } from "./MyComponent.stories";
+
+render(<Default.Component />);
 ```
 
 #### MVVM Component Stories
@@ -200,9 +207,9 @@ export const Disabled: Story = {
 For MVVM components, create a wrapper component that uses `useMockedViewModel` and `withViewDocs`:
 
 ```tsx
+import preview from "../../../.storybook/preview";
 import React, { type JSX } from "react";
 import { fn } from "storybook/test";
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { MyComponentView, type MyComponentViewSnapshot, type MyComponentViewActions } from "./MyComponentView";
 import { useMockedViewModel } from "../../viewmodel";
 import { withViewDocs } from "../../../.storybook/withViewDocs";
@@ -221,8 +228,7 @@ const MyComponentViewWrapperImpl = ({ onAction, ...rest }: MyComponentProps): JS
 // withViewDocs copies the View's JSDoc description onto the wrapper for Storybook autodocs
 const MyComponentViewWrapper = withViewDocs(MyComponentViewWrapperImpl, MyComponentView);
 
-// Must use `satisfies` (not `as` or `: Meta`) to preserve type info for docgen
-const meta = {
+const meta = preview.meta({
     title: "Category/MyComponentView",
     component: MyComponentViewWrapper,
     tags: ["autodocs"],
@@ -233,28 +239,24 @@ const meta = {
         // Action properties (callbacks)
         onAction: fn(),
     },
-} satisfies Meta<typeof MyComponentViewWrapper>;
+});
 
-export default meta;
-type Story = StoryObj<typeof MyComponentViewWrapper>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const Loading: Story = {
+export const Loading = meta.story({
     args: {
         isLoading: true,
     },
-};
+});
 ```
 
 Thanks to this approach, we can directly use primitives in the story arguments instead of a view model object.
 
 > [!IMPORTANT]
-> Three requirements must be met for snapshot field documentation to appear in Storybook's ArgTypes table:
+> Two requirements must be met for snapshot field documentation to appear in Storybook's ArgTypes table:
 >
 > 1. **Named wrapper variable** — the wrapper must be assigned to a named `const` (e.g. `MyComponentViewWrapperImpl`) before being passed to `withViewDocs`, so that `react-docgen-typescript` can extract its props.
 > 2. **`withViewDocs` call** — wraps the wrapper component with the original View to copy the View's JSDoc description.
-> 3. **`satisfies Meta`** — the meta object must use `satisfies Meta<...>` (not `as Meta<...>` or `: Meta<...> =`). Type assertions and annotations erase the inferred component type that docgen relies on.
 
 #### Linking Figma Designs
 
@@ -270,7 +272,7 @@ This package uses [@storybook/addon-designs](https://github.com/storybookjs/addo
 Example with Figma integration:
 
 ```tsx
-const meta = {
+const meta = preview.meta({
     title: "RoomList/RoomListSearchView",
     component: RoomListSearchViewWrapper,
     tags: ["autodocs"],
@@ -283,9 +285,7 @@ const meta = {
             url: "https://www.figma.com/design/vlmt46QDdE4dgXDiyBJXqp/ER-33-Left-Panel?node-id=98-1979",
         },
     },
-} satisfies Meta<typeof RoomListSearchViewWrapper>;
-
-export default meta;
+});
 ```
 
 The Figma design will appear in the "Design" tab in Storybook.
@@ -297,13 +297,12 @@ For utility functions, helpers, and other non-UI exports, create documentation s
 `src/core/utils/humanize.stories.tsx`
 
 ```tsx
+import preview from "../../../.storybook/preview";
 import React from "react";
 import { Markdown } from "@storybook/addon-docs/blocks";
+import humanizeTimeDoc from "../../../typedoc/functions/humanizeTime.md?raw";
 
-import type { Meta } from "@storybook/react-vite";
-import humanizeTimeDoc from "../../typedoc/functions/humanizeTime.md?raw";
-
-const meta = {
+const meta = preview.meta({
     title: "Core/Humanize",
     parameters: {
         docs: {
@@ -316,14 +315,12 @@ const meta = {
         },
     },
     tags: ["autodocs", "skip-test"],
-} satisfies Meta;
-
-export default meta;
+});
 
 // Docs-only story - renders nothing but triggers autodocs
-export const Docs = {
-    render: () => null,
-};
+export const Docs = meta.story({
+    render: () => <></>,
+});
 ```
 
 > [!NOTE]

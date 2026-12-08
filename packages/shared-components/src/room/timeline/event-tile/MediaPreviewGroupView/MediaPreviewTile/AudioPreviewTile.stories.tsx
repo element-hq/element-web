@@ -5,14 +5,14 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../../../../.storybook/preview";
 import React from "react";
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { DocumentIcon, ExpandIcon, DownloadIcon } from "@vector-im/compound-design-tokens/assets/web/icons";
 
 import { AudioPreviewTile } from "./MediaPreviewTile";
 import demoAudio from "../../../../../../static/audioDemo.ogg";
 
-const meta = {
+const meta = preview.meta({
     title: "Room/Timeline/MediaPreviewGroupView/MediaPreviewTile/AudioPreviewTile",
     component: AudioPreviewTile,
     tags: ["autodocs"],
@@ -36,28 +36,24 @@ const meta = {
             url: "https://www.figma.com/design/sI9A2kV2K4xeiyqJsL7Ey3/Links-and-Files?node-id=728-8112",
         },
     },
-} satisfies Meta<typeof AudioPreviewTile>;
+});
 
-export default meta;
+export const Default = meta.story();
 
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
-
-export const ClickableAudio: Story = {
+export const ClickableAudio = meta.story({
     args: {
         audioOnClick: () => {},
     },
-};
+});
 
-export const WithHeaderUrl: Story = {
+export const WithHeaderUrl = meta.story({
     args: {
         headerUrl: "https://example.com/voice-message.mp3",
     },
-};
+});
 
-export const NoButtons: Story = {
+export const NoButtons = meta.story({
     args: {
         buttons: [],
     },
-};
+});

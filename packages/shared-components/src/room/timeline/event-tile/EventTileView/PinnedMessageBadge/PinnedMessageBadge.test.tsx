@@ -6,17 +6,14 @@
  */
 
 import React from "react";
-import { composeStories } from "@storybook/react-vite";
 import { describe, expect, it } from "vitest";
 import { render } from "@test-utils";
 
-import * as stories from "./PinnedMessageBadge.stories";
-
-const { Default } = composeStories(stories);
+import { Default } from "./PinnedMessageBadge.stories";
 
 describe("PinnedMessageBadge", () => {
     it("renders the default badge", () => {
-        const { container } = render(<Default />);
+        const { container } = render(<Default.Component />);
         expect(container).toMatchSnapshot();
     });
 });

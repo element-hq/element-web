@@ -5,15 +5,24 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../../.storybook/preview";
 import React from "react";
 
 import { RichList } from "./RichList";
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { RichItem } from "../RichItem";
 
-const avatar = <div style={{ width: 32, height: 32, backgroundColor: "#ccc", borderRadius: "50%" }} />;
+const avatar = (
+    <div
+        style={{
+            width: 32,
+            height: 32,
+            backgroundColor: "#ccc",
+            borderRadius: "50%",
+        }}
+    />
+);
 
-const meta = {
+const meta = preview.meta({
     title: "Core/RichList",
     component: RichList,
     tags: ["autodocs"],
@@ -36,15 +45,11 @@ const meta = {
             </>
         ),
     },
-} satisfies Meta<typeof RichList>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
-export const Empty: Story = {
+});
+export const Default = meta.story();
+export const Empty = meta.story({
     args: {
         isEmpty: true,
         children: "No items available",
     },
-};
+});

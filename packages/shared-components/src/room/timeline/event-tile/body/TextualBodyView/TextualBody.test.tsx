@@ -6,7 +6,6 @@
  */
 
 import React, { createRef, type MouseEventHandler } from "react";
-import { composeStories } from "@storybook/react-vite";
 import userEvent from "@testing-library/user-event";
 import { render, screen } from "@test-utils";
 import { describe, expect, it, vi } from "vitest";
@@ -22,28 +21,26 @@ import {
     type TextualBodyViewSnapshot,
 } from "./TextualBodyView";
 import * as publicApi from "./index";
-import * as stories from "./TextualBody.stories";
-
-const { Default, Notice, CaptionWithPreview, Emote } = composeStories(stories);
+import { Default, Notice, CaptionWithPreview, Emote } from "./TextualBody.stories";
 
 describe("TextualBodyView", () => {
     it("renders the default message body", () => {
-        const { container } = render(<Default />);
+        const { container } = render(<Default.Component />);
         expect(container).toMatchSnapshot();
     });
 
     it("renders the notice branch", () => {
-        const { container } = render(<Notice />);
+        const { container } = render(<Notice.Component />);
         expect(container).toMatchSnapshot();
     });
 
     it("renders caption messages with url previews", () => {
-        const { container } = render(<CaptionWithPreview />);
+        const { container } = render(<CaptionWithPreview.Component />);
         expect(container).toMatchSnapshot();
     });
 
     it("renders emote messages with annotations", () => {
-        const { container } = render(<Emote />);
+        const { container } = render(<Emote.Component />);
         expect(container).toMatchSnapshot();
     });
 

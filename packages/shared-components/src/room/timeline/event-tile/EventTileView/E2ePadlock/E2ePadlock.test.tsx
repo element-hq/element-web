@@ -6,30 +6,27 @@
  */
 
 import React from "react";
-import { composeStories } from "@storybook/react-vite";
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@test-utils";
 
 import { E2ePadlock, E2ePadlockIcon } from "./E2ePadlock";
-import * as stories from "./E2ePadlock.stories";
-
-const { Normal, Warning, DecryptionFailure } = composeStories(stories);
+import { Normal, Warning, DecryptionFailure } from "./E2ePadlock.stories";
 
 describe("E2ePadlock", () => {
     it("renders a 'Normal' icon", () => {
-        const { container } = render(<Normal />);
+        const { container } = render(<Normal.Component />);
 
         expect(container).toMatchSnapshot();
     });
 
     it("renders a 'Warning' icon", () => {
-        const { container } = render(<Warning />);
+        const { container } = render(<Warning.Component />);
 
         expect(container).toMatchSnapshot();
     });
 
     it("renders a 'DecryptionFailure' icon", () => {
-        const { container } = render(<DecryptionFailure />);
+        const { container } = render(<DecryptionFailure.Component />);
 
         expect(container).toMatchSnapshot();
     });

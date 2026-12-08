@@ -5,10 +5,9 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../../../../.storybook/preview";
 import React, { type JSX } from "react";
 import { fn } from "storybook/test";
-
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useMockedViewModel } from "../../../../../core/viewmodel";
 import { withViewDocs } from "../../../../../../.storybook/withViewDocs";
 import {
@@ -53,7 +52,7 @@ const defaultPreview: ThreadMessagePreviewViewSnapshot = {
     previewTooltip: "Can you review the draft?",
 };
 
-const meta = {
+const meta = preview.meta({
     title: "Timeline/Timeline Event/ThreadSummary",
     component: ThreadSummaryViewWrapper,
     tags: ["autodocs"],
@@ -65,14 +64,11 @@ const meta = {
         narrow: false,
         preview: defaultPreview,
     },
-} satisfies Meta<typeof ThreadSummaryViewWrapper>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const Narrow: Story = {
+export const Narrow = meta.story({
     args: {
         replyCountLabel: "3",
         narrow: true,
@@ -81,15 +77,15 @@ export const Narrow: Story = {
             showDisplayName: false,
         },
     },
-};
+});
 
-export const WithNotification: Story = {
+export const WithNotification = meta.story({
     args: {
         notificationIndicator: "critical",
     },
-};
+});
 
-export const DecryptionFailure: Story = {
+export const DecryptionFailure = meta.story({
     args: {
         preview: {
             ...defaultPreview,
@@ -97,10 +93,10 @@ export const DecryptionFailure: Story = {
             previewTooltip: "Unable to decrypt message",
         },
     },
-};
+});
 
-export const Hidden: Story = {
+export const Hidden = meta.story({
     args: {
         isVisible: false,
     },
-};
+});

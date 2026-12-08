@@ -5,7 +5,6 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
-import { composeStories } from "@storybook/react-vite";
 import type { CDPSession } from "@vitest/browser-playwright";
 import { cdp } from "vitest/browser";
 import { fireEvent, render, screen } from "@test-utils";
@@ -13,29 +12,27 @@ import React from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { ReadMarker } from "./ReadMarker";
-import * as stories from "./ReadMarker.stories";
-
-const { Current, HiddenCurrent, Ghost, Labelled } = composeStories(stories);
+import { Current, HiddenCurrent, Ghost, Labelled } from "./ReadMarker.stories";
 
 describe("ReadMarker", () => {
     it("renders the current read marker", () => {
-        const { container } = render(<Current />);
+        const { container } = render(<Current.Component />);
         expect(container).toMatchSnapshot();
     });
 
     it("renders the hidden current read marker without a line", () => {
-        const { container } = render(<HiddenCurrent />);
+        const { container } = render(<HiddenCurrent.Component />);
         expect(container).toMatchSnapshot();
         expect(container.querySelector("hr")).toBeNull();
     });
 
     it("renders the ghost read marker", () => {
-        const { container } = render(<Ghost />);
+        const { container } = render(<Ghost.Component />);
         expect(container).toMatchSnapshot();
     });
 
     it("renders the labelled read marker", () => {
-        const { container } = render(<Labelled />);
+        const { container } = render(<Labelled.Component />);
         expect(container).toMatchSnapshot();
         expect(screen.getByText("New")).toBeInTheDocument();
         // The line is drawn as the label box's border, so there is no separate <hr>.

@@ -99,6 +99,10 @@ export default defineConfig({
                         instances: [{ browser: "chromium" }],
                         viewport,
                     },
+                    // Storybook's Vitest addon turns off the browser API's write and exec operations unless
+                    // they are set here. vis needs write to save screenshots, and the CDP pointer reset in
+                    // vitest.setup.ts needs both.
+                    api: { allowWrite: true, allowExec: true },
                     setupFiles: [".storybook/vitest.setup.ts"],
                 },
             },

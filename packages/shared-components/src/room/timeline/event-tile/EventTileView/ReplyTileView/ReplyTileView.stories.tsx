@@ -5,10 +5,10 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../../../../.storybook/preview";
 import React, { type JSX } from "react";
 import { fn } from "storybook/test";
 
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type MemberAvatarViewSnapshot } from "../../../../../core/MemberAvatar/MemberAvatarView";
 import { useMockedViewModel } from "../../../../../core/viewmodel";
 import { withViewDocs } from "../../../../../../.storybook/withViewDocs";
@@ -67,7 +67,7 @@ const body = (
     </p>
 );
 
-const meta = {
+const meta = preview.meta({
     title: "Timeline/EventTile/ReplyTileView",
     component: ReplyTileViewWrapper,
     tags: ["autodocs"],
@@ -79,37 +79,33 @@ const meta = {
         showProfile: true,
         body,
     },
-} satisfies Meta<typeof ReplyTileViewWrapper>;
+});
+export const Default = meta.story();
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
-
-export const Inline: Story = {
+export const Inline = meta.story({
     args: {
         inline: true,
         showProfile: false,
         body: "Alice waves hello",
     },
-};
+});
 
-export const Informational: Story = {
+export const Informational = meta.story({
     args: {
         info: true,
         senderName: undefined,
         body: "Alice joined the room",
     },
-};
+});
 
-export const WithoutSender: Story = {
+export const WithoutSender = meta.story({
     args: {
         senderName: undefined,
         body: "A reply without sender presentation",
     },
-};
+});
 
-export const LongEditedReply: Story = {
+export const LongEditedReply = meta.story({
     decorators: [
         (Story) => (
             <div style={{ width: 320 }}>
@@ -128,4 +124,4 @@ export const LongEditedReply: Story = {
             </span>
         ),
     },
-};
+});

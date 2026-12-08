@@ -5,18 +5,15 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
-import { composeStories } from "@storybook/react-vite";
 import { describe, expect, it } from "vitest";
 import React from "react";
 import { render } from "@test-utils";
 
-import * as Stories from "./RoomTombstoneCallTileView.stories";
-
-const { Default } = composeStories(Stories);
+import { Default } from "./RoomTombstoneCallTileView.stories";
 
 describe("RoomTombstoneCallTileView", () => {
     it("renders the tile", () => {
-        const { container } = render(<Default />);
+        const { container } = render(<Default.Component />);
         expect(container).toMatchSnapshot();
     });
 });

@@ -5,23 +5,20 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
-import { composeStories } from "@storybook/react-vite";
 import { render } from "@test-utils";
 import React from "react";
 import { describe, it, expect } from "vitest";
 
-import * as stories from "./Pill.stories";
-
-const { Default, WithoutCloseButton } = composeStories(stories);
+import { Default, WithoutCloseButton } from "./Pill.stories";
 
 describe("Pill", () => {
     it("renders the pill", () => {
-        const { container } = render(<Default />);
+        const { container } = render(<Default.Component />);
         expect(container).toMatchSnapshot();
     });
 
     it("renders the pill without close button", () => {
-        const { container } = render(<WithoutCloseButton />);
+        const { container } = render(<WithoutCloseButton.Component />);
         expect(container).toMatchSnapshot();
     });
 });

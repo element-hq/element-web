@@ -7,15 +7,18 @@
 
 import React from "react";
 import { render, screen } from "@test-utils";
-import { composeStories } from "@storybook/react-vite";
 import { describe, it, expect, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 
-import * as stories from "./SeparatorView.stories";
+import {
+    Default,
+    LeftPanelExpanded,
+    KeyboardFocused,
+    HoverWhenCollapsed,
+    HoverWhenExpanded,
+} from "./SeparatorView.stories";
 import { BaseViewModel } from "../../core/viewmodel";
 import { ResizableGroup, Panel, type ResizerViewSnapshot, SeparatorView, type SeparatorViewActions } from "..";
-
-const { Default, LeftPanelExpanded, KeyboardFocused, HoverWhenCollapsed, HoverWhenExpanded } = composeStories(stories);
 
 class MockViewModel extends BaseViewModel<ResizerViewSnapshot, unknown> implements SeparatorViewActions {
     public constructor(snapshot: ResizerViewSnapshot) {
@@ -42,27 +45,27 @@ function renderPanel(initialSnapshot?: Partial<ResizerViewSnapshot>): MockViewMo
 
 describe("<SeparatorView />", () => {
     it("renders Default story", () => {
-        const { container } = render(<Default />);
+        const { container } = render(<Default.Component />);
         expect(container).toMatchSnapshot();
     });
 
     it("renders LeftPanelExpanded story", () => {
-        const { container } = render(<LeftPanelExpanded />);
+        const { container } = render(<LeftPanelExpanded.Component />);
         expect(container).toMatchSnapshot();
     });
 
     it("renders KeyboardFocused story", () => {
-        const { container } = render(<KeyboardFocused />);
+        const { container } = render(<KeyboardFocused.Component />);
         expect(container).toMatchSnapshot();
     });
 
     it("renders HoverWhenCollapsed story", () => {
-        const { container } = render(<HoverWhenCollapsed />);
+        const { container } = render(<HoverWhenCollapsed.Component />);
         expect(container).toMatchSnapshot();
     });
 
     it("renders HoverWhenExpanded story", () => {
-        const { container } = render(<HoverWhenExpanded />);
+        const { container } = render(<HoverWhenExpanded.Component />);
         expect(container).toMatchSnapshot();
     });
 

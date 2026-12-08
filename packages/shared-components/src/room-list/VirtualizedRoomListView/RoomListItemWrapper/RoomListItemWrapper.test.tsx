@@ -8,12 +8,9 @@
 import React from "react";
 import { render, screen } from "@test-utils";
 import userEvent from "@testing-library/user-event";
-import { composeStories } from "@storybook/react-vite";
 import { describe, it, expect, vi } from "vitest";
 
-import * as stories from "./RoomListItemWrapper.stories";
-
-const { Sections } = composeStories(stories);
+import { Sections } from "./RoomListItemWrapper.stories";
 
 describe("<RoomListItemWrapper /> keyboard re-dispatch", () => {
     it("ArrowLeft on the first room of a section re-dispatches as ArrowUp", async () => {
@@ -21,7 +18,7 @@ describe("<RoomListItemWrapper /> keyboard re-dispatch", () => {
         const onKeyDown = vi.fn();
         render(
             <div onKeyDown={onKeyDown}>
-                <Sections roomIndexInSection={0} isFocused={true} />
+                <Sections.Component roomIndexInSection={0} isFocused={true} />
             </div>,
         );
 
@@ -40,7 +37,7 @@ describe("<RoomListItemWrapper /> keyboard re-dispatch", () => {
         const onKeyDown = vi.fn();
         render(
             <div onKeyDown={onKeyDown}>
-                <Sections roomIndexInSection={2} isFocused={true} />
+                <Sections.Component roomIndexInSection={2} isFocused={true} />
             </div>,
         );
 

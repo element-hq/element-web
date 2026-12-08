@@ -5,15 +5,14 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
+import preview from "../../../../.storybook/preview";
 import React from "react";
-
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { FlatVirtualizedList, type FlatVirtualizedListProps } from "./FlatVirtualizedList";
 import { type VirtualizedListContext } from "../virtualized-list";
 import { items, SimpleItemComponent } from "../story-mock";
 import { getContainerAccessibleProps, getItemAccessibleProps } from "../accessbility";
 
-const meta = {
+const meta = preview.type<{ args: FlatVirtualizedListProps<SimpleItemComponent, undefined> }>().meta({
     title: "Core/FlatVirtualizedList",
     component: FlatVirtualizedList<SimpleItemComponent, undefined>,
     parameters: {
@@ -105,9 +104,6 @@ getItemComponent={(index, item, context, onFocus) => {
         "aria-label": "Flat virtualized list",
         ...getContainerAccessibleProps("listbox"),
     },
-} satisfies Meta<FlatVirtualizedListProps<SimpleItemComponent, undefined>>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
+export const Default = meta.story();

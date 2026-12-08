@@ -5,10 +5,10 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../.storybook/preview";
 import React, { type JSX } from "react";
 import { fn } from "storybook/test";
 
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
     ResizableGroup,
     LeftResizablePanelView,
@@ -24,7 +24,10 @@ import { Flex } from "../../core/utils/Flex";
 type LeftResizablePanelViewProps = ResizerViewSnapshot & LeftResizablePanelViewActions;
 
 const Wrapper = ({ onLeftPanelResize, setPanelHandle, ...snapshot }: LeftResizablePanelViewProps): JSX.Element => {
-    const vm = useMockedViewModel(snapshot, { onLeftPanelResize, setPanelHandle });
+    const vm = useMockedViewModel(snapshot, {
+        onLeftPanelResize,
+        setPanelHandle,
+    });
     return (
         <LeftResizablePanelView vm={vm} minSize="200px" maxSize="400px">
             <Flex align="center" justify="center">
@@ -36,7 +39,7 @@ const Wrapper = ({ onLeftPanelResize, setPanelHandle, ...snapshot }: LeftResizab
 
 const LeftResizablePanelViewWrapper = withViewDocs(Wrapper, LeftResizablePanelView);
 
-const meta = {
+const meta = preview.meta({
     title: "Resize/LeftResizablePanelView",
     component: LeftResizablePanelViewWrapper,
     // This is a structural component, so nothing to visually test.
@@ -47,13 +50,9 @@ const meta = {
         onLeftPanelResize: fn(),
         setPanelHandle: fn(),
     },
-} satisfies Meta<typeof LeftResizablePanelViewWrapper>;
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
     decorators: [
         (Story) => (
             <div
@@ -73,4 +72,4 @@ export const Default: Story = {
             </div>
         ),
     ],
-};
+});
