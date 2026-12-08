@@ -630,8 +630,8 @@ importers:
         specifier: ^1.0.3
         version: 1.0.3
       matrix-js-sdk:
-        specifier: 45.3.0-rc.0
-        version: 45.3.0-rc.0
+        specifier: 45.3.0-rc.1
+        version: 45.3.0-rc.1
       matrix-widget-api:
         specifier: ^1.20.0
         version: 1.20.0
@@ -3491,8 +3491,8 @@ packages:
   '@matrix-org/emojibase-bindings@1.5.0':
     resolution: {integrity: sha512-+W9/ow2Z3iQa7ZOF698PBhwNcgGkn36B5Sr8VDPx8N8CH7+Uw+7TrtbtKPZVdgf4m/THmgmfX40jS5YDBsLaYg==}
 
-  '@matrix-org/matrix-sdk-crypto-wasm@19.0.1':
-    resolution: {integrity: sha512-8KtzFk8xGxUGVVCAK4FWB1poOQoKLzy2Z98iudD7cbaciZ6UIkxivYgMA4/f2z3L0nVSAPiWaBp4mwWv2BBocQ==}
+  '@matrix-org/matrix-sdk-crypto-wasm@19.1.0':
+    resolution: {integrity: sha512-MVK6KQN/Mk19KFGJYL7kjvwlikl0dfjf7GSHrFttgSDQiRXOsVtqk4avzW8VggNZhLTR5JskGHh3t6zLbMmqMw==}
     engines: {node: '>= 18'}
 
   '@matrix-org/seshat-darwin-arm64@6.0.1':
@@ -9677,8 +9677,8 @@ packages:
   matrix-events-sdk@0.0.1:
     resolution: {integrity: sha512-1QEOsXO+bhyCroIe2/A5OwaxHvBm7EsSQ46DEDn8RBIfQwN5HWBpFvyWWR4QY0KHPPnnJdI99wgRiAl7Ad5qaA==}
 
-  matrix-js-sdk@45.3.0-rc.0:
-    resolution: {integrity: sha512-JN2zGOdUDjDqnTkGTbyEg2qpnUbcXiTleddqSAEN+l56bndij9aaSK3GHscmSf3sl6hMuSZe5loFaRVTQn47uA==}
+  matrix-js-sdk@45.3.0-rc.1:
+    resolution: {integrity: sha512-U/dDiuvH09goxg6c5ZnEGK7ZTGhLdMjMGJw+iqkA2jjDv2foQWQFq0+Und3DPDtPJfEMwbav/qVrMC1X91g44w==}
     engines: {node: '>=22.0.0'}
 
   matrix-web-i18n@3.6.0:
@@ -15839,7 +15839,7 @@ snapshots:
       emojibase: 17.0.0
       emojibase-data: 17.0.0(emojibase@17.0.0)
 
-  '@matrix-org/matrix-sdk-crypto-wasm@19.0.1': {}
+  '@matrix-org/matrix-sdk-crypto-wasm@19.1.0': {}
 
   '@matrix-org/seshat-darwin-arm64@6.0.1':
     optional: true
@@ -22197,10 +22197,10 @@ snapshots:
 
   matrix-events-sdk@0.0.1: {}
 
-  matrix-js-sdk@45.3.0-rc.0:
+  matrix-js-sdk@45.3.0-rc.1:
     dependencies:
       '@babel/runtime': 8.0.7
-      '@matrix-org/matrix-sdk-crypto-wasm': 19.0.1
+      '@matrix-org/matrix-sdk-crypto-wasm': 19.1.0
       another-json: 0.2.0
       bs58: 6.0.0
       content-type: 3.1.1
