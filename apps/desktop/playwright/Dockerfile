@@ -10,8 +10,9 @@ WORKDIR /work
 COPY --from=pnpm /opt/pnpm /opt/pnpm
 RUN ln -s /opt/pnpm/pnpm /usr/local/bin/pnpm
 
+# libgl1-mesa-dri is a recommend of xvfb, listed explicitly so Electron keeps software GL under Xvfb
 RUN apt-get update && \
-    apt-get -y install xvfb dbus-x11 && \
+    apt-get -y install --no-install-recommends xvfb dbus-x11 libgl1-mesa-dri && \
     apt-get purge -y --auto-remove && \
     rm -rf /var/lib/apt/lists/* && \
     npm install -g pnpm@latest-11
