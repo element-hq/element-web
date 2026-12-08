@@ -633,7 +633,7 @@ importers:
         version: 1.0.3
       matrix-js-sdk:
         specifier: github:matrix-org/matrix-js-sdk#develop
-        version: https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/3821d897d7c273a43727c09df6d9f6878361b21f
+        version: https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/e034663b60cc361837d74921eb4d1b1d4f0e6cec
       matrix-widget-api:
         specifier: ^1.20.0
         version: 1.20.0
@@ -958,16 +958,16 @@ importers:
         version: 5.0.0(webpack@5.113.0)
       stylelint:
         specifier: ^18.0.0
-        version: 18.1.0
+        version: 18.2.0
       stylelint-config-standard:
         specifier: ^41.0.0
-        version: 41.1.0(stylelint@18.1.0)
+        version: 41.1.0(stylelint@18.2.0)
       stylelint-scss:
         specifier: ^7.0.0
-        version: 7.5.0(stylelint@18.1.0)
+        version: 7.5.0(stylelint@18.2.0)
       stylelint-value-no-unknown-custom-properties:
         specifier: ^6.0.1
-        version: 6.1.1(stylelint@18.1.0)
+        version: 6.1.1(stylelint@18.2.0)
       terser-webpack-plugin:
         specifier: ^5.3.9
         version: 5.6.1(clean-css@5.3.3)(cssnano@7.1.9)(csso@5.0.5)(esbuild@0.28.1)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.34)(uglify-js@3.19.3)(webpack@5.113.0)
@@ -9853,8 +9853,8 @@ packages:
   matrix-events-sdk@0.0.1:
     resolution: {integrity: sha512-1QEOsXO+bhyCroIe2/A5OwaxHvBm7EsSQ46DEDn8RBIfQwN5HWBpFvyWWR4QY0KHPPnnJdI99wgRiAl7Ad5qaA==}
 
-  matrix-js-sdk@https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/3821d897d7c273a43727c09df6d9f6878361b21f:
-    resolution: {gitHosted: true, integrity: sha512-cqEPXOvE1Ctof2uaGqjq/rrdvFT68MN1QCGepJFblqWBvRreoMxUX5MmWeUxlteJhgkVn8/OKlFfIzcQAEDz/A==, tarball: https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/3821d897d7c273a43727c09df6d9f6878361b21f}
+  matrix-js-sdk@https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/e034663b60cc361837d74921eb4d1b1d4f0e6cec:
+    resolution: {gitHosted: true, integrity: sha512-/WeTs1XU5hjAGv9vZt+ldTRYOeTjg4d78E59jSlceaM7nNbdgPdAh1bYjuCwVkVqoJCYooMKoSJDDjf6P7GNKg==, tarball: https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/e034663b60cc361837d74921eb4d1b1d4f0e6cec}
     version: 45.2.0
     engines: {node: '>=22.0.0'}
 
@@ -11989,8 +11989,8 @@ packages:
     peerDependencies:
       stylelint: '>=16'
 
-  stylelint@18.1.0:
-    resolution: {integrity: sha512-QbF/IY7KY6lZRhYU/vmPU1KYxc71wgkXdgeptqzTh3lbnZps6WHaskfPjpL6Fh4JaCzwkKKitVcMrpfQTSwwPA==}
+  stylelint@18.2.0:
+    resolution: {integrity: sha512-QTXlfi4m+jnei3ZgWOk4NqtLdCXEGNaM8MYAu9mCx+f+WrXJXL6qZiM9mA/GU8ZFZLZry/8vxFwPJTBVcy5MfQ==}
     engines: {node: ^22.22.2 || ^24.15.0 || >=26.0.0}
     hasBin: true
 
@@ -22725,7 +22725,7 @@ snapshots:
 
   matrix-events-sdk@0.0.1: {}
 
-  matrix-js-sdk@https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/3821d897d7c273a43727c09df6d9f6878361b21f:
+  matrix-js-sdk@https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/e034663b60cc361837d74921eb4d1b1d4f0e6cec:
     dependencies:
       '@babel/runtime': 8.0.7
       '@matrix-org/matrix-sdk-crypto-wasm': 19.1.0
@@ -25359,16 +25359,16 @@ snapshots:
       postcss: 8.5.34
       postcss-selector-parser: 7.2.1
 
-  stylelint-config-recommended@19.0.0(stylelint@18.1.0):
+  stylelint-config-recommended@19.0.0(stylelint@18.2.0):
     dependencies:
-      stylelint: 18.1.0
+      stylelint: 18.2.0
 
-  stylelint-config-standard@41.1.0(stylelint@18.1.0):
+  stylelint-config-standard@41.1.0(stylelint@18.2.0):
     dependencies:
-      stylelint: 18.1.0
-      stylelint-config-recommended: 19.0.0(stylelint@18.1.0)
+      stylelint: 18.2.0
+      stylelint-config-recommended: 19.0.0(stylelint@18.2.0)
 
-  stylelint-scss@7.5.0(stylelint@18.1.0):
+  stylelint-scss@7.5.0(stylelint@18.2.0):
     dependencies:
       '@csstools/css-calc': 3.4.4(@csstools/css-parser-algorithms@4.0.3)(@csstools/css-tokenizer@4.0.3)
       '@csstools/css-parser-algorithms': 4.0.3(@csstools/css-tokenizer@4.0.3)
@@ -25381,15 +25381,15 @@ snapshots:
       postcss-resolve-nested-selector: 0.1.7
       postcss-selector-parser: 7.2.1
       postcss-value-parser: 4.2.0
-      stylelint: 18.1.0
+      stylelint: 18.2.0
 
-  stylelint-value-no-unknown-custom-properties@6.1.1(stylelint@18.1.0):
+  stylelint-value-no-unknown-custom-properties@6.1.1(stylelint@18.2.0):
     dependencies:
       postcss-value-parser: 4.2.0
       resolve: 1.22.13
-      stylelint: 18.1.0
+      stylelint: 18.2.0
 
-  stylelint@18.1.0:
+  stylelint@18.2.0:
     dependencies:
       '@csstools/css-calc': 3.4.4(@csstools/css-parser-algorithms@4.0.3)(@csstools/css-tokenizer@4.0.3)
       '@csstools/css-parser-algorithms': 4.0.3(@csstools/css-tokenizer@4.0.3)
