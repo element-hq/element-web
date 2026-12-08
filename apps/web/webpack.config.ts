@@ -198,7 +198,15 @@ export default (env: string, argv: Record<string, any>): webpack.Configuration =
                               "widgets/element-call/",
                           ],
                       }),
-                      new CssMinimizerPlugin(),
+                      new CssMinimizerPlugin({
+                          // Already minified by Element Call's build process, as for the TerserPlugin above
+                          exclude: /widgets\/element-call\//,
+                          minimizerOptions: {
+                              // postcss-calc cannot parse some of Element Call's rules, such as
+                              // `max(var(--cpd-space-4x), calc((100cqw - 900px) / 3))`, and warns
+                              preset: ["default", { calc: false }],
+                          },
+                      }),
                   ]
                 : [],
 
@@ -268,6 +276,14 @@ export default (env: string, argv: Record<string, any>): webpack.Configuration =
                     // a dependency is an expression". The branch never runs on the main thread, where the
                     // component runs, so the warning is noise: this rule stops webpack treating it as critical.
                     test: /element-call-component[\\/]dist[\\/]element-call\.js$/,
+                    parser: { exprContextCritical: false },
+                },
+                {
+                    // maplibre-gl can `import()` URLs it is given at runtime (an RTL text plugin, extra worker scripts)
+                    // and works out a default worker URL. Webpack cannot resolve these and warns "Critical dependency:
+                    // the request of a dependency is an expression". We give it the worker URL ourselves (see
+                    // utils/location/maplibre.ts) and use neither of the others, so the warning is noise.
+                    test: /maplibre-gl[\\/]dist[\\/]maplibre-gl(-worker)?\.mjs$/,
                     parser: { exprContextCritical: false },
                 },
                 {
