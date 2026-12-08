@@ -194,9 +194,7 @@ exports[`PollCreateDialog > renders a blank poll 1`] = `
           >
             Add option
           </div>
-          <h2
-            class="mx_PollCreateDialog_maxSelectionsHeading"
-          >
+          <h2>
             Votes allowed per person
           </h2>
           <div
@@ -511,9 +509,7 @@ exports[`PollCreateDialog > renders a question and some options 1`] = `
           >
             Add option
           </div>
-          <h2
-            class="mx_PollCreateDialog_maxSelectionsHeading"
-          >
+          <h2>
             Votes allowed per person
           </h2>
           <div
@@ -786,9 +782,7 @@ exports[`PollCreateDialog > renders info from a previous event 1`] = `
           >
             Add option
           </div>
-          <h2
-            class="mx_PollCreateDialog_maxSelectionsHeading"
-          >
+          <h2>
             Votes allowed per person
           </h2>
           <div
