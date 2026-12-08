@@ -431,6 +431,33 @@ describe("RoomView", () => {
 
             expect(ref.current!.state.initialEventId).toBe(event.getId());
         });
+
+        it("keeps the right panel opened while the initial event is fetched", async () => {
+            const fetched = mkMessage({ room: room.roomId, user: "@bob:example.org", msg: "Fetched", event: true });
+            let resolveFetch!: (event: MatrixEvent) => void;
+            vi.spyOn(EventUtils, "fetchInitialEvent").mockImplementation(
+                () => new Promise((resolve) => (resolveFetch = resolve)),
+            );
+            await mountRoomView();
+
+            // Follow a link to an event the room view has to fetch, and open the room info meanwhile
+            await act(() =>
+                stores.roomViewStore.viewRoom({
+                    action: Action.ViewRoom,
+                    room_id: room.roomId,
+                    event_id: fetched.getId(),
+                    metricsTrigger: undefined,
+                }),
+            );
+            act(() => stores.rightPanelStore.setCard({ phase: RightPanelPhases.RoomSummary }, true, room.roomId));
+            room.getUnfilteredTimelineSet().addLiveEvent(fetched, { addToState: false });
+            await act(async () => {
+                resolveFetch(fetched);
+                await flushPromises();
+            });
+
+            expect(screen.getByTestId("right-panel")).toBeTruthy();
+        });
     });
 
     describe("enableReadReceiptsAndMarkersOnActivity", () => {

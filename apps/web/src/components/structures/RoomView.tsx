@@ -670,7 +670,6 @@ export class RoomView extends React.Component<IRoomProps, IRoomState> {
             mainSplitContentType: room ? this.getMainSplitContentType(room) : undefined,
             initialEventId: undefined, // default to clearing this, will get set later in the method if needed
             isInitialEventHighlighted: false, // likewise
-            showRightPanel: roomId ? this.context.rightPanelStore.isOpenForRoom(roomId) : false,
             promptAskToJoin: promptAskToJoin,
         };
 
@@ -812,6 +811,9 @@ export class RoomView extends React.Component<IRoomProps, IRoomState> {
             // Ensure the right panel timeline is open to show the linked event
             this.context.rightPanelStore.setCard({ phase: RightPanelPhases.Timeline }, true, room.roomId);
         }
+
+        // Read the right panel last, as it can change while the initial event is fetched above
+        newState.showRightPanel ??= roomId ? this.context.rightPanelStore.isOpenForRoom(roomId) : false;
 
         this.setState(newState as IRoomState);
         // At this point, newState.roomId could be null (e.g. the alias might not
