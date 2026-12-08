@@ -35,6 +35,8 @@ import { LatestRtcNotificationEventStore } from "../stores/LatestRtcNotification
 import { DocumentPipStore } from "../stores/DocumentPipStore";
 import RoomListStoreV3 from "../stores/room-list-v3/RoomListStoreV3.ts";
 import { RoomScrollStateStore } from "../stores/RoomScrollStateStore";
+import { MultiSelectInstanceStore } from "../stores/multi-select/MultiSelectInstanceStore";
+import SettingsStore from "../settings/SettingsStore";
 
 /**
  * A class which (mostly) lazily initialises stores as and when they are requested, ensuring they remain
@@ -88,6 +90,7 @@ export class SDKContextClass {
     protected _LatestRtcNotificationEventStore?: LatestRtcNotificationEventStore;
     protected _DocumentPipStore?: DocumentPipStore;
     protected _RoomScrollStateStore?: RoomScrollStateStore;
+    protected _MultiSelectInstanceStore?: MultiSelectInstanceStore;
 
     // Kept so that test contexts can stop listening to the dispatcher
     protected dispatcherRef?: string;
@@ -251,6 +254,21 @@ export class SDKContextClass {
     public get roomScrollStateStore(): RoomScrollStateStore {
         this._RoomScrollStateStore ??= new RoomScrollStateStore();
         return this._RoomScrollStateStore;
+    }
+
+    /**
+     * The store that creates each timeline's multi-select instance, or null while the `feature_multi_select_forward`
+     * Labs flag is off. The store is only created once the flag is on. If the flag is turned off afterwards, the store
+     * is kept (instances already created still need it) but no longer handed out; turning the flag on again returns
+     * the same store. Owners watch the flag themselves to create or dispose their instance.
+     */
+    public get multiSelectInstanceStore(): MultiSelectInstanceStore | null {
+        if (!SettingsStore.getValue("feature_multi_select_forward")) return null;
+        if (!this._MultiSelectInstanceStore) {
+            this._MultiSelectInstanceStore = new MultiSelectInstanceStore();
+            void this._MultiSelectInstanceStore.start();
+        }
+        return this._MultiSelectInstanceStore;
     }
 
     public onLoggedOut(): void {
