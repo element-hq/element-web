@@ -49,8 +49,8 @@ catalog:
     # nx
     nx: 24.1.1
     # oxc
-    oxfmt: 0.80.0
-    oxlint: 1.95.0
+    oxfmt: 0.81.0
+    oxlint: 1.96.0
     oxlint-tsgolint: 7.0.2009
 
 catalogs:
