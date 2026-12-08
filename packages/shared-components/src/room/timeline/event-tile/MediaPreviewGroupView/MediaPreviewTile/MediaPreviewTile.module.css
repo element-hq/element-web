@@ -28,7 +28,12 @@
     align-items: stretch;
 
     .sideButtons {
+        display: flex;
+        align-items: center;
+        gap: var(--cpd-space-2x);
         align-self: flex-start;
-        margin: var(--cpd-space-3x);
+        margin: var(--cpd-space-2x);
+        /* Sit in the text's end padding, so the buttons do not narrow the text. */
+        margin-inline-start: calc(-1 * var(--cpd-space-2x));
     }
 }

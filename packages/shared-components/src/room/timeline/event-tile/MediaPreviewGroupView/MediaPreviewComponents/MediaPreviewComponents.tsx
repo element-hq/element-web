@@ -110,14 +110,16 @@ export function Buttons({ buttons }: { buttons: Array<MediaPreviewEntryButton> }
 }
 
 /**
- * Close button in the top right corner of a tile.
+ * Close button of a tile.
+ * @param onDismiss - Called when the button is clicked.
+ * @param inline - Lay the button out with the tile's other buttons instead of in its top right corner.
  */
-export function DismissButton({ onDismiss }: { onDismiss: () => void }): JSX.Element {
+export function DismissButton({ onDismiss, inline }: { onDismiss: () => void; inline?: boolean }): JSX.Element {
     const { translate: _t } = useI18n();
 
     return (
         <IconButton
-            className={styles.dismissButton}
+            className={inline ? undefined : styles.dismissButton}
             kind="secondary"
             size="28px"
             onClick={onDismiss}

@@ -181,6 +181,22 @@ describe("MediaPreviewTile", () => {
             expect(onDismiss).toHaveBeenCalledTimes(1);
         });
 
+        it("sits after the other buttons in the side layout", () => {
+            render(
+                <MediaPreviewTile
+                    {...textProps}
+                    layout="side"
+                    buttons={[{ label: "Expand", icon: <svg />, onClick: vi.fn() }]}
+                    onDismiss={vi.fn()}
+                />,
+            );
+
+            const close = screen.getByRole("button", { name: "Close preview" });
+            const expand = screen.getByRole("button", { name: "Expand" });
+            expect(close.parentElement).toBe(expand.parentElement?.parentElement);
+            expect(expand.compareDocumentPosition(close) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        });
+
         it("is also offered in the stacked layout", () => {
             render(<MediaPreviewTile {...textProps} onDismiss={vi.fn()} />);
 

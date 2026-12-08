@@ -32,20 +32,26 @@ export interface MediaPreviewTileProps extends MediaPreviewGroupEntryBase {
 
 export function MediaPreviewTile(props: MediaPreviewTileProps): JSX.Element {
     const buttons = props.buttons && props.buttons.length !== 0 && <Buttons buttons={props.buttons} />;
-    const dismiss = props.onDismiss && <DismissButton onDismiss={props.onDismiss} />;
-    // The modifier makes the text keep clear of the dismiss button.
-    const dismissable = { [styles.tileDismissable]: props.onDismiss !== undefined };
 
     if (props.layout === "side") {
+        // The close button sits in the row with the other buttons, so they cannot overlap.
         return (
-            <div className={classNames(styles.tile, styles.tileSide, dismissable)}>
+            <div className={classNames(styles.tile, styles.tileSide)}>
                 {props.children}
                 <TextContent {...props} />
-                {buttons && <div className={styles.sideButtons}>{buttons}</div>}
-                {dismiss}
+                {(buttons || props.onDismiss) && (
+                    <div className={styles.sideButtons}>
+                        {buttons}
+                        {props.onDismiss && <DismissButton onDismiss={props.onDismiss} inline />}
+                    </div>
+                )}
             </div>
         );
     }
+
+    const dismiss = props.onDismiss && <DismissButton onDismiss={props.onDismiss} />;
+    // The modifier makes the text keep clear of the dismiss button.
+    const dismissable = { [styles.tileDismissable]: props.onDismiss !== undefined };
 
     return (
         <div
