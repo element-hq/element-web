@@ -1,6 +1,8 @@
 name: Move pull requests asking for review to the relevant project
 on:
-    pull_request_target:
+    # Privilege escalation necessary to access ELEMENT_BOT_TOKEN for PRs from forks
+    # 🚨 We must not execute any checked out code here.
+    pull_request_target: # zizmor: ignore[dangerous-triggers]
         types: [review_requested]
 
 permissions: {} # Uses ELEMENT_BOT_TOKEN instead
