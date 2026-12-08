@@ -366,19 +366,7 @@ export default defineConfig({
                 ],
 
                 // This would be good to apply globally in the future
-                "react/forbid-elements": [
-                    "error",
-                    {
-                        forbid: [
-                            { element: "h1", message: "Use Compound <Heading> instead" },
-                            { element: "h2", message: "Use Compound <Heading> instead" },
-                            { element: "h3", message: "Use Compound <Heading> instead" },
-                            { element: "h4", message: "Use Compound <Heading> instead" },
-                            { element: "h5", message: "Use Compound <Heading> instead" },
-                            { element: "h6", message: "Use Compound <Heading> instead" },
-                        ],
-                    },
-                ],
+                "element-web/no-raw-heading": "error",
             },
         },
         {
@@ -625,7 +613,7 @@ export default defineConfig({
 
                 "react/jsx-no-constructed-context-values": "off",
                 "react/no-array-index-key": "off",
-                "react/forbid-elements": "off",
+                "element-web/no-raw-heading": "off",
                 "typescript/no-extraneous-class": "off",
                 "no-new": "off",
                 "react/iframe-missing-sandbox": "off",
