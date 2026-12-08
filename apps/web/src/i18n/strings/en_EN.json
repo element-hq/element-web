@@ -4069,7 +4069,6 @@
         "capability": {
             "always_on_screen_generic": "Remain on your screen while running",
             "always_on_screen_viewing_another_room": "Remain on your screen when viewing another room, when running",
-            "any_room": "The above, but in any room you are joined or invited to as well",
             "byline_empty_state_key": "with an empty state key",
             "byline_state_key": "with state key %(stateKey)s",
             "capability": "The <b>%(capability)s</b> capability",
@@ -4228,7 +4227,6 @@
             "send_text_messages_this_room": "Send text messages as you in this room",
             "share_live_location_active_room": "Share your live location in your active room",
             "share_live_location_this_room": "Share your live location in this room",
-            "specific_room": "The above, but in <Room /> as well",
             "start_end_calls_active_room": "Start and end calls in your active room",
             "start_end_calls_this_room": "Start and end calls in this room",
             "start_polls_active_room": "Start polls as you in your active room",
@@ -4240,6 +4238,8 @@
             "upgrade_room_active_room": "Upgrade your active room",
             "upgrade_room_this_room": "Upgrade this room",
             "upload_file": "Upload files to the media repository",
+            "use_in_any_room": "Use these permissions in any room you are joined or invited to",
+            "use_in_specific_room": "Use these permissions in <Room /> as well",
             "user_directory_search": "Search the user directory",
             "vote_in_polls_active_room": "Vote in polls as you in your active room",
             "vote_in_polls_this_room": "Vote in polls as you in this room"

@@ -14,6 +14,7 @@ import {
     type WidgetCapabilitiesPromptViewActions,
     type WidgetCapabilitiesPromptViewSnapshot,
 } from "./WidgetCapabilitiesPromptView";
+import { CapabilityGroup } from "./CapabilityGroup";
 import { useMockedViewModel } from "../../core/viewmodel";
 import { withViewDocs } from "../../../.storybook/withViewDocs";
 
@@ -39,42 +40,80 @@ const meta = {
     component: WidgetCapabilitiesPromptViewWrapper,
     tags: ["autodocs"],
     args: {
-        capabilities: [
+        groups: [
             {
-                id: "org.matrix.msc2762.receive.state_event:m.room.topic",
-                label: "See when the topic changes in this room",
-                approved: true,
+                id: CapabilityGroup.RoomSettings,
+                capabilities: [
+                    {
+                        id: "org.matrix.msc2762.send.state_event:m.room.power_levels",
+                        label: "Change the permissions of users in this room",
+                        highRisk: true,
+                        approved: true,
+                    },
+                    {
+                        id: "org.matrix.msc2762.receive.state_event:m.room.topic",
+                        label: "See when the topic changes in this room",
+                        approved: true,
+                    },
+                ],
             },
             {
-                id: "org.matrix.msc2762.send.event:net.widget_echo",
-                label: (
-                    <>
-                        Send <strong>net.widget_echo</strong> events as you in this room
-                    </>
-                ),
-                approved: true,
+                id: CapabilityGroup.Rooms,
+                capabilities: [
+                    {
+                        id: "org.matrix.msc2762.timeline:*",
+                        label: "Use these permissions in any room you are joined or invited to",
+                        highRisk: true,
+                        approved: true,
+                    },
+                ],
             },
             {
-                id: "org.matrix.msc2762.receive.state_event:org.example.state#@alice:example.com",
-                label: (
-                    <>
-                        See <strong>org.example.state</strong> events posted to this room
-                    </>
-                ),
-                description: (
-                    <>
-                        with state key <code>@alice:example.com</code>
-                    </>
-                ),
-                approved: true,
+                id: CapabilityGroup.Messages,
+                capabilities: [
+                    {
+                        id: "org.matrix.msc2762.send.event:m.room.message#m.text",
+                        label: "Send text messages as you in this room",
+                        approved: true,
+                    },
+                    {
+                        id: "org.matrix.msc2762.receive.event:m.room.message",
+                        label: "See messages posted to this room",
+                        approved: true,
+                    },
+                ],
             },
             {
-                id: "org.matrix.msc2762.timeline:*",
-                label: "The above, but in any room you are joined or invited to as well",
-                approved: true,
+                id: CapabilityGroup.Other,
+                capabilities: [
+                    {
+                        id: "org.matrix.msc2762.send.event:net.widget_echo",
+                        label: (
+                            <>
+                                Send <strong>net.widget_echo</strong> events as you in this room
+                            </>
+                        ),
+                        approved: true,
+                    },
+                    {
+                        id: "org.matrix.msc2762.receive.state_event:org.example.state#@alice:example.com",
+                        label: (
+                            <>
+                                See <strong>org.example.state</strong> events posted to this room
+                            </>
+                        ),
+                        description: (
+                            <>
+                                with state key <code>@alice:example.com</code>
+                            </>
+                        ),
+                        approved: true,
+                    },
+                ],
             },
         ],
         rememberSelection: true,
+        brand: "Element",
         toggleCapability: fn(),
         setRememberSelection: fn(),
         approve: fn(),
@@ -97,9 +136,12 @@ export const Default: Story = {};
 
 export const SomeDeclined: Story = {
     args: {
-        capabilities: meta.args.capabilities.map((capability, index) => ({
-            ...capability,
-            approved: index % 2 === 0,
+        groups: meta.args.groups.map((group) => ({
+            ...group,
+            capabilities: group.capabilities.map((capability, index) => ({
+                ...capability,
+                approved: index % 2 === 0,
+            })),
         })),
     },
 };

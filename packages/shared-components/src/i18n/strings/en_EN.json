@@ -440,7 +440,16 @@
         "capabilities_dialog": {
             "content_starting_text": "This widget would like to:",
             "decline_all_permission": "Decline All",
-            "remember_selection": "Remember my selection for this widget"
+            "group_calls": "Calls",
+            "group_general": "General",
+            "group_messages": "Messages",
+            "group_other": "Other",
+            "group_other_description": "%(brand)s cannot determine the sensitivity of the following actions.",
+            "group_people": "People",
+            "group_room_settings": "Room settings",
+            "group_rooms": "Rooms",
+            "remember_selection": "Remember my selection for this widget",
+            "sensitive": "Sensitive"
         },
         "context_menu": {
             "move_left": "Move left",

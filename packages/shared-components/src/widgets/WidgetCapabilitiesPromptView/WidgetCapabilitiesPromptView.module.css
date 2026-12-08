@@ -14,6 +14,12 @@
     margin: 0;
 }
 
+.groupHeading,
+.groupDescription {
+    color: var(--cpd-color-text-secondary);
+    margin: 0;
+}
+
 .footer {
     flex-wrap: wrap;
     margin-top: var(--cpd-space-4x);
