@@ -200,49 +200,28 @@ describe("UrlPreviewFetcher", () => {
     });
 
     describe("asking for the MSC4448 site logo", () => {
-        it.each([
-            ["stable", "org.matrix.msc4448.stable", { include: "matrix:site_logo" }, "matrix:site_logo"],
-            ["unstable", "org.matrix.msc4448", { msc4448_include: "msc4448:site_logo" }, "msc4448:site_logo"],
-        ])(
-            "should call the preview endpoint directly when the server supports the %s MSC4448 names",
-            async (_kind, feature, param, field) => {
-                const { fetcher, client } = getFetcher();
-                client.doesServerSupportUnstableFeature.mockImplementation(async (name: string) => name === feature);
-                client.http.authedRequest.mockResolvedValue({
-                    ...BASIC_PREVIEW_OGDATA,
-                    [field]: "mxc://example.org/logo",
-                });
-                // eslint-disable-next-line no-restricted-properties
-                client.mxcUrlToHttp.mockImplementation((url: string) => `https://example.org/${url.split("/").pop()}`);
-
-                const preview = await fetcher.fetchPreview("https://example.org/page#section", true);
-
-                expect(client.http.authedRequest).toHaveBeenCalledWith(
-                    "GET",
-                    "/media/preview_url",
-                    { url: "https://example.org/page", ts: "0", ...param },
-                    undefined,
-                    expect.objectContaining({ prefix: "/_matrix/client/v1" }),
-                );
-                expect(client.getUrlPreview).not.toHaveBeenCalled();
-                expect(preview?.siteIcon).toBe("https://example.org/logo");
-            },
-        );
-
-        it("should ask with the stable MSC4448 names when the server supports both", async () => {
+        it("should call the preview endpoint directly when the server supports MSC4448", async () => {
             const { fetcher, client } = getFetcher();
             client.doesServerSupportUnstableFeature.mockResolvedValue(true);
-            client.http.authedRequest.mockResolvedValue(BASIC_PREVIEW_OGDATA);
+            client.http.authedRequest.mockResolvedValue({
+                ...BASIC_PREVIEW_OGDATA,
+                "msc4448:site_logo": "mxc://example.org/logo",
+            });
+            // eslint-disable-next-line no-restricted-properties
+            client.mxcUrlToHttp.mockImplementation((url: string) => `https://example.org/${url.split("/").pop()}`);
 
-            await fetcher.fetchPreview("https://example.org/page", true);
+            const preview = await fetcher.fetchPreview("https://example.org/page#section", true);
 
+            expect(client.doesServerSupportUnstableFeature).toHaveBeenCalledWith("org.matrix.msc4448");
             expect(client.http.authedRequest).toHaveBeenCalledWith(
                 "GET",
                 "/media/preview_url",
-                { url: "https://example.org/page", ts: "0", include: "matrix:site_logo" },
+                { url: "https://example.org/page", ts: "0", msc4448_include: "msc4448:site_logo" },
                 undefined,
-                expect.anything(),
+                expect.objectContaining({ prefix: "/_matrix/client/v1" }),
             );
+            expect(client.getUrlPreview).not.toHaveBeenCalled();
+            expect(preview?.siteIcon).toBe("https://example.org/logo");
         });
 
         it("should use the sdk's getUrlPreview when the MSC4448 check fails", async () => {
