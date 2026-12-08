@@ -33,6 +33,8 @@ export const MIN_IMAGE_SIZE_BYTES = 8192;
 
 /** MSC4448: Preview URL site logos, see https://github.com/matrix-org/matrix-spec-proposals/pull/4448 */
 const UNSTABLE_MSC4448_SITE_LOGO = "org.matrix.msc4448";
+/** Servers send this when they use the stable MSC4448 names but aren't on the new spec version yet. */
+const STABLE_MSC4448_SITE_LOGO = "org.matrix.msc4448.stable";
 
 /**
  * Handles fetching and parsing URL previews.
@@ -167,9 +169,10 @@ export class UrlPreviewFetcher {
         let image: UrlPreview["image"];
         let siteIcon: string | undefined;
 
-        // MSC4448: a site logo the server identified as such beats guessing one from the image size.
-        if (typeof response["msc4448:site_logo"] === "string" && loadMedia) {
-            siteIcon = mediaFromMxc(response["msc4448:site_logo"], this.client).srcHttp ?? undefined;
+        // MSC4448: if the server gives us a site logo, use it. It's better than guessing from the image size.
+        const siteLogo = response["matrix:site_logo"] ?? response["msc4448:site_logo"];
+        if (typeof siteLogo === "string" && loadMedia) {
+            siteIcon = mediaFromMxc(siteLogo, this.client).srcHttp ?? undefined;
         }
 
         if (typeof response["og:image"] === "string" && loadMedia) {
@@ -213,16 +216,23 @@ export class UrlPreviewFetcher {
     }
 
     /**
-     * Whether the server advertises MSC4448 site logos. A failure to find out is no reason to go without
-     * previews altogether, so it counts as unsupported.
+     * The query parameter that asks for MSC4448 site logos, or undefined if the server doesn't support them.
+     * If the check fails, we treat it as unsupported so previews still work.
      */
-    private async supportsSiteLogo(): Promise<boolean> {
+    private async getSiteLogoParam(): Promise<Record<string, string> | undefined> {
+        // Try the stable names first, then the unstable ones.
+        // TODO: once MSC4448 is in a spec version, check for that version too and drop the unstable names.
         try {
-            return await this.client.doesServerSupportUnstableFeature(UNSTABLE_MSC4448_SITE_LOGO);
+            if (await this.client.doesServerSupportUnstableFeature(STABLE_MSC4448_SITE_LOGO)) {
+                return { include: "matrix:site_logo" };
+            }
+            if (await this.client.doesServerSupportUnstableFeature(UNSTABLE_MSC4448_SITE_LOGO)) {
+                return { msc4448_include: "msc4448:site_logo" };
+            }
         } catch (error) {
             logger.debug("Could not check for MSC4448 support, not asking for site logos: ", error);
-            return false;
         }
+        return undefined;
     }
 
     /**
@@ -232,7 +242,8 @@ export class UrlPreviewFetcher {
      * @param link The URL to preview.
      */
     private async getUrlPreview(link: string): Promise<IPreviewUrlResponse> {
-        if (!(await this.supportsSiteLogo())) {
+        const siteLogoParam = await this.getSiteLogoParam();
+        if (!siteLogoParam) {
             return this.client.getUrlPreview(link, this.previewRequestTs);
         }
         // As the sdk does: bucket the timestamp to the minute, and drop the fragment as it cannot affect the preview.
@@ -242,7 +253,7 @@ export class UrlPreviewFetcher {
         return this.client.http.authedRequest<IPreviewUrlResponse>(
             Method.Get,
             "/media/preview_url",
-            { url: url.toString(), ts: ts.toString(), msc4448_include: "msc4448:site_logo" },
+            { url: url.toString(), ts: ts.toString(), ...siteLogoParam },
             undefined,
             { prefix: ClientPrefix.V1, priority: "low" },
         );
