@@ -402,9 +402,6 @@ importers:
       electron-store:
         specifier: ^12.0.0
         version: 12.0.0
-      electron-window-state:
-        specifier: ^5.0.3
-        version: 5.0.3
       minimist:
         specifier: ^1.2.6
         version: 1.2.8
@@ -8292,10 +8289,6 @@ packages:
 
   electron-to-chromium@1.5.495:
     resolution: {integrity: sha512-dZcmtNbDI5oeT9uP9Z+D7h/H5C1mvBewDTLgZgo9WgyPmqOXSt2cmoCK99evPygUOn9lyXZ4w0Eb8APrkBjqBA==}
-
-  electron-window-state@5.0.3:
-    resolution: {integrity: sha512-1mNTwCfkolXl3kMf50yW3vE2lZj0y92P/HYWFBrb+v2S/pCka5mdwN3cagKm458A7NjndSwijynXgcLWRodsVg==}
-    engines: {node: '>=8.0.0'}
 
   electron-winstaller@5.4.0:
     resolution: {integrity: sha512-bO3y10YikuUwUuDUQRM4KfwNkKhnpVO7IPdbsrejwN9/AABJzzTQ4GeHwyzNSrVO+tEH3/Np255a3sVZpZDjvg==}
@@ -20610,11 +20603,6 @@ snapshots:
       type-fest: 5.10.0
 
   electron-to-chromium@1.5.495: {}
-
-  electron-window-state@5.0.3:
-    dependencies:
-      jsonfile: 4.0.0
-      mkdirp: 0.5.6
 
   electron-winstaller@5.4.0(supports-color@8.1.1):
     dependencies:
