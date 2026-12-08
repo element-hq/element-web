@@ -326,7 +326,7 @@ importers:
         version: 5.1.2(vitest@5.1.2)
       cronstrue:
         specifier: ^3.38.0
-        version: 3.61.0
+        version: 3.63.0
       eslint-plugin-element-call:
         specifier: github:element-hq/element-call#main&path:/eslint
         version: https://codeload.github.com/element-hq/element-call/tar.gz/1edb89a7c481092e0a9ae9c30e37fe9075d57438#path:/eslint
@@ -631,7 +631,7 @@ importers:
         version: 1.0.3
       matrix-js-sdk:
         specifier: github:matrix-org/matrix-js-sdk#develop
-        version: https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/3b0b33a1f126f6c193fd03ea9591c53381eba2cb
+        version: https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/349dc803c92fb006f9fd79e565b653bd9f582b96
       matrix-widget-api:
         specifier: ^1.20.0
         version: 1.20.0
@@ -7671,8 +7671,8 @@ packages:
     resolution: {integrity: sha512-piICUB6ei4IlTv1+653yq5+KoqfBYmj9bw6LqXoOneTMDXk5nM1qt12mFW1caG3LlJXEKW1Bp0WggEmIfQB34g==}
     engines: {node: '>= 14'}
 
-  cronstrue@3.61.0:
-    resolution: {integrity: sha512-wROgOTlRM+uF3JlWdLt29/YyOuV0F/3jY6rZxvlP7esTZkKTimGcC3D9mChxMqt3wESKyBnMiGPPTpEH8H3wwQ==}
+  cronstrue@3.63.0:
+    resolution: {integrity: sha512-dN+QQHOdUTmUTUkBfpRByrw+3qF5XpwfUpeY4SRwKd5ViqnHafMMNUS5NT5ww06h5y7FbvfwNWnsgclflxPmzQ==}
     hasBin: true
 
   cross-dirname@0.1.0:
@@ -9677,8 +9677,8 @@ packages:
   matrix-events-sdk@0.0.1:
     resolution: {integrity: sha512-1QEOsXO+bhyCroIe2/A5OwaxHvBm7EsSQ46DEDn8RBIfQwN5HWBpFvyWWR4QY0KHPPnnJdI99wgRiAl7Ad5qaA==}
 
-  matrix-js-sdk@https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/3b0b33a1f126f6c193fd03ea9591c53381eba2cb:
-    resolution: {gitHosted: true, integrity: sha512-5qpkRME2XPz5GX1MCbRMq5B+FPUl6FAyPsv0o2+PT/fwa/HD8FrG5k8N5waEmQ3N0OV8+i6ZQioPBbaIs8tmQA==, tarball: https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/3b0b33a1f126f6c193fd03ea9591c53381eba2cb}
+  matrix-js-sdk@https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/349dc803c92fb006f9fd79e565b653bd9f582b96:
+    resolution: {gitHosted: true, integrity: sha512-2I3Qz8IamXgePztMatZy2R5GtRk7cvexmLyCFC20zhFl+Kt5NLzAs9SdP1hv1fgTshWtKCQGeSJQkyY8DNu+SA==, tarball: https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/349dc803c92fb006f9fd79e565b653bd9f582b96}
     version: 45.2.0
     engines: {node: '>=22.0.0'}
 
@@ -19899,7 +19899,7 @@ snapshots:
       crc-32: 1.2.2
       readable-stream: 4.8.0
 
-  cronstrue@3.61.0: {}
+  cronstrue@3.63.0: {}
 
   cross-dirname@0.1.0:
     optional: true
@@ -22193,7 +22193,7 @@ snapshots:
 
   matrix-events-sdk@0.0.1: {}
 
-  matrix-js-sdk@https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/3b0b33a1f126f6c193fd03ea9591c53381eba2cb:
+  matrix-js-sdk@https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/349dc803c92fb006f9fd79e565b653bd9f582b96:
     dependencies:
       '@babel/runtime': 8.0.7
       '@matrix-org/matrix-sdk-crypto-wasm': 19.1.0
