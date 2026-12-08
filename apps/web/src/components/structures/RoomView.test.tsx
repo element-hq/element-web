@@ -779,8 +779,8 @@ describe("RoomView", () => {
     });
 
     describe("following a link to an edit or a reaction", () => {
-        /** Link to an edit or a reaction of a thread reply that the room view has to fetch. */
-        async function followLinkToRelation(relType: RelationType) {
+        /** Open a link to an edit or a reaction of a thread reply that the room view has to fetch. */
+        async function linkToRelation(relType: RelationType, { replyFound = true } = {}) {
             vi.spyOn(room, "getMyMembership").mockReturnValue(KnownMembership.Join);
             const rootEvent = mkEvent({
                 event: true,
@@ -807,7 +807,7 @@ describe("RoomView", () => {
             const fetch = vi
                 .spyOn(EventUtils, "fetchInitialEvent")
                 .mockImplementation(async (client, roomId, eventId) =>
-                    eventId === relation.getId() ? relation : reply,
+                    eventId === relation.getId() ? relation : replyFound ? reply : null,
                 );
             const dispatch = vi.spyOn(defaultDispatcher, "dispatch");
 
@@ -820,7 +820,6 @@ describe("RoomView", () => {
                     metricsTrigger: undefined,
                 }),
             );
-            await mountRoomView();
             return { reply, relation, fetch, dispatch };
         }
 
@@ -828,7 +827,8 @@ describe("RoomView", () => {
             ["an edit", RelationType.Replace],
             ["a reaction", RelationType.Annotation],
         ])("opens the thread at the reply %s applies to", async (_, relType) => {
-            const { reply, dispatch } = await followLinkToRelation(relType);
+            const { reply, dispatch } = await linkToRelation(relType);
+            await mountRoomView();
 
             await waitFor(() =>
                 expect(dispatch).toHaveBeenCalledWith(
@@ -837,10 +837,21 @@ describe("RoomView", () => {
             );
         });
 
+        it("opens the edit itself if the message it applies to can't be loaded", async () => {
+            const { relation } = await linkToRelation(RelationType.Replace, { replyFound: false });
+            // The edit is in the room's timeline, so the timeline can load at it
+            room.getUnfilteredTimelineSet().addLiveEvent(relation, { addToState: false });
+            const ref = createRef<RoomView>();
+            await mountRoomView(ref);
+
+            expect(ref.current!.state.initialEventId).toBe(relation.getId());
+        });
+
         it("opens the edit itself when hidden events are shown, as it has its own tile then", async () => {
             await SettingsStore.setValue("showHiddenEventsInTimeline", null, SettingLevel.DEVICE, true);
             try {
-                const { reply, relation, fetch } = await followLinkToRelation(RelationType.Replace);
+                const { reply, relation, fetch } = await linkToRelation(RelationType.Replace);
+                await mountRoomView();
 
                 await waitFor(() =>
                     expect(fetch).toHaveBeenCalledWith(expect.anything(), room.roomId, relation.getId()),

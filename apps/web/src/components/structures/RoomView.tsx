@@ -711,11 +711,15 @@ export class RoomView extends React.Component<IRoomProps, IRoomState> {
                     ? initialEvent.relationEventId
                     : undefined;
             if (appliesToId) {
-                initialEventId = appliesToId;
-                initialEvent = room?.findEventById(appliesToId);
-                if (!initialEvent && this.context.client && roomId) {
-                    initialEvent = (await fetchInitialEvent(this.context.client, roomId, appliesToId)) ?? undefined;
+                let appliesTo = room?.findEventById(appliesToId);
+                if (!appliesTo && this.context.client && roomId) {
+                    appliesTo = (await fetchInitialEvent(this.context.client, roomId, appliesToId)) ?? undefined;
                     if (this.unmounted) return;
+                }
+                // If that message can't be loaded, open at the edit or the reaction itself
+                if (appliesTo) {
+                    initialEventId = appliesToId;
+                    initialEvent = appliesTo;
                 }
             }
 
