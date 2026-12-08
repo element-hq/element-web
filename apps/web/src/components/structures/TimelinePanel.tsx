@@ -778,7 +778,11 @@ class TimelinePanel extends React.Component<IProps, IState> {
         }
     };
 
-    public canResetTimeline = (): boolean => this.messagePanel?.current?.isAtBottom() === true;
+    public canResetTimeline = (): boolean => {
+        const messagePanel = this.messagePanel?.current;
+        // Before the message panel mounts, treat it as at the bottom if we loaded the live end, as onRoomTimeline does
+        return messagePanel ? messagePanel.isAtBottom() === true : this.loadedAtLiveEnd;
+    };
 
     private onRoomRedaction = (ev: MatrixEvent, room: Room): void => {
         if (this.unmounted) return;
