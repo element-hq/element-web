@@ -147,6 +147,9 @@ export default (env: string, argv: Record<string, any>): webpack.Configuration =
             // Previously we used a different extraction plugin that did this magic for us, but
             // now we need to consider that the CSS needs to be bundled up together.
             splitChunks: {
+                // The default ("async"), except for the recorder worklet: an AudioWorkletGlobalScope cannot load
+                // further chunks, so everything the worklet uses has to stay in its own chunk.
+                chunks: (chunk: webpack.Chunk): boolean => !chunk.canBeInitial() && chunk.name !== "recorder.worklet",
                 cacheGroups: {
                     styles: {
                         name: "styles",
@@ -250,6 +253,13 @@ export default (env: string, argv: Record<string, any>): webpack.Configuration =
         ignoreWarnings: [/Failed to parse source map/],
 
         module: {
+            parser: {
+                javascript: {
+                    // Build `audioWorklet.addModule(new URL(..., import.meta.url))` targets as their own chunks, like
+                    // workers (https://github.com/webpack/webpack.js.org/issues/6869)
+                    worker: ["*context.audioWorklet.addModule()", "..."],
+                },
+            },
             rules: [
                 {
                     // The Element Call component bundles MediaPipe (background blur), whose WASM loader has an
@@ -423,22 +433,6 @@ export default (env: string, argv: Record<string, any>): webpack.Configuration =
                                     "local-plugins": true,
                                 }),
                             },
-                        },
-                    ],
-                },
-                {
-                    // Ideally we should use the built-in worklet support in Webpack 5 with the syntax
-                    // described in https://github.com/webpack/webpack.js.org/issues/6869. However, this
-                    // doesn't currently appear to work with our public path setup. So we handle this
-                    // with a custom loader instead.
-                    test: /RecorderWorklet\.ts$/,
-                    type: "javascript/auto",
-                    use: [
-                        {
-                            loader: path.join(__dirname, "recorder-worklet-loader.cjs"),
-                        },
-                        {
-                            loader: "babel-loader",
                         },
                     ],
                 },

@@ -73,7 +73,6 @@ export default {
                 "!scripts/**!",
                 "!src/test/**!",
                 "!playwright/**!",
-                "!recorder-worklet-loader.cjs!",
                 "!src/**/*-{mock,mocks,snapshot,actions}.*!",
             ],
             ignoreDependencies: [
