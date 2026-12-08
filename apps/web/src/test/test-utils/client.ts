@@ -185,6 +185,7 @@ export const mockClientMethodsCrypto = (): Partial<
     return {
         isKeyBackupKeyStored: vi.fn(),
         secretStorage: {
+            getKey: vi.fn().mockResolvedValue(null),
             hasKey: vi.fn(),
             isStored: vi.fn().mockResolvedValue(null),
             getDefaultKeyId: vi.fn().mockResolvedValue(null),
