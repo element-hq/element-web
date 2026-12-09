@@ -18,7 +18,7 @@ import { BugReportEndpointURLLocal } from "../IConfigOptions";
 const RAGESHAKE_URL = "https://logs.example.org/logtome";
 
 describe("mxSendRageshake", () => {
-    let prevLogger: ConsoleLogger;
+    let prevLogger: ConsoleLogger | undefined;
     beforeEach(() => {
         fetchMock.mockGlobal();
         SdkConfig.put({ bug_report_endpoint_url: RAGESHAKE_URL });

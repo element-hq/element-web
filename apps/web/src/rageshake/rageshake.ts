@@ -503,18 +503,19 @@ export function init(setUpPersistence = true): Promise<void> {
     if (window.mx_rage_initPromise) {
         return window.mx_rage_initPromise;
     }
-    window.mx_rage_logger = new ConsoleLogger();
-    window.mx_rage_logger.monkeyPatch(window.console);
-    logUncaughtErrors(window, window.mx_rage_logger);
+    const consoleLogger = new ConsoleLogger();
+    window.mx_rage_logger = consoleLogger;
+    consoleLogger.monkeyPatch(window.console);
+    logUncaughtErrors(window, consoleLogger);
 
     // Workers have their own console, so they send their lines here to be stored with ours.
     listenForWorkerLogs(({ source, level, line }) => {
-        window.mx_rage_logger.log(level, `[${source}]`, line);
+        window.mx_rage_logger?.log(level, `[${source}]`, line);
     });
 
     // log unhandled rejections in the rageshake
     window.addEventListener("unhandledrejection", (event) => {
-        window.mx_rage_logger.log("error", `Unhandled promise rejection: ${event.reason}`);
+        window.mx_rage_logger?.log("error", `Unhandled promise rejection: ${event.reason}`);
     });
 
     if (setUpPersistence) {
@@ -545,17 +546,20 @@ export function tryInitStorage(): Promise<void> {
     } catch {}
 
     if (indexedDB) {
-        window.mx_rage_store = new IndexedDBLogStore(indexedDB, window.mx_rage_logger);
-        window.mx_rage_initStoragePromise = window.mx_rage_store.connect();
+        // init() sets up the logger before storage is configured
+        const store = new IndexedDBLogStore(indexedDB, window.mx_rage_logger!);
+        window.mx_rage_store = store;
+        const initStoragePromise = store.connect();
+        window.mx_rage_initStoragePromise = initStoragePromise;
 
         // Fire off a task in the background which will clean up old logs in the store
-        void window.mx_rage_initStoragePromise.then(() => {
-            window.mx_rage_store.consume().catch((e) => {
+        void initStoragePromise.then(() => {
+            store.consume().catch((e) => {
                 logger.error("Error cleaning up rageshake store", e);
             });
         });
 
-        return window.mx_rage_initStoragePromise;
+        return initStoragePromise;
     }
     window.mx_rage_initStoragePromise = Promise.resolve();
     return window.mx_rage_initStoragePromise;

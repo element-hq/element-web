@@ -73,11 +73,11 @@ declare global {
     function setTimeout(handler: TimerHandler, timeout: number, ...args: any[]): number;
 
     interface Window {
-        // The rageshake logger and log store, set up by `rageshake.ts`
-        mx_rage_logger: ConsoleLogger;
-        mx_rage_initPromise: Promise<void>;
-        mx_rage_initStoragePromise: Promise<void>;
-        mx_rage_store: IndexedDBLogStore;
+        // The rageshake logger and log store, set up by `rageshake.ts`. Unset until rageshake is initialised.
+        mx_rage_logger?: ConsoleLogger;
+        mx_rage_initPromise?: Promise<void>;
+        mx_rage_initStoragePromise?: Promise<void>;
+        mx_rage_store?: IndexedDBLogStore;
         mxSendRageshake: (text: string, withLogs?: boolean) => Promise<void>;
         matrixLogger: typeof logger;
         matrixChat?: MatrixChat;
