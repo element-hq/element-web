@@ -15,7 +15,6 @@
     "action": {
         "accept": "קבל",
         "add": "הוספה",
-        "approve": "אישור",
         "back": "אחורה",
         "cancel": "ביטול",
         "change": "שנה",
@@ -2287,9 +2286,6 @@
     "widget": {
         "added_by": "ישומון נוסף על ידי",
         "capabilities_dialog": {
-            "content_starting_text": "יישומון זה רוצה:",
-            "decline_all_permission": "סרב להכל",
-            "remember_Selection": "זכור את הבחירה שלי עבור יישומון זה",
             "title": "אשר הרשאות יישומון"
         },
         "capability": {

@@ -9,14 +9,14 @@ Please see LICENSE files in the repository root for full details.
 // @vitest-environment happy-dom
 
 import { vi, describe, it, expect, onTestFinished } from "vitest";
-import { type MatrixClient } from "matrix-js-sdk/src/matrix";
+import { type MatrixClient, SyncState } from "matrix-js-sdk/src/matrix";
 import { flushPromises } from "test-utils";
 
 import { VoiceRecordingStore } from "./VoiceRecordingStore";
 import { MatrixClientPeg } from "../MatrixClientPeg";
 import { VoiceMessageRecording } from "../audio/VoiceMessageRecording";
 
-const stubClient = {} as unknown as MatrixClient;
+const stubClient = { getSyncState: () => SyncState.Syncing } as unknown as MatrixClient;
 vi.spyOn(MatrixClientPeg, "get").mockReturnValue(stubClient);
 
 describe("VoiceRecordingStore", () => {

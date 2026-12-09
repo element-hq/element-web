@@ -142,7 +142,7 @@ describe("usePresence", () => {
         ["online", Presence.Online],
         ["offline", Presence.Offline],
         ["unavailable", Presence.Away],
-        ["busy", Presence.Busy],
+        ["org.matrix.msc3026.busy", null],
     ])("returns correct presence for user with '%s' presence state", (presenceStr, expectedPresence) => {
         user.presence = presenceStr;
         const { result } = renderHook(() => usePresence(room, member));
