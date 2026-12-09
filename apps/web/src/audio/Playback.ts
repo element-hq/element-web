@@ -54,6 +54,9 @@ export class Playback extends EventEmitter implements IDestroyable, PlaybackInte
     private waveformObservable = new SimpleObservable<number[]>();
     private readonly clock: PlaybackClock;
     private readonly fileSize: number;
+    private destroyed = false;
+    // The audio file. Undefined once the playback is destroyed.
+    private buf?: ArrayBuffer;
 
     /**
      * Creates a new playback instance from a buffer.
@@ -61,13 +64,11 @@ export class Playback extends EventEmitter implements IDestroyable, PlaybackInte
      * @param {number[]} seedWaveform Optional seed waveform to present until the proper waveform
      * can be calculated. Contains values between zero and one, inclusive.
      */
-    public constructor(
-        private buf: ArrayBuffer,
-        seedWaveform = DEFAULT_WAVEFORM,
-    ) {
+    public constructor(buf: ArrayBuffer, seedWaveform = DEFAULT_WAVEFORM) {
         super();
         // Capture the file size early as reading the buffer will result in a 0-length buffer left behind
-        this.fileSize = this.buf.byteLength;
+        this.buf = buf;
+        this.fileSize = buf.byteLength;
         this.context = createAudioContext();
         this.resampledWaveform = arrayFastResample(seedWaveform ?? DEFAULT_WAVEFORM, PLAYBACK_WAVEFORM_SAMPLES);
         this.thumbnailWaveform = arrayFastResample(seedWaveform ?? DEFAULT_WAVEFORM, THUMBNAIL_WAVEFORM_SAMPLES);
@@ -131,25 +132,52 @@ export class Playback extends EventEmitter implements IDestroyable, PlaybackInte
         // are aware of the final clock position before the user triggered an unload.
         // The audio context and decoded buffer are released here as the playback can outlive its
         // component
+        this.destroyed = true;
         this.stop()
             .finally(() => this.context.close())
             .catch((e) => logger.warn("Failed to close audio context", e));
-        this.audioBuf = undefined;
+        this.releaseMedia();
         this.removeAllListeners();
         this.clock.destroy();
         this.waveformObservable.close();
-        if (this.element) {
-            this.element.removeEventListener("ended", this.onPlaybackEnd);
-            URL.revokeObjectURL(this.element.src);
-            this.element.remove();
-        }
+    }
+
+    /**
+     * Drops every reference to the audio data: the source node, the decoded buffer, the input
+     * buffer and the media element.
+     */
+    private releaseMedia(): void {
+        // The source node keeps its own reference to the decoded buffer
+        this.source?.disconnect();
+        this.source?.removeEventListener("ended", this.onPlaybackEnd);
+        this.source = undefined;
+        this.audioBuf = undefined;
+        this.buf = undefined;
+        this.releaseElement();
+    }
+
+    /**
+     * Unloads the media element and drops the reference to it.
+     */
+    private releaseElement(): void {
+        if (!this.element) return;
+        this.element.removeEventListener("ended", this.onPlaybackEnd);
+        this.element.pause();
+        URL.revokeObjectURL(this.element.src);
+        // Removing the source and calling load() is what makes the element unload its media
+        this.element.removeAttribute("src");
+        this.element.load();
+        this.element.remove();
+        this.element = undefined;
     }
 
     public async prepare(): Promise<void> {
         // don't attempt to decode the media again
-        // AudioContext.decodeAudioData detaches the array buffer `this.buf`
+        // AudioContext.decodeAudioData detaches the array buffer it is given
         // meaning it cannot be re-read
-        if (this.state !== PlaybackState.Decoding) {
+        // A destroyed playback has released its buffer and must not load anything again
+        const buf = this.buf;
+        if (this.state !== PlaybackState.Decoding || this.destroyed || !buf) {
             return;
         }
 
@@ -163,21 +191,34 @@ export class Playback extends EventEmitter implements IDestroyable, PlaybackInte
         // audio buffer in memory, as that can balloon to far greater than the input buffer's
         // byte length.
         // A long audio file but with a huge compression can still be a problem when decoded by taking too much memory.
-        if (this.buf.byteLength > 5 * 1024 * 1024 || this.clock.durationSeconds > 5 * 60) {
+        if (buf.byteLength > 5 * 1024 * 1024 || this.clock.durationSeconds > 5 * 60) {
             logger.log("Audio file too large or long: processing through <audio /> element");
             this.element = document.createElement("AUDIO") as HTMLAudioElement;
             const deferred = Promise.withResolvers<unknown>();
             this.element.onloadeddata = deferred.resolve;
             this.element.onerror = deferred.reject;
-            this.element.src = URL.createObjectURL(new Blob([this.buf]));
-            await deferred.promise; // make sure the audio element is ready for us
-        } else {
+            // Fired when destroy() unloads the element before it has loaded. Without it we would wait forever.
+            this.element.onabort = deferred.resolve;
+            this.element.src = URL.createObjectURL(new Blob([buf]));
+            try {
+                await deferred.promise; // make sure the audio element is ready for us
+            } catch (e) {
+                this.releaseElement();
+                if (this.destroyed) return;
+                throw e;
+            }
+        }
+
+        if (!this.element && !this.destroyed) {
             // decodeAudioData detaches the buffer it is given, so the copy the fallback needs has
             // to be taken before we call it rather than inside the error handler.
-            const fallbackBuf = this.buf.slice(0);
+            const fallbackBuf = buf.slice(0);
             try {
-                this.audioBuf = await this.context.decodeAudioData(this.buf);
+                this.audioBuf = await this.context.decodeAudioData(buf);
             } catch (e) {
+                // Decoding fails when destroy() closes the context. Nothing was loaded, and
+                // there is no point in trying the fallback.
+                if (this.destroyed) return;
                 logger.error("Error decoding recording:", e);
                 logger.warn("Trying to re-encode to WAV instead...");
 
@@ -186,6 +227,8 @@ export class Playback extends EventEmitter implements IDestroyable, PlaybackInte
                     const wav = await decodeOgg(fallbackBuf);
                     this.audioBuf = await this.context.decodeAudioData(wav);
                 } catch (e) {
+                    // Nobody is left to show the error to
+                    if (this.destroyed) return;
                     logger.error("Error decoding recording:", e);
                     throw e;
                 }
@@ -193,9 +236,18 @@ export class Playback extends EventEmitter implements IDestroyable, PlaybackInte
 
             // Update the waveform to the real waveform once we have channel data to use. We don't
             // exactly trust the user-provided waveform to be accurate...
-            this.resampledWaveform = await PlaybackEncoder.instance.getPlaybackWaveform(
-                this.audioBuf.getChannelData(0),
-            );
+            // A destroyed playback has nothing to show it on.
+            if (!this.destroyed) {
+                this.resampledWaveform = await PlaybackEncoder.instance.getPlaybackWaveform(
+                    this.audioBuf.getChannelData(0),
+                );
+            }
+        }
+
+        // destroy() ran while we were loading: release what was loaded since then
+        if (this.destroyed) {
+            this.releaseMedia();
+            return;
         }
 
         this.waveformObservable.update(this.resampledWaveform);
@@ -215,6 +267,7 @@ export class Playback extends EventEmitter implements IDestroyable, PlaybackInte
     };
 
     public async play(): Promise<void> {
+        if (this.destroyed) return; // the audio is released and the context closed
         // We can't restart a buffer source, so we need to create a new one if we hit the end
         if (this.state === PlaybackState.Stopped) {
             this.disconnectSource();
@@ -272,6 +325,7 @@ export class Playback extends EventEmitter implements IDestroyable, PlaybackInte
     }
 
     public async skipTo(timeSeconds: number): Promise<void> {
+        if (this.destroyed) return; // the audio is released and the context closed
         // Dev note: this function talks a lot about clock desyncs. There is a clock running
         // independently to the audio context and buffer so that accurate human-perceptible
         // time can be exposed. The PlaybackClock class has more information, but the short
