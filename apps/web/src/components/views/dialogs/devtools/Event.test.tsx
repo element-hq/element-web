@@ -98,6 +98,68 @@ describe("<EventEditor />", () => {
         const content = getByLabelText("Event Content") as HTMLTextAreaElement;
         expect(JSON.parse(content.value)).not.toHaveProperty("m.url_previews");
         expect(JSON.parse(content.value)).not.toHaveProperty("com.beeper.linkpreviews");
+        expect(JSON.parse(content.value)).not.toHaveProperty("format");
+        expect(JSON.parse(content.value)).not.toHaveProperty("formatted_body");
+        expect(JSON.parse(content.value)["m.new_content"]).not.toHaveProperty("format");
+        expect(JSON.parse(content.value)["m.new_content"]).not.toHaveProperty("formatted_body");
+    });
+
+    it("should preserve the HTML formatting when editing an event", () => {
+        const cli = createTestClient();
+        const formattedBody = "<table><tr><td>cell</td></tr></table>";
+        const mxEvent = mkEvent({
+            event: true,
+            type: EventType.RoomMessage,
+            room: "!roomId",
+            user: "@alice:example.com",
+            content: {
+                body: "cell",
+                msgtype: MsgType.Text,
+                format: "org.matrix.custom.html",
+                formatted_body: formattedBody,
+            },
+        });
+
+        const { getByLabelText } = renderTimelineEventEditor(cli, { mxEvent });
+        const content = JSON.parse((getByLabelText("Event Content") as HTMLTextAreaElement).value);
+        expect(content).toMatchObject({
+            "format": "org.matrix.custom.html",
+            "formatted_body": `* ${formattedBody}`,
+            "m.new_content": {
+                body: "cell",
+                format: "org.matrix.custom.html",
+                formatted_body: formattedBody,
+            },
+        });
+    });
+
+    it("should prefill the HTML formatting from the latest edit", () => {
+        const cli = createTestClient();
+        const mxEvent = mkEvent({
+            event: true,
+            type: EventType.RoomMessage,
+            room: "!roomId",
+            user: "@alice:example.com",
+            content: {
+                "body": " * edited",
+                "msgtype": MsgType.Text,
+                "format": "org.matrix.custom.html",
+                "formatted_body": "* <b>fallback</b>",
+                "m.new_content": {
+                    body: "edited",
+                    msgtype: MsgType.Text,
+                    format: "org.matrix.custom.html",
+                    formatted_body: "<b>edited</b>",
+                },
+                "m.relates_to": { rel_type: "m.replace", event_id: "$original" },
+            },
+        });
+
+        const { getByLabelText } = renderTimelineEventEditor(cli, { mxEvent });
+        const content = JSON.parse((getByLabelText("Event Content") as HTMLTextAreaElement).value);
+        expect(content["formatted_body"]).toBe("* <b>edited</b>");
+        expect(content["m.new_content"]["formatted_body"]).toBe("<b>edited</b>");
+        expect(content["m.relates_to"]["event_id"]).toBe("$original");
     });
 
     describe("thread context", () => {
