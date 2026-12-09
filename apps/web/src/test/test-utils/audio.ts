@@ -15,6 +15,22 @@ import { type PlaybackClock } from "../../audio/PlaybackClock";
 import { UPDATE_EVENT } from "../../stores/AsyncStore";
 import { type PublicInterface } from "./@types/common";
 
+/**
+ * Builds the smallest file that reads as Ogg Opus: a header page and a last page carrying the duration.
+ * It cannot be decoded, tests using it mock the decoding.
+ * @param durationSeconds The duration the file declares
+ */
+export const createOggOpusBuffer = (durationSeconds = 10): ArrayBuffer => {
+    const page = (samples: number, packet: string): number[] => {
+        const header = new DataView(new ArrayBuffer(27));
+        [..."OggS"].forEach((c, i) => header.setUint8(i, c.charCodeAt(0)));
+        header.setBigUint64(6, BigInt(samples), true);
+        header.setUint8(26, 1); // one segment
+        return [...new Uint8Array(header.buffer), packet.length, ...[...packet].map((c) => c.charCodeAt(0))];
+    };
+    return new Uint8Array([...page(0, "OpusHead".padEnd(19, "\0")), ...page(durationSeconds * 48000, "\0")]).buffer;
+};
+
 export const createTestPlayback = (overrides: Partial<Playback> = {}): Playback => {
     const eventEmitter = new EventEmitter();
 
