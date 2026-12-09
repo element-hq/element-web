@@ -729,9 +729,6 @@ importers:
       '@playwright/test':
         specifier: 'catalog:'
         version: 1.65.2
-      '@principalstudio/html-webpack-inject-preload':
-        specifier: ^1.2.7
-        version: 1.2.7(html-webpack-plugin@5.6.8)(webpack@5.113.0)
       '@sentry/webpack-plugin':
         specifier: ^11.0.0
         version: 11.23.0(rollup@4.64.2)(webpack@5.113.0)
@@ -4771,13 +4768,6 @@ packages:
 
   '@preact/signals-core@1.14.4':
     resolution: {integrity: sha512-HNB6HYeYKhQbJ1aKl+YRjrS4+QWHLKX6qKoUsfS/m0vqzsVaEBiZiaKbG/e+NKk2ch5ALQr/ihWaMHxiCuuWHA==}
-
-  '@principalstudio/html-webpack-inject-preload@1.2.7':
-    resolution: {integrity: sha512-KJKkiKG63ugBjf8U0e9jUcI9CLPTFIsxXplEDE0oi3mPpxd90X9SJovo3W2l7yh/ARKIYXhQq8fSXUN7M29TzQ==}
-    engines: {node: '>=10.23'}
-    peerDependencies:
-      html-webpack-plugin: ^4.0.0 || ^5.0.0
-      webpack: ^4.0.0 || ^5.0.0
 
   '@protobufjs/aspromise@1.1.2':
     resolution: {integrity: sha512-j+gKExEuLmKwvz3OgROXtrJ2UG2x8Ch2YZUxahh+s1F2HZ+wAceUNLkvy6zKCPVRkU++ZWQrdxsUeQXmcg4uoQ==}
@@ -16740,11 +16730,6 @@ snapshots:
   '@posthog/types@1.428.1': {}
 
   '@preact/signals-core@1.14.4': {}
-
-  '@principalstudio/html-webpack-inject-preload@1.2.7(html-webpack-plugin@5.6.8)(webpack@5.113.0)':
-    dependencies:
-      html-webpack-plugin: 5.6.8(webpack@5.113.0)
-      webpack: 5.113.0(clean-css@5.3.3)(cssnano@7.1.9)(csso@5.0.5)(esbuild@0.28.1)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.34)(svgo@4.1.0)(uglify-js@3.19.3)(webpack-cli@7.3.1)
 
   '@protobufjs/aspromise@1.1.2': {}
 
