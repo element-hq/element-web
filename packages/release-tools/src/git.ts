@@ -21,6 +21,11 @@ export function tryGit(args: string[], cwd: string): string | undefined {
     }
 }
 
+/** All tag names in the repository. */
+export function listTags(cwd: string): string[] {
+    return git(["tag", "--list"], cwd).split("\n").filter(Boolean);
+}
+
 /** The contents of `path` at `ref`, or undefined if it does not exist there. */
 export function showFile(ref: string, path: string, cwd: string): string | undefined {
     return tryGit(["show", `${ref}:${path}`], cwd);
@@ -30,4 +35,25 @@ export function showFile(ref: string, path: string, cwd: string): string | undef
 export function listFilesAt(ref: string, dir: string, cwd: string): string[] {
     const out = tryGit(["ls-tree", "--name-only", `${ref}:${dir}`], cwd);
     return out ? out.split("\n").filter(Boolean) : [];
+}
+
+/** The commit that added a file. */
+export interface AddingCommit {
+    sha: string;
+    subject: string;
+    authorName: string;
+}
+
+/**
+ * Find the commit that added `path`, searching the history of `ref`.
+ * With squash merges this is the commit of the pull request that added the file.
+ */
+export function findAddingCommit(path: string, ref: string, cwd: string): AddingCommit | undefined {
+    const out = tryGit(
+        ["--literal-pathspecs", "log", ref, "--diff-filter=A", "-n1", "--format=%H%x00%s%x00%an", "--", path],
+        cwd,
+    );
+    if (!out) return undefined;
+    const [sha, subject, authorName] = out.split("\0");
+    return { sha, subject, authorName };
 }

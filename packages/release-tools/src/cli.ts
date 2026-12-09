@@ -6,17 +6,22 @@ Please see LICENSE in the repository root for full details.
 */
 
 import { realpathSync } from "node:fs";
-import { argv, cwd as processCwd } from "node:process";
+import { argv, cwd as processCwd, env } from "node:process";
 import { parseArgs } from "node:util";
 
+import { Attributor } from "./attribution.ts";
 import { consumePlans } from "./consume.ts";
-import { git } from "./git.ts";
+import { git, listFilesAt, listTags } from "./git.ts";
+import { buildEntries, renderNotes } from "./notes.ts";
 import { checkPlans, type PlanCheckRunner } from "./planCheck.ts";
-import { findInvalidVersionPlans } from "./versionPlans.ts";
+import { nextVersion, previousFinalTag } from "./version.ts";
+import { findInvalidVersionPlans, isAppPlan, PLANS_DIR, readVersionPlans } from "./versionPlans.ts";
 
 const USAGE = `Usage: node packages/release-tools/src/cli.ts <command>
 
 Commands:
+  version                          Print the tag for the next release candidate, e.g. v1.12.38-rc.0
+  render <version>                 Print the release notes for <version>: app plans not in the previous final release
   check --base <sha> --head <sha>  Check that the plans a pull request needs were added by it
   consume <tag>                    Remove the app plans released in <tag> from the working tree`;
 
@@ -40,8 +45,10 @@ See CONTRIBUTING.md for details.`;
 export interface CliContext {
     /** Repository root. */
     cwd: string;
+    env: Record<string, string | undefined>;
     stdout: (text: string) => void;
     stderr: (text: string) => void;
+    fetch?: typeof fetch;
     runPlanCheck?: PlanCheckRunner;
 }
 
@@ -50,7 +57,7 @@ export interface CliContext {
  * @returns the process exit code.
  */
 export async function main(argv: string[], context: CliContext): Promise<number> {
-    const { cwd, stdout, stderr } = context;
+    const { cwd, env, stdout, stderr } = context;
     const { positionals, values } = parseArgs({
         args: argv,
         allowPositionals: true,
@@ -59,6 +66,23 @@ export async function main(argv: string[], context: CliContext): Promise<number>
     const [command, ...args] = positionals;
 
     switch (command) {
+        case "version": {
+            stdout(nextVersion(listTags(cwd)));
+            return 0;
+        }
+        case "render": {
+            const [version] = args;
+            if (!version) break;
+            // Plans are never removed from release branches, so leave out those the previous final release had
+            const previous = previousFinalTag(listTags(cwd), version);
+            const released = new Set(previous ? listFilesAt(previous, PLANS_DIR, cwd) : []);
+            const plans = readVersionPlans(cwd).filter((plan) => isAppPlan(plan) && !released.has(plan.fileName));
+            const repository = env.GITHUB_REPOSITORY ?? "element-hq/element-web";
+            const attributor = new Attributor({ cwd, repository, token: env.GITHUB_TOKEN, fetch: context.fetch });
+            const entries = await buildEntries(plans, attributor);
+            stdout(renderNotes(entries, `https://github.com/${repository}`));
+            return 0;
+        }
         case "check": {
             if (!values.base || !values.head) break;
             // nx accepts plans naming several projects, so enforce our one-project rule first
@@ -85,6 +109,7 @@ export async function main(argv: string[], context: CliContext): Promise<number>
 if (argv[1] && realpathSync(argv[1]) === import.meta.filename) {
     const context: CliContext = {
         cwd: git(["rev-parse", "--show-toplevel"], processCwd()),
+        env,
         stdout: (text) => console.log(text),
         stderr: (text) => console.error(text),
     };

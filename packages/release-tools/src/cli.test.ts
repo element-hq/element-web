@@ -20,10 +20,12 @@ describe("cli", () => {
 
     beforeEach(() => {
         repo = new TempRepo();
+        repo.git("tag", "v1.12.36");
         out = [];
         err = [];
         context = {
             cwd: repo.dir,
+            env: {},
             stdout: (text) => out.push(text),
             stderr: (text) => err.push(text),
         };
@@ -31,6 +33,33 @@ describe("cli", () => {
 
     afterEach(() => {
         repo.remove();
+    });
+
+    it("prints the next version", async () => {
+        expect(await main(["version"], context)).toBe(0);
+        expect(out).toEqual(["v1.12.37-rc.0"]);
+    });
+
+    it("renders the notes for the app plans that weren't in the previous final release", async () => {
+        repo.addPlan("old.md", "element-apps: feat", "Released in v1.12.37", "Old (#4)");
+        repo.git("tag", "v1.12.37");
+        repo.addPlan("a.md", "element-desktop: fix", "Fix tray icon", "Fix tray icon (#5)", "Alice");
+        repo.addPlan("b.md", '"@element-hq/web-shared-components": minor', "Not an app change", "Package (#6)");
+
+        const env = { GITHUB_REPOSITORY: "owner/repo" };
+        expect(await main(["render", "v1.12.38-rc.0"], { ...context, env })).toBe(0);
+        expect(out[0]).toBe(
+            [
+                "## 🐛 Bug Fixes",
+                "",
+                "* **Desktop:** Fix tray icon ([#5](https://github.com/owner/repo/pull/5)). Contributed by Alice.",
+            ].join("\n"),
+        );
+
+        // Re-rendering v1.12.37 itself still includes its own plans
+        out = [];
+        expect(await main(["render", "v1.12.37"], { ...context, env })).toBe(0);
+        expect(out[0]).toContain("Released in v1.12.37");
     });
 
     it("runs the plan check and explains how to fix a failure", async () => {
@@ -67,7 +96,7 @@ describe("cli", () => {
         expect(existsSync(path.join(repo.dir, ".nx/version-plans/a.md"))).toBe(false);
     });
 
-    it.each([[[]], [["unknown"]], [["check", "--base", "HEAD"]], [["consume"]]])(
+    it.each([[[]], [["unknown"]], [["render"]], [["check", "--base", "HEAD"]], [["consume"]]])(
         "prints usage for %j",
         async (argv) => {
             expect(await main(argv, context)).toBe(2);

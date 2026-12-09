@@ -8,7 +8,14 @@ Please see LICENSE in the repository root for full details.
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { TempRepo } from "./test/TempRepo.ts";
-import { findInvalidVersionPlans, isAppPlan, parseVersionPlan, readVersionPlansAt } from "./versionPlans.ts";
+import {
+    findInvalidVersionPlans,
+    isAppPlan,
+    parseVersionPlan,
+    planScope,
+    readVersionPlans,
+    readVersionPlansAt,
+} from "./versionPlans.ts";
 
 describe("parseVersionPlan", () => {
     it("reads the target, bump and body", () => {
@@ -62,6 +69,18 @@ describe("plan helpers", () => {
         // Not inherited object properties
         expect(isAppPlan(plan("toString: fix"))).toBe(false);
     });
+
+    it.each([
+        ["element-apps: fix", "both"],
+        ["element-web: fix", "web"],
+        ["element-desktop: fix", "desktop"],
+    ])("scopes %j to %s", (frontMatter, scope) => {
+        expect(planScope(plan(frontMatter))).toBe(scope);
+    });
+
+    it("has no scope for other plans", () => {
+        expect(() => planScope(plan("other: fix"))).toThrow("is not for the apps");
+    });
 });
 
 describe("reading plans", () => {
@@ -76,20 +95,21 @@ describe("reading plans", () => {
     });
 
     it("returns nothing when there is no plans directory", () => {
-        expect(findInvalidVersionPlans(repo.dir)).toEqual([]);
+        expect(readVersionPlans(repo.dir)).toEqual([]);
         expect(readVersionPlansAt("HEAD", repo.dir)).toEqual([]);
     });
 
-    it("reads plans from a ref, ignoring the working tree", () => {
+    it("reads plans from the working tree and from a ref", () => {
         repo.addPlan("b.md", "element-apps: fix", "Second", "Second (#2)");
         repo.addPlan("a.md", "element-web: feat", "First", "First (#1)");
         repo.git("tag", "v1.0.0");
         repo.write(".nx/version-plans/c.md", "---\nelement-apps: fix\n---\nUncommitted");
 
+        expect(readVersionPlans(repo.dir).map((p) => p.fileName)).toEqual(["a.md", "b.md", "c.md"]);
         expect(readVersionPlansAt("v1.0.0", repo.dir).map((p) => p.body)).toEqual(["First", "Second"]);
     });
 
-    it("reports every invalid plan", () => {
+    it("reports every invalid plan, and refuses to read them", () => {
         repo.write(".nx/version-plans/good.md", "---\nelement-apps: fix\n---\nGood");
         repo.write(".nx/version-plans/mixed.md", "---\nelement-apps: fix\nother: fix\n---\nMixed");
         repo.write(".nx/version-plans/README.md", "# Version plans");
@@ -98,5 +118,6 @@ describe("reading plans", () => {
             "Version plan README.md has no front matter",
             expect.stringContaining("Version plan mixed.md names element-apps, other"),
         ]);
+        expect(() => readVersionPlans(repo.dir)).toThrow("README.md has no front matter");
     });
 });

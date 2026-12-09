@@ -80,6 +80,16 @@ function versionPlanFiles(cwd: string): string[] {
 }
 
 /**
+ * Read every version plan in the working tree of `cwd`. Returns an empty list if there are none.
+ * @throws if any plan is invalid; see {@link parseVersionPlan}.
+ */
+export function readVersionPlans(cwd: string): VersionPlan[] {
+    return versionPlanFiles(cwd).map((fileName) =>
+        parseVersionPlan(fileName, readFileSync(path.join(cwd, PLANS_DIR, fileName), "utf8")),
+    );
+}
+
+/**
  * Check every version plan in the working tree of `cwd`.
  * @returns a message for each invalid plan; empty if all are valid.
  */
@@ -108,4 +118,13 @@ export function readVersionPlansAt(ref: string, cwd: string): VersionPlan[] {
 /** Whether the plan describes a change to the apps. */
 export function isAppPlan(plan: VersionPlan): boolean {
     return Object.hasOwn(APP_TARGETS, plan.target);
+}
+
+/**
+ * Which app(s) the plan applies to.
+ * @throws if the plan isn't for the apps.
+ */
+export function planScope(plan: VersionPlan): AppScope {
+    if (!isAppPlan(plan)) throw new Error(`Version plan ${plan.fileName} is not for the apps`);
+    return APP_TARGETS[plan.target];
 }

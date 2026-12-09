@@ -1,3 +1,5 @@
+# Keeps a draft release up to date with the next version and release notes, generated from the version plans on
+# staging. The release workflow (release.yml) publishes the latest draft. See docs/release.md.
 name: Release Drafter
 on:
     push:
@@ -7,6 +9,62 @@ concurrency: ${{ github.workflow }}
 permissions: {}
 jobs:
     draft:
+        name: draft
+        runs-on: ubuntu-26.04
         permissions:
             contents: write
-        uses: matrix-org/matrix-js-sdk/.github/workflows/release-drafter-workflow.yml@develop # zizmor: ignore[unpinned-uses]
+            # To credit pull request authors in the release notes
+            pull-requests: read
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+              with:
+                  ref: staging
+                  # Tags decide the version, and the commits that added the plans give their pull requests
+                  fetch-depth: 0
+                  persist-credentials: false
+
+            - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+              with:
+                  cache: true
+                  install: false
+
+            - run: pnpm install --frozen-lockfile --prod --filter ./packages/release-tools
+
+            - name: Generate release notes
+              id: notes
+              run: |
+                  version=$(node packages/release-tools/src/cli.ts version)
+                  echo "version=$version" >> "$GITHUB_OUTPUT"
+                  node packages/release-tools/src/cli.ts render "$version" > "$RUNNER_TEMP/notes.md"
+              env:
+                  GITHUB_TOKEN: ${{ github.token }}
+
+            - name: Create or update the draft release
+              uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
+              env:
+                  VERSION: ${{ steps.notes.outputs.version }}
+              with:
+                  retries: 3
+                  script: |
+                      const { readFileSync } = require("node:fs");
+                      const { VERSION, RUNNER_TEMP } = process.env;
+                      const { owner, repo } = context.repo;
+                      const release = {
+                          owner,
+                          repo,
+                          tag_name: VERSION,
+                          name: VERSION,
+                          target_commitish: "staging",
+                          body: readFileSync(`${RUNNER_TEMP}/notes.md`, "utf8"),
+                          draft: true,
+                          prerelease: true,
+                      };
+
+                      // Drafts are listed first. Leave module release drafts (module/*) alone.
+                      const { data: releases } = await github.rest.repos.listReleases({ owner, repo, per_page: 100 });
+                      const draft = releases.find((r) => r.draft && r.tag_name.startsWith("v"));
+                      if (draft) {
+                          await github.rest.repos.updateRelease({ ...release, release_id: draft.id });
+                      } else {
+                          await github.rest.repos.createRelease(release);
+                      }
