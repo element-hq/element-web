@@ -33,7 +33,7 @@ import { ElementWidgetCapabilities } from "../../stores/widgets/ElementWidgetCap
 import { getVectorConfig } from "../getconfig";
 import { signJwtHs256 } from "./signJwt";
 
-// We have to trick webpack into loading our CSS for us.
+// Vite adds the CSS we import to the page.
 import "./index.pcss";
 
 interface Config extends _Config {

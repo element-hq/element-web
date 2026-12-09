@@ -19,7 +19,7 @@
 .link-config
 
 apps/web/config.json*
-apps/web/webpack-stats.json
+apps/web/bundle-analysis.html
 apps/web/playwright/
 apps/web/webapp/
 apps/web/debian/

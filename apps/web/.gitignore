@@ -1,4 +1,5 @@
 /webapp
+/bundle-analysis.html
 /config.json
 /config.json.*
 /config.local*.json

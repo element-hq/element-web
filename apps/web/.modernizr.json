@@ -11,7 +11,6 @@
         "test/es5/date",
         "test/es5/function",
         "test/es5/object",
-        "test/es5/undefined",
 
         "test/es6/array",
         "test/es6/collections",

@@ -19,7 +19,7 @@ import { test, expect, hideReleaseAnnouncements } from "../../element-web-test";
  * LiveKit + lk-jwt-service, started by the `matrixRTC` worker option). Two browser contexts, media flowing
  * both ways.
  *
- * Run once per embedding: the widget in an iframe (the `widgets/element-call/` deployment webpack copies
+ * Run once per embedding: the widget in an iframe (the `widgets/element-call/` deployment the build copies
  * out of `@element-hq/element-call-embedded`) and, behind `feature_element_call_react`, the in-process
  * React component (`@element-hq/element-call-component`). Both are the copy the build under test ships and
  * both end up talking to the same SFU, so this is where the two are held to the same standard. Everything

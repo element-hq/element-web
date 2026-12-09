@@ -1,6 +1,6 @@
 /*!
  * modernizr v3.13.1
- * Build https://modernizr.com/download?-cors-cryptography-cssanimations-cssfilters-displaytable-es5date-es5function-es5object-es5undefined-es6array-es6collections-es6string-fetch-flexbox-json-localstorage-objectfit-promises-resizeobserver-sandbox-svg-svgasimg-svgfilters-urlparser-urlsearchparams-webaudio-dontmin
+ * Build https://modernizr.com/download?-cors-cryptography-cssanimations-cssfilters-displaytable-es5date-es5function-es5object-es6array-es6collections-es6string-fetch-flexbox-json-localstorage-objectfit-promises-resizeobserver-sandbox-svg-svgasimg-svgfilters-urlparser-urlsearchparams-webaudio-dontmin
  *
  * Copyright (c)
  *  Faruk Ates
@@ -1209,38 +1209,6 @@ Check if browser implements ECMAScript 5 Object per specification.
       Object.seal &&
       Object.freeze &&
       Object.preventExtensions);
-  });
-
-/*!
-{
-  "name": "ES5 Immutable Undefined",
-  "property": "es5undefined",
-  "notes": [{
-    "name": "ECMAScript 5.1 Language Specification",
-    "href": "https://www.ecma-international.org/ecma-262/5.1/"
-  }, {
-    "name": "original implementation of detect code",
-    "href": "https://kangax.github.io/compat-table/es5/"
-  }],
-  "authors": ["Ron Waldon (@jokeyrhyme)"],
-  "tags": ["es5"]
-}
-!*/
-/* DOC
-Check if browser prevents assignment to global `undefined` per ECMAScript 5.
-*/
-
-  Modernizr.addTest('es5undefined', function() {
-    var result, originalUndefined;
-    try {
-      originalUndefined = window.undefined;
-      window.undefined = 12345;
-      result = typeof window.undefined === 'undefined';
-      window.undefined = originalUndefined;
-    } catch (e) {
-      return false;
-    }
-    return result;
   });
 
 /*!

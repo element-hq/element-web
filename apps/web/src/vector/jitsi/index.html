@@ -9,7 +9,7 @@
         <div id="joinButtonContainer">
             <div class="joinConferenceFloating">
                 <div class="joinConferencePrompt">
-                    <%= require('@vector-im/compound-design-tokens/icons/video-call-solid.svg?raw') %>
+                    <!--#inline "@vector-im/compound-design-tokens/icons/video-call-solid.svg"-->
                     <!-- TODO: i18n -->
                     <h2>Jitsi Video Conference</h2>
                     <div id="widgetActionContainer">
@@ -18,7 +18,8 @@
                 </div>
             </div>
         </div>
-        <!-- This script is not webpacked, and the script is downloaded at build time -->
-        <script src="./jitsi_external_api.min.js"></script>
+        <!-- This script is not bundled; it is downloaded by `pnpm vendor:jitsi` and copied in as it is -->
+        <script vite-ignore src="./jitsi_external_api.min.js"></script>
+        <script type="module" src="/src/vector/jitsi/index.ts"></script>
     </body>
 </html>
