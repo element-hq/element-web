@@ -167,6 +167,8 @@ There are multiple ways to accomplish this depending on the type of release you 
 For the first RC in a given release cycle the easiest way to prepare branches is using the
 [Cut branches automation](https://github.com/element-hq/element-web/actions/workflows/release_prepare.yml) -
 this will take `develop` and merge it into the `staging` on the chosen repositories.
+`staging` takes `develop`'s version plans (`.nx/version-plans/`) as they are, so they can't conflict; the automation
+stops if a plan only on `staging` hasn't been released yet, or if anything else conflicts.
 
 For subsequent RCs, if you need to include a change you may PR it directly to the `staging` branch or rely on the
 backport automation via labelling a PR to `develop` with `backport staging` which will cause a new PR to be opened
