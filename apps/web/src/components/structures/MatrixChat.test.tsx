@@ -82,6 +82,7 @@ import { SDKContextClass } from "../../contexts/SDKContextClass";
 import { type QrLoginCredentials } from "../../components/views/auth/LoginWithQR.tsx";
 import { storeAuthContext } from "../../utils/oauth/persistOAuthSettings.ts";
 import { shouldShowComponent } from "../../customisations/helpers/UIComponents";
+import CreateRoomDialog from "../views/dialogs/CreateRoomDialog.tsx";
 
 vi.mock("../../customisations/helpers/UIComponents", async (importOriginal) => {
     const original = await importOriginal<typeof import("../../customisations/helpers/UIComponents")>();
@@ -958,6 +959,53 @@ describe("<MatrixChat />", () => {
                                 room: room,
                             });
                         });
+                    });
+                });
+
+                describe("create_room", () => {
+                    beforeEach(async () => {
+                        await clearAllModals();
+                        await getComponentAndWaitForReady();
+                    });
+
+                    const mockCreateRoomDialog = () =>
+                        vi
+                            .spyOn(Modal, "createDialog")
+                            .mockReturnValue({ finished: Promise.resolve([false, undefined]) } as any);
+
+                    it("should pass the parent space to the create room dialog", async () => {
+                        const createDialog = mockCreateRoomDialog();
+
+                        defaultDispatcher.dispatch({
+                            action: Action.CreateRoom,
+                            public: true,
+                            defaultName: "Test room",
+                            parent_space: spaceRoom,
+                        });
+
+                        await waitFor(() =>
+                            expect(createDialog).toHaveBeenCalledWith(CreateRoomDialog, {
+                                type: undefined,
+                                defaultPublic: true,
+                                defaultName: "Test room",
+                                parentSpace: spaceRoom,
+                            }),
+                        );
+                    });
+
+                    it("should open the create room dialog without a parent space", async () => {
+                        const createDialog = mockCreateRoomDialog();
+
+                        defaultDispatcher.dispatch({ action: Action.CreateRoom });
+
+                        await waitFor(() =>
+                            expect(createDialog).toHaveBeenCalledWith(CreateRoomDialog, {
+                                type: undefined,
+                                defaultPublic: false,
+                                defaultName: undefined,
+                                parentSpace: undefined,
+                            }),
+                        );
                     });
                 });
 
