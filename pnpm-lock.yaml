@@ -1342,6 +1342,22 @@ importers:
         specifier: 'catalog:'
         version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@25.9.12)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jsdom@31.0.1)(vite@8.4.1)
 
+  packages/release-tools:
+    dependencies:
+      yaml:
+        specifier: ^2.9.1
+        version: 2.9.1
+    devDependencies:
+      '@types/node':
+        specifier: 25.9.12
+        version: 25.9.12
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@25.9.12)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jsdom@31.0.1)(vite@8.4.1)
+
   packages/shared-components:
     dependencies:
       '@dnd-kit/abstract':

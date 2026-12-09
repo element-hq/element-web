@@ -19,5 +19,30 @@
         ],
         "buildConfig": ["{projectRoot}/package.json", "{projectRoot}/tsconfig*.json", "{projectRoot}/vite.config.ts"]
     },
+    // Version plans (.nx/version-plans/*.md) feed the release notes; see CONTRIBUTING.md.
+    // We don't run `nx release` itself: packages/release-tools renders the notes and the release workflows
+    // set the versions.
+    "release": {
+        "versionPlans": {
+            // Changes that never need a release notes entry. Paths use gitignore syntax.
+            "ignorePatternsForPlanCheck": [
+                "**/*.test.*",
+                "**/__snapshots__/**",
+                "**/__mocks__/**",
+                "**/*.stories.*",
+                "**/*.md",
+                "apps/web/test/**",
+                "apps/*/playwright/**",
+                "apps/*/src/i18n/strings/**"
+            ]
+        },
+        "groups": {
+            // Element Web & Desktop share a version and a GitHub release
+            "element-apps": {
+                "projects": ["element-web", "element-desktop"],
+                "projectsRelationship": "fixed"
+            }
+        }
+    },
     "analytics": false
 }

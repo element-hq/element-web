@@ -42,6 +42,9 @@ export default {
             ],
         },
         "packages/module-api": {},
+        "packages/release-tools": {
+            project: ["**/*.{js,cjs,mjs,jsx,ts,cts,mts,tsx,pcss}!", "!src/test/**!"],
+        },
         "apps/web": {
             entry: [
                 "src/workers/*.worker.ts!",

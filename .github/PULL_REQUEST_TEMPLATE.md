@@ -5,6 +5,7 @@
 - [ ] I have read through [review guidelines](https://github.com/element-hq/element-web/blob/develop/docs/review.md) and [CONTRIBUTING.md](https://github.com/element-hq/element-web/blob/develop/CONTRIBUTING.md).
 - [ ] I have linked the PR to an issue that describes what needs changing.
 - [ ] I have written tests for new code (and old code if feasible).
+- [ ] I have added a [version plan](https://github.com/element-hq/element-web/blob/develop/CONTRIBUTING.md#release-notes) for the release notes, or this PR has no user-facing changes.
 - [ ] I have ensured new or updated `public`/`exported` symbols have accurate [TSDoc](https://tsdoc.org/) documentation.
 - [ ] I have confirmed linter and other CI checks pass.
 - [ ] I have have included screenshots if what the user sees will change

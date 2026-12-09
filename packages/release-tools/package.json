@@ -1,0 +1,20 @@
+{
+    "name": "release-tools",
+    "type": "module",
+    "version": "0.0.0",
+    "private": true,
+    "description": "Release notes tooling for Element Web & Desktop, built on nx version plans",
+    "license": "SEE LICENSE IN README.md",
+    "scripts": {
+        "lint:types": "nx lint:types",
+        "test:unit": "vitest"
+    },
+    "dependencies": {
+        "yaml": "^2.9.1"
+    },
+    "devDependencies": {
+        "@types/node": "catalog:",
+        "typescript": "catalog:",
+        "vitest": "catalog:"
+    }
+}

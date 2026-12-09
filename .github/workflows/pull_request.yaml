@@ -10,3 +10,45 @@ jobs:
         uses: matrix-org/matrix-js-sdk/.github/workflows/pull_request.yaml@develop # zizmor: ignore[unpinned-uses]
         permissions:
             pull-requests: read
+
+    # Checks that changes to Element Web or Element Desktop add a version plan for the release notes.
+    # See the "Release notes" section of CONTRIBUTING.md.
+    release-plan:
+        name: Release plan
+        # A skipped job satisfies a required check, so only skip where no plan can be needed: the merge queue (which
+        # only holds pull requests that already passed), other base branches, and pull requests labelled as needing
+        # no release notes entry. Don't skip `edited` events: the latest run decides the check, so skipping would let
+        # an edited description turn a failure green.
+        if: >
+            github.event_name == 'pull_request'
+            && contains(fromJSON('["develop", "staging"]'), github.base_ref)
+            && !contains(github.event.pull_request.labels.*.name, 'T-Task')
+            && !contains(github.event.pull_request.labels.*.name, 'Dependencies')
+        concurrency:
+            group: release-plan-${{ github.event.pull_request.number }}
+            cancel-in-progress: true
+        runs-on: ubuntu-26.04
+        permissions:
+            contents: read
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+              with:
+                  ref: ${{ github.event.pull_request.head.sha }}
+                  # The check compares the pull request with its merge base
+                  fetch-depth: 0
+                  persist-credentials: false
+
+            - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+              with:
+                  cache: true
+                  save-cache: false
+                  install: false
+
+            # nx needs the whole workspace installed to work out which projects a change touches
+            - run: pnpm install --frozen-lockfile
+
+            - name: Check for version plans
+              run: node packages/release-tools/src/cli.ts check --base "$BASE" --head "$HEAD"
+              env:
+                  BASE: ${{ github.event.pull_request.base.sha }}
+                  HEAD: ${{ github.event.pull_request.head.sha }}
