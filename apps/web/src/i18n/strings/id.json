@@ -20,7 +20,6 @@
         "add": "Tambahkan",
         "add_existing_room": "Tambahkan ruangan yang sudah ada",
         "apply": "Terapkan",
-        "approve": "Setujui",
         "ask_to_join": "Bertanya untuk bergabung",
         "back": "Kembali",
         "call": "Panggil",
@@ -3762,9 +3761,6 @@
     "widget": {
         "added_by": "Widget ditambahkan oleh",
         "capabilities_dialog": {
-            "content_starting_text": "Widget ini ingin:",
-            "decline_all_permission": "Tolak Semua",
-            "remember_Selection": "Ingat pilihan saya untuk widget ini",
             "title": "Setujui izin widget"
         },
         "capability": {

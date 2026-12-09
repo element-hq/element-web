@@ -22,7 +22,6 @@
         "add": "Ychwanegu",
         "add_existing_room": "Ychwanegu ystafell bresennol",
         "apply": "Gweithredu",
-        "approve": "Cymeradwyo",
         "ask_to_join": "Gofyn i gael ymuno",
         "back": "Nôl",
         "call": "Galw",
@@ -3811,9 +3810,6 @@
     "widget": {
         "added_by": "Ychwanegwyd teclyn gan",
         "capabilities_dialog": {
-            "content_starting_text": "Hoffai'r teclyn hwn:",
-            "decline_all_permission": "Gwrthod Pawb",
-            "remember_Selection": "Cofio fy newis ar gyfer y teclyn hwn",
             "title": "Cymeradwyo hawliau teclyn"
         },
         "capability": {

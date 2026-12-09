@@ -20,7 +20,6 @@
         "add": "Добавить",
         "add_existing_room": "Добавить существующий чат",
         "apply": "Применить",
-        "approve": "Согласиться",
         "ask_to_join": "Присоединиться",
         "back": "Назад",
         "call": "Вызов",
@@ -3972,9 +3971,6 @@
     "widget": {
         "added_by": "Виджет добавлен",
         "capabilities_dialog": {
-            "content_starting_text": "Этому виджету хотелось бы:",
-            "decline_all_permission": "Отклонить все",
-            "remember_Selection": "Запомнить мой выбор для этого виджета",
             "title": "Одобрить разрешения виджета"
         },
         "capability": {

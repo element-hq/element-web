@@ -20,7 +20,6 @@
         "add": "Toevoegen",
         "add_existing_room": "Voeg bestaande kamer toeroom",
         "apply": "Toepassen",
-        "approve": "Keur goed",
         "ask_to_join": "Vraag om toe te treden",
         "back": "Terug",
         "call": "Bellen",
@@ -2840,9 +2839,6 @@
     "widget": {
         "added_by": "Widget toegevoegd door",
         "capabilities_dialog": {
-            "content_starting_text": "Deze widget zou willen:",
-            "decline_all_permission": "Alles weigeren",
-            "remember_Selection": "Onthoud mijn keuze voor deze widget",
             "title": "Machtigingen voor widgets goedkeuren"
         },
         "capability": {
