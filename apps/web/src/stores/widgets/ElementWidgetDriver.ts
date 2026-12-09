@@ -53,7 +53,7 @@ import { iterableDiff, iterableIntersection } from "../../utils/iterables";
 import { MatrixClientPeg } from "../../MatrixClientPeg";
 import Modal from "../../Modal";
 import WidgetOpenIDPermissionsDialog from "../../components/views/dialogs/WidgetOpenIDPermissionsDialog";
-import WidgetCapabilitiesPromptDialog from "../../components/views/dialogs/WidgetCapabilitiesPromptDialog";
+import { WidgetCapabilitiesPromptDialog } from "../../components/views/dialogs/WidgetCapabilitiesPromptDialog";
 import { OIDCState } from "./WidgetPermissionStore";
 import { WidgetType } from "../../widgets/WidgetType";
 import { CHAT_EFFECTS } from "../../effects";
@@ -64,7 +64,6 @@ import { navigateToPermalink } from "../../utils/permalinks/navigator";
 import { SDKContextClass } from "../../contexts/SDKContextClass";
 import { ModuleApi } from "../../modules/Api";
 import { toWidgetDescriptor } from "../../modules/WidgetLifecycleApi";
-import SettingsStore from "../../settings/SettingsStore";
 import { mediaFromMxc } from "../../customisations/Media";
 import SdkConfig from "../../SdkConfig.ts";
 
@@ -211,7 +210,7 @@ export class ElementWidgetDriver extends WidgetDriver {
                 "m.rtc.decline",
                 // MSC4310 The main membership event is sent via a room sticky event.
                 EventType.RTCMembership,
-                "m.rtc.member",
+                EventType.RTCMembershipStable,
             ];
             for (const eventType of [...sendRoomEvents, ...sendRecvRoomEvents])
                 this.allowedCapabilities.add(WidgetEventCapability.forRoomEvent(EventDirection.Send, eventType).raw);
@@ -230,6 +229,7 @@ export class ElementWidgetDriver extends WidgetDriver {
                 EventType.CallSDPStreamMetadataChangedPrefix,
                 EventType.CallReplaces,
                 EventType.CallEncryptionKeysPrefix,
+                EventType.RTCEncryptionKey,
             ];
             for (const eventType of sendRecvToDevice) {
                 this.allowedCapabilities.add(
@@ -281,6 +281,7 @@ export class ElementWidgetDriver extends WidgetDriver {
                 const [result] = await Modal.createDialog(WidgetCapabilitiesPromptDialog, {
                     requestedCapabilities: missing,
                     widgetKind: this.forWidgetKind,
+                    client: MatrixClientPeg.safeGet(),
                 }).finished;
                 result?.approved?.forEach((cap) => allowedSoFar.add(cap));
                 rememberApproved = !!result?.remember;
@@ -777,7 +778,7 @@ export class ElementWidgetDriver extends WidgetDriver {
         data: IRtcLivekitGetTokenFromWidgetRequestData,
     ): Promise<IRtcLivekitGetTokenFromWidgetResponseData> {
         // Errors are re-thrown so that MatrixErrors reach the widget as matrix_api_error details
-        return { ...(await MatrixClientPeg.safeGet()._unstable_getLivekitToken(data)) };
+        return { ...(await MatrixClientPeg.safeGet().getLivekitToken(data)) };
     }
 
     /**
@@ -789,7 +790,7 @@ export class ElementWidgetDriver extends WidgetDriver {
         data: IRtcLivekitDelegateDelayedLeaveFromWidgetRequestData,
     ): Promise<IRtcLivekitDelegateDelayedLeaveFromWidgetResponseData> {
         // Errors are re-thrown so that the widget can detect homeservers without support (M_UNRECOGNIZED)
-        await MatrixClientPeg.safeGet()._unstable_delegateDelayedLeave(data);
+        await MatrixClientPeg.safeGet().delegateDelayedLeave(data);
         return {};
     }
 
@@ -876,7 +877,7 @@ export class ElementWidgetDriver extends WidgetDriver {
      */
     public getKnownRooms(): string[] {
         return MatrixClientPeg.safeGet()
-            .getVisibleRooms(SettingsStore.getValue("feature_dynamic_room_predecessors"))
+            .getVisibleRooms()
             .map((r) => r.roomId);
     }
 

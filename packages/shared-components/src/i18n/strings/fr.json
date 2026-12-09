@@ -3,6 +3,7 @@
         "seek_bar_label": "Barre de recherche audio"
     },
     "action": {
+        "approve": "Approuver",
         "back": "Retour",
         "cancel": "Annuler",
         "click": "Cliquer",
@@ -20,11 +21,13 @@
         "new_room": "Nouveau salon",
         "new_section": "Nouvelle section",
         "new_video_room": "Nouveau salon visio",
+        "next": "Suivant",
         "no": "Non",
         "open_menu": "Ouvrir le menu",
         "pause": "Pause",
         "pin": "Épingler",
         "play": "Lecture",
+        "previous": "Précédent",
         "react": "Réagir",
         "remove": "Supprimer",
         "remove_this_device": "Supprimer cet appareil",
@@ -43,20 +46,25 @@
         "encryption_enabled": "Chiffrement activé",
         "loading": "Chargement…",
         "options": "Options",
-        "preferences": "Préférences",
-        "state_encryption_enabled": "Chiffrement expérimental de l'état activé"
+        "preferences": "Préférences"
     },
     "composer": {
         "url_preview": {
             "clear_all": "Tout effacer",
             "collapse": "Masquer les aperçus des URL",
+            "expand": "Afficher les aperçus des URL",
             "failed": "Impossible de récupérer l'aperçu",
             "loading": "Récupération de l'aperçu…",
             "n_links": {
                 "one": "%(count)s lien",
                 "other": "%(count)s liens"
             },
-            "remove": "Supprimer l'aperçu de l'URL"
+            "remove": "Supprimer l'aperçu de l'URL",
+            "show_fewer": "Afficher moins d'aperçus",
+            "show_n_more": {
+                "one": "Afficher %(count)s autre aperçu",
+                "other": "Afficher %(count)s autres aperçus"
+            }
         }
     },
     "devtools": {
@@ -94,6 +102,12 @@
     "emoji_picker": {
         "cancel_search_label": "Annuler la recherche",
         "emoji_picker": "Sélecteur d'emoji"
+    },
+    "encryption": {
+        "delete_key_storage": {
+            "description": "Vous perdrez vos discussions chiffrées et devrez reconfigurer votre identité numérique si vous supprimer tous vos appareils.",
+            "error": "Impossible de supprimer le stockage de clés. Veuillez réessayer."
+        }
     },
     "error": {
         "legacy_crypto_unsupported": {
@@ -204,6 +218,7 @@
         "empty": {
             "no_chats": "Pas encore de discussions",
             "no_chats_description": "Commencez par envoyer un message à quelqu'un ou en créant un salon",
+            "no_chats_description_no_dm": "Commencer par créer un salon",
             "no_chats_description_no_room_rights": "Commencez par envoyer un message à quelqu'un",
             "no_invites": "Vous n'avez aucune invitation non lue",
             "no_mentions": "Vous n'avez aucune mention non lue",
@@ -275,6 +290,7 @@
             "be_right_back": "Je reviens tout de suite",
             "choose_emoji": "Choisissez un emoji",
             "custom": "Personnalisé…",
+            "custom_status_placeholder": "Statut (obligatoire)",
             "focus_time": "Temps de Concentration",
             "in_a_meeting": "En réunion",
             "on_the_road": "Sur la route",
@@ -365,7 +381,6 @@
             "enabled_dm": "Les messages sont chiffrés de bout en bout. Vérifiez %(displayName)s dans leur profil — cliquer sur leur photo de profil.",
             "enabled_local": "Les messages de cette discussion seront chiffrés de bout en bout.",
             "parameters_changed": "Certains paramètres de chiffrement ont été changés.",
-            "state_enabled": "Les messages et les événements de ce salon sont chiffrés de bout en bout. Lorsque des personnes rejoignent le salon, vous pouvez les vérifier en cliquant sur leur photo de profil.",
             "unsupported": "Le chiffrement utilisé par ce salon n’est pas pris en charge."
         },
         "mab": {
@@ -422,6 +437,11 @@
         }
     },
     "widget": {
+        "capabilities_dialog": {
+            "content_starting_text": "Ce widget souhaite :",
+            "decline_all_permission": "Tout refuser",
+            "remember_selection": "Se souvenir de mon choix pour ce widget"
+        },
         "context_menu": {
             "move_left": "Déplacer vers la gauche",
             "move_right": "Déplacer vers la droite",

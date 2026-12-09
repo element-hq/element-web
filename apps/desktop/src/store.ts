@@ -19,6 +19,7 @@ import { app, safeStorage, dialog, type SafeStorage, type Session } from "electr
 
 import { _t } from "./language-helper.js";
 import { getConfig } from "./config.js";
+import { mainProcessLog } from "./main-process-log.js";
 
 /**
  * String union type representing all the safeStorage backends.
@@ -77,6 +78,7 @@ export async function clearData(electronSession: Session): Promise<void> {
     // https://github.com/element-hq/element-web/issues/34838 for the detailed
     // investigation.
     Store.instance?.clear();
+    mainProcessLog.clear();
     electronSession.flushStorageData();
     await electronSession.clearStorageData();
 }
@@ -130,8 +132,8 @@ class StorageWriter {
 /**
  * Storage writer for secrets using safeStorage.
  *
- * Uses the asynchronous safeStorage APIs so that reads and writes of secrets do not block the
- * main process on the OS keychain.
+ * Uses the asynchronous safeStorage APIs, which do not block the main process on the OS keychain
+ * and which support key rotation via the `shouldReEncrypt` flag on decryption.
  */
 class SafeStorageWriter extends StorageWriter {
     /**
@@ -163,24 +165,99 @@ class SafeStorageWriter extends StorageWriter {
     }
 
     public async get(key: string): Promise<string | undefined> {
-        const ciphertext = this.store.get<string, string | undefined>(this.getKey(key));
+        const storeKey = this.getKey(key);
+        const ciphertext = this.store.get<string, string | undefined>(storeKey);
+        const decrypted = await this.decrypt(ciphertext);
+        if (!decrypted) return undefined;
+        if (decrypted.shouldReEncrypt) {
+            // safeStorage has rotated its key, or a stronger one is now available, so write the
+            // secret back under the new key. Failing to do so is not fatal - we still have the
+            // secret - so don't let it break the read.
+            try {
+                await this.reEncrypt(storeKey, ciphertext, decrypted.result);
+            } catch (e) {
+                console.error("Failed to re-encrypt secret after key rotation", e);
+            }
+        }
+        return decrypted.result;
+    }
+
+    /**
+     * As {@link get}, but never writes the secret back, even when safeStorage asks for it to be
+     * re-encrypted. The migration paths must be able to read every secret before deciding whether
+     * to write anything at all, so they cannot use a read which has a write as a side effect.
+     */
+    public async getWithoutReEncrypt(key: string): Promise<string | undefined> {
+        return (await this.decrypt(this.store.get<string, string | undefined>(this.getKey(key))))?.result;
+    }
+
+    /**
+     * Write a secret back under safeStorage's current key, unless the stored value has changed since
+     * it was read. This does not go through {@link set}, which would supersede any newer `set()` of
+     * the key, and it must not recreate a secret which was deleted while it was being read.
+     */
+    private async reEncrypt(
+        storeKey: `safeStorage.${string}`,
+        readCiphertext: string | undefined,
+        secret: string,
+    ): Promise<void> {
+        const ciphertext = await safeStorage.encryptStringAsync(secret);
+        // A set() or delete() of this key has finished since we read it, so our copy is out of date.
+        // A set() which is still encrypting will overwrite our value when it finishes.
+        if (this.store.get(storeKey) !== readCiphertext) return;
+        this.store.set(storeKey, ciphertext.toString("base64"));
+    }
+
+    private async decrypt(ciphertext: string | undefined): Promise<Electron.DecryptStringAsyncReturnValue | undefined> {
         if (!ciphertext) {
             // No secret stored.
             return undefined;
         }
+        const ciphertextBuffer = Buffer.from(ciphertext, "base64");
+
+        let asyncError: unknown;
         try {
-            // TODO: honour `shouldReEncrypt` by writing the secret back under safeStorage's new key.
-            // This will be enabled in a follow-up change.
-            const { result } = await safeStorage.decryptStringAsync(Buffer.from(ciphertext, "base64"));
-            return result;
+            return await safeStorage.decryptStringAsync(ciphertextBuffer);
         } catch (e) {
-            // The secret exists but cannot be decrypted in this session. Returning undefined here (as
-            // we used to) is indistinguishable from "no secret stored", which makes callers create or
-            // overwrite a fresh secret and permanently destroy the still-valid ciphertext. Throw a
-            // typed error instead so callers can preserve the data and recover on a later launch once
-            // the keychain is readable again. See element-web#32521 / #32715.
-            console.error("Failed to decrypt secret", e);
-            throw new SafeStorageDecryptionError("Failed to decrypt safeStorage secret", { cause: e });
+            asyncError = e;
+        }
+
+        const legacySecret = this.decryptLegacy(ciphertextBuffer);
+        // Move the secret to the asynchronous API's key, as the synchronous API is going away.
+        if (legacySecret !== undefined) return { result: legacySecret, shouldReEncrypt: true };
+
+        // The secret exists but cannot be decrypted in this session. Returning undefined here (as
+        // we used to) is indistinguishable from "no secret stored", which makes callers create or
+        // overwrite a fresh secret and permanently destroy the still-valid ciphertext. Throw a
+        // typed error instead so callers can preserve the data and recover on a later launch once
+        // the keychain is readable again. See element-web#32521 / #32715.
+        console.error("Failed to decrypt secret", asyncError);
+        throw new SafeStorageDecryptionError("Failed to decrypt safeStorage secret", { cause: asyncError });
+    }
+
+    /**
+     * Decrypt a secret with the synchronous safeStorage API, for ciphertext the asynchronous API cannot read.
+     *
+     * On Linux the asynchronous API can fetch its key from a different keyring entry than the synchronous API
+     * did (on KDE, "<app> Keys" rather than "Chromium Keys"), so it cannot decrypt secrets written by versions
+     * of the app which used the synchronous API. See element-web#35802.
+     *
+     * Secrets decrypted this way are re-encrypted with the asynchronous API when read through {@link get}, so
+     * they stay readable once the synchronous API is removed. Versions of the app which only use the
+     * synchronous API can no longer read them after that.
+     *
+     * @param ciphertext - The encrypted secret.
+     * @returns The secret, or undefined if not on Linux or the synchronous API cannot decrypt it either.
+     */
+    private decryptLegacy(ciphertext: Buffer): string | undefined {
+        // TODO: the synchronous API is removed in Electron 46. Secrets which have not been read (and so
+        // re-encrypted) by then become unreadable.
+        if (process.platform !== "linux") return undefined;
+        try {
+            return safeStorage.decryptString(ciphertext);
+        } catch (e) {
+            console.warn("Failed to decrypt secret with the synchronous safeStorage API", e);
+            return undefined;
         }
     }
 }
@@ -380,7 +457,7 @@ class Store extends ElectronStore<StoreData> {
             }
 
             if (existingSafeStorageBackend === "plaintext" && backend !== "plaintext") {
-                await this.migratePlaintextToEncrypted();
+                await this.migratePlaintextToEncrypted(backend);
                 // Ensure we update existingSafeStorageBackend so we don't fall into the "backend changed" clause below
                 existingSafeStorageBackend = this.get("safeStorageBackend");
             }
@@ -512,7 +589,7 @@ class Store extends ElectronStore<StoreData> {
             const decrypted = new Map<string, string | undefined>();
             try {
                 for (const key in data) {
-                    decrypted.set(secrets.getKey(key), await secrets.get(key));
+                    decrypted.set(secrets.getKey(key), await secrets.getWithoutReEncrypt(key));
                 }
             } catch (e) {
                 // Abort the migration with the data untouched and stick with the basic_text backend
@@ -532,17 +609,22 @@ class Store extends ElectronStore<StoreData> {
         this.delete("safeStorageBackendMigrate");
         relaunchApp();
     }
-    private async migratePlaintextToEncrypted(): Promise<void> {
+
+    /**
+     * Encrypt secrets which were stored in plaintext, now that an encrypted backend is available.
+     * @param backend - the backend picked by {@link chooseBackend}. On macOS and Windows this is "system",
+     *     as `safeStorage.getSelectedStorageBackend` only exists on Linux.
+     */
+    private async migratePlaintextToEncrypted(backend: SaneSafeStorageBackend): Promise<void> {
         const secrets = new SafeStorageWriter(this);
-        const selectedSafeStorageBackend = safeStorage.getSelectedStorageBackend();
-        console.info(`Finishing safeStorage migration to ${selectedSafeStorageBackend}`);
+        console.info(`Finishing safeStorage migration to ${backend}`);
         const data = this.get("safeStorage");
         if (data) {
             for (const key in data) {
                 await secrets.set(key, data[key]);
             }
         }
-        this.recordSafeStorageBackend(selectedSafeStorageBackend);
+        this.recordSafeStorageBackend(backend);
     }
 
     /**

@@ -8,7 +8,7 @@ Please see LICENSE files in the repository root for full details.
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { type Locator, type Page } from "@playwright/test";
-import { closeReleaseAnnouncementIfExists, rejectToast } from "@element-hq/element-web-playwright-common";
+import { rejectToast, rejectToastIfExists } from "@element-hq/element-web-playwright-common";
 
 import type { EventType, Preset } from "matrix-js-sdk/src/matrix";
 import { SettingLevel } from "../../../src/settings/SettingLevel";
@@ -83,6 +83,18 @@ async function sendRTCState(bot: Bot, roomId: string, notification?: "ring" | "n
     });
 }
 
+/**
+ * Clear the bot's call membership set by {@link sendRTCState}, which ends the call when the bot was the only member.
+ */
+async function endRTCState(bot: Bot, roomId: string) {
+    await bot.sendStateEvent(
+        roomId,
+        "org.matrix.msc3401.call.member",
+        {},
+        `_@${bot.credentials!.userId}_OiDFxsZrjz_m.call`,
+    );
+}
+
 test.use({
     synapseConfig: {
         experimental_features: {
@@ -129,8 +141,6 @@ test.describe("Element Call", () => {
 
         await rejectToast(page, "Verify this device");
         await rejectToast(page, "Notifications");
-        // Close the release announcement about the new room list sections
-        await closeReleaseAnnouncementIfExists(page, "Introducing Sections");
     });
 
     test.describe("Group Chat", () => {
@@ -218,6 +228,55 @@ test.describe("Element Call", () => {
                 // voice call does that)
                 await expect(page.getByTestId("widget-pip-container")).not.toBeVisible();
             });
+        });
+
+        test("should still show a call in progress after reloading", async ({ page, bot, room, app }) => {
+            await app.viewRoomById(room.roomId);
+            await expect(page.getByText("Bob and one other were invited and joined")).toBeVisible();
+            await app.client.setPowerLevel(room.roomId, bot.credentials!.userId, 50);
+            // Bob starts a call; Alice is not a participant
+            await sendRTCState(bot, room.roomId, undefined, "video");
+            await expect(page.getByTestId("join-call-button")).toBeVisible();
+
+            // The bug only happens when Bob's membership is loaded from the sync cache on reload. If it arrives
+            // from the server instead, the call is found as normal. So we need the membership in the cache, which
+            // takes two steps.
+
+            // Step 1: get Bob's membership into the client's in-memory sync data. The client adds a sync response
+            // to it only after updating the UI, so the Join button showing isn't enough. Once a later sync (this
+            // message) is shown, the earlier one has been added.
+            await bot.sendMessage(room.roomId, "Is anyone else joining?");
+            await expect(page.getByTestId("timeline").getByText("Is anyone else joining?")).toBeVisible();
+
+            // Step 2: write the sync data to IndexedDB. The client otherwise only does this on the first sync after
+            // loading and then every 5 minutes, so the cache wouldn't contain Bob's membership yet.
+            await app.client.evaluate((client) => client.store.save(true));
+
+            await page.reload();
+            await rejectToastIfExists(page, "Verify this device");
+            await rejectToastIfExists(page, "Notifications");
+            await app.viewRoomById(room.roomId);
+
+            await expect(page.getByTestId("join-call-button")).toBeVisible();
+            await expect(
+                page.getByRole("option", { name: "Open room TestRoom, video call in progress." }),
+            ).toBeVisible();
+        });
+
+        test("should show the call state in the room list message preview", async ({ page, bot, room, app }) => {
+            await app.settings.setValue("RoomList.showMessagePreview", null, SettingLevel.DEVICE, true);
+            await app.viewRoomById(room.roomId);
+            // Allow bob to create a call
+            await expect(page.getByText("Bob and one other were invited and joined")).toBeVisible();
+            await app.client.setPowerLevel(room.roomId, bot.credentials!.userId, 50);
+
+            const roomListItem = page.getByTestId("room-list").getByRole("option", { name: /TestRoom/ });
+
+            await sendRTCState(bot, room.roomId, "notification");
+            await expect(roomListItem.getByText("Call started")).toBeVisible();
+
+            await endRTCState(bot, room.roomId);
+            await expect(roomListItem.getByText("Call ended")).toBeVisible();
         });
 
         [true, false].forEach((joinWithVideo) => {
@@ -509,6 +568,7 @@ test.describe("Element Call", () => {
                 config: {
                     features: {
                         feature_element_call_react: embedding === "react",
+                        feature_element_call_document_pip: embedding === "react",
                     },
                 },
             });
@@ -537,8 +597,15 @@ test.describe("Element Call", () => {
                     await expect(page.locator("iframe")).toHaveCount(0);
                     // What the real component does when the user joins: tell the host, and ask to stay on screen
                     await reactCall(page).getByRole("button", { name: "notifyJoined" }).click();
-                    await reactCall(page).getByRole("button", { name: "setAlwaysOnScreen(true)" }).click();
+                    // Joining re-renders the mock (its status, participant list and buttons) once the membership
+                    // is sent. Let that settle first: a click landing mid-render is lost, and without
+                    // setAlwaysOnScreen the call is torn down rather than moved into PiP on leaving the room.
                     await expect(reactCall(page).getByText(/in call/)).toBeVisible();
+                    await expect(reactCall(page).getByText(/– you$/)).toBeVisible();
+                    await reactCall(page).getByRole("button", { name: "setAlwaysOnScreen(true)" }).click();
+                    await expect(
+                        reactCall(page).getByRole("button", { name: "setAlwaysOnScreen(false)" }),
+                    ).toBeVisible();
                 }
 
                 // Wait for Element Web to pickup the RTC session and update the room list entry.
@@ -865,6 +932,7 @@ test.describe("Element Call", () => {
             config: {
                 features: {
                     feature_element_call_react: true,
+                    feature_element_call_document_pip: true,
                 },
             },
         });
@@ -1042,7 +1110,7 @@ test.describe("Element Call", () => {
 
             await expect(page.getByRole("heading", { name: "Approve widget permissions" })).toBeVisible();
             // approve
-            await page.getByTestId("dialog-primary-button").click();
+            await page.getByRole("dialog").getByRole("button", { name: "Approve" }).click();
 
             // Switch back and forth a few times to trigger the bug.
 
@@ -1050,9 +1118,6 @@ test.describe("Element Call", () => {
             await app.viewRoomByName("VideoRoom");
             await app.viewRoomByName("OtherRoom");
             await app.viewRoomByName("VideoRoom");
-
-            // For this test we want to display the chat area alongside the widget
-            await page.getByRole("button", { name: "Chat" }).click();
             // Wait for the right panel to show the timeline.
             await expect(
                 page.locator(".mx_RightPanel .mx_TimelineCard").getByText("Alice created and configured the room."),

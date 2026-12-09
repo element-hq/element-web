@@ -23,8 +23,6 @@ import {
 } from "test-utils";
 import LogoutDialog from "./LogoutDialog";
 import dispatch from "../../../dispatcher/dispatcher";
-import { Action } from "../../../dispatcher/actions";
-import { UserTab } from "./UserTab";
 
 // Mock the ChangeRecoveryKeyBody component to avoid testing its implementation details in this test suite.
 vi.mock("../settings/encryption/ChangeRecoveryKeyBody", () => ({
@@ -37,6 +35,15 @@ vi.mock("../settings/encryption/ChangeRecoveryKeyBody", () => ({
             <span>{`ChangeRecoveryKeyBody userHasRecoveryKey=${props.userHasRecoveryKey}`}</span>
             <button onClick={props.onFinish}>Stub finish</button>
             <button onClick={props.onCancelClick}>Stub cancel</button>
+        </div>
+    ),
+}));
+vi.mock("../settings/encryption/CheckRecoveryKey", () => ({
+    CheckRecoveryKey: (props: { onFinish: () => void; onCancelClick: () => void }) => (
+        <div>
+            <span>CheckRecoveryKey</span>
+            <button onClick={props.onFinish}>Stub key correct</button>
+            <button onClick={props.onCancelClick}>Stub go back</button>
         </div>
     ),
 }));
@@ -91,16 +98,6 @@ describe("LogoutDialog", () => {
             expect(dispatch.dispatch).toHaveBeenCalledWith({ action: "logout" });
             expect(onFinished).toHaveBeenCalledWith(true);
         });
-
-        it("opens settings to check the recovery key", async () => {
-            renderComponent();
-            fireEvent.click(await screen.findByRole("button", { name: "Check your recovery key" }));
-            expect(dispatch.dispatch).toHaveBeenCalledWith({
-                action: Action.ViewUserSettings,
-                initialTabId: UserTab.Encryption,
-                props: { initialEncryptionState: "main" },
-            });
-        });
     });
 
     it("shows a regular dialog if the user has another verified device", async () => {
@@ -145,14 +142,14 @@ describe("LogoutDialog", () => {
     it("Prompts user to set up recovery if there is a backup on the server but no secret storage", async () => {
         mockCrypto.getKeyBackupInfo.mockResolvedValue({} as KeyBackupInfo);
         const rendered = renderComponent();
-        await rendered.findByText("Get recovery key");
+        await rendered.findByText("Create recovery key");
         expect(rendered.container).toMatchSnapshot();
     });
 
     it("Prompts user to set up recovery if there is no backup on the server", async () => {
         mockCrypto.getKeyBackupInfo.mockResolvedValue(null);
         const rendered = renderComponent();
-        await rendered.findByText("Get recovery key");
+        await rendered.findByText("Create recovery key");
         expect(rendered.container).toMatchSnapshot();
     });
 
@@ -218,7 +215,7 @@ describe("LogoutDialog", () => {
 
         mockCrypto.getKeyBackupInfo.mockResolvedValue(null);
         const rendered = renderComponent();
-        await rendered.findByText("Get recovery key");
+        await rendered.findByText("Create recovery key");
         expect(rendered.container).toMatchSnapshot();
     });
 
@@ -230,7 +227,7 @@ describe("LogoutDialog", () => {
                 throw new Error("beep");
             });
             const rendered = renderComponent();
-            await expect(rendered.findByText("Get recovery key")).resolves.toBeVisible();
+            await expect(rendered.findByText("Create recovery key")).resolves.toBeVisible();
         });
     });
 
@@ -246,7 +243,7 @@ describe("LogoutDialog", () => {
             mockCrypto.getActiveSessionBackupVersion.mockResolvedValue("1");
             mockCrypto.isSecretStorageReady.mockResolvedValue(true);
             renderComponent({ onFinished });
-            fireEvent.click(await screen.findByRole("button", { name: "Generate new recovery key" }));
+            fireEvent.click(await screen.findByRole("button", { name: "Create new recovery key" }));
         }
 
         it("generates a key in the dialog when recovery is set up", async () => {
@@ -258,7 +255,7 @@ describe("LogoutDialog", () => {
         it("generates a key in the dialog when recovery is not set up", async () => {
             mockCrypto.getKeyBackupInfo.mockResolvedValue(null);
             renderComponent();
-            fireEvent.click(await screen.findByRole("button", { name: "Get recovery key" }));
+            fireEvent.click(await screen.findByRole("button", { name: "Create recovery key" }));
             await expect(screen.findByText(keyFlow(false))).resolves.toBeVisible();
             expect(dispatch.dispatch).not.toHaveBeenCalled();
         });
@@ -278,6 +275,16 @@ describe("LogoutDialog", () => {
             expect(document.body.querySelector(".mx_LogoutDialog")).toMatchSnapshot();
         });
 
+        it("confirms the backup is set up once finished when recovery was not set up", async () => {
+            mockCrypto.getKeyBackupInfo.mockResolvedValue(null);
+            renderComponent();
+            fireEvent.click(await screen.findByRole("button", { name: "Create recovery key" }));
+            fireEvent.click(await screen.findByRole("button", { name: "Stub finish" }));
+            await expect(screen.findByText("Your backup is now fully set up")).resolves.toBeVisible();
+            expect(screen.queryByText("Your new recovery key is now active")).not.toBeInTheDocument();
+            expect(screen.getByRole("button", { name: "Continue to remove this device" })).toBeVisible();
+        });
+
         it("logs out after the new key is active", async () => {
             const onFinished = vi.fn();
             await startFromRecoverySetUp(onFinished);
@@ -294,6 +301,39 @@ describe("LogoutDialog", () => {
             fireEvent.click(await screen.findByRole("button", { name: "Take me back to the app" }));
             expect(dispatch.dispatch).not.toHaveBeenCalled();
             expect(onFinished).toHaveBeenCalledWith(false);
+        });
+    });
+
+    describe("checking the recovery key inline", () => {
+        beforeEach(async () => {
+            mockCrypto.getActiveSessionBackupVersion.mockResolvedValue("1");
+            mockCrypto.isSecretStorageReady.mockResolvedValue(true);
+            vi.spyOn(dispatch, "dispatch").mockImplementation(() => {});
+        });
+
+        async function startCheck(onFinished = vi.fn()): Promise<void> {
+            renderComponent({ onFinished });
+            fireEvent.click(await screen.findByRole("button", { name: "Check your recovery key" }));
+        }
+
+        it("checks the key in the dialog", async () => {
+            await startCheck();
+            await expect(screen.findByText("CheckRecoveryKey")).resolves.toBeVisible();
+            expect(dispatch.dispatch).not.toHaveBeenCalled();
+        });
+
+        it("returns to the warning on go back", async () => {
+            await startCheck();
+            fireEvent.click(await screen.findByRole("button", { name: "Stub go back" }));
+            await expect(
+                screen.findByText("Make sure you have access to your recovery key before removing this device"),
+            ).resolves.toBeVisible();
+        });
+
+        it("confirms the key is active once checked", async () => {
+            await startCheck();
+            fireEvent.click(await screen.findByRole("button", { name: "Stub key correct" }));
+            await expect(screen.findByText("Your recovery key is active")).resolves.toBeVisible();
         });
     });
 });

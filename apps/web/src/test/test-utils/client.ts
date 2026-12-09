@@ -9,7 +9,7 @@ Please see LICENSE files in the repository root for full details.
 import EventEmitter from "node:events";
 import { vi, type MockedObject } from "vitest";
 import { Feature, ServerSupport } from "matrix-js-sdk/src/feature";
-import { type MatrixClient, type Room, User } from "matrix-js-sdk/src/matrix";
+import { type MatrixClient, type Room, SyncState, User } from "matrix-js-sdk/src/matrix";
 import { type PushProcessor } from "matrix-js-sdk/src/pushprocessor";
 
 import { MatrixClientPeg } from "../../MatrixClientPeg";
@@ -68,6 +68,11 @@ export const getMockClientWithEventEmitter = (
 
     vi.spyOn(MatrixClientPeg, "get").mockReturnValue(mock);
     vi.spyOn(MatrixClientPeg, "safeGet").mockReturnValue(mock);
+
+    // Stores only adopt a client with a sync state on start, so default to one which is already syncing
+    if (!("getSyncState" in mockProperties)) {
+        mock.getSyncState = vi.fn<MatrixClient["getSyncState"]>().mockReturnValue(SyncState.Syncing);
+    }
 
     // @ts-ignore simplified test stub
     mock.canSupport = new Map();
@@ -158,14 +163,8 @@ export const mockClientMethodsDevice = (
 
 export const mockClientMethodsCrypto = (): Partial<
     Record<MethodLikeKeys<MatrixClient> | PropertyLikeKeys<MatrixClient>, unknown>
-> => ({
-    isKeyBackupKeyStored: vi.fn(),
-    secretStorage: {
-        hasKey: vi.fn(),
-        isStored: vi.fn().mockResolvedValue(null),
-        getDefaultKeyId: vi.fn().mockResolvedValue(null),
-    },
-    getCrypto: vi.fn().mockReturnValue({
+> => {
+    const crypto = {
         getUserDeviceInfo: vi.fn(),
         getDeviceVerificationStatus: vi.fn().mockResolvedValue(null),
         getCrossSigningStatus: vi.fn().mockResolvedValue({
@@ -179,14 +178,25 @@ export const mockClientMethodsCrypto = (): Partial<
         }),
         isCrossSigningReady: vi.fn().mockResolvedValue(true),
         isSecretStorageReady: vi.fn(),
+        isDehydrationSupported: vi.fn().mockResolvedValue(undefined),
         getSessionBackupPrivateKey: vi.fn(),
         getVersion: vi.fn().mockReturnValue("Version 0"),
         getOwnDeviceKeys: vi.fn().mockReturnValue(new Promise(() => {})),
         getCrossSigningKeyId: vi.fn(),
         isEncryptionEnabledInRoom: vi.fn().mockResolvedValue(false),
         getKeyBackupInfo: vi.fn().mockResolvedValue(null),
-    }),
-});
+    };
+
+    return {
+        isKeyBackupKeyStored: vi.fn(),
+        secretStorage: {
+            hasKey: vi.fn(),
+            isStored: vi.fn().mockResolvedValue(null),
+            getDefaultKeyId: vi.fn().mockResolvedValue(null),
+        },
+        getCrypto: vi.fn().mockReturnValue(crypto),
+    };
+};
 
 export const mockClientMethodsRooms = (rooms: Room[] = []): Partial<Record<MethodLikeKeys<MatrixClient>, unknown>> => ({
     getVisibleRooms: vi.fn().mockReturnValue(rooms),

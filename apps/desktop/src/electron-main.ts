@@ -8,6 +8,8 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
+// Must come first so that console output from the other imports is captured in the log file.
+import "./capture-main-process-log.js";
 // Squirrel on windows starts the app with various flags as hooks to tell us when we've been installed/uninstalled etc.
 import "./squirrelhooks.js";
 import {
@@ -24,7 +26,6 @@ import {
 } from "electron";
 import * as Sentry from "@sentry/electron/main";
 import path from "node:path";
-import windowStateKeeper from "electron-window-state";
 import { URL, fileURLToPath } from "node:url";
 
 import "./ipc.js";
@@ -43,12 +44,15 @@ import { setDisplayMediaCallback } from "./displayMediaCallback.js";
 import { setupMacosTitleBar } from "./macos-titlebar.js";
 import { setupMediaAuth } from "./media-auth.js";
 import { handleWindowClose, revealMainWindow } from "./window-close.js";
+import { applyLegacyDisplayMode, takeLegacyWindowState } from "./legacy-window-state.js";
 import { type RendererRecovery, setupRendererRecovery } from "./renderer-recovery.js";
 import { getBuildConfig } from "./build-config.js";
 import { getAsarPath } from "./asar.js";
 import { getIconPath } from "./icon.js";
 import { getArgs } from "./args.js";
+import { configureSpellChecker } from "./spellcheck.js";
 import { type ConfigOptions, loadConfig } from "./config.js";
+import { getStartupMessage, mainProcessLog } from "./main-process-log.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -103,6 +107,22 @@ const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) {
     console.log("Other instance detected: exiting");
     app.exit();
+}
+
+// Only the instance holding the lock writes the log file, so two instances never rotate it under each other.
+if (gotLock) {
+    mainProcessLog.start(
+        path.join(app.getPath("userData"), "logs"),
+        getStartupMessage({
+            name: app.getName(),
+            version: app.getVersion(),
+            pid: process.pid,
+            platform: process.platform,
+            arch: process.arch,
+            electronVersion: process.versions.electron,
+            argv: process.argv,
+        }),
+    );
 }
 
 // Register the scheme the app is served from as 'standard'
@@ -233,17 +253,21 @@ app.on("ready", async () => {
         console.log("No update_base_url is defined: auto update is disabled");
     }
 
+    configureSpellChecker(session.defaultSession, {
+        // For some reason spellCheckerEnabled isn't persisted, so we have to use the store here
+        enabled: store.get("spellCheckerEnabled", true),
+        dictionaryDownloadUrl: config.spell_checker_dictionary_download_url,
+    });
+
     // Set up i18n before loading storage as we need translations for dialogs
     global.appLocalization = new AppLocalization({
         components: [(): void => tray.initApplicationMenu(), (): void => Menu.setApplicationMenu(buildMenuTemplate())],
         store,
     });
 
-    // Load the previous window state with fallback to defaults
-    const mainWindowState = windowStateKeeper({
-        defaultWidth: 1024,
-        defaultHeight: 768,
-    });
+    // Electron restores the window state it saved last time, overriding the bounds below. The legacy state only
+    // seeds the first launch after migrating away from electron-window-state.
+    const legacyWindowState = takeLegacyWindowState();
 
     console.debug("Opening main window");
     const preloadScript = path.normalize(`${__dirname}/preload.cjs`);
@@ -258,10 +282,14 @@ app.on("ready", async () => {
         show: false,
         autoHideMenuBar: store.get("autoHideMenuBar"),
 
-        x: mainWindowState.x,
-        y: mainWindowState.y,
-        width: mainWindowState.width,
-        height: mainWindowState.height,
+        x: legacyWindowState?.bounds.x,
+        y: legacyWindowState?.bounds.y,
+        width: legacyWindowState?.bounds.width ?? 1024,
+        height: legacyWindowState?.bounds.height ?? 768,
+        // Saves position, size, maximised and fullscreen state as they change. The maximised/fullscreen state is
+        // only applied when the window is first shown, so starting hidden in the tray works.
+        windowStatePersistence: true,
+        name: "main",
         webPreferences: {
             preload: preloadScript,
             nodeIntegration: false,
@@ -272,6 +300,7 @@ app.on("ready", async () => {
     });
 
     global.mainWindow.setContentProtection(store.get("enableContentProtection"));
+    if (legacyWindowState) applyLegacyDisplayMode(global.mainWindow, legacyWindowState);
 
     try {
         console.debug("Ensuring storage is ready");
@@ -291,23 +320,11 @@ app.on("ready", async () => {
         setupMacosTitleBar(global.mainWindow);
     }
 
-    // Handle spellchecker
-    // For some reason spellCheckerEnabled isn't persisted, so we have to use the store here
-    global.mainWindow.webContents.session.setSpellCheckerEnabled(store.get("spellCheckerEnabled", true));
-
     // Create trayIcon icon
     if (store.get("minimizeToTray")) await tray.create();
 
     global.mainWindow.once("ready-to-show", () => {
-        if (!global.mainWindow) return;
-        mainWindowState.manage(global.mainWindow);
-
-        if (!args.hidden) {
-            global.mainWindow.show();
-        } else {
-            // hide here explicitly because window manage above sometimes shows it
-            global.mainWindow.hide();
-        }
+        if (!args.hidden) global.mainWindow?.show();
     });
 
     global.mainWindow.webContents.on("before-input-event", (event: Event, input: Input): void => {

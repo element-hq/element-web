@@ -9,7 +9,7 @@ Please see LICENSE files in the repository root for full details.
 // @vitest-environment happy-dom
 
 import { vi, describe, it, expect, beforeEach, afterEach, type Mock, type MockedObject } from "vitest";
-import React, { createRef, type RefObject } from "react";
+import React, { createRef, useImperativeHandle, type RefObject } from "react";
 import {
     EventTimeline,
     EventType,
@@ -35,6 +35,7 @@ import {
     filterConsole,
     flushPromises,
     mkEvent,
+    mkMessage,
     mkRoomMemberJoinEvent,
     mkThirdPartyInviteEvent,
     mockPlatformPeg,
@@ -60,6 +61,8 @@ import { DirectoryMember } from "../../utils/direct-messages";
 import { createDmLocalRoom } from "../../utils/dm/createDmLocalRoom";
 import { UPDATE_EVENT } from "../../stores/AsyncStore";
 import { SDKContext } from "../../contexts/SDKContext";
+import { SDKContextClass } from "../../contexts/SDKContextClass";
+import { RoomNotificationStateStore } from "../../stores/notifications/RoomNotificationStateStore";
 import WidgetUtils from "../../utils/WidgetUtils";
 import { WidgetType } from "../../widgets/WidgetType";
 import WidgetStore from "../../stores/WidgetStore";
@@ -85,12 +88,34 @@ vi.spyOn(MediaDeviceHandler, "getDevices").mockResolvedValue({
     [MediaDeviceKindEnum.AudioOutput]: [],
 });
 
+// The new timeline panel has its own tests. Here it is a stub that records the props RoomView
+// passes it and exposes a handle recording what RoomView asks of it. Only rendered with
+// feature_new_timeline on, which only the last describe in this file turns on.
+const { newTimelinePanelHandle, newTimelinePanelProps } = vi.hoisted(() => ({
+    newTimelinePanelHandle: {
+        handleScrollKey: vi.fn(),
+        jumpToLiveTimeline: vi.fn(),
+        jumpToReadMarker: vi.fn(),
+        forgetReadMarker: vi.fn(),
+    },
+    /** The props the stub was last rendered with. */
+    newTimelinePanelProps: { current: {} as Record<string, any> },
+}));
+vi.mock("./NewTimelinePanel", () => ({
+    NewTimelinePanel: (props: { ref?: React.Ref<unknown> }) => {
+        newTimelinePanelProps.current = props;
+        useImperativeHandle(props.ref, () => newTimelinePanelHandle, []);
+        return <div data-testid="new-timeline-stub" />;
+    },
+}));
+
 describe("RoomView", () => {
     let cli: MockedObject<MatrixClient>;
     let room: Room;
     let rooms: Map<string, Room>;
     let stores: TestSDKContext;
     let crypto: CryptoApi;
+    const globalContext = SDKContextClass.instance;
 
     // mute some noise
     filterConsole("RVS update", "does not have an m.room.create event", "Current version: 1", "Version capability");
@@ -115,6 +140,10 @@ describe("RoomView", () => {
 
         DMRoomMap.makeShared(cli);
         stores = new TestSDKContext();
+        // Stores which use the global context, such as RightPanelStore, would otherwise give it its own
+        // room view store, which reacts to every room this file views and is never torn down
+        // @ts-ignore the global context is read-only
+        SDKContextClass.instance = stores;
         stores._client = cli;
         stores.rightPanelStore.useUnitTestClient(cli);
 
@@ -123,6 +152,9 @@ describe("RoomView", () => {
     });
 
     afterEach(() => {
+        // @ts-ignore the global context is read-only
+        SDKContextClass.instance = globalContext;
+        RoomNotificationStateStore.instance.clearRoomStates();
         unmockPlatformPeg();
         vi.clearAllMocks();
 
@@ -333,6 +365,70 @@ describe("RoomView", () => {
         expect(asFragment()).toMatchSnapshot();
     });
 
+    describe("initial event", () => {
+        let event: MatrixEvent;
+
+        beforeEach(() => {
+            vi.spyOn(room, "getMyMembership").mockReturnValue(KnownMembership.Join);
+            event = mkMessage({ room: room.roomId, user: "@bob:example.org", msg: "Hello", event: true });
+            room.getUnfilteredTimelineSet().addLiveEvent(event, { addToState: false });
+        });
+
+        // See https://github.com/element-hq/element-web/issues/27312
+        it("stops showing a highlighted permalink when the room is viewed again without an event", async () => {
+            const ref = createRef<RoomView>();
+            await mountRoomView(ref);
+
+            // Open a permalink, as clicking a search result does
+            await act(() =>
+                stores.roomViewStore.viewRoom({
+                    action: Action.ViewRoom,
+                    room_id: room.roomId,
+                    event_id: event.getId(),
+                    highlighted: true,
+                    metricsTrigger: undefined,
+                }),
+            );
+            await flushPromises();
+            expect(ref.current!.state.initialEventId).toBe(event.getId());
+            expect(ref.current!.state.isInitialEventHighlighted).toBe(true);
+
+            // Jump to the bottom, which views the room without an event
+            await act(() =>
+                stores.roomViewStore.viewRoom({
+                    action: Action.ViewRoom,
+                    room_id: room.roomId,
+                    metricsTrigger: undefined,
+                }),
+            );
+            await flushPromises();
+
+            expect(ref.current!.state.initialEventId).toBeUndefined();
+            expect(ref.current!.state.isInitialEventHighlighted).toBe(false);
+            // The timeline must not put the old event back into the store once it has loaded
+            expect(stores.roomViewStore.getInitialEventId()).toBeNull();
+        });
+
+        it("keeps a restored scroll position when the store updates without an event", async () => {
+            stores.roomScrollStateStore.setScrollState(room.roomId, { focussedEvent: event.getId()!, pixelOffset: 10 });
+            const ref = createRef<RoomView>();
+            await mountRoomView(ref);
+            expect(ref.current!.state.initialEventId).toBe(event.getId());
+
+            // A store update which is not about the timeline position
+            await act(() =>
+                defaultDispatcher.dispatch(
+                    { action: "reply_to_event", event, context: TimelineRenderingType.Room },
+                    true,
+                ),
+            );
+            expect(stores.roomViewStore.getQuotingEvent()).toBe(event);
+            await flushPromises();
+
+            expect(ref.current!.state.initialEventId).toBe(event.getId());
+        });
+    });
+
     describe("enableReadReceiptsAndMarkersOnActivity", () => {
         it.each([
             {
@@ -492,28 +588,11 @@ describe("RoomView", () => {
         it("and it has 0 unreads, getHiddenHighlightCount should return 0", async () => {
             vi.spyOn(oldRoom, "getUnreadNotificationCount").mockReturnValue(0);
             expect(instance.getHiddenHighlightCount()).toBe(0);
-            // assert that msc3946ProcessDynamicPredecessor is false by default
-            expect(room.findPredecessor).toHaveBeenCalledWith(false);
         });
 
         it("and it has 23 unreads, getHiddenHighlightCount should return 23", async () => {
             vi.spyOn(oldRoom, "getUnreadNotificationCount").mockReturnValue(23);
             expect(instance.getHiddenHighlightCount()).toBe(23);
-        });
-
-        describe("and feature_dynamic_room_predecessors is enabled", () => {
-            beforeEach(() => {
-                act(() => instance.setState({ msc3946ProcessDynamicPredecessor: true }));
-            });
-
-            afterEach(() => {
-                act(() => instance.setState({ msc3946ProcessDynamicPredecessor: false }));
-            });
-
-            it("should pass the setting to findPredecessor", async () => {
-                expect(instance.getHiddenHighlightCount()).toBe(0);
-                expect(room.findPredecessor).toHaveBeenCalledWith(true);
-            });
         });
     });
 
@@ -615,14 +694,8 @@ describe("RoomView", () => {
             await SettingsStore.setValue("feature_video_rooms", null, SettingLevel.DEVICE, true);
         });
 
-        it("normally doesn't open the chat panel", async () => {
+        it("opens the chat panel by default", async () => {
             vi.spyOn(NotificationState.prototype, "isUnread", "get").mockReturnValue(false);
-            await mountRoomView();
-            expect(stores.rightPanelStore.isOpen).toEqual(false);
-        });
-
-        it("opens the chat panel if there are unread messages", async () => {
-            vi.spyOn(NotificationState.prototype, "isUnread", "get").mockReturnValue(true);
             await mountRoomView();
             expect(stores.rightPanelStore.isOpen).toEqual(true);
             expect(stores.rightPanelStore.currentCard.phase).toEqual(RightPanelPhases.Timeline);
@@ -659,6 +732,17 @@ describe("RoomView", () => {
         beforeEach(async () => {
             await setupAsyncStoreWithClient(CallStore.instance, MatrixClientPeg.safeGet());
             vi.spyOn(room, "getMyMembership").mockReturnValue(KnownMembership.Join);
+        });
+
+        it("opens the chat panel if there are unread messages while a widget is maximised", async () => {
+            const maximisedSpy = vi.spyOn(stores.widgetLayoutStore, "hasMaximisedWidget").mockReturnValue(true);
+            const unreadSpy = vi.spyOn(NotificationState.prototype, "isUnread", "get").mockReturnValue(true);
+            await mountRoomView();
+            expect(stores.rightPanelStore.isOpen).toEqual(true);
+            expect(stores.rightPanelStore.currentCard.phase).toEqual(RightPanelPhases.Timeline);
+            // This file does not restore mocks between tests, and both spies are on shared objects
+            maximisedSpy.mockRestore();
+            unreadSpy.mockRestore();
         });
 
         it("hides the right panel chat when closing a call", async () => {
@@ -891,15 +975,19 @@ describe("RoomView", () => {
         it("shows the join prompt when peeking fails", async () => {
             cli.getRoomSummary.mockResolvedValue({
                 room_id: room.roomId,
+                name: "Summary name",
                 world_readable: true,
                 guest_can_join: true,
                 num_joined_members: 1,
             });
             cli.peekInRoom.mockRejectedValue(new MatrixError({ errcode: "M_FORBIDDEN" }));
 
-            const instance = await getRoomViewInstance();
+            const ref = createRef<RoomView>();
+            await mountRoomView(ref, { oobData: { name: undefined } });
+            const instance = ref.current!;
 
             expect(screen.getByRole("button", { name: "Join the discussion" })).toBeInTheDocument();
+            expect(screen.getByText("Summary name can't be previewed. Do you want to join it?")).toBeInTheDocument();
             expect(instance.state.isPeeking).toBe(false);
         });
 
@@ -976,6 +1064,27 @@ describe("RoomView", () => {
 
             expect(screen.getByRole("heading", { name: "Ask to join?" })).toBeInTheDocument();
             expect(cli.peekInRoom).not.toHaveBeenCalled();
+        });
+
+        it("shows the join prompt instead of asking to join for a member of an allowed space", async () => {
+            const spaceId = "!space:example.org";
+            const space = new Room(spaceId, cli, cli.getSafeUserId());
+            vi.spyOn(space, "getMyMembership").mockReturnValue(KnownMembership.Join);
+            rooms.set(spaceId, space);
+            rooms.delete(room.roomId);
+            cli.getRoomSummary.mockResolvedValue({
+                room_id: room.roomId,
+                join_rule: JoinRule.KnockRestricted,
+                allowed_room_ids: [spaceId],
+                world_readable: false,
+                guest_can_join: false,
+                num_joined_members: 1,
+            });
+
+            await mountRoomView();
+
+            expect(screen.getByRole("button", { name: "Join the discussion" })).toBeInTheDocument();
+            expect(screen.queryByRole("heading", { name: "Ask to join?" })).not.toBeInTheDocument();
         });
 
         it("shows the join prompt when the room summary cannot be fetched", async () => {
@@ -1428,5 +1537,115 @@ describe("RoomView", () => {
                 room_id: room2.roomId,
             }),
         );
+    });
+
+    describe("with the new timeline", () => {
+        beforeEach(() => {
+            // Earlier describes leave SettingsStore.getValue spied with a narrow implementation
+            // (this file deliberately avoids restoreAllMocks), which would hide the flag. Put the
+            // real implementation back and layer the flag on top of it.
+            if (vi.isMockFunction(SettingsStore.getValue)) vi.mocked(SettingsStore.getValue).mockRestore();
+            const realGetValue = SettingsStore.getValue.bind(SettingsStore) as (...args: unknown[]) => unknown;
+            vi.spyOn(SettingsStore, "getValue").mockImplementation(((name: string, ...rest: unknown[]) =>
+                name === "feature_new_timeline" ? true : realGetValue(name, ...rest)) as typeof SettingsStore.getValue);
+            room.getMyMembership = vi.fn().mockReturnValue(KnownMembership.Join);
+            // The top-level beforeEach hides crypto, which leaves the room's encryption state
+            // loading and neither timeline mounted; the timeline is the point here.
+            vi.spyOn(cli, "getCrypto").mockReturnValue(crypto);
+        });
+
+        afterEach(() => {
+            vi.mocked(SettingsStore.getValue).mockRestore();
+        });
+
+        it("mounts the new panel in place of the old timeline", async () => {
+            await mountRoomView();
+
+            expect(await screen.findByTestId("new-timeline-stub")).toBeInTheDocument();
+            expect(document.querySelector(".mx_ScrollPanel")).toBeNull();
+        });
+
+        it("forwards the timeline's keyboard shortcuts to the new panel", async () => {
+            const ref = createRef<RoomView>();
+            await mountRoomView(ref);
+            await screen.findByTestId("new-timeline-stub");
+            const ev = new KeyboardEvent("keydown", { key: "PageUp" });
+
+            ref.current!.handleScrollKey(ev);
+
+            expect(newTimelinePanelHandle.handleScrollKey).toHaveBeenCalledWith(ev);
+        });
+
+        it("dismisses the read marker and jumps to the live end on escape", async () => {
+            await mountRoomView();
+            const stub = await screen.findByTestId("new-timeline-stub");
+
+            fireEvent.keyDown(stub, { key: "Escape" });
+
+            expect(newTimelinePanelHandle.forgetReadMarker).toHaveBeenCalled();
+            expect(newTimelinePanelHandle.jumpToLiveTimeline).toHaveBeenCalled();
+        });
+
+        it("jumps to the oldest unread message on shift+page up", async () => {
+            await mountRoomView();
+            const stub = await screen.findByTestId("new-timeline-stub");
+
+            fireEvent.keyDown(stub, { key: "PageUp", shiftKey: true });
+
+            expect(newTimelinePanelHandle.jumpToReadMarker).toHaveBeenCalled();
+        });
+
+        it("passes a message asked for after opening to the new panel, and clears the scroll flag once told", async () => {
+            const pinned = mkMessage({ room: room.roomId, user: "@alice:example.org", msg: "pinned", event: true });
+            room.getUnfilteredTimelineSet().addLiveEvent(pinned, { addToState: false });
+            await mountRoomView();
+            await screen.findByTestId("new-timeline-stub");
+
+            // As clicking a pinned message does.
+            await act(() =>
+                stores.roomViewStore.viewRoom({
+                    action: Action.ViewRoom,
+                    room_id: room.roomId,
+                    event_id: pinned.getId(),
+                    highlighted: true,
+                    metricsTrigger: undefined,
+                }),
+            );
+            await waitFor(() => expect(newTimelinePanelProps.current.highlightedEventId).toBe(pinned.getId()));
+            expect(newTimelinePanelProps.current.eventScrollIntoView).toBe(true);
+
+            // The panel reports the jump; RoomView clears the flag so the same message can be asked for again.
+            await act(() => newTimelinePanelProps.current.onEventScrolledIntoView(pinned.getId()));
+
+            await waitFor(() => expect(newTimelinePanelProps.current.eventScrollIntoView).toBe(false));
+            expect(newTimelinePanelProps.current.highlightedEventId).toBe(pinned.getId());
+        });
+
+        describe("when a message is sent", () => {
+            // The composer announces a send with a dispatch rather than by calling the timeline.
+            const sendFrom = (timelineRenderingType: TimelineRenderingType): void => {
+                defaultDispatcher.dispatch({ action: "scroll_to_bottom", timelineRenderingType }, true);
+            };
+
+            beforeEach(() => newTimelinePanelHandle.jumpToLiveTimeline.mockClear());
+
+            it("scrolls the new timeline to the live end when the room composer sent it", async () => {
+                await mountRoomView();
+                await screen.findByTestId("new-timeline-stub");
+
+                sendFrom(TimelineRenderingType.Room);
+
+                expect(newTimelinePanelHandle.jumpToLiveTimeline).toHaveBeenCalledTimes(1);
+            });
+
+            it("leaves it alone when a thread composer sent it", async () => {
+                await mountRoomView();
+                await screen.findByTestId("new-timeline-stub");
+
+                sendFrom(TimelineRenderingType.Thread);
+
+                expect(newTimelinePanelHandle.jumpToLiveTimeline).not.toHaveBeenCalled();
+            });
+        });
     });
 });

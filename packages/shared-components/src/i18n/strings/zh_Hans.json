@@ -3,6 +3,7 @@
         "seek_bar_label": "音频定位栏"
     },
     "action": {
+        "approve": "批准",
         "back": "返回",
         "cancel": "取消",
         "click": "选择",
@@ -20,11 +21,13 @@
         "new_room": "新房间",
         "new_section": "新区域",
         "new_video_room": "新视频房间",
+        "next": "下一页",
         "no": "否",
         "open_menu": "打开菜单",
         "pause": "暂停",
         "pin": "置顶",
         "play": "播放",
+        "previous": "上一页",
         "react": "反应",
         "remove": "移除",
         "remove_this_device": "移除此设备",
@@ -43,19 +46,23 @@
         "encryption_enabled": "加密已启用",
         "loading": "正在载入…",
         "options": "选项",
-        "preferences": "偏好",
-        "state_encryption_enabled": "实验性的状态加密已启用"
+        "preferences": "偏好"
     },
     "composer": {
         "url_preview": {
             "clear_all": "全部清除",
             "collapse": "折叠 URL 预览",
-            "failed": "预览获取失败",
+            "expand": "展开 URL 预览",
+            "failed": "暂无预览内容",
             "loading": "正在获取预览…",
             "n_links": {
                 "other": "%(count)s 个链接"
             },
-            "remove": "移除 URL 预览"
+            "remove": "移除预览",
+            "show_fewer": "显示较少预览",
+            "show_n_more": {
+                "other": "显示其余 %(count)s 个预览"
+            }
         }
     },
     "devtools": {
@@ -204,6 +211,7 @@
         "empty": {
             "no_chats": "暂无聊天",
             "no_chats_description": "首先向人们发送消息或创建房间。",
+            "no_chats_description_no_dm": "请先创建一个房间。",
             "no_chats_description_no_room_rights": "开始向某人发送消息",
             "no_invites": "你没有任何未读邀请",
             "no_mentions": "你没有任何未读提及",
@@ -275,6 +283,7 @@
             "be_right_back": "马上回来",
             "choose_emoji": "选择 Emoji",
             "custom": "自定义…",
+            "custom_status_placeholder": "状态（必填）",
             "focus_time": "专注时间",
             "in_a_meeting": "正在开会",
             "on_the_road": "在路上",
@@ -364,7 +373,6 @@
             "enabled_dm": "此处的消息是端到端加密的。点选其个人资料中的头像以验证 %(displayName)s。",
             "enabled_local": "此聊天中的消息将被端到端加密。",
             "parameters_changed": "某些加密参数已被更改。",
-            "state_enabled": "此房间内的消息与状态事件已被端到端加密。当人员加入时，你可以点选其头像以验证其身份。",
             "unsupported": "该房间使用的加密方式不受支持。"
         },
         "mab": {
@@ -419,6 +427,11 @@
         }
     },
     "widget": {
+        "capabilities_dialog": {
+            "content_starting_text": "此小部件期望：",
+            "decline_all_permission": "全部拒绝",
+            "remember_selection": "记住我对此小部件的选择"
+        },
         "context_menu": {
             "move_left": "向左移动",
             "move_right": "向右移动",

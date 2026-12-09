@@ -6,7 +6,7 @@
  */
 
 import { type Locator, type Page } from "@playwright/test";
-import { closeReleaseAnnouncementIfExists, rejectToast } from "@element-hq/element-web-playwright-common";
+import { rejectToast } from "@element-hq/element-web-playwright-common";
 
 import { expect, test } from "../../../element-web-test";
 import { type ElementAppPage } from "../../../pages/ElementAppPage";
@@ -110,9 +110,6 @@ test.describe("Room list custom sections", () => {
         // The toasts are displayed above the search section
         await rejectToast(page, "Verify this device");
         await rejectToast(page, "Notifications");
-
-        // Close the release announcement about the new room list sections
-        await closeReleaseAnnouncementIfExists(page, "Introducing Sections");
 
         // Focus the user menu to avoid hover decoration
         await page.getByRole("button", { name: "User menu" }).focus();
@@ -390,7 +387,7 @@ test.describe("Room list custom sections", () => {
             await roomItem.hover();
             await roomItem.getByRole("button", { name: "More Options" }).click();
             await page.getByRole("menuitem", { name: "Move to" }).hover();
-            await page.getByRole("menuitem", { name: "Work" }).click();
+            await page.getByRole("menuitemcheckbox", { name: "Work" }).click();
             await assertRoomInSection(page, "Work", "my room");
 
             // Remove the Work section
@@ -491,7 +488,7 @@ test.describe("Room list custom sections", () => {
             await roomItem.hover();
             await roomItem.getByRole("button", { name: "More Options" }).click();
             await page.getByRole("menuitem", { name: "Move to" }).hover();
-            await page.getByRole("menuitem", { name: "Work" }).click();
+            await page.getByRole("menuitemcheckbox", { name: "Work" }).click();
 
             // Room should now be nested under the Work section header (aria-level=1 → aria-level=2)
             await assertRoomInSection(page, "Work", "my room");
@@ -510,7 +507,7 @@ test.describe("Room list custom sections", () => {
                 await roomItem.hover();
                 await roomItem.getByRole("button", { name: "More Options" }).click();
                 await page.getByRole("menuitem", { name: "Move to" }).hover();
-                await page.getByRole("menuitem", { name: "Work" }).click();
+                await page.getByRole("menuitemcheckbox", { name: "Work" }).click();
 
                 // The "Chat moved" toast should appear
                 await expect(page.getByText("Chat moved")).toBeVisible();
@@ -549,7 +546,7 @@ test.describe("Room list custom sections", () => {
             await roomItem.hover();
             await roomItem.getByRole("button", { name: "More Options" }).click();
             await page.getByRole("menuitem", { name: "Move to" }).hover();
-            await page.getByRole("menuitem", { name: "Work" }).click();
+            await page.getByRole("menuitemcheckbox", { name: "Work" }).click();
 
             await assertRoomInSection(page, "Work", "my room");
 
@@ -558,7 +555,7 @@ test.describe("Room list custom sections", () => {
             await roomItem.hover();
             await roomItem.getByRole("button", { name: "More Options" }).click();
             await page.getByRole("menuitem", { name: "Move to" }).hover();
-            await page.getByRole("menuitem", { name: "Work" }).click();
+            await page.getByRole("menuitemcheckbox", { name: "Work" }).click();
 
             // Room is back in the Rooms section
             await assertRoomInSection(page, "Rooms", "my room");
@@ -578,7 +575,7 @@ test.describe("Room list custom sections", () => {
             await roomItem.hover();
             await roomItem.getByRole("button", { name: "More Options" }).click();
             await page.getByRole("menuitem", { name: "Move to" }).hover();
-            await page.getByRole("menuitem", { name: "Work" }).click();
+            await page.getByRole("menuitemcheckbox", { name: "Work" }).click();
 
             await assertRoomInSection(page, "Work", "my room");
 

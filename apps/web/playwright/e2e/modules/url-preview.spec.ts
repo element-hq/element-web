@@ -9,7 +9,6 @@ import { type Page } from "@playwright/test";
 
 import { test, expect } from "../../element-web-test";
 import { getSampleFilePath } from "../../sample-files";
-import { SettingLevel } from "../../../src/settings/SettingLevel";
 
 const PREVIEW_URL_PATTERN = /.*\/_matrix\/(client\/v1\/media|media\/v3)\/preview_url.*/;
 
@@ -105,12 +104,6 @@ test.describe("URL Preview API", () => {
             await expect(tile.getByRole("link", { name: `Module preview from ${user.userId}` })).toBeVisible();
             await expect(tile.getByText("Later handler should not be used")).not.toBeVisible();
         });
-    });
-
-    test.describe("with bundled previews", () => {
-        test.use({
-            labsFlags: ["feature_msc4095_url_preview_bundle"],
-        });
 
         test("should preview a bundled URL with the module handler", async ({ page, room, app, user }) => {
             const previewRequestCount = await mockHomeserverPreviews(page);
@@ -138,8 +131,6 @@ test.describe("URL Preview API", () => {
     test.describe("in the composer", () => {
         test("should preview a URL handled by a module, without an event", async ({ page, room, app, user }) => {
             const previewRequestCount = await mockHomeserverPreviews(page);
-            // Composer URL previews are collapsed by default; expand so the preview renders.
-            await app.settings.setValue("composerUrlPreviewCollapsed", null, SettingLevel.DEVICE, false);
             await app.viewRoomById(room.roomId);
 
             const composerRegion = page.getByRole("region", { name: "Message composer" });

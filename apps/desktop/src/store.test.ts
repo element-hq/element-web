@@ -10,6 +10,7 @@ import { expect, describe, it, beforeAll, beforeEach, vi, MockInstance, afterEac
 import { app, dialog, safeStorage } from "electron";
 
 import Store, { Mode, SafeStorageDecryptionError, clearData } from "./store.js";
+import { mainProcessLog } from "./main-process-log.js";
 
 // In-memory ElectronStore replacement so the tests don't touch the filesystem or real config.
 const backing = new Map<string, unknown>();
@@ -48,6 +49,14 @@ vi.mock("./config.js", () => ({
 
 // A reversible "encryption" so we control exactly when decryption fails.
 const PREFIX = "enc:";
+// Ciphertext only the synchronous API can decrypt, like secrets written before the switch to the
+// asynchronous API on Linux, where the two can use different keyring entries.
+const LEGACY_PREFIX = "legacy:";
+const decryptLegacy = (buf: Buffer): string => {
+    const s = buf.toString("utf8");
+    if (!s.startsWith(LEGACY_PREFIX)) throw new Error("Failed to decrypt");
+    return s.slice(LEGACY_PREFIX.length);
+};
 vi.mock("electron", () => ({
     app: {
         whenReady: vi.fn(() => Promise.resolve()),
@@ -70,6 +79,7 @@ vi.mock("electron", () => ({
             if (!s.startsWith(PREFIX)) return Promise.reject(new Error("Failed to decrypt"));
             return Promise.resolve({ result: s.slice(PREFIX.length), shouldReEncrypt: false });
         }),
+        decryptString: vi.fn((buf: Buffer) => decryptLegacy(buf)),
     },
 }));
 
@@ -79,6 +89,7 @@ const STORED_KEY = "safeStorage.@alice:example-org|DEVICEID";
 const SESSION = {} as unknown as Electron.Session;
 
 const encrypted = (secret: string): string => Buffer.from(PREFIX + secret, "utf8").toString("base64");
+const legacyEncrypted = (secret: string): string => Buffer.from(LEGACY_PREFIX + secret, "utf8").toString("base64");
 
 /**
  * Drop the Store singleton so a test can build one with a different mode, platform or on-disk
@@ -140,6 +151,7 @@ describe("Store secret encryption (safeStorage)", () => {
             if (!s.startsWith(PREFIX)) return Promise.reject(new Error("Failed to decrypt"));
             return Promise.resolve({ result: s.slice(PREFIX.length), shouldReEncrypt: false });
         });
+        vi.mocked(safeStorage.decryptString).mockReset().mockImplementation(decryptLegacy);
     });
 
     afterEach(() => {
@@ -202,6 +214,47 @@ describe("Store secret encryption (safeStorage)", () => {
             await expect(store.getSecret(KEY)).resolves.toBe("second");
         });
 
+        /**
+         * Make the next decryptStringAsync call ask for the secret to be re-encrypted, and wait until
+         * the returned `release` is called. `decrypting` resolves once the decryption has started.
+         */
+        const holdNextReEncryptingDecryption = (): { decrypting: Promise<void>; release: () => void } => {
+            let release!: () => void;
+            const released = new Promise<void>((resolve) => (release = resolve));
+            let started!: () => void;
+            const decrypting = new Promise<void>((resolve) => (started = resolve));
+            vi.mocked(safeStorage.decryptStringAsync).mockImplementationOnce(async (buf: Buffer) => {
+                started();
+                await released;
+                return { result: buf.toString("utf8").slice(PREFIX.length), shouldReEncrypt: true };
+            });
+            return { decrypting, release };
+        };
+
+        it("does not recreate a secret deleted while a read was re-encrypting it", async () => {
+            await store.setSecret(KEY, "s3cr3t");
+            const { decrypting, release } = holdNextReEncryptingDecryption();
+            const read = store.getSecret(KEY);
+            await decrypting;
+            await store.deleteSecret(KEY);
+            release();
+
+            await expect(read).resolves.toBe("s3cr3t");
+            expect(backing.has(STORED_KEY)).toBe(false);
+        });
+
+        it("keeps a secret set while a read was re-encrypting the old one", async () => {
+            await store.setSecret(KEY, "old");
+            const { decrypting, release } = holdNextReEncryptingDecryption();
+            const read = store.getSecret(KEY);
+            await decrypting;
+            await store.setSecret(KEY, "new");
+            release();
+
+            await expect(read).resolves.toBe("old");
+            expect(backing.get(STORED_KEY)).toBe(encrypted("new"));
+        });
+
         it("still stores later secrets after an encryption fails", async () => {
             vi.mocked(safeStorage.encryptStringAsync).mockRejectedValueOnce(new Error("keychain unavailable"));
             await expect(store.setSecret(KEY, "first")).rejects.toThrow("keychain unavailable");
@@ -219,6 +272,34 @@ describe("Store secret encryption (safeStorage)", () => {
         );
 
         await expect(store.getSecret(KEY)).rejects.toBeInstanceOf(SafeStorageDecryptionError);
+    });
+
+    it("re-encrypts a secret when safeStorage reports the key has been rotated", async () => {
+        await store.setSecret(KEY, "s3cr3t");
+
+        // safeStorage decrypted with the old key and wants the secret written back under the new one.
+        vi.mocked(safeStorage.decryptStringAsync).mockImplementationOnce(() =>
+            Promise.resolve({ result: "s3cr3t", shouldReEncrypt: true }),
+        );
+        const rotated = Buffer.from("rotated", "utf8");
+        vi.mocked(safeStorage.encryptStringAsync).mockResolvedValueOnce(rotated);
+
+        await expect(store.getSecret(KEY)).resolves.toBe("s3cr3t");
+        expect(safeStorage.encryptStringAsync).toHaveBeenLastCalledWith("s3cr3t");
+        expect(backing.get(STORED_KEY)).toBe(rotated.toString("base64"));
+    });
+
+    it("still returns the secret when re-encrypting it fails", async () => {
+        await store.setSecret(KEY, "s3cr3t");
+        vi.mocked(safeStorage.decryptStringAsync).mockImplementationOnce(() =>
+            Promise.resolve({ result: "s3cr3t", shouldReEncrypt: true }),
+        );
+        vi.mocked(safeStorage.encryptStringAsync).mockImplementationOnce(() =>
+            Promise.reject(new Error("keychain unavailable")),
+        );
+
+        await expect(store.getSecret(KEY)).resolves.toBe("s3cr3t");
+        expect(backing.get(STORED_KEY)).toBe(encrypted("s3cr3t"));
     });
 
     describe("isSecretUndecryptable", () => {
@@ -251,6 +332,48 @@ describe("Store secret encryption (safeStorage)", () => {
             } finally {
                 getSpy.mockRestore();
             }
+        });
+    });
+
+    describe("secrets only the synchronous API can decrypt", () => {
+        beforeEach(() => {
+            usePlatform("linux");
+            backing.set(STORED_KEY, legacyEncrypted("s3cr3t"));
+        });
+
+        it("decrypts them with the synchronous API on Linux", async () => {
+            await expect(store.getSecret(KEY)).resolves.toBe("s3cr3t");
+            expect(safeStorage.decryptString).toHaveBeenCalled();
+        });
+
+        it("re-encrypts them with the asynchronous API, which outlives the synchronous one", async () => {
+            await store.getSecret(KEY);
+
+            expect(backing.get(STORED_KEY)).toBe(encrypted("s3cr3t"));
+            // Now readable without the synchronous API.
+            vi.mocked(safeStorage.decryptString).mockClear();
+            await expect(store.getSecret(KEY)).resolves.toBe("s3cr3t");
+            expect(safeStorage.decryptString).not.toHaveBeenCalled();
+        });
+
+        it("is not reported as undecryptable", async () => {
+            await expect(store.isSecretUndecryptable(KEY)).resolves.toBe(false);
+        });
+
+        it("throws SafeStorageDecryptionError, leaving the ciphertext untouched, when neither API can decrypt", async () => {
+            const undecryptable = Buffer.from("not-decryptable", "utf8").toString("base64");
+            backing.set(STORED_KEY, undecryptable);
+
+            await expect(store.getSecret(KEY)).rejects.toBeInstanceOf(SafeStorageDecryptionError);
+            expect(backing.get(STORED_KEY)).toBe(undecryptable);
+        });
+
+        it("does not try the synchronous API outside Linux", async () => {
+            usePlatform("darwin");
+
+            await expect(store.getSecret(KEY)).rejects.toBeInstanceOf(SafeStorageDecryptionError);
+            expect(safeStorage.decryptString).not.toHaveBeenCalled();
+            expect(backing.get(STORED_KEY)).toBe(legacyEncrypted("s3cr3t"));
         });
     });
 
@@ -374,6 +497,29 @@ describe("Store secret encryption (safeStorage)", () => {
             await expect(store.getSecret("good")).resolves.toBe("goodsecret");
         });
 
+        it.each(["darwin", "win32"] as const)(
+            "encrypts existing plaintext secrets with the system backend on %s",
+            async (platform) => {
+                usePlatform(platform);
+                // getSelectedStorageBackend is Linux-only; calling it throws on all other platforms
+                vi.mocked(safeStorage.getSelectedStorageBackend)
+                    .mockClear()
+                    .mockImplementation(() => {
+                        throw new Error("getSelectedStorageBackend is not available on this platform");
+                    });
+                backing.set("safeStorage", { good: "goodsecret" });
+                backing.set("safeStorage.good", "goodsecret");
+
+                const store = freshStore();
+                await expect(store.prepareSafeStorage(SESSION)).resolves.toBe(true);
+
+                expect(safeStorage.getSelectedStorageBackend).not.toHaveBeenCalled();
+                expect(backing.get("safeStorage.good")).toBe(encrypted("goodsecret"));
+                expect(backing.get("safeStorageBackend")).toBe("system");
+                await expect(store.getSecret("good")).resolves.toBe("goodsecret");
+            },
+        );
+
         it("does nothing when there are no secrets to migrate", async () => {
             const store = freshStore();
             await expect(store.prepareSafeStorage(SESSION)).resolves.toBe(true);
@@ -414,6 +560,17 @@ describe("Store secret encryption (safeStorage)", () => {
             expect(app.relaunch).toHaveBeenCalled();
         });
 
+        it("migrates secrets only the synchronous API can decrypt", async () => {
+            const LEGACY_CIPHERTEXT = legacyEncrypted("legacysecret");
+            backing.set("safeStorage", { legacy: LEGACY_CIPHERTEXT });
+            backing.set("safeStorage.legacy", LEGACY_CIPHERTEXT);
+
+            await migrate();
+
+            expect(backing.get("safeStorage.legacy")).toBe("legacysecret");
+            expect(backing.get("safeStorageBackend")).toBe("plaintext");
+        });
+
         it("defers the whole migration when any secret cannot be decrypted", async () => {
             backing.set("safeStorage", { good: GOOD_CIPHERTEXT, bad: BAD_CIPHERTEXT });
             backing.set("safeStorage.good", GOOD_CIPHERTEXT);
@@ -432,10 +589,27 @@ describe("Store secret encryption (safeStorage)", () => {
             expect(backing.has("safeStorageBackendMigrate")).toBe(false);
             expect(app.relaunch).toHaveBeenCalled();
         });
+
+        it("does not re-encrypt any secret when the migration is deferred", async () => {
+            backing.set("safeStorage", { good: GOOD_CIPHERTEXT, bad: BAD_CIPHERTEXT });
+            backing.set("safeStorage.good", GOOD_CIPHERTEXT);
+            backing.set("safeStorage.bad", BAD_CIPHERTEXT);
+            // safeStorage asks for `good` to be re-encrypted, but `bad` aborts the migration.
+            vi.mocked(safeStorage.decryptStringAsync).mockResolvedValueOnce({
+                result: "goodsecret",
+                shouldReEncrypt: true,
+            });
+
+            await migrate();
+
+            expect(backing.get("safeStorage.good")).toBe(GOOD_CIPHERTEXT);
+            expect(safeStorage.encryptStringAsync).not.toHaveBeenCalled();
+        });
     });
 
     describe("clearData", () => {
         it("clears the store and flushes then clears the session's storage data", async () => {
+            const clearLog = vi.spyOn(mainProcessLog, "clear");
             backing.set("fakeDataItem", false);
             const electronSession = {
                 flushStorageData: vi.fn(),
@@ -445,8 +619,10 @@ describe("Store secret encryption (safeStorage)", () => {
             await clearData(electronSession);
 
             expect(backing.size).toBe(0);
+            expect(clearLog).toHaveBeenCalled();
             expect(electronSession.flushStorageData).toHaveBeenCalled();
             expect(electronSession.clearStorageData).toHaveBeenCalled();
+            clearLog.mockRestore();
         });
     });
 

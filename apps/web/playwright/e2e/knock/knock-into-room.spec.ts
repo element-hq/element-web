@@ -50,7 +50,7 @@ test.describe("Knock Into Room", () => {
         await app.viewRoomById(room.roomId);
 
         const roomPreviewBar = page.locator(".mx_RoomPreviewBar");
-        await expect(roomPreviewBar.getByRole("heading", { name: "Ask to join?" })).toBeVisible();
+        await expect(roomPreviewBar.getByRole("heading", { name: "Ask to join Cybersecurity?" })).toBeVisible();
         await expect(roomPreviewBar.getByRole("textbox")).toBeVisible();
         await roomPreviewBar.getByRole("button", { name: "Request to join" }).click();
 
@@ -140,7 +140,7 @@ test.describe("Knock Into Room", () => {
         await app.viewRoomById(room.roomId);
 
         const roomPreviewBar = page.locator(".mx_RoomPreviewBar");
-        await expect(roomPreviewBar.getByRole("heading", { name: "Ask to join?" })).toBeVisible();
+        await expect(roomPreviewBar.getByRole("heading", { name: "Ask to join Cybersecurity?" })).toBeVisible();
         await expect(roomPreviewBar.getByRole("textbox")).toBeVisible();
         await roomPreviewBar.getByRole("button", { name: "Request to join" }).click();
         await expect(roomPreviewBar.getByRole("heading", { name: "Request to join sent" })).toBeVisible();
@@ -231,7 +231,7 @@ test.describe("Knock Into Room", () => {
         await app.viewRoomById(room.roomId);
 
         const roomPreviewBar = page.locator(".mx_RoomPreviewBar");
-        await expect(roomPreviewBar.getByRole("heading", { name: "Ask to join?" })).toBeVisible();
+        await expect(roomPreviewBar.getByRole("heading", { name: "Ask to join Cybersecurity?" })).toBeVisible();
         await expect(roomPreviewBar.getByRole("textbox")).toBeVisible();
         await roomPreviewBar.getByRole("button", { name: "Request to join" }).click();
         await expect(roomPreviewBar.getByRole("heading", { name: "Request to join sent" })).toBeVisible();
@@ -274,7 +274,7 @@ test.describe("Knock Into Room", () => {
 
         // The client doesn't know the room, so it is shown from its summary while it is open
         await app.viewRoomById(room.roomId);
-        await expect(roomPreviewBar.getByRole("heading", { name: "Ask to join?" })).toBeVisible();
+        await expect(roomPreviewBar.getByRole("heading", { name: "Ask to join Cybersecurity?" })).toBeVisible();
         await expect(cybersecurityOption).toBeVisible();
 
         // and goes away when another room is opened
@@ -301,7 +301,7 @@ test.describe("Knock Into Room", () => {
         await app.viewRoomById(room.roomId);
 
         const roomPreviewBar = page.locator(".mx_RoomPreviewBar");
-        await expect(roomPreviewBar.getByRole("heading", { name: "Ask to join?" })).toBeVisible();
+        await expect(roomPreviewBar.getByRole("heading", { name: "Ask to join Cybersecurity?" })).toBeVisible();
         await expect(roomPreviewBar.getByRole("textbox")).toBeVisible();
         await roomPreviewBar.getByRole("button", { name: "Request to join" }).click();
         await expect(roomPreviewBar.getByRole("heading", { name: "Request to join sent" })).toBeVisible();
@@ -350,9 +350,78 @@ test.describe("Knock Into Room", () => {
         await spotlightDialog.results.nth(0).click();
 
         const roomPreviewBar = page.locator(".mx_RoomPreviewBar");
-        await expect(roomPreviewBar.getByRole("heading", { name: "Ask to join?" })).toBeVisible();
+        await expect(roomPreviewBar.getByRole("heading", { name: "Ask to join Cybersecurity?" })).toBeVisible();
         await expect(roomPreviewBar.getByRole("textbox")).toBeVisible();
         await roomPreviewBar.getByRole("button", { name: "Request to join" }).click();
         await expect(roomPreviewBar.getByRole("heading", { name: "Request to join sent" })).toBeVisible();
+    });
+});
+
+test.describe("Knock into a knock_restricted room", () => {
+    test.skip(isDendrite, "Dendrite does not have support for knocking");
+    // The space whose members can join the room without asking
+    let spaceId: string;
+    test.use({
+        displayName: "Alice",
+        labsFlags: ["feature_ask_to_join"],
+        botCreateOpts: {
+            displayName: "Bob",
+        },
+        room: async ({ bot }, use) => {
+            // Alice is not a member of this space, so she has to ask to join
+            spaceId = await bot.createSpace({ name: "Team" });
+            const roomId = await bot.createRoom({
+                name: "Cybersecurity",
+                room_version: "10",
+                initial_state: [
+                    {
+                        type: "m.room.join_rules",
+                        content: {
+                            join_rule: "knock_restricted",
+                            allow: [{ type: "m.room_membership", room_id: spaceId }],
+                        },
+                        state_key: "",
+                    },
+                ],
+            });
+            await use({ roomId });
+        },
+    });
+
+    test("should knock into a knock_restricted room when not a member of the allowed space", async ({
+        page,
+        app,
+        room,
+    }) => {
+        await app.viewRoomById(room.roomId);
+
+        const roomPreviewBar = page.locator(".mx_RoomPreviewBar");
+        await expect(roomPreviewBar.getByRole("heading", { name: "Ask to join Cybersecurity?" })).toBeVisible();
+        await roomPreviewBar.getByRole("button", { name: "Request to join" }).click();
+        await expect(roomPreviewBar.getByRole("heading", { name: "Request to join sent" })).toBeVisible();
+    });
+
+    test("should join a knock_restricted room directly when a member of the allowed space", async ({
+        page,
+        app,
+        user,
+        bot,
+        room,
+    }) => {
+        await bot.inviteUser(spaceId, user.userId);
+        // Accept the space invite in the UI
+        await app.viewSpaceByName("Team");
+        await page.getByRole("button", { name: "Accept" }).click();
+        // The space home only shows its room search once the join has synced, otherwise the room still looks knock-only
+        await expect(page.getByRole("textbox", { name: "Search names and descriptions" })).toBeVisible();
+
+        await app.viewRoomById(room.roomId);
+
+        const roomPreviewBar = page.locator(".mx_RoomPreviewBar");
+        await expect(roomPreviewBar.getByRole("heading", { name: "Ask to join Cybersecurity?" })).not.toBeVisible();
+        await roomPreviewBar.getByRole("button", { name: "Join the discussion" }).click();
+
+        // Alice joined the room without a knock
+        await expect(page.getByRole("textbox", { name: "Send an unencrypted message…" })).toBeVisible();
     });
 });
