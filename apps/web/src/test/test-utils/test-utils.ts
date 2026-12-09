@@ -110,6 +110,7 @@ export function createTestClient(): MatrixClient {
 
         secretStorage: {
             get: vi.fn(),
+            getKey: vi.fn().mockResolvedValue(null),
             isStored: vi.fn().mockReturnValue(false),
             checkKey: vi.fn().mockResolvedValue(false),
             hasKey: vi.fn().mockReturnValue(false),

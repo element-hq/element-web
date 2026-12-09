@@ -44,5 +44,40 @@ export default class UrlPreviewModule {
             siteName: "later.example.org",
             showTooltipOnLink: false,
         }));
+
+        const isModulePreview = (preview) => preview.link.startsWith("https://module.example.org/");
+
+        // Adds a button to the module's own previews. The label reports what the handler was given, so
+        // tests can check the event was passed through, and clicks are recorded for tests to read back.
+        this.api.urlPreviews.registerPreviewExtensionsHandler("action", async (preview, mxEvent) => {
+            if (!isModulePreview(preview)) return null;
+            return {
+                buttons: [
+                    {
+                        label: `Module action for ${mxEvent?.type} in ${mxEvent?.roomId}`,
+                        // Modules are expected to provide an element, but a string renders just as well
+                        // and avoids needing React in this file.
+                        icon: "★",
+                        onClick: () => {
+                            window.urlPreviewModuleClicks = [...(window.urlPreviewModuleClicks ?? []), preview.link];
+                        },
+                    },
+                ],
+            };
+        });
+
+        // Two handlers that use the same label, which must both be shown.
+        for (const name of ["duplicate-one", "duplicate-two"]) {
+            this.api.urlPreviews.registerPreviewExtensionsHandler(name, async (preview) =>
+                isModulePreview(preview)
+                    ? { buttons: [{ label: "Duplicate module action", icon: "■", onClick: () => {} }] }
+                    : null,
+            );
+        }
+
+        // Fails, which should not affect the preview or the other handlers' buttons.
+        this.api.urlPreviews.registerPreviewExtensionsHandler("broken", async () => {
+            throw new Error("Broken URL preview extension handler");
+        });
     }
 }

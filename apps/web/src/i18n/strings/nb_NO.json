@@ -20,7 +20,6 @@
         "add": "Legg til",
         "add_existing_room": "Legg til et eksisterende rom",
         "apply": "Bruk",
-        "approve": "Godkjenn",
         "ask_to_join": "Be om å få bli med",
         "back": "Tilbake",
         "call": "Ring",
@@ -3770,9 +3769,6 @@
     "widget": {
         "added_by": "Modulen ble lagt til av",
         "capabilities_dialog": {
-            "content_starting_text": "Denne widgeten vil gjerne:",
-            "decline_all_permission": "Avslå alle",
-            "remember_Selection": "Husk mitt valg for denne widgeten",
             "title": "Godkjenn widgettillatelser"
         },
         "capability": {

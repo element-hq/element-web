@@ -11,11 +11,12 @@ runs:
     using: composite
     steps:
         - name: Download release tarball
-          uses: robinraju/release-downloader@28fc21f50d76778e7023361aa1f863e717d3d56f # v1
-          with:
-              tag: ${{ inputs.tag }}
-              fileName: element-*.tar.gz*
-              out-file-path: ${{ runner.temp }}/download-verify-element-tarball
+          shell: bash
+          run: gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "element-*.tar.gz*" --dir "$OUT_DIR"
+          env:
+              GH_TOKEN: ${{ github.token }}
+              TAG: ${{ inputs.tag }}
+              OUT_DIR: ${{ runner.temp }}/download-verify-element-tarball
 
         - name: Verify tarball
           shell: bash

@@ -113,14 +113,28 @@ export default defineConfig({
         },
         "jsx-a11y": {
             components: {
-                Button: "button",
-                IconButton: "button",
-                AccessibleButton: "button",
-                RovingAccessibleButton: "button",
-                ContextMenuButton: "button",
-                ContextMenuTooltipButton: "button",
+                "Button": "button",
+                "IconButton": "button",
+                "AccessibleButton": "button",
+                "RovingAccessibleButton": "button",
+                "ContextMenuButton": "button",
+                "ContextMenuTooltipButton": "button",
+                "MenuItem": "button",
+                "MenuItemCheckbox": "button",
+                "MenuItemRadio": "button",
+                "Flex": "div",
+                "Box": "button",
+                "Form.Root": "form",
+                "Dropdown": "input",
+                "Field": "input",
+                "PillInput": "input",
+                "StyledRadioButton": "input",
+                "RadioMenuItem": "input",
+                "StyledCheckbox": "input",
+                "Checkbox": "input",
+                "SeekBar": "input",
             },
-            // polymorphicPropName: "as", // Would be good to enable in the future
+            polymorphicPropName: "as",
         },
         "react": {
             componentWrapperFunctions: ["withMatrixClientHOC"],
@@ -366,19 +380,7 @@ export default defineConfig({
                 ],
 
                 // This would be good to apply globally in the future
-                "react/forbid-elements": [
-                    "error",
-                    {
-                        forbid: [
-                            { element: "h1", message: "Use Compound <Heading> instead" },
-                            { element: "h2", message: "Use Compound <Heading> instead" },
-                            { element: "h3", message: "Use Compound <Heading> instead" },
-                            { element: "h4", message: "Use Compound <Heading> instead" },
-                            { element: "h5", message: "Use Compound <Heading> instead" },
-                            { element: "h6", message: "Use Compound <Heading> instead" },
-                        ],
-                    },
-                ],
+                "element-web/no-raw-heading": "error",
             },
         },
         {
@@ -625,7 +627,7 @@ export default defineConfig({
 
                 "react/jsx-no-constructed-context-values": "off",
                 "react/no-array-index-key": "off",
-                "react/forbid-elements": "off",
+                "element-web/no-raw-heading": "off",
                 "typescript/no-extraneous-class": "off",
                 "no-new": "off",
                 "react/iframe-missing-sandbox": "off",
@@ -658,6 +660,7 @@ export default defineConfig({
                 "storybook/use-storybook-testing-library": "error",
                 "storybook/no-uninstalled-addons": "error",
                 "jsx-filename-extension": ["error", { allow: "always", extensions: ["tsx"] }],
+                "jsx-a11y/no-noninteractive-tabindex": "off",
             },
         },
         {

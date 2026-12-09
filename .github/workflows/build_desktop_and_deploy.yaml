@@ -45,7 +45,7 @@ permissions:
     contents: read
 jobs:
     prepare:
-        uses: ./.github/workflows/build_desktop_prepare.yaml
+        uses: $/.github/workflows/build_desktop_prepare.yaml
         # Run if it's NOT a release, OR if it is a release and does NOT start with 'module/'
         if: |
             github.event_name != 'release' ||
@@ -81,7 +81,7 @@ jobs:
         strategy:
             matrix:
                 arch: [x64, arm64]
-        uses: ./.github/workflows/build_desktop_windows.yaml
+        uses: $/.github/workflows/build_desktop_windows.yaml
         permissions:
             contents: read
         secrets: inherit # zizmor: ignore[secrets-inherit]
@@ -94,7 +94,7 @@ jobs:
         if: github.event_name != 'workflow_dispatch' || inputs.macos
         needs: prepare
         name: macOS
-        uses: ./.github/workflows/build_desktop_macos.yaml
+        uses: $/.github/workflows/build_desktop_macos.yaml
         secrets: inherit # zizmor: ignore[secrets-inherit]
         with:
             sign: true
@@ -108,7 +108,7 @@ jobs:
         strategy:
             matrix:
                 arch: [amd64, arm64]
-        uses: ./.github/workflows/build_desktop_linux.yaml
+        uses: $/.github/workflows/build_desktop_linux.yaml
         with:
             arch: ${{ matrix.arch }}
             version: ${{ needs.prepare.outputs.nightly-version }}

@@ -7,7 +7,6 @@ Please see LICENSE files in the repository root for full details.
 
 import type { StorybookConfig } from "@storybook/react-vite";
 import fs from "node:fs";
-import { nodePolyfills } from "vite-plugin-node-polyfills";
 import { mergeConfig, normalizePath, type Plugin } from "vite";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -82,8 +81,6 @@ const config: StorybookConfig = {
         return mergeConfig(config, {
             plugins: [
                 layerSharedComponentCssModules(),
-                // Needed for counterpart to work
-                nodePolyfills({ include: ["util"], globals: { global: false } }),
                 {
                     name: "language-middleware",
                     configureServer(server) {
@@ -109,6 +106,9 @@ const config: StorybookConfig = {
                     },
                 },
             ],
+            // @matrix-org/emojibase-bindings reads process.env.MAX_EMOJI_VERSION when it loads,
+            // and there is no `process` in the browser. Leave it unset, as it is for the web app.
+            define: { "process.env.MAX_EMOJI_VERSION": "undefined" },
             server: {
                 allowedHosts: ["localhost", ".docker.internal"],
             },

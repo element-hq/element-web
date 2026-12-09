@@ -47,18 +47,6 @@ export default defineProject({
                 find: /.*workers\/(.+)Factory/,
                 replacement: resolve("./__mocks__/workerFactoryMock.js"),
             },
-            {
-                find: /.*waveWorker\.min\.js$/,
-                replacement: resolve("./__mocks__/empty.js"),
-            },
-            {
-                find: /.*decoderWorker\.min\.js$/,
-                replacement: resolve("./__mocks__/empty.js"),
-            },
-            {
-                find: /.*decoderWorker\.min\.wasm$/,
-                replacement: resolve("./__mocks__/empty.js"),
-            },
             // Stub this out as we lack AudioWorkletProcessor in the test env
             {
                 find: "./recorderWorkletFactory",
@@ -98,6 +86,8 @@ export default defineProject({
                     name: "unit",
                     include: ["src/**/*.test.{ts,tsx}"],
                     setupFiles: [
+                        // First, so that it is in place before anything else is loaded
+                        "src/test/setupProcessErrorHandlers.ts",
                         "src/test/setupJsdomPolyfills.ts",
                         // Before setupTests, so that its afterEach runs last: a failing afterEach skips the rest
                         "src/test/setupLeakDetection.ts",

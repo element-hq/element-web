@@ -78,7 +78,7 @@ jobs:
 
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
               with:
-                  repository: element-hq/element-web
+                  repository: ${{ (github.repository == 'element-hq/element-web-private' && github.repository) || 'element-hq/element-web' }}
                   ref: ${{ inputs.ref }}
                   persist-credentials: false
 
@@ -143,7 +143,7 @@ jobs:
         name: Test macOS Universal
         needs: build
         if: inputs.test && contains(inputs.targets, 'dmg')
-        uses: ./.github/workflows/build_desktop_test.yaml
+        uses: $/.github/workflows/build_desktop_test.yaml
         with:
             project: macos
             artifact: ${{ inputs.artifact-prefix }}macos

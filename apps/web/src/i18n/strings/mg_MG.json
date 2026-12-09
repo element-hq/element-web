@@ -20,7 +20,6 @@
         "add": "Ametraka",
         "add_existing_room": "Anampy ny efitrano misy",
         "apply": "Manatontonsa",
-        "approve": "Hanaiky",
         "ask_to_join": "Mangataka ny hiaraka",
         "back": "Afara",
         "call": "Antso",
@@ -3260,9 +3259,6 @@
     "widget": {
         "added_by": "Widget nampidirin'i",
         "capabilities_dialog": {
-            "content_starting_text": "Ity widget ity dia te:",
-            "decline_all_permission": "Nofoanana daholo",
-            "remember_Selection": "Tsarovy ny safidiko ho an'ity widget ity",
             "title": "Ankatoavy ny fahazoan-dàlana widget"
         },
         "capability": {

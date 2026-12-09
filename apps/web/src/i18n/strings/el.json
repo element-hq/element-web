@@ -17,7 +17,6 @@
         "add": "Προσθήκη",
         "add_existing_room": "Προσθήκη υπάρχουσας αίθουσας",
         "apply": "Εφαρμογή",
-        "approve": "Έγκριση",
         "ask_to_join": "Αίτημα συμμετοχής",
         "back": "Πίσω",
         "call": "Κλήση",
@@ -3039,9 +3038,6 @@
     "widget": {
         "added_by": "Μικροεοεφαρμογή προστέθηκε από",
         "capabilities_dialog": {
-            "content_starting_text": "Αυτή η μικροεφαρμογή θα ήθελε να:",
-            "decline_all_permission": "Απόρριψη όλων",
-            "remember_Selection": "Να θυμάστε την επιλογή μου για αυτήν τη μικροεφαρμογή",
             "title": "Έγκριση αδειών μικροεφαρμογών"
         },
         "capability": {
