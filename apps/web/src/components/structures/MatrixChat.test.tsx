@@ -219,6 +219,7 @@ describe("<MatrixChat />", () => {
             getKeyBackupInfo: vi.fn().mockResolvedValue(null),
         }),
         secretStorage: {
+            getKey: vi.fn().mockResolvedValue(null),
             isStored: vi.fn().mockReturnValue(null),
         },
         matrixRTC: createStubMatrixRTC(),
