@@ -69,7 +69,6 @@ describe("UserMenu", () => {
             await userEvent.click(button);
 
             expect(away()).toBeVisible();
-            // (The status menu is modal, so the trigger is now hidden from queries)
             expect(button).toHaveAttribute("aria-expanded", "true");
         });
 
