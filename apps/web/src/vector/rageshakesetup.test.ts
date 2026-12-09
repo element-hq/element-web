@@ -29,13 +29,13 @@ describe("mxSendRageshake", () => {
             consume: vi.fn(),
             warn: vi.fn(),
         } as unknown as Mocked<ConsoleLogger>;
-        prevLogger = global.mx_rage_logger;
+        prevLogger = window.mx_rage_logger;
         mockConsoleLogger.flush.mockReturnValue("line 1\nline 2\n");
-        global.mx_rage_logger = mockConsoleLogger;
+        window.mx_rage_logger = mockConsoleLogger;
     });
 
     afterEach(() => {
-        global.mx_rage_logger = prevLogger;
+        window.mx_rage_logger = prevLogger;
         vi.restoreAllMocks();
         fetchMock.unmockGlobal();
         SdkConfig.reset();

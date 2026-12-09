@@ -40,9 +40,9 @@ export default class ThemeWatcher extends TypedEventEmitter<ThemeWatcherEvent, T
         super();
         // we have both here as each may either match or not match, so by having both
         // we can get the tristate of dark/light/unsupported
-        this.preferDark = (<any>global).matchMedia("(prefers-color-scheme: dark)");
-        this.preferLight = (<any>global).matchMedia("(prefers-color-scheme: light)");
-        this.preferHighContrast = (<any>global).matchMedia("(prefers-contrast: more)");
+        this.preferDark = window.matchMedia("(prefers-color-scheme: dark)");
+        this.preferLight = window.matchMedia("(prefers-color-scheme: light)");
+        this.preferHighContrast = window.matchMedia("(prefers-contrast: more)");
 
         this.currentTheme = this.getEffectiveTheme();
     }
