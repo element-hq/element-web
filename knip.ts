@@ -62,9 +62,6 @@ export default {
                 "src/utils/EventPresentationContextProvider.tsx!",
                 // This is just an awful side-effect import
                 "src/stores/LifecycleStore.ts!",
-                // Multi-select: only its own tests use this so far. MultiSelectContextProvider picks it up in the
-                // next PR, at which point this line can go.
-                "src/models/MultiSelect.ts!",
             ],
             project: [
                 "**/*.{js,cjs,mjs,jsx,ts,cts,mts,tsx,pcss}!",
