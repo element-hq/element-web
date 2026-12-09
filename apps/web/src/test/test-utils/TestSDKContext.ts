@@ -23,7 +23,6 @@ import type WidgetStore from "../../stores/WidgetStore";
 import type LegacyCallHandler from "../../LegacyCallHandler.tsx";
 import { type DocumentPipStore } from "../../stores/DocumentPipStore";
 import type RoomListStoreV3 from "../../stores/room-list-v3/RoomListStoreV3";
-import { type MultiSelectInstanceStore } from "../../stores/multi-select/MultiSelectInstanceStore";
 import { tearDownAfterTest } from "./teardown";
 
 /**
@@ -52,7 +51,6 @@ export class TestSDKContext extends SDKContextClass {
     declare public _LegacyCallHandler?: LegacyCallHandler;
     declare public _DocumentPipStore?: DocumentPipStore;
     declare public _RoomListStore?: RoomListStoreV3;
-    declare public _MultiSelectInstanceStore?: MultiSelectInstanceStore;
 
     /**
      * Stops this context listening to the dispatcher, and tears down the stores it holds, including any a
@@ -71,7 +69,5 @@ export class TestSDKContext extends SDKContextClass {
         this._LatestRtcNotificationEventStore?.destroy();
         this._LatestRtcNotificationEventStore = undefined;
         this._MultiRoomViewStore?.dispose();
-        this._MultiSelectInstanceStore?.destroy();
-        this._MultiSelectInstanceStore = undefined;
     }
 }

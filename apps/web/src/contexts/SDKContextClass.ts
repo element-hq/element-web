@@ -35,7 +35,6 @@ import { LatestRtcNotificationEventStore } from "../stores/LatestRtcNotification
 import { DocumentPipStore } from "../stores/DocumentPipStore";
 import RoomListStoreV3 from "../stores/room-list-v3/RoomListStoreV3.ts";
 import { RoomScrollStateStore } from "../stores/RoomScrollStateStore";
-import { MultiSelectInstanceStore } from "../stores/multi-select/MultiSelectInstanceStore";
 
 /**
  * A class which (mostly) lazily initialises stores as and when they are requested, ensuring they remain
@@ -89,7 +88,6 @@ export class SDKContextClass {
     protected _LatestRtcNotificationEventStore?: LatestRtcNotificationEventStore;
     protected _DocumentPipStore?: DocumentPipStore;
     protected _RoomScrollStateStore?: RoomScrollStateStore;
-    protected _MultiSelectInstanceStore?: MultiSelectInstanceStore;
 
     // Kept so that test contexts can stop listening to the dispatcher
     protected dispatcherRef?: string;
@@ -253,15 +251,6 @@ export class SDKContextClass {
     public get roomScrollStateStore(): RoomScrollStateStore {
         this._RoomScrollStateStore ??= new RoomScrollStateStore();
         return this._RoomScrollStateStore;
-    }
-
-    /** The store that creates each timeline's multi-select instance. Created the first time it's asked for. */
-    public get multiSelectInstanceStore(): MultiSelectInstanceStore {
-        if (!this._MultiSelectInstanceStore) {
-            this._MultiSelectInstanceStore = new MultiSelectInstanceStore();
-            void this._MultiSelectInstanceStore.start();
-        }
-        return this._MultiSelectInstanceStore;
     }
 
     public onLoggedOut(): void {

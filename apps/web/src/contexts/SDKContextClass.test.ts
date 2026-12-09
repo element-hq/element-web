@@ -14,7 +14,6 @@ import { createTestClient, TestSDKContext } from "test-utils";
 
 import { SDKContextClass } from "./SDKContextClass";
 import { UserProfilesStore } from "../stores/UserProfilesStore";
-import { MultiSelectInstanceStore } from "../stores/multi-select/MultiSelectInstanceStore";
 
 describe("SDKContextClass", () => {
     let sdkContext: TestSDKContext;
@@ -47,12 +46,6 @@ describe("SDKContextClass", () => {
         sdkContext.onLoggedOut();
 
         expect(sdkContext.roomScrollStateStore.getScrollState("!room:example.org")).toBeUndefined();
-    });
-
-    it("multiSelectInstanceStore should return the same MultiSelectInstanceStore", () => {
-        const store = sdkContext.multiSelectInstanceStore;
-        expect(store).toBeInstanceOf(MultiSelectInstanceStore);
-        expect(sdkContext.multiSelectInstanceStore).toBe(store);
     });
 
     describe("when SDKContext has a client", () => {
