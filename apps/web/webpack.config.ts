@@ -15,7 +15,6 @@ import HtmlWebpackPlugin from "html-webpack-plugin";
 import MiniCssExtractPlugin from "mini-css-extract-plugin";
 import TerserPlugin from "terser-webpack-plugin";
 import CssMinimizerPlugin from "css-minimizer-webpack-plugin";
-import HtmlWebpackInjectPreload from "@principalstudio/html-webpack-inject-preload";
 import CopyWebpackPlugin from "copy-webpack-plugin";
 import VersionFilePlugin from "webpack-version-file-plugin";
 import { RetryChunkLoadPlugin } from "webpack-retry-chunk-load-plugin";
@@ -590,10 +589,6 @@ export default (env: string, argv: Record<string, any>): webpack.Configuration =
                 filename: "usercontent/pdf/index.html",
                 minify: false,
                 chunks: ["usercontent-pdf"],
-            }),
-
-            new HtmlWebpackInjectPreload({
-                files: [{ match: /.*Inter.*\.woff2$/, attributes: {} }],
             }),
 
             // Upload to sentry if sentry env is present
