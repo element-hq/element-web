@@ -22,7 +22,6 @@
         "add": "Dodaj",
         "add_existing_room": "Dodaj postojeću sobu",
         "apply": "Primijeni",
-        "approve": "Odobri",
         "ask_to_join": "Zatraži pridruživanje",
         "back": "Natrag",
         "call": "Poziv",
@@ -4148,9 +4147,6 @@
     "widget": {
         "added_by": "Widget je dodao/la",
         "capabilities_dialog": {
-            "content_starting_text": "Ovaj widget želi:",
-            "decline_all_permission": "Odbij sve",
-            "remember_Selection": "Upamti moj odabir za ovaj widget",
             "title": "Odobri dopuštenja widgeta"
         },
         "capability": {

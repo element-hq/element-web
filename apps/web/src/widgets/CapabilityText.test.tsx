@@ -7,7 +7,7 @@ Please see LICENSE in the repository root for full details.
 
 // @vitest-environment happy-dom
 
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, vi } from "vitest";
 import { render } from "test-utils-rtl";
 import { stubClient } from "test-utils";
 import React from "react";
@@ -20,13 +20,15 @@ import {
 } from "matrix-widget-api";
 import { MsgType } from "matrix-js-sdk/src/matrix";
 
-import { CapabilityText, type TranslatedCapabilityText } from "./CapabilityText";
+import { type CapabilityLimitedMatrixClient, CapabilityText, type TranslatedCapabilityText } from "./CapabilityText";
 
 const { Send, Receive } = EventDirection;
 
+let client: CapabilityLimitedMatrixClient;
+
 /** Render the primary text for a capability and return it as plain text. */
 function primaryText(capability: Capability, kind: WidgetKind): string {
-    const { container } = render(<>{CapabilityText.for(capability, kind).primary}</>);
+    const { container } = render(<>{CapabilityText.for(capability, kind, client).primary}</>);
     return container.textContent ?? "";
 }
 
@@ -47,22 +49,22 @@ function expectTranslated(result: TranslatedCapabilityText, rawType: string): vo
  */
 function expectTranslatedEvent(makeCap: (direction: EventDirection) => string, rawType: string): void {
     for (const direction of [Send, Receive]) {
-        const roomText = CapabilityText.for(makeCap(direction), WidgetKind.Room);
-        const accountText = CapabilityText.for(makeCap(direction), WidgetKind.Account);
-        const modalText = CapabilityText.for(makeCap(direction), WidgetKind.Modal);
+        const roomText = CapabilityText.for(makeCap(direction), WidgetKind.Room, client);
+        const accountText = CapabilityText.for(makeCap(direction), WidgetKind.Account, client);
+        const modalText = CapabilityText.for(makeCap(direction), WidgetKind.Modal, client);
         expectTranslated(roomText, rawType);
         expectTranslated(accountText, rawType);
         expect(modalText).toEqual(accountText);
         expect(roomText.primary).not.toEqual(accountText.primary);
     }
-    expect(CapabilityText.for(makeCap(Send), WidgetKind.Room).primary).not.toEqual(
-        CapabilityText.for(makeCap(Receive), WidgetKind.Room).primary,
+    expect(CapabilityText.for(makeCap(Send), WidgetKind.Room, client).primary).not.toEqual(
+        CapabilityText.for(makeCap(Receive), WidgetKind.Room, client).primary,
     );
 }
 
 describe("CapabilityText", () => {
     beforeEach(() => {
-        stubClient();
+        client = stubClient();
     });
 
     describe("room messages", () => {
@@ -89,8 +91,11 @@ describe("CapabilityText", () => {
         it("groups media msgtypes together", () => {
             const texts = [MsgType.Image, MsgType.Video, MsgType.Audio, MsgType.File].map(
                 (msgtype) =>
-                    CapabilityText.for(WidgetEventCapability.forRoomMessageEvent(Send, msgtype).raw, WidgetKind.Room)
-                        .primary,
+                    CapabilityText.for(
+                        WidgetEventCapability.forRoomMessageEvent(Send, msgtype).raw,
+                        WidgetKind.Room,
+                        client,
+                    ).primary,
             );
             expect(new Set(texts).size).toBe(1);
         });
@@ -138,14 +143,20 @@ describe("CapabilityText", () => {
         it("has text for seeing m.room.create but names sending it", () => {
             const receiveCap = WidgetEventCapability.forStateEvent(Receive, "m.room.create").raw;
             const sendCap = WidgetEventCapability.forStateEvent(Send, "m.room.create").raw;
-            expectTranslated(CapabilityText.for(receiveCap, WidgetKind.Room), "m.room.create");
+            expectTranslated(CapabilityText.for(receiveCap, WidgetKind.Room, client), "m.room.create");
             expect(primaryText(sendCap, WidgetKind.Room)).toContain("m.room.create");
         });
 
         it("names an unknown state event type with its state key", () => {
             const cap = WidgetEventCapability.forStateEvent(Receive, "org.example.custom", "key").raw;
             expect(primaryText(cap, WidgetKind.Room)).toContain("org.example.custom");
-            expect(CapabilityText.for(cap, WidgetKind.Room).byline).toContain("key");
+            const { container } = render(<>{CapabilityText.for(cap, WidgetKind.Room, client).byline}</>);
+            expect(container.querySelector("code")).toHaveTextContent("key");
+        });
+
+        it("says when the state key is empty", () => {
+            const cap = WidgetEventCapability.forStateEvent(Receive, "org.example.custom", "").raw;
+            expect(CapabilityText.for(cap, WidgetKind.Room, client).byline).toBe("with an empty state key");
         });
     });
 
@@ -209,8 +220,26 @@ describe("CapabilityText", () => {
         MatrixCapabilities.MSC4533RtcLivekitGetToken,
         MatrixCapabilities.MSC4533RtcLivekitDelegateDelayedLeave,
     ])("has text for the %s capability", (capability) => {
-        expectTranslated(CapabilityText.for(capability, WidgetKind.Room), capability);
-        expectTranslated(CapabilityText.for(capability, WidgetKind.Account), capability);
+        expectTranslated(CapabilityText.for(capability, WidgetKind.Room, client), capability);
+        expectTranslated(CapabilityText.for(capability, WidgetKind.Account, client), capability);
+    });
+
+    describe("timeline capabilities", () => {
+        it("has text for any room", () => {
+            expect(primaryText("org.matrix.msc2762.timeline:*", WidgetKind.Room)).not.toContain("widget|capability|");
+        });
+
+        it("names a specific room the client knows", () => {
+            expect(primaryText("org.matrix.msc2762.timeline:!room:example.com", WidgetKind.Room)).toContain("My room");
+            expect(client.getRoom).toHaveBeenCalledWith("!room:example.com");
+        });
+
+        it("shows the room ID of a room the client does not know", () => {
+            vi.mocked(client.getRoom).mockReturnValue(null);
+            expect(primaryText("org.matrix.msc2762.timeline:!room:example.com", WidgetKind.Room)).toContain(
+                "!room:example.com",
+            );
+        });
     });
 
     it("names an unknown capability", () => {

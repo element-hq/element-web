@@ -30,14 +30,13 @@
         "react-dom": "catalog:",
         "typescript": "catalog:",
         "vite": "catalog:",
-        "vite-plugin-node-polyfills": "catalog:",
         "vite-plugin-svgr": "catalog:"
     },
     "dependencies": {
         "@radix-ui/react-dialog": "^1.1.6",
         "@vector-im/compound-design-tokens": "^11.0.0",
         "@vector-im/compound-web": "^10.0.0",
-        "motion": "^14.0.0",
+        "motion": "^15.0.0",
         "styled-components": "^6.1.18",
         "zod": "^4.0.0"
     }

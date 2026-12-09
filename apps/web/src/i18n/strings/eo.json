@@ -16,7 +16,6 @@
         "accept": "Akcepti",
         "add": "Aldoni",
         "add_existing_room": "Aldoni jaman ĉambron",
-        "approve": "Aprobi",
         "back": "Reen",
         "cancel": "Nuligi",
         "change": "Ŝanĝi",
@@ -2387,9 +2386,6 @@
     "widget": {
         "added_by": "Fenestraĵon aldonis",
         "capabilities_dialog": {
-            "content_starting_text": "Ĉi tiu fenestraĵo volas:",
-            "decline_all_permission": "Rifuzi ĉion",
-            "remember_Selection": "Memoru mian elekton por tiu ĉi fenestraĵo",
             "title": "Aprobi rajtojn de fenestraĵo"
         },
         "capability": {

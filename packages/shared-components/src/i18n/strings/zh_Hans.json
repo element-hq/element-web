@@ -3,6 +3,7 @@
         "seek_bar_label": "音频定位栏"
     },
     "action": {
+        "approve": "批准",
         "back": "返回",
         "cancel": "取消",
         "click": "选择",
@@ -20,11 +21,13 @@
         "new_room": "新房间",
         "new_section": "新区域",
         "new_video_room": "新视频房间",
+        "next": "下一页",
         "no": "否",
         "open_menu": "打开菜单",
         "pause": "暂停",
         "pin": "置顶",
         "play": "播放",
+        "previous": "上一页",
         "react": "反应",
         "remove": "移除",
         "remove_this_device": "移除此设备",
@@ -49,12 +52,17 @@
         "url_preview": {
             "clear_all": "全部清除",
             "collapse": "折叠 URL 预览",
-            "failed": "预览获取失败",
+            "expand": "展开 URL 预览",
+            "failed": "暂无预览内容",
             "loading": "正在获取预览…",
             "n_links": {
                 "other": "%(count)s 个链接"
             },
-            "remove": "移除 URL 预览"
+            "remove": "移除预览",
+            "show_fewer": "显示较少预览",
+            "show_n_more": {
+                "other": "显示其余 %(count)s 个预览"
+            }
         }
     },
     "devtools": {
@@ -419,6 +427,11 @@
         }
     },
     "widget": {
+        "capabilities_dialog": {
+            "content_starting_text": "此小部件期望：",
+            "decline_all_permission": "全部拒绝",
+            "remember_selection": "记住我对此小部件的选择"
+        },
         "context_menu": {
             "move_left": "向左移动",
             "move_right": "向右移动",

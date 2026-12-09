@@ -4,7 +4,6 @@
         "add": "რჩეულებში",
         "add_existing_room": "დაამატეთ არსებული ოთახი",
         "apply": "მიმართვა",
-        "approve": "დადასტურება",
         "ask_to_join": "მოითხოვეთ შეერთება",
         "back": "უკან",
         "call": "ზარი",
@@ -2600,9 +2599,6 @@
     "widget": {
         "added_by": "ვიჯეტი დაამატა",
         "capabilities_dialog": {
-            "content_starting_text": "ამ ვიჯეტს სურს:",
-            "decline_all_permission": "უარყო ყველა",
-            "remember_Selection": "დაიმახსოვრე ჩემი არჩევანი ამ ვიჯეტისთვის",
             "title": "ვიჯეტის ნებართვების დამტკიცება"
         },
         "capability": {

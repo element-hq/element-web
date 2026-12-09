@@ -18,7 +18,6 @@
         "add": "Thêm",
         "add_existing_room": "Thêm phòng hiện có",
         "apply": "Áp dụng",
-        "approve": "Chấp thuận",
         "ask_to_join": "Yêu cầu được tham gia",
         "back": "Quay lại",
         "call": "Gọi",
@@ -3038,9 +3037,6 @@
     "widget": {
         "added_by": "widget được thêm bởi",
         "capabilities_dialog": {
-            "content_starting_text": "Tiện ích widget này muốn:",
-            "decline_all_permission": "Từ chối tất cả",
-            "remember_Selection": "Hãy nhớ lựa chọn của tôi cho tiện ích này",
             "title": "Phê duyệt quyền của tiện ích widget"
         },
         "capability": {

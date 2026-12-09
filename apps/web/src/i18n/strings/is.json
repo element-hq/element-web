@@ -17,7 +17,6 @@
         "add": "Bæta við",
         "add_existing_room": "Bæta við fyrirliggjandi spjallrás",
         "apply": "Virkja",
-        "approve": "Samþykkja",
         "back": "Til baka",
         "call": "Símtal",
         "cancel": "Hætta við",
@@ -2705,9 +2704,6 @@
     "widget": {
         "added_by": "Viðmótshluta bætt við af",
         "capabilities_dialog": {
-            "content_starting_text": "Þessi viðmótshluti vill:",
-            "decline_all_permission": "Hafna öllu",
-            "remember_Selection": "Muna val mitt fyrir þennan viðmótshluta",
             "title": "Samþykkja heimildir viðmótshluta"
         },
         "capability": {

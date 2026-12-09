@@ -20,7 +20,6 @@
         "add": "Додати",
         "add_existing_room": "Додати наявну кімнату",
         "apply": "Застосувати",
-        "approve": "Дозволити",
         "ask_to_join": "Запит на приєднання",
         "back": "Назад",
         "call": "Виклик",
@@ -4103,9 +4102,6 @@
     "widget": {
         "added_by": "Вджет додано",
         "capabilities_dialog": {
-            "content_starting_text": "Віджет бажає:",
-            "decline_all_permission": "Відхилити все",
-            "remember_Selection": "Запам'ятати мій вибір для цього віджета",
             "title": "Підтвердьте дозволи віджета"
         },
         "capability": {
