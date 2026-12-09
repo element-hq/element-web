@@ -1839,15 +1839,8 @@
     "presence": {
         "away": "Away",
         "busy": "Busy",
-        "idle": "Idle",
-        "idle_for": "Idle for %(duration)s",
         "offline": "Offline",
-        "offline_for": "Offline for %(duration)s",
-        "online": "Online",
-        "online_for": "Online for %(duration)s",
-        "unknown": "Unknown",
-        "unknown_for": "Unknown for %(duration)s",
-        "unreachable": "Account provider of the user is unreachable"
+        "online": "Online"
     },
     "quick_settings": {
         "all_settings": "All settings",

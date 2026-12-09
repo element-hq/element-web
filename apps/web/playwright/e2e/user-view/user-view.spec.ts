@@ -22,10 +22,10 @@ test.describe("UserView", () => {
             rightPanel.getByRole("heading", { name: bot.credentials!.displayName, exact: true }),
         ).toBeVisible();
         await expect(rightPanel).toMatchScreenshot("user-info.png", {
-            mask: [page.locator(".mx_UserInfo_profile_mxid")],
+            mask: [page.getByTestId("userinfo-mxid")],
             css: `
                 /* Use monospace font for consistent mask width */
-                .mx_UserInfo_profile_mxid {
+                [data-testid="userinfo-mxid"] {
                     font-family: "Fira Code" !important;
                 }
             `,

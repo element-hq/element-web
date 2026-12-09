@@ -5,6 +5,14 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import { type I18nApi } from "@element-hq/element-web-module-api";
+
+import { _t as _tFromModule } from "../i18n/i18n";
+
+const MINUTE_MS = 60000;
+const HOUR_MS = MINUTE_MS * 60;
+const DAY_MS = HOUR_MS * 24;
+
 /**
  * Formats a number of seconds into a human-readable string.
  * @param inSeconds
@@ -50,4 +58,28 @@ export function formatDateForInput(date: Date): string {
     const month = `${date.getMonth() + 1}`.padStart(2, "0");
     const day = `${date.getDate()}`.padStart(2, "0");
     return `${year}-${month}-${day}`;
+}
+
+/**
+ * Formats a duration in milliseconds as a short, translated string in the largest whole unit
+ * (days, hours, minutes or seconds), rounding to the nearest value of that unit.
+ * For example, 23:13:57 formats to "23h", 24:13:57 to "1d" and 44:56:56 to "2d".
+ *
+ * @param durationMs The duration in milliseconds.
+ * @param i18nApi Optional i18n API to translate with. Defaults to the module translations.
+ * @returns The formatted duration.
+ */
+export function formatDuration(durationMs: number, i18nApi?: I18nApi): string {
+    const _t = i18nApi?.translate ?? _tFromModule;
+
+    if (durationMs >= DAY_MS) {
+        return _t("time|short_days", { value: Math.round(durationMs / DAY_MS) });
+    }
+    if (durationMs >= HOUR_MS) {
+        return _t("time|short_hours", { value: Math.round(durationMs / HOUR_MS) });
+    }
+    if (durationMs >= MINUTE_MS) {
+        return _t("time|short_minutes", { value: Math.round(durationMs / MINUTE_MS) });
+    }
+    return _t("time|short_seconds", { value: Math.round(durationMs / 1000) });
 }

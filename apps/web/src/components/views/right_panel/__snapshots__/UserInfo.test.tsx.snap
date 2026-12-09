@@ -51,89 +51,75 @@ exports[`<UserInfo /> > with crypto enabled > renders <BasicUserInfo /> 1`] = `
       tabindex="-1"
     >
       <div
-        class="mx_UserInfo_avatar"
+        class="_userInfoHeader mx_UserInfo_header"
       >
         <div
-          class="mx_UserInfo_avatar_transition"
+          class="_avatar"
         >
-          <div
-            class="mx_UserInfo_avatar_transition_child"
+          <button
+            aria-label="Profile picture"
+            aria-live="off"
+            class="_avatar _avatarImage _avatar-imageless"
+            data-color="3"
+            data-type="round"
+            role="button"
+            style="--cpd-avatar-size: 120px;"
+            title="@user:example.com"
           >
-            <button
-              aria-label="Profile picture"
-              aria-live="off"
-              class="_avatar mx_BaseAvatar _avatar-imageless"
-              data-color="3"
-              data-testid="avatar-img"
-              data-type="round"
-              role="button"
-              style="--cpd-avatar-size: 120px;"
-            >
-              u
-            </button>
-          </div>
+            u
+          </button>
         </div>
-      </div>
-      <div
-        class="mx_UserInfo_container mx_UserInfo_header"
-      >
         <div
-          class="_flex mx_UserInfo_profile"
-          style="--mx-flex-display: flex; --mx-flex-direction: column; --mx-flex-align: center; --mx-flex-justify: start; --mx-flex-gap: 0; --mx-flex-wrap: nowrap;"
+          class="_flex _profile"
+          style="--mx-flex-display: flex; --mx-flex-direction: column; --mx-flex-align: center; --mx-flex-justify: start; --mx-flex-gap: var(--cpd-space-1x); --mx-flex-wrap: nowrap;"
         >
           <h1
-            class="_typography _font-heading-sm-semibold"
+            class="_typography _font-heading-sm-semibold _name"
             dir="auto"
           >
-            <div
-              class="_flex mx_UserInfo_profile_name"
-              style="--mx-flex-display: flex; --mx-flex-direction: row-reverse; --mx-flex-align: center; --mx-flex-justify: start; --mx-flex-gap: 0; --mx-flex-wrap: nowrap;"
-            >
-              @user:example.com
-            </div>
+            @user:example.com
           </h1>
           <div
-            class="mx_PresenceLabel mx_UserInfo_profileStatus"
+            class="_typography _font-body-sm-regular _presence"
           >
             Unknown
           </div>
-          <p
-            class="_typography _font-body-sm-semibold mx_UserInfo_profile_mxid"
+          <div
+            class="_typography _font-body-sm-semibold _userId"
+            data-testid="userinfo-mxid"
           >
-            <span
-              class="mx_CopyableText"
-            >
+            <span>
               @user:example.com
-              <button
-                aria-labelledby="react-use-id-2"
-                class="_icon-button mx_CopyableText_copyButton"
-                data-kind="primary"
-                role="button"
-                style="--cpd-icon-button-size: 28px; padding: 4px;"
-                tabindex="0"
-              >
-                <div
-                  class="_indicator-icon"
-                  style="--cpd-icon-button-size: 100%;"
-                >
-                  <svg
-                    fill="currentColor"
-                    height="1em"
-                    viewBox="0 0 24 24"
-                    width="1em"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <path
-                      d="M14 5H5v9h1a1 1 0 1 1 0 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1a1 1 0 1 1-2 0z"
-                    />
-                    <path
-                      d="M8 10a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2zm2 0v9h9v-9z"
-                    />
-                  </svg>
-                </div>
-              </button>
             </span>
-          </p>
+            <button
+              aria-labelledby="react-use-id-2"
+              class="_icon-button _copyButton"
+              data-kind="primary"
+              role="button"
+              style="--cpd-icon-button-size: 28px; padding: 4px;"
+              tabindex="0"
+            >
+              <div
+                class="_indicator-icon"
+                style="--cpd-icon-button-size: 100%;"
+              >
+                <svg
+                  fill="currentColor"
+                  height="1em"
+                  viewBox="0 0 24 24"
+                  width="1em"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M14 5H5v9h1a1 1 0 1 1 0 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1a1 1 0 1 1-2 0z"
+                  />
+                  <path
+                    d="M8 10a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2zm2 0v9h9v-9z"
+                  />
+                </svg>
+              </div>
+            </button>
+          </div>
         </div>
         <div
           class="_flex mx_UserInfo_verification"
@@ -361,89 +347,75 @@ exports[`<UserInfo /> > with crypto enabled > should render a deactivate button 
       tabindex="-1"
     >
       <div
-        class="mx_UserInfo_avatar"
+        class="_userInfoHeader mx_UserInfo_header"
       >
         <div
-          class="mx_UserInfo_avatar_transition"
+          class="_avatar"
         >
-          <div
-            class="mx_UserInfo_avatar_transition_child"
+          <button
+            aria-label="Profile picture"
+            aria-live="off"
+            class="_avatar _avatarImage _avatar-imageless"
+            data-color="3"
+            data-type="round"
+            role="button"
+            style="--cpd-avatar-size: 120px;"
+            title="@user:example.com"
           >
-            <button
-              aria-label="Profile picture"
-              aria-live="off"
-              class="_avatar mx_BaseAvatar _avatar-imageless"
-              data-color="3"
-              data-testid="avatar-img"
-              data-type="round"
-              role="button"
-              style="--cpd-avatar-size: 120px;"
-            >
-              u
-            </button>
-          </div>
+            u
+          </button>
         </div>
-      </div>
-      <div
-        class="mx_UserInfo_container mx_UserInfo_header"
-      >
         <div
-          class="_flex mx_UserInfo_profile"
-          style="--mx-flex-display: flex; --mx-flex-direction: column; --mx-flex-align: center; --mx-flex-justify: start; --mx-flex-gap: 0; --mx-flex-wrap: nowrap;"
+          class="_flex _profile"
+          style="--mx-flex-display: flex; --mx-flex-direction: column; --mx-flex-align: center; --mx-flex-justify: start; --mx-flex-gap: var(--cpd-space-1x); --mx-flex-wrap: nowrap;"
         >
           <h1
-            class="_typography _font-heading-sm-semibold"
+            class="_typography _font-heading-sm-semibold _name"
             dir="auto"
           >
-            <div
-              class="_flex mx_UserInfo_profile_name"
-              style="--mx-flex-display: flex; --mx-flex-direction: row-reverse; --mx-flex-align: center; --mx-flex-justify: start; --mx-flex-gap: 0; --mx-flex-wrap: nowrap;"
-            >
-              @user:example.com
-            </div>
+            @user:example.com
           </h1>
           <div
-            class="mx_PresenceLabel mx_UserInfo_profileStatus"
+            class="_typography _font-body-sm-regular _presence"
           >
             Unknown
           </div>
-          <p
-            class="_typography _font-body-sm-semibold mx_UserInfo_profile_mxid"
+          <div
+            class="_typography _font-body-sm-semibold _userId"
+            data-testid="userinfo-mxid"
           >
-            <span
-              class="mx_CopyableText"
-            >
+            <span>
               @user:example.com
-              <button
-                aria-labelledby="react-use-id-2"
-                class="_icon-button mx_CopyableText_copyButton"
-                data-kind="primary"
-                role="button"
-                style="--cpd-icon-button-size: 28px; padding: 4px;"
-                tabindex="0"
-              >
-                <div
-                  class="_indicator-icon"
-                  style="--cpd-icon-button-size: 100%;"
-                >
-                  <svg
-                    fill="currentColor"
-                    height="1em"
-                    viewBox="0 0 24 24"
-                    width="1em"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <path
-                      d="M14 5H5v9h1a1 1 0 1 1 0 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1a1 1 0 1 1-2 0z"
-                    />
-                    <path
-                      d="M8 10a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2zm2 0v9h9v-9z"
-                    />
-                  </svg>
-                </div>
-              </button>
             </span>
-          </p>
+            <button
+              aria-labelledby="react-use-id-2"
+              class="_icon-button _copyButton"
+              data-kind="primary"
+              role="button"
+              style="--cpd-icon-button-size: 28px; padding: 4px;"
+              tabindex="0"
+            >
+              <div
+                class="_indicator-icon"
+                style="--cpd-icon-button-size: 100%;"
+              >
+                <svg
+                  fill="currentColor"
+                  height="1em"
+                  viewBox="0 0 24 24"
+                  width="1em"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M14 5H5v9h1a1 1 0 1 1 0 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1a1 1 0 1 1-2 0z"
+                  />
+                  <path
+                    d="M8 10a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2zm2 0v9h9v-9z"
+                  />
+                </svg>
+              </div>
+            </button>
+          </div>
         </div>
         <div
           class="_flex mx_UserInfo_verification"

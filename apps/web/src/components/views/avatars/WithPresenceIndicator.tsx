@@ -16,11 +16,10 @@ import {
     UserEvent,
 } from "matrix-js-sdk/src/matrix";
 
-import { isPresenceEnabled } from "../../../utils/presence";
+import { BUSY_PRESENCE_NAME, isPresenceEnabled } from "../../../utils/presence";
 import DMRoomMap from "../../../utils/DMRoomMap";
 import { getJoinedNonFunctionalMembers } from "../../../utils/room/getJoinedNonFunctionalMembers";
 import { useEventEmitter } from "../../../hooks/useEventEmitter";
-import { BUSY_PRESENCE_NAME } from "../rooms/PresenceLabel";
 import AvatarPresenceIconView from "../rooms/MemberList/tiles/common/PresenceIconView";
 
 interface Props {

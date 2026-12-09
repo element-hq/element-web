@@ -1,0 +1,184 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`UserInfoHeaderView > Storybook snapshots > renders the default state 1`] = `
+<div>
+  <div
+    style="width: 320px;"
+  >
+    <div
+      class="UserInfoHeaderView-module_userInfoHeader"
+    >
+      <div
+        class="UserInfoHeaderView-module_avatar"
+      >
+        <button
+          aria-label="Profile picture"
+          aria-live="off"
+          class="_avatar_va14e_8 UserInfoHeaderView-module_avatarImage"
+          data-color="3"
+          data-type="round"
+          role="button"
+          style="--cpd-avatar-size: 120px;"
+          title="@alice:example.org"
+        >
+          <img
+            alt=""
+            class="_image_va14e_43"
+            data-type="round"
+            height="120px"
+            loading="lazy"
+            referrerpolicy="no-referrer"
+            src="/static/profile-pics/profile3.png"
+            width="120px"
+          />
+        </button>
+      </div>
+      <div
+        class="Flex-module_flex UserInfoHeaderView-module_profile"
+        style="--mx-flex-display: flex; --mx-flex-direction: column; --mx-flex-align: center; --mx-flex-justify: start; --mx-flex-gap: var(--cpd-space-1x); --mx-flex-wrap: nowrap;"
+      >
+        <h1
+          class="_typography_6v6n8_153 _font-heading-sm-semibold_6v6n8_93 UserInfoHeaderView-module_name"
+          dir="auto"
+        >
+          Alice
+        </h1>
+        <div
+          class="_typography_6v6n8_153 _font-body-sm-regular_6v6n8_31 UserInfoHeaderView-module_presence UserInfoHeaderView-module_online"
+        >
+          Online
+        </div>
+        <div
+          aria-labelledby="react-use-id-1"
+          class="_typography_6v6n8_153 _font-body-sm-regular_6v6n8_31 UserInfoHeaderView-module_timezone"
+        >
+          09:41 GMT
+        </div>
+        <div
+          class="_typography_6v6n8_153 _font-body-sm-semibold_6v6n8_36 UserInfoHeaderView-module_userId"
+          data-testid="userinfo-mxid"
+        >
+          <span>
+            @alice:example.org
+          </span>
+          <button
+            aria-labelledby="react-use-id-2"
+            class="_icon-button_1215g_8 UserInfoHeaderView-module_copyButton"
+            data-kind="primary"
+            role="button"
+            style="--cpd-icon-button-size: 28px; padding: 4px;"
+            tabindex="0"
+          >
+            <div
+              class="_indicator-icon_j097f_17"
+              style="--cpd-icon-button-size: 100%;"
+            >
+              <svg
+                fill="currentColor"
+                height="1em"
+                viewBox="0 0 24 24"
+                width="1em"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M14 5H5v9h1a1 1 0 1 1 0 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1a1 1 0 1 1-2 0z"
+                />
+                <path
+                  d="M8 10a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2zm2 0v9h9v-9z"
+                />
+              </svg>
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`UserInfoHeaderView > Storybook snapshots > renders without an avatar image 1`] = `
+<div>
+  <div
+    style="width: 320px;"
+  >
+    <div
+      class="UserInfoHeaderView-module_userInfoHeader"
+    >
+      <div
+        class="UserInfoHeaderView-module_avatar"
+      >
+        <button
+          aria-label="Profile picture"
+          aria-live="off"
+          class="_avatar_va14e_8 UserInfoHeaderView-module_avatarImage _avatar-imageless_va14e_55"
+          data-color="3"
+          data-type="round"
+          role="button"
+          style="--cpd-avatar-size: 120px;"
+          title="@alice:example.org"
+        >
+          A
+        </button>
+      </div>
+      <div
+        class="Flex-module_flex UserInfoHeaderView-module_profile"
+        style="--mx-flex-display: flex; --mx-flex-direction: column; --mx-flex-align: center; --mx-flex-justify: start; --mx-flex-gap: var(--cpd-space-1x); --mx-flex-wrap: nowrap;"
+      >
+        <h1
+          class="_typography_6v6n8_153 _font-heading-sm-semibold_6v6n8_93 UserInfoHeaderView-module_name"
+          dir="auto"
+        >
+          Alice
+        </h1>
+        <div
+          class="_typography_6v6n8_153 _font-body-sm-regular_6v6n8_31 UserInfoHeaderView-module_presence UserInfoHeaderView-module_online"
+        >
+          Online
+        </div>
+        <div
+          aria-labelledby="react-use-id-1"
+          class="_typography_6v6n8_153 _font-body-sm-regular_6v6n8_31 UserInfoHeaderView-module_timezone"
+        >
+          09:41 GMT
+        </div>
+        <div
+          class="_typography_6v6n8_153 _font-body-sm-semibold_6v6n8_36 UserInfoHeaderView-module_userId"
+          data-testid="userinfo-mxid"
+        >
+          <span>
+            @alice:example.org
+          </span>
+          <button
+            aria-labelledby="react-use-id-2"
+            class="_icon-button_1215g_8 UserInfoHeaderView-module_copyButton"
+            data-kind="primary"
+            role="button"
+            style="--cpd-icon-button-size: 28px; padding: 4px;"
+            tabindex="0"
+          >
+            <div
+              class="_indicator-icon_j097f_17"
+              style="--cpd-icon-button-size: 100%;"
+            >
+              <svg
+                fill="currentColor"
+                height="1em"
+                viewBox="0 0 24 24"
+                width="1em"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M14 5H5v9h1a1 1 0 1 1 0 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1a1 1 0 1 1-2 0z"
+                />
+                <path
+                  d="M8 10a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2zm2 0v9h9v-9z"
+                />
+              </svg>
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+`;

@@ -92,6 +92,8 @@ test.describe("Memberlist", () => {
 
         // Verify that the user info screen is shown and hasn't scrolled back to top
         await expect(page.locator(".mx_UserInfo")).toBeVisible();
-        await expect(page.locator(".mx_UserInfo_profile").getByText(targetName)).toBeVisible();
+        await expect(
+            page.locator(".mx_UserInfo").getByRole("heading", { name: targetName, exact: true }),
+        ).toBeVisible();
     });
 });

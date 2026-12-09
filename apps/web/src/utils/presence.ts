@@ -7,8 +7,14 @@ Please see LICENSE files in the repository root for full details.
 */
 
 import { type MatrixClient } from "matrix-js-sdk/src/matrix";
+import { UnstableValue } from "matrix-js-sdk/src/NamespacedValue";
 
 import SdkConfig from "../SdkConfig";
+
+/**
+ * The presence state for a busy user (MSC3026).
+ */
+export const BUSY_PRESENCE_NAME = new UnstableValue("busy", "org.matrix.msc3026.busy");
 
 export function isPresenceEnabled(matrixClient: MatrixClient): boolean {
     const hsUrl = matrixClient.baseUrl;
