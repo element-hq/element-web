@@ -8,7 +8,7 @@ Please see LICENSE files in the repository root for full details.
 import { SynapseContainer as BaseSynapseContainer } from "@element-hq/element-web-playwright-common/lib/testcontainers/index.js";
 
 const DOCKER_IMAGE =
-    "ghcr.io/element-hq/synapse:develop@sha256:b8fc3375ede0635ad4320fa3108e0448fa007452163230a935df695b31f7aae5";
+    "ghcr.io/element-hq/synapse:develop@sha256:93ef50cf0029abfaa0c197f1aa415710d4cc9b3d643a92664ecb7d18c23da4b2";
 
 /**
  * SynapseContainer which freezes the docker digest to stabilise tests,

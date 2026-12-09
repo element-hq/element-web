@@ -376,6 +376,7 @@ export function ActionBarView({ vm, className }: Readonly<ActionBarViewProps>): 
     return (
         <RovingTabIndexProvider key={rovingProviderKey} handleLeftRight handleHomeEnd handleLoop>
             {({ onKeyDownHandler }) => (
+                // oxlint-disable-next-line jsx-a11y/interactive-supports-focus -- focus is on the toolbar buttons, managed by RovingTabIndexProvider
                 <Flex
                     display="inline-flex"
                     direction="row"

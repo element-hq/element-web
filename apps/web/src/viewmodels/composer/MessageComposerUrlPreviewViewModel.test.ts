@@ -120,6 +120,7 @@ describe("MessageComposerUrlPreviewViewModel", () => {
             "contentLinks": Set {},
             "entries": [],
             "isModified": false,
+            "showAllPreviews": false,
           }
         `);
     });
@@ -133,6 +134,7 @@ describe("MessageComposerUrlPreviewViewModel", () => {
                 content: "Check out https://example.org today",
                 contentLinks: new Set(["https://example.org"]),
                 isModified: true,
+                showAllPreviews: false,
                 entries: [
                     {
                         include: true,
@@ -218,6 +220,28 @@ describe("MessageComposerUrlPreviewViewModel", () => {
 
     // Typing is debounced, so a message sent straight after typing a link would otherwise be sent
     // with a snapshot that does not know about the link yet.
+    it("should toggle between showing every preview and the first few", () => {
+        const { vm } = getViewModel();
+        expect(vm.getSnapshot().showAllPreviews).toBe(false);
+
+        vm.togglePreviewLimit();
+        expect(vm.getSnapshot().showAllPreviews).toBe(true);
+
+        vm.togglePreviewLimit();
+        expect(vm.getSnapshot().showAllPreviews).toBe(false);
+    });
+
+    it("should limit the previews again once the composer is emptied", () => {
+        const { vm, client } = getViewModel();
+        client.getUrlPreview.mockResolvedValue(BASIC_PREVIEW_OGDATA);
+        vm.updateWithText({ content: "https://example.org", debounced: false });
+        vm.togglePreviewLimit();
+
+        vm.updateWithText({ content: "", debounced: false });
+
+        expect(vm.getSnapshot().showAllPreviews).toBe(false);
+    });
+
     it("should include a link typed just before sending in the snapshot for sending", () => {
         const { vm, client } = getViewModel();
         client.getUrlPreview.mockResolvedValue(BASIC_PREVIEW_OGDATA);
@@ -283,6 +307,7 @@ describe("MessageComposerUrlPreviewViewModel", () => {
                 content: "https://example.org",
                 contentLinks: new Set(["https://example.org"]),
                 isModified: true,
+                showAllPreviews: false,
                 entries: [
                     {
                         include: true,

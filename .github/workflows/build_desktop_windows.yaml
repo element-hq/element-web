@@ -229,7 +229,7 @@ jobs:
         name: Test Windows ${{ inputs.arch }}
         needs: build
         if: inputs.test
-        uses: ./.github/workflows/build_desktop_test.yaml
+        uses: $/.github/workflows/build_desktop_test.yaml
         with:
             project: win-${{ inputs.arch }}
             artifact: ${{ inputs.artifact-prefix }}win-${{ inputs.arch }}

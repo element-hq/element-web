@@ -22,7 +22,6 @@
         "add": "Adăugați",
         "add_existing_room": "Adăugați o cameră existentă",
         "apply": "Aplicați",
-        "approve": "Aprobați",
         "ask_to_join": "Solicitați să vă alăturați",
         "back": "Înapoi",
         "call": "Apelați",
@@ -4147,9 +4146,6 @@
     "widget": {
         "added_by": "Widget adăugat de",
         "capabilities_dialog": {
-            "content_starting_text": "Acest widget dorește să:",
-            "decline_all_permission": "Refuzați toate",
-            "remember_Selection": "Rețineți selecția pentru acest widget",
             "title": "Aprobați permisiunile widgetului"
         },
         "capability": {

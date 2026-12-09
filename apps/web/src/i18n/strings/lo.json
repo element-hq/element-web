@@ -16,7 +16,6 @@
         "accept": "ຍອມຮັບ",
         "add": "ຕື່ມ",
         "add_existing_room": "ເພີ່ມຫ້ອງທີ່ມີຢູ່",
-        "approve": "ອະນຸມັດ",
         "back": "ກັບຄືນ",
         "call": "ໂທ",
         "cancel": "ຍົກເລີກ",
@@ -2697,9 +2696,6 @@
     "widget": {
         "added_by": "ເພີ່ມWidgetໂດຍ",
         "capabilities_dialog": {
-            "content_starting_text": "widget ນີ້ຕ້ອງການ:",
-            "decline_all_permission": "ປະຕິເສດທັງໝົດ",
-            "remember_Selection": "ຈື່ການເລືອກຂອງຂ້ອຍສໍາລັບ widget ນີ້",
             "title": "ອະນຸມັດການອະນຸຍາດ widget"
         },
         "capability": {

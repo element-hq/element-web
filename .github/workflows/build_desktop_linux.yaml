@@ -151,7 +151,7 @@ jobs:
         name: Test Linux ${{ inputs.arch }}
         needs: build
         if: inputs.test && contains(inputs.targets, 'deb')
-        uses: ./.github/workflows/build_desktop_test.yaml
+        uses: $/.github/workflows/build_desktop_test.yaml
         with:
             project: linux-${{ inputs.arch }}
             artifact: ${{ inputs.artifact-prefix }}linux-${{ inputs.arch }}

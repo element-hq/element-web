@@ -20,7 +20,6 @@
         "add": "Adicionar",
         "add_existing_room": "Adicionar sala existente",
         "apply": "Aplicar",
-        "approve": "Aprovar",
         "ask_to_join": "Pedir para participar",
         "back": "Voltar",
         "call": "Ligar",
@@ -3594,9 +3593,6 @@
     "widget": {
         "added_by": "Widget adicionado por",
         "capabilities_dialog": {
-            "content_starting_text": "Este widget gostaria de:",
-            "decline_all_permission": "Recusar Todos",
-            "remember_Selection": "Lembra-te da minha seleção para este widget",
             "title": "Aprova as permissões do widget"
         },
         "capability": {
