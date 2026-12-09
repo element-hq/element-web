@@ -141,6 +141,15 @@ test.describe("Polls", () => {
         // both me and bot have voted Maybe
         await expectPollOptionVoteCount(page, pollId, pollParams.options[2], 2);
 
+        await expect(getPollTile(page, pollId)).toMatchScreenshot("Polls_Timeline_tile_voted.png", {
+            css: `
+                .mx_MessageTimestamp,
+                .mx_ReadReceiptGroup {
+                    visibility: hidden;
+                }
+            `,
+        });
+
         // change my vote to 'Yes'
         await getPollOption(page, pollId, pollParams.options[0]).click();
 
