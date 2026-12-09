@@ -54,7 +54,7 @@ export function DocumentViewerCard({ mxEvent, file, custom, onClose }: Props): J
 
     if (!mxEvent && !file && custom) {
         return (
-            <BaseCard onClose={onClose} header={custom.name ?? _t("document_viewer|title")} withoutScrollContainer>
+            <BaseCard onClose={onClose} header={custom.title ?? _t("document_viewer|title")} withoutScrollContainer>
                 <ErrorBoundary>{custom.render()}</ErrorBoundary>
             </BaseCard>
         );

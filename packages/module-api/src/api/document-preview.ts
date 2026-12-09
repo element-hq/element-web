@@ -55,7 +55,7 @@ export interface DocumentPreviewCustomView {
     /**
      * Shown as the title of the preview. If absent, a generic title is shown.
      */
-    name?: string;
+    title?: string;
     /**
      * Renders the view. It is called again whenever the preview re-renders, e.g. when the panel is
      * resized, so it must return the same component each time for the view to keep its state.

@@ -133,7 +133,7 @@ describe("DocumentViewerCard", () => {
         it("names the card after the view and renders it", () => {
             render(
                 <DocumentViewerCard
-                    custom={{ name: "Q4 report.docx", render: () => <p>Editor contents</p> }}
+                    custom={{ title: "Q4 report.docx", render: () => <p>Editor contents</p> }}
                     onClose={vi.fn()}
                 />,
                 clientAndSDKContextRenderOptions(client, sdkContext),
@@ -143,7 +143,7 @@ describe("DocumentViewerCard", () => {
             expect(screen.getByText("Editor contents")).toBeInTheDocument();
         });
 
-        it("uses the default title when the view has no name", () => {
+        it("uses the default title when the view has none", () => {
             render(
                 <DocumentViewerCard custom={{ render: () => <p>Editor contents</p> }} onClose={vi.fn()} />,
                 clientAndSDKContextRenderOptions(client, sdkContext),

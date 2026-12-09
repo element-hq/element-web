@@ -278,8 +278,8 @@ export interface DocumentPreviewApi {
 
 // @alpha
 export interface DocumentPreviewCustomView {
-    name?: string;
     render: () => JSX.Element;
+    title?: string;
 }
 
 // @alpha

@@ -156,7 +156,7 @@ describe("openDocumentViewer", () => {
 
     it("dispatches the open action for a custom view", () => {
         const dispatch = vi.spyOn(defaultDispatcher, "dispatch").mockImplementation(() => {});
-        const custom = { name: "Editor", render: vi.fn() };
+        const custom = { title: "Editor", render: vi.fn() };
 
         openDocumentViewerForCustomView(custom);
 

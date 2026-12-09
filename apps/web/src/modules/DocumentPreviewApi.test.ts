@@ -75,7 +75,7 @@ describe("DocumentPreviewApi", () => {
         it("opens the view in the document viewer", async () => {
             vi.spyOn(SDKContextClass.instance.roomViewStore, "getRoomId").mockReturnValue("!room:example.org");
             const dispatch = vi.spyOn(defaultDispatcher, "dispatch").mockImplementation(() => {});
-            const view = { name: "Editor", render: vi.fn() };
+            const view = { title: "Editor", render: vi.fn() };
             const api = new DocumentPreviewApi();
             await api.moduleLoadPromise;
 

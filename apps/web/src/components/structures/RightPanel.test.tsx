@@ -287,7 +287,7 @@ describe("RightPanel", () => {
         RightPanelStore.instance.setCard(
             {
                 phase: RightPanelPhases.DocumentViewer,
-                state: { documentViewer: { custom: { name: "Editor", render: () => <p>Editor contents</p> } } },
+                state: { documentViewer: { custom: { title: "Editor", render: () => <p>Editor contents</p> } } },
             },
             true,
             "r1",

@@ -47,7 +47,7 @@ export interface DocumentFile {
  */
 export interface DocumentCustomView {
     /** Shown as the title of the card. */
-    name?: string;
+    title?: string;
     /**
      * Renders the view. Called on every render of the card, so it must return the same component each
      * time for the view to keep its state.

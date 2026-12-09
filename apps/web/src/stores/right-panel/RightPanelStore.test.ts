@@ -186,7 +186,7 @@ describe("RightPanelStore", () => {
 
             it("opens the card for a custom view in the viewed room when the open action is dispatched", async () => {
                 await viewRoom("!1:example.org");
-                const custom = { name: "Editor", render: vi.fn() };
+                const custom = { title: "Editor", render: vi.fn() };
 
                 defaultDispatcher.dispatch({ action: Action.OpenDocumentViewer, custom }, true);
 
