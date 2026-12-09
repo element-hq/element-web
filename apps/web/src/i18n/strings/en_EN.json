@@ -3159,7 +3159,6 @@
         "view": "Views room with given address",
         "whois": "Displays information about a user"
     },
-    "sliding_sync_legacy_no_longer_supported": "Legacy Sliding Sync is no longer supported. Please sign in again to enable the new Sliding Sync flag.",
     "space": {
         "add_existing_room_space": {
             "create": "Want to add a new room instead?",

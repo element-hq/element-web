@@ -224,7 +224,6 @@ export interface Settings {
     "feature_exclude_insecure_devices": IFeature;
     "feature_bridge_state": IFeature;
     "feature_jump_to_date": IFeature;
-    "feature_sliding_sync": IBaseSetting<boolean>;
     "feature_simplified_sliding_sync": IFeature;
     "feature_element_call_video_rooms": IFeature;
     "feature_element_call_react": IFeature;
@@ -582,13 +581,6 @@ export const SETTINGS: Settings = {
             true,
         ),
     },
-    // legacy sliding sync flag: no longer works, will error for anyone who's still using it
-    "feature_sliding_sync": {
-        supportedLevels: LEVELS_DEVICE_ONLY_SETTINGS_WITH_CONFIG_PRIORITISED,
-        supportedLevelsAreOrdered: true,
-        shouldWarn: true,
-        default: false,
-    },
     "feature_simplified_sliding_sync": {
         isFeature: true,
         labsGroup: LabGroup.Developer,
@@ -798,7 +790,7 @@ export const SETTINGS: Settings = {
         supportedLevels: LEVELS_DEVICE_ONLY_SETTINGS_WITH_CONFIG_PRIORITISED,
         supportedLevelsAreOrdered: true,
         controller: new IncompatibleController(
-            "feature_sliding_sync",
+            "feature_simplified_sliding_sync",
             false,
             true,
             _td("labs|feature_retention|disabled_sliding_sync"),
