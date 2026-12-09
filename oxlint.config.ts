@@ -670,14 +670,7 @@ export default defineConfig({
             },
         },
         {
-            files: ["apps/web/test/**/*-test.*"],
-            rules: {
-                // Jest is still CommonJS
-                "unicorn/prefer-module": "off",
-            },
-        },
-        {
-            files: ["apps/web/src/**/*.test.{ts,tsx}", "apps/web/test/**/*-test.{ts,tsx}"],
+            files: ["apps/web/src/**/*.test.{ts,tsx}"],
             rules: {
                 // Stores and view models register on long-lived singletons, so any a test leaves behind
                 // stay reachable, and keep reacting, for the rest of the test file.
