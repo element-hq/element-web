@@ -26,6 +26,7 @@ import MessageComposer from "../views/rooms/MessageComposer";
 import { type RoomPermalinkCreator } from "../../utils/permalinks/Permalinks";
 import { Layout } from "../../settings/enums/Layout";
 import TimelinePanel from "./TimelinePanel";
+import { MultiSelectContextProvider } from "./MultiSelectContextProvider";
 import dis from "../../dispatcher/dispatcher";
 import { type ActionPayload } from "../../dispatcher/payloads";
 import { Action } from "../../dispatcher/actions";
@@ -437,23 +438,29 @@ export default class ThreadView extends React.Component<IProps, IState> {
                         }}
                     >
                         <Measured breakpoint={400} sensor={this.card} onMeasurement={this.onMeasurement} />
-                        <div className="mx_ThreadView_timelinePanelWrapper">{timeline}</div>
+                        {/* RightPanel reuses this component when switching threads, so the key stops the selection */}
+                        <MultiSelectContextProvider
+                            timelineKey={this.props.mxEvent.getId() ?? ""}
+                            timelineSet={this.state.thread?.timelineSet}
+                        >
+                            <div className="mx_ThreadView_timelinePanelWrapper">{timeline}</div>
 
-                        {ContentMessages.sharedInstance().getCurrentUploads(threadRelation).length > 0 && (
-                            <UploadBar room={this.props.room} relation={threadRelation} />
-                        )}
+                            {ContentMessages.sharedInstance().getCurrentUploads(threadRelation).length > 0 && (
+                                <UploadBar room={this.props.room} relation={threadRelation} />
+                            )}
 
-                        {this.state.thread?.timelineSet && (
-                            <MessageComposer
-                                room={this.props.room}
-                                resizeNotifier={this.props.resizeNotifier}
-                                relation={threadRelation}
-                                replyToEvent={this.state.replyToEvent}
-                                permalinkCreator={this.props.permalinkCreator}
-                                e2eStatus={this.props.e2eStatus}
-                                compact={true}
-                            />
-                        )}
+                            {this.state.thread?.timelineSet && (
+                                <MessageComposer
+                                    room={this.props.room}
+                                    resizeNotifier={this.props.resizeNotifier}
+                                    relation={threadRelation}
+                                    replyToEvent={this.state.replyToEvent}
+                                    permalinkCreator={this.props.permalinkCreator}
+                                    e2eStatus={this.props.e2eStatus}
+                                    compact={true}
+                                />
+                            )}
+                        </MultiSelectContextProvider>
                     </BaseCard>
                 </RoomUploadContextProvider>
             </ScopedRoomContextProvider>
