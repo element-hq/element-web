@@ -16,7 +16,6 @@
         "accept": "Aceptar",
         "add": "Engadir",
         "add_existing_room": "Engadir sala existente",
-        "approve": "Aprobar",
         "back": "Atrás",
         "call": "Chamar",
         "cancel": "Cancelar",
@@ -2789,9 +2788,6 @@
     "widget": {
         "added_by": "Widget engadido por",
         "capabilities_dialog": {
-            "content_starting_text": "O widget podería querer:",
-            "decline_all_permission": "Rexeitar todo",
-            "remember_Selection": "Lembrar a miña decisión para este widget",
             "title": "Aprovar permisos do widget"
         },
         "capability": {

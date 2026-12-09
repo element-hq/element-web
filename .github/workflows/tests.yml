@@ -62,7 +62,7 @@ jobs:
                   JS_SDK_GITHUB_BASE_REF: ${{ inputs.matrix-js-sdk-sha }}
 
             - name: Setup playwright
-              uses: ./.github/actions/setup-playwright
+              uses: $/.github/actions/setup-playwright
               with:
                   write-cache: ${{ github.event_name != 'pull_request' && github.event_name != 'merge_group' }}
 

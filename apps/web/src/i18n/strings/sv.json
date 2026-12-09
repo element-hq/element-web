@@ -20,7 +20,6 @@
         "add": "Lägg till",
         "add_existing_room": "Lägg till existerande rum",
         "apply": "Tillämpa",
-        "approve": "Godta",
         "ask_to_join": "Be om att gå med",
         "back": "Tillbaka",
         "call": "Ring",
@@ -4064,9 +4063,6 @@
     "widget": {
         "added_by": "Widget tillagd av",
         "capabilities_dialog": {
-            "content_starting_text": "Den här widgeten skulle vilja:",
-            "decline_all_permission": "Neka alla",
-            "remember_Selection": "Kom ihåg mitt val för den här widgeten",
             "title": "Godta widgetbehörigheter"
         },
         "capability": {

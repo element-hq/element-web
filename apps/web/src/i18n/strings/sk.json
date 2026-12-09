@@ -22,7 +22,6 @@
         "add": "Pridať",
         "add_existing_room": "Pridať existujúcu miestnosť",
         "apply": "Použiť",
-        "approve": "Schváliť",
         "ask_to_join": "Požiadať o pripojenie",
         "back": "Naspäť",
         "call": "Hovor",
@@ -3852,9 +3851,6 @@
     "widget": {
         "added_by": "Widget pridaný používateľom",
         "capabilities_dialog": {
-            "content_starting_text": "Tento widget by chcel:",
-            "decline_all_permission": "Zamietnuť všetky",
-            "remember_Selection": "Zapamätať si môj výber pre tento widget",
             "title": "Schváliť oprávnenia widgetu"
         },
         "capability": {

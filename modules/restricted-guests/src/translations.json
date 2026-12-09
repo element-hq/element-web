@@ -116,6 +116,7 @@
         "register_dialog_title": "Запитати доступ"
     },
     "zh_Hans": {
+        "guest_badge": "访客",
         "join_cta": "以访客身份加入",
         "join_message": "加入房间以参与",
         "register_dialog_busy": "正在创建账户…",

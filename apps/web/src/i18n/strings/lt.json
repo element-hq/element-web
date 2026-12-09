@@ -16,7 +16,6 @@
         "accept": "Priimti",
         "add": "Pridėti",
         "add_existing_room": "Pridėti esamą kambarį",
-        "approve": "Patvirtinti",
         "back": "Atgal",
         "call": "Skambinti",
         "cancel": "Atšaukti",
@@ -2248,9 +2247,6 @@
     "widget": {
         "added_by": "Valdiklį pridėjo",
         "capabilities_dialog": {
-            "content_starting_text": "Šis valdiklis norėtų:",
-            "decline_all_permission": "Atmesti Visus",
-            "remember_Selection": "Prisiminti mano pasirinkimą šiam valdikliui",
             "title": "Patvirtinti valdiklio leidimus"
         },
         "capability": {

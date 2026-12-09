@@ -87,8 +87,7 @@ export class RoomNotificationState extends NotificationState implements IDestroy
         if (this.knocked) return true;
 
         // If the feature_hidebold is enabled, we don't want to show activity notifications
-        const hideBold = SettingsStore.getValue("feature_hidebold");
-        if (!hideBold && this.level === NotificationLevel.Activity) return true;
+        if (!this.hideBold && this.level === NotificationLevel.Activity) return true;
 
         return this.level >= NotificationLevel.Notification;
     }

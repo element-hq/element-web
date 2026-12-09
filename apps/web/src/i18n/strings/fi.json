@@ -20,7 +20,6 @@
         "add": "Lisää",
         "add_existing_room": "Lisää olemassa oleva huone",
         "apply": "Toteuta",
-        "approve": "Hyväksy",
         "ask_to_join": "Pyydä liittyä",
         "back": "Takaisin",
         "call": "Soita",
@@ -3300,9 +3299,6 @@
     "widget": {
         "added_by": "Sovelman lisäsi",
         "capabilities_dialog": {
-            "content_starting_text": "Tämä sovelma haluaa:",
-            "decline_all_permission": "Kieltäydy kaikista",
-            "remember_Selection": "Muista valintani tälle sovelmalle",
             "title": "Hyväksy sovelman käyttöoikeudet"
         },
         "capability": {

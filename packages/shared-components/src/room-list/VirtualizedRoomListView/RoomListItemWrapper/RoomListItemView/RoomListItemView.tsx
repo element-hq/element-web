@@ -261,6 +261,7 @@ export const RoomListItemView = memo(function RoomListItemView({
                 onMouseMove={onMouseMove}
                 onMouseLeave={onMouseLeave}
                 tabIndex={isFocused ? 0 : -1}
+                // oxlint-disable-next-line jsx-a11y/role-supports-aria-props -- only set when the role passed in props is option
                 aria-selected={props.role === "option" ? isSelected : undefined}
                 {...props}
             >

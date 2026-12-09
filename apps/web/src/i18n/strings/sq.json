@@ -17,7 +17,6 @@
         "add": "Shtojeni",
         "add_existing_room": "Shtoni dhomë ekzistuese",
         "apply": "Aplikoje",
-        "approve": "Miratojeni",
         "back": "Mbrapsht",
         "call": "Thirrje",
         "cancel": "Anuloje",
@@ -3075,9 +3074,6 @@
     "widget": {
         "added_by": "Widget i shtuar nga",
         "capabilities_dialog": {
-            "content_starting_text": "Ky widget do të donte të:",
-            "decline_all_permission": "Hidhi Krejt Poshtë",
-            "remember_Selection": "Mbaje mend përzgjedhjen time për këtë widget",
             "title": "Miratoni leje widget-i"
         },
         "capability": {

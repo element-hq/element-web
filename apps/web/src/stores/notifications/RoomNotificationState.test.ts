@@ -8,7 +8,7 @@ Please see LICENSE files in the repository root for full details.
 
 // @vitest-environment happy-dom
 
-import { vi, describe, it, expect, beforeEach, afterEach } from "vitest";
+import { vi, describe, it, expect, beforeEach, afterEach, onTestFinished } from "vitest";
 import {
     Room,
     MatrixEventEvent,
@@ -28,6 +28,7 @@ import { RoomNotificationState } from "./RoomNotificationState";
 import { NotificationStateEvents } from "./NotificationState";
 import { NotificationLevel } from "./NotificationLevel";
 import SettingsStore from "../../settings/SettingsStore";
+import { SettingLevel } from "../../settings/SettingLevel";
 import * as UnreadModule from "../../Unread";
 
 describe("RoomNotificationState", () => {
@@ -139,6 +140,18 @@ describe("RoomNotificationState", () => {
         room.getAccountData = vi.fn().mockReturnValue(accountDataEvent);
         room.emit(RoomEvent.AccountData, accountDataEvent, room);
         expect(listener).not.toHaveBeenCalled();
+    });
+
+    it("does not look up feature_hidebold each time it is read", () => {
+        const roomNotifState = tearDownAfterTest(new RoomNotificationState(room, false));
+        const getValue = vi.spyOn(SettingsStore, "getValue");
+
+        for (let i = 0; i < 3; i++) {
+            expect(roomNotifState.isUnread).toBe(false);
+            expect(roomNotifState.hasAnyNotificationOrActivity).toBe(false);
+        }
+
+        expect(getValue).not.toHaveBeenCalledWith("feature_hidebold");
     });
 
     it("removes listeners", () => {
@@ -280,7 +293,7 @@ describe("RoomNotificationState", () => {
             expect(roomNotifState.isActivityNotification).toBe(true);
         });
 
-        it("should has hasAnyNotificationOrActivity at true", () => {
+        it("should has hasAnyNotificationOrActivity at true", async () => {
             // Hidebold is disabled
             vi.spyOn(SettingsStore, "getValue").mockReturnValue(false);
             // Unread message, generate activity notification
@@ -299,8 +312,11 @@ describe("RoomNotificationState", () => {
             // hidebold is disabled and we have an activity notification
             expect(roomNotifState.hasAnyNotificationOrActivity).toBe(true);
 
-            // hidebold is enabled and we have an activity notification
+            // hidebold is enabled and we have an activity notification. Change it through the store, as the
+            // notification state follows the setting's watcher rather than looking it up on every read.
             vi.spyOn(SettingsStore, "getValue").mockReturnValue(true);
+            await SettingsStore.setValue("feature_hidebold", null, SettingLevel.DEVICE, true);
+            onTestFinished(() => SettingsStore.setValue("feature_hidebold", null, SettingLevel.DEVICE, null));
             room.updateMyMembership(KnownMembership.Join);
             expect(roomNotifState.hasAnyNotificationOrActivity).toBe(false);
 

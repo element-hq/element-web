@@ -22,7 +22,6 @@
         "add": "Dodaj",
         "add_existing_room": "Dodaj istniejący pokój",
         "apply": "Zastosuj",
-        "approve": "Zatwierdź",
         "ask_to_join": "Poproś o dołączenie",
         "back": "Powrót",
         "call": "Zadzwoń",
@@ -4163,9 +4162,6 @@
     "widget": {
         "added_by": "Widżet dodany przez",
         "capabilities_dialog": {
-            "content_starting_text": "Ten widżet chciałby:",
-            "decline_all_permission": "Odmów wszystko",
-            "remember_Selection": "Zapamiętaj mój wybór dla tego widżetu",
             "title": "Zatwierdź uprawnienia widżetu"
         },
         "capability": {
