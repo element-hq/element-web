@@ -20,7 +20,6 @@
         "add": "Ekle",
         "add_existing_room": "Mevcut odayı ekle",
         "apply": "Uygula",
-        "approve": "Onayla",
         "ask_to_join": "Katılmak için sor",
         "back": "Geri",
         "call": "Ara",
@@ -3581,9 +3580,6 @@
     "widget": {
         "added_by": "Widget ekleyen",
         "capabilities_dialog": {
-            "content_starting_text": "Bu widget şunları istiyor:",
-            "decline_all_permission": "Tümünü Reddet",
-            "remember_Selection": "Bu görsel bileşen işin seçimimi hatırla",
             "title": "Widget izinlerini onayla"
         },
         "capability": {

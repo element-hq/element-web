@@ -20,7 +20,6 @@
         "add": "Ajouter",
         "add_existing_room": "Ajouter un salon existant",
         "apply": "Appliquer",
-        "approve": "Approuver",
         "ask_to_join": "Demander à joindre",
         "back": "Retour",
         "call": "Appel",
@@ -4064,9 +4063,6 @@
     "widget": {
         "added_by": "Widget ajouté par",
         "capabilities_dialog": {
-            "content_starting_text": "Le widget voudrait :",
-            "decline_all_permission": "Tout refuser",
-            "remember_Selection": "Se souvenir de mon choix pour ce widget",
             "title": "Approuver les permissions du widget"
         },
         "capability": {

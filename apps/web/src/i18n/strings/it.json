@@ -20,7 +20,6 @@
         "add": "Aggiungi",
         "add_existing_room": "Aggiungi stanza esistente",
         "apply": "Applica",
-        "approve": "Approva",
         "ask_to_join": "Chiedi di entrare",
         "back": "Indietro",
         "call": "Chiama",
@@ -3279,9 +3278,6 @@
     "widget": {
         "added_by": "Widget aggiunto da",
         "capabilities_dialog": {
-            "content_starting_text": "Il widget vorrebbe:",
-            "decline_all_permission": "Rifiuta tutti",
-            "remember_Selection": "Ricorda la mia scelta per questo widget",
             "title": "Approva permessi del widget"
         },
         "capability": {

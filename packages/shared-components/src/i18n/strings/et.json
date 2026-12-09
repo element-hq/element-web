@@ -3,6 +3,7 @@
         "seek_bar_label": "Heli kerimisriba"
     },
     "action": {
+        "approve": "Nõustu",
         "back": "Tagasi",
         "cancel": "Katkesta",
         "click": "Vali",
@@ -51,13 +52,14 @@
         "url_preview": {
             "clear_all": "Eemalda kõik",
             "collapse": "Klõpsa võrguaadresside eelvaated kokku",
-            "failed": "Eelvaate laadimine ei õnnestunud",
+            "failed": "Ühtegi eelvaadet pole saadaval",
             "loading": "Laadin eelvaadet…",
             "n_links": {
                 "one": "%(count)s link",
                 "other": "%(count)s linki"
             },
-            "remove": "Eemalda võrguaadressi eelvaade"
+            "remove": "Eemalda eelvaade",
+            "show_fewer": "Näita vähem eelvaateid"
         }
     },
     "devtools": {
@@ -430,6 +432,11 @@
         }
     },
     "widget": {
+        "capabilities_dialog": {
+            "content_starting_text": "See vidin sooviks:",
+            "decline_all_permission": "Keeldu kõigist",
+            "remember_selection": "Jäta meelde minu valik selle vidina kohta"
+        },
         "context_menu": {
             "move_left": "Liigu vasakule",
             "move_right": "Liigu paremale",
