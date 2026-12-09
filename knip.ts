@@ -67,6 +67,9 @@ export default {
                 // count tests as entry points. NewTimelinePanel picks it up in a follow-up PR,
                 // at which point this line can go.
                 "src/viewmodels/room/timeline/RoomTimelineViewModel.ts!",
+                // Multi-select: only its own tests use this so far. MultiSelectContextProvider picks it up in the
+                // next PR, at which point this line can go.
+                "src/models/MultiSelect.ts!",
             ],
             project: [
                 "**/*.{js,cjs,mjs,jsx,ts,cts,mts,tsx,pcss}!",
