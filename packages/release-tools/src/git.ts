@@ -21,6 +21,11 @@ export function tryGit(args: string[], cwd: string): string | undefined {
     }
 }
 
+/** The contents of `path` at `ref`, or undefined if it does not exist there. */
+export function showFile(ref: string, path: string, cwd: string): string | undefined {
+    return tryGit(["show", `${ref}:${path}`], cwd);
+}
+
 /** The names of the files directly inside `dir` at `ref`; empty if the directory does not exist there. */
 export function listFilesAt(ref: string, dir: string, cwd: string): string[] {
     const out = tryGit(["ls-tree", "--name-only", `${ref}:${dir}`], cwd);

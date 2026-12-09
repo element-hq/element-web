@@ -8,7 +8,7 @@ Please see LICENSE in the repository root for full details.
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { TempRepo } from "./test/TempRepo.ts";
-import { findInvalidVersionPlans, parseVersionPlan } from "./versionPlans.ts";
+import { findInvalidVersionPlans, isAppPlan, parseVersionPlan, readVersionPlansAt } from "./versionPlans.ts";
 
 describe("parseVersionPlan", () => {
     it("reads the target, bump and body", () => {
@@ -53,7 +53,18 @@ describe("parseVersionPlan", () => {
     });
 });
 
-describe("findInvalidVersionPlans", () => {
+describe("plan helpers", () => {
+    const plan = (frontMatter: string) => parseVersionPlan("a.md", `---\n${frontMatter}\n---\nText`);
+
+    it("recognises app plans", () => {
+        expect(isAppPlan(plan("element-desktop: feat"))).toBe(true);
+        expect(isAppPlan(plan("other: fix"))).toBe(false);
+        // Not inherited object properties
+        expect(isAppPlan(plan("toString: fix"))).toBe(false);
+    });
+});
+
+describe("reading plans", () => {
     let repo: TempRepo;
 
     beforeEach(() => {
@@ -64,8 +75,18 @@ describe("findInvalidVersionPlans", () => {
         repo.remove();
     });
 
-    it("finds nothing when there is no plans directory", () => {
+    it("returns nothing when there is no plans directory", () => {
         expect(findInvalidVersionPlans(repo.dir)).toEqual([]);
+        expect(readVersionPlansAt("HEAD", repo.dir)).toEqual([]);
+    });
+
+    it("reads plans from a ref, ignoring the working tree", () => {
+        repo.addPlan("b.md", "element-apps: fix", "Second", "Second (#2)");
+        repo.addPlan("a.md", "element-web: feat", "First", "First (#1)");
+        repo.git("tag", "v1.0.0");
+        repo.write(".nx/version-plans/c.md", "---\nelement-apps: fix\n---\nUncommitted");
+
+        expect(readVersionPlansAt("v1.0.0", repo.dir).map((p) => p.body)).toEqual(["First", "Second"]);
     });
 
     it("reports every invalid plan", () => {

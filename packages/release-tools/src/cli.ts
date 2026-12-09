@@ -9,6 +9,7 @@ import { realpathSync } from "node:fs";
 import { argv, cwd as processCwd } from "node:process";
 import { parseArgs } from "node:util";
 
+import { consumePlans } from "./consume.ts";
 import { git } from "./git.ts";
 import { checkPlans, type PlanCheckRunner } from "./planCheck.ts";
 import { findInvalidVersionPlans } from "./versionPlans.ts";
@@ -16,7 +17,8 @@ import { findInvalidVersionPlans } from "./versionPlans.ts";
 const USAGE = `Usage: node packages/release-tools/src/cli.ts <command>
 
 Commands:
-  check --base <sha> --head <sha>  Check that the plans a pull request needs were added by it`;
+  check --base <sha> --head <sha>  Check that the plans a pull request needs were added by it
+  consume <tag>                    Remove the app plans released in <tag> from the working tree`;
 
 const MISSING_PLAN_HELP = `
 This pull request changes Element Web or Element Desktop but doesn't add a version plan for the release notes.
@@ -38,6 +40,7 @@ See CONTRIBUTING.md for details.`;
 export interface CliContext {
     /** Repository root. */
     cwd: string;
+    stdout: (text: string) => void;
     stderr: (text: string) => void;
     runPlanCheck?: PlanCheckRunner;
 }
@@ -47,13 +50,13 @@ export interface CliContext {
  * @returns the process exit code.
  */
 export async function main(argv: string[], context: CliContext): Promise<number> {
-    const { cwd, stderr } = context;
+    const { cwd, stdout, stderr } = context;
     const { positionals, values } = parseArgs({
         args: argv,
         allowPositionals: true,
         options: { base: { type: "string" }, head: { type: "string" } },
     });
-    const [command] = positionals;
+    const [command, ...args] = positionals;
 
     switch (command) {
         case "check": {
@@ -68,6 +71,11 @@ export async function main(argv: string[], context: CliContext): Promise<number>
             if (status !== 0) stderr(MISSING_PLAN_HELP);
             return status;
         }
+        case "consume": {
+            if (!args[0]) break;
+            for (const fileName of consumePlans(args[0], cwd)) stdout(fileName);
+            return 0;
+        }
     }
     stderr(USAGE);
     return 2;
@@ -77,6 +85,7 @@ export async function main(argv: string[], context: CliContext): Promise<number>
 if (argv[1] && realpathSync(argv[1]) === import.meta.filename) {
     const context: CliContext = {
         cwd: git(["rev-parse", "--show-toplevel"], processCwd()),
+        stdout: (text) => console.log(text),
         stderr: (text) => console.error(text),
     };
     main(argv.slice(2), context).then(

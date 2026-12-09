@@ -9,8 +9,20 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { parse } from "yaml";
 
+import { listFilesAt, showFile } from "./git.ts";
+
 /** Where nx keeps version plans, relative to the repository root. */
 export const PLANS_DIR = ".nx/version-plans";
+
+/** Which app(s) a change applies to. */
+export type AppScope = "both" | "web" | "desktop";
+
+/** Plan targets for the apps (the `element-apps` release group or one of its projects), and their scope. */
+const APP_TARGETS: Record<string, AppScope> = {
+    "element-apps": "both",
+    "element-web": "web",
+    "element-desktop": "desktop",
+};
 
 /** A parsed version plan file. */
 export interface VersionPlan {
@@ -81,4 +93,19 @@ export function findInvalidVersionPlans(cwd: string): string[] {
         }
     }
     return problems;
+}
+
+/**
+ * Read every version plan as it was at `ref` (a tag, branch or commit).
+ * @throws if any plan is invalid; see {@link parseVersionPlan}.
+ */
+export function readVersionPlansAt(ref: string, cwd: string): VersionPlan[] {
+    return listFilesAt(ref, PLANS_DIR, cwd)
+        .sort()
+        .map((fileName) => parseVersionPlan(fileName, showFile(ref, `${PLANS_DIR}/${fileName}`, cwd) ?? ""));
+}
+
+/** Whether the plan describes a change to the apps. */
+export function isAppPlan(plan: VersionPlan): boolean {
+    return Object.hasOwn(APP_TARGETS, plan.target);
 }
