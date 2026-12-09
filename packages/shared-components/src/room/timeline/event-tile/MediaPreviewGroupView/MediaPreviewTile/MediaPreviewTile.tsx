@@ -17,6 +17,7 @@ import styles from "./MediaPreviewTile.module.css";
 import {
     Audio,
     Buttons,
+    DismissButton,
     Icon,
     Image,
     LeftGroup,
@@ -30,16 +31,45 @@ export interface MediaPreviewTileProps extends MediaPreviewGroupEntryBase {
 }
 
 export function MediaPreviewTile(props: MediaPreviewTileProps): JSX.Element {
+    const buttons = props.buttons && props.buttons.length !== 0 && <Buttons buttons={props.buttons} />;
+
+    if (props.layout === "side") {
+        // The close button sits in the row with the other buttons, so they cannot overlap.
+        return (
+            <div className={classNames(styles.tile, styles.tileSide)}>
+                {props.children}
+                <TextContent {...props} />
+                {(buttons || props.onDismiss) && (
+                    <div className={styles.sideButtons}>
+                        {buttons}
+                        {props.onDismiss && <DismissButton onDismiss={props.onDismiss} inline />}
+                    </div>
+                )}
+            </div>
+        );
+    }
+
+    const dismiss = props.onDismiss && <DismissButton onDismiss={props.onDismiss} />;
+    // The modifier makes the text keep clear of the dismiss button.
+    const dismissable = { [styles.tileDismissable]: props.onDismiss !== undefined };
+
     return (
-        <div className={classNames(styles.tile, props.children ? styles.tileWithAbove : styles.tileWithoutAbove)}>
+        <div
+            className={classNames(
+                styles.tile,
+                props.children ? styles.tileWithAbove : styles.tileWithoutAbove,
+                dismissable,
+            )}
+        >
             {props.children}
             <div className={styles.below}>
                 <LeftGroup>
-                    <Icon {...props} />
+                    {props.icon && <Icon icon={props.icon} onClick={props.onClick} color={props.color} />}
                     <TextContent {...props} />
                 </LeftGroup>
-                {props.buttons && props.buttons.length !== 0 && <Buttons buttons={props.buttons} />}
+                {buttons}
             </div>
+            {dismiss}
         </div>
     );
 }

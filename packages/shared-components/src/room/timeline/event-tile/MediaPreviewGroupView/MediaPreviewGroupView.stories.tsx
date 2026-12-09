@@ -16,6 +16,7 @@ import {
 } from "./MediaPreviewGroupView";
 import { MockViewModel } from "../../../../core/viewmodel/MockViewModel";
 import demoImage from "../../../../../static/wideImage.png";
+import siteLogo from "../../../../../static/element.png";
 // Inlined as a data URI, and short enough to be buffered in full the moment it is decoded: the native
 // video controls draw a buffered-progress bar, so a clip that is still downloading when the snapshot
 // is taken makes the screenshot non-reproducible.
@@ -74,6 +75,29 @@ const audioEntry: MediaPreviewGroupEntry = {
     buttons,
 };
 
+const linkPreviewEntry: MediaPreviewGroupEntry = {
+    id: "https://techcrunch.com/ai-future",
+    type: "image",
+    layout: "side",
+    image: demoImage,
+    imageAlt: "Stacks of newspapers",
+    imageSize: "thumbnail",
+    header: "The Future of Artificial Intelligence: How AI is Transforming Our Daily Lives",
+    headerUrl: "https://techcrunch.com/ai-future",
+    body: "Explore how artificial intelligence is revolutionizing everything from healthcare to transportation.",
+    footer: "techcrunch.com",
+};
+
+const textLinkPreviewEntry: MediaPreviewGroupEntry = {
+    id: "https://matrix.org/",
+    type: "text",
+    layout: "side",
+    header: "Matrix",
+    headerUrl: "https://matrix.org/",
+    body: "An open network for secure, decentralised communication",
+    footer: "matrix.org",
+};
+
 const withEntries = (
     entries: Array<MediaPreviewGroupEntry>,
     collapse?: MediaPreviewGroupSnapshot["collapse"],
@@ -121,6 +145,26 @@ export const SingleVideo: Story = {
 
 export const SingleAudio: Story = {
     args: withEntries([audioEntry]),
+};
+
+// Timeline link previews, one per kind: the page's image, the site's logo and text only.
+export const LinkPreviews: Story = {
+    args: withEntries([
+        { ...linkPreviewEntry, onDismiss: () => ({}) },
+        {
+            ...linkPreviewEntry,
+            id: "https://element.io/",
+            image: siteLogo,
+            imageAlt: "element.io",
+            imageSize: "logo",
+            header: "Element",
+            headerUrl: "https://element.io/",
+            body: "Secure communication for everyone",
+            footer: "element.io",
+            onDismiss: () => ({}),
+        },
+        { ...textLinkPreviewEntry, onDismiss: () => ({}) },
+    ]),
 };
 
 export const Collapsed: Story = {
