@@ -347,7 +347,6 @@ export interface Settings {
     "Images.size": IBaseSetting<ImageSize>;
     "showChatEffects": IBaseSetting<boolean>;
     "Performance.addSendMessageTimingMetadata": IBaseSetting<boolean>;
-    "Widgets.pinned": IBaseSetting<{ [widgetId: string]: boolean }>;
     "Widgets.layout": IBaseSetting<ILayoutSettings | null>;
     "Spaces.allRoomsInHome": IBaseSetting<boolean>;
     "Spaces.enabledMetaSpaces": IBaseSetting<Partial<Record<MetaSpace, boolean>>>;
@@ -1318,13 +1317,6 @@ export const SETTINGS: Settings = {
     "Performance.addSendMessageTimingMetadata": {
         supportedLevels: [SettingLevel.CONFIG],
         default: false,
-    },
-    "Widgets.pinned": {
-        // deprecated
-        supportedLevels: LEVELS_ROOM_OR_ACCOUNT,
-        default: {},
-        // Sensitive information in widget ID
-        shouldExportToRageshake: false,
     },
     "Widgets.layout": {
         supportedLevels: LEVELS_ROOM_OR_ACCOUNT,
