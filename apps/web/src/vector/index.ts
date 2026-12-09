@@ -17,7 +17,6 @@ import { shouldPolyfill as shouldPolyFillIntlSegmenter } from "@formatjs/intl-se
 import { parseAppUrl } from "./url_utils";
 import { preloadCryptoIfLoggedIn } from "./preloadCrypto";
 import "./modernizr.cjs";
-import { polyfillTouchEvent } from "../@types/polyfill";
 
 import "../../res/css/_index.pcss";
 // Require common CSS here; this will make webpack process it into bundle.css.
@@ -28,9 +27,6 @@ require("katex/dist/katex.css");
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports,import/no-commonjs,unicorn/prefer-module
 require("./localstorage-fix");
-
-// Patch a fake window.TouchEvent for re-resizable's unguarded `instanceof TouchEvent`.
-polyfillTouchEvent();
 
 async function settled(...promises: Array<Promise<any>>): Promise<void> {
     for (const prom of promises) {
