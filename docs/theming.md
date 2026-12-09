@@ -12,7 +12,7 @@ To define a theme for Element:
     which don't differ from `_base.pcss`, to make it clear which are being
     overridden. If every single colour is being changed (as per `_dark.pcss`)
     then you might as well keep them all.
-5.  Add the theme to the list of entrypoints in webpack.config.js
+5.  Add the theme to `cssThemes` in apps/web/vite.config.ts
 6.  Add the theme to the list of themes in theme.ts
 7.  Sit back and admire your handywork.
 

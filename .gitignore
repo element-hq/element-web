@@ -9,7 +9,6 @@ node_modules
 package-lock.json
 .DS_Store
 **/.idea
-/webpack-stats.json
 /.tmp
 .vscode
 .vscode/

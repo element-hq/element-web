@@ -17,7 +17,6 @@
         "electron/pub",
         "**/.idea",
         "/.tmp",
-        "webpack-stats.json",
         ".vscode",
         ".vscode/",
         ".env",

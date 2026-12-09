@@ -3,20 +3,20 @@
   <head>
     <meta charset="utf-8">
     <title>Element</title>
-    <link rel="apple-touch-icon" sizes="120x120" href="<%= require('../../res/vector-icons/120.png') %>">
-    <link rel="apple-touch-icon" sizes="144x144" href="<%= require('../../res/vector-icons/144.png') %>">
-    <link rel="apple-touch-icon" sizes="152x152" href="<%= require('../../res/vector-icons/152.png') %>">
-    <link rel="apple-touch-icon" sizes="180x180" href="<%= require('../../res/vector-icons/180.png') %>">
+    <link rel="apple-touch-icon" sizes="120x120" href="/res/vector-icons/120.png">
+    <link rel="apple-touch-icon" sizes="144x144" href="/res/vector-icons/144.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="/res/vector-icons/152.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/res/vector-icons/180.png">
     <link rel="manifest" href="manifest.json">
     <meta name="referrer" content="no-referrer">
-    <link rel="icon" type="image/png" sizes="24x24" href="<%= require('../../res/vector-icons/24.png') %>">
-    <link rel="icon" type="image/png" sizes="144x144" href="<%= require('../../res/vector-icons/144.png') %>">
-    <link rel="icon" type="image/png" sizes="512x512" href="<%= require('../../res/vector-icons/512.png') %>">
+    <link rel="icon" type="image/png" sizes="24x24" href="/res/vector-icons/24.png">
+    <link rel="icon" type="image/png" sizes="144x144" href="/res/vector-icons/144.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="/res/vector-icons/512.png">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="apple-mobile-web-app-title" content="Element">
     <meta name="application-name" content="Element">
     <meta name="theme-color" content="#ffffff">
-    <meta property="og:image" content="<%= og_image_url %>" />
+    <meta property="og:image" content="%OG_IMAGE_URL%" />
     <meta http-equiv="Content-Security-Policy" content="
         default-src 'none';
         style-src 'self' 'unsafe-inline';
@@ -31,41 +31,13 @@
         form-action 'self';
         manifest-src 'self';
     ">
-    <% for (var i=0; i < htmlWebpackPlugin.files.css.length; i++) {
-        var file = htmlWebpackPlugin.files.css[i];
-        var match = file.match(/^bundles\/.*?\/theme-(.*)\.css$/);
-        if (match) {
-            var title = match[1].charAt(0).toUpperCase() + match[1].slice(1);
-        %>
-           <link rel="stylesheet" disabled="disabled" data-mx-theme="<%= title %>" title="<%= title %>" href="<%= file %>">
-        <% } else { %>
-           <link rel="stylesheet" href="<%= file %>">
-        <% }
-    } %>
-
-    <%
-    // Preload the Inter fonts the welcome screen uses. Otherwise the browser only finds them once the
-    // theme stylesheet is enabled and the text laid out, and shows the text in a fallback font meanwhile.
-    for (const asset of compilation.getAssets()) {
-        if (/^fonts\/inter-latin-(400|600)-normal\.[0-9a-f]+\.woff2$/.test(asset.name)) { %>
-            <link rel="preload" as="font" type="font/woff2" href="<%= asset.name %>" crossorigin="anonymous">
-        <% }
-    } %>
-
   </head>
   <body>
     <noscript>Sorry, Element requires JavaScript to be enabled.</noscript> <!-- TODO: Translate this? -->
     <div id="matrixchat" class="notranslate"></div>
 
-<%
-    // insert <script> tags for the JS entry points
-    for (let file of htmlWebpackPlugin.files.js) {
-        if (file.includes("bundle.js") || file.includes("unhomoglyph_data")) {
-%>    <script src="<%= file %>"></script>
-<%
-        }
-    }
-%>
+    <script type="module" src="/src/vector/index.ts"></script>
+
     <!-- let CSS themes pass constants to the app -->
     <div id="mx_theme_accentColor"></div><div id="mx_theme_secondaryAccentColor"></div><div id="mx_theme_tertiaryAccentColor"></div>
 
