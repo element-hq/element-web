@@ -279,7 +279,8 @@ describe("Playback", () => {
     });
 
     describe("audio larger than 5mb or longer than 5 minutes", () => {
-        // Anything over 5mb is played through an <audio /> element rather than a decoded buffer
+        // Anything over 5mb, longer than 5 minutes or which is not Ogg Opus is played through an
+        // <audio /> element rather than a decoded buffer
         const largeBuffer = (): ArrayBuffer => new ArrayBuffer(5 * 1024 * 1024 + 1);
 
         let element: ReturnType<typeof mockAudioElement>;
@@ -368,15 +369,42 @@ describe("Playback", () => {
             await vi.waitFor(() => expect(mockAudioContext.close).toHaveBeenCalled());
         });
 
-        it("uses the media element for a small file with a long duration", async () => {
-            const playback = new Playback(new ArrayBuffer(1024));
+        it.each([
+            ["a long Ogg Opus file whose event declares a short duration", createOggOpusBuffer(30 * 60)],
+            ["a small file which is not Ogg Opus", new ArrayBuffer(1024)],
+        ])("uses the media element for %s", async (_name, buffer) => {
+            const playback = new Playback(buffer);
             playback.clockInfo.populatePlaceholdersFrom({
-                getContent: () => ({ info: { duration: 30 * 60 * 1000 } }),
+                getContent: () => ({ info: { duration: 10 * 1000 } }),
             } as unknown as MatrixEvent);
             await playback.prepare();
 
             expect(document.createElement).toHaveBeenCalledWith("AUDIO");
             expect(mockAudioContext.decodeAudioData).not.toHaveBeenCalled();
+        });
+
+        it.each([
+            ["the duration read from an Ogg Opus file", createOggOpusBuffer(40 * 60), 40 * 60],
+            ["the duration of the event for another file", new ArrayBuffer(1024), 30 * 60],
+        ])("uses %s when the media element reports an infinite one", async (_name, buffer, expected) => {
+            element.duration = Infinity;
+            const playback = new Playback(buffer);
+            playback.clockInfo.populatePlaceholdersFrom({
+                getContent: () => ({ info: { duration: 30 * 60 * 1000 } }),
+            } as unknown as MatrixEvent);
+            await playback.prepare();
+
+            expect(playback.durationSeconds).toEqual(expected);
+        });
+
+        it("decodes a small Ogg Opus file when the media element cannot load it", async () => {
+            vi.spyOn(logger, "warn").mockReturnValue(undefined);
+            element.loadResult = "error";
+            const playback = new Playback(createOggOpusBuffer(30 * 60));
+            await playback.prepare();
+
+            expect(mockAudioContext.decodeAudioData).toHaveBeenCalledTimes(1);
+            expect(playback.currentState).toEqual(PlaybackState.Stopped);
         });
 
         it("stops preparing when destroyed while the media element is loading", async () => {
@@ -388,6 +416,17 @@ describe("Playback", () => {
             await prepared;
 
             expect(playback).toMatchObject({ element: undefined });
+        });
+
+        it.each([
+            ["a large file", largeBuffer()],
+            ["a small file which is not Ogg Opus", new ArrayBuffer(1024)],
+        ])("fails when the media element cannot load %s", async (_name, buffer) => {
+            element.loadResult = "error";
+            const playback = new Playback(buffer);
+
+            await expect(playback.prepare()).rejects.toBeUndefined();
+            expect(mockAudioContext.decodeAudioData).not.toHaveBeenCalled();
         });
     });
 });

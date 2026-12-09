@@ -19,6 +19,7 @@ import { PlaybackClock } from "./PlaybackClock";
 import { createAudioContext, decodeOgg } from "./compat";
 import { DEFAULT_WAVEFORM, PLAYBACK_WAVEFORM_SAMPLES } from "./consts";
 import { PlaybackEncoder } from "../PlaybackEncoder";
+import { getOggOpusDurationSeconds } from "./oggOpusDuration";
 
 export enum PlaybackState {
     Preparing = "preparing", // preparing to decode
@@ -191,7 +192,12 @@ export class Playback extends EventEmitter implements IDestroyable, PlaybackInte
         // audio buffer in memory, as that can balloon to far greater than the input buffer's
         // byte length.
         // A long audio file but with a huge compression can still be a problem when decoded by taking too much memory.
-        if (buf.byteLength > 5 * 1024 * 1024 || this.clock.durationSeconds > 5 * 60) {
+        // The duration is read from the file as the one in the event is set by the sender and can be
+        // wrong or missing. It can only be read from an Ogg Opus file, which is what a voice message
+        // is. For any other file we cannot tell that decoding is safe, so the audio element is used too.
+        const tooLarge = buf.byteLength > 5 * 1024 * 1024;
+        const fileDuration = getOggOpusDurationSeconds(buf);
+        if (tooLarge || fileDuration === undefined || fileDuration > 5 * 60) {
             logger.log("Audio file too large or long: processing through <audio /> element");
             this.element = document.createElement("AUDIO") as HTMLAudioElement;
             const deferred = Promise.withResolvers<unknown>();
@@ -205,7 +211,10 @@ export class Playback extends EventEmitter implements IDestroyable, PlaybackInte
             } catch (e) {
                 this.releaseElement();
                 if (this.destroyed) return;
-                throw e;
+                if (tooLarge || fileDuration === undefined) throw e;
+                // Some browsers (older Safari) cannot play Ogg in an audio element. The file is
+                // small enough to try decoding it, which has an Ogg fallback.
+                logger.warn("Unable to load audio through <audio /> element, decoding it instead", e);
             }
         }
 
@@ -253,7 +262,11 @@ export class Playback extends EventEmitter implements IDestroyable, PlaybackInte
         this.waveformObservable.update(this.resampledWaveform);
 
         this.clock.flagLoadTime(); // must happen first because setting the duration fires a clock update
-        this.clock.durationSeconds = this.element?.duration ?? this.audioBuf!.duration;
+        // An audio element reports an infinite duration for a file without a duration header. The
+        // duration read from the file is used instead or, without one, the clock keeps the one it has.
+        const loadedDuration = this.element?.duration ?? this.audioBuf!.duration;
+        const duration = Number.isFinite(loadedDuration) ? loadedDuration : fileDuration;
+        if (duration !== undefined) this.clock.durationSeconds = duration;
 
         // Signal that we're not decoding anymore. This is done last to ensure the clock is updated for
         // when the downstream callers try to use it.
