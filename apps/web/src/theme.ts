@@ -23,31 +23,33 @@ import "@fontsource/fira-code/latin-700.css";
 
 import { logger } from "matrix-js-sdk/src/logger";
 
+import legacyLightTheme from "../res/themes/legacy-light/css/legacy-light.pcss?url";
+import legacyDarkTheme from "../res/themes/legacy-dark/css/legacy-dark.pcss?url";
+import lightTheme from "../res/themes/light/css/light.pcss?url";
+import lightHighContrastTheme from "../res/themes/light-high-contrast/css/light-high-contrast.pcss?url";
+import darkTheme from "../res/themes/dark/css/dark.pcss?url";
+import lightCustomTheme from "../res/themes/light-custom/css/light-custom.pcss?url";
+import darkCustomTheme from "../res/themes/dark-custom/css/dark-custom.pcss?url";
 import { _t } from "./languageHandler";
 import SettingsStore from "./settings/SettingsStore";
 import ThemeWatcher from "./settings/watchers/ThemeWatcher";
 import { FontWatcher } from "./settings/watchers/FontWatcher";
 
 export const DEFAULT_THEME = "light";
-const HIGH_CONTRAST_THEMES: Record<string, string> = {
-    light: "light-high-contrast",
+
+/** The URL of each theme's stylesheet, by the name of the theme. */
+const THEME_STYLESHEETS: Record<string, string> = {
+    "legacy-light": legacyLightTheme,
+    "legacy-dark": legacyDarkTheme,
+    "light": lightTheme,
+    "light-high-contrast": lightHighContrastTheme,
+    "dark": darkTheme,
+    "light-custom": lightCustomTheme,
+    "dark-custom": darkCustomTheme,
 };
 
 /** The stylesheets of the themes used so far, by the name of the theme. */
 const themeStylesheets = new Map<string, HTMLLinkElement>();
-
-/**
- * Finds a theme's stylesheet in the list of them index.html has, in a template, which does not load them.
- *
- * @param name - The name of the theme.
- * @returns The theme's stylesheet, which is not in the page, or undefined if there is no such theme.
- */
-function findListedThemeStylesheet(name: string): HTMLLinkElement | undefined {
-    const template = document.querySelector<HTMLTemplateElement>("template#mx_theme_stylesheets");
-    return [...(template?.content.querySelectorAll<HTMLLinkElement>("link[data-mx-theme]") ?? [])].find(
-        (link) => link.dataset.mxTheme === name,
-    );
-}
 
 /**
  * Gets the URL of a theme's stylesheet, whether or not the theme has been used.
@@ -56,8 +58,7 @@ function findListedThemeStylesheet(name: string): HTMLLinkElement | undefined {
  * @returns The URL, or undefined if there is no such theme.
  */
 export function getThemeStylesheetUrl(name: string): string | undefined {
-    const href = findListedThemeStylesheet(name)?.getAttribute("href");
-    return href ? new URL(href, document.baseURI).href : undefined;
+    return Object.hasOwn(THEME_STYLESHEETS, name) ? new URL(THEME_STYLESHEETS[name], document.baseURI).href : undefined;
 }
 
 /**
@@ -70,15 +71,22 @@ export function getThemeStylesheetUrl(name: string): string | undefined {
 function getThemeStylesheet(name: string): HTMLLinkElement {
     let styleSheet = themeStylesheets.get(name);
     if (!styleSheet) {
-        const listed = findListedThemeStylesheet(name);
-        if (!listed) throw new Error("Unknown theme " + name);
-        styleSheet = document.importNode(listed, true);
+        const href = getThemeStylesheetUrl(name);
+        if (!href) throw new Error("Unknown theme " + name);
+        styleSheet = document.createElement("link");
+        styleSheet.rel = "stylesheet";
+        styleSheet.href = href;
+        styleSheet.dataset.mxTheme = name;
         // After the app's own stylesheet, which declares the order of the cascade layers
         document.head.append(styleSheet);
         themeStylesheets.set(name, styleSheet);
     }
     return styleSheet;
 }
+
+const HIGH_CONTRAST_THEMES: Record<string, string> = {
+    light: "light-high-contrast",
+};
 
 interface IFontFaces extends Omit<Record<(typeof allowedFontFaceProps)[number], string>, "src"> {
     src: {

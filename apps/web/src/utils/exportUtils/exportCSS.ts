@@ -57,6 +57,14 @@ function includeNode(node: CssNode, usedClasses: Set<string>): boolean {
     return node.type !== "Rule" || includeRule(node, usedClasses);
 }
 
+/** Fetches a stylesheet's CSS. */
+async function fetchStylesheet(href: string): Promise<string> {
+    // Asked for as a browser asks for a stylesheet: some servers, Vite's dev server for one, otherwise send
+    // something else, such as a JavaScript module which adds it to the page
+    const res = await fetch(href, { headers: { Accept: "text/css" } });
+    return res.text();
+}
+
 // naively culls unused css rules based on which classes are present in the html,
 // doesn't cull rules which won't apply due to the full selector not matching but gets rid of a LOT of cruft anyway.
 // We cannot use document.styleSheets as it does not handle variables in shorthand properties sanely,
@@ -64,20 +72,22 @@ function includeNode(node: CssNode, usedClasses: Set<string>): boolean {
 const getExportCSS = async (usedClasses: Set<string>): Promise<string> => {
     const csstree = await import("css-tree");
 
-    // The app's own stylesheets, which are those in the page which are not a theme's, and the light theme's,
-    // whichever theme is in use. Not found by their names, which the build chooses.
+    // The app's own stylesheets, which are those in the page which are not a theme's, rather than found by their
+    // names, which the build chooses. Vite's dev server adds the CSS the app imports as <style> elements instead.
     const appStylesheets = document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]:not([data-mx-theme])');
-    const hrefs = [...[...appStylesheets].map((link) => link.href), getThemeStylesheetUrl("light")];
+    const devStyles = document.querySelectorAll<HTMLStyleElement>("style[data-vite-dev-id]");
+    // Then the light theme's, whichever theme is in use
+    const lightTheme = getThemeStylesheetUrl("light");
+
+    const texts = await Promise.all([
+        ...[...appStylesheets].map((link) => fetchStylesheet(link.href)),
+        ...[...devStyles].map((style) => Promise.resolve(style.textContent ?? "")),
+        ...(lightTheme ? [fetchStylesheet(lightTheme)] : []),
+    ]);
 
     let css = "";
 
-    for (const href of hrefs) {
-        if (!href) continue;
-        // Asked for as a browser asks for a stylesheet: some servers, Vite's dev server for one, otherwise send
-        // something else, such as a JavaScript module which adds it to the page
-        const res = await fetch(href, { headers: { Accept: "text/css" } });
-        const text = await res.text();
-
+    for (const text of texts) {
         const ast = csstree.parse(text, {
             context: "stylesheet",
             parseAtrulePrelude: false,

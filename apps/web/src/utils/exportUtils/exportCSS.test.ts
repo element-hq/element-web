@@ -13,6 +13,7 @@ import fetchMock from "@fetch-mock/vitest";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import getExportCSS from "./exportCSS";
+import lightTheme from "../../../res/themes/light/css/light.pcss?url";
 
 vi.mock("./exportCustomCSS.css?raw", () => ({ default: "css-file-stub" }));
 
@@ -28,15 +29,11 @@ describe("exportCSS", () => {
         });
 
         it("fetches export stylesheets and filters unused css", async () => {
-            // The dark theme in use, and the stylesheet of each theme, as index.html lists them
+            // The dark theme in use
             document.head.innerHTML = `
                 <link rel="stylesheet" href="/bundle.css" />
                 <link rel="stylesheet" href="/chunk.css" />
                 <link rel="stylesheet" data-mx-theme="dark" href="/theme-dark.css" />
-                <template id="mx_theme_stylesheets">
-                    <link rel="stylesheet" data-mx-theme="light" href="/theme-light.css" />
-                    <link rel="stylesheet" data-mx-theme="dark" href="/theme-dark.css" />
-                </template>
             `;
 
             fetchMock.get(
@@ -59,14 +56,14 @@ describe("exportCSS", () => {
             `,
             );
             fetchMock.get("end:/chunk.css", ".mx_Chunk { color: #333333; }");
-            fetchMock.get("end:/theme-light.css", ".mx_Theme { color: #222222; }");
+            fetchMock.get(new URL(lightTheme, document.baseURI).href, ".mx_Theme { color: #222222; }");
 
             const css = await getExportCSS(new Set(["mx_Used", "mx_Code", "mx_Theme", "mx_Chunk"]));
 
             expect(fetchMock).toHaveFetchedTimes(1, "end:/bundle.css");
             expect(fetchMock).toHaveFetched("end:/bundle.css", { headers: { Accept: "text/css" } });
             expect(fetchMock).toHaveFetchedTimes(1, "end:/chunk.css");
-            expect(fetchMock).toHaveFetchedTimes(1, "end:/theme-light.css");
+            expect(fetchMock).toHaveFetchedTimes(1, new URL(lightTheme, document.baseURI).href);
             expect(fetchMock).not.toHaveFetched("end:/theme-dark.css");
 
             expect(css).toContain("margin:0");
@@ -84,6 +81,18 @@ describe("exportCSS", () => {
             expect(css).not.toContain("font-family:Fira Code");
             expect(css).toContain("BlinkMacSystemFont");
             expect(css).toContain("Menlo, Consolas");
+        });
+
+        it("includes the css which Vite's dev server adds to the page, but not custom themes'", async () => {
+            document.head.innerHTML = `
+                <style type="text/css" data-vite-dev-id="/res/css/_index.pcss">.mx_Dev { color: #444444; }</style>
+                <style>.mx_Dev { color: #555555; }</style>
+            `;
+
+            const css = await getExportCSS(new Set(["mx_Dev"]));
+
+            expect(css).toContain("#444");
+            expect(css).not.toContain("#555");
         });
 
         it("keeps export-only css in the app cascade layer after layered font rules", async () => {

@@ -6,7 +6,7 @@ Please see LICENSE files in the repository root for full details.
 */
 
 // Bundled as a string: an opaque origin cannot start a worker from a URL the app serves.
-// oxlint-disable-next-line import/default -- `?raw` makes webpack hand over the source as a string
+// oxlint-disable-next-line import/default -- `?raw` makes Vite hand over the source as a string
 import workerSource from "pdfjs-dist/build/pdf.worker.min.mjs?raw";
 
 import { startPdfUsercontent } from "./pdfUsercontent";

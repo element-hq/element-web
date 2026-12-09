@@ -13,29 +13,16 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 import SettingsStore from "./settings/SettingsStore";
 import { FontWatcher } from "./settings/watchers/FontWatcher";
 import { enumerateThemes, getOrderedThemes, getThemeStylesheetUrl, setTheme } from "./theme";
+import darkTheme from "../res/themes/dark/css/dark.pcss?url";
 
 describe("theme", () => {
-    beforeAll(() => {
-        // The stylesheet of each theme, as index.html lists them
-        const template = document.createElement("template");
-        template.id = "mx_theme_stylesheets";
-        for (const theme of ["light", "dark", "light-high-contrast", "light-custom", "dark-custom"]) {
-            const link = document.createElement("link");
-            link.rel = "stylesheet";
-            link.dataset.mxTheme = theme;
-            link.setAttribute("href", `bundles/abc/theme-${theme}.css`);
-            template.content.append(link);
-        }
-        document.head.append(template);
-    });
-
     afterEach(() => {
         vi.restoreAllMocks();
     });
 
     describe("getThemeStylesheetUrl", () => {
         it("gives the URL of a theme's stylesheet, without adding it to the page", () => {
-            expect(getThemeStylesheetUrl("dark")).toBe(new URL("bundles/abc/theme-dark.css", document.baseURI).href);
+            expect(getThemeStylesheetUrl("dark")).toBe(new URL(darkTheme, document.baseURI).href);
             expect(document.querySelector('link[data-mx-theme="dark"]')).toBeNull();
         });
 
