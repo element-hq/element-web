@@ -69,6 +69,28 @@ describe("PlaybackQueue", () => {
         expect(mockPlayback.skipTo).toHaveBeenCalledWith(1);
     });
 
+    it("removes a playback on dequeue, unless another one replaced it", () => {
+        // The event ID changes when the local echo is replaced, the playback is still found
+        const mockEvent = {
+            getId: vi.fn().mockReturnValueOnce("$foo:bar").mockReturnValue("$other:bar"),
+        } as unknown as Mocked<MatrixEvent>;
+        const mockPlayback = new MockedPlayback(PlaybackState.Stopped, 0, 0) as unknown as Mocked<Playback>;
+        const otherPlayback = new MockedPlayback(PlaybackState.Stopped, 0, 0) as unknown as Mocked<Playback>;
+        playbackQueue.unsortedEnqueue(mockEvent, mockPlayback);
+        // @ts-ignore
+        playbackQueue.playbackIdOrder = ["$foo:bar", "$other:bar"];
+
+        playbackQueue.dequeue(mockEvent, otherPlayback);
+        // @ts-ignore
+        expect(playbackQueue.playbacks.has("$foo:bar")).toBe(true);
+
+        playbackQueue.dequeue(mockEvent, mockPlayback);
+        // @ts-ignore
+        expect(playbackQueue.playbacks.has("$foo:bar")).toBe(false);
+        // @ts-ignore
+        expect(playbackQueue.playbackIdOrder).toEqual([]);
+    });
+
     it("should ignore the nullish clock state when loading", () => {
         const clockStates = new Map([
             ["a", 1],

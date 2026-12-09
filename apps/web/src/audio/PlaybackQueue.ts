@@ -106,6 +106,23 @@ export class PlaybackQueue {
         playback.clockInfo.liveData.onUpdate((clock) => this.onPlaybackClock(playback, mxEvent, clock));
     }
 
+    /**
+     * Removes a playback from the queue, to be called when the playback is destroyed.
+     * @param mxEvent The event the playback was enqueued for
+     * @param playback The playback to remove
+     */
+    public dequeue(mxEvent: MatrixEvent, playback: Playback): void {
+        // Found by playback rather than by event ID: the ID of an event changes once its local echo
+        // is replaced, and another playback may have been enqueued for the same event since.
+        for (const [eventId, queued] of this.playbacks) {
+            if (queued !== playback) continue;
+            this.playbacks.delete(eventId);
+            // So that autoplay does not stop on it when looking for the next playback. The order
+            // holds the ID the event had when it was played, which can be either of the two.
+            this.playbackIdOrder = this.playbackIdOrder.filter((id) => id !== eventId && id !== mxEvent.getId());
+        }
+    }
+
     private onPlaybackStateChange(playback: Playback, mxEvent: MatrixEvent, newState: PlaybackState): void {
         // Remember where the user got to in playback
         const wasLastPlaying = this.currentPlaybackId === mxEvent.getId();
