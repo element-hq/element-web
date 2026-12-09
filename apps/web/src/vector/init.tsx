@@ -171,8 +171,8 @@ export async function loadPlugins(): Promise<void> {
     const moduleLoader = new ModuleLoader(ModuleApi.instance);
     window.mxModuleLoader = moduleLoader;
     for (const src of modules) {
-        // We need to instruct webpack to not mangle this import as it is not available at compile time
-        const module = await import(/* webpackIgnore: true */ src);
+        // We need to instruct Vite to not touch this import as it is not available at compile time
+        const module = await import(/* @vite-ignore */ src);
         await moduleLoader.load(module);
     }
     await moduleLoader.start();
