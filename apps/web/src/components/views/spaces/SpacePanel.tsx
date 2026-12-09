@@ -9,10 +9,8 @@ Please see LICENSE files in the repository root for full details.
 
 import React, {
     type ComponentProps,
-    type Dispatch,
     type ReactNode,
     type RefCallback,
-    type SetStateAction,
     type JSX,
     useCallback,
     useEffect,
@@ -269,7 +267,7 @@ const metaSpaceComponentMap: Record<MetaSpace, typeof HomeButton> = {
 interface IInnerSpacePanelProps extends DroppableProvidedProps {
     children?: ReactNode;
     isPanelCollapsed: boolean;
-    setPanelCollapsed: Dispatch<SetStateAction<boolean>>;
+    setPanelCollapsed: (isCollapsed: boolean) => void;
     isDraggingOver: boolean;
     innerRef: RefCallback<HTMLElement>;
 }
@@ -367,7 +365,11 @@ const SpacePanel: React.FC = () => {
     const sdkContext = useContext(SDKContext);
     const client = sdkContext.client!;
     const [dragging, setDragging] = useState(false);
-    const [isPanelCollapsed, setPanelCollapsed] = useState(true);
+    const [isPanelCollapsed, setIsPanelCollapsed] = useState(() => SettingsStore.getValue("Spaces.isPanelCollapsed"));
+    const setPanelCollapsed = useCallback((isCollapsed: boolean): void => {
+        setIsPanelCollapsed(isCollapsed);
+        void SettingsStore.setValue("Spaces.isPanelCollapsed", null, SettingLevel.DEVICE, isCollapsed);
+    }, []);
     const ref = useRef<HTMLDivElement>(null);
     useLayoutEffect(() => {
         if (ref.current) UIStore.instance.trackElementDimensions("SpacePanel", ref.current);
