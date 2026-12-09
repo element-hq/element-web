@@ -34,7 +34,15 @@ export default class MAudioBody extends React.PureComponent<IBodyProps, IState> 
 
     public state: IState = {};
 
+    /**
+     * Changes on every mount and unmount. A download which ends after an unmount is ignored by
+     * comparing it. A flag would not do: in development, StrictMode unmounts and mounts the same
+     * component again.
+     */
+    private mountId = 0;
+
     public async componentDidMount(): Promise<void> {
+        const mountId = ++this.mountId;
         let buffer: ArrayBuffer;
         try {
             try {
@@ -50,6 +58,9 @@ export default class MAudioBody extends React.PureComponent<IBodyProps, IState> 
             logger.warn("Unable to decrypt/download audio message", e);
             return; // stop processing the audio file
         }
+
+        // The playback would never be destroyed if it was created after the unmount
+        if (mountId !== this.mountId) return;
 
         // We should have a buffer to work with now: let's set it up
 
@@ -69,6 +80,7 @@ export default class MAudioBody extends React.PureComponent<IBodyProps, IState> 
     protected onMount(playback: Playback): void {}
 
     public componentWillUnmount(): void {
+        this.mountId++;
         this.state.playback?.destroy();
     }
 
