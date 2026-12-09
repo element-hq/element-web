@@ -9,6 +9,7 @@ import React from "react";
 import { describe, expect, it, vi } from "vitest";
 import userEvent from "@testing-library/user-event";
 import { render, screen } from "@test-utils";
+import { Menu } from "@vector-im/compound-web";
 
 import { SetStatusView, type SetStatusViewActions, type SetStatusViewSnapshot } from "./SetStatusView";
 import { MockViewModel } from "../core/viewmodel/MockViewModel";
@@ -82,9 +83,18 @@ describe("SetStatusView", () => {
     describe("menu variant", () => {
         const trigger = (): HTMLElement => screen.getByRole("button", { name: "What's your status?" });
 
+        /** The menu variant must be rendered inside a Menu, so render it in an open one. */
+        function renderInMenu(vm: SetStatusViewModel): void {
+            render(
+                <Menu open={true} onOpenChange={() => {}} title="Parent menu" trigger={<button>Open menu</button>}>
+                    <SetStatusView vm={vm} variant="menu" />
+                </Menu>,
+            );
+        }
+
         it("shows the statuses as a menu", async () => {
             const vm = new SetStatusViewModel({});
-            render(<SetStatusView vm={vm} variant="menu" />);
+            renderInMenu(vm);
             expect(trigger()).toHaveAttribute("aria-haspopup", "menu");
 
             await userEvent.click(trigger());
@@ -95,7 +105,7 @@ describe("SetStatusView", () => {
 
         it("sets a preset status", async () => {
             const vm = new SetStatusViewModel({});
-            render(<SetStatusView vm={vm} variant="menu" />);
+            renderInMenu(vm);
 
             await userEvent.click(trigger());
             await userEvent.click(screen.getByRole("menuitem", { name: "🌴Away" }));
@@ -105,7 +115,7 @@ describe("SetStatusView", () => {
 
         it("opens the custom editor from the menu", async () => {
             const vm = new SetStatusViewModel({});
-            render(<SetStatusView vm={vm} variant="menu" />);
+            renderInMenu(vm);
 
             await userEvent.click(trigger());
             await userEvent.click(screen.getByRole("menuitem", { name: "✍️Custom…" }));
@@ -115,11 +125,11 @@ describe("SetStatusView", () => {
 
         it("does not open when disabled", async () => {
             const vm = new SetStatusViewModel({ disabled: true });
-            render(<SetStatusView vm={vm} variant="menu" />);
+            renderInMenu(vm);
 
             await userEvent.click(trigger());
 
-            expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+            expect(screen.queryByRole("menu", { name: "What's your status?" })).not.toBeInTheDocument();
         });
     });
 });
