@@ -94,13 +94,18 @@ export default class RightPanelStore extends ReadyWatchingStore {
             }
 
             case Action.OpenDocumentViewer: {
-                const { event, file, custom } = <OpenDocumentViewerPayload>payload;
+                const openPayload = <OpenDocumentViewerPayload>payload;
+                let documentViewer: IRightPanelCardState["documentViewer"];
+                if (openPayload.event) {
+                    documentViewer = { event: openPayload.event };
+                } else if (openPayload.file) {
+                    documentViewer = { file: openPayload.file };
+                } else {
+                    documentViewer = { custom: openPayload.custom };
+                }
                 // A file or custom view has no room of its own, so it opens in the room being viewed.
-                const roomId = event?.getRoomId() ?? this.viewedRoomId ?? "";
-                const card: IRightPanelCard = {
-                    phase: RightPanelPhases.DocumentViewer,
-                    state: { documentViewer: event ? { event } : file ? { file } : custom ? { custom } : undefined },
-                };
+                const roomId = openPayload.event?.getRoomId() ?? this.viewedRoomId ?? "";
+                const card: IRightPanelCard = { phase: RightPanelPhases.DocumentViewer, state: { documentViewer } };
                 const currentPhase = this.currentCardForRoom(roomId).phase;
 
                 // Stack over open cards for back navigation; replace an existing viewer.
