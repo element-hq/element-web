@@ -156,7 +156,6 @@ describe("<MatrixChat />", () => {
             // indexedDB, so in some ways this is just a more realistic simulation of the real world 😇
             await sleep(1);
 
-            // @ts-ignore
             this.getSyncState.mockReturnValue(SyncState.Prepared);
             // @ts-ignore
             this.emit(ClientEvent.Sync, SyncState.Prepared, null);
