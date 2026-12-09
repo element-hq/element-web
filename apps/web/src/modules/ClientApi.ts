@@ -14,6 +14,7 @@ import type { MatrixDispatcher } from "../dispatcher/dispatcher";
 import { Action } from "../dispatcher/actions";
 import type { ActionPayload } from "../dispatcher/payloads";
 import type { OnLoggedInPayload } from "../dispatcher/payloads/OnLoggedInPayload";
+import { ClientRequestApi } from "./ClientRequestApi.ts";
 
 export class ClientApi implements IClientApi {
     public readonly accountData = new AccountDataApi();
@@ -27,9 +28,9 @@ export class ClientApi implements IClientApi {
         dispatcher.register(this.onAction);
     }
 
-    public doUnsafeAuthenticatedRequest = async (resource: URL | string, init?: RequestInit): Promise<Response> => {
-        return MatrixClientPeg.safeGet().http.authedFetch(resource, init);
-    };
+    public getClientRequestApi(permittedOrigins: Set<string>): ClientRequestApi {
+        return new ClientRequestApi(() => MatrixClientPeg.safeGet(), permittedOrigins);
+    }
 
     public getRoom(roomId: string): Room | null {
         const sdkRoom = MatrixClientPeg.safeGet().getRoom(roomId);

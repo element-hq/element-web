@@ -104,7 +104,7 @@ export interface ClientApi {
     accountData: AccountDataApi;
     // @alpha
     readonly creationManagement: ClientCreationManagementApi;
-    doUnsafeAuthenticatedRequest(resource: URL | string, init?: RequestInit): Promise<Response>;
+    getClientRequestApi(permittedOrigins: Set<string>): ClientRequestApi;
     getRoom: (id: string) => Room | null;
     // @alpha
     readonly toDevice: ToDeviceApi;
@@ -116,6 +116,11 @@ export interface ClientCreationManagementApi {
     // @deprecated
     setUserVerificationCaCertsPem(pem: string | null): void;
     setX509ClientInitOpts(opts: X509ClientInitOpts): void;
+}
+
+// @public
+export interface ClientRequestApi {
+    doAuthenticatedRequest(resource: URL | string, init?: RequestInit): Promise<Response>;
 }
 
 // @alpha

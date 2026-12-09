@@ -7,14 +7,16 @@ Please see LICENSE files in the repository root for full details.
 
 // @vitest-environment happy-dom
 
-import { beforeEach, describe, it, expect, vi } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { ClientEvent, type MatrixClient, type ReceivedToDeviceMessage } from "matrix-js-sdk/src/matrix";
 import { createTestClient, stubClient } from "test-utils";
 
 import { ClientApi } from "./ClientApi";
+import { ClientRequestApi } from "./ClientRequestApi";
 import { Room } from "./models/Room";
 import { MatrixDispatcher } from "../dispatcher/dispatcher";
 import { Action } from "../dispatcher/actions";
+import { MatrixClientPeg } from "../MatrixClientPeg";
 
 function emitMessage(client: MatrixClient): void {
     client.emit(ClientEvent.ReceivedToDeviceMessage, {
@@ -69,23 +71,42 @@ describe("ClientApi", () => {
         expect(listener).toHaveBeenCalledTimes(2);
     });
 
-    describe("authenticated requests", () => {
-        const response = new Response();
-        let authedFetch: ReturnType<typeof vi.fn>;
-
-        beforeEach(() => {
+    describe("getClientRequestApi", () => {
+        /** Make a stubbed client the current one, returning its mocked `authedFetch`. */
+        function stubClientWithFetch(): ReturnType<typeof vi.fn> {
             const client = stubClient();
-            vi.mocked(client.getHomeserverUrl).mockReturnValue("https://example.org");
-            authedFetch = vi.fn().mockResolvedValue(response);
+            const authedFetch = vi.fn().mockResolvedValue(new Response());
             client.http = { authedFetch } as unknown as MatrixClient["http"];
+            return authedFetch;
+        }
+
+        it("should return a request API", () => {
+            stubClientWithFetch();
+            const requestApi = new ClientApi(new MatrixDispatcher()).getClientRequestApi(new Set());
+            expect(requestApi).toBeInstanceOf(ClientRequestApi);
         });
 
-        it("doUnsafeAuthenticatedRequest should make the request with the SDK to any origin", async () => {
-            const api = new ClientApi(new MatrixDispatcher());
-            await expect(api.doUnsafeAuthenticatedRequest("https://differentdomain.example.org/foo")).resolves.toBe(
-                response,
+        it("should use the current client for each request, across logout and login", async () => {
+            const firstFetch = stubClientWithFetch();
+            const requestApi = new ClientApi(new MatrixDispatcher()).getClientRequestApi(
+                new Set(["https://matrix.example.org"]),
             );
-            expect(authedFetch).toHaveBeenCalledWith("https://differentdomain.example.org/foo", undefined);
+            await requestApi.doAuthenticatedRequest("https://matrix.example.org/foo");
+            expect(firstFetch).toHaveBeenCalledOnce();
+
+            // Logged out: no client to make the request with.
+            vi.spyOn(MatrixClientPeg, "safeGet").mockImplementation(() => {
+                throw new Error("not logged in");
+            });
+            await expect(requestApi.doAuthenticatedRequest("https://matrix.example.org/foo")).rejects.toThrow(
+                "not logged in",
+            );
+
+            // Logged in again: the same request API uses the new client.
+            const secondFetch = stubClientWithFetch();
+            await requestApi.doAuthenticatedRequest("https://matrix.example.org/foo");
+            expect(secondFetch).toHaveBeenCalledOnce();
+            expect(firstFetch).toHaveBeenCalledOnce();
         });
     });
 
