@@ -31,7 +31,7 @@ import AppTile from "./AppTile";
 import { type Container, WidgetLayoutStore } from "../../../stores/widgets/WidgetLayoutStore";
 import AppsDrawer from "../rooms/AppsDrawer";
 import { ElementWidgetCapabilities } from "../../../stores/widgets/ElementWidgetCapabilities";
-import { ElementWidget, type WidgetMessaging } from "../../../stores/widgets/WidgetMessaging";
+import { ElementWidget, WidgetMessaging } from "../../../stores/widgets/WidgetMessaging";
 import { WidgetMessagingStore } from "../../../stores/widgets/WidgetMessagingStore";
 import { ModuleApi } from "../../../modules/Api";
 import { RoomPermalinkCreator } from "../../../utils/permalinks/Permalinks";
@@ -473,6 +473,71 @@ describe("AppTile", () => {
             await waitForElementToBeRemoved(() => renderResult.queryByRole("progressbar"));
             await userEvent.click(renderResult.getByLabelText("Maximise"));
             expect(moveToContainerSpy).toHaveBeenCalledWith(r1, app1, "center");
+        });
+
+        describe("when the iframe is created", () => {
+            afterEach(() => {
+                vi.spyOn(window, "requestAnimationFrame").mockRestore();
+                vi.spyOn(WidgetMessaging.prototype, "start").mockRestore();
+            });
+
+            it("starts the messaging before the widget's page can send its first message", async () => {
+                // A widget sends content_loaded as soon as its page loads, which can be before the next
+                // frame. Stop frames from running to check that the messaging doesn't wait for one.
+                vi.spyOn(window, "requestAnimationFrame").mockImplementation(() => 0);
+                const startSpy = vi.spyOn(WidgetMessaging.prototype, "start");
+
+                // Use a widget no other test has rendered: a persisted iframe left over for app1 would be
+                // reused rather than created.
+                const app = { ...app1, id: "new-iframe" };
+                const iframesBefore = new Set(document.querySelectorAll("iframe"));
+
+                render(<AppTile key={app.id} app={app} room={r1} />, clientAndSDKContextRenderOptions(cli, sdkContext));
+
+                await waitFor(() => expect(startSpy).toHaveBeenCalled());
+                // React may detach and reattach the iframe's parent while mounting, which replaces the iframe
+                const iframe = startSpy.mock.lastCall![0];
+                expect(iframe.isConnected).toBe(true);
+                expect(iframesBefore.has(iframe)).toBe(false);
+            });
+        });
+
+        describe("when the iframe is replaced", () => {
+            let app: IApp;
+
+            beforeEach(() => {
+                app = { ...app1, id: "replaced-iframe" };
+            });
+
+            afterEach(() => {
+                ActiveWidgetStore.instance.setWidgetPersistence(app.id, r1.roomId, false);
+                WidgetMessagingStore.instance.stopMessaging(new ElementWidget(app), r1.roomId);
+                vi.spyOn(HTMLIFrameElement.prototype, "contentWindow", "get").mockRestore();
+                vi.spyOn(WidgetMessaging.prototype, "start").mockRestore();
+            });
+
+            it("stops the messaging of the iframe it throws away, even for a persistent widget", async () => {
+                // happy-dom gives iframes no window, which the widget API needs to start
+                vi.spyOn(HTMLIFrameElement.prototype, "contentWindow", "get").mockReturnValue(window);
+                // Like a voice call opened in PiP, the widget is persistent before it is first shown
+                ActiveWidgetStore.instance.setWidgetPersistence(app.id, r1.roomId, true);
+                const startSpy = vi.spyOn(WidgetMessaging.prototype, "start");
+
+                // Strict mode attaches, detaches and reattaches the iframe's parent, replacing the iframe
+                render(
+                    <React.StrictMode>
+                        <AppTile key={app.id} app={app} room={r1} />
+                    </React.StrictMode>,
+                    clientAndSDKContextRenderOptions(cli, sdkContext),
+                );
+
+                await waitFor(() => expect(startSpy.mock.calls.length).toBeGreaterThanOrEqual(2));
+                const started = startSpy.mock.contexts as WidgetMessaging[];
+                expect(started.at(-1)!.widgetApi).not.toBeNull();
+                for (const discarded of started.slice(0, -1)) {
+                    expect(discarded.widgetApi).toBeNull();
+                }
+            });
         });
 
         it("should render permission request", async () => {
