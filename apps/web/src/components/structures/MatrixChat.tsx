@@ -1200,12 +1200,17 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
         });
     }
 
-    private async createRoom(defaultPublic = false, defaultName?: string, type?: RoomType, parentSpace?: Room): Promise<void> {
+    private async createRoom(
+        defaultPublic = false,
+        defaultName?: string,
+        type?: RoomType,
+        parentSpace?: Room,
+    ): Promise<void> {
         const modal = Modal.createDialog(CreateRoomDialog, {
             type,
             defaultPublic,
             defaultName,
-            parentSpace
+            parentSpace,
         });
 
         const [shouldCreate, opts] = await modal.finished;
