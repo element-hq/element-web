@@ -145,6 +145,7 @@ export function SetStatusView({ vm, initialCustomMode = false, variant = "listbo
             <div className={styles.setStatusContainer}>
                 <Link
                     role="button"
+                    tabIndex={disabled ? -1 : 0}
                     className={className}
                     aria-label={_t("status|set_status|set_status_prompt")}
                     aria-disabled={disabled}
