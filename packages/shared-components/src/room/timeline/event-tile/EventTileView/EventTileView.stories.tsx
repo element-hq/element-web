@@ -323,7 +323,7 @@ const StorySearchContextBody = ({ body }: { body: string }): React.ReactElement 
     const bodyVm = useMockedViewModel({ kind: TextualBodyViewKind.TEXT } satisfies TextualBodyViewSnapshot, {});
     return <TextualBodyView vm={bodyVm} body={<EventContentBodyView vm={contentVm} as="div" />} />;
 };
-const StoryFileBody = (): React.ReactElement => {
+const StoryFileBody = ({ showDownload = true }: { showDownload?: boolean }): React.ReactElement => {
     const snapshot: FileBodyViewSnapshot = {
         state: FileBodyViewState.UNENCRYPTED,
         showInfo: true,
@@ -331,7 +331,7 @@ const StoryFileBody = (): React.ReactElement => {
         infoTooltip: "spec.pdf (22 KB)",
         infoIcon: FileBodyViewInfoIcon.ATTACHMENT,
         infoHref: "https://example.org/spec.pdf",
-        showDownload: true,
+        showDownload,
         downloadLabel: "Download file",
         downloadTitle: "Download spec.pdf",
         downloadHref: "https://example.org/download/spec.pdf",
@@ -1553,6 +1553,7 @@ const storyHelpers = {
     StoryEditedMessageBody,
     StoryMessageComposer,
     StoryEmoteBody,
+    StoryFileBody,
     StoryFooter,
     StoryHighlightedBody,
     StoryInformationalBody,

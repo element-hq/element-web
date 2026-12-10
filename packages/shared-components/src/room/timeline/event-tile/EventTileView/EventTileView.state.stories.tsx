@@ -21,6 +21,7 @@ const {
     StoryMessageComposer,
     StoryEditedMessageBody,
     StoryEmoteBody,
+    StoryFileBody,
     StoryHighlightedBody,
     StoryInformationalBody,
     StoryLinkedTimestamp,
@@ -327,6 +328,24 @@ export const Media: Story = {
     },
 };
 
+export const MediaBodyBoundaries: Story = {
+    name: "Media body boundaries",
+    tags: interactiveTags,
+    globals: bubbleGlobals,
+    ...shapeDescriptionParameters(
+        "Room",
+        "Layout variant: audio, voice and file bodies paint the bubble, so they take its corners at each grouping boundary.",
+    ),
+    args: {
+        shape: "Room",
+        roomMessages: "threeEach",
+        line: { media: true },
+        state: { hasReply: false },
+        // Only the file panel has a download button under the file
+        slots: { body: <StoryFileBody showDownload={false} /> },
+    },
+};
+
 export const Sticker: Story = {
     tags: interactiveTags,
     ...shapeDescriptionParameters("Room", "State variant: the body renders a sticker event."),
@@ -553,6 +572,14 @@ export const MediaBubble: Story = {
     globals: bubbleGlobals,
     parameters: Media.parameters,
     args: Media.args,
+};
+
+export const MediaBodyBoundariesBubble: Story = {
+    name: "Media body boundaries - Bubble - Default",
+    tags: visualTags,
+    globals: bubbleGlobals,
+    parameters: MediaBodyBoundaries.parameters,
+    args: MediaBodyBoundaries.args,
 };
 
 export const MediaGroup: Story = {
