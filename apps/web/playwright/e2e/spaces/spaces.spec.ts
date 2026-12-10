@@ -250,6 +250,17 @@ test.describe("Spaces", () => {
         await expect(page.locator(".mx_InviteDialog_other")).not.toBeVisible();
     });
 
+    test(
+        "should line up the space name with the options in the space menu",
+        { tag: "@screenshot" },
+        async ({ page, app, user }) => {
+            await app.client.createSpace({ name: "Test Space" });
+
+            const menu = await openSpaceContextMenu(page, app, "Test Space");
+            await expect(menu).toMatchScreenshot("space-context-menu.png");
+        },
+    );
+
     test("should show space invites at the top of the space panel", async ({ page, app, user, bot }) => {
         await app.client.createSpace({
             name: "My Space",
@@ -456,6 +467,11 @@ test.describe("Spaces", () => {
         });
         await app.viewSpaceByName("Root Space");
         await expect(page.locator(".mx_SpaceRoomView")).toMatchScreenshot("space-room-view.png");
+
+        // The subspace toggle's background must not show as a square on the hovered tile
+        const tile = page.locator(".mx_SpaceHierarchy_list").getByRole("treeitem", { name: "Child Space 1" });
+        await tile.hover();
+        await expect(tile).toMatchScreenshot("space-room-view-hovered-tile.png");
     });
 
     test("should render spaces visibility settings", { tag: "@screenshot" }, async ({ page, app, user, axe }) => {
