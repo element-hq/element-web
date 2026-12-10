@@ -276,6 +276,21 @@ export class Playback extends EventEmitter implements IDestroyable, PlaybackInte
         this.clock.flagStop();
     };
 
+    /**
+     * Waits for a call made on the audio context or the media element. Both fail when destroy()
+     * closes or unloads them during the call, which is not an error.
+     * @param call The pending call
+     * @returns false if the playback was destroyed meanwhile, the caller has nothing left to do
+     */
+    private async finishUnlessDestroyed(call: Promise<unknown>): Promise<boolean> {
+        try {
+            await call;
+        } catch (e) {
+            if (!this.destroyed) throw e;
+        }
+        return !this.destroyed;
+    }
+
     public async play(): Promise<void> {
         if (this.destroyed) return; // the audio is released and the context closed
         // We can't restart a buffer source, so we need to create a new one if we hit the end
@@ -283,7 +298,7 @@ export class Playback extends EventEmitter implements IDestroyable, PlaybackInte
             this.disconnectSource();
             this.makeNewSourceBuffer();
             if (this.element) {
-                await this.element.play();
+                if (!(await this.finishUnlessDestroyed(this.element.play()))) return;
             } else {
                 (this.source as AudioBufferSourceNode).start();
             }
@@ -291,7 +306,7 @@ export class Playback extends EventEmitter implements IDestroyable, PlaybackInte
 
         // We use the context suspend/resume functions because it allows us to pause a source
         // node, but that still doesn't help us when the source node runs out (see above).
-        await this.context.resume();
+        if (!(await this.finishUnlessDestroyed(this.context.resume()))) return;
         this.clock.flagStart();
         this.emit(PlaybackState.Playing);
     }
@@ -350,7 +365,7 @@ export class Playback extends EventEmitter implements IDestroyable, PlaybackInte
 
         if (isPlaying) {
             // Pause first so we can get an accurate measurement of time
-            await this.context.suspend();
+            if (!(await this.finishUnlessDestroyed(this.context.suspend()))) return;
         }
 
         // We can't simply tell the context/buffer to jump to a time, so we have to
@@ -381,7 +396,7 @@ export class Playback extends EventEmitter implements IDestroyable, PlaybackInte
 
         if (isPlaying) {
             // If we were playing before, continue the context so the clock doesn't desync.
-            await this.context.resume();
+            await this.finishUnlessDestroyed(this.context.resume());
         } else {
             // As mentioned above, we'll have to pause the clip if we weren't supposed to
             // be playing it just yet. If we didn't have this, the audio clip plays but all
@@ -391,7 +406,7 @@ export class Playback extends EventEmitter implements IDestroyable, PlaybackInte
             // Also as mentioned, if the code gap is small enough then this should be
             // executed immediately after the start time, leaving no feasible time for the
             // user's speakers to play any sound.
-            await this.pause();
+            await this.finishUnlessDestroyed(this.pause());
         }
     }
 }

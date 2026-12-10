@@ -352,6 +352,22 @@ describe("Playback", () => {
             expect(playback.timeSeconds).toEqual(0);
         });
 
+        it("does not start playing when destroyed while the media element starts", async () => {
+            const playback = new Playback(largeBuffer());
+            await playback.prepare();
+            const started = Promise.withResolvers<void>();
+            element.play.mockReturnValueOnce(started.promise);
+            const played = playback.play();
+
+            playback.destroy();
+            // Unloading the media element makes its pending play() fail
+            started.reject(new Error("The play() request was interrupted"));
+            await played;
+
+            expect(mockAudioContext.resume).not.toHaveBeenCalled();
+            expect(playback.currentState).not.toEqual(PlaybackState.Playing);
+        });
+
         it("stops listening to the media element once destroyed", async () => {
             const playback = new Playback(largeBuffer());
             await playback.prepare();
