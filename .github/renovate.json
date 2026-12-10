@@ -52,7 +52,7 @@
             "matchDepNames": ["@tanstack/react-virtual", "@tanstack/virtual-core"]
         },
         {
-            "description": "Update Element Call together as soon as it is released and block the release on it",
+            "description": "Update Element Call together as soon as it is released",
             "groupName": "Element Call",
             "groupSlug": "element-call",
             "matchDepNames": ["@element-hq/element-call-component", "@element-hq/element-call-embedded"],
