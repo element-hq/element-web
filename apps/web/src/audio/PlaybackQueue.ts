@@ -32,7 +32,10 @@ import { type RoomViewStore } from "../stores/RoomViewStore";
 export class PlaybackQueue {
     private static queues = new Map<string, PlaybackQueue>(); // keyed by room ID
 
-    private playbacks = new Map<string, Playback>(); // keyed by event ID
+    // Keyed by event ID. An event can be shown more than once, for example the first message of a
+    // thread in both the timeline and the thread panel, so every mounted playback is kept. The last
+    // one is the one used.
+    private playbacks = new Map<string, Playback[]>();
     private clockStates = new Map<string, number>(); // keyed by event ID
     private playbackIdOrder: string[] = []; // event IDs, last == current
     private currentPlaybackId: string | null = null; // event ID, broken out from above for ease of use
@@ -101,7 +104,8 @@ export class PlaybackQueue {
 
     public unsortedEnqueue(mxEvent: MatrixEvent, playback: Playback): void {
         // We don't ever detach our listeners: we expect the Playback to clean up for us
-        this.playbacks.set(mxEvent.getId()!, playback);
+        const eventId = mxEvent.getId()!;
+        this.playbacks.set(eventId, [...(this.playbacks.get(eventId) ?? []), playback]);
         playback.on(UPDATE_EVENT, (state) => this.onPlaybackStateChange(playback, mxEvent, state));
         playback.clockInfo.liveData.onUpdate((clock) => this.onPlaybackClock(playback, mxEvent, clock));
     }
@@ -113,9 +117,15 @@ export class PlaybackQueue {
      */
     public dequeue(mxEvent: MatrixEvent, playback: Playback): void {
         // Found by playback rather than by event ID: the ID of an event changes once its local echo
-        // is replaced, and another playback may have been enqueued for the same event since.
+        // is replaced.
         for (const [eventId, queued] of this.playbacks) {
-            if (queued !== playback) continue;
+            if (!queued.includes(playback)) continue;
+            const others = queued.filter((p) => p !== playback);
+            if (others.length > 0) {
+                // The event is still shown somewhere else and can still be played
+                this.playbacks.set(eventId, others);
+                continue;
+            }
             this.playbacks.delete(eventId);
             // So that autoplay does not stop on it when looking for the next playback. The order
             // holds the ID the event had when it was played, which can be either of the two.
@@ -141,7 +151,7 @@ export class PlaybackQueue {
                 if (last === this.currentPlaybackId) {
                     const next = orderClone.pop();
                     if (next) {
-                        const instance = this.playbacks.get(next);
+                        const instance = this.playbacks.get(next)?.at(-1);
                         if (!instance) {
                             logger.warn(
                                 "Voice message queue desync: Missing playback for next message: " +
@@ -191,7 +201,7 @@ export class PlaybackQueue {
                         } else {
                             this.playbackIdOrder = orderClone;
 
-                            const instance = this.playbacks.get(nextEv.getId()!);
+                            const instance = this.playbacks.get(nextEv.getId()!)?.at(-1);
                             PlaybackManager.instance.pauseAllExcept(instance);
 
                             // This should cause a Play event, which will re-populate our playback order
@@ -212,7 +222,7 @@ export class PlaybackQueue {
             const order = this.playbackIdOrder;
             if (this.currentPlaybackId !== mxEvent.getId() && !!this.currentPlaybackId) {
                 if (order.length === 0 || order[order.length - 1] !== this.currentPlaybackId) {
-                    const lastInstance = this.playbacks.get(this.currentPlaybackId);
+                    const lastInstance = this.playbacks.get(this.currentPlaybackId)?.at(-1);
                     if (
                         lastInstance &&
                         [PlaybackState.Playing, PlaybackState.Paused].includes(lastInstance.currentState)

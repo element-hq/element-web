@@ -69,25 +69,33 @@ describe("PlaybackQueue", () => {
         expect(mockPlayback.skipTo).toHaveBeenCalledWith(1);
     });
 
-    it("removes a playback on dequeue, unless another one replaced it", () => {
-        // The event ID changes when the local echo is replaced, the playback is still found
+    it("removes an event on dequeue once none of its playbacks is left", () => {
+        // The event ID changes when the local echo is replaced, the playbacks are still found
         const mockEvent = {
-            getId: vi.fn().mockReturnValueOnce("$foo:bar").mockReturnValue("$other:bar"),
+            getId: vi
+                .fn()
+                .mockReturnValueOnce("$foo:bar")
+                .mockReturnValueOnce("$foo:bar")
+                .mockReturnValue("$other:bar"),
         } as unknown as Mocked<MatrixEvent>;
+        // The same event shown twice, as the first message of a thread is
         const mockPlayback = new MockedPlayback(PlaybackState.Stopped, 0, 0) as unknown as Mocked<Playback>;
         const otherPlayback = new MockedPlayback(PlaybackState.Stopped, 0, 0) as unknown as Mocked<Playback>;
         playbackQueue.unsortedEnqueue(mockEvent, mockPlayback);
-        // @ts-ignore
+        playbackQueue.unsortedEnqueue(mockEvent, otherPlayback);
+        // @ts-ignore private field, set to check that the queue updates it
         playbackQueue.playbackIdOrder = ["$foo:bar", "$other:bar"];
 
         playbackQueue.dequeue(mockEvent, otherPlayback);
-        // @ts-ignore
-        expect(playbackQueue.playbacks.has("$foo:bar")).toBe(true);
+        // @ts-ignore private field, read to check the content of the queue
+        expect(playbackQueue.playbacks.get("$foo:bar")).toEqual([mockPlayback]);
+        // @ts-ignore private field, read to check the content of the queue
+        expect(playbackQueue.playbackIdOrder).toEqual(["$foo:bar", "$other:bar"]);
 
         playbackQueue.dequeue(mockEvent, mockPlayback);
-        // @ts-ignore
+        // @ts-ignore private field, read to check the content of the queue
         expect(playbackQueue.playbacks.has("$foo:bar")).toBe(false);
-        // @ts-ignore
+        // @ts-ignore private field, read to check the content of the queue
         expect(playbackQueue.playbackIdOrder).toEqual([]);
     });
 
