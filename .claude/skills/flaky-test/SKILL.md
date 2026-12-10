@@ -1,0 +1,159 @@
+---
+name: flaky-test
+description: Investigate a flaky test in element-web (Playwright e2e or vitest unit) — reproduce it with 40 runs, decide whether the test or the app is at fault, then fix it. Use when the user says a test is flaky/intermittent or links a flaky CI failure.
+---
+
+# Flaky test investigation
+
+Work through the steps in order. Do not fix anything before step 2 has a verdict.
+
+## 0. Gather
+
+- Get the test file and test name. If the user has a CI run, flaky issue or trace, read it first: the
+  CI error says what to look for when reproducing, and which browser/project it failed on.
+    - Flaky issue: `gh issue view <n> --comments`. The error is usually in the body, and the comments
+      link later failures.
+    - CI run: `gh run view <id> --job <job id> --log-failed | grep -E "FAIL|Error:|mismatched"`. The
+      full log is very long.
+- Read the test and the code it renders before running anything. Write down what the failing
+  assertion waits for, and what is still loading at that point.
+
+## 1. Reproduce: 40 runs
+
+### Pre-flight (e2e only)
+
+- `lsof -ti:8080`. If something listens, check whose it is
+  (`lsof -a -d cwd -p "$(lsof -ti:8080 | paste -sd, -)"`). Ask before killing; it may be the user's dev
+  server or another checkout.
+- `pgrep -fl "Chrome for Testing"` and `pgrep -fl "cli.js test"`: no leftover browser, no other
+  playwright run in flight.
+- One run at a time, and no source edits while a run is in flight.
+
+### Build once
+
+The commands below call playwright and vitest directly, which skips the build that the nx targets
+run first. Once per checkout, and again after pulling, run from the repo root:
+
+```sh
+pnpm nx run-many -t build:playwright   # e2e
+pnpm nx run-many -t test:unit:prepare  # unit
+```
+
+### Commands
+
+- **e2e**, from `apps/web`:
+
+    ```sh
+    pnpm exec playwright test playwright/e2e/<spec>.spec.ts --project=Chrome -g "<test name>" \
+        --repeat-each=40 --ignore-snapshots --trace=retain-on-failure
+    ```
+
+    Call playwright directly. `pnpm test:playwright -- …` goes through nx, which drops the filters and
+    runs the whole suite. Check the output says "Running 40 tests".
+
+- **e2e `@screenshot` flake**: wrap the same command in `pnpm exec playwright-screenshots …` and drop
+  `--ignore-snapshots`. This runs the browser in Linux Docker against the `-linux` baselines, the only
+  way to see a pixel flake locally. Never pass `--update-snapshots`.
+
+- **unit** (vitest), from the repo root. The path is relative to the root (`apps/web/src/…`); CI
+  prints it relative to the workspace (`src/…`):
+
+    ```sh
+    log=$(mktemp -d); fail=0
+    for i in $(seq 40); do
+        pnpm vitest run <path> -t "<test name>" >"$log/$i.log" 2>&1 || { fail=$((fail+1)); echo "run $i failed"; }
+    done
+    echo "$fail/40 failed, logs in $log"
+    ```
+
+    Variants of the `vitest run` line, same loop:
+    - `*.test.browser.tsx`: add `--project 'element-web (browser)'`.
+    - `packages/shared-components`: run the loop from that directory with
+      `pnpm exec vitest run --project unit <path> -t "<test name>"`.
+
+    Before trusting the count, read `$log/1.log`: it must show the named test as run (1 passed or
+    1 failed). `-t` matches part of the name, so check that no other test ran with it. All tests skipped means `-t` matched nothing; "No test files found" or a compile error
+    means a wrong path or project. Both make the count meaningless. Then read the log of each failed
+    run.
+
+### Count only real failures
+
+Read `apps/web/playwright/test-results/<test-dir>/error-context.md` (e2e) or the run's log (unit) for
+each failure. Count it only when the error and the failing step match the CI failure from step 0.
+Discard:
+
+- `failed to bind host port … address already in use`: the homeserver container never started.
+- Every test timing out at about 31s: a stale or wrong server on port 8080.
+- Missing `*-darwin.png`: a screenshot test run without the Docker wrapper.
+- A timeout at a different step than CI (login, room creation, …) while throttling is on: the
+  throttling caused it, not the flake.
+
+Record the failure rate (n/40). It is the baseline for step 3.
+
+### If 0/40: make the environment more like CI
+
+0/40 does not rule out a flake: one that fails 2% of the time passes 40 runs in a row almost half the
+time. Add one thing at a time, and rerun 40 after each:
+
+1. Use the browser/project CI failed on (Firefox, WebKit, Dendrite, …) and run the whole spec file
+   rather than the one test, to catch ordering and leaked state.
+2. e2e: run the browser in Docker via `playwright-screenshots`, which is slower than the host browser.
+   Do not load the host CPU (no `yes` loops or similar): it slows the user's machine.
+
+3. Slow the app, temporarily in the test (Chromium only):
+
+    ```ts
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Emulation.setCPUThrottlingRate", { rate: 6 });
+    await cdp.send("Network.emulateNetworkConditions", {
+        offline: false,
+        latency: 300,
+        downloadThroughput: 200_000,
+        uploadThroughput: 200_000,
+    });
+    ```
+
+    Or delay only the suspected request with `page.route(url, async (route) => { await new Promise((r) => setTimeout(r, 2000)); await route.continue(); })`.
+
+4. Unit tests: `--sequence.shuffle`, run the whole file and its neighbouring files together, and
+   review fake timers and promises that are not awaited. Then delay the suspected mock, temporarily:
+   `await new Promise((r) => setTimeout(r, 50));` at the top of the mocked async function.
+5. Still 0/40: say so plainly. Continue from the CI trace alone, and mark any fix as unverified.
+
+## 2. Analyse: test or app?
+
+- Open the trace (`pnpm exec playwright show-trace <trace.zip>`) or `error-context.md`, and write down
+  the order of events in a failing run next to the order in a passing run.
+- **Signs the test is wrong:**
+    - asserts without waiting: `waitForTimeout`, one-shot `isVisible()` / `count()` / `textContent()`
+      instead of a web-first `expect(locator)` assertion;
+    - acts before a remote echo or sync has arrived;
+    - locator matches more than one element, or a wrapper instead of the element itself;
+    - depends on state left by another test;
+    - waits for an element that renders before its async content (icon, text, count), then takes a
+      snapshot or asserts on that content;
+    - screenshot taken during a transition or before content has loaded.
+- **Signs the app is wrong:** a real user doing the same steps at the same speed would hit it.
+    - an update is lost, or two async paths race and the wrong one wins;
+    - stale state after a re-render, or a listener registered too late;
+    - the final state is wrong and stays wrong however long you wait.
+- Deciding check: would waiting longer make it pass? Yes: usually the test. The final state stays
+  wrong: the app.
+- Confirm the cause when the rate is low: delay the suspected step (a mock in a unit test, a request
+  in e2e, see step 1). If the test then fails on every run with the same error as CI, the cause is
+  confirmed. Keep the delay for step 3.
+- Tell the user the verdict and the evidence before fixing.
+
+## 3. Fix and prove
+
+- **Test bug:** fix the wait or locator in the test only. No `waitForTimeout`, no raised timeouts, no
+  added `retries`, no regenerated baselines to get green.
+- **App bug:** fix the root cause in the app and add a unit test that covers the race. Leave the e2e
+  test as it is.
+- If a delay or throttling made the test fail on every run, rerun with it still in place: the fixed
+  test must pass. This is the strongest proof for a low-rate flake.
+- Remove all delays, throttling and debugging code, and check `git diff` shows only the fix.
+- Rerun the command that gave the baseline. Scale the number of runs to the baseline: about 3 divided
+  by the failure rate, and at least 40 (1/40 before means 120 runs, 10/40 means 40). A long loop can
+  run in the background. It must be 0 failures. Report the before and after rates.
+- `pnpm lint:js:fix` and `pnpm lint:fmt:fix`. Leave changes uncommitted; do not open a PR.
