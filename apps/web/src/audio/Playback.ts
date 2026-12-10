@@ -211,14 +211,10 @@ export class Playback extends EventEmitter implements IDestroyable, PlaybackInte
             } catch (e) {
                 this.releaseElement();
                 if (this.destroyed) return;
-                if (tooLarge || fileDuration === undefined) throw e;
-                // Some browsers (older Safari) cannot play Ogg in an audio element. The file is
-                // small enough to try decoding it, which has an Ogg fallback.
-                logger.warn("Unable to load audio through <audio /> element, decoding it instead", e);
+                // The file is not decoded instead: it is here because decoding it is not safe
+                throw e;
             }
-        }
-
-        if (!this.element && !this.destroyed) {
+        } else {
             // decodeAudioData detaches the buffer it is given, so the copy the fallback needs has
             // to be taken before we call it rather than inside the error handler.
             const fallbackBuf = buf.slice(0);

@@ -372,6 +372,7 @@ describe("Playback", () => {
         it.each([
             ["a long Ogg Opus file whose event declares a short duration", createOggOpusBuffer(30 * 60)],
             ["a small file which is not Ogg Opus", new ArrayBuffer(1024)],
+            ["a long Ogg Opus file", createOggOpusBuffer(30 * 60)],
         ])("uses the media element for %s", async (_name, buffer) => {
             const playback = new Playback(buffer);
             playback.clockInfo.populatePlaceholdersFrom({
@@ -397,16 +398,6 @@ describe("Playback", () => {
             expect(playback.durationSeconds).toEqual(expected);
         });
 
-        it("decodes a small Ogg Opus file when the media element cannot load it", async () => {
-            vi.spyOn(logger, "warn").mockReturnValue(undefined);
-            element.loadResult = "error";
-            const playback = new Playback(createOggOpusBuffer(30 * 60));
-            await playback.prepare();
-
-            expect(mockAudioContext.decodeAudioData).toHaveBeenCalledTimes(1);
-            expect(playback.currentState).toEqual(PlaybackState.Stopped);
-        });
-
         it("stops preparing when destroyed while the media element is loading", async () => {
             element.loadResult = "pending";
             const playback = new Playback(largeBuffer());
@@ -421,6 +412,7 @@ describe("Playback", () => {
         it.each([
             ["a large file", largeBuffer()],
             ["a small file which is not Ogg Opus", new ArrayBuffer(1024)],
+            ["a long Ogg Opus file", createOggOpusBuffer(30 * 60)],
         ])("fails when the media element cannot load %s", async (_name, buffer) => {
             element.loadResult = "error";
             const playback = new Playback(buffer);
