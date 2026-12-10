@@ -37,6 +37,7 @@ import { haveRendererForEvent, pickFactory } from "../../../events/EventTileFact
 import shouldHideEvent from "../../../shouldHideEvent";
 import SettingsStore from "../../../settings/SettingsStore";
 import { clearRoomNotification } from "../../../utils/notifications";
+import { isRoomSetupEvent } from "../../../utils/room/isRoomSetupEvent";
 import { findLastSuccessfulWeSent } from "./event-tile/EventTileReceiptState";
 import {
     getReadReceiptsByShownEvent,
@@ -83,6 +84,37 @@ const HISTORY_UNAVAILABLE_KEY = "history-unavailable";
 /** Whether this is the event that created the room, which is the first event in its history. */
 function isRoomCreateEvent(event: MatrixEvent): boolean {
     return event.getType() === EventType.RoomCreate && event.getStateKey() === "";
+}
+
+/**
+ * The "Encryption enabled" events sent while the room was being set up. They are shown above the
+ * room intro instead of at their position in the timeline.
+ *
+ * CreationGrouper does the same in the old timeline. It collapses the setup events that follow
+ * the create event on the same day (see {@link isRoomSetupEvent}) into a summary, and moves the
+ * encryption events out of it to above the intro so they stay visible. The new timeline has no
+ * summary yet, but keeps that order.
+ *
+ * @param events - The loaded events, oldest first.
+ * @param createIndex - The index of the create event in `events`.
+ * @param hasRow - Whether an event gets a row of its own.
+ */
+function setupEncryptionEvents(
+    events: MatrixEvent[],
+    createIndex: number,
+    hasRow: (event: MatrixEvent) => boolean,
+): MatrixEvent[] {
+    const createEvent = events[createIndex];
+    const createDay = new Date(createEvent.getTs()).toDateString();
+    const found: MatrixEvent[] = [];
+    for (const event of events.slice(createIndex + 1)) {
+        // Like CreationGrouper, look past events that have no row.
+        if (!hasRow(event)) continue;
+        if (new Date(event.getTs()).toDateString() !== createDay) break;
+        if (!isRoomSetupEvent(createEvent, event)) break;
+        if (event.getType() === EventType.RoomEncryption) found.push(event);
+    }
+    return found;
 }
 
 const PAGINATE_SIZE = 100;
@@ -1763,9 +1795,41 @@ export class RoomTimelineViewModel
         let historyUnavailablePending =
             !this.timelineWindow.canPaginate(Direction.Backward) && !events.some(isRoomCreateEvent);
 
-        for (const event of events) {
+        const pushEventRow = (event: MatrixEvent, eventId: string): void => {
+            items.push({
+                key: eventId,
+                kind: "event",
+                event,
+                continuation: this.getCachedContinuation(eventId, prevEvent, event),
+                lastInSection: false, // computed in the post-pass below, once the next event is known
+                sendState: sendStateOf(event),
+            });
+            prevEvent = event;
+        };
+
+        // Insert the read-marker item directly after the event it belongs to.
+        // Uses the per-session frozen marker so the divider position never
+        // changes during the session (see {@link freezeReadMarkerForSession}).
+        // Works correctly for wire-encrypted anchors too, because the slot
+        // exists immediately.
+        const pushReadMarkerIfAt = (eventId: string): void => {
+            if (this.frozenMarkerEventId && eventId === this.frozenMarkerEventId) {
+                items.push({ key: "read-marker", kind: "read-marker" });
+            }
+        };
+
+        // Events that already have a row above the room intro, so get none at their own position.
+        const shownAboveIntro = new Set<MatrixEvent>();
+
+        for (const [index, event] of events.entries()) {
             const eventId = event.getId();
             if (!eventId) continue;
+            if (shownAboveIntro.has(event)) {
+                // The read marker stays at the event's position in the timeline, because the
+                // rows between the intro and here have been read too.
+                pushReadMarkerIfAt(eventId);
+                continue;
+            }
 
             // Messages still being decrypted are left out, so the view never measures a small
             // placeholder it has to swap for a full message a moment later — the repeated
@@ -1812,30 +1876,22 @@ export class RoomTimelineViewModel
             }
 
             if (included) {
-                items.push({
-                    key: eventId,
-                    kind: "event",
-                    event,
-                    continuation: this.getCachedContinuation(eventId, prevEvent, event),
-                    lastInSection: false, // computed in the post-pass below, once the next event is known
-                    sendState: sendStateOf(event),
-                });
-
-                // Insert the read-marker item directly after the event it belongs to.
-                // Uses the per-session frozen marker so the divider position never
-                // changes during the session (see {@link freezeReadMarkerForSession}).
-                // Works correctly for wire-encrypted anchors too, because the slot
-                // exists immediately.
-                if (this.frozenMarkerEventId && eventId === this.frozenMarkerEventId) {
-                    items.push({ key: "read-marker", kind: "read-marker" });
-                }
+                pushEventRow(event, eventId);
+                pushReadMarkerIfAt(eventId);
             }
 
             // MessagePanel puts the intro after the create event and before the rest of the
-            // room's setup events.
-            if (isCreate) items.push({ key: ROOM_INTRO_KEY, kind: "room-intro" });
-
-            if (included) prevEvent = event;
+            // room's setup events, except "Encryption enabled", which it shows above the intro.
+            if (isCreate) {
+                const hasRow = (e: MatrixEvent): boolean => this.shouldIncludeEvent(e, showHiddenEvents);
+                for (const encryptionEvent of setupEncryptionEvents(events, index, hasRow)) {
+                    const encryptionEventId = encryptionEvent.getId();
+                    if (!encryptionEventId) continue;
+                    pushEventRow(encryptionEvent, encryptionEventId);
+                    shownAboveIntro.add(encryptionEvent);
+                }
+                items.push({ key: ROOM_INTRO_KEY, kind: "room-intro" });
+            }
         }
 
         // lastInSection: an event closes its continuation group when the next

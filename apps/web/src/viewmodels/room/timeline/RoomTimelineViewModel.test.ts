@@ -280,6 +280,84 @@ describe("RoomTimelineViewModel", () => {
             expect(kinds(items)).not.toContain("history-unavailable");
         });
 
+        /** A state event sent by the room's creator. */
+        const makeStateEvent = (id: string, type: string, content: object, stateKey = ""): MatrixEvent =>
+            new MatrixEvent({
+                type,
+                state_key: stateKey,
+                event_id: id,
+                room_id: ROOM_ID,
+                sender: USER_ID,
+                content,
+                origin_server_ts: Date.now(),
+            });
+        const makeEncryptionEvent = (): MatrixEvent =>
+            makeStateEvent("$encryption", EventType.RoomEncryption, { algorithm: "m.megolm.v1.aes-sha2" });
+
+        it("shows encryption being turned on during setup above the intro, as the old timeline does", async () => {
+            seedTimeline([
+                makeCreateEvent(),
+                makeStateEvent("$topic", EventType.RoomTopic, { topic: "Topic" }),
+                makeEncryptionEvent(),
+                makeStateEvent("$name", EventType.RoomName, { name: "Room" }),
+                makeMessage("$a"),
+            ]);
+
+            const vm = await createStartedViewModel();
+
+            const keys = vm.getSnapshot().items.map((item) => item.key);
+            expect(keys.filter((key) => !key.startsWith("date-"))).toEqual([
+                "$encryption",
+                "room-intro",
+                "$topic",
+                "$name",
+                "$a",
+            ]);
+        });
+
+        it("keeps the read marker at the encryption event's position in the timeline, not above the intro", async () => {
+            seedTimeline([
+                makeCreateEvent(),
+                makeStateEvent("$topic", EventType.RoomTopic, { topic: "Topic" }),
+                makeEncryptionEvent(),
+                makeMessage("$a"),
+            ]);
+            room.addAccountData([
+                new MatrixEvent({ type: EventType.FullyRead, room_id: ROOM_ID, content: { event_id: "$encryption" } }),
+            ]);
+
+            const vm = await createStartedViewModel();
+
+            const keys = vm.getSnapshot().items.map((item) => item.key);
+            expect(keys.filter((key) => !key.startsWith("date-"))).toEqual([
+                "$encryption",
+                "room-intro",
+                "$topic",
+                "read-marker",
+                "$a",
+            ]);
+        });
+
+        it("leaves encryption turned on after setup at its position in the timeline", async () => {
+            seedTimeline([
+                makeCreateEvent(),
+                makeStateEvent("$topic", EventType.RoomTopic, { topic: "Topic" }),
+                // Anyone else's membership ends the setup.
+                makeStateEvent("$invite", EventType.RoomMember, { membership: KnownMembership.Invite }, OTHER_USER_ID),
+                makeEncryptionEvent(),
+            ]);
+
+            const vm = await createStartedViewModel();
+
+            const keys = vm.getSnapshot().items.map((item) => item.key);
+            expect(keys.filter((key) => !key.startsWith("date-"))).toEqual([
+                "room-intro",
+                "$topic",
+                "$invite",
+                "$encryption",
+            ]);
+        });
+
         it("explains that earlier messages can't be seen when the start of the room is out of reach", async () => {
             // Nothing older to fetch, yet no create event: the server stopped short of the start.
             seedTimeline([makeMessage("$a"), makeMessage("$b")]);
