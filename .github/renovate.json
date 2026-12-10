@@ -59,7 +59,6 @@
             "dependencyDashboardApproval": false,
             "minimumReleaseAge": null,
             "schedule": ["at any time"],
-            "addLabels": ["X-Release-Blocker"],
             "prConcurrentLimit": 0,
             "draftPR": false
         }
