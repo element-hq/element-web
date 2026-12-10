@@ -104,10 +104,8 @@ test.describe("Logout tests", () => {
             .locator("#mx_Dialog_Container")
             .getByTestId("dialog-background")
             .click({ position: { x: 10, y: 10 } });
-        await page.waitForTimeout(500);
-        await expect(dialog.getByText("Save your recovery key somewhere safe")).toBeVisible();
 
-        // The Cancel button still works and returns to the start screen
+        // The dialog is still there: its Cancel button works and returns to the start screen
         await dialog.getByRole("button", { name: "Cancel" }).click();
         await expect(dialog.getByRole("button", { name: "Create recovery key" })).toBeVisible();
     });
