@@ -149,7 +149,7 @@ async function start(): Promise<void> {
         const preventRedirect = !!parsedUrl.params.threepid || parsedUrl.location.length > 0;
 
         if (!preventRedirect) {
-            const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+            const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent);
             const isAndroid = /Android/.test(navigator.userAgent);
             if (isIos || isAndroid) {
                 if (sessionStorage.getItem("skip_mobile_redirect") !== "true") {
