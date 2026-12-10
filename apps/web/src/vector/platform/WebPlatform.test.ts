@@ -69,9 +69,9 @@ describe("WebPlatform", () => {
     });
 
     describe("service worker", () => {
-        it("registers successfully", () => {
+        it("registers successfully, as a module", () => {
             tearDownAfterTest(new WebPlatform());
-            expect(navigator.serviceWorker.register).toHaveBeenCalled();
+            expect(navigator.serviceWorker.register).toHaveBeenCalledWith("sw.js", { type: "module" });
         });
 
         it("listens for messages from the service worker before registering it", async () => {

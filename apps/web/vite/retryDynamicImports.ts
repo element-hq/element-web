@@ -25,14 +25,18 @@ interface Options {
  *
  * Every `import("...")` in the build, our own and our dependencies', becomes
  * `retryImport(() => import("..."))`. Vite then wraps the inner `import()` in its preload helper,
- * so each attempt also retries the chunk's stylesheets and preloads.
+ * so each attempt also retries the chunk's stylesheets.
  *
- * Each retry uses the same URL. Browsers do not keep a failed module fetch, so a retry fetches it
- * again, and a module which then loads is the same instance as everywhere else imports. (Safari does
- * keep the failure of a module that a dynamically imported one depends on, so retries cannot help there.)
- * A cache-busting query, as webpack used, would give a second copy of the module under a new URL.
+ * Each retry uses the same URL, which only helps in browsers which do not keep a failed module fetch
+ * ("retriable module loading": Chrome and Edge 156, Firefox 155). There, a retry fetches the module
+ * again, and a module which then loads is the same instance as everywhere else imports. Safari (27.2)
+ * and older browsers keep the failure for as long as the page is open, so a retry of a JavaScript
+ * module fails at once, and only reloading the page gets past it; a failed stylesheet is still retried,
+ * as Vite adds it to the page again. A cache-busting query, as webpack used, would get past a failed
+ * module but not a failed module it imports, and gives a second copy of the module under a new URL.
  *
- * Imports of computed specifiers, such as modules from the config, are left alone.
+ * Imports of computed specifiers, such as modules from the config, are left alone, as are those in
+ * modules without an `import` or `export` statement, which may be CommonJS.
  */
 export function retryDynamicImports(options: Options): Plugin {
     return {

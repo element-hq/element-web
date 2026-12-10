@@ -290,6 +290,7 @@ patchedDependencies:
   counterpart@0: 77910c2cd261da602c5535e57d3fc08fb57a632dd192cf5cf1c533d3c5db07ec
   knip: b6261929beedee701787dd4061927d6a96fd102b4e2042f45a462413bf241515
   linkify-html: 1761c1eabe25d9fae83f74f27a20b3d24515840a4a8747bb04828df46bcfdea2
+  opus-recorder@8.0.5: 1ceebedaf8cc3d0c0c7fdf8a5c657a10f8a13316caaf34c1323aa9e503b3a450
   plist: 7a3c35087f0ab2a8efbac9e2899990f07d61e2b3e41d8d962ef0bdb0786e1af7
   postcss-mixins: 30fc882486b610a1c252340c87a99f1030c50e698a3c57c837eff7232e29d6d0
   react-blurhash: 58bc7f075478017ce27bcc252e8509876390db106246bd5b0a7446642cc4b505
@@ -628,7 +629,7 @@ importers:
         version: 4.1.2
       opus-recorder:
         specifier: ^8.0.3
-        version: 8.0.5
+        version: 8.0.5(patch_hash=1ceebedaf8cc3d0c0c7fdf8a5c657a10f8a13316caaf34c1323aa9e503b3a450)
       pako:
         specifier: ^3.0.0
         version: 3.0.3
@@ -684,9 +685,6 @@ importers:
         specifier: ^6.0.0
         version: 6.0.2
     devDependencies:
-      '@babel/core':
-        specifier: ^7.12.10
-        version: 7.29.16(supports-color@10.2.2)
       '@element-hq/element-call-embedded':
         specifier: 0.30.1
         version: 0.30.1
@@ -720,9 +718,6 @@ importers:
       '@testing-library/user-event':
         specifier: ^14.5.2
         version: 14.6.14(@testing-library/dom@10.4.2)
-      '@types/babel__core':
-        specifier: ^7.20.5
-        version: 7.20.5
       '@types/commonmark':
         specifier: ^0.27.4
         version: 0.27.10
@@ -798,9 +793,6 @@ importers:
       '@vitest/spy':
         specifier: 'catalog:'
         version: 5.1.2
-      babel-plugin-jsx-remove-data-test-id:
-        specifier: ^3.0.0
-        version: 3.0.0(@babel/core@7.29.16)
       browserslist:
         specifier: ^4.23.2
         version: 4.29.6
@@ -6779,11 +6771,6 @@ packages:
     resolution: {integrity: sha512-o1m/6iyyFnp9MRsK1dHF3bneqyf3AlM2q3A/YbgQr2pCat6B6XJVDv2TXqzfY2RYUi4mak6WAksSBPlyYGx9dg==}
     peerDependencies:
       '@babel/core': ^7.0.0-0
-
-  babel-plugin-jsx-remove-data-test-id@3.0.0:
-    resolution: {integrity: sha512-E4uM/LIUizjy2Z5tVAfa8pSXsYgoKWJ97kzuEMfsIxSLSNDWsAhgFVPkgNuakViX5dkNjw1DKIi0VpWP6djqbw==}
-    peerDependencies:
-      '@babel/core': ^7.0.0
 
   babel-plugin-macros@3.1.0:
     resolution: {integrity: sha512-Cg7TFGpIr01vOQNODXOOaGz2NpCU5gl8x1qJFbb6hbZxR7XrcE2vtbAsTAbJ7/xwJtUuJEw8K8Zr/AE0LHlesg==}
@@ -17025,10 +17012,6 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  babel-plugin-jsx-remove-data-test-id@3.0.0(@babel/core@7.29.16):
-    dependencies:
-      '@babel/core': 7.29.16(supports-color@10.2.2)
-
   babel-plugin-macros@3.1.0:
     dependencies:
       '@babel/runtime': 7.29.16
@@ -20009,7 +19992,7 @@ snapshots:
       type-check: 0.4.0
       word-wrap: 1.2.5
 
-  opus-recorder@8.0.5: {}
+  opus-recorder@8.0.5(patch_hash=1ceebedaf8cc3d0c0c7fdf8a5c657a10f8a13316caaf34c1323aa9e503b3a450): {}
 
   ora@5.4.1:
     dependencies:

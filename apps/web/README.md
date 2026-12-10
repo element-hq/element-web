@@ -54,6 +54,10 @@ Note: In case you are already setting a `Content-Security-Policy` header
 elsewhere, you should modify it to include the `frame-ancestors` directive
 instead of adding that last line.
 
+Element sets the rest of its policy itself, in a `<meta>` tag in `index.html`. If your header sets `script-src` too,
+it must allow the inline `<script type="importmap">` in each page, whose hash changes with every version of Element:
+it is simplest to leave `script-src` out of the header.
+
 # Building From Source
 
 Element is a modular webapp built with modern ES6 and uses a Node.js build system.
@@ -109,6 +113,12 @@ We also recommend that you force browsers to re-validate any cached copy of Elem
 webserver to return `Cache-Control: no-cache` for `/`. This ensures the browser will fetch a new version of Element on
 the next page load after it's been deployed. Note that this is already configured for you in the nginx config of our
 Dockerfile.
+
+The files in `/bundles`, `/i18n` (apart from `languages.json`) and `/widgets/element-call/assets` have a hash of their
+contents in their names, so they never change, and can be cached for as long as you like. When you deploy a new
+version, Element pages which are already open go on loading the files of the version they were loaded from. If you
+can, keep serving those files of recent versions alongside the new version's: as each is named after its contents,
+the files of different versions never clash. `scripts/filter-hashed-files.sh` picks them out of a build.
 
 # Development
 

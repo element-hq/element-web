@@ -51,8 +51,7 @@ export default {
                 "res/decoder-ring/**",
                 "res/jitsi_external_api.min.js",
                 "res/themes/*/css/*.pcss!",
-                // Loaded by the pages and scripts vite.config.ts builds, which knip cannot see
-                "src/vector/index.ts!",
+                // Loaded by the pages and scripts vite.config.ts builds which knip does not find from index.html
                 "src/vector/jitsi/index.ts!",
                 "src/vector/mobile_guide/index.ts!",
                 "src/serviceworker/index.ts!",
@@ -81,9 +80,8 @@ export default {
                 // Embedded into webapp
                 "@element-hq/element-call-embedded",
 
-                // Plugins vite.config.ts names, for svgr and babel to load
+                // A plugin vite.config.ts names, for svgr to load
                 "@svgr/plugin-svgo",
-                "babel-plugin-jsx-remove-data-test-id",
 
                 // Used by matrix-js-sdk, which means we have to include them as a
                 // dependency so that // we can run `tsc` (since we import the typescript

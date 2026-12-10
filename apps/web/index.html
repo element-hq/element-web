@@ -17,6 +17,10 @@
     <meta name="application-name" content="Element">
     <meta name="theme-color" content="#ffffff">
     <meta property="og:image" content="%OG_IMAGE_URL%" />
+    <!-- The fonts the welcome screen uses. Otherwise the browser only finds them once the theme stylesheet has loaded
+         and the text is laid out, and shows the text in a fallback font meanwhile. -->
+    <link rel="preload" as="font" type="font/woff2" href="/node_modules/@fontsource/inter/files/inter-latin-400-normal.woff2" crossorigin="anonymous">
+    <link rel="preload" as="font" type="font/woff2" href="/node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2" crossorigin="anonymous">
     <meta http-equiv="Content-Security-Policy" content="
         default-src 'none';
         style-src 'self' 'unsafe-inline' %CSP_EXTRA_SOURCE%;
