@@ -9,6 +9,7 @@
 
 import { vi, describe, it, expect } from "vitest";
 import { mkEvent, stubClient } from "test-utils";
+import { type MatrixEvent } from "matrix-js-sdk/src/matrix";
 
 import { TimelineRenderingType } from "../../../../contexts/RoomContext";
 import { Layout } from "../../../../settings/enums/Layout";
@@ -19,6 +20,7 @@ import {
     type NormalizedEventTileViewModelProps,
     type EventTileViewModelProps,
 } from "./EventTileViewModel";
+import { MultiSelect, MultiSelectAction } from "../../../../models/MultiSelect";
 
 describe("EventTileViewModel", () => {
     const matrixClient = stubClient();
@@ -43,7 +45,7 @@ describe("EventTileViewModel", () => {
     type EventTileViewModelPropsOverrides = {
         shape?: EventTileViewModelProps["shape"];
         event?: Partial<NormalizedEventTileViewModelProps["event"]>;
-        display?: Partial<EventTileViewModelProps["display"]>;
+        display?: Partial<NormalizedEventTileViewModelProps["display"]>;
         interaction?: Partial<EventTileViewModelProps["interaction"]>;
         sender?: Partial<EventTileViewModelProps["sender"]>;
         timestamp?: Partial<EventTileViewModelProps["timestamp"]>;
@@ -153,6 +155,132 @@ describe("EventTileViewModel", () => {
         );
 
         expect(snapshot.root.scrollToken).toBe("$remote-event");
+    });
+
+    describe("selection", () => {
+        const selecting = (): { multiSelect: MultiSelect; mxEvent: MatrixEvent } => {
+            const multiSelect = MultiSelect.create();
+            const mxEvent = makeEvent();
+            multiSelect.start({ action: MultiSelectAction.Forward, compareEvents: () => 0, initialEvent: mxEvent });
+            return { multiSelect, mxEvent };
+        };
+
+        it("has no selection while the timeline isn't selecting", () => {
+            expect(EventTileViewModel.createSnapshot(makeProps()).root.selection).toBeUndefined();
+        });
+
+        it("reads the event's selection from the timeline's selection", () => {
+            const { multiSelect, mxEvent } = selecting();
+            const vm = new EventTileViewModel({ ...makeDependencies(mxEvent), multiSelect }, makeProps());
+
+            expect(vm.getSnapshot().root.selection).toEqual({ selectable: true, selected: true, centered: false });
+
+            multiSelect.unselect(mxEvent.getId()!);
+            vm.setInputs({ ...makeDependencies(mxEvent), multiSelect }, makeProps());
+            expect(vm.getSnapshot().root.selection?.selected).toBe(false);
+            vm.dispose();
+        });
+
+        it("has no selection while the timeline's selection isn't running", () => {
+            const multiSelect = MultiSelect.create();
+            const mxEvent = makeEvent();
+            const vm = new EventTileViewModel({ ...makeDependencies(mxEvent), multiSelect }, makeProps());
+            expect(vm.getSnapshot().root.selection).toBeUndefined();
+
+            multiSelect.start({ action: MultiSelectAction.Forward, compareEvents: () => 0, initialEvent: mxEvent });
+            vm.setInputs({ ...makeDependencies(mxEvent), multiSelect }, makeProps());
+            expect(vm.getSnapshot().root.selection).toBeDefined();
+
+            multiSelect.stop();
+            vm.setInputs({ ...makeDependencies(mxEvent), multiSelect }, makeProps());
+            expect(vm.getSnapshot().root.selection).toBeUndefined();
+            vm.dispose();
+        });
+
+        it("toggles its event", () => {
+            const { multiSelect, mxEvent } = selecting();
+            const vm = new EventTileViewModel({ ...makeDependencies(mxEvent), multiSelect }, makeProps());
+
+            vm.toggleSelection();
+            expect(multiSelect.isSelected(mxEvent.getId()!)).toBe(false);
+
+            vm.toggleSelection();
+            expect(multiSelect.isSelected(mxEvent.getId()!)).toBe(true);
+            vm.dispose();
+        });
+
+        it("toggles the event it was last given", () => {
+            const { multiSelect, mxEvent } = selecting();
+            const other = mkEvent({
+                event: true,
+                id: "$other",
+                room: "!room:example.org",
+                type: "m.room.message",
+                user: "@alice:example.org",
+                content: { msgtype: "m.text" },
+            });
+            const vm = new EventTileViewModel({ ...makeDependencies(mxEvent), multiSelect }, makeProps());
+            vm.setInputs({ ...makeDependencies(other), multiSelect }, makeProps());
+
+            vm.toggleSelection();
+
+            expect(multiSelect.isSelected("$other")).toBe(true);
+            vm.dispose();
+        });
+
+        it("marks an event that can't be selected", () => {
+            const { multiSelect } = selecting();
+            const roomEvent = mkEvent({
+                event: true,
+                type: "m.room.name",
+                room: "!room:example.org",
+                user: "@alice:example.org",
+                content: { name: "New name" },
+                skey: "",
+            });
+            const vm = new EventTileViewModel({ ...makeDependencies(roomEvent), multiSelect }, makeProps());
+
+            expect(vm.getSnapshot().root.selection).toEqual({ selectable: false, selected: false, centered: false });
+            vm.dispose();
+        });
+
+        it("has no selection in an export", () => {
+            const { multiSelect, mxEvent } = selecting();
+            const vm = new EventTileViewModel(
+                { ...makeDependencies(mxEvent), multiSelect },
+                makeProps({ event: { forExport: true } }),
+            );
+
+            expect(vm.getSnapshot().root.selection).toBeUndefined();
+            vm.dispose();
+        });
+
+        it("lines the checkbox up with the first line of a text event", () => {
+            const snapshot = EventTileViewModel.createSnapshot(
+                makeProps({ display: { multiSelect: { selectable: true, selected: false } } }),
+            );
+
+            expect(snapshot.root.selection).toEqual({ selectable: true, selected: false, centered: false });
+        });
+
+        it("centres the checkbox on media", () => {
+            const snapshot = EventTileViewModel.createSnapshot(
+                makeProps({ display: { isProbablyMedia: true, multiSelect: { selectable: true, selected: true } } }),
+            );
+
+            expect(snapshot.root.selection?.centered).toBe(true);
+        });
+
+        it("centres the checkbox on a static location's map", () => {
+            const snapshot = EventTileViewModel.createSnapshot(
+                makeProps({
+                    event: { msgtype: "m.location" },
+                    display: { multiSelect: { selectable: true, selected: false } },
+                }),
+            );
+
+            expect(snapshot.root.selection?.centered).toBe(true);
+        });
     });
 
     it("uses a host-provided EventTileView shape", () => {

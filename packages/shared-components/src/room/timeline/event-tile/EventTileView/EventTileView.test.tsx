@@ -734,6 +734,109 @@ describe("EventTileView", () => {
     });
 });
 
+describe("EventTileView selection", () => {
+    const selecting = (
+        selection: Partial<NonNullable<EventTileViewProps["root"]["selection"]>> = {},
+        overrides: Partial<EventTileViewProps> = {},
+    ): EventTileViewProps =>
+        createProps({
+            root: { ...renderState, selection: { selectable: true, selected: false, centered: false, ...selection } },
+            slots: {
+                body: (
+                    <a data-testid="body" href="https://example.org">
+                        Body link
+                    </a>
+                ),
+                avatar: <span data-testid="avatar">Avatar</span>,
+            },
+            ...overrides,
+        });
+
+    it("shows no checkbox and nothing inert while the timeline isn't selecting", () => {
+        const { container } = render(<EventTileView {...createProps()} />);
+
+        expect(container.querySelector('input[type="checkbox"]')).toBeNull();
+        expect(container.querySelector("[inert]")).toBeNull();
+    });
+
+    it("shows a checkbox that reflects whether the message is selected", () => {
+        const { container, rerender } = render(<EventTileView {...selecting({ selected: false })} />);
+        const checkbox = (): HTMLInputElement => container.querySelector('input[type="checkbox"]')!;
+        expect(checkbox().checked).toBe(false);
+
+        rerender(<EventTileView {...selecting({ selected: true })} />);
+        expect(checkbox().checked).toBe(true);
+    });
+
+    it("hides the checkbox from assistive technology and the tab order", () => {
+        const { container } = render(<EventTileView {...selecting()} />);
+        const checkbox = container.querySelector('input[type="checkbox"]')!;
+
+        expect(checkbox).toHaveAttribute("aria-hidden", "true");
+        expect(checkbox).toHaveAttribute("tabindex", "-1");
+    });
+
+    it("shows no checkbox on a message that can't be selected", () => {
+        const { container } = render(<EventTileView {...selecting({ selectable: false })} />);
+
+        expect(container.querySelector('input[type="checkbox"]')).toBeNull();
+    });
+
+    it("makes the content inert so a click on a link toggles the message instead", async () => {
+        const onToggleSelection = vi.fn();
+        render(<EventTileView {...selecting({}, { onToggleSelection })} />);
+
+        expect(screen.getByTestId("event-tile-line")).toHaveAttribute("inert");
+        await userEvent.click(screen.getByTestId("event-tile-slot-avatar"), { force: true });
+        expect(onToggleSelection).toHaveBeenCalledOnce();
+    });
+
+    it.each(["Room", "File", "Notification", "ThreadsList"] as const)(
+        "makes every direct child of the root inert in the %s shape, but not the root",
+        (shape) => {
+            const props = selecting();
+            render(<EventTileView {...props} root={{ ...props.root, shape }} />);
+            const root = screen.getByTestId("event-tile");
+
+            expect(root).not.toHaveAttribute("inert");
+            expect(root.children.length).toBeGreaterThan(0);
+            for (const child of Array.from(root.children)) expect(child).toHaveAttribute("inert");
+        },
+    );
+
+    it("keeps the message mounted when selection starts and stops, so media doesn't reload", () => {
+        const notSelecting = selecting();
+        const { rerender } = render(
+            <EventTileView {...notSelecting} root={{ ...notSelecting.root, selection: undefined }} />,
+        );
+        const body = screen.getByTestId("body");
+
+        rerender(<EventTileView {...selecting()} />);
+        expect(screen.getByTestId("body")).toBe(body);
+
+        rerender(<EventTileView {...notSelecting} root={{ ...notSelecting.root, selection: undefined }} />);
+        expect(screen.getByTestId("body")).toBe(body);
+    });
+
+    it("toggles when the tile is clicked", () => {
+        const onToggleSelection = vi.fn();
+        const { container } = render(<EventTileView {...selecting({}, { onToggleSelection })} />);
+
+        fireEvent.click(container.firstElementChild!);
+
+        expect(onToggleSelection).toHaveBeenCalledOnce();
+    });
+
+    it("ignores clicks on a message that can't be selected", () => {
+        const onToggleSelection = vi.fn();
+        const { container } = render(<EventTileView {...selecting({ selectable: false }, { onToggleSelection })} />);
+
+        fireEvent.click(container.firstElementChild!);
+
+        expect(onToggleSelection).not.toHaveBeenCalled();
+    });
+});
+
 describe("EventTileView add-reaction control", () => {
     const renderWithReactions = (): HTMLElement => {
         const vm = new MockViewModel<ReactionsRowViewSnapshot>({

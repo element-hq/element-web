@@ -5,7 +5,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
 Please see LICENSE in the repository root for full details.
 */
 
-import { createContext } from "react";
+import { createContext, useContext } from "react";
 import { type MatrixEvent } from "matrix-js-sdk/src/matrix";
 
 import { type MultiSelect, type MultiSelectAction } from "../models/MultiSelect";
@@ -33,3 +33,8 @@ export interface MultiSelectContextValue {
  */
 export const MultiSelectContext = createContext<MultiSelectContextValue | null>(null);
 MultiSelectContext.displayName = "MultiSelectContext";
+
+/** The surrounding timeline's selection, or null if it can't select events. */
+export function useMultiSelectContext(): MultiSelectContextValue | null {
+    return useContext(MultiSelectContext);
+}

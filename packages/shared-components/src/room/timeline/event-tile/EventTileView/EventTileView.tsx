@@ -7,6 +7,7 @@
 
 import React, { type JSX } from "react";
 import classNames from "classnames";
+import { CheckboxInput } from "@vector-im/compound-web";
 
 import { useEventPresentation } from "../../EventPresentation";
 import type { EventTileViewClassNames, EventTileViewProps, EventTileViewSlots } from "./EventTileView.types";
@@ -35,9 +36,20 @@ export function EventTileView({
     onContextMenu,
     onPermalinkClick,
     onPermalinkContextMenu,
+    onToggleSelection,
 }: Readonly<EventTileViewProps>): JSX.Element {
     const Root = root.as ?? "li";
     const { layout, density } = useEventPresentation();
+    const selection = root.selection;
+
+    /**
+     * Common attributes for every direct child of the root.
+     */
+    const getCommonAttributes = (): Pick<React.HTMLAttributes<HTMLElement>, "inert"> => ({
+        // When in selection mode, no interaction on the tile content is allowed.
+        inert: selection ? true : undefined,
+    });
+
     const isRenderableSlot = (content: React.ReactNode): boolean =>
         content !== null && content !== undefined && typeof content !== "boolean";
 
@@ -45,6 +57,25 @@ export function EventTileView({
         if (!isRenderableSlot(content)) return null;
         // The application context menu is portalled; its wrapper would become an empty flex item.
         if (slotName === "contextMenu") return <React.Fragment key={slotName}>{content}</React.Fragment>;
+        // The checkbox is positioned against the body, so it lines up with the message itself rather than with a
+        // reply's quote above it or a thread summary below it.
+        const checkbox = slotName === "body" && selection?.selectable && (
+            <span
+                className={classNames(styles.selectionCheckbox, {
+                    // This is necessary because for text tiles, the checkbox should be at the
+                    // start of the first line (even if the message is long and wraps into many lines).
+                    // For other messages, the checkbox should be vertically center.
+                    [styles.selectionCheckboxCentered]: selection.centered,
+                })}
+            >
+                {/*
+                 * Hidden from assistive technology: the tile itself will carry the selected state. The
+                 * tile's click handler toggles it, so the input ignores changes. Compound greys out
+                 * `readOnly` checkboxes, so a no-op handler stands in for it.
+                 */}
+                <CheckboxInput checked={selection.selected} onChange={() => {}} tabIndex={-1} aria-hidden />
+            </span>
+        );
 
         const slotConfig: Record<EventTileSlotName, { style: string; className: keyof EventTileViewClassNames }> = {
             avatar: { style: styles.slotAvatar, className: "slotAvatar" },
@@ -70,7 +101,9 @@ export function EventTileView({
                 key={slotName}
                 data-testid={`event-tile-slot-${slotName}`}
                 className={classNames(style, classNameOverrides?.[className])}
+                {...getCommonAttributes()}
             >
+                {checkbox}
                 {content}
             </div>
         );
@@ -87,6 +120,8 @@ export function EventTileView({
         [styles.lineEmote]: lineState?.emote,
         [styles.lineImage]: lineState?.image,
     });
+
+    const selectionClickHandler = selection?.selectable ? (): void => onToggleSelection?.() : undefined;
 
     const renderRoot = (
         children: React.ReactNode,
@@ -125,6 +160,8 @@ export function EventTileView({
                 [styles.shapeSearch]: root.shape === "Search",
                 [styles.shapeFile]: root.shape === "File",
                 [styles.shapeNotification]: root.shape === "Notification",
+                [styles.stateSelecting]: !!selection,
+                [styles.stateSelectable]: selection?.selectable,
             })}
             aria-live={root.ariaLive}
             aria-atomic={true}
@@ -136,7 +173,7 @@ export function EventTileView({
             onMouseLeave={onMouseLeave}
             onFocus={onFocus}
             onBlur={onBlur}
-            onClick={rootClickHandler}
+            onClick={selection ? selectionClickHandler : rootClickHandler}
         >
             {children}
         </Root>
@@ -146,10 +183,19 @@ export function EventTileView({
     if (root.shape === "Thread") {
         return renderRoot(
             <>
-                <div className={classNames(styles.senderDetails, classNameOverrides?.senderDetails)}>
+                <div
+                    className={classNames(styles.senderDetails, classNameOverrides?.senderDetails)}
+                    {...getCommonAttributes()}
+                >
                     {renderSlots("avatar", "sender")}
                 </div>
-                <div id={root.id} data-testid="event-tile-line" className={lineClassName} onContextMenu={onContextMenu}>
+                <div
+                    id={root.id}
+                    data-testid="event-tile-line"
+                    className={lineClassName}
+                    onContextMenu={onContextMenu}
+                    {...getCommonAttributes()}
+                >
                     {renderSlots("contextMenu", "replyChain", "body", "actionBar", "timestamp", "receipt")}
                 </div>
                 {renderSlot("footer")}
@@ -162,11 +208,11 @@ export function EventTileView({
     if (root.shape === "Notification") {
         return renderRoot(
             <>
-                <div className={classNames(styles.details, classNameOverrides?.details)}>
+                <div className={classNames(styles.details, classNameOverrides?.details)} {...getCommonAttributes()}>
                     {renderSlots("sender", "notificationRoomLabel", "timestamp", "notificationBadge")}
                 </div>
                 {slots.roomAvatar ? renderSlot("roomAvatar") : renderSlot("avatar")}
-                <div id={root.id} data-testid="event-tile-line" className={lineClassName}>
+                <div id={root.id} data-testid="event-tile-line" className={lineClassName} {...getCommonAttributes()}>
                     {renderSlots("body", "threadInfo")}
                 </div>
                 {renderSlot("receipt")}
@@ -180,11 +226,11 @@ export function EventTileView({
     if (root.shape === "ThreadsList") {
         return renderRoot(
             <>
-                <div className={classNames(styles.details, classNameOverrides?.details)}>
+                <div className={classNames(styles.details, classNameOverrides?.details)} {...getCommonAttributes()}>
                     {renderSlots("sender", "notificationRoomLabel", "timestamp", "notificationBadge")}
                 </div>
                 {renderSlot("avatar")}
-                <div id={root.id} data-testid="event-tile-line" className={lineClassName}>
+                <div id={root.id} data-testid="event-tile-line" className={lineClassName} {...getCommonAttributes()}>
                     {renderSlots("body", "threadInfo")}
                 </div>
                 {renderSlot("actionBar")}
@@ -203,6 +249,7 @@ export function EventTileView({
                     className={classNames(styles.senderDetailsLink, classNameOverrides?.senderDetailsLink)}
                     href={root.permalink ?? "#"}
                     onClick={onPermalinkClick}
+                    {...getCommonAttributes()}
                 >
                     <div
                         className={classNames(styles.senderDetails, classNameOverrides?.senderDetails)}
@@ -211,7 +258,13 @@ export function EventTileView({
                         {renderSlots("avatar", "sender", "timestamp")}
                     </div>
                 </a>
-                <div id={root.id} data-testid="event-tile-line" className={lineClassName} onContextMenu={onContextMenu}>
+                <div
+                    id={root.id}
+                    data-testid="event-tile-line"
+                    className={lineClassName}
+                    onContextMenu={onContextMenu}
+                    {...getCommonAttributes()}
+                >
                     {renderSlots("contextMenu", "body")}
                 </div>
             </>,
@@ -226,7 +279,13 @@ export function EventTileView({
         return renderRoot(
             <>
                 {renderSlots("timestamp", "padlock", "avatar", "sender")}
-                <div id={root.id} data-testid="event-tile-line" className={lineClassName} onContextMenu={onContextMenu}>
+                <div
+                    id={root.id}
+                    data-testid="event-tile-line"
+                    className={lineClassName}
+                    onContextMenu={onContextMenu}
+                    {...getCommonAttributes()}
+                >
                     {renderSlots("contextMenu", "replyChain", "body", "actionBar", "footer", "threadInfo")}
                 </div>
                 {renderSlot("receipt")}
@@ -240,7 +299,13 @@ export function EventTileView({
     return renderRoot(
         <>
             {renderSlots("sender", "avatar")}
-            <div id={root.id} data-testid="event-tile-line" className={lineClassName} onContextMenu={onContextMenu}>
+            <div
+                id={root.id}
+                data-testid="event-tile-line"
+                className={lineClassName}
+                onContextMenu={onContextMenu}
+                {...getCommonAttributes()}
+            >
                 {renderSlots("contextMenu", "timestamp", "padlock", "replyChain", "body", "actionBar")}
             </div>
             {renderSlots("footer", "threadInfo", "receipt")}

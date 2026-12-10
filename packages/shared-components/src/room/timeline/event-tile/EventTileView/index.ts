@@ -15,5 +15,6 @@ export type {
     EventTileViewRefs,
     EventTileViewRoot,
     EventTileViewRootState,
+    EventTileViewSelection,
     EventTileViewSlots,
 } from "./EventTileView.types";

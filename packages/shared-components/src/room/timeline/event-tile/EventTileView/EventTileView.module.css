@@ -303,9 +303,9 @@
         overflow: visible;
     }
 
-    /* Interaction states. */
-    &:hover .line,
-    &:focus-within .line {
+    /* Hover and focus provides no background change when in selection mode */
+    &:not(.stateSelecting):hover .line,
+    &:not(.stateSelecting):focus-within .line {
         background-color: var(--event-tile-state-hover-background);
     }
 
@@ -1916,4 +1916,50 @@
         border-block-start: 1px solid var(--event-tile-file-separator-color);
         padding-block-start: var(--event-tile-file-separator-spacing);
     }
+}
+
+/* Selection mode: the timeline is selecting messages for an action such as Forward. */
+.root.stateSelecting {
+    /* Compound's checkbox size. */
+    --event-tile-selection-checkbox-size: 20px;
+    --event-tile-selection-checkbox-gap: var(--cpd-space-4x);
+    /* The root stays hoverable, as it handles the click, but the add-reaction button can't be used while selecting.
+       Declared after `.root:hover`, so this wins. */
+    --event-tile-add-reaction-visibility: hidden;
+
+    /* The checkbox takes the avatar's place in the gutter. Hidden rather than removed, so the
+       tile keeps its height and the timeline doesn't move when selection starts or stops. */
+    .slotAvatar,
+    .slotTimestamp,
+    .slotPadlock,
+    .slotActionBar {
+        visibility: hidden;
+    }
+
+    /* The checkbox is positioned against the body. */
+    .slotBody {
+        position: relative;
+    }
+}
+
+.root.stateSelectable {
+    cursor: pointer;
+}
+
+.selectionCheckbox {
+    position: absolute;
+    /* In the gutter before the body, a gap away from it. Measured from the start side: as a direct child of the
+       body, the box gets the end margin the layouts give body content, which an end-side inset would add to. */
+    inset-inline-start: calc(
+        -1 * (var(--event-tile-selection-checkbox-size) + var(--event-tile-selection-checkbox-gap))
+    );
+    /* As tall as the body's first line, with the checkbox centred in it. */
+    inset-block-start: 0;
+    block-size: var(--event-tile-group-line-height);
+    display: flex;
+    align-items: center;
+}
+
+.selectionCheckboxCentered {
+    block-size: 100%;
 }
