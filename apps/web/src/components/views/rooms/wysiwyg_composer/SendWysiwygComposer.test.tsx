@@ -305,7 +305,7 @@ describe("SendWysiwygComposer", () => {
                     focusOffset: 2,
                     isForward: true,
                 });
-                // the event is not automatically fired by jest
+                // the event is not automatically fired by happy-dom
                 document.dispatchEvent(new CustomEvent("selectionchange"));
 
                 emojiButton.click();
@@ -331,7 +331,7 @@ describe("SendWysiwygComposer", () => {
                     focusOffset: 2,
                     isForward: false,
                 });
-                // the event is not automatically fired by jest
+                // the event is not automatically fired by happy-dom
                 document.dispatchEvent(new CustomEvent("selectionchange"));
 
                 emojiButton.click();

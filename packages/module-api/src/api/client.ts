@@ -65,6 +65,28 @@ export interface ToDeviceApi {
 }
 
 /**
+ * Make requests authenticated with the user's access token to a fixed set of origins.
+ * Get one from {@link ClientApi.getClientRequestApi}.
+ * @public
+ */
+export interface ClientRequestApi {
+    /**
+     * Perform a `fetch` with the user's access token added as an `Authorization: Bearer` header, returning the raw
+     * {@link Response}.
+     *
+     * If the response is a 401 with a Matrix `M_UNKNOWN_TOKEN` error, the token is refreshed and the request is
+     * retried.
+     *
+     * @param resource - The absolute URL to fetch. Its origin must be one of the permitted origins.
+     * @param init - Options for the request. Must not set an `Authorization` header.
+     * @returns The response, whatever its status code. Rejects if the origin isn't permitted, the user isn't logged
+     * in, `init.headers` contains an `Authorization` header, the request could not be made, or the expired token
+     * could not be refreshed.
+     */
+    doAuthenticatedRequest(resource: URL | string, init?: RequestInit): Promise<Response>;
+}
+
+/**
  * Modify account data stored on the homeserver.
  * @public
  */
@@ -111,6 +133,19 @@ export interface ClientApi {
      * @returns Room object from SDK
      */
     getRoom: (id: string) => Room | null;
+
+    /**
+     * Get an API for making requests authenticated with the user's access token, limited to the given origins.
+     *
+     * **Warning:** every permitted origin receives the user's access token, which gives that server full access to
+     * the user's account. Only permit servers you trust with it, such as the homeserver or your own backend.
+     *
+     * @param permittedOrigins - Origins (scheme, host and port, e.g. `https://matrix.example.org`) that requests may
+     * be made to. Requests to any other origin are refused.
+     * @returns The request API. It always uses the session that is current when a request is made, so it can be kept
+     * across logout and login.
+     */
+    getClientRequestApi(permittedOrigins: Set<string>): ClientRequestApi;
 
     /**
      * Wait for the client to be started.

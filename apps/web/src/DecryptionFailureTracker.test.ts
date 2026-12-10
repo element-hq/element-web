@@ -755,7 +755,6 @@ function mockClient(): MockedObject<MatrixClient> {
     } as unknown as Mocked<CryptoApi>;
     client.getCrypto.mockReturnValue(mockCrypto);
 
-    // @ts-ignore
     client.stopClient = vi.fn(() => {});
     // @ts-ignore
     client.removeAllListeners = vi.fn(() => {});

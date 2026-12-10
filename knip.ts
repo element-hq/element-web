@@ -46,7 +46,6 @@ export default {
             entry: [
                 "src/workers/*.worker.ts!",
                 "src/utils/exportUtils/exportJS.js!",
-                "src/vector/localstorage-fix.ts!",
                 "playwright/sample-files/*.js",
                 "playwright/e2e/crypto/test_legacy_indexeddb_cryptostore_dump/load.js",
                 "res/decoder-ring/**",
@@ -63,10 +62,6 @@ export default {
                 "src/utils/EventPresentationContextProvider.tsx!",
                 // This is just an awful side-effect import
                 "src/stores/LifecycleStore.ts!",
-                // New timeline: only its own tests import this so far, and --strict does not
-                // count tests as entry points. NewTimelinePanel picks it up in a follow-up PR,
-                // at which point this line can go.
-                "src/viewmodels/room/timeline/RoomTimelineViewModel.ts!",
                 // Multi-select: only its own tests use this so far. MultiSelectContextProvider picks it up in the
                 // next PR, at which point this line can go.
                 "src/models/MultiSelect.ts!",

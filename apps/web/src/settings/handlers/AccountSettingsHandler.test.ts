@@ -38,6 +38,37 @@ describe("AccountSettingsHandler", () => {
         expect(fn).toHaveBeenCalledWith(null, "account", [{ emoji: "🤒", total: 1 }]);
     });
 
+    it("should notify watchers of breadcrumb_rooms on account data update", async () => {
+        const fn = vi.fn();
+        handler.watchers.watchSetting("breadcrumb_rooms", null, fn);
+
+        const ev = new MatrixEvent({
+            type: "im.vector.setting.breadcrumbs",
+            content: { recent_rooms: ["!room:server"] },
+        });
+        handler.client.emit(ClientEvent.AccountData, ev);
+
+        expect(fn).toHaveBeenCalledWith(null, "account", ["!room:server"]);
+    });
+
+    it("should read breadcrumb_rooms from account data", () => {
+        const ev = new MatrixEvent({
+            type: "im.vector.setting.breadcrumbs",
+            content: { recent_rooms: ["!room:server"] },
+        });
+        vi.mocked(handler.client.getAccountData).mockImplementation((eventType) =>
+            eventType === "im.vector.setting.breadcrumbs" ? ev : undefined,
+        );
+
+        expect(handler.getValue("breadcrumb_rooms", "")).toEqual(["!room:server"]);
+    });
+
+    it("should default breadcrumb_rooms to an empty list", () => {
+        vi.mocked(handler.client.getAccountData).mockReturnValue(undefined);
+
+        expect(handler.getValue("breadcrumb_rooms", "")).toEqual([]);
+    });
+
     it("should write value to account data correctly", async () => {
         void handler.setValue("pseudonymousAnalyticsOptIn", null, true);
 
