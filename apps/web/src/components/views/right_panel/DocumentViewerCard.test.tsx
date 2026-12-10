@@ -14,6 +14,8 @@ import userEvent from "@testing-library/user-event";
 import { EventType, type MatrixClient, MatrixEvent, MsgType, Room } from "matrix-js-sdk/src/matrix";
 
 import { DocumentViewerCard } from "./DocumentViewerCard";
+import { DocumentLightbox } from "./DocumentLightbox";
+import Modal from "../../../Modal";
 import { clientAndSDKContextRenderOptions, stubClient, TestSDKContext } from "../../../test/test-utils";
 
 function mkFileEvent(): MatrixEvent {
@@ -52,6 +54,27 @@ describe("DocumentViewerCard", () => {
         expect(await screen.findByRole("status")).toHaveTextContent("Loading document");
     });
 
+    it("opens the file in the lightbox from the maximise button", async () => {
+        const user = userEvent.setup();
+        const createDialog = vi.spyOn(Modal, "createDialog").mockReturnValue(undefined as never);
+        const mxEvent = mkFileEvent();
+
+        render(
+            <DocumentViewerCard mxEvent={mxEvent} onClose={vi.fn()} />,
+            clientAndSDKContextRenderOptions(client, sdkContext),
+        );
+        await user.click(screen.getByRole("button", { name: "Maximise" }));
+
+        expect(createDialog).toHaveBeenCalledWith(
+            DocumentLightbox,
+            expect.objectContaining({ mxEvent, media: expect.objectContaining({ name: "README.md" }) }),
+            "mx_Dialog_lightbox",
+            undefined,
+            true,
+        );
+        createDialog.mockRestore();
+    });
+
     it("shows an error that can be closed when the attachment can no longer be opened", async () => {
         const user = userEvent.setup();
         const onClose = vi.fn();
@@ -66,6 +89,7 @@ describe("DocumentViewerCard", () => {
 
         expect(screen.getByRole("heading", { name: "Document" })).toBeInTheDocument();
         expect(screen.getByRole("alert")).toHaveTextContent("Unable to load this file.");
+        expect(screen.queryByRole("button", { name: "Maximise" })).not.toBeInTheDocument();
 
         await user.click(screen.getByRole("button", { name: "Close" }));
         expect(onClose).toHaveBeenCalledOnce();
