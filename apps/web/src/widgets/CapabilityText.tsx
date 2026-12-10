@@ -752,17 +752,16 @@ export class CapabilityText {
             // function if we fail to generate a string for the capability.
         }
 
-        // Try to handle timeline capabilities. The text here implies that the caller has sorted
-        // the timeline caps to the end for UI purposes.
+        // Timeline capabilities extend the widget's other capabilities to more rooms.
         if (isTimelineCapability(capability)) {
             if (isTimelineCapabilityFor(capability, Symbols.AnyRoom)) {
-                return { primary: _t("widget|capability|any_room") };
+                return { primary: _t("widget|capability|use_in_any_room") };
             } else {
                 const roomId = getTimelineRoomIDFromCapability(capability);
                 const room = client.getRoom(roomId);
                 return {
                     primary: _t(
-                        "widget|capability|specific_room",
+                        "widget|capability|use_in_specific_room",
                         {},
                         {
                             Room: () => {

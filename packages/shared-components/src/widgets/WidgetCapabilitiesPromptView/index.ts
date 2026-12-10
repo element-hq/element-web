@@ -7,8 +7,10 @@
 
 export type {
     WidgetCapabilitiesPromptCapability,
+    WidgetCapabilitiesPromptGroup,
     WidgetCapabilitiesPromptViewModel,
     WidgetCapabilitiesPromptViewSnapshot,
     WidgetCapabilitiesPromptViewActions,
 } from "./WidgetCapabilitiesPromptView";
 export { WidgetCapabilitiesPromptView } from "./WidgetCapabilitiesPromptView";
+export { CapabilityGroup } from "./CapabilityGroup";

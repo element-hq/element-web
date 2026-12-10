@@ -51,7 +51,7 @@ describe("WidgetCapabilitiesPromptDialog", () => {
         const user = userEvent.setup();
         renderDialog();
 
-        await user.click(screen.getAllByRole("checkbox")[0]);
+        await user.click(screen.getByRole("checkbox", { name: "See messages posted to this room" }));
         await user.click(screen.getByRole("button", { name: "Approve" }));
 
         expect(onFinished).toHaveBeenCalledWith({ approved: [NAVIGATE], remember: true });

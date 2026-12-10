@@ -15,198 +15,465 @@ exports[`WidgetCapabilitiesPromptView > Storybook snapshots > renders some capab
       </p>
       <div
         class="Flex-module_flex"
-        style="--mx-flex-display: flex; --mx-flex-direction: column; --mx-flex-align: start; --mx-flex-justify: start; --mx-flex-gap: var(--cpd-space-4x); --mx-flex-wrap: nowrap;"
+        style="--mx-flex-display: flex; --mx-flex-direction: column; --mx-flex-align: start; --mx-flex-justify: start; --mx-flex-gap: var(--cpd-space-6x); --mx-flex-wrap: nowrap;"
       >
         <div
-          class="_inline-field_1o4d9_33 WidgetCapabilitiesPromptView-module_fieldName"
+          aria-labelledby="react-use-id-1-group-0"
+          class="Flex-module_flex"
+          role="group"
+          style="--mx-flex-display: flex; --mx-flex-direction: column; --mx-flex-align: start; --mx-flex-justify: start; --mx-flex-gap: var(--cpd-space-4x); --mx-flex-wrap: nowrap;"
         >
           <div
-            class="_inline-field-control_1o4d9_45"
+            class="Flex-module_flex"
+            style="--mx-flex-display: flex; --mx-flex-direction: column; --mx-flex-align: start; --mx-flex-justify: start; --mx-flex-gap: var(--cpd-space-1x); --mx-flex-wrap: nowrap;"
+          >
+            <h2
+              class="_typography_6v6n8_153 _font-body-sm-semibold_6v6n8_36 WidgetCapabilitiesPromptView-module_groupHeading"
+              id="react-use-id-1-group-0"
+            >
+              Room settings
+            </h2>
+          </div>
+          <div
+            class="_inline-field_1o4d9_33 WidgetCapabilitiesPromptView-module_fieldName"
           >
             <div
-              class="_container_153f2_10"
+              class="_inline-field-control_1o4d9_45"
             >
-              <input
-                checked=""
-                class="_input_153f2_18"
-                id="react-use-id-1-capability-0"
-                type="checkbox"
-              />
               <div
-                class="_ui_153f2_19"
+                class="_container_153f2_10"
               >
-                <svg
-                  aria-hidden="true"
-                  fill="currentColor"
-                  height="1em"
-                  viewBox="0 0 24 24"
-                  width="1em"
-                  xmlns="http://www.w3.org/2000/svg"
+                <input
+                  aria-describedby="react-use-id-1-capability-0-0-risk"
+                  checked=""
+                  class="_input_153f2_18"
+                  id="react-use-id-1-capability-0-0"
+                  type="checkbox"
+                />
+                <div
+                  class="_ui_153f2_19"
                 >
-                  <path
-                    d="M9.55 17.575q-.2 0-.375-.062a.9.9 0 0 1-.325-.213L4.55 13q-.274-.274-.262-.713.012-.437.287-.712a.95.95 0 0 1 .7-.275q.425 0 .7.275L9.55 15.15l8.475-8.475q.274-.275.713-.275.437 0 .712.275.275.274.275.713 0 .437-.275.712l-9.2 9.2q-.15.15-.325.212a1.1 1.1 0 0 1-.375.063"
-                  />
-                </svg>
+                  <svg
+                    aria-hidden="true"
+                    fill="currentColor"
+                    height="1em"
+                    viewBox="0 0 24 24"
+                    width="1em"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M9.55 17.575q-.2 0-.375-.062a.9.9 0 0 1-.325-.213L4.55 13q-.274-.274-.262-.713.012-.437.287-.712a.95.95 0 0 1 .7-.275q.425 0 .7.275L9.55 15.15l8.475-8.475q.274-.275.713-.275.437 0 .712.275.275.274.275.713 0 .437-.275.712l-9.2 9.2q-.15.15-.325.212a1.1 1.1 0 0 1-.375.063"
+                    />
+                  </svg>
+                </div>
+              </div>
+            </div>
+            <div
+              class="_inline-field-body_1o4d9_39"
+            >
+              <div
+                class="Flex-module_flex"
+                style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: center; --mx-flex-justify: start; --mx-flex-gap: var(--cpd-space-2x); --mx-flex-wrap: wrap;"
+              >
+                <label
+                  class="_label_1o4d9_60"
+                  for="react-use-id-1-capability-0-0"
+                >
+                  Change the permissions of users in this room
+                </label>
+                <span
+                  id="react-use-id-1-capability-0-0-risk"
+                >
+                  <span
+                    class="_typography_6v6n8_153 _font-body-sm-medium_6v6n8_41 _badge_10dml_8"
+                    data-kind="red"
+                  >
+                    Sensitive
+                  </span>
+                </span>
               </div>
             </div>
           </div>
           <div
-            class="_inline-field-body_1o4d9_39"
+            class="_inline-field_1o4d9_33 WidgetCapabilitiesPromptView-module_fieldName"
           >
-            <label
-              class="_label_1o4d9_60"
-              for="react-use-id-1-capability-0"
+            <div
+              class="_inline-field-control_1o4d9_45"
             >
-              See when the topic changes in this room
-            </label>
+              <div
+                class="_container_153f2_10"
+              >
+                <input
+                  class="_input_153f2_18"
+                  id="react-use-id-1-capability-0-1"
+                  type="checkbox"
+                />
+                <div
+                  class="_ui_153f2_19"
+                >
+                  <svg
+                    aria-hidden="true"
+                    fill="currentColor"
+                    height="1em"
+                    viewBox="0 0 24 24"
+                    width="1em"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M9.55 17.575q-.2 0-.375-.062a.9.9 0 0 1-.325-.213L4.55 13q-.274-.274-.262-.713.012-.437.287-.712a.95.95 0 0 1 .7-.275q.425 0 .7.275L9.55 15.15l8.475-8.475q.274-.275.713-.275.437 0 .712.275.275.274.275.713 0 .437-.275.712l-9.2 9.2q-.15.15-.325.212a1.1 1.1 0 0 1-.375.063"
+                    />
+                  </svg>
+                </div>
+              </div>
+            </div>
+            <div
+              class="_inline-field-body_1o4d9_39"
+            >
+              <div
+                class="Flex-module_flex"
+                style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: center; --mx-flex-justify: start; --mx-flex-gap: var(--cpd-space-2x); --mx-flex-wrap: wrap;"
+              >
+                <label
+                  class="_label_1o4d9_60"
+                  for="react-use-id-1-capability-0-1"
+                >
+                  See when the topic changes in this room
+                </label>
+              </div>
+            </div>
           </div>
         </div>
         <div
-          class="_inline-field_1o4d9_33 WidgetCapabilitiesPromptView-module_fieldName"
+          aria-labelledby="react-use-id-1-group-1"
+          class="Flex-module_flex"
+          role="group"
+          style="--mx-flex-display: flex; --mx-flex-direction: column; --mx-flex-align: start; --mx-flex-justify: start; --mx-flex-gap: var(--cpd-space-4x); --mx-flex-wrap: nowrap;"
         >
           <div
-            class="_inline-field-control_1o4d9_45"
+            class="Flex-module_flex"
+            style="--mx-flex-display: flex; --mx-flex-direction: column; --mx-flex-align: start; --mx-flex-justify: start; --mx-flex-gap: var(--cpd-space-1x); --mx-flex-wrap: nowrap;"
           >
-            <div
-              class="_container_153f2_10"
+            <h2
+              class="_typography_6v6n8_153 _font-body-sm-semibold_6v6n8_36 WidgetCapabilitiesPromptView-module_groupHeading"
+              id="react-use-id-1-group-1"
             >
-              <input
-                class="_input_153f2_18"
-                id="react-use-id-1-capability-1"
-                type="checkbox"
-              />
-              <div
-                class="_ui_153f2_19"
-              >
-                <svg
-                  aria-hidden="true"
-                  fill="currentColor"
-                  height="1em"
-                  viewBox="0 0 24 24"
-                  width="1em"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    d="M9.55 17.575q-.2 0-.375-.062a.9.9 0 0 1-.325-.213L4.55 13q-.274-.274-.262-.713.012-.437.287-.712a.95.95 0 0 1 .7-.275q.425 0 .7.275L9.55 15.15l8.475-8.475q.274-.275.713-.275.437 0 .712.275.275.274.275.713 0 .437-.275.712l-9.2 9.2q-.15.15-.325.212a1.1 1.1 0 0 1-.375.063"
-                  />
-                </svg>
-              </div>
-            </div>
+              Rooms
+            </h2>
           </div>
           <div
-            class="_inline-field-body_1o4d9_39"
+            class="_inline-field_1o4d9_33 WidgetCapabilitiesPromptView-module_fieldName"
           >
-            <label
-              class="_label_1o4d9_60"
-              for="react-use-id-1-capability-1"
+            <div
+              class="_inline-field-control_1o4d9_45"
             >
-              Send 
-              <strong>
-                net.widget_echo
-              </strong>
-               events as you in this room
-            </label>
+              <div
+                class="_container_153f2_10"
+              >
+                <input
+                  aria-describedby="react-use-id-1-capability-1-0-risk"
+                  checked=""
+                  class="_input_153f2_18"
+                  id="react-use-id-1-capability-1-0"
+                  type="checkbox"
+                />
+                <div
+                  class="_ui_153f2_19"
+                >
+                  <svg
+                    aria-hidden="true"
+                    fill="currentColor"
+                    height="1em"
+                    viewBox="0 0 24 24"
+                    width="1em"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M9.55 17.575q-.2 0-.375-.062a.9.9 0 0 1-.325-.213L4.55 13q-.274-.274-.262-.713.012-.437.287-.712a.95.95 0 0 1 .7-.275q.425 0 .7.275L9.55 15.15l8.475-8.475q.274-.275.713-.275.437 0 .712.275.275.274.275.713 0 .437-.275.712l-9.2 9.2q-.15.15-.325.212a1.1 1.1 0 0 1-.375.063"
+                    />
+                  </svg>
+                </div>
+              </div>
+            </div>
+            <div
+              class="_inline-field-body_1o4d9_39"
+            >
+              <div
+                class="Flex-module_flex"
+                style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: center; --mx-flex-justify: start; --mx-flex-gap: var(--cpd-space-2x); --mx-flex-wrap: wrap;"
+              >
+                <label
+                  class="_label_1o4d9_60"
+                  for="react-use-id-1-capability-1-0"
+                >
+                  Use these permissions in any room you are joined or invited to
+                </label>
+                <span
+                  id="react-use-id-1-capability-1-0-risk"
+                >
+                  <span
+                    class="_typography_6v6n8_153 _font-body-sm-medium_6v6n8_41 _badge_10dml_8"
+                    data-kind="red"
+                  >
+                    Sensitive
+                  </span>
+                </span>
+              </div>
+            </div>
           </div>
         </div>
         <div
-          class="_inline-field_1o4d9_33 WidgetCapabilitiesPromptView-module_fieldName"
+          aria-labelledby="react-use-id-1-group-2"
+          class="Flex-module_flex"
+          role="group"
+          style="--mx-flex-display: flex; --mx-flex-direction: column; --mx-flex-align: start; --mx-flex-justify: start; --mx-flex-gap: var(--cpd-space-4x); --mx-flex-wrap: nowrap;"
         >
           <div
-            class="_inline-field-control_1o4d9_45"
+            class="Flex-module_flex"
+            style="--mx-flex-display: flex; --mx-flex-direction: column; --mx-flex-align: start; --mx-flex-justify: start; --mx-flex-gap: var(--cpd-space-1x); --mx-flex-wrap: nowrap;"
+          >
+            <h2
+              class="_typography_6v6n8_153 _font-body-sm-semibold_6v6n8_36 WidgetCapabilitiesPromptView-module_groupHeading"
+              id="react-use-id-1-group-2"
+            >
+              Messages
+            </h2>
+          </div>
+          <div
+            class="_inline-field_1o4d9_33 WidgetCapabilitiesPromptView-module_fieldName"
           >
             <div
-              class="_container_153f2_10"
+              class="_inline-field-control_1o4d9_45"
             >
-              <input
-                aria-describedby="react-use-id-1-capability-2-description"
-                checked=""
-                class="_input_153f2_18"
-                id="react-use-id-1-capability-2"
-                type="checkbox"
-              />
               <div
-                class="_ui_153f2_19"
+                class="_container_153f2_10"
               >
-                <svg
-                  aria-hidden="true"
-                  fill="currentColor"
-                  height="1em"
-                  viewBox="0 0 24 24"
-                  width="1em"
-                  xmlns="http://www.w3.org/2000/svg"
+                <input
+                  checked=""
+                  class="_input_153f2_18"
+                  id="react-use-id-1-capability-2-0"
+                  type="checkbox"
+                />
+                <div
+                  class="_ui_153f2_19"
                 >
-                  <path
-                    d="M9.55 17.575q-.2 0-.375-.062a.9.9 0 0 1-.325-.213L4.55 13q-.274-.274-.262-.713.012-.437.287-.712a.95.95 0 0 1 .7-.275q.425 0 .7.275L9.55 15.15l8.475-8.475q.274-.275.713-.275.437 0 .712.275.275.274.275.713 0 .437-.275.712l-9.2 9.2q-.15.15-.325.212a1.1 1.1 0 0 1-.375.063"
-                  />
-                </svg>
+                  <svg
+                    aria-hidden="true"
+                    fill="currentColor"
+                    height="1em"
+                    viewBox="0 0 24 24"
+                    width="1em"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M9.55 17.575q-.2 0-.375-.062a.9.9 0 0 1-.325-.213L4.55 13q-.274-.274-.262-.713.012-.437.287-.712a.95.95 0 0 1 .7-.275q.425 0 .7.275L9.55 15.15l8.475-8.475q.274-.275.713-.275.437 0 .712.275.275.274.275.713 0 .437-.275.712l-9.2 9.2q-.15.15-.325.212a1.1 1.1 0 0 1-.375.063"
+                    />
+                  </svg>
+                </div>
+              </div>
+            </div>
+            <div
+              class="_inline-field-body_1o4d9_39"
+            >
+              <div
+                class="Flex-module_flex"
+                style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: center; --mx-flex-justify: start; --mx-flex-gap: var(--cpd-space-2x); --mx-flex-wrap: wrap;"
+              >
+                <label
+                  class="_label_1o4d9_60"
+                  for="react-use-id-1-capability-2-0"
+                >
+                  Send text messages as you in this room
+                </label>
               </div>
             </div>
           </div>
           <div
-            class="_inline-field-body_1o4d9_39"
+            class="_inline-field_1o4d9_33 WidgetCapabilitiesPromptView-module_fieldName"
           >
-            <label
-              class="_label_1o4d9_60"
-              for="react-use-id-1-capability-2"
+            <div
+              class="_inline-field-control_1o4d9_45"
             >
-              See 
-              <strong>
-                org.example.state
-              </strong>
-               events posted to this room
-            </label>
-            <span
-              class="_message_1o4d9_86 _help-message_1o4d9_92"
-              id="react-use-id-1-capability-2-description"
+              <div
+                class="_container_153f2_10"
+              >
+                <input
+                  class="_input_153f2_18"
+                  id="react-use-id-1-capability-2-1"
+                  type="checkbox"
+                />
+                <div
+                  class="_ui_153f2_19"
+                >
+                  <svg
+                    aria-hidden="true"
+                    fill="currentColor"
+                    height="1em"
+                    viewBox="0 0 24 24"
+                    width="1em"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M9.55 17.575q-.2 0-.375-.062a.9.9 0 0 1-.325-.213L4.55 13q-.274-.274-.262-.713.012-.437.287-.712a.95.95 0 0 1 .7-.275q.425 0 .7.275L9.55 15.15l8.475-8.475q.274-.275.713-.275.437 0 .712.275.275.274.275.713 0 .437-.275.712l-9.2 9.2q-.15.15-.325.212a1.1 1.1 0 0 1-.375.063"
+                    />
+                  </svg>
+                </div>
+              </div>
+            </div>
+            <div
+              class="_inline-field-body_1o4d9_39"
             >
-              with state key 
-              <code>
-                @alice:example.com
-              </code>
-            </span>
+              <div
+                class="Flex-module_flex"
+                style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: center; --mx-flex-justify: start; --mx-flex-gap: var(--cpd-space-2x); --mx-flex-wrap: wrap;"
+              >
+                <label
+                  class="_label_1o4d9_60"
+                  for="react-use-id-1-capability-2-1"
+                >
+                  See messages posted to this room
+                </label>
+              </div>
+            </div>
           </div>
         </div>
         <div
-          class="_inline-field_1o4d9_33 WidgetCapabilitiesPromptView-module_fieldName"
+          aria-describedby="react-use-id-1-group-3-description"
+          aria-labelledby="react-use-id-1-group-3"
+          class="Flex-module_flex"
+          role="group"
+          style="--mx-flex-display: flex; --mx-flex-direction: column; --mx-flex-align: start; --mx-flex-justify: start; --mx-flex-gap: var(--cpd-space-4x); --mx-flex-wrap: nowrap;"
         >
           <div
-            class="_inline-field-control_1o4d9_45"
+            class="Flex-module_flex"
+            style="--mx-flex-display: flex; --mx-flex-direction: column; --mx-flex-align: start; --mx-flex-justify: start; --mx-flex-gap: var(--cpd-space-1x); --mx-flex-wrap: nowrap;"
+          >
+            <h2
+              class="_typography_6v6n8_153 _font-body-sm-semibold_6v6n8_36 WidgetCapabilitiesPromptView-module_groupHeading"
+              id="react-use-id-1-group-3"
+            >
+              Other
+            </h2>
+            <p
+              class="_typography_6v6n8_153 _font-body-sm-regular_6v6n8_31 WidgetCapabilitiesPromptView-module_groupDescription"
+              id="react-use-id-1-group-3-description"
+            >
+              Element cannot determine the sensitivity of the following actions.
+            </p>
+          </div>
+          <div
+            class="_inline-field_1o4d9_33 WidgetCapabilitiesPromptView-module_fieldName"
           >
             <div
-              class="_container_153f2_10"
+              class="_inline-field-control_1o4d9_45"
             >
-              <input
-                class="_input_153f2_18"
-                id="react-use-id-1-capability-3"
-                type="checkbox"
-              />
               <div
-                class="_ui_153f2_19"
+                class="_container_153f2_10"
               >
-                <svg
-                  aria-hidden="true"
-                  fill="currentColor"
-                  height="1em"
-                  viewBox="0 0 24 24"
-                  width="1em"
-                  xmlns="http://www.w3.org/2000/svg"
+                <input
+                  checked=""
+                  class="_input_153f2_18"
+                  id="react-use-id-1-capability-3-0"
+                  type="checkbox"
+                />
+                <div
+                  class="_ui_153f2_19"
                 >
-                  <path
-                    d="M9.55 17.575q-.2 0-.375-.062a.9.9 0 0 1-.325-.213L4.55 13q-.274-.274-.262-.713.012-.437.287-.712a.95.95 0 0 1 .7-.275q.425 0 .7.275L9.55 15.15l8.475-8.475q.274-.275.713-.275.437 0 .712.275.275.274.275.713 0 .437-.275.712l-9.2 9.2q-.15.15-.325.212a1.1 1.1 0 0 1-.375.063"
-                  />
-                </svg>
+                  <svg
+                    aria-hidden="true"
+                    fill="currentColor"
+                    height="1em"
+                    viewBox="0 0 24 24"
+                    width="1em"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M9.55 17.575q-.2 0-.375-.062a.9.9 0 0 1-.325-.213L4.55 13q-.274-.274-.262-.713.012-.437.287-.712a.95.95 0 0 1 .7-.275q.425 0 .7.275L9.55 15.15l8.475-8.475q.274-.275.713-.275.437 0 .712.275.275.274.275.713 0 .437-.275.712l-9.2 9.2q-.15.15-.325.212a1.1 1.1 0 0 1-.375.063"
+                    />
+                  </svg>
+                </div>
+              </div>
+            </div>
+            <div
+              class="_inline-field-body_1o4d9_39"
+            >
+              <div
+                class="Flex-module_flex"
+                style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: center; --mx-flex-justify: start; --mx-flex-gap: var(--cpd-space-2x); --mx-flex-wrap: wrap;"
+              >
+                <label
+                  class="_label_1o4d9_60"
+                  for="react-use-id-1-capability-3-0"
+                >
+                  Send 
+                  <strong>
+                    net.widget_echo
+                  </strong>
+                   events as you in this room
+                </label>
               </div>
             </div>
           </div>
           <div
-            class="_inline-field-body_1o4d9_39"
+            class="_inline-field_1o4d9_33 WidgetCapabilitiesPromptView-module_fieldName"
           >
-            <label
-              class="_label_1o4d9_60"
-              for="react-use-id-1-capability-3"
+            <div
+              class="_inline-field-control_1o4d9_45"
             >
-              The above, but in any room you are joined or invited to as well
-            </label>
+              <div
+                class="_container_153f2_10"
+              >
+                <input
+                  aria-describedby="react-use-id-1-capability-3-1-description"
+                  class="_input_153f2_18"
+                  id="react-use-id-1-capability-3-1"
+                  type="checkbox"
+                />
+                <div
+                  class="_ui_153f2_19"
+                >
+                  <svg
+                    aria-hidden="true"
+                    fill="currentColor"
+                    height="1em"
+                    viewBox="0 0 24 24"
+                    width="1em"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M9.55 17.575q-.2 0-.375-.062a.9.9 0 0 1-.325-.213L4.55 13q-.274-.274-.262-.713.012-.437.287-.712a.95.95 0 0 1 .7-.275q.425 0 .7.275L9.55 15.15l8.475-8.475q.274-.275.713-.275.437 0 .712.275.275.274.275.713 0 .437-.275.712l-9.2 9.2q-.15.15-.325.212a1.1 1.1 0 0 1-.375.063"
+                    />
+                  </svg>
+                </div>
+              </div>
+            </div>
+            <div
+              class="_inline-field-body_1o4d9_39"
+            >
+              <div
+                class="Flex-module_flex"
+                style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: center; --mx-flex-justify: start; --mx-flex-gap: var(--cpd-space-2x); --mx-flex-wrap: wrap;"
+              >
+                <label
+                  class="_label_1o4d9_60"
+                  for="react-use-id-1-capability-3-1"
+                >
+                  See 
+                  <strong>
+                    org.example.state
+                  </strong>
+                   events posted to this room
+                </label>
+              </div>
+              <span
+                class="_message_1o4d9_86 _help-message_1o4d9_92"
+                id="react-use-id-1-capability-3-1-description"
+              >
+                with state key 
+                <code>
+                  @alice:example.com
+                </code>
+              </span>
+            </div>
           </div>
         </div>
       </div>
@@ -292,200 +559,468 @@ exports[`WidgetCapabilitiesPromptView > Storybook snapshots > renders the defaul
       </p>
       <div
         class="Flex-module_flex"
-        style="--mx-flex-display: flex; --mx-flex-direction: column; --mx-flex-align: start; --mx-flex-justify: start; --mx-flex-gap: var(--cpd-space-4x); --mx-flex-wrap: nowrap;"
+        style="--mx-flex-display: flex; --mx-flex-direction: column; --mx-flex-align: start; --mx-flex-justify: start; --mx-flex-gap: var(--cpd-space-6x); --mx-flex-wrap: nowrap;"
       >
         <div
-          class="_inline-field_1o4d9_33 WidgetCapabilitiesPromptView-module_fieldName"
+          aria-labelledby="react-use-id-1-group-0"
+          class="Flex-module_flex"
+          role="group"
+          style="--mx-flex-display: flex; --mx-flex-direction: column; --mx-flex-align: start; --mx-flex-justify: start; --mx-flex-gap: var(--cpd-space-4x); --mx-flex-wrap: nowrap;"
         >
           <div
-            class="_inline-field-control_1o4d9_45"
+            class="Flex-module_flex"
+            style="--mx-flex-display: flex; --mx-flex-direction: column; --mx-flex-align: start; --mx-flex-justify: start; --mx-flex-gap: var(--cpd-space-1x); --mx-flex-wrap: nowrap;"
+          >
+            <h2
+              class="_typography_6v6n8_153 _font-body-sm-semibold_6v6n8_36 WidgetCapabilitiesPromptView-module_groupHeading"
+              id="react-use-id-1-group-0"
+            >
+              Room settings
+            </h2>
+          </div>
+          <div
+            class="_inline-field_1o4d9_33 WidgetCapabilitiesPromptView-module_fieldName"
           >
             <div
-              class="_container_153f2_10"
+              class="_inline-field-control_1o4d9_45"
             >
-              <input
-                checked=""
-                class="_input_153f2_18"
-                id="react-use-id-1-capability-0"
-                type="checkbox"
-              />
               <div
-                class="_ui_153f2_19"
+                class="_container_153f2_10"
               >
-                <svg
-                  aria-hidden="true"
-                  fill="currentColor"
-                  height="1em"
-                  viewBox="0 0 24 24"
-                  width="1em"
-                  xmlns="http://www.w3.org/2000/svg"
+                <input
+                  aria-describedby="react-use-id-1-capability-0-0-risk"
+                  checked=""
+                  class="_input_153f2_18"
+                  id="react-use-id-1-capability-0-0"
+                  type="checkbox"
+                />
+                <div
+                  class="_ui_153f2_19"
                 >
-                  <path
-                    d="M9.55 17.575q-.2 0-.375-.062a.9.9 0 0 1-.325-.213L4.55 13q-.274-.274-.262-.713.012-.437.287-.712a.95.95 0 0 1 .7-.275q.425 0 .7.275L9.55 15.15l8.475-8.475q.274-.275.713-.275.437 0 .712.275.275.274.275.713 0 .437-.275.712l-9.2 9.2q-.15.15-.325.212a1.1 1.1 0 0 1-.375.063"
-                  />
-                </svg>
+                  <svg
+                    aria-hidden="true"
+                    fill="currentColor"
+                    height="1em"
+                    viewBox="0 0 24 24"
+                    width="1em"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M9.55 17.575q-.2 0-.375-.062a.9.9 0 0 1-.325-.213L4.55 13q-.274-.274-.262-.713.012-.437.287-.712a.95.95 0 0 1 .7-.275q.425 0 .7.275L9.55 15.15l8.475-8.475q.274-.275.713-.275.437 0 .712.275.275.274.275.713 0 .437-.275.712l-9.2 9.2q-.15.15-.325.212a1.1 1.1 0 0 1-.375.063"
+                    />
+                  </svg>
+                </div>
+              </div>
+            </div>
+            <div
+              class="_inline-field-body_1o4d9_39"
+            >
+              <div
+                class="Flex-module_flex"
+                style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: center; --mx-flex-justify: start; --mx-flex-gap: var(--cpd-space-2x); --mx-flex-wrap: wrap;"
+              >
+                <label
+                  class="_label_1o4d9_60"
+                  for="react-use-id-1-capability-0-0"
+                >
+                  Change the permissions of users in this room
+                </label>
+                <span
+                  id="react-use-id-1-capability-0-0-risk"
+                >
+                  <span
+                    class="_typography_6v6n8_153 _font-body-sm-medium_6v6n8_41 _badge_10dml_8"
+                    data-kind="red"
+                  >
+                    Sensitive
+                  </span>
+                </span>
               </div>
             </div>
           </div>
           <div
-            class="_inline-field-body_1o4d9_39"
+            class="_inline-field_1o4d9_33 WidgetCapabilitiesPromptView-module_fieldName"
           >
-            <label
-              class="_label_1o4d9_60"
-              for="react-use-id-1-capability-0"
+            <div
+              class="_inline-field-control_1o4d9_45"
             >
-              See when the topic changes in this room
-            </label>
+              <div
+                class="_container_153f2_10"
+              >
+                <input
+                  checked=""
+                  class="_input_153f2_18"
+                  id="react-use-id-1-capability-0-1"
+                  type="checkbox"
+                />
+                <div
+                  class="_ui_153f2_19"
+                >
+                  <svg
+                    aria-hidden="true"
+                    fill="currentColor"
+                    height="1em"
+                    viewBox="0 0 24 24"
+                    width="1em"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M9.55 17.575q-.2 0-.375-.062a.9.9 0 0 1-.325-.213L4.55 13q-.274-.274-.262-.713.012-.437.287-.712a.95.95 0 0 1 .7-.275q.425 0 .7.275L9.55 15.15l8.475-8.475q.274-.275.713-.275.437 0 .712.275.275.274.275.713 0 .437-.275.712l-9.2 9.2q-.15.15-.325.212a1.1 1.1 0 0 1-.375.063"
+                    />
+                  </svg>
+                </div>
+              </div>
+            </div>
+            <div
+              class="_inline-field-body_1o4d9_39"
+            >
+              <div
+                class="Flex-module_flex"
+                style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: center; --mx-flex-justify: start; --mx-flex-gap: var(--cpd-space-2x); --mx-flex-wrap: wrap;"
+              >
+                <label
+                  class="_label_1o4d9_60"
+                  for="react-use-id-1-capability-0-1"
+                >
+                  See when the topic changes in this room
+                </label>
+              </div>
+            </div>
           </div>
         </div>
         <div
-          class="_inline-field_1o4d9_33 WidgetCapabilitiesPromptView-module_fieldName"
+          aria-labelledby="react-use-id-1-group-1"
+          class="Flex-module_flex"
+          role="group"
+          style="--mx-flex-display: flex; --mx-flex-direction: column; --mx-flex-align: start; --mx-flex-justify: start; --mx-flex-gap: var(--cpd-space-4x); --mx-flex-wrap: nowrap;"
         >
           <div
-            class="_inline-field-control_1o4d9_45"
+            class="Flex-module_flex"
+            style="--mx-flex-display: flex; --mx-flex-direction: column; --mx-flex-align: start; --mx-flex-justify: start; --mx-flex-gap: var(--cpd-space-1x); --mx-flex-wrap: nowrap;"
           >
-            <div
-              class="_container_153f2_10"
+            <h2
+              class="_typography_6v6n8_153 _font-body-sm-semibold_6v6n8_36 WidgetCapabilitiesPromptView-module_groupHeading"
+              id="react-use-id-1-group-1"
             >
-              <input
-                checked=""
-                class="_input_153f2_18"
-                id="react-use-id-1-capability-1"
-                type="checkbox"
-              />
-              <div
-                class="_ui_153f2_19"
-              >
-                <svg
-                  aria-hidden="true"
-                  fill="currentColor"
-                  height="1em"
-                  viewBox="0 0 24 24"
-                  width="1em"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    d="M9.55 17.575q-.2 0-.375-.062a.9.9 0 0 1-.325-.213L4.55 13q-.274-.274-.262-.713.012-.437.287-.712a.95.95 0 0 1 .7-.275q.425 0 .7.275L9.55 15.15l8.475-8.475q.274-.275.713-.275.437 0 .712.275.275.274.275.713 0 .437-.275.712l-9.2 9.2q-.15.15-.325.212a1.1 1.1 0 0 1-.375.063"
-                  />
-                </svg>
-              </div>
-            </div>
+              Rooms
+            </h2>
           </div>
           <div
-            class="_inline-field-body_1o4d9_39"
+            class="_inline-field_1o4d9_33 WidgetCapabilitiesPromptView-module_fieldName"
           >
-            <label
-              class="_label_1o4d9_60"
-              for="react-use-id-1-capability-1"
+            <div
+              class="_inline-field-control_1o4d9_45"
             >
-              Send 
-              <strong>
-                net.widget_echo
-              </strong>
-               events as you in this room
-            </label>
+              <div
+                class="_container_153f2_10"
+              >
+                <input
+                  aria-describedby="react-use-id-1-capability-1-0-risk"
+                  checked=""
+                  class="_input_153f2_18"
+                  id="react-use-id-1-capability-1-0"
+                  type="checkbox"
+                />
+                <div
+                  class="_ui_153f2_19"
+                >
+                  <svg
+                    aria-hidden="true"
+                    fill="currentColor"
+                    height="1em"
+                    viewBox="0 0 24 24"
+                    width="1em"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M9.55 17.575q-.2 0-.375-.062a.9.9 0 0 1-.325-.213L4.55 13q-.274-.274-.262-.713.012-.437.287-.712a.95.95 0 0 1 .7-.275q.425 0 .7.275L9.55 15.15l8.475-8.475q.274-.275.713-.275.437 0 .712.275.275.274.275.713 0 .437-.275.712l-9.2 9.2q-.15.15-.325.212a1.1 1.1 0 0 1-.375.063"
+                    />
+                  </svg>
+                </div>
+              </div>
+            </div>
+            <div
+              class="_inline-field-body_1o4d9_39"
+            >
+              <div
+                class="Flex-module_flex"
+                style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: center; --mx-flex-justify: start; --mx-flex-gap: var(--cpd-space-2x); --mx-flex-wrap: wrap;"
+              >
+                <label
+                  class="_label_1o4d9_60"
+                  for="react-use-id-1-capability-1-0"
+                >
+                  Use these permissions in any room you are joined or invited to
+                </label>
+                <span
+                  id="react-use-id-1-capability-1-0-risk"
+                >
+                  <span
+                    class="_typography_6v6n8_153 _font-body-sm-medium_6v6n8_41 _badge_10dml_8"
+                    data-kind="red"
+                  >
+                    Sensitive
+                  </span>
+                </span>
+              </div>
+            </div>
           </div>
         </div>
         <div
-          class="_inline-field_1o4d9_33 WidgetCapabilitiesPromptView-module_fieldName"
+          aria-labelledby="react-use-id-1-group-2"
+          class="Flex-module_flex"
+          role="group"
+          style="--mx-flex-display: flex; --mx-flex-direction: column; --mx-flex-align: start; --mx-flex-justify: start; --mx-flex-gap: var(--cpd-space-4x); --mx-flex-wrap: nowrap;"
         >
           <div
-            class="_inline-field-control_1o4d9_45"
+            class="Flex-module_flex"
+            style="--mx-flex-display: flex; --mx-flex-direction: column; --mx-flex-align: start; --mx-flex-justify: start; --mx-flex-gap: var(--cpd-space-1x); --mx-flex-wrap: nowrap;"
+          >
+            <h2
+              class="_typography_6v6n8_153 _font-body-sm-semibold_6v6n8_36 WidgetCapabilitiesPromptView-module_groupHeading"
+              id="react-use-id-1-group-2"
+            >
+              Messages
+            </h2>
+          </div>
+          <div
+            class="_inline-field_1o4d9_33 WidgetCapabilitiesPromptView-module_fieldName"
           >
             <div
-              class="_container_153f2_10"
+              class="_inline-field-control_1o4d9_45"
             >
-              <input
-                aria-describedby="react-use-id-1-capability-2-description"
-                checked=""
-                class="_input_153f2_18"
-                id="react-use-id-1-capability-2"
-                type="checkbox"
-              />
               <div
-                class="_ui_153f2_19"
+                class="_container_153f2_10"
               >
-                <svg
-                  aria-hidden="true"
-                  fill="currentColor"
-                  height="1em"
-                  viewBox="0 0 24 24"
-                  width="1em"
-                  xmlns="http://www.w3.org/2000/svg"
+                <input
+                  checked=""
+                  class="_input_153f2_18"
+                  id="react-use-id-1-capability-2-0"
+                  type="checkbox"
+                />
+                <div
+                  class="_ui_153f2_19"
                 >
-                  <path
-                    d="M9.55 17.575q-.2 0-.375-.062a.9.9 0 0 1-.325-.213L4.55 13q-.274-.274-.262-.713.012-.437.287-.712a.95.95 0 0 1 .7-.275q.425 0 .7.275L9.55 15.15l8.475-8.475q.274-.275.713-.275.437 0 .712.275.275.274.275.713 0 .437-.275.712l-9.2 9.2q-.15.15-.325.212a1.1 1.1 0 0 1-.375.063"
-                  />
-                </svg>
+                  <svg
+                    aria-hidden="true"
+                    fill="currentColor"
+                    height="1em"
+                    viewBox="0 0 24 24"
+                    width="1em"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M9.55 17.575q-.2 0-.375-.062a.9.9 0 0 1-.325-.213L4.55 13q-.274-.274-.262-.713.012-.437.287-.712a.95.95 0 0 1 .7-.275q.425 0 .7.275L9.55 15.15l8.475-8.475q.274-.275.713-.275.437 0 .712.275.275.274.275.713 0 .437-.275.712l-9.2 9.2q-.15.15-.325.212a1.1 1.1 0 0 1-.375.063"
+                    />
+                  </svg>
+                </div>
+              </div>
+            </div>
+            <div
+              class="_inline-field-body_1o4d9_39"
+            >
+              <div
+                class="Flex-module_flex"
+                style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: center; --mx-flex-justify: start; --mx-flex-gap: var(--cpd-space-2x); --mx-flex-wrap: wrap;"
+              >
+                <label
+                  class="_label_1o4d9_60"
+                  for="react-use-id-1-capability-2-0"
+                >
+                  Send text messages as you in this room
+                </label>
               </div>
             </div>
           </div>
           <div
-            class="_inline-field-body_1o4d9_39"
+            class="_inline-field_1o4d9_33 WidgetCapabilitiesPromptView-module_fieldName"
           >
-            <label
-              class="_label_1o4d9_60"
-              for="react-use-id-1-capability-2"
+            <div
+              class="_inline-field-control_1o4d9_45"
             >
-              See 
-              <strong>
-                org.example.state
-              </strong>
-               events posted to this room
-            </label>
-            <span
-              class="_message_1o4d9_86 _help-message_1o4d9_92"
-              id="react-use-id-1-capability-2-description"
+              <div
+                class="_container_153f2_10"
+              >
+                <input
+                  checked=""
+                  class="_input_153f2_18"
+                  id="react-use-id-1-capability-2-1"
+                  type="checkbox"
+                />
+                <div
+                  class="_ui_153f2_19"
+                >
+                  <svg
+                    aria-hidden="true"
+                    fill="currentColor"
+                    height="1em"
+                    viewBox="0 0 24 24"
+                    width="1em"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M9.55 17.575q-.2 0-.375-.062a.9.9 0 0 1-.325-.213L4.55 13q-.274-.274-.262-.713.012-.437.287-.712a.95.95 0 0 1 .7-.275q.425 0 .7.275L9.55 15.15l8.475-8.475q.274-.275.713-.275.437 0 .712.275.275.274.275.713 0 .437-.275.712l-9.2 9.2q-.15.15-.325.212a1.1 1.1 0 0 1-.375.063"
+                    />
+                  </svg>
+                </div>
+              </div>
+            </div>
+            <div
+              class="_inline-field-body_1o4d9_39"
             >
-              with state key 
-              <code>
-                @alice:example.com
-              </code>
-            </span>
+              <div
+                class="Flex-module_flex"
+                style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: center; --mx-flex-justify: start; --mx-flex-gap: var(--cpd-space-2x); --mx-flex-wrap: wrap;"
+              >
+                <label
+                  class="_label_1o4d9_60"
+                  for="react-use-id-1-capability-2-1"
+                >
+                  See messages posted to this room
+                </label>
+              </div>
+            </div>
           </div>
         </div>
         <div
-          class="_inline-field_1o4d9_33 WidgetCapabilitiesPromptView-module_fieldName"
+          aria-describedby="react-use-id-1-group-3-description"
+          aria-labelledby="react-use-id-1-group-3"
+          class="Flex-module_flex"
+          role="group"
+          style="--mx-flex-display: flex; --mx-flex-direction: column; --mx-flex-align: start; --mx-flex-justify: start; --mx-flex-gap: var(--cpd-space-4x); --mx-flex-wrap: nowrap;"
         >
           <div
-            class="_inline-field-control_1o4d9_45"
+            class="Flex-module_flex"
+            style="--mx-flex-display: flex; --mx-flex-direction: column; --mx-flex-align: start; --mx-flex-justify: start; --mx-flex-gap: var(--cpd-space-1x); --mx-flex-wrap: nowrap;"
+          >
+            <h2
+              class="_typography_6v6n8_153 _font-body-sm-semibold_6v6n8_36 WidgetCapabilitiesPromptView-module_groupHeading"
+              id="react-use-id-1-group-3"
+            >
+              Other
+            </h2>
+            <p
+              class="_typography_6v6n8_153 _font-body-sm-regular_6v6n8_31 WidgetCapabilitiesPromptView-module_groupDescription"
+              id="react-use-id-1-group-3-description"
+            >
+              Element cannot determine the sensitivity of the following actions.
+            </p>
+          </div>
+          <div
+            class="_inline-field_1o4d9_33 WidgetCapabilitiesPromptView-module_fieldName"
           >
             <div
-              class="_container_153f2_10"
+              class="_inline-field-control_1o4d9_45"
             >
-              <input
-                checked=""
-                class="_input_153f2_18"
-                id="react-use-id-1-capability-3"
-                type="checkbox"
-              />
               <div
-                class="_ui_153f2_19"
+                class="_container_153f2_10"
               >
-                <svg
-                  aria-hidden="true"
-                  fill="currentColor"
-                  height="1em"
-                  viewBox="0 0 24 24"
-                  width="1em"
-                  xmlns="http://www.w3.org/2000/svg"
+                <input
+                  checked=""
+                  class="_input_153f2_18"
+                  id="react-use-id-1-capability-3-0"
+                  type="checkbox"
+                />
+                <div
+                  class="_ui_153f2_19"
                 >
-                  <path
-                    d="M9.55 17.575q-.2 0-.375-.062a.9.9 0 0 1-.325-.213L4.55 13q-.274-.274-.262-.713.012-.437.287-.712a.95.95 0 0 1 .7-.275q.425 0 .7.275L9.55 15.15l8.475-8.475q.274-.275.713-.275.437 0 .712.275.275.274.275.713 0 .437-.275.712l-9.2 9.2q-.15.15-.325.212a1.1 1.1 0 0 1-.375.063"
-                  />
-                </svg>
+                  <svg
+                    aria-hidden="true"
+                    fill="currentColor"
+                    height="1em"
+                    viewBox="0 0 24 24"
+                    width="1em"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M9.55 17.575q-.2 0-.375-.062a.9.9 0 0 1-.325-.213L4.55 13q-.274-.274-.262-.713.012-.437.287-.712a.95.95 0 0 1 .7-.275q.425 0 .7.275L9.55 15.15l8.475-8.475q.274-.275.713-.275.437 0 .712.275.275.274.275.713 0 .437-.275.712l-9.2 9.2q-.15.15-.325.212a1.1 1.1 0 0 1-.375.063"
+                    />
+                  </svg>
+                </div>
+              </div>
+            </div>
+            <div
+              class="_inline-field-body_1o4d9_39"
+            >
+              <div
+                class="Flex-module_flex"
+                style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: center; --mx-flex-justify: start; --mx-flex-gap: var(--cpd-space-2x); --mx-flex-wrap: wrap;"
+              >
+                <label
+                  class="_label_1o4d9_60"
+                  for="react-use-id-1-capability-3-0"
+                >
+                  Send 
+                  <strong>
+                    net.widget_echo
+                  </strong>
+                   events as you in this room
+                </label>
               </div>
             </div>
           </div>
           <div
-            class="_inline-field-body_1o4d9_39"
+            class="_inline-field_1o4d9_33 WidgetCapabilitiesPromptView-module_fieldName"
           >
-            <label
-              class="_label_1o4d9_60"
-              for="react-use-id-1-capability-3"
+            <div
+              class="_inline-field-control_1o4d9_45"
             >
-              The above, but in any room you are joined or invited to as well
-            </label>
+              <div
+                class="_container_153f2_10"
+              >
+                <input
+                  aria-describedby="react-use-id-1-capability-3-1-description"
+                  checked=""
+                  class="_input_153f2_18"
+                  id="react-use-id-1-capability-3-1"
+                  type="checkbox"
+                />
+                <div
+                  class="_ui_153f2_19"
+                >
+                  <svg
+                    aria-hidden="true"
+                    fill="currentColor"
+                    height="1em"
+                    viewBox="0 0 24 24"
+                    width="1em"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M9.55 17.575q-.2 0-.375-.062a.9.9 0 0 1-.325-.213L4.55 13q-.274-.274-.262-.713.012-.437.287-.712a.95.95 0 0 1 .7-.275q.425 0 .7.275L9.55 15.15l8.475-8.475q.274-.275.713-.275.437 0 .712.275.275.274.275.713 0 .437-.275.712l-9.2 9.2q-.15.15-.325.212a1.1 1.1 0 0 1-.375.063"
+                    />
+                  </svg>
+                </div>
+              </div>
+            </div>
+            <div
+              class="_inline-field-body_1o4d9_39"
+            >
+              <div
+                class="Flex-module_flex"
+                style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: center; --mx-flex-justify: start; --mx-flex-gap: var(--cpd-space-2x); --mx-flex-wrap: wrap;"
+              >
+                <label
+                  class="_label_1o4d9_60"
+                  for="react-use-id-1-capability-3-1"
+                >
+                  See 
+                  <strong>
+                    org.example.state
+                  </strong>
+                   events posted to this room
+                </label>
+              </div>
+              <span
+                class="_message_1o4d9_86 _help-message_1o4d9_92"
+                id="react-use-id-1-capability-3-1-description"
+              >
+                with state key 
+                <code>
+                  @alice:example.com
+                </code>
+              </span>
+            </div>
           </div>
         </div>
       </div>
@@ -571,200 +1106,468 @@ exports[`WidgetCapabilitiesPromptView > Storybook snapshots > renders without re
       </p>
       <div
         class="Flex-module_flex"
-        style="--mx-flex-display: flex; --mx-flex-direction: column; --mx-flex-align: start; --mx-flex-justify: start; --mx-flex-gap: var(--cpd-space-4x); --mx-flex-wrap: nowrap;"
+        style="--mx-flex-display: flex; --mx-flex-direction: column; --mx-flex-align: start; --mx-flex-justify: start; --mx-flex-gap: var(--cpd-space-6x); --mx-flex-wrap: nowrap;"
       >
         <div
-          class="_inline-field_1o4d9_33 WidgetCapabilitiesPromptView-module_fieldName"
+          aria-labelledby="react-use-id-1-group-0"
+          class="Flex-module_flex"
+          role="group"
+          style="--mx-flex-display: flex; --mx-flex-direction: column; --mx-flex-align: start; --mx-flex-justify: start; --mx-flex-gap: var(--cpd-space-4x); --mx-flex-wrap: nowrap;"
         >
           <div
-            class="_inline-field-control_1o4d9_45"
+            class="Flex-module_flex"
+            style="--mx-flex-display: flex; --mx-flex-direction: column; --mx-flex-align: start; --mx-flex-justify: start; --mx-flex-gap: var(--cpd-space-1x); --mx-flex-wrap: nowrap;"
+          >
+            <h2
+              class="_typography_6v6n8_153 _font-body-sm-semibold_6v6n8_36 WidgetCapabilitiesPromptView-module_groupHeading"
+              id="react-use-id-1-group-0"
+            >
+              Room settings
+            </h2>
+          </div>
+          <div
+            class="_inline-field_1o4d9_33 WidgetCapabilitiesPromptView-module_fieldName"
           >
             <div
-              class="_container_153f2_10"
+              class="_inline-field-control_1o4d9_45"
             >
-              <input
-                checked=""
-                class="_input_153f2_18"
-                id="react-use-id-1-capability-0"
-                type="checkbox"
-              />
               <div
-                class="_ui_153f2_19"
+                class="_container_153f2_10"
               >
-                <svg
-                  aria-hidden="true"
-                  fill="currentColor"
-                  height="1em"
-                  viewBox="0 0 24 24"
-                  width="1em"
-                  xmlns="http://www.w3.org/2000/svg"
+                <input
+                  aria-describedby="react-use-id-1-capability-0-0-risk"
+                  checked=""
+                  class="_input_153f2_18"
+                  id="react-use-id-1-capability-0-0"
+                  type="checkbox"
+                />
+                <div
+                  class="_ui_153f2_19"
                 >
-                  <path
-                    d="M9.55 17.575q-.2 0-.375-.062a.9.9 0 0 1-.325-.213L4.55 13q-.274-.274-.262-.713.012-.437.287-.712a.95.95 0 0 1 .7-.275q.425 0 .7.275L9.55 15.15l8.475-8.475q.274-.275.713-.275.437 0 .712.275.275.274.275.713 0 .437-.275.712l-9.2 9.2q-.15.15-.325.212a1.1 1.1 0 0 1-.375.063"
-                  />
-                </svg>
+                  <svg
+                    aria-hidden="true"
+                    fill="currentColor"
+                    height="1em"
+                    viewBox="0 0 24 24"
+                    width="1em"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M9.55 17.575q-.2 0-.375-.062a.9.9 0 0 1-.325-.213L4.55 13q-.274-.274-.262-.713.012-.437.287-.712a.95.95 0 0 1 .7-.275q.425 0 .7.275L9.55 15.15l8.475-8.475q.274-.275.713-.275.437 0 .712.275.275.274.275.713 0 .437-.275.712l-9.2 9.2q-.15.15-.325.212a1.1 1.1 0 0 1-.375.063"
+                    />
+                  </svg>
+                </div>
+              </div>
+            </div>
+            <div
+              class="_inline-field-body_1o4d9_39"
+            >
+              <div
+                class="Flex-module_flex"
+                style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: center; --mx-flex-justify: start; --mx-flex-gap: var(--cpd-space-2x); --mx-flex-wrap: wrap;"
+              >
+                <label
+                  class="_label_1o4d9_60"
+                  for="react-use-id-1-capability-0-0"
+                >
+                  Change the permissions of users in this room
+                </label>
+                <span
+                  id="react-use-id-1-capability-0-0-risk"
+                >
+                  <span
+                    class="_typography_6v6n8_153 _font-body-sm-medium_6v6n8_41 _badge_10dml_8"
+                    data-kind="red"
+                  >
+                    Sensitive
+                  </span>
+                </span>
               </div>
             </div>
           </div>
           <div
-            class="_inline-field-body_1o4d9_39"
+            class="_inline-field_1o4d9_33 WidgetCapabilitiesPromptView-module_fieldName"
           >
-            <label
-              class="_label_1o4d9_60"
-              for="react-use-id-1-capability-0"
+            <div
+              class="_inline-field-control_1o4d9_45"
             >
-              See when the topic changes in this room
-            </label>
+              <div
+                class="_container_153f2_10"
+              >
+                <input
+                  checked=""
+                  class="_input_153f2_18"
+                  id="react-use-id-1-capability-0-1"
+                  type="checkbox"
+                />
+                <div
+                  class="_ui_153f2_19"
+                >
+                  <svg
+                    aria-hidden="true"
+                    fill="currentColor"
+                    height="1em"
+                    viewBox="0 0 24 24"
+                    width="1em"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M9.55 17.575q-.2 0-.375-.062a.9.9 0 0 1-.325-.213L4.55 13q-.274-.274-.262-.713.012-.437.287-.712a.95.95 0 0 1 .7-.275q.425 0 .7.275L9.55 15.15l8.475-8.475q.274-.275.713-.275.437 0 .712.275.275.274.275.713 0 .437-.275.712l-9.2 9.2q-.15.15-.325.212a1.1 1.1 0 0 1-.375.063"
+                    />
+                  </svg>
+                </div>
+              </div>
+            </div>
+            <div
+              class="_inline-field-body_1o4d9_39"
+            >
+              <div
+                class="Flex-module_flex"
+                style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: center; --mx-flex-justify: start; --mx-flex-gap: var(--cpd-space-2x); --mx-flex-wrap: wrap;"
+              >
+                <label
+                  class="_label_1o4d9_60"
+                  for="react-use-id-1-capability-0-1"
+                >
+                  See when the topic changes in this room
+                </label>
+              </div>
+            </div>
           </div>
         </div>
         <div
-          class="_inline-field_1o4d9_33 WidgetCapabilitiesPromptView-module_fieldName"
+          aria-labelledby="react-use-id-1-group-1"
+          class="Flex-module_flex"
+          role="group"
+          style="--mx-flex-display: flex; --mx-flex-direction: column; --mx-flex-align: start; --mx-flex-justify: start; --mx-flex-gap: var(--cpd-space-4x); --mx-flex-wrap: nowrap;"
         >
           <div
-            class="_inline-field-control_1o4d9_45"
+            class="Flex-module_flex"
+            style="--mx-flex-display: flex; --mx-flex-direction: column; --mx-flex-align: start; --mx-flex-justify: start; --mx-flex-gap: var(--cpd-space-1x); --mx-flex-wrap: nowrap;"
           >
-            <div
-              class="_container_153f2_10"
+            <h2
+              class="_typography_6v6n8_153 _font-body-sm-semibold_6v6n8_36 WidgetCapabilitiesPromptView-module_groupHeading"
+              id="react-use-id-1-group-1"
             >
-              <input
-                checked=""
-                class="_input_153f2_18"
-                id="react-use-id-1-capability-1"
-                type="checkbox"
-              />
-              <div
-                class="_ui_153f2_19"
-              >
-                <svg
-                  aria-hidden="true"
-                  fill="currentColor"
-                  height="1em"
-                  viewBox="0 0 24 24"
-                  width="1em"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    d="M9.55 17.575q-.2 0-.375-.062a.9.9 0 0 1-.325-.213L4.55 13q-.274-.274-.262-.713.012-.437.287-.712a.95.95 0 0 1 .7-.275q.425 0 .7.275L9.55 15.15l8.475-8.475q.274-.275.713-.275.437 0 .712.275.275.274.275.713 0 .437-.275.712l-9.2 9.2q-.15.15-.325.212a1.1 1.1 0 0 1-.375.063"
-                  />
-                </svg>
-              </div>
-            </div>
+              Rooms
+            </h2>
           </div>
           <div
-            class="_inline-field-body_1o4d9_39"
+            class="_inline-field_1o4d9_33 WidgetCapabilitiesPromptView-module_fieldName"
           >
-            <label
-              class="_label_1o4d9_60"
-              for="react-use-id-1-capability-1"
+            <div
+              class="_inline-field-control_1o4d9_45"
             >
-              Send 
-              <strong>
-                net.widget_echo
-              </strong>
-               events as you in this room
-            </label>
+              <div
+                class="_container_153f2_10"
+              >
+                <input
+                  aria-describedby="react-use-id-1-capability-1-0-risk"
+                  checked=""
+                  class="_input_153f2_18"
+                  id="react-use-id-1-capability-1-0"
+                  type="checkbox"
+                />
+                <div
+                  class="_ui_153f2_19"
+                >
+                  <svg
+                    aria-hidden="true"
+                    fill="currentColor"
+                    height="1em"
+                    viewBox="0 0 24 24"
+                    width="1em"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M9.55 17.575q-.2 0-.375-.062a.9.9 0 0 1-.325-.213L4.55 13q-.274-.274-.262-.713.012-.437.287-.712a.95.95 0 0 1 .7-.275q.425 0 .7.275L9.55 15.15l8.475-8.475q.274-.275.713-.275.437 0 .712.275.275.274.275.713 0 .437-.275.712l-9.2 9.2q-.15.15-.325.212a1.1 1.1 0 0 1-.375.063"
+                    />
+                  </svg>
+                </div>
+              </div>
+            </div>
+            <div
+              class="_inline-field-body_1o4d9_39"
+            >
+              <div
+                class="Flex-module_flex"
+                style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: center; --mx-flex-justify: start; --mx-flex-gap: var(--cpd-space-2x); --mx-flex-wrap: wrap;"
+              >
+                <label
+                  class="_label_1o4d9_60"
+                  for="react-use-id-1-capability-1-0"
+                >
+                  Use these permissions in any room you are joined or invited to
+                </label>
+                <span
+                  id="react-use-id-1-capability-1-0-risk"
+                >
+                  <span
+                    class="_typography_6v6n8_153 _font-body-sm-medium_6v6n8_41 _badge_10dml_8"
+                    data-kind="red"
+                  >
+                    Sensitive
+                  </span>
+                </span>
+              </div>
+            </div>
           </div>
         </div>
         <div
-          class="_inline-field_1o4d9_33 WidgetCapabilitiesPromptView-module_fieldName"
+          aria-labelledby="react-use-id-1-group-2"
+          class="Flex-module_flex"
+          role="group"
+          style="--mx-flex-display: flex; --mx-flex-direction: column; --mx-flex-align: start; --mx-flex-justify: start; --mx-flex-gap: var(--cpd-space-4x); --mx-flex-wrap: nowrap;"
         >
           <div
-            class="_inline-field-control_1o4d9_45"
+            class="Flex-module_flex"
+            style="--mx-flex-display: flex; --mx-flex-direction: column; --mx-flex-align: start; --mx-flex-justify: start; --mx-flex-gap: var(--cpd-space-1x); --mx-flex-wrap: nowrap;"
+          >
+            <h2
+              class="_typography_6v6n8_153 _font-body-sm-semibold_6v6n8_36 WidgetCapabilitiesPromptView-module_groupHeading"
+              id="react-use-id-1-group-2"
+            >
+              Messages
+            </h2>
+          </div>
+          <div
+            class="_inline-field_1o4d9_33 WidgetCapabilitiesPromptView-module_fieldName"
           >
             <div
-              class="_container_153f2_10"
+              class="_inline-field-control_1o4d9_45"
             >
-              <input
-                aria-describedby="react-use-id-1-capability-2-description"
-                checked=""
-                class="_input_153f2_18"
-                id="react-use-id-1-capability-2"
-                type="checkbox"
-              />
               <div
-                class="_ui_153f2_19"
+                class="_container_153f2_10"
               >
-                <svg
-                  aria-hidden="true"
-                  fill="currentColor"
-                  height="1em"
-                  viewBox="0 0 24 24"
-                  width="1em"
-                  xmlns="http://www.w3.org/2000/svg"
+                <input
+                  checked=""
+                  class="_input_153f2_18"
+                  id="react-use-id-1-capability-2-0"
+                  type="checkbox"
+                />
+                <div
+                  class="_ui_153f2_19"
                 >
-                  <path
-                    d="M9.55 17.575q-.2 0-.375-.062a.9.9 0 0 1-.325-.213L4.55 13q-.274-.274-.262-.713.012-.437.287-.712a.95.95 0 0 1 .7-.275q.425 0 .7.275L9.55 15.15l8.475-8.475q.274-.275.713-.275.437 0 .712.275.275.274.275.713 0 .437-.275.712l-9.2 9.2q-.15.15-.325.212a1.1 1.1 0 0 1-.375.063"
-                  />
-                </svg>
+                  <svg
+                    aria-hidden="true"
+                    fill="currentColor"
+                    height="1em"
+                    viewBox="0 0 24 24"
+                    width="1em"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M9.55 17.575q-.2 0-.375-.062a.9.9 0 0 1-.325-.213L4.55 13q-.274-.274-.262-.713.012-.437.287-.712a.95.95 0 0 1 .7-.275q.425 0 .7.275L9.55 15.15l8.475-8.475q.274-.275.713-.275.437 0 .712.275.275.274.275.713 0 .437-.275.712l-9.2 9.2q-.15.15-.325.212a1.1 1.1 0 0 1-.375.063"
+                    />
+                  </svg>
+                </div>
+              </div>
+            </div>
+            <div
+              class="_inline-field-body_1o4d9_39"
+            >
+              <div
+                class="Flex-module_flex"
+                style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: center; --mx-flex-justify: start; --mx-flex-gap: var(--cpd-space-2x); --mx-flex-wrap: wrap;"
+              >
+                <label
+                  class="_label_1o4d9_60"
+                  for="react-use-id-1-capability-2-0"
+                >
+                  Send text messages as you in this room
+                </label>
               </div>
             </div>
           </div>
           <div
-            class="_inline-field-body_1o4d9_39"
+            class="_inline-field_1o4d9_33 WidgetCapabilitiesPromptView-module_fieldName"
           >
-            <label
-              class="_label_1o4d9_60"
-              for="react-use-id-1-capability-2"
+            <div
+              class="_inline-field-control_1o4d9_45"
             >
-              See 
-              <strong>
-                org.example.state
-              </strong>
-               events posted to this room
-            </label>
-            <span
-              class="_message_1o4d9_86 _help-message_1o4d9_92"
-              id="react-use-id-1-capability-2-description"
+              <div
+                class="_container_153f2_10"
+              >
+                <input
+                  checked=""
+                  class="_input_153f2_18"
+                  id="react-use-id-1-capability-2-1"
+                  type="checkbox"
+                />
+                <div
+                  class="_ui_153f2_19"
+                >
+                  <svg
+                    aria-hidden="true"
+                    fill="currentColor"
+                    height="1em"
+                    viewBox="0 0 24 24"
+                    width="1em"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M9.55 17.575q-.2 0-.375-.062a.9.9 0 0 1-.325-.213L4.55 13q-.274-.274-.262-.713.012-.437.287-.712a.95.95 0 0 1 .7-.275q.425 0 .7.275L9.55 15.15l8.475-8.475q.274-.275.713-.275.437 0 .712.275.275.274.275.713 0 .437-.275.712l-9.2 9.2q-.15.15-.325.212a1.1 1.1 0 0 1-.375.063"
+                    />
+                  </svg>
+                </div>
+              </div>
+            </div>
+            <div
+              class="_inline-field-body_1o4d9_39"
             >
-              with state key 
-              <code>
-                @alice:example.com
-              </code>
-            </span>
+              <div
+                class="Flex-module_flex"
+                style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: center; --mx-flex-justify: start; --mx-flex-gap: var(--cpd-space-2x); --mx-flex-wrap: wrap;"
+              >
+                <label
+                  class="_label_1o4d9_60"
+                  for="react-use-id-1-capability-2-1"
+                >
+                  See messages posted to this room
+                </label>
+              </div>
+            </div>
           </div>
         </div>
         <div
-          class="_inline-field_1o4d9_33 WidgetCapabilitiesPromptView-module_fieldName"
+          aria-describedby="react-use-id-1-group-3-description"
+          aria-labelledby="react-use-id-1-group-3"
+          class="Flex-module_flex"
+          role="group"
+          style="--mx-flex-display: flex; --mx-flex-direction: column; --mx-flex-align: start; --mx-flex-justify: start; --mx-flex-gap: var(--cpd-space-4x); --mx-flex-wrap: nowrap;"
         >
           <div
-            class="_inline-field-control_1o4d9_45"
+            class="Flex-module_flex"
+            style="--mx-flex-display: flex; --mx-flex-direction: column; --mx-flex-align: start; --mx-flex-justify: start; --mx-flex-gap: var(--cpd-space-1x); --mx-flex-wrap: nowrap;"
+          >
+            <h2
+              class="_typography_6v6n8_153 _font-body-sm-semibold_6v6n8_36 WidgetCapabilitiesPromptView-module_groupHeading"
+              id="react-use-id-1-group-3"
+            >
+              Other
+            </h2>
+            <p
+              class="_typography_6v6n8_153 _font-body-sm-regular_6v6n8_31 WidgetCapabilitiesPromptView-module_groupDescription"
+              id="react-use-id-1-group-3-description"
+            >
+              Element cannot determine the sensitivity of the following actions.
+            </p>
+          </div>
+          <div
+            class="_inline-field_1o4d9_33 WidgetCapabilitiesPromptView-module_fieldName"
           >
             <div
-              class="_container_153f2_10"
+              class="_inline-field-control_1o4d9_45"
             >
-              <input
-                checked=""
-                class="_input_153f2_18"
-                id="react-use-id-1-capability-3"
-                type="checkbox"
-              />
               <div
-                class="_ui_153f2_19"
+                class="_container_153f2_10"
               >
-                <svg
-                  aria-hidden="true"
-                  fill="currentColor"
-                  height="1em"
-                  viewBox="0 0 24 24"
-                  width="1em"
-                  xmlns="http://www.w3.org/2000/svg"
+                <input
+                  checked=""
+                  class="_input_153f2_18"
+                  id="react-use-id-1-capability-3-0"
+                  type="checkbox"
+                />
+                <div
+                  class="_ui_153f2_19"
                 >
-                  <path
-                    d="M9.55 17.575q-.2 0-.375-.062a.9.9 0 0 1-.325-.213L4.55 13q-.274-.274-.262-.713.012-.437.287-.712a.95.95 0 0 1 .7-.275q.425 0 .7.275L9.55 15.15l8.475-8.475q.274-.275.713-.275.437 0 .712.275.275.274.275.713 0 .437-.275.712l-9.2 9.2q-.15.15-.325.212a1.1 1.1 0 0 1-.375.063"
-                  />
-                </svg>
+                  <svg
+                    aria-hidden="true"
+                    fill="currentColor"
+                    height="1em"
+                    viewBox="0 0 24 24"
+                    width="1em"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M9.55 17.575q-.2 0-.375-.062a.9.9 0 0 1-.325-.213L4.55 13q-.274-.274-.262-.713.012-.437.287-.712a.95.95 0 0 1 .7-.275q.425 0 .7.275L9.55 15.15l8.475-8.475q.274-.275.713-.275.437 0 .712.275.275.274.275.713 0 .437-.275.712l-9.2 9.2q-.15.15-.325.212a1.1 1.1 0 0 1-.375.063"
+                    />
+                  </svg>
+                </div>
+              </div>
+            </div>
+            <div
+              class="_inline-field-body_1o4d9_39"
+            >
+              <div
+                class="Flex-module_flex"
+                style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: center; --mx-flex-justify: start; --mx-flex-gap: var(--cpd-space-2x); --mx-flex-wrap: wrap;"
+              >
+                <label
+                  class="_label_1o4d9_60"
+                  for="react-use-id-1-capability-3-0"
+                >
+                  Send 
+                  <strong>
+                    net.widget_echo
+                  </strong>
+                   events as you in this room
+                </label>
               </div>
             </div>
           </div>
           <div
-            class="_inline-field-body_1o4d9_39"
+            class="_inline-field_1o4d9_33 WidgetCapabilitiesPromptView-module_fieldName"
           >
-            <label
-              class="_label_1o4d9_60"
-              for="react-use-id-1-capability-3"
+            <div
+              class="_inline-field-control_1o4d9_45"
             >
-              The above, but in any room you are joined or invited to as well
-            </label>
+              <div
+                class="_container_153f2_10"
+              >
+                <input
+                  aria-describedby="react-use-id-1-capability-3-1-description"
+                  checked=""
+                  class="_input_153f2_18"
+                  id="react-use-id-1-capability-3-1"
+                  type="checkbox"
+                />
+                <div
+                  class="_ui_153f2_19"
+                >
+                  <svg
+                    aria-hidden="true"
+                    fill="currentColor"
+                    height="1em"
+                    viewBox="0 0 24 24"
+                    width="1em"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M9.55 17.575q-.2 0-.375-.062a.9.9 0 0 1-.325-.213L4.55 13q-.274-.274-.262-.713.012-.437.287-.712a.95.95 0 0 1 .7-.275q.425 0 .7.275L9.55 15.15l8.475-8.475q.274-.275.713-.275.437 0 .712.275.275.274.275.713 0 .437-.275.712l-9.2 9.2q-.15.15-.325.212a1.1 1.1 0 0 1-.375.063"
+                    />
+                  </svg>
+                </div>
+              </div>
+            </div>
+            <div
+              class="_inline-field-body_1o4d9_39"
+            >
+              <div
+                class="Flex-module_flex"
+                style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: center; --mx-flex-justify: start; --mx-flex-gap: var(--cpd-space-2x); --mx-flex-wrap: wrap;"
+              >
+                <label
+                  class="_label_1o4d9_60"
+                  for="react-use-id-1-capability-3-1"
+                >
+                  See 
+                  <strong>
+                    org.example.state
+                  </strong>
+                   events posted to this room
+                </label>
+              </div>
+              <span
+                class="_message_1o4d9_86 _help-message_1o4d9_92"
+                id="react-use-id-1-capability-3-1-description"
+              >
+                with state key 
+                <code>
+                  @alice:example.com
+                </code>
+              </span>
+            </div>
           </div>
         </div>
       </div>

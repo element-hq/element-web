@@ -7,14 +7,22 @@
 
 import {
     BaseViewModel,
+    CapabilityGroup,
     type WidgetCapabilitiesPromptCapability,
+    type WidgetCapabilitiesPromptGroup,
     type WidgetCapabilitiesPromptViewSnapshot,
     type WidgetCapabilitiesPromptViewModel as WidgetCapabilitiesPromptViewModelInterface,
 } from "@element-hq/web-shared-components";
-import { type Capability, isTimelineCapability, type WidgetKind } from "matrix-widget-api";
+import { type Capability, type WidgetKind } from "matrix-widget-api";
 import { lexicographicCompare } from "matrix-js-sdk/src/utils";
 
+import SdkConfig from "../../SdkConfig";
 import { type CapabilityLimitedMatrixClient, CapabilityText } from "../../widgets/CapabilityText";
+import {
+    type CapabilityClassification,
+    CapabilityRisk,
+    classifyCapability,
+} from "../../widgets/CapabilityClassification";
 
 /** The user's answer to the widget capabilities prompt. */
 export interface WidgetCapabilitiesPromptResult {
@@ -43,17 +51,49 @@ interface WidgetCapabilitiesPromptViewModelProps {
     client: CapabilityLimitedMatrixClient;
 }
 
+/** The order used to break ties between equally risky groups. */
+const GROUP_ORDER = Object.values(CapabilityGroup);
+
+type ClassifiedCapability = CapabilityClassification & { id: Capability };
+
+/** Order capabilities riskiest first, then by group, then alphabetically. */
+function compareCapabilities(a: ClassifiedCapability, b: ClassifiedCapability): number {
+    return (
+        b.risk - a.risk ||
+        GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group) ||
+        lexicographicCompare(a.id, b.id)
+    );
+}
+
 /**
- * Order capabilities with timeline capabilities last, then alphabetically. The text for a timeline capability
- * ("The above, but in …") refers to the capabilities listed before it.
+ * Group the requested capabilities, riskiest first both within and between groups.
  */
-function compareCapabilities(capA: Capability, capB: Capability): number {
-    const isTimelineA = isTimelineCapability(capA);
-    const isTimelineB = isTimelineCapability(capB);
-    if (isTimelineA !== isTimelineB) {
-        return isTimelineA ? 1 : -1;
+function buildGroups({
+    requestedCapabilities,
+    widgetKind,
+    client,
+}: WidgetCapabilitiesPromptViewModelProps): WidgetCapabilitiesPromptGroup[] {
+    const classified = [...requestedCapabilities]
+        .map((id): ClassifiedCapability => ({ id, ...classifyCapability(id) }))
+        .sort(compareCapabilities);
+
+    // The list is sorted riskiest first, so each group is added when its riskiest capability is reached. That
+    // orders the groups by their riskiest capability, and keeps each group's own capabilities in order.
+    const groups = new Map<CapabilityGroup, WidgetCapabilitiesPromptCapability[]>();
+    for (const { id, group, risk } of classified) {
+        const text = CapabilityText.for(id, widgetKind, client);
+        const capabilities = groups.get(group) ?? [];
+        capabilities.push({
+            id,
+            label: text.primary,
+            description: text.byline ?? undefined,
+            highRisk: risk === CapabilityRisk.High,
+            approved: true,
+        });
+        groups.set(group, capabilities);
     }
-    return lexicographicCompare(capA, capB);
+
+    return [...groups].map(([id, capabilities]) => ({ id, capabilities }));
 }
 
 /**
@@ -65,20 +105,17 @@ export class WidgetCapabilitiesPromptViewModel
     implements WidgetCapabilitiesPromptViewModelInterface
 {
     public constructor(props: WidgetCapabilitiesPromptViewModelProps) {
-        const capabilities = [...props.requestedCapabilities]
-            .sort(compareCapabilities)
-            .map((id): WidgetCapabilitiesPromptCapability => {
-                const text = CapabilityText.for(id, props.widgetKind, props.client);
-                return { id, label: text.primary, description: text.byline ?? undefined, approved: true };
-            });
-        super(props, { capabilities, rememberSelection: true });
+        super(props, { groups: buildGroups(props), rememberSelection: true, brand: SdkConfig.get().brand });
     }
 
     public toggleCapability = (id: string): void => {
         this.snapshot.merge({
-            capabilities: this.snapshot.current.capabilities.map((capability) =>
-                capability.id === id ? { ...capability, approved: !capability.approved } : capability,
-            ),
+            groups: this.snapshot.current.groups.map((group) => ({
+                ...group,
+                capabilities: group.capabilities.map((capability) =>
+                    capability.id === id ? { ...capability, approved: !capability.approved } : capability,
+                ),
+            })),
         });
     };
 
@@ -87,7 +124,10 @@ export class WidgetCapabilitiesPromptViewModel
     };
 
     public approve = (): void => {
-        const approved = this.snapshot.current.capabilities.filter((c) => c.approved).map((c) => c.id);
+        const approved = this.snapshot.current.groups
+            .flatMap((group) => group.capabilities)
+            .filter((c) => c.approved)
+            .map((c) => c.id);
         this.finish(approved);
     };
 
