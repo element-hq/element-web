@@ -45,6 +45,9 @@ function layerCssAssets(): Plugin {
     };
 }
 
+/** The `declare global` block from src/@types/i18n.d.ts, as unplugin-dts appends it to the bundled typings. */
+const TRANSLATION_KEY_GLOBAL = /\n+declare global \{\s*type TranslationKey = [^}]*\}\n?/;
+
 export default defineConfig({
     build: {
         lib: {
@@ -120,13 +123,15 @@ export default defineConfig({
                 "src/**/*.stories.{ts,tsx}",
                 // Test helpers, including their vitest module augmentations, are not part of the package.
                 "src/test/**",
-                // Our global TranslationKey is internal: the published typings reference TranslationKey as a free
-                // global that each consumer declares. Since unplugin-dts 1.1, hand-written .d.ts files are processed
-                // when bundleTypes is set, and their `declare global` blocks get appended to the bundle without
-                // their imports, which breaks consumers' type checks.
-                "src/@types/i18n.d.ts",
             ],
             copyDtsFiles: false,
+            // Our global TranslationKey is internal: the published typings reference TranslationKey as a free
+            // global that each consumer declares. src/@types/i18n.d.ts has to stay in the build so the types
+            // check, but since unplugin-dts 1.1 its `declare global` block gets appended to the bundle without
+            // its imports, which breaks consumers' type checks. Remove it from the written files.
+            beforeWriteFile: (_filePath, content) => ({
+                content: content.replace(TRANSLATION_KEY_GLOBAL, "\n"),
+            }),
         }),
     ],
 });

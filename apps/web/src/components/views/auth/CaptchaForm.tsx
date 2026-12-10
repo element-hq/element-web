@@ -78,8 +78,8 @@ export default class CaptchaForm extends React.Component<ICaptchaFormProps, ICap
     private isRecaptchaReady(): boolean {
         return (
             typeof window !== "undefined" &&
-            typeof global.grecaptcha !== "undefined" &&
-            typeof global.grecaptcha.render === "function"
+            typeof window.grecaptcha !== "undefined" &&
+            typeof window.grecaptcha.render === "function"
         );
     }
 
@@ -96,7 +96,7 @@ export default class CaptchaForm extends React.Component<ICaptchaFormProps, ICap
         }
 
         logger.info(`Rendering to ${divId}`);
-        this.captchaWidgetId = global.grecaptcha?.render(divId, {
+        this.captchaWidgetId = window.grecaptcha?.render(divId, {
             sitekey: publicKey,
             callback: this.props.onCaptchaResponse,
         });
@@ -104,7 +104,7 @@ export default class CaptchaForm extends React.Component<ICaptchaFormProps, ICap
 
     private resetRecaptcha(): void {
         if (this.captchaWidgetId) {
-            global?.grecaptcha?.reset(this.captchaWidgetId);
+            window.grecaptcha?.reset(this.captchaWidgetId);
         }
     }
 

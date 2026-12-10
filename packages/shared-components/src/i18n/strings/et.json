@@ -3,6 +3,7 @@
         "seek_bar_label": "Heli kerimisriba"
     },
     "action": {
+        "approve": "Nõustu",
         "back": "Tagasi",
         "cancel": "Katkesta",
         "click": "Vali",
@@ -20,11 +21,13 @@
         "new_room": "Uus jututuba",
         "new_section": "Uus jaotis",
         "new_video_room": "Uus videotuba",
+        "next": "Järgmine",
         "no": "Ei",
         "open_menu": "Ava menüü",
         "pause": "Peata",
         "pin": "Tõste esile",
         "play": "Esita",
+        "previous": "Eelmine",
         "react": "Reageeri",
         "remove": "Eemalda",
         "remove_this_device": "Eemalda see seade",
@@ -49,13 +52,14 @@
         "url_preview": {
             "clear_all": "Eemalda kõik",
             "collapse": "Klõpsa võrguaadresside eelvaated kokku",
-            "failed": "Eelvaate laadimine ei õnnestunud",
+            "failed": "Ühtegi eelvaadet pole saadaval",
             "loading": "Laadin eelvaadet…",
             "n_links": {
                 "one": "%(count)s link",
                 "other": "%(count)s linki"
             },
-            "remove": "Eemalda võrguaadressi eelvaade"
+            "remove": "Eemalda eelvaade",
+            "show_fewer": "Näita vähem eelvaateid"
         }
     },
     "devtools": {
@@ -281,6 +285,7 @@
             "be_right_back": "Tulen kohe tagasi",
             "choose_emoji": "Vali emoji",
             "custom": "Kohandatud…",
+            "custom_status_placeholder": "Olek võrgus (nõutav)",
             "focus_time": "Keskendumisaeg",
             "in_a_meeting": "Koosolekul",
             "on_the_road": "Olen liikumises",
@@ -427,6 +432,11 @@
         }
     },
     "widget": {
+        "capabilities_dialog": {
+            "content_starting_text": "See vidin sooviks:",
+            "decline_all_permission": "Keeldu kõigist",
+            "remember_selection": "Jäta meelde minu valik selle vidina kohta"
+        },
         "context_menu": {
             "move_left": "Liigu vasakule",
             "move_right": "Liigu paremale",

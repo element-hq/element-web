@@ -14,11 +14,10 @@ import { mkEvent, mkMessage, mkSpace, mkStubRoom, stubClient, upsertRoomStateEve
 
 import type { MatrixClient } from "matrix-js-sdk/src/matrix";
 import type { RoomNotificationState } from "../notifications/RoomNotificationState";
-import {
+import RoomListStoreV3, {
     LISTS_UPDATE_EVENT,
     ROOM_TAGGED_EVENT,
     SECTION_CREATED_EVENT,
-    RoomListStoreV3Class,
     type Section,
 } from "./RoomListStoreV3";
 import * as sectionModule from "./section";
@@ -44,8 +43,9 @@ import { UPDATE_EVENT } from "../AsyncStore.ts";
 
 describe("RoomListStoreV3", () => {
     /** Creates a store which is destroyed when the test finishes, so stores do not pile up across tests. */
-    function createStore(): RoomListStoreV3Class {
-        const store = new RoomListStoreV3Class(dispatcher);
+    function createStore(): RoomListStoreV3 {
+        // The tests mock the stores of the global context, such as its space store
+        const store = new RoomListStoreV3(dispatcher, SDKContextClass.instance);
         onTestFinished(() => store.destroy());
         return store;
     }

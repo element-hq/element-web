@@ -71,7 +71,7 @@ jobs:
             - name: Checkout code
               uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
               with:
-                  repository: element-hq/element-web
+                  repository: ${{ (github.repository == 'element-hq/element-web-private' && github.repository) || 'element-hq/element-web' }}
                   persist-credentials: false
 
             - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
@@ -155,7 +155,7 @@ jobs:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
               with:
                   persist-credentials: false
-                  repository: element-hq/element-web
+                  repository: ${{ (github.repository == 'element-hq/element-web-private' && github.repository) || 'element-hq/element-web' }}
 
             - name: 📥 Download artifact
               uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
@@ -172,7 +172,7 @@ jobs:
                   require-lockfile: true
 
             - name: Setup playwright
-              uses: ./.github/actions/setup-playwright
+              uses: $/.github/actions/setup-playwright
               with:
                   needs-webkit: ${{ matrix.project == 'WebKit' }}
                   write-cache: ${{ github.event_name != 'pull_request' && github.event_name != 'merge_group' }}
@@ -206,7 +206,7 @@ jobs:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
               with:
                   persist-credentials: false
-                  repository: element-hq/element-web
+                  repository: ${{ (github.repository == 'element-hq/element-web-private' && github.repository) || 'element-hq/element-web' }}
 
             - name: 📥 Download artifact
               uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
@@ -223,7 +223,7 @@ jobs:
                   require-lockfile: true
 
             - name: Setup playwright
-              uses: ./.github/actions/setup-playwright
+              uses: $/.github/actions/setup-playwright
               with:
                   needs-webkit: false
                   write-cache: ${{ github.event_name != 'pull_request' && github.event_name != 'merge_group' }}
@@ -245,7 +245,7 @@ jobs:
 
     prepare_ed:
         name: "Prepare Element Desktop"
-        uses: ./.github/workflows/build_desktop_prepare.yaml
+        uses: $/.github/workflows/build_desktop_prepare.yaml
         needs: prepare
         if: needs.prepare.outputs.skip == 'false' && inputs.skip-desktop != true
         permissions:
@@ -258,7 +258,7 @@ jobs:
     build_ed_windows:
         needs: [prepare, prepare_ed]
         name: "Desktop Windows"
-        uses: ./.github/workflows/build_desktop_windows.yaml
+        uses: $/.github/workflows/build_desktop_windows.yaml
         # Skip Windows builds on PRs, as the Linux amd64 build is enough of a smoke test and includes the screenshot tests
         if: needs.prepare.outputs.run-all-desktop == 'true'
         strategy:
@@ -271,7 +271,7 @@ jobs:
     build_ed_linux:
         needs: [prepare, prepare_ed]
         name: "Desktop Linux"
-        uses: ./.github/workflows/build_desktop_linux.yaml
+        uses: $/.github/workflows/build_desktop_linux.yaml
         strategy:
             matrix:
                 arch: [amd64, arm64]
@@ -288,7 +288,7 @@ jobs:
     build_ed_macos:
         needs: [prepare, prepare_ed]
         name: "Desktop macOS"
-        uses: ./.github/workflows/build_desktop_macos.yaml
+        uses: $/.github/workflows/build_desktop_macos.yaml
         # Skip macOS builds on PRs, as the Linux amd64 build is enough of a smoke test and includes the screenshot tests
         # and we have a very low limit of concurrent macos runners (5) across the Github org.
         if: needs.prepare.outputs.run-all-desktop == 'true'
@@ -315,7 +315,7 @@ jobs:
               if: needs.prepare.outputs.skip == 'false'
               with:
                   persist-credentials: false
-                  repository: element-hq/element-web
+                  repository: ${{ (github.repository == 'element-hq/element-web-private' && github.repository) || 'element-hq/element-web' }}
 
             - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
               if: needs.prepare.outputs.skip == 'false'

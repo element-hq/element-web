@@ -20,7 +20,6 @@
         "add": "Hinzufügen",
         "add_existing_room": "Vorhandenen Chat hinzufügen",
         "apply": "Anwenden",
-        "approve": "Genehmigen",
         "ask_to_join": "Beitritt anfragen",
         "back": "Zurück",
         "call": "Anrufen",
@@ -4041,9 +4040,6 @@
     "widget": {
         "added_by": "Widget hinzugefügt von",
         "capabilities_dialog": {
-            "content_starting_text": "Dieses Widget würde gerne:",
-            "decline_all_permission": "Alles ablehnen",
-            "remember_Selection": "Speichere meine Auswahl für dieses Widget",
             "title": "Rechte für das Widget genehmigen"
         },
         "capability": {

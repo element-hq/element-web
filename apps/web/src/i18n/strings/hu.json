@@ -20,7 +20,6 @@
         "add": "Hozzáadás",
         "add_existing_room": "Létező szoba hozzáadása",
         "apply": "Alkalmaz",
-        "approve": "Engedélyezés",
         "ask_to_join": "Csatlakozási kérés",
         "back": "Vissza",
         "call": "Hívás",
@@ -4020,9 +4019,6 @@
     "widget": {
         "added_by": "A kisalkalmazást hozzáadta",
         "capabilities_dialog": {
-            "content_starting_text": "A kisalkalmazás ezeket szeretné:",
-            "decline_all_permission": "Összes elutasítása",
-            "remember_Selection": "A döntés megjegyzése ehhez a kisalkalmazáshoz",
             "title": "Kisalkalmazás-engedélyek elfogadása"
         },
         "capability": {

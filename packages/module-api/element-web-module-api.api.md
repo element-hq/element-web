@@ -169,6 +169,7 @@ export interface CustomComponentsApi {
     registerLoginComponent(renderer: CustomLoginRenderFunction): void;
     registerMessageRenderer(eventTypeOrFilter: string | ((mxEvent: MatrixEvent) => boolean), renderer: CustomMessageRenderFunction, hints?: CustomMessageRenderHints): void;
     registerRoomPreviewBar(renderer: CustomRoomPreviewBarRenderFunction): void;
+    registerUserNameDecoration(renderer: CustomUserNameDecorationRenderFunction): void;
 }
 
 // @alpha
@@ -243,6 +244,14 @@ export type CustomRoomPreviewBarComponentProps = {
 export type CustomRoomPreviewBarRenderFunction = (
 props: CustomRoomPreviewBarComponentProps,
 originalComponent: (props: CustomRoomPreviewBarComponentProps) => JSX.Element) => JSX.Element;
+
+// @alpha
+export type CustomUserNameDecorationProps = {
+    userId: string;
+};
+
+// @alpha
+export type CustomUserNameDecorationRenderFunction = (props: CustomUserNameDecorationProps) => JSX.Element | null;
 
 // @public
 export interface DialogApiExtension {
@@ -591,11 +600,27 @@ export const enum UIComponent {
 
 // @alpha
 export interface UrlPreviewApi {
+    registerPreviewExtensionsHandler(handlerName: string, handler: UrlPreviewExtensionHandler): void;
     registerPreviewHandler(regex: RegExp, handler: UrlPreviewHandler): void;
 }
 
+// @alpha
+export type UrlPreviewExtensionButton = {
+    icon: JSX.Element;
+    onClick: () => void;
+    label: string;
+};
+
 // Warning: (ae-forgotten-export) The symbol "UrlPreview" needs to be exported by the entry point index.d.ts
 //
+// @alpha
+export type UrlPreviewExtensionHandler = (preview: UrlPreview, mxEvent?: MatrixEvent) => Promise<UrlPreviewExtensions | null>;
+
+// @alpha
+export type UrlPreviewExtensions = {
+    buttons?: UrlPreviewExtensionButton[];
+};
+
 // @alpha
 export type UrlPreviewHandler = (url: string, mxEvent?: MatrixEvent) => Promise<UrlPreview | null>;
 

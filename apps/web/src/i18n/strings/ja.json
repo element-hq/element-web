@@ -17,7 +17,6 @@
         "add": "追加",
         "add_existing_room": "既存のルームを追加",
         "apply": "適用",
-        "approve": "同意",
         "back": "戻る",
         "call": "通話",
         "cancel": "キャンセル",
@@ -3013,9 +3012,6 @@
     "widget": {
         "added_by": "ウィジェットの追加者",
         "capabilities_dialog": {
-            "content_starting_text": "ウィジェットによる要求：",
-            "decline_all_permission": "全て拒否",
-            "remember_Selection": "このウィジェットに関する選択を記憶",
             "title": "ウィジェットの権限を承認"
         },
         "capability": {

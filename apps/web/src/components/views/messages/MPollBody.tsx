@@ -285,11 +285,9 @@ export default class MPollBody extends React.Component<IBodyProps, IState> {
         );
         let newSelected = this.state.selected;
 
-        if (newEvents.length > 0) {
-            for (const mxEvent of newEvents) {
-                if (mxEvent.getSender() === this.context.getUserId()) {
-                    newSelected = null;
-                }
+        for (const mxEvent of newEvents) {
+            if (mxEvent.getSender() === this.context.getUserId()) {
+                newSelected = null;
             }
         }
         const newEventIds = newEvents.map((mxEvent: MatrixEvent) => mxEvent.getId()!);

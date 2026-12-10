@@ -21,7 +21,6 @@
         "io.element.e2ee_forced.public": false,
         "io.element.e2ee_forced.private": false,
         "io.element.e2ee_forced.trusted_private": false,
-        "org.matrix.msc3026.busy_presence": false,
         "org.matrix.msc2285.stable": true,
         "org.matrix.msc3827.stable": true,
         "org.matrix.msc2716": false,

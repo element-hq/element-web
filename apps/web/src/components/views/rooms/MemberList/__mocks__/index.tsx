@@ -164,7 +164,6 @@ function createReRenderFunction(client: MatrixClient, memberListRoom: Room): Ren
         await act(async () => {
             //@ts-ignore
             client.emit(RoomStateEvent.Events, {
-                //@ts-ignore
                 getType: () => EventType.RoomThirdPartyInvite,
                 getRoomId: () => memberListRoom.roomId,
             });

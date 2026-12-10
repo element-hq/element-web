@@ -29,6 +29,7 @@ test.describe("Create Room", () => {
             await dialog.getByRole("textbox", { name: "Topic" }).fill(topic);
             // Change room to public
             await dialog.getByRole("button", { name: "Room visibility" }).click();
+            await expect(dialog.getByRole("listbox")).toMatchScreenshot("create-room-visibility-options.png");
             await dialog.getByRole("option", { name: "Public room" }).click();
             // Fill room address
             await dialog.getByRole("textbox", { name: "Room address" }).fill("test-create-room-standard");
