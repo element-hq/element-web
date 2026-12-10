@@ -297,12 +297,10 @@ export class Playback extends EventEmitter implements IDestroyable, PlaybackInte
         if (this.state === PlaybackState.Stopped) {
             this.disconnectSource();
             this.makeNewSourceBuffer();
-            if (this.element) {
-                if (!(await this.finishUnlessDestroyed(this.element.play()))) return;
-            } else {
-                (this.source as AudioBufferSourceNode).start();
-            }
+            if (!this.element) (this.source as AudioBufferSourceNode).start();
         }
+        // The media element is paused by pause(), and by skipTo() before the first play
+        if (this.element && !(await this.finishUnlessDestroyed(this.element.play()))) return;
 
         // We use the context suspend/resume functions because it allows us to pause a source
         // node, but that still doesn't help us when the source node runs out (see above).
@@ -336,6 +334,8 @@ export class Playback extends EventEmitter implements IDestroyable, PlaybackInte
     }
 
     public async pause(): Promise<void> {
+        // Suspending the context does not stop the media element, it would keep moving forward
+        this.element?.pause();
         await this.context.suspend();
         this.emit(PlaybackState.Paused);
     }

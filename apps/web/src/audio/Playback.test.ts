@@ -414,6 +414,27 @@ describe("Playback", () => {
             expect(playback.durationSeconds).toEqual(expected);
         });
 
+        it("pauses the media element and plays it again after a seek", async () => {
+            const playback = new Playback(largeBuffer());
+            await playback.prepare();
+
+            // A seek before the first play leaves the playback paused, not stopped
+            await playback.skipTo(10);
+            expect(playback.currentState).toEqual(PlaybackState.Paused);
+            expect(element.currentTime).toEqual(10);
+            expect(element.play).not.toHaveBeenCalled();
+
+            await playback.play();
+            expect(element.play).toHaveBeenCalledTimes(1);
+
+            element.pause.mockClear();
+            await playback.pause();
+            expect(element.pause).toHaveBeenCalled();
+
+            await playback.play();
+            expect(element.play).toHaveBeenCalledTimes(2);
+        });
+
         it("stops preparing when destroyed while the media element is loading", async () => {
             element.loadResult = "pending";
             const playback = new Playback(largeBuffer());
