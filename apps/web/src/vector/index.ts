@@ -26,9 +26,6 @@ import "../../res/css/_index.pcss";
 // eslint-disable-next-line @typescript-eslint/no-require-imports,import/no-commonjs,unicorn/prefer-module
 require("katex/dist/katex.css");
 
-// eslint-disable-next-line @typescript-eslint/no-require-imports,import/no-commonjs,unicorn/prefer-module
-require("./localstorage-fix");
-
 // Patch a fake window.TouchEvent for re-resizable's unguarded `instanceof TouchEvent`.
 polyfillTouchEvent();
 
