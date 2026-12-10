@@ -177,11 +177,12 @@ describe("WebPlatform", () => {
         });
 
         it("requests notification permissions and returns result", async () => {
-            mockNotification.requestPermission.mockImplementation((callback) => callback("test"));
+            mockNotification.requestPermission.mockResolvedValue("granted");
 
             const platform = tearDownAfterTest(new WebPlatform());
             const result = await platform.requestNotificationPermission();
-            expect(result).toEqual("test");
+            expect(result).toEqual("granted");
+            expect(mockNotification.requestPermission).toHaveBeenCalledWith();
         });
     });
 
