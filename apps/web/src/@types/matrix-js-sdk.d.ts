@@ -72,7 +72,6 @@ declare module "matrix-js-sdk/src/types" {
         // Element settings account data events
         "im.vector.setting.breadcrumbs": { recent_rooms: string[] };
         "im.vector.setting.integration_provisioning": { enabled: boolean };
-        "im.vector.riot.breadcrumb_rooms": { rooms: string[] };
         "im.vector.web.settings": Record<string, any>;
 
         // URL preview account data event
