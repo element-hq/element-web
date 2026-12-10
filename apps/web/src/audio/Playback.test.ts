@@ -412,6 +412,11 @@ describe("Playback", () => {
             await playback.prepare();
 
             expect(playback.durationSeconds).toEqual(expected);
+
+            // The time moves forward whether the clock was given a duration or kept the one of the event
+            mockAudioContext.currentTime += 10;
+            expect(playback.timeSeconds).toEqual(10);
+            mockAudioContext.currentTime -= 10;
         });
 
         it("pauses the media element and plays it again after a seek", async () => {
