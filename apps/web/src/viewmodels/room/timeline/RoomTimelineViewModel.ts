@@ -368,6 +368,12 @@ export class RoomTimelineViewModel
     private frozenMarkerEventId: string | null = null;
 
     /**
+     * The frozen marker's `origin_server_ts` when the room does not have its event and it had
+     * to be fetched; see {@link getFrozenMarkerTs}. `ts` is unset until the fetch succeeds.
+     */
+    private fetchedMarkerTs: { eventId: string; ts?: number } | null = null;
+
+    /**
      * Count of new live messages that arrived since the user last reached the
      * visual bottom of the live timeline. Reset on `onAtBottomStateChange(true)`
      * when `atLiveEnd` is also true.
@@ -1279,8 +1285,9 @@ export class RoomTimelineViewModel
     /**
      * Derive whether the "Jump to unread" bar should be shown and in which direction.
      * - `"above"` — marker is above the visible start (or above the loaded window).
-     * - `"below"` — marker is below the visible end (within the loaded window).
-     * - `false`   — marker is visible, not set, or unreachable.
+     * - `"below"` — marker is below the visible end (or below the loaded window).
+     * - `false`   — marker is visible, not set, unreachable, or outside the loaded window
+     *   on a side that is not known yet (see {@link getFrozenMarkerTs}).
      *
      * The marker row may have been stripped from `items` by the trailing-strip
      * Driven by `frozenMarkerEventId` (the session-pinned snapshot), not the
@@ -1300,18 +1307,48 @@ export class RoomTimelineViewModel
                 // items — likely a filtered event. Don't show a misleading button.
                 return false;
             }
-            // Marker is genuinely outside the loaded window. Direction depends on
-            // which side has unloaded events. If forward pagination is possible,
-            // the marker is newer than our window (e.g. the user has back-paginated
-            // past the live edge and the marker fell off via window trimming):
-            // "below". Otherwise the marker is older than our window: "above".
-            if (this.timelineWindow.canPaginate(Direction.Forward)) return "below";
-            if (this.timelineWindow.canPaginate(Direction.Backward)) return "above";
-            return false;
+            // Marker is genuinely outside the loaded window. When the window reaches one
+            // end of the room the marker can only be on the other side.
+            const canPaginateForward = this.timelineWindow.canPaginate(Direction.Forward);
+            const canPaginateBackward = this.timelineWindow.canPaginate(Direction.Backward);
+            if (!canPaginateForward) return canPaginateBackward ? "above" : false;
+            if (!canPaginateBackward) return "below";
+            // With unloaded events on both sides, guess from `origin_server_ts`, as
+            // TimelinePanel.getReadMarkerPosition does.
+            const markerTs = this.getFrozenMarkerTs();
+            if (markerTs === undefined || events.length === 0) return false;
+            return markerTs < events[0].getTs() ? "above" : "below";
         }
         if (rmIdx < this.visibleStartArrayIndex) return "above";
         if (rmIdx > this.visibleEndArrayIndex) return "below";
         return false;
+    }
+
+    /**
+     * The `origin_server_ts` of the frozen marker's event, or `undefined` while it is not known.
+     * The room only has the event if one of its timelines has loaded it. Otherwise it is fetched
+     * once, and `canJumpToReadMarker` is recomputed when it arrives.
+     */
+    private getFrozenMarkerTs(): number | undefined {
+        const eventId = this.frozenMarkerEventId;
+        if (!eventId) return undefined;
+        const event = this.opts.room.findEventById(eventId);
+        if (event) return event.getTs();
+
+        if (this.fetchedMarkerTs?.eventId !== eventId) {
+            const fetched: { eventId: string; ts?: number } = { eventId };
+            this.fetchedMarkerTs = fetched;
+            this.opts.client.fetchRoomEvent(this.opts.room.roomId, eventId).then(
+                ({ origin_server_ts: ts }) => {
+                    fetched.ts = ts;
+                    if (this.isDisposed) return;
+                    const canJumpToReadMarker = this.computeCanJumpToReadMarker(this.snapshot.current.items);
+                    this.mergeSnapshot({ canJumpToReadMarker }, "marker-ts-fetched");
+                },
+                (e) => logger.warn(`[TimelineVM] could not fetch the read marker's event ${eventId}`, e),
+            );
+        }
+        return this.fetchedMarkerTs.ts;
     }
 
     /**
