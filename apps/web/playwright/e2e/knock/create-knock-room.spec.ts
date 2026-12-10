@@ -34,7 +34,7 @@ test.describe("Create Knock Room", () => {
         const roomId = await app.getCurrentRoomIdFromUrl();
 
         // Room should have a knock join rule
-        await waitForRoom(page, app.client, roomId, (room) => {
+        await waitForRoom(app.client, roomId, (room) => {
             const events = room.getLiveTimeline().getEvents();
             return events.some((e) => e.getType() === "m.room.join_rules" && e.getContent().join_rule === "knock");
         });
@@ -58,7 +58,7 @@ test.describe("Create Knock Room", () => {
         await settingsGroup.getByText("Ask to join").click();
 
         // Room should have a knock join rule
-        await waitForRoom(page, app.client, roomId, (room) => {
+        await waitForRoom(app.client, roomId, (room) => {
             const events = room.getLiveTimeline().getEvents();
             return events.some((e) => e.getType() === "m.room.join_rules" && e.getContent().join_rule === "knock");
         });
@@ -79,7 +79,7 @@ test.describe("Create Knock Room", () => {
         const roomId = await app.getCurrentRoomIdFromUrl();
 
         // Room should have a knock join rule
-        await waitForRoom(page, app.client, roomId, (room) => {
+        await waitForRoom(app.client, roomId, (room) => {
             const events = room.getLiveTimeline().getEvents();
             return events.some((e) => e.getType() === "m.room.join_rules" && e.getContent().join_rule === "knock");
         });

@@ -62,7 +62,7 @@ test.describe("Knock Into Room", () => {
         ).toBeVisible();
 
         // bot waits for knock request from Alice
-        await waitForRoom(page, bot, room.roomId, (room) => {
+        await waitForRoom(bot, room.roomId, (room) => {
             const events = room.getLiveTimeline().getEvents();
             return events.some(
                 (e) =>
@@ -105,7 +105,7 @@ test.describe("Knock Into Room", () => {
         await roomPreviewBar.getByRole("button", { name: "Request to join" }).click();
 
         // bot waits for knock request from Alice
-        await waitForRoom(page, bot, room.roomId, (room) => {
+        await waitForRoom(bot, room.roomId, (room) => {
             const events = room.getLiveTimeline().getEvents();
             return events.some(
                 (e) =>
@@ -151,7 +151,7 @@ test.describe("Knock Into Room", () => {
         ).toBeVisible();
 
         // bot waits for knock request from Alice
-        await waitForRoom(page, bot, room.roomId, (room) => {
+        await waitForRoom(bot, room.roomId, (room) => {
             const events = room.getLiveTimeline().getEvents();
             return events.some(
                 (e) =>
@@ -201,7 +201,7 @@ test.describe("Knock Into Room", () => {
         await roomPreviewBar.getByRole("button", { name: "Request to join" }).click();
 
         // bot waits for knock request from Alice
-        await waitForRoom(page, bot, room.roomId, (room) => {
+        await waitForRoom(bot, room.roomId, (room) => {
             const events = room.getLiveTimeline().getEvents();
             return events.some(
                 (e) =>
@@ -312,7 +312,7 @@ test.describe("Knock Into Room", () => {
         ).toBeVisible();
 
         // bot waits for knock request from Alice
-        await waitForRoom(page, bot, room.roomId, (room) => {
+        await waitForRoom(bot, room.roomId, (room) => {
             const events = room.getLiveTimeline().getEvents();
             return events.some(
                 (e) =>
