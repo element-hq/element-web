@@ -389,7 +389,7 @@ export async function setTheme(theme?: string): Promise<void> {
                 if (a == styleSheet) return;
                 a.disabled = true;
             });
-            const bodyStyles = global.getComputedStyle(document.body);
+            const bodyStyles = window.getComputedStyle(document.body);
             if (bodyStyles.backgroundColor) {
                 const metaElement = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!;
                 metaElement.content = bodyStyles.backgroundColor;

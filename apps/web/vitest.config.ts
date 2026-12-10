@@ -42,11 +42,6 @@ export default defineProject({
         alias: [
             { find: "test-utils-rtl", replacement: resolve("./src/test/test-utils/vitest-matrix-react") },
             { find: "test-utils", replacement: resolve("./src/test/test-utils") },
-            // Stub out workers as they do not play well under test
-            {
-                find: /.*workers\/(.+)Factory/,
-                replacement: resolve("./__mocks__/workerFactoryMock.js"),
-            },
             // Stub this out as we lack AudioWorkletProcessor in the test env
             {
                 find: "./recorderWorkletFactory",
