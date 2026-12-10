@@ -136,4 +136,11 @@ test.describe("HTML Export", () => {
             });
         },
     );
+
+    test("should render the export dialog", { tag: "@screenshot" }, async ({ page, app, room }) => {
+        await app.toggleRoomInfoPanel();
+        await page.getByRole("menuitem", { name: "Export Chat" }).click();
+
+        await expect(page.getByRole("dialog", { name: "Export Chat" })).toMatchScreenshot("export-dialog.png");
+    });
 });

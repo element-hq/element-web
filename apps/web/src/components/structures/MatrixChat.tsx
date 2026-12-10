@@ -17,6 +17,7 @@ import {
     MatrixEvent,
     MsgType,
     RestrictedAllowType,
+    type Room,
     type RoomType,
     SyncState,
     type SyncStateData,
@@ -557,7 +558,7 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
         const scamText = _t("console_scam_warning");
         const devText = _t("console_dev_note");
 
-        global.mx_rage_logger.bypassRageshake(
+        window.mx_rage_logger?.bypassRageshake(
             "log",
             `%c${waitText}\n%c${scamText}\n%c${devText}`,
             `font-size:${largeFontSize}; color:blue;`,
@@ -803,7 +804,7 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
                 break;
             }
             case Action.CreateRoom:
-                void this.createRoom(payload.public, payload.defaultName, payload.type);
+                void this.createRoom(payload.public, payload.defaultName, payload.type, payload.parent_space);
 
                 // View the welcome or home page if we need something to look at
                 this.viewSomethingBehindModal();
@@ -1199,11 +1200,17 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
         });
     }
 
-    private async createRoom(defaultPublic = false, defaultName?: string, type?: RoomType): Promise<void> {
+    private async createRoom(
+        defaultPublic = false,
+        defaultName?: string,
+        type?: RoomType,
+        parentSpace?: Room,
+    ): Promise<void> {
         const modal = Modal.createDialog(CreateRoomDialog, {
             type,
             defaultPublic,
             defaultName,
+            parentSpace,
         });
 
         const [shouldCreate, opts] = await modal.finished;

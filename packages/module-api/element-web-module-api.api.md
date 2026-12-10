@@ -104,6 +104,7 @@ export interface ClientApi {
     accountData: AccountDataApi;
     // @alpha
     readonly creationManagement: ClientCreationManagementApi;
+    getClientRequestApi(permittedOrigins: Set<string>): ClientRequestApi;
     getRoom: (id: string) => Room | null;
     // @alpha
     readonly toDevice: ToDeviceApi;
@@ -115,6 +116,11 @@ export interface ClientCreationManagementApi {
     // @deprecated
     setUserVerificationCaCertsPem(pem: string | null): void;
     setX509ClientInitOpts(opts: X509ClientInitOpts): void;
+}
+
+// @public
+export interface ClientRequestApi {
+    doAuthenticatedRequest(resource: URL | string, init?: RequestInit): Promise<Response>;
 }
 
 // @alpha
@@ -600,11 +606,27 @@ export const enum UIComponent {
 
 // @alpha
 export interface UrlPreviewApi {
+    registerPreviewExtensionsHandler(handlerName: string, handler: UrlPreviewExtensionHandler): void;
     registerPreviewHandler(regex: RegExp, handler: UrlPreviewHandler): void;
 }
 
+// @alpha
+export type UrlPreviewExtensionButton = {
+    icon: JSX.Element;
+    onClick: () => void;
+    label: string;
+};
+
 // Warning: (ae-forgotten-export) The symbol "UrlPreview" needs to be exported by the entry point index.d.ts
 //
+// @alpha
+export type UrlPreviewExtensionHandler = (preview: UrlPreview, mxEvent?: MatrixEvent) => Promise<UrlPreviewExtensions | null>;
+
+// @alpha
+export type UrlPreviewExtensions = {
+    buttons?: UrlPreviewExtensionButton[];
+};
+
 // @alpha
 export type UrlPreviewHandler = (url: string, mxEvent?: MatrixEvent) => Promise<UrlPreview | null>;
 

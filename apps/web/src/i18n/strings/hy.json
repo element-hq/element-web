@@ -20,7 +20,6 @@
         "add": "Ավելացնել",
         "add_existing_room": "Ավելացնել գոյություն ունեցող սենյակ",
         "apply": "Կիրառել",
-        "approve": "Հաստատել",
         "ask_to_join": "Խնդրել միանալ",
         "back": "Վերադառնալ",
         "call": "Զանգահարել",
@@ -3683,9 +3682,6 @@
     "widget": {
         "added_by": "Վիջեթը ավելացվել է",
         "capabilities_dialog": {
-            "content_starting_text": "Այս վիջեթը կցանկանար՝",
-            "decline_all_permission": "Մերժել բոլորը",
-            "remember_Selection": "Հիշեք իմ ընտրությունը այս վիջեթի համար",
             "title": "Հաստատել վիջեթի թույլտվությունները"
         },
         "capability": {

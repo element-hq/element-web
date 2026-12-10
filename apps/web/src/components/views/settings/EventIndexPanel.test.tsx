@@ -35,7 +35,6 @@ describe("<EventIndexPanel />", () => {
         vi.spyOn(SettingsStore, "getValueAt").mockReturnValue(false);
         vi.spyOn(SettingsStore, "setValue").mockClear();
 
-        // @ts-ignore private property
         EventIndexPeg.error = null;
     });
 
@@ -72,7 +71,6 @@ describe("<EventIndexPanel />", () => {
             vi.spyOn(EventIndexPeg, "platformHasSupport").mockReturnValue(true);
             vi.spyOn(SettingsStore, "getValueAt").mockReturnValue(true);
 
-            // @ts-ignore private property
             EventIndexPeg.error = new Error("Test error message");
         });
 

@@ -20,7 +20,6 @@
         "add": "Přidat",
         "add_existing_room": "Přidat existující místnost",
         "apply": "Použít",
-        "approve": "Schválit",
         "ask_to_join": "Požádat o vstup",
         "back": "Zpět",
         "call": "Hovor",
@@ -3879,9 +3878,6 @@
     "widget": {
         "added_by": "Widget přidal",
         "capabilities_dialog": {
-            "content_starting_text": "Tento widget by chtěl:",
-            "decline_all_permission": "Odmítnout vše",
-            "remember_Selection": "Zapamatovat si volbu pro tento widget",
             "title": "Schválit oprávnění widgetu"
         },
         "capability": {

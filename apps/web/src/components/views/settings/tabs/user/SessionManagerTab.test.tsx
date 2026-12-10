@@ -867,7 +867,6 @@ describe("<SessionManagerTab />", () => {
             });
             // @ts-ignore setup mock
             mockClient.store = {
-                // @ts-ignore setup mock
                 accountData: new Map([[mobileDeviceClientInfo.getType(), mobileDeviceClientInfo]]),
             };
 

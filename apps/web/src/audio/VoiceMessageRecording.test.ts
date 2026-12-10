@@ -157,7 +157,6 @@ describe("VoiceMessageRecording", () => {
                         uploadFileClient = matrixClient;
                         uploadFileRoomId = roomId;
                         uploadBlob = file;
-                        // @ts-ignore
                         return Promise.resolve({
                             url: uploadUrl,
                             file: encryptedFile,

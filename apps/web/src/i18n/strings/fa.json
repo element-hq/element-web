@@ -16,7 +16,6 @@
         "accept": "پذیرفتن",
         "add": "افزودن",
         "add_existing_room": "اضافه‌کردن اتاق موجود",
-        "approve": "تایید",
         "back": "بازگشت",
         "call": "تماس",
         "cancel": "لغو",
@@ -2105,9 +2104,6 @@
     "widget": {
         "added_by": "ابزارک اضافه شده توسط",
         "capabilities_dialog": {
-            "content_starting_text": "این ابزارک تمایل دارد:",
-            "decline_all_permission": "رد کردن همه",
-            "remember_Selection": "انتخاب من برای این ابزارک را بخاطر بسپار",
             "title": "دسترسی‌های ابزارک را تائید کنید"
         },
         "capability": {

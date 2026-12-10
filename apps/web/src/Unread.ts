@@ -6,7 +6,15 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
-import { M_BEACON, type Room, Thread, type MatrixEvent, EventType, type MatrixClient } from "matrix-js-sdk/src/matrix";
+import {
+    M_BEACON,
+    type Room,
+    Thread,
+    type MatrixEvent,
+    EventType,
+    type MatrixClient,
+    ReceiptType,
+} from "matrix-js-sdk/src/matrix";
 import { logger } from "matrix-js-sdk/src/logger";
 
 import shouldHideEvent from "./shouldHideEvent";
@@ -74,14 +82,21 @@ export function doesTimelineHaveUnreadMessages(room: Room, timeline: Array<Matri
         return !room.hasUserReadEvent(myUserId, latestImportantEventId);
     } else {
         // We couldn't find an important event to check - check the unimportant ones.
-        const earliestUnimportantEventId = timeline.at(0)?.getId();
-        if (!earliestUnimportantEventId) {
+        const earliestUnimportantEvent = timeline.at(0);
+        const earliestUnimportantEventId = earliestUnimportantEvent?.getId();
+        if (!earliestUnimportantEvent || !earliestUnimportantEventId) {
             // There are no events in this timeline - it is uninitialised, so we
             // consider it read
             return false;
         } else if (room.hasUserReadEvent(myUserId, earliestUnimportantEventId)) {
             // Some of the unimportant events are read, and there are no
             // important ones after them, so we've read everything.
+            return false;
+        } else if (hasMainTimelineReceiptSince(room, myUserId, earliestUnimportantEvent)) {
+            // The receipt points at an event we haven't loaded, so we can't
+            // find it in the timeline, but it was sent after the earliest event
+            // we have. Everything before that event has been read, and none of
+            // the events we have are important, so we've read everything.
             return false;
         } else {
             // We have events. and none of them are read.  We must guess that
@@ -123,6 +138,20 @@ export function doesRoomOrThreadHaveUnreadMessages(roomOrThread: Room | Thread):
     const room = roomOrThread instanceof Thread ? roomOrThread.room : roomOrThread;
     const events = roomOrThread instanceof Thread ? roomOrThread.timeline : room.getLiveTimeline().getEvents();
     return doesTimelineHaveUnreadMessages(room, events);
+}
+
+/**
+ * Whether the user has a public or private read receipt for the main timeline
+ * that was sent at or after the given event. Only used for events in the main
+ * timeline, because these receipts don't cover events in threads.
+ */
+function hasMainTimelineReceiptSince(room: Room, userId: string, event: MatrixEvent): boolean {
+    if (event.threadRootId) return false;
+
+    return [ReceiptType.Read, ReceiptType.ReadPrivate].some((receiptType) => {
+        const receipt = room.getReadReceiptForUserId(userId, false, receiptType);
+        return !!receipt && receipt.data.ts >= event.getTs();
+    });
 }
 
 /**
