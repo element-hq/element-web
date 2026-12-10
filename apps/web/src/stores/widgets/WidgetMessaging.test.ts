@@ -395,7 +395,11 @@ describe("WidgetMessaging", () => {
     });
 });
 
-describe("WidgetMessaging for a persistent widget", () => {
+describe.each([
+    { kind: "room widget", inRoom: true },
+    // Persistence of an account widget is keyed by no room
+    { kind: "account widget", inRoom: false },
+])("WidgetMessaging for a persistent $kind", ({ inRoom }) => {
     const app: IApp = {
         id: "persistent",
         creatorUserId: "@alice:example.org",
@@ -403,6 +407,7 @@ describe("WidgetMessaging for a persistent widget", () => {
         url: "https://example.org",
         roomId: "!1:example.org",
     };
+    const persistenceRoomId = inRoom ? app.roomId : null;
     let widget: WidgetMessaging;
     let iframe: HTMLIFrameElement;
 
@@ -411,7 +416,7 @@ describe("WidgetMessaging for a persistent widget", () => {
         const client = MatrixClientPeg.safeGet();
         widget = new WidgetMessaging(new ElementWidget(app), {
             app,
-            room: mkRoom(client, app.roomId),
+            room: inRoom ? mkRoom(client, app.roomId) : undefined,
             userId: "@alice:example.org",
             creatorUserId: "@alice:example.org",
             waitForIframeLoad: true,
@@ -420,11 +425,11 @@ describe("WidgetMessaging for a persistent widget", () => {
         iframe = document.createElement("iframe");
         document.body.appendChild(iframe);
         widget.start(iframe);
-        ActiveWidgetStore.instance.setWidgetPersistence(app.id, app.roomId, true);
+        ActiveWidgetStore.instance.setWidgetPersistence(app.id, persistenceRoomId, true);
     });
 
     afterEach(() => {
-        ActiveWidgetStore.instance.setWidgetPersistence(app.id, app.roomId, false);
+        ActiveWidgetStore.instance.setWidgetPersistence(app.id, persistenceRoomId, false);
         widget.stop();
         iframe.remove();
     });
