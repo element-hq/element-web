@@ -46,7 +46,6 @@ export default {
             entry: [
                 "src/workers/*.worker.ts!",
                 "src/utils/exportUtils/exportJS.js!",
-                "src/vector/localstorage-fix.ts!",
                 "playwright/sample-files/*.js",
                 "playwright/e2e/crypto/test_legacy_indexeddb_cryptostore_dump/load.js",
                 "res/decoder-ring/**",
