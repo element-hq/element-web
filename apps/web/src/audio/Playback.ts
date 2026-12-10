@@ -196,7 +196,8 @@ export class Playback extends EventEmitter implements IDestroyable, PlaybackInte
         // wrong or missing. It can only be read from an Ogg Opus file, which is what a voice message
         // is. For any other file we cannot tell that decoding is safe, so the audio element is used too.
         const tooLarge = buf.byteLength > 5 * 1024 * 1024;
-        const fileDuration = getOggOpusDurationSeconds(buf);
+        // A large file uses the audio element whatever its duration, so it is not read
+        const fileDuration = tooLarge ? undefined : getOggOpusDurationSeconds(buf);
         if (tooLarge || fileDuration === undefined || fileDuration > 5 * 60) {
             logger.log("Audio file too large or long: processing through <audio /> element");
             this.element = document.createElement("AUDIO") as HTMLAudioElement;

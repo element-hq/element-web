@@ -16,19 +16,27 @@ import { UPDATE_EVENT } from "../../stores/AsyncStore";
 import { type PublicInterface } from "./@types/common";
 
 /**
- * Builds the smallest file that reads as Ogg Opus: a header page and a last page carrying the duration.
+ * Builds a small file that reads as Ogg Opus: the two header pages, then pages of audio packets.
  * It cannot be decoded, tests using it mock the decoding.
- * @param durationSeconds The duration the file declares
+ * @param durationSeconds The duration of the audio packets of the file
+ * @param declaredSeconds The duration the file declares, the same unless given
  */
-export const createOggOpusBuffer = (durationSeconds = 10): ArrayBuffer => {
-    const page = (samples: number, packet: string): number[] => {
+export const createOggOpusBuffer = (durationSeconds = 10, declaredSeconds = durationSeconds): ArrayBuffer => {
+    const text = (value: string): number[] => [...value].map((c) => c.charCodeAt(0));
+    const page = (packets: number[][]): number[] => {
         const header = new DataView(new ArrayBuffer(27));
-        [..."OggS"].forEach((c, i) => header.setUint8(i, c.charCodeAt(0)));
-        header.setBigUint64(6, BigInt(samples), true);
-        header.setUint8(26, 1); // one segment
-        return [...new Uint8Array(header.buffer), packet.length, ...[...packet].map((c) => c.charCodeAt(0))];
+        text("OggS").forEach((c, i) => header.setUint8(i, c));
+        header.setBigUint64(6, BigInt(declaredSeconds * 48000), true);
+        header.setUint8(26, packets.length); // one segment per packet
+        return [...new Uint8Array(header.buffer), ...packets.map((packet) => packet.length), ...packets.flat()];
     };
-    return new Uint8Array([...page(0, "OpusHead".padEnd(19, "\0")), ...page(durationSeconds * 48000, "\0")]).buffer;
+
+    const bytes = [...page([text("OpusHead".padEnd(19, "\0"))]), ...page([text("OpusTags")])];
+    // Each audio packet is a single byte which says that it holds one frame of 20ms
+    for (let packetCount = durationSeconds * 50; packetCount > 0; packetCount -= 255) {
+        bytes.push(...page(Array.from({ length: Math.min(packetCount, 255) }, () => [0x08])));
+    }
+    return new Uint8Array(bytes).buffer;
 };
 
 export const createTestPlayback = (overrides: Partial<Playback> = {}): Playback => {
