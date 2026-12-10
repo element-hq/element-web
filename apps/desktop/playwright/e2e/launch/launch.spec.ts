@@ -19,10 +19,16 @@ declare global {
         createPickleKey(userId: string, deviceId: string): Promise<string | null>;
     }
 
+    // Each spec adds the parts of `window.electron` it uses
+    interface ElectronBridge {
+        getMainProcessLogs(): Promise<string>;
+    }
+
     interface Window {
         mxPlatformPeg: {
             get(): ElectronPlatform;
         };
+        electron: ElectronBridge;
     }
 }
 
@@ -66,10 +72,11 @@ test.describe("App launch", () => {
             extraArgs: ["--no-update"],
         });
 
-        // XXX: this test works fine locally but in CI the app start races with the test plumbing up the stdout/stderr pipes
-        // which means the logs are missed, disabling for now.
-        test.skip("should respect option", async ({ page, stdout }) => {
-            expect(stdout.data.toString()).toContain("Auto update disabled via command line flag");
+        test("should respect option", async ({ page }) => {
+            // The line is logged before the test can attach to the app's stdout, so read the main process log instead
+            await expect
+                .poll(() => page.evaluate(() => window.electron.getMainProcessLogs()))
+                .toContain("Auto update disabled via command line flag");
         });
     });
 });

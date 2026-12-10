@@ -187,25 +187,53 @@ test.describe("Spotlight", () => {
         await expect(roomHeaderName(page)).toHaveText(room3.name);
     });
 
-    // TODO: We currently can’t test finding rooms on other homeservers/other protocols
-    // We obviously don’t have federation or bridges in local e2e tests
-    test.skip("should find unknown public rooms on other homeservers", async ({ page, app, room3 }) => {
-        const spotlight = await app.openSpotlight();
-        await spotlight.filter(Filter.PublicRooms);
-        await spotlight.search(room3.name);
-        await page.locator("[aria-haspopup=true][role=button]").click();
+    // The local e2e environment has no federation, so we stub the other server's room directory in the browser.
+    // This still exercises the client's real path: picking the server in the dropdown, querying
+    // /publicRooms?server=<other> and rendering the results.
+    test.describe("with other homeservers in the room directory", () => {
+        test.use({ config: { room_directory: { servers: ["matrix.org"] } } });
+        test("should find unknown public rooms on other homeservers", async ({ page, app, room3 }) => {
+            const otherServer = "matrix.org";
+            const remoteRoom = { roomId: "!remoteroom:matrix.org", name: room3.name };
+            const requestedServers: string[] = [];
+            await page.route(/\/_matrix\/client\/v3\/publicRooms\?/, async (route) => {
+                const server = new URL(route.request().url()).searchParams.get("server");
+                if (server !== otherServer) return route.fallback();
+                requestedServers.push(server);
+                await route.fulfill({
+                    json: {
+                        chunk: [
+                            {
+                                room_id: remoteRoom.roomId,
+                                name: remoteRoom.name,
+                                num_joined_members: 3,
+                                world_readable: false,
+                                guest_can_join: false,
+                            },
+                        ],
+                        total_room_count_estimate: 1,
+                    },
+                });
+            });
 
-        await page
-            .locator(".mx_GenericDropdownMenu_Option--header")
-            .filter({ hasText: "matrix.org" })
-            .locator("..")
-            .locator("[role=menuitemradio]")
-            .click();
+            const spotlight = await app.openSpotlight();
+            await spotlight.filter(Filter.PublicRooms);
+            await spotlight.search(room3.name);
+            await spotlight.dialog.getByRole("button", { name: /^Show:/ }).click();
 
-        const resultLocator = spotlight.results;
-        await expect(resultLocator).toHaveCount(1);
-        await expect(resultLocator.first()).toContainText(room3.name);
-        await expect(resultLocator.first()).toContainText(room3.roomId);
+            // The menu is rendered outside the dialog; each server is a header followed by its "Matrix" option
+            await page
+                .locator(".mx_GenericDropdownMenu_Option--header")
+                .filter({ hasText: otherServer })
+                .locator("xpath=following-sibling::*[@role='menuitemradio'][1]")
+                .click();
+
+            const resultLocator = spotlight.results;
+            await expect(resultLocator).toHaveCount(1);
+            await expect(resultLocator.first()).toContainText(remoteRoom.name);
+            await expect(resultLocator.first()).toContainText(remoteRoom.roomId);
+            expect(requestedServers.length).toBeGreaterThan(0);
+        });
     });
 
     test("should find known people", async ({ page, app, bot1 }) => {

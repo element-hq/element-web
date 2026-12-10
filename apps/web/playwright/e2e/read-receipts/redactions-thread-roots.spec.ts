@@ -46,11 +46,7 @@ test.describe("Read receipts", { tag: "@mergequeue" }, () => {
                 await util.assertStillRead(room2);
             });
 
-            /*
-             * Disabled for the same reason as "A thread with a read redaction is still read after restart"
-             * above
-             */
-            test.skip("Redacting a thread root still allows us to read the thread", async ({
+            test("Redacting a thread root still allows us to read the thread", async ({
                 roomAlpha: room1,
                 roomBeta: room2,
                 util,
@@ -68,17 +64,21 @@ test.describe("Read receipts", { tag: "@mergequeue" }, () => {
                 // When someone redacts the thread root
                 await util.receiveMessages(room2, [msg.redactionOf("Root")]);
 
-                // Then the room is still unread
-                await util.assertUnread(room2, 1);
+                // Then the room is read, because only the main timeline counts towards it and the root was
+                // the only unread message there...
+                await util.assertRead(room2);
+
+                // ...but the thread itself is still unread
+                await util.goTo(room2);
+                await util.openThreadList();
+                await util.assertUnreadThread("Message deleted");
 
                 // And I can open the thread and read it
-                await util.goTo(room2);
-                await util.assertRead(room2);
                 // The redacted message gets collapsed into, "foo was invited, joined and removed a message"
                 await util.openCollapsedMessage(1);
                 await util.openThread("Message deleted");
                 await util.assertRead(room2);
-                await util.assertReadThread("Root");
+                await util.assertReadThread("Message deleted");
             });
 
             test("Sending a threaded message onto a redacted thread root leaves the room unread", async ({
