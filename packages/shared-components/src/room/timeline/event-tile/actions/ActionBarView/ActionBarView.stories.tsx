@@ -9,7 +9,13 @@ import React, { type JSX } from "react";
 import { fn } from "storybook/test";
 
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { ActionBarAction, ActionBarView, type ActionBarViewActions, type ActionBarViewSnapshot } from "./ActionBarView";
+import {
+    ActionBarAction,
+    ActionBarCopyResult,
+    ActionBarView,
+    type ActionBarViewActions,
+    type ActionBarViewSnapshot,
+} from "./ActionBarView";
 import { useMockedViewModel } from "../../../../../core/viewmodel";
 import { withViewDocs } from "../../../../../../.storybook/withViewDocs";
 
@@ -18,6 +24,7 @@ type ActionBarProps = ActionBarViewSnapshot & ActionBarViewActions;
 const ActionBarViewWrapperImpl = ({ ...snapshotAndActions }: ActionBarProps): JSX.Element => {
     const {
         onCancelClick = fn(),
+        onCopyClick = fn(),
         onCopyLinkClick = fn(),
         onDownloadClick = fn(),
         onEditClick = fn(),
@@ -37,6 +44,7 @@ const ActionBarViewWrapperImpl = ({ ...snapshotAndActions }: ActionBarProps): JS
 
     const vm = useMockedViewModel(snapshot, {
         onCancelClick,
+        onCopyClick,
         onCopyLinkClick,
         onDownloadClick,
         onEditClick,
@@ -74,6 +82,7 @@ const meta = {
             ActionBarAction.React,
             ActionBarAction.Reply,
             ActionBarAction.ReplyInThread,
+            ActionBarAction.Copy,
             ActionBarAction.Edit,
             ActionBarAction.Pin,
             ActionBarAction.Resend,
@@ -107,6 +116,7 @@ export const AllLabelActions: Story = {
             ActionBarAction.React,
             ActionBarAction.Reply,
             ActionBarAction.ReplyInThread,
+            ActionBarAction.Copy,
             ActionBarAction.Edit,
             ActionBarAction.Pin,
             ActionBarAction.Resend,
@@ -188,6 +198,34 @@ export const DisabledThreadReply: Story = {
         docs: {
             description: {
                 story: "Thread reply action present but disabled.",
+            },
+        },
+    },
+};
+
+export const CopiedMessage: Story = {
+    args: {
+        actions: [ActionBarAction.Reply, ActionBarAction.Copy, ActionBarAction.Options],
+        copyResult: ActionBarCopyResult.Copied,
+    },
+    parameters: {
+        docs: {
+            description: {
+                story: "Shown for a moment after the message was copied.",
+            },
+        },
+    },
+};
+
+export const FailedCopy: Story = {
+    args: {
+        ...CopiedMessage.args,
+        copyResult: ActionBarCopyResult.Failed,
+    },
+    parameters: {
+        docs: {
+            description: {
+                story: "Shown for a moment after copying the message failed.",
             },
         },
     },

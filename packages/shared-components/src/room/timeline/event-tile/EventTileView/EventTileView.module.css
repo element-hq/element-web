@@ -1667,6 +1667,25 @@
     }
 }
 
+/* A narrow timeline has no room for the action bar at its usual place, where the
+   timeline would cut it off. Threads place their own action bar. */
+@container (max-width: 420px) {
+    .root:not(.shapeThread, .shapeThreadsList) {
+        /* Use the receipt gutter next to the line. */
+        &.layoutGroup.hasReceiptSlot .slotActionBar,
+        &.layoutIrc.hasReceiptSlot .slotActionBar {
+            inset-inline-end: calc(var(--event-tile-action-bar-offset) - 80px);
+        }
+    }
+}
+
+/* Here the action bar starts at the end of the bubble, so it needs more room. */
+@container (max-width: 680px) {
+    .root.layoutBubble:not(.shapeThread, .shapeThreadsList, .stateOwnEvent) .slotActionBar {
+        inset-inline-start: 0;
+    }
+}
+
 /* ThreadsList-only action-bar behavior. */
 .root.shapeThreadsList {
     /* Slots. */

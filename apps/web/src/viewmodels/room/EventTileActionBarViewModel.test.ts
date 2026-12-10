@@ -20,7 +20,8 @@ import {
     RelationType,
     RoomStateEvent,
 } from "matrix-js-sdk/src/matrix";
-import { ActionBarAction } from "@element-hq/web-shared-components";
+import { ActionBarAction, ActionBarCopyResult } from "@element-hq/web-shared-components";
+import { copyPlainTextToClipboard, copyRichTextToClipboard } from "@element-hq/element-web-shared-utils";
 import { vi, describe, it, expect, beforeEach, afterEach, type Mock } from "vitest";
 import { createTestClient } from "test-utils";
 
@@ -105,8 +106,15 @@ vi.mock("../../utils/PinningUtils", () => ({
     },
 }));
 
-vi.mock("../../utils/Reply", () => ({
+vi.mock("../../utils/Reply", async (importOriginal) => ({
+    ...(await importOriginal<typeof import("../../utils/Reply")>()),
     shouldDisplayReply: vi.fn(),
+}));
+
+vi.mock("@element-hq/element-web-shared-utils", async (importOriginal) => ({
+    ...(await importOriginal<typeof import("@element-hq/element-web-shared-utils")>()),
+    copyPlainTextToClipboard: vi.fn(),
+    copyRichTextToClipboard: vi.fn(),
 }));
 
 vi.mock("../../utils/media/mediaVisibility", () => ({
@@ -225,6 +233,7 @@ describe("EventTileActionBarViewModel", () => {
                     ActionBarAction.React,
                     ActionBarAction.Reply,
                     ActionBarAction.ReplyInThread,
+                    ActionBarAction.Copy,
                     ActionBarAction.Edit,
                     ActionBarAction.Expand,
                     ActionBarAction.Options,
@@ -572,6 +581,103 @@ describe("EventTileActionBarViewModel", () => {
         expect(onOptionsClick).toHaveBeenCalledWith(null);
         expect(onReactionsClick).toHaveBeenCalledWith(null);
         expect(onToggleThreadExpanded).toHaveBeenCalledWith(null);
+    });
+
+    describe("copy", () => {
+        beforeEach(() => {
+            vi.mocked(copyPlainTextToClipboard).mockResolvedValue(true);
+            vi.mocked(copyRichTextToClipboard).mockResolvedValue(true);
+        });
+
+        afterEach(() => {
+            vi.useRealTimers();
+        });
+
+        it.each([
+            { name: "a text message", content: { msgtype: MsgType.Text, body: "Hello" }, expected: true },
+            { name: "an image", content: { msgtype: MsgType.Image, body: "cat.png" }, expected: false },
+            { name: "a message without text", content: { msgtype: MsgType.Text, body: "\n" }, expected: false },
+        ])("offers copy for $name: $expected", ({ content, expected }) => {
+            const vm = createVm({ mxEvent: createMessageEvent({ content }) });
+            expect(vm.getSnapshot().actions.includes(ActionBarAction.Copy)).toBe(expected);
+        });
+
+        it("does not offer copy for an event that is not actionable", () => {
+            vi.mocked(isContentActionable).mockReturnValue(false);
+            expect(createVm().getSnapshot().actions).not.toContain(ActionBarAction.Copy);
+        });
+
+        it("copies html and markdown for a formatted message", async () => {
+            const content = {
+                msgtype: MsgType.Text,
+                body: "not what is shown",
+                format: "org.matrix.custom.html",
+                formatted_body: "<strong>hello</strong>",
+            };
+            const vm = createVm({ mxEvent: createMessageEvent({ content }) });
+
+            await vm.onCopyClick(null);
+
+            expect(copyRichTextToClipboard).toHaveBeenCalledWith("<strong>hello</strong>", "**hello**");
+            expect(copyPlainTextToClipboard).not.toHaveBeenCalled();
+        });
+
+        it("shows that a plain message was copied for a moment", async () => {
+            vi.useFakeTimers();
+            const vm = createVm();
+
+            await vm.onCopyClick(null);
+            expect(copyPlainTextToClipboard).toHaveBeenCalledWith("Hello");
+            expect(vm.getSnapshot().copyResult).toBe(ActionBarCopyResult.Copied);
+
+            // A refresh for another reason keeps the result
+            vm.setProps({ canReact: false });
+            expect(vm.getSnapshot().copyResult).toBe(ActionBarCopyResult.Copied);
+
+            vi.advanceTimersByTime(2000);
+            expect(vm.getSnapshot().copyResult).toBeUndefined();
+        });
+
+        it("shows that copying failed", async () => {
+            vi.mocked(copyPlainTextToClipboard).mockResolvedValue(false);
+            const vm = createVm();
+
+            await vm.onCopyClick(null);
+            expect(vm.getSnapshot().copyResult).toBe(ActionBarCopyResult.Failed);
+        });
+
+        it("restarts the moment when copying again", async () => {
+            vi.useFakeTimers();
+            const vm = createVm();
+
+            await vm.onCopyClick(null);
+            vi.advanceTimersByTime(1500);
+            await vm.onCopyClick(null);
+            vi.advanceTimersByTime(1500);
+            expect(vm.getSnapshot().copyResult).toBe(ActionBarCopyResult.Copied);
+        });
+
+        it("does not show the result on another event or after dispose", async () => {
+            const pending = createPendingPromise<boolean>();
+            vi.mocked(copyPlainTextToClipboard).mockReturnValueOnce(pending.promise);
+            const vm = createVm();
+
+            const copying = vm.onCopyClick(null);
+            vm.setProps({ mxEvent: createMessageEvent({ event_id: "$other" }) });
+            pending.resolve(true);
+            await copying;
+            expect(vm.getSnapshot().copyResult).toBeUndefined();
+
+            await vm.onCopyClick(null);
+            expect(vm.getSnapshot().copyResult).toBe(ActionBarCopyResult.Copied);
+            vm.setProps({ mxEvent: createMessageEvent({ event_id: "$third" }) });
+            expect(vm.getSnapshot().copyResult).toBeUndefined();
+
+            vi.useFakeTimers();
+            await vm.onCopyClick(null);
+            vm.dispose();
+            expect(vi.getTimerCount()).toBe(0);
+        });
     });
 
     describe("business logic parity", () => {
