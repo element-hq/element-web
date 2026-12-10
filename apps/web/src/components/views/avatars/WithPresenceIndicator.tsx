@@ -20,7 +20,6 @@ import { isPresenceEnabled } from "../../../utils/presence";
 import DMRoomMap from "../../../utils/DMRoomMap";
 import { getJoinedNonFunctionalMembers } from "../../../utils/room/getJoinedNonFunctionalMembers";
 import { useEventEmitter } from "../../../hooks/useEventEmitter";
-import { BUSY_PRESENCE_NAME } from "../rooms/PresenceLabel";
 import AvatarPresenceIconView from "../rooms/MemberList/tiles/common/PresenceIconView";
 
 interface Props {
@@ -36,7 +35,6 @@ export enum Presence {
     Online = "online",
     Away = "unavailable",
     Offline = "offline",
-    Busy = "busy",
 }
 
 function getDmMember(room: Room): RoomMember | null {
@@ -62,9 +60,6 @@ function getPresenceFromUser(user: User | null | undefined): Presence | null {
 
     const presence = user.presence;
     const isOnline = user.currentlyActive || presence === "online";
-    if (BUSY_PRESENCE_NAME.matches(presence)) {
-        return Presence.Busy;
-    }
     if (isOnline) {
         return Presence.Online;
     }

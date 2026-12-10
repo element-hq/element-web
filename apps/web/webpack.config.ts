@@ -15,7 +15,6 @@ import HtmlWebpackPlugin from "html-webpack-plugin";
 import MiniCssExtractPlugin from "mini-css-extract-plugin";
 import TerserPlugin from "terser-webpack-plugin";
 import CssMinimizerPlugin from "css-minimizer-webpack-plugin";
-import HtmlWebpackInjectPreload from "@principalstudio/html-webpack-inject-preload";
 import CopyWebpackPlugin from "copy-webpack-plugin";
 import VersionFilePlugin from "webpack-version-file-plugin";
 import { RetryChunkLoadPlugin } from "webpack-retry-chunk-load-plugin";
@@ -147,6 +146,9 @@ export default (env: string, argv: Record<string, any>): webpack.Configuration =
             // Previously we used a different extraction plugin that did this magic for us, but
             // now we need to consider that the CSS needs to be bundled up together.
             splitChunks: {
+                // The default ("async"), except for the recorder worklet: an AudioWorkletGlobalScope cannot load
+                // further chunks, so everything the worklet uses has to stay in its own chunk.
+                chunks: (chunk: webpack.Chunk): boolean => !chunk.canBeInitial() && chunk.name !== "recorder.worklet",
                 cacheGroups: {
                     styles: {
                         name: "styles",
@@ -195,7 +197,15 @@ export default (env: string, argv: Record<string, any>): webpack.Configuration =
                               "widgets/element-call/",
                           ],
                       }),
-                      new CssMinimizerPlugin(),
+                      new CssMinimizerPlugin({
+                          // Already minified by Element Call's build process, as for the TerserPlugin above
+                          exclude: /widgets\/element-call\//,
+                          minimizerOptions: {
+                              // postcss-calc cannot parse some of Element Call's rules, such as
+                              // `max(var(--cpd-space-4x), calc((100cqw - 900px) / 3))`, and warns
+                              preset: ["default", { calc: false }],
+                          },
+                      }),
                   ]
                 : [],
 
@@ -250,16 +260,13 @@ export default (env: string, argv: Record<string, any>): webpack.Configuration =
         ignoreWarnings: [/Failed to parse source map/],
 
         module: {
-            noParse: [
-                // for cross platform compatibility use [\\\/] as the path separator
-                // this ensures that the regex trips on both Windows and *nix
-
-                // don't parse the languages within highlight.js. They cause stack
-                // overflows (https://github.com/webpack/webpack/issues/1721), and
-                // there is no need for webpack to parse them - they can just be
-                // included as-is.
-                /highlight\.js[\\/]lib[\\/]languages/,
-            ],
+            parser: {
+                javascript: {
+                    // Build `audioWorklet.addModule(new URL(..., import.meta.url))` targets as their own chunks, like
+                    // workers (https://github.com/webpack/webpack.js.org/issues/6869)
+                    worker: ["*context.audioWorklet.addModule()", "..."],
+                },
+            },
             rules: [
                 {
                     // The Element Call component bundles MediaPipe (background blur), whose WASM loader has an
@@ -268,6 +275,14 @@ export default (env: string, argv: Record<string, any>): webpack.Configuration =
                     // a dependency is an expression". The branch never runs on the main thread, where the
                     // component runs, so the warning is noise: this rule stops webpack treating it as critical.
                     test: /element-call-component[\\/]dist[\\/]element-call\.js$/,
+                    parser: { exprContextCritical: false },
+                },
+                {
+                    // maplibre-gl can `import()` URLs it is given at runtime (an RTL text plugin, extra worker scripts)
+                    // and works out a default worker URL. Webpack cannot resolve these and warns "Critical dependency:
+                    // the request of a dependency is an expression". We give it the worker URL ourselves (see
+                    // utils/location/maplibre.ts) and use neither of the others, so the warning is noise.
+                    test: /maplibre-gl[\\/]dist[\\/]maplibre-gl(-worker)?\.mjs$/,
                     parser: { exprContextCritical: false },
                 },
                 {
@@ -330,12 +345,6 @@ export default (env: string, argv: Record<string, any>): webpack.Configuration =
                         // path, these could be anywhere thanks to linking. We must also not
                         // include node modules inside these modules, so we add 'src'.
                         if (f.startsWith(jsSdkSrcDir)) return true;
-
-                        // Some of the syntax in this package is not understood by
-                        // either webpack or our babel setup.
-                        // When we do get to upgrade our current setup, this should
-                        // probably be removed.
-                        if (f.includes(path.join("@vector-im", "compound-web"))) return true;
 
                         // but we can't run all of our dependencies through babel (many of them still
                         // use module.exports which breaks if babel injects an 'include' for its
@@ -443,32 +452,6 @@ export default (env: string, argv: Record<string, any>): webpack.Configuration =
                     ],
                 },
                 {
-                    // Ideally we should use the built-in worklet support in Webpack 5 with the syntax
-                    // described in https://github.com/webpack/webpack.js.org/issues/6869. However, this
-                    // doesn't currently appear to work with our public path setup. So we handle this
-                    // with a custom loader instead.
-                    test: /RecorderWorklet\.ts$/,
-                    type: "javascript/auto",
-                    use: [
-                        {
-                            loader: path.join(__dirname, "recorder-worklet-loader.cjs"),
-                        },
-                        {
-                            loader: "babel-loader",
-                        },
-                    ],
-                },
-                {
-                    // cache-bust languages.json file placed in
-                    // element-web/webapp/i18n during build by copy-res.ts
-                    test: /\.*languages.json$/,
-                    type: "javascript/auto",
-                    loader: "file-loader",
-                    options: {
-                        name: "i18n/[name].[hash:7].[ext]",
-                    },
-                },
-                {
                     test: /\.svg$/,
                     issuer: /\.(js|ts|jsx|tsx|html)$/,
                     resourceQuery: /react/,
@@ -506,77 +489,22 @@ export default (env: string, argv: Record<string, any>): webpack.Configuration =
                     },
                 },
                 {
-                    test: /\.svg$/,
-                    issuer: /\.(js|ts|jsx|tsx|html)$/,
-                    resourceQuery: { not: [/raw/, /react/] },
-                    loader: "file-loader",
-                    options: {
-                        esModule: false,
-                        name: "[name].[hash:7].[ext]",
-                        outputPath: getAssetOutputPath,
-                        publicPath: function (url: string, resourcePath: string) {
-                            const outputPath = getAssetOutputPath(url, resourcePath);
-                            return toPublicPath(outputPath);
-                        },
+                    // SVGs used as images, rather than as React components or raw source, and other assets.
+                    // Importing one gives its URL, as it does in Vite.
+                    test: /\.(svg|gif|png|ttf|woff|woff2|xml|ico)$/,
+                    resourceQuery: { not: [/raw/, /react/, /url/] },
+                    type: "asset/resource",
+                    generator: {
+                        // Use a content-based hash in the name so that we can set a long cache
+                        // lifetime for assets while still delivering changes quickly.
+                        filename: (pathData: { filename?: string }): string =>
+                            toPublicPath(
+                                getAssetOutputPath(
+                                    "[name].[contenthash:7][ext]",
+                                    path.resolve(__dirname, pathData.filename!.split("?")[0]),
+                                ),
+                            ),
                     },
-                },
-                {
-                    test: /\.svg$/,
-                    issuer: /\.(pcss|scss|css)$/,
-                    use: [
-                        {
-                            loader: "file-loader",
-                            options: {
-                                esModule: false,
-                                name: "[name].[hash:7].[ext]",
-                                outputPath: getAssetOutputPath,
-                                publicPath: function (url: string, resourcePath: string) {
-                                    // CSS image usages end up in the `bundles/[hash]` output
-                                    // directory, so we adjust the final path to navigate up
-                                    // twice.
-                                    const outputPath = getAssetOutputPath(url, resourcePath);
-                                    return toPublicPath(path.join("../..", outputPath));
-                                },
-                            },
-                        },
-                    ],
-                },
-                {
-                    test: /\.(gif|png|ttf|woff|woff2|xml|ico)$/,
-                    // Use a content-based hash in the name so that we can set a long cache
-                    // lifetime for assets while still delivering changes quickly.
-                    oneOf: [
-                        {
-                            // Assets referenced in CSS files
-                            issuer: /\.(pcss|scss|css)$/,
-                            loader: "file-loader",
-                            options: {
-                                esModule: false,
-                                name: "[name].[hash:7].[ext]",
-                                outputPath: getAssetOutputPath,
-                                publicPath: function (url: string, resourcePath: string) {
-                                    // CSS image usages end up in the `bundles/[hash]` output
-                                    // directory, so we adjust the final path to navigate up
-                                    // twice.
-                                    const outputPath = getAssetOutputPath(url, resourcePath);
-                                    return toPublicPath(path.join("../..", outputPath));
-                                },
-                            },
-                        },
-                        {
-                            // Assets referenced in HTML and JS files
-                            loader: "file-loader",
-                            options: {
-                                esModule: false,
-                                name: "[name].[hash:7].[ext]",
-                                outputPath: getAssetOutputPath,
-                                publicPath: function (url: string, resourcePath: string) {
-                                    const outputPath = getAssetOutputPath(url, resourcePath);
-                                    return toPublicPath(outputPath);
-                                },
-                            },
-                        },
-                    ],
                 },
             ],
         },
@@ -661,10 +589,6 @@ export default (env: string, argv: Record<string, any>): webpack.Configuration =
                 filename: "usercontent/pdf/index.html",
                 minify: false,
                 chunks: ["usercontent-pdf"],
-            }),
-
-            new HtmlWebpackInjectPreload({
-                files: [{ match: /.*Inter.*\.woff2$/, attributes: {} }],
             }),
 
             // Upload to sentry if sentry env is present
@@ -757,6 +681,8 @@ export default (env: string, argv: Record<string, any>): webpack.Configuration =
             filename: "bundles/[fullhash]/[name].js",
             chunkFilename: "bundles/[fullhash]/[name].js",
             webassemblyModuleFilename: "bundles/[fullhash]/[modulehash].wasm",
+            // Assets with no rule of their own, such as those a dependency loads with `new URL(..., import.meta.url)`
+            assetModuleFilename: "[name].[contenthash:7][ext]",
         },
 
         // configuration for the webpack-dev-server
@@ -797,11 +723,11 @@ export default (env: string, argv: Record<string, any>): webpack.Configuration =
  * Merge assets found via CSS and imports into a single tree, while also preserving
  * directories under e.g. `res` or similar.
  *
- * @param url The adjusted name of the file, such as `warning.1234567.svg`.
+ * @param name The name to give the file, such as `[name].[contenthash:7][ext]`.
  * @param resourcePath The absolute path to the source file with unmodified name.
- * @returns The returned paths will look like `img/warning.1234567.svg`.
+ * @returns The returned paths will look like `img/[name].[contenthash:7][ext]`.
  */
-function getAssetOutputPath(url: string, resourcePath: string): string {
+function getAssetOutputPath(name: string, resourcePath: string): string {
     const isKaTeX = resourcePath.includes("KaTeX");
     const isFontSource = resourcePath.includes("@fontsource");
     const mobileGuideAssetsPath = path.join("mobile_guide", "assets");
@@ -849,7 +775,7 @@ function getAssetOutputPath(url: string, resourcePath: string): string {
         // assets loose in each asset type directory.
         outputDir = path.join(outputDir, "KaTeX");
     }
-    return path.join(outputDir, path.basename(url));
+    return path.join(outputDir, name);
 }
 
 /**

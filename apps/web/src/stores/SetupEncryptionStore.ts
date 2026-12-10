@@ -89,17 +89,34 @@ export class SetupEncryptionStore extends EventEmitter {
         }
     }
 
+    /**
+     * Determine how the user can confirm their identity.
+     *
+     * Sets `this.keyId`, `this.keyInfo, and `this.hasDevicesToVerifyAgainst`
+     * then changes the phase to `Phase.Intro`.
+     */
     public async fetchKeyInfo(): Promise<void> {
         if (!this.started) return; // bail if we were stopped
+
+        // We will only use a secret storage key if:
+        // - there is a default key (accessSecretStorage requires a default key)
+        // - the default key has encrypted the MSK (if not, then the default key
+        //   can't be used to confirm the user's identity)
         const cli = MatrixClientPeg.safeGet();
+        const defaultKeyData = await cli.secretStorage.getKey();
         const keys = await cli.secretStorage.isStored("m.cross_signing.master");
-        if (keys === null || Object.keys(keys).length === 0) {
+        if (defaultKeyData === null || keys === null || Object.keys(keys).length === 0) {
             this.keyId = null;
             this.keyInfo = null;
         } else {
-            // If the secret is stored under more than one key, we just pick an arbitrary one
-            this.keyId = Object.keys(keys)[0];
-            this.keyInfo = keys[this.keyId];
+            const [defaultKeyId, defaultKeyInfo] = defaultKeyData;
+            if (!(defaultKeyId in keys)) {
+                this.keyId = null;
+                this.keyInfo = null;
+            } else {
+                this.keyId = defaultKeyId;
+                this.keyInfo = defaultKeyInfo;
+            }
         }
 
         const ownUserId = cli.getUserId()!;

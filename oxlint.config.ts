@@ -80,17 +80,14 @@ export default defineConfig({
         "**/node_modules",
         "**/coverage",
         "apps/web/src/vector/modernizr.cjs",
-        // Legacy skinning file that some people might still have
-        "apps/web/src/component-index.js",
         // Auto-generated files
-        "apps/web/src/modules.ts",
         "apps/web/src/modules.js",
         // Test result files
         "**/test-results",
         "**/html-report",
         // Shared components generated files
         "/packages/shared-components/dist/",
-        "/packages/shared-components/src/i18n/i18nKeys.d.ts",
+        "/packages/shared-components/src/i18nKeys.d.ts",
         "/packages/shared-components/typedoc/",
     ],
     settings: {
@@ -673,14 +670,7 @@ export default defineConfig({
             },
         },
         {
-            files: ["apps/web/test/**/*-test.*"],
-            rules: {
-                // Jest is still CommonJS
-                "unicorn/prefer-module": "off",
-            },
-        },
-        {
-            files: ["apps/web/src/**/*.test.{ts,tsx}", "apps/web/test/**/*-test.{ts,tsx}"],
+            files: ["apps/web/src/**/*.test.{ts,tsx}"],
             rules: {
                 // Stores and view models register on long-lived singletons, so any a test leaves behind
                 // stay reachable, and keep reacting, for the rest of the test file.

@@ -9,16 +9,12 @@ import React, { type JSX, useContext, useEffect, useMemo, useRef } from "react";
 import { logger as rootLogger } from "matrix-js-sdk/src/logger";
 import { MsgType } from "matrix-js-sdk/src/matrix";
 import {
-    _t,
     EventContentBodyView,
     TextualBodyView,
     type TextualBodyContentElement,
     useCreateAutoDisposedViewModel,
     MediaPreviewGroupPreview,
     useViewModel,
-    linkIcon,
-    type MediaPreviewGroupEntry,
-    type MediaPreviewGroupEntryContent,
 } from "@element-hq/web-shared-components";
 import { type UrlPreview } from "shared-types";
 
@@ -38,8 +34,7 @@ import {
 } from "../../../viewmodels/message-body/UrlPreviewGroupViewModel";
 import PlatformPeg from "../../../PlatformPeg";
 import { useSettingValue } from "../../../hooks/useSettings";
-import { MediaPreviewGroupViewModel } from "../../../viewmodels/message-body/MediaPreviewGroupViewModel";
-import PopOutIcon from "@vector-im/compound-design-tokens/assets/web/icons/pop-out";
+import { UrlPreviewMediaGroupViewModel } from "../../../viewmodels/message-body/UrlPreviewMediaGroupViewModel";
 import { EditMessageComposerWrapper } from "../rooms/EditMessageComposerWrapper";
 import { ModuleApi } from "../../../modules/Api";
 
@@ -155,65 +150,13 @@ export function TextualBodyFactory(props: Readonly<IBodyProps>): JSX.Element {
         [overPreviewLimit, previewsLimited, totalPreviewCount, previews.length, urlPreviewVm],
     );
 
-    const previewToEntry = (preview: UrlPreview): MediaPreviewGroupEntry => {
-        let content: MediaPreviewGroupEntryContent;
-        if (preview.image === undefined) {
-            content = {
-                type: "text",
-            };
-        } else {
-            content = {
-                type: "image",
-                // Prefer the thumbnail: the original may be large and animated.
-                image: preview.image.imageThumb ?? preview.image.imageFull,
-                imageAlt: preview.title,
-                imageSize: "banner",
-                imageOnClick: () => {
-                    Modal.createDialog(
-                        ImageView,
-                        {
-                            src: preview.image!.imageFull, // full-res URL
-                            name: `Thumbnail of ${preview.title}`,
-                            width: preview.image?.width,
-                            height: preview.image?.height,
-                            fileSize: preview.image?.fileSize,
-                        },
-                        "mx_Dialog_lightbox",
-                        undefined,
-                        true,
-                    );
-                },
-            };
-        }
-
-        let body: string;
-        if (preview.description === undefined || preview.description.trim().length === 0) body = preview.siteName;
-        else body = preview.description!;
-
-        return {
-            id: preview.link,
-            header: preview.title,
-            headerUrl: preview.link,
-            body,
-            buttons: [
-                {
-                    label: _t("timeline|url_preview|open_link"),
-                    icon: <PopOutIcon />,
-                    onClick: async () => {
-                        window.open(preview.link, "_blank", "noreferrer");
-                    },
-                },
-            ],
-            ...linkIcon(),
-            ...content,
-        };
-    };
-
     const mediaPreviewVm = useCreateAutoDisposedViewModel(
         () =>
-            new MediaPreviewGroupViewModel({
-                entries: previews.map(previewToEntry),
+            new UrlPreviewMediaGroupViewModel({
+                previews,
                 collapse,
+                mxEvent: props.mxEvent,
+                moduleUrlPreviewApi: ModuleApi.instance.urlPreviews,
             }),
     );
 
@@ -287,11 +230,8 @@ export function TextualBodyFactory(props: Readonly<IBodyProps>): JSX.Element {
     }, [mediaVisible, urlPreviewVm]);
 
     useEffect(() => {
-        mediaPreviewVm.setProps({
-            entries: previews.map(previewToEntry),
-            collapse,
-        });
-    }, [previews, collapse, mediaPreviewVm]);
+        mediaPreviewVm.setPreviews({ previews, collapse, mxEvent: props.mxEvent });
+    }, [previews, collapse, props.mxEvent, mediaPreviewVm]);
 
     useEffect(() => {
         if (previews.length === 0) {
