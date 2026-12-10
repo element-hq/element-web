@@ -28,12 +28,12 @@ export class PlaybackManager {
 
     /**
      * Pauses all other playback instances. If no playback is provided, all playing
-     * instances are paused.
+     * instances are paused. An instance which is about to play is paused too.
      * @param playback Optional. The playback to leave untouched.
      */
     public pauseAllExcept(playback?: Playback): void {
         this.instances
-            .filter((p) => p !== playback && p.currentState === PlaybackState.Playing)
+            .filter((p) => p !== playback && (p.currentState === PlaybackState.Playing || p.isStarting))
             .forEach((p) => p.pause());
     }
 

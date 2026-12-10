@@ -62,6 +62,7 @@ export const createTestPlayback = (overrides: Partial<Playback> = {}): Playback 
         toggle: vi.fn(),
         skipTo: vi.fn(),
         isPlaying: false,
+        isStarting: false,
         clockInfo: createTestPlaybackClock(),
         currentState: PlaybackState.Stopped,
         emit: (event: PlaybackState, ...args: any[]): boolean => {
