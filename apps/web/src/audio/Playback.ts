@@ -209,6 +209,8 @@ export class Playback extends EventEmitter implements IDestroyable, PlaybackInte
             // Fired when destroy() unloads the element before it has loaded. Without it we would wait forever.
             this.element.onabort = deferred.resolve;
             this.element.src = URL.createObjectURL(new Blob([buf]));
+            // The element reads the file from the blob, a second copy is of no use
+            this.buf = undefined;
             try {
                 await deferred.promise; // make sure the audio element is ready for us
             } catch (e) {

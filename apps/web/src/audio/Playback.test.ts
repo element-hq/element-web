@@ -399,6 +399,8 @@ describe("Playback", () => {
 
             expect(document.createElement).toHaveBeenCalledWith("AUDIO");
             expect(mockAudioContext.decodeAudioData).not.toHaveBeenCalled();
+            // The media element has its own copy of the file
+            expect(playback).toMatchObject({ buf: undefined });
         });
 
         it.each([
