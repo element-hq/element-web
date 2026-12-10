@@ -238,7 +238,6 @@ describe("Rageshakes", () => {
                     expect(formData.get("cross_signing_privkey_in_secret_storage")).toBe(String(cached));
                 });
 
-                // @ts-ignore
                 const detailsTests: Array<[string, string, string]> = [
                     ["master", "masterKey", "cross_signing_master_privkey_cached"],
                     ["ssk", "selfSigningKey", "cross_signing_self_signing_privkey_cached"],
@@ -465,7 +464,6 @@ describe("Rageshakes", () => {
                     persisted: vi.fn(),
                 },
             } as unknown as Mocked<Navigator>;
-            // @ts-ignore - We just need partial mock
             navigatorSpy = vi.spyOn(global, "navigator", "get").mockReturnValue(mockNavigator);
         });
 

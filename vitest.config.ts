@@ -28,7 +28,7 @@ const slowTestReporter: Reporter = {
     },
 };
 
-// if we're running under GHA, enable the GHA & Sonar reporters
+// if we're running under GHA, enable the GHA reporter
 if (env["GITHUB_ACTIONS"] !== undefined) {
     reporters.push(["github-actions", { silent: false }]);
 

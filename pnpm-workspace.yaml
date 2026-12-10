@@ -217,8 +217,6 @@ auditConfig:
         - GHSA-8cw4-87c7-c6xx
         # counterpart: no fixed version exists. Only processes our own translation keys & strings.
         - GHSA-2488-w585-72ch
-        # elliptic: no fixed version exists. Only reachable through the crypto polyfill, which the modules do not include.
-        - GHSA-848j-6mx2-7j84
 
 minimumReleaseAgeExclude:
     - "matrix-js-sdk"
