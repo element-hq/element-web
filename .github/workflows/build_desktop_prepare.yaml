@@ -165,7 +165,8 @@ jobs:
               run: |
                   set -e
 
-                  BUNDLE_HASH=$(pnpm exec asar l webapp.asar | grep /bundles/ | head -n 1 | sed 's|.*/||')
+                  # The hash in the name of the app's entry script, `bundles/bundle.<hash>.js`
+                  BUNDLE_HASH=$(pnpm exec asar l webapp.asar | sed -nE 's|.*/bundles/bundle\.([0-9a-f]+)\.js$|\1|p' | head -n 1)
                   WEBAPP_VERSION=$(./scripts/get-version.ts)
                   WEB_VERSION=${WEBAPP_VERSION:0:12}
                   JS_VERSION=${WEBAPP_VERSION:16:12}

@@ -35,6 +35,8 @@ import { signJwtHs256 } from "./signJwt";
 
 // Vite adds the CSS we import to the page.
 import "./index.pcss";
+// oxlint-disable-next-line no-restricted-imports -- this page has no React for the icon component, so it takes the SVG
+import videoCallIcon from "@vector-im/compound-design-tokens/icons/video-call-solid.svg?raw";
 
 interface Config extends _Config {
     // Jitsi's types are missing these fields
@@ -72,6 +74,9 @@ const JITSI_OPENIDTOKEN_JWT_AUTH = "openidtoken-jwt";
 declare let JitsiMeetExternalAPI: JitsiMeetExternalAPIConstructor;
 
 let inConference = false;
+
+// Inline the icon, rather than load it as an image, so that the page's CSS can colour it
+document.querySelector(".joinConferencePrompt")?.insertAdjacentHTML("afterbegin", videoCallIcon);
 
 // Jitsi params
 let jitsiDomain: string;

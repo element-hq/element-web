@@ -129,6 +129,9 @@ patchedDependencies:
     storybook-addon-vis@5: patches/storybook-addon-vis@5.0.0.patch
     # Use the built-ins for isArray & isDate rather than needing a polyfill for node's `util` in browser builds
     counterpart@0: patches/counterpart@0.18.6.patch
+    # Find the global object with `globalThis` rather than `new Function`, which the CSP blocks: in our bundle,
+    # which is strict, webpack's old `this` lookup no longer finds it first
+    opus-recorder@8.0.5: patches/opus-recorder@8.0.5.patch
 
 peerDependencyRules:
     allowedVersions:

@@ -6,6 +6,7 @@ Please see LICENSE files in the repository root for full details.
 */
 
 import dotenv from "dotenv";
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -33,11 +34,7 @@ import postcssNested from "postcss-nested";
 import pkgJson from "./package.json" with { type: "json" };
 import { parseEmojiDataWithoutSkins } from "./emojiData.ts";
 import { sharedDefine, svgrOptions } from "./vite/shared.ts";
-import { htmlPages } from "./vite/htmlPages.ts";
-import { classicScripts } from "./vite/classicScripts.ts";
 import { i18n } from "./vite/i18n.ts";
-import { bundleHash, BUNDLE_DIR_PLACEHOLDER } from "./vite/bundleHash.ts";
-import { removeDataTestId } from "./vite/removeDataTestId.ts";
 import { retryDynamicImports } from "./vite/retryDynamicImports.ts";
 import sourcemaps from "rollup-plugin-sourcemaps2";
 import type { sentryVitePlugin as sentryVitePluginType } from "@sentry/vite-plugin";
@@ -45,7 +42,7 @@ import type { sentryVitePlugin as sentryVitePluginType } from "@sentry/vite-plug
 // Environment variables
 // RIOT_OG_IMAGE_URL: specifies the URL to the image which should be used for the opengraph logo.
 // CSP_EXTRA_SOURCE: specifies a URL which should be appended to each CSP directive which uses 'self',
-//   this can be helpful if your deployment has redirects for old bundles, such as develop.element.io.
+//   this can be helpful if your deployment has redirects for old bundles to another origin.
 
 let sentryVitePlugin: typeof sentryVitePluginType | undefined;
 // This plugin throws an error on import on some platforms like ppc64le & s390x even if the plugin isn't called,
@@ -67,15 +64,36 @@ if (!ogImageUrl) ogImageUrl = "https://app.element.io/themes/element/img/logos/o
 /** Where the build lists the packages it bundles and their licences. */
 const LICENSE_FILE_NAME = "licenses.json";
 
-const cssThemes = {
-    // CSS themes
-    "theme-legacy-light": "res/themes/legacy-light/css/legacy-light.pcss",
-    "theme-legacy-dark": "res/themes/legacy-dark/css/legacy-dark.pcss",
-    "theme-light": "res/themes/light/css/light.pcss",
-    "theme-light-high-contrast": "res/themes/light-high-contrast/css/light-high-contrast.pcss",
-    "theme-dark": "res/themes/dark/css/dark.pcss",
-    "theme-light-custom": "res/themes/light-custom/css/light-custom.pcss",
-    "theme-dark-custom": "res/themes/dark-custom/css/dark-custom.pcss",
+/**
+ * Where the build writes its scripts, stylesheets, workers and the assets they use, such as images and fonts.
+ * Every file in it has a hash of its contents in its name, so a deployment can keep serving files from earlier
+ * builds alongside its own, for pages loaded from them. The one exception is the opus decoder's WASM; see
+ * `assetPath`.
+ */
+const BUNDLES_DIR = "bundles";
+
+/**
+ * The service worker, which the build writes to `sw.js`; update WebPlatform if this changes. It is built on its
+ * own, as a single module: it would otherwise share chunks with the app, and run all of their code.
+ */
+const SERVICE_WORKER_ENTRY = "src/serviceworker/index.ts";
+
+/**
+ * The usercontent pages, by the name of the environment which builds the script each loads, and the name the
+ * script is written to. They run in sandboxed iframes with an opaque
+ * origin, which fetch module scripts with CORS, which the server hosting Element need not allow. So the build
+ * makes each page's script a single classic script of its own; see {@link usercontentPage}. The dev server
+ * allows CORS, so it serves the pages as they are.
+ */
+const usercontentPages: Record<string, { page: string; entry: string; script: string }> = {
+    // The sandbox for encrypted attachments (separate for iframing)
+    usercontent: { page: "usercontent/index.html", entry: "src/usercontent/index.ts", script: "usercontent" },
+    // The PDF viewer's usercontent target (see docs/usercontent.md)
+    usercontentPdf: {
+        page: "usercontent/pdf/index.html",
+        entry: "src/usercontent/pdf/index.ts",
+        script: "usercontent-pdf",
+    },
 };
 
 // Get the root of a node_modules dependency the name of its import
@@ -128,6 +146,115 @@ function emojiDataWithoutSkins(): Plugin {
 }
 
 /**
+ * Applies a plugin to the app's build only, rather than to the builds of the usercontent scripts too.
+ */
+function appOnly(plugin: Plugin | Plugin[] | undefined): Plugin | Plugin[] | undefined {
+    for (const p of [plugin ?? []].flat()) {
+        p.applyToEnvironment = (environment) => environment.name === "client";
+    }
+    return plugin;
+}
+
+/**
+ * Writes the page of each usercontent script's build, loading the classic script the build makes, and its
+ * stylesheet, rather than the module the page names. See {@link usercontentPages}.
+ */
+function usercontentPage(): Plugin {
+    return {
+        name: "element-web:usercontent-page",
+        applyToEnvironment: (environment) => environment.name in usercontentPages,
+        generateBundle: {
+            // After Vite has emitted the stylesheet
+            order: "post",
+            async handler(_options, bundle) {
+                const { page } = usercontentPages[this.environment.name];
+                const tags = Object.values(bundle).flatMap((output) => {
+                    const href = path.posix.relative(path.posix.dirname(page), output.fileName);
+                    if (output.type === "chunk") return [`<script defer src="${href}"></script>`];
+                    if (output.fileName.endsWith(".css")) return [`<link rel="stylesheet" href="${href}">`];
+                    return [];
+                });
+                const template = await fs.promises.readFile(path.resolve(__dirname, page), "utf-8");
+                const source = template.replace(
+                    /<script type="module" src="[^"]*"><\/script>/,
+                    tags.join("\n        "),
+                );
+                this.emitFile({ type: "asset", fileName: page, source });
+            },
+        },
+    };
+}
+
+/**
+ * Fixes up the import maps which `build.chunkImportMap` adds to the pages.
+ *
+ * - Vite writes each import map with paths relative to the top of the app, but the browser takes them relative to
+ *   the page, so this rewrites them for pages further down, such as `mobile_guide/index.html`.
+ * - It allows each import map in its page's Content-Security-Policy, if the page has one, by a hash of its contents:
+ *   an import map counts as an inline script, which the policy otherwise does not allow.
+ * - It drops the copy of the import map Vite also writes to `importmap.json`, which nothing loads.
+ */
+function importMaps(): Plugin {
+    const importMapRE = /(<script type="importmap"[^>]*>)([\s\S]*?)(<\/script>)/;
+    return {
+        name: "element-web:import-maps",
+        apply: "build",
+        applyToEnvironment: (environment) => environment.name === "client",
+        generateBundle: {
+            // After Vite has added the import maps to the pages, which it does last
+            order: "post",
+            handler(_options, bundle) {
+                for (const asset of Object.values(bundle)) {
+                    if (asset.type !== "asset" || !asset.fileName.endsWith(".html")) continue;
+                    let html = asset.source.toString();
+                    const importMap = importMapRE.exec(html);
+                    if (!importMap) continue;
+
+                    const toTop = path.posix.relative(path.posix.dirname(asset.fileName), ".") || ".";
+                    const fromPage = (url: string): string => url.replace(/^\.\//, `${toTop}/`);
+                    const { imports } = JSON.parse(importMap[2]) as { imports: Record<string, string> };
+                    const map = JSON.stringify({
+                        imports: Object.fromEntries(
+                            Object.entries(imports).map(([k, v]) => [fromPage(k), fromPage(v)]),
+                        ),
+                    });
+                    html = html.replace(
+                        importMapRE,
+                        (_, open: string, _map: string, close: string) => open + map + close,
+                    );
+
+                    if (/\bscript-src /.test(html)) {
+                        // The hash is of the script's contents exactly as they appear in the page
+                        const hash = createHash("sha256").update(map).digest("base64");
+                        html = html.replace(/\bscript-src /, `script-src 'sha256-${hash}' `);
+                    }
+                    asset.source = html;
+                }
+                delete bundle["importmap.json"];
+            },
+        },
+    };
+}
+
+/**
+ * Serves the service worker at `sw.js` in the dev server, where the build writes it, so that it controls the
+ * whole app.
+ */
+function serviceWorkerInDev(): Plugin {
+    return {
+        name: "element-web:service-worker-in-dev",
+        apply: "serve",
+        configureServer(server) {
+            server.middlewares.use((req, _res, next) => {
+                const url = new URL(req.url!, "http://localhost");
+                if (url.pathname === "/sw.js") req.url = `/${SERVICE_WORKER_ENTRY}${url.search}`;
+                next();
+            });
+        },
+    };
+}
+
+/**
  * Writes the version to a file, which the app polls to find out when it has been updated.
  */
 function versionFile(version: string): Plugin {
@@ -143,13 +270,21 @@ function versionFile(version: string): Plugin {
 }
 
 /**
- * Where to put the assets the build emits, such as images and fonts.
+ * Where to put the assets the build emits, such as images and fonts: in `BUNDLES_DIR`, with the other files the
+ * build names after their contents.
+ */
+function assetFileNames(asset: Rolldown.PreRenderedAsset): string {
+    return `${BUNDLES_DIR}/${assetPath(asset)}`;
+}
+
+/**
+ * Where to put an asset in `BUNDLES_DIR`.
  *
  * Merges assets found via CSS and imports into a single tree, while also preserving directories under
  * e.g. `res` or similar, such as `img/[name].[hash:7][extname]`.
  */
-function assetFileNames({ names, originalFileNames }: Rolldown.PreRenderedAsset): string {
-    if (names[0]?.endsWith(".css")) return `${BUNDLE_DIR_PLACEHOLDER}/[name][extname]`;
+function assetPath({ names, originalFileNames }: Rolldown.PreRenderedAsset): string {
+    if (names[0]?.endsWith(".css")) return "[name].[hash][extname]";
 
     const name = "[name].[hash:7][extname]";
     const original = originalFileNames[0];
@@ -162,12 +297,10 @@ function assetFileNames({ names, originalFileNames }: Rolldown.PreRenderedAsset)
         if (fileName === "encoderWorker.min.js") return "opus-encoderWorker.min.[hash:7][extname]";
         if (fileName === "decoderWorker.min.js") return "opus-decoderWorker.min.[hash:7][extname]";
         if (fileName === "waveWorker.min.js") return "wave-encoderWorker.min.[hash:7][extname]";
-        // The decoder worker fetches its WASM by this name, so it must not be hashed
+        // The decoder worker fetches its WASM by this name, next to itself, so it must not be hashed. It only
+        // changes with opus-recorder, which is no longer developed.
         if (fileName === "decoderWorker.min.wasm") return "decoderWorker.min.wasm";
     }
-
-    // Such as the crypto WASM: a part of the build, rather than an asset of its own
-    if (resourcePath.endsWith(".wasm")) return `${BUNDLE_DIR_PLACEHOLDER}/${name}`;
 
     if (/\.(svg|gif|png|ttf|woff|woff2|xml|ico)$/.test(resourcePath)) {
         return getAssetOutputPath(name, resourcePath);
@@ -281,6 +414,9 @@ export default defineConfig(({ command, mode }) => {
         // The app knows its version immediately; see also `versionFile`
         "process.env.VERSION": JSON.stringify(VERSION),
         "process.env.NODE_ENV": JSON.stringify(devMode ? "development" : "production"),
+        // For the `%NAME%` placeholders in the pages, which Vite fills in from `import.meta.env`
+        "import.meta.env.OG_IMAGE_URL": JSON.stringify(ogImageUrl),
+        "import.meta.env.CSP_EXTRA_SOURCE": JSON.stringify(process.env.CSP_EXTRA_SOURCE ?? ""),
         ...sharedDefine,
     };
 
@@ -306,7 +442,7 @@ export default defineConfig(({ command, mode }) => {
         },
     };
 
-    // Plugins for compiling our source, which the classic scripts and workers need fresh instances of
+    // Plugins for compiling our source, which the workers need fresh instances of
     const compilePlugins = (): PluginOption[] => [
         svgr({
             svgrOptions: {
@@ -335,7 +471,6 @@ export default defineConfig(({ command, mode }) => {
         // Load the source maps which built JavaScript files, our dependencies' mostly, point to, so that the
         // build's own source maps lead back to the original sources. The dev server does this itself.
         { ...sourcemaps({ include: /\.[cm]?js$/ }), apply: "build" },
-        enableMinification && removeDataTestId(path.join(__dirname, "src")),
     ];
 
     // maplibre-gl, its dependencies, and our code which uses it, for the chunk groups below
@@ -351,11 +486,10 @@ export default defineConfig(({ command, mode }) => {
         /[\\/]src[\\/](utils[\\/]location|components[\\/]views[\\/](location|beacon))[\\/]/.test(id);
 
     const output: Rolldown.OutputOptions = {
-        // There are a lot of assets that need to be kept in sync with each other (once a user loads one
-        // version of the app, they need to keep being served assets for that version), so we put as many
-        // as possible of them into a build-specific directory. See `bundleHash`.
-        entryFileNames: `${BUNDLE_DIR_PLACEHOLDER}/[name].js`,
-        chunkFileNames: `${BUNDLE_DIR_PLACEHOLDER}/[name].js`,
+        // Once a user loads one version of the app, they need to keep being served its files, so these are
+        // named after their contents; see `BUNDLES_DIR`.
+        entryFileNames: `${BUNDLES_DIR}/[name].[hash].js`,
+        chunkFileNames: `${BUNDLES_DIR}/[name].[hash].js`,
         assetFileNames,
         hashCharacters: "hex",
         // No comments, not even licence notices: `build.license` lists the licences of what we bundle
@@ -380,190 +514,219 @@ export default defineConfig(({ command, mode }) => {
         },
 
         plugins: [
-            htmlPages({
-                pages: {
-                    // This is the app's main entry point.
-                    "index.html": "src/vector/index.html",
-                    // This is the jitsi widget wrapper (embedded, so isolated stack)
-                    "jitsi.html": "src/vector/jitsi/index.html",
-                    // This is the mobile guide's entry point (separate for faster mobile loading)
-                    "mobile_guide/index.html": "src/vector/mobile_guide/index.html",
-                },
-                variables: {
-                    OG_IMAGE_URL: ogImageUrl,
-                    CSP_EXTRA_SOURCE: process.env.CSP_EXTRA_SOURCE ?? "",
-                },
-                themesPage: "index.html",
-                themes: cssThemes,
-                // The fonts the welcome screen uses
-                preloadFonts: /^fonts\/inter-latin-(400|600)-normal\.[0-9a-f]+\.woff2$/,
-            }),
+            usercontentPage(),
+            serviceWorkerInDev(),
+            importMaps(),
 
-            classicScripts({
-                scripts: [
-                    {
-                        entry: "src/serviceworker/index.ts",
-                        fileName: "sw.js", // update WebPlatform if this changes
-                    },
-                    // This is the usercontent sandbox's entry point (separate for iframing)
-                    {
-                        entry: "src/usercontent/index.ts",
-                        fileName: `${BUNDLE_DIR_PLACEHOLDER}/usercontent.js`,
-                        cssName: "usercontent",
-                        page: { template: "src/usercontent/index.html", fileName: "usercontent/index.html" },
-                    },
-                    // This is the PDF viewer's usercontent target (see docs/usercontent.md)
-                    {
-                        entry: "src/usercontent/pdf/index.ts",
-                        fileName: `${BUNDLE_DIR_PLACEHOLDER}/usercontent-pdf.js`,
-                        cssName: "usercontent-pdf",
-                        page: { template: "src/usercontent/pdf/index.html", fileName: "usercontent/pdf/index.html" },
-                    },
-                ],
-                licenseFileName: LICENSE_FILE_NAME,
-                config: () => ({
-                    define,
-                    css,
-                    resolve: { alias, dedupe: ["react", "react-dom", "@vector-im/compound-web", "matrix-widget-api"] },
-                    plugins: compilePlugins(),
-                    build: {
-                        minify: enableMinification,
-                        cssMinify: enableMinification,
-                        assetsInlineLimit: 0,
-                        rolldownOptions: {
-                            output: { assetFileNames, hashCharacters: "hex", comments: output.comments },
-                        },
-                    },
+            appOnly(
+                i18n({
+                    stringsPath: "src/i18n/strings/",
+                    additionalStringsPaths: ["../../packages/shared-components/src/i18n/strings/"],
                 }),
-            }),
+            ),
 
-            i18n({
-                stringsPath: "src/i18n/strings/",
-                additionalStringsPaths: ["../../packages/shared-components/src/i18n/strings/"],
-            }),
-
-            versionFile(VERSION),
+            appOnly(versionFile(VERSION)),
 
             // Files we serve as they are, from the same paths in the dev server
-            viteStaticCopy({
-                targets: [
-                    copyFile("res/apple-app-site-association"),
-                    copyDir("res/.well-known", ".well-known"),
-                    copyFile("res/jitsi_external_api.min.js"),
-                    copyFile("res/jitsi_external_api.min.js.LICENSE.txt"),
-                    copyFile("res/manifest.json"),
-                    copyDir("res/themes", "themes"),
-                    copyDir("res/vector-icons", "vector-icons"),
-                    copyDir("res/decoder-ring", "decoder-ring"),
-                    copyDir("res/media", "media"),
-                    ...(fs.existsSync(path.resolve(__dirname, "config.json")) ? [copyFile("config.json")] : []),
-                    // Element Call embedded widget
-                    copyDir(
-                        path.join(getPackageRoot("@element-hq/element-call-embedded"), "dist"),
-                        "widgets/element-call",
-                    ),
-                    // These are the static error pages for when the javascript env is *really unsupported*
-                    copyDir("src/vector/static", "static"),
-                    // Mobile guide assets
-                    copyDir("src/vector/mobile_guide/assets", "mobile_guide/assets"),
-                ],
-            }),
+            appOnly(
+                viteStaticCopy({
+                    targets: [
+                        copyFile("res/apple-app-site-association"),
+                        copyDir("res/.well-known", ".well-known"),
+                        copyFile("res/jitsi_external_api.min.js"),
+                        copyFile("res/jitsi_external_api.min.js.LICENSE.txt"),
+                        copyFile("res/manifest.json"),
+                        copyDir("res/themes", "themes"),
+                        copyDir("res/vector-icons", "vector-icons"),
+                        copyDir("res/decoder-ring", "decoder-ring"),
+                        copyDir("res/media", "media"),
+                        ...(fs.existsSync(path.resolve(__dirname, "config.json")) ? [copyFile("config.json")] : []),
+                        // Element Call embedded widget
+                        copyDir(
+                            path.join(getPackageRoot("@element-hq/element-call-embedded"), "dist"),
+                            "widgets/element-call",
+                        ),
+                        // These are the static error pages for when the javascript env is *really unsupported*
+                        copyDir("src/vector/static", "static"),
+                        // Mobile guide assets
+                        copyDir("src/vector/mobile_guide/assets", "mobile_guide/assets"),
+                    ],
+                }),
+            ),
 
             ...compilePlugins(),
 
             // Due to issues such as https://github.com/vector-im/element-web/issues/25277 we should retry chunk loading
-            retryDynamicImports({ maxRetries: 3, retryDelay: 500 }),
-
-            bundleHash(),
+            appOnly(retryDynamicImports({ maxRetries: 3, retryDelay: 500 })),
 
             // A report of what the bundles are made of, for `pnpm analyse:bundles`. It covers the app's own
-            // chunks, not the workers or the classic scripts, which are built separately.
-            analyzer({
-                enabled: mode === "analyse",
-                analyzerMode: "static",
-                fileName: () => path.join(__dirname, "bundle-analysis.html"),
-                reportTitle: "Element Web bundles",
-            }),
+            // chunks, not the workers or the usercontent scripts, which are built separately.
+            appOnly(
+                analyzer({
+                    enabled: mode === "analyse",
+                    analyzerMode: "static",
+                    fileName: () => path.join(__dirname, "bundle-analysis.html"),
+                    reportTitle: "Element Web bundles",
+                }),
+            ),
 
             // Upload to sentry if sentry env is present
-            sentryVitePlugin?.({
-                release: {
-                    name: VERSION,
-                    inject: false,
-                },
-                sourcemaps: {
-                    assets: "./webapp/bundles/**",
-                },
-                errorHandler: (err) => {
-                    console.warn("Sentry CLI Plugin: " + err.message);
-                    console.log(`::warning title=Sentry error::${err.message}`);
-                },
-            }),
+            appOnly(
+                sentryVitePlugin?.({
+                    release: {
+                        name: VERSION,
+                        inject: false,
+                    },
+                    sourcemaps: {
+                        assets: "./webapp/bundles/**",
+                    },
+                    errorHandler: (err) => {
+                        console.warn("Sentry CLI Plugin: " + err.message);
+                        console.log(`::warning title=Sentry error::${err.message}`);
+                    },
+                }),
+            ),
         ],
 
+        // For the app and the usercontent scripts alike
         build: {
             outDir: "webapp",
-            emptyOutDir: true,
             // High quality source maps in separate .map files which include the source. This doesn't bulk up
             // the .js payload file size, which is nice for performance but also necessary to get the bundle
             // to a small enough size that sentry will accept the upload.
             sourcemap: true,
             minify: enableMinification,
             cssMinify: enableMinification,
-            // List the packages we bundle and their licences, rather than keeping their licence comments.
-            // JSON, so that `classicScripts` can add those of the scripts it builds separately.
-            license: { fileName: LICENSE_FILE_NAME },
             // Emit every asset as a file of its own, rather than inlining small ones as data URLs
             assetsInlineLimit: 0,
             reportCompressedSize: false,
             chunkSizeWarningLimit: 10_000,
-            rolldownOptions: {
-                input: {
-                    bundle: path.resolve(__dirname, "index.html"),
-                    jitsi: path.resolve(__dirname, "jitsi.html"),
-                    mobileguide: path.resolve(__dirname, "mobile_guide/index.html"),
-                    ...Object.fromEntries(
-                        Object.entries(cssThemes).map(([name, file]) => [name, path.resolve(__dirname, file)]),
-                    ),
-                },
-                output: {
-                    ...output,
-                    // Vite takes chunks with `-legacy` in their file name for those of @vitejs/plugin-legacy, and
-                    // builds no CSS for them, which would leave out the legacy themes. The JS file of a CSS entry is
-                    // never written, so it does not matter what it is called.
-                    entryFileNames: ({ name }) =>
-                        `${BUNDLE_DIR_PLACEHOLDER}/${name.replaceAll("-legacy", "_legacy")}.js`,
-                    codeSplitting: {
-                        groups: [
-                            // put the unhomoglyph data in its own file. It contains
-                            // magic characters which mess up line numbers in the
-                            // javascript debugger.
-                            { name: "unhomoglyph_data", test: /unhomoglyph[\\/]data\.json$/, priority: 3 },
+        },
 
-                            // Otherwise Rolldown gives every set of modules shared by a different set of chunks a
-                            // chunk of its own, however small: dozens of tiny files to fetch at startup. Instead,
-                            // gather the modules used by more than one chunk into one chunk for our dependencies
-                            // and one for our own code.
-                            //
-                            // Groups take the modules the ones they capture depend on, too, so leave out anything
-                            // which leads to maplibre-gl: the maps load it lazily, and it would otherwise be
-                            // fetched at startup with the rest.
-                            {
-                                name: "vendor",
-                                test: (id) => /[\\/]node_modules[\\/]/.test(id) && !isMapCode(id),
-                                minShareCount: 2,
-                                priority: 2,
+        builder: {
+            async buildApp(builder) {
+                // The app first, as it empties the output directory
+                await builder.build(builder.environments.client);
+                for (const name of [...Object.keys(usercontentPages), "serviceWorker"]) {
+                    await builder.build(builder.environments[name]);
+                }
+            },
+        },
+
+        environments: {
+            // The app
+            client: {
+                build: {
+                    emptyOutDir: true,
+                    // Chunks import each other by names which do not change, which an import map in each page maps to
+                    // their files. A chunk which changes then only renames itself, rather than every chunk which
+                    // imports it, as each of those would otherwise change to import it under its new name. See
+                    // `importMaps`.
+                    chunkImportMap: true,
+                    // List the packages we bundle and their licences, rather than keeping their licence comments
+                    license: { fileName: LICENSE_FILE_NAME },
+                    rolldownOptions: {
+                        input: {
+                            bundle: path.resolve(__dirname, "index.html"),
+                            jitsi: path.resolve(__dirname, "jitsi.html"),
+                            mobileguide: path.resolve(__dirname, "mobile_guide/index.html"),
+                        },
+                        output: {
+                            ...output,
+                            codeSplitting: {
+                                groups: [
+                                    // What each page loads before it runs, such as the app's check for the browser
+                                    // features it needs. Otherwise the groups below gather it into chunks with code
+                                    // for later, which the page then runs first, before it can check anything: some
+                                    // of our dependencies use those features as soon as they load.
+                                    { name: "initial", tags: ["$initial"], entriesAware: true, priority: 4 },
+
+                                    // put the unhomoglyph data in its own file. It contains
+                                    // magic characters which mess up line numbers in the
+                                    // javascript debugger.
+                                    { name: "unhomoglyph_data", test: /unhomoglyph[\\/]data\.json$/, priority: 3 },
+
+                                    // Otherwise Rolldown gives every set of modules shared by a different set of chunks a
+                                    // chunk of its own, however small: dozens of tiny files to fetch at startup. Instead,
+                                    // gather the modules used by more than one chunk into one chunk for our dependencies
+                                    // and one for our own code.
+                                    //
+                                    // Groups take the modules the ones they capture depend on, too, so leave out anything
+                                    // which leads to maplibre-gl: the maps load it lazily, and it would otherwise be
+                                    // fetched at startup with the rest.
+                                    {
+                                        name: "vendor",
+                                        test: (id) => /[\\/]node_modules[\\/]/.test(id) && !isMapCode(id),
+                                        minShareCount: 2,
+                                        priority: 2,
+                                    },
+                                    {
+                                        name: "shared",
+                                        test: (id) => /[\\/]src[\\/]/.test(id) && !isMapCode(id),
+                                        minShareCount: 2,
+                                        priority: 1,
+                                    },
+                                ],
                             },
-                            {
-                                name: "shared",
-                                test: (id) => /[\\/]src[\\/]/.test(id) && !isMapCode(id),
-                                minShareCount: 2,
-                                priority: 1,
-                            },
-                        ],
+                        },
                     },
                 },
             },
+            // The service worker; see `SERVICE_WORKER_ENTRY`. The dev server serves it as it is.
+            ...(devMode
+                ? {}
+                : {
+                      serviceWorker: {
+                          consumer: "client" as const,
+                          build: {
+                              emptyOutDir: false,
+                              license: { fileName: "sw.licenses.json" },
+                              rolldownOptions: {
+                                  input: { sw: path.resolve(__dirname, SERVICE_WORKER_ENTRY) },
+                                  output: {
+                                      ...output,
+                                      // It controls the pages under the directory it is served from
+                                      entryFileNames: "sw.js",
+                                      codeSplitting: false,
+                                  },
+                              },
+                          },
+                      },
+                  }),
+            // The usercontent scripts, as single classic scripts; see `usercontentPages`. The dev server
+            // serves them as they are.
+            ...Object.fromEntries(
+                Object.entries(devMode ? {} : usercontentPages).map(([name, { entry, script }]) => [
+                    name,
+                    {
+                        consumer: "client" as const,
+                        build: {
+                            emptyOutDir: false,
+                            license: { fileName: `${script}.licenses.json` },
+                            lib: {
+                                entry: path.resolve(__dirname, entry),
+                                formats: ["iife" as const],
+                                // Only used for exports, which these scripts have none of
+                                name: "ElementUsercontent",
+                                fileName: () => `${BUNDLES_DIR}/${script}.[hash].js`,
+                                cssFileName: script,
+                            },
+                            rolldownOptions: {
+                                output: { assetFileNames, hashCharacters: "hex" as const, comments: false },
+                                onwarn(
+                                    warning: Rolldown.RolldownLog,
+                                    defaultHandler: (warning: Rolldown.RolldownLog) => void,
+                                ) {
+                                    // pdf.js reads `import.meta.url` on a path only taken under Node, which these
+                                    // scripts never run in
+                                    if (warning.code === "EMPTY_IMPORT_META") return;
+                                    defaultHandler(warning);
+                                },
+                            },
+                        },
+                    },
+                ]),
+            ),
         },
 
         worker: {
@@ -581,8 +744,15 @@ export default defineConfig(({ command, mode }) => {
         },
 
         optimizeDeps: {
-            // Where to look for dependencies to pre-bundle: the pages are not on disk for Vite to find
-            entries: ["src/vector/index.ts", "src/vector/jitsi/index.ts", "src/vector/mobile_guide/index.ts"],
+            // Where to look for dependencies to pre-bundle: the pages, and the service worker. Vite would
+            // otherwise look in every page in the project, the tests' included.
+            entries: [
+                "index.html",
+                "jitsi.html",
+                "mobile_guide/index.html",
+                "usercontent/**/*.html",
+                SERVICE_WORKER_ENTRY,
+            ],
             exclude: [
                 // We use the source of the js-sdk; see the aliases above.
                 "matrix-js-sdk",

@@ -65,8 +65,8 @@ export default class WebPlatform extends BasePlatform {
         // Listen before registering, as a service worker already in control may ask us for user info at any time.
         navigator.serviceWorker.addEventListener("message", this.onServiceWorkerPostMessage);
 
-        // sw.js is built by Vite, from `/src/serviceworker/index.ts`
-        const registration = await navigator.serviceWorker.register("sw.js");
+        // sw.js is built by Vite, from `/src/serviceworker/index.ts`, as a module
+        const registration = await navigator.serviceWorker.register("sw.js", { type: "module" });
         if (!registration) {
             throw new Error("Service worker registration failed");
         }

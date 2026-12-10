@@ -18,8 +18,8 @@ import { parseAppUrl } from "./url_utils";
 import { preloadCryptoIfLoggedIn } from "./preloadCrypto";
 import "./modernizr.cjs";
 
-// Common CSS, which goes into bundle.css. Our own CSS (which is themed) is built from separate
-// entry points; see the themes in vite.config.ts.
+// Common CSS, which goes into bundle.css. Our own CSS (which is themed) is built as a stylesheet
+// for each theme; see `THEME_STYLESHEETS` in theme.ts.
 import "../../res/css/_index.pcss";
 import "katex/dist/katex.css";
 
