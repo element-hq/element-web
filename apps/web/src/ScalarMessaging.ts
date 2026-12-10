@@ -842,11 +842,6 @@ async function readEvents(
 }
 
 const onMessage = function (event: MessageEvent): void {
-    if (!event.origin) {
-        // @ts-ignore - stupid chrome
-        event.origin = event.originalEvent.origin;
-    }
-
     // Check that the integrations UI URL starts with the origin of the event
     // This means the URL could contain a path (like /develop) and still be used
     // to validate event origins, which do not specify paths.

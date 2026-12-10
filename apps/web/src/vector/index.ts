@@ -17,15 +17,11 @@ import { shouldPolyfill as shouldPolyFillIntlSegmenter } from "@formatjs/intl-se
 import { parseAppUrl } from "./url_utils";
 import { preloadCryptoIfLoggedIn } from "./preloadCrypto";
 import "./modernizr.cjs";
-import { polyfillTouchEvent } from "../@types/polyfill";
 
 // Common CSS, which webpack processes into bundle.css. Our own CSS (which is themed) is built from
 // separate webpack entry points; see the themes in webpack.config.ts.
 import "../../res/css/_index.pcss";
 import "katex/dist/katex.css";
-
-// Patch a fake window.TouchEvent for re-resizable's unguarded `instanceof TouchEvent`.
-polyfillTouchEvent();
 
 async function settled(...promises: Array<Promise<any>>): Promise<void> {
     for (const prom of promises) {
