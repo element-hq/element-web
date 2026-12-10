@@ -787,6 +787,27 @@ describe("RoomTimelineViewModel", () => {
             expect(scrollNow).not.toHaveBeenCalled();
         });
 
+        it("reloads the timeline at a marker that is newer than the loaded messages", async () => {
+            seedTimeline([makeMessage("$a"), makeMessage("$b")]);
+            room.addAccountData([
+                new MatrixEvent({ type: EventType.FullyRead, room_id: ROOM_ID, content: { event_id: "$later" } }),
+            ]);
+            const vm = await createStartedViewModel();
+            vm.onAnchorReached();
+            // The start of the room is loaded: nothing older to fetch, and the marker is further down.
+            const tw = (vm as any).timelineWindow;
+            vi.spyOn(tw, "canPaginate").mockImplementation((...a: unknown[]) => a[0] === Direction.Forward);
+            const load = vi.spyOn(tw, "load").mockResolvedValue(undefined);
+            vm.onVisibleRangeChanged(0, vm.getSnapshot().items.length - 1);
+            expect(vm.getSnapshot().canJumpToReadMarker).toBe("below");
+            const scrollNow = vi.fn();
+
+            vm.onJumpToReadMarker(scrollNow);
+
+            expect(load).toHaveBeenCalledWith("$later", expect.any(Number));
+            expect(scrollNow).not.toHaveBeenCalled();
+        });
+
         it("is not shown when only a reaction comes after it", async () => {
             const reaction = mkEvent({
                 event: true,

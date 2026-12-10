@@ -1147,16 +1147,13 @@ export class RoomTimelineViewModel
                 `[TimelineVM] onJumpToReadMarker — marker in window at index ${rmIdx}, scrolling now key=${readMarkerKey}`,
             );
             scrollNow({ targetKey: readMarkerKey, align: "center" });
-        } else if (this.frozenMarkerEventId && this.timelineWindow.canPaginate(Direction.Backward)) {
-            // Frozen marker is not in the current window — reload at it.
+        } else if (this.frozenMarkerEventId) {
+            // Frozen marker is not in the current window, on either side of it — reload at it.
             // pendingAnchor gets set inside load() and drives the post-load scroll.
             debug(`[TimelineVM] onJumpToReadMarker — marker not in window, reloading at ${this.frozenMarkerEventId}`);
             void this.load({ kind: "permalink", eventId: this.frozenMarkerEventId });
         } else {
-            logger.warn(
-                `[TimelineVM] onJumpToReadMarker — no action taken: marker not in window (rmIdx=${rmIdx}) ` +
-                    `and frozenMarkerEventId=${this.frozenMarkerEventId}, canPaginate(Backward)=${this.timelineWindow.canPaginate(Direction.Backward)}`,
-            );
+            logger.warn(`[TimelineVM] onJumpToReadMarker — no action taken: no read marker to jump to`);
         }
     };
 
