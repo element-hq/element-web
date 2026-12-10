@@ -100,3 +100,15 @@ export function getOggOpusDurationSeconds(buf: ArrayBuffer): number | undefined 
     // shortcut: the few milliseconds of pre-skip are not subtracted, do it if an exact duration is needed
     return Math.max(packetMilliseconds / 1000, Number(declaredSamples) / OPUS_SAMPLE_RATE);
 }
+
+/**
+ * Reads the number of channels of an Ogg Opus file. Only to be called on a file whose duration
+ * could be read by {@link getOggOpusDurationSeconds}.
+ * @param buf The audio file
+ * @returns The number of channels, or undefined if the file does not hold one
+ */
+export function getOggOpusChannelCount(buf: ArrayBuffer): number | undefined {
+    // The Opus header is the text "OpusHead", one byte of version, then the channel count.
+    // A file cut before it has none, and a file cannot have 0 channel.
+    return new Uint8Array(buf)[PAGE_HEADER_SIZE + 1 + 9] || undefined;
+}

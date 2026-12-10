@@ -389,6 +389,7 @@ describe("Playback", () => {
             ["a long Ogg Opus file whose event declares a short duration", createOggOpusBuffer(30 * 60)],
             ["a small file which is not Ogg Opus", new ArrayBuffer(1024)],
             ["a long Ogg Opus file", createOggOpusBuffer(30 * 60)],
+            ["a stereo Ogg Opus file which decodes to more than 5 minutes", createOggOpusBuffer(3 * 60, 3 * 60, 2)],
         ])("uses the media element for %s", async (_name, buffer) => {
             const playback = new Playback(buffer);
             playback.clockInfo.populatePlaceholdersFrom({
@@ -455,6 +456,7 @@ describe("Playback", () => {
             ["a large file", largeBuffer()],
             ["a small file which is not Ogg Opus", new ArrayBuffer(1024)],
             ["a long Ogg Opus file", createOggOpusBuffer(30 * 60)],
+            ["a stereo Ogg Opus file which decodes to more than 5 minutes", createOggOpusBuffer(3 * 60, 3 * 60, 2)],
         ])("fails when the media element cannot load %s", async (_name, buffer) => {
             element.loadResult = "error";
             const playback = new Playback(buffer);

@@ -8,7 +8,7 @@ Please see LICENSE in the repository root for full details.
 import { describe, it, expect } from "vitest";
 
 import { createOggOpusBuffer } from "test-utils/audio";
-import { getOggOpusDurationSeconds } from "./oggOpusDuration";
+import { getOggOpusChannelCount, getOggOpusDurationSeconds } from "./oggOpusDuration";
 
 describe("getOggOpusDurationSeconds", () => {
     it("reads the duration of the file", () => {
@@ -33,5 +33,18 @@ describe("getOggOpusDurationSeconds", () => {
         ],
     ])("returns undefined for %s", (_name, buf) => {
         expect(getOggOpusDurationSeconds(buf as ArrayBuffer)).toBeUndefined();
+    });
+});
+
+describe("getOggOpusChannelCount", () => {
+    it.each([1, 2])("reads a channel count of %s", (channelCount) => {
+        expect(getOggOpusChannelCount(createOggOpusBuffer(42, 42, channelCount))).toEqual(channelCount);
+    });
+
+    it.each([
+        ["a file cut before the channel count", createOggOpusBuffer().slice(0, 36)],
+        ["a file with no channel", createOggOpusBuffer(42, 42, 0)],
+    ])("returns undefined for %s", (_name, buf) => {
+        expect(getOggOpusChannelCount(buf)).toBeUndefined();
     });
 });

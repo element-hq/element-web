@@ -19,7 +19,7 @@ import { PlaybackClock } from "./PlaybackClock";
 import { createAudioContext, decodeOgg } from "./compat";
 import { DEFAULT_WAVEFORM, PLAYBACK_WAVEFORM_SAMPLES } from "./consts";
 import { PlaybackEncoder } from "../PlaybackEncoder";
-import { getOggOpusDurationSeconds } from "./oggOpusDuration";
+import { getOggOpusChannelCount, getOggOpusDurationSeconds } from "./oggOpusDuration";
 
 export enum PlaybackState {
     Preparing = "preparing", // preparing to decode
@@ -198,7 +198,9 @@ export class Playback extends EventEmitter implements IDestroyable, PlaybackInte
         const tooLarge = buf.byteLength > 5 * 1024 * 1024;
         // A large file uses the audio element whatever its duration, so it is not read
         const fileDuration = tooLarge ? undefined : getOggOpusDurationSeconds(buf);
-        if (tooLarge || fileDuration === undefined || fileDuration > 5 * 60) {
+        // The decoded audio takes memory for every channel, so 5 minutes of stereo count as 10
+        const channelCount = getOggOpusChannelCount(buf);
+        if (fileDuration === undefined || channelCount === undefined || fileDuration * channelCount > 5 * 60) {
             logger.log("Audio file too large or long: processing through <audio /> element");
             this.element = document.createElement("AUDIO") as HTMLAudioElement;
             const deferred = Promise.withResolvers<unknown>();
