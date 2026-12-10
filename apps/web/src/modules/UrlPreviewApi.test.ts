@@ -5,9 +5,11 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
+import { createElement } from "react";
 import { describe, it, expect, vi } from "vitest";
 import { MatrixEvent, type RoomMember } from "matrix-js-sdk/src/matrix";
 import type { UrlPreview } from "shared-types";
+import type { UrlPreviewExtensionButton } from "@element-hq/element-web-module-api";
 
 import { UrlPreviewApi } from "./UrlPreviewApi";
 
@@ -147,5 +149,107 @@ describe("UrlPreviewApi", () => {
         api.registerPreviewHandler(/^https:\/\/example\.org\//, handler);
 
         await expect(api.getPreview("https://example.org/page")).rejects.toThrow("Preview failed");
+    });
+
+    describe("getExtensionsForPreview", () => {
+        const mkButton = (label: string): UrlPreviewExtensionButton => ({
+            label,
+            icon: createElement("svg"),
+            onClick: vi.fn(),
+        });
+
+        it("should return no buttons when no handler is registered", async () => {
+            const api = new UrlPreviewApi();
+
+            await expect(api.getExtensionsForPreview(PREVIEW)).resolves.toEqual({});
+        });
+
+        it("should pass the preview and the module representation of the event to the handler", async () => {
+            const handler = vi.fn().mockResolvedValue(null);
+            const api = new UrlPreviewApi();
+            api.registerPreviewExtensionsHandler("test", handler);
+
+            await api.getExtensionsForPreview(PREVIEW, mkMessageEvent("!room:example.org"));
+
+            expect(handler).toHaveBeenCalledWith(
+                PREVIEW,
+                expect.objectContaining({ eventId: "$event-id", roomId: "!room:example.org" }),
+            );
+        });
+
+        it.each([
+            ["no event is given", undefined],
+            ["the event cannot be converted", mkMessageEvent()],
+        ])("should pass undefined as the event to the handler if %s", async (_, mxEvent) => {
+            const handler = vi.fn().mockResolvedValue(null);
+            const api = new UrlPreviewApi();
+            api.registerPreviewExtensionsHandler("test", handler);
+
+            await api.getExtensionsForPreview(PREVIEW, mxEvent);
+
+            expect(handler).toHaveBeenCalledWith(PREVIEW, undefined);
+        });
+
+        it("should combine buttons from every handler in registration order", async () => {
+            const [one, two, three] = [mkButton("one"), mkButton("two"), mkButton("three")];
+            const api = new UrlPreviewApi();
+            api.registerPreviewExtensionsHandler("first", vi.fn().mockResolvedValue({ buttons: [one, two] }));
+            api.registerPreviewExtensionsHandler("second", vi.fn().mockResolvedValue({ buttons: [three] }));
+
+            await expect(api.getExtensionsForPreview(PREVIEW)).resolves.toEqual({
+                buttons: [
+                    { ...one, id: "first:0" },
+                    { ...two, id: "first:1" },
+                    { ...three, id: "second:0" },
+                ],
+            });
+        });
+
+        it("should give buttons from different handlers distinct ids even when their labels match", async () => {
+            const api = new UrlPreviewApi();
+            api.registerPreviewExtensionsHandler("first", vi.fn().mockResolvedValue({ buttons: [mkButton("Share")] }));
+            api.registerPreviewExtensionsHandler("second", vi.fn().mockResolvedValue({ buttons: [mkButton("Share")] }));
+
+            const { buttons } = await api.getExtensionsForPreview(PREVIEW);
+
+            expect(buttons?.map((button) => button.label)).toEqual(["Share", "Share"]);
+            expect(buttons?.map((button) => button.id)).toEqual(["first:0", "second:0"]);
+        });
+
+        it("should ignore handlers that return null or no buttons", async () => {
+            const button = mkButton("one");
+            const api = new UrlPreviewApi();
+            api.registerPreviewExtensionsHandler("null", vi.fn().mockResolvedValue(null));
+            api.registerPreviewExtensionsHandler("empty", vi.fn().mockResolvedValue({}));
+            api.registerPreviewExtensionsHandler("buttons", vi.fn().mockResolvedValue({ buttons: [button] }));
+
+            await expect(api.getExtensionsForPreview(PREVIEW)).resolves.toEqual({
+                buttons: [{ ...button, id: "buttons:0" }],
+            });
+        });
+
+        it("should replace the handler when the same name is registered twice", async () => {
+            const firstHandler = vi.fn().mockResolvedValue({ buttons: [mkButton("old")] });
+            const button = mkButton("new");
+            const api = new UrlPreviewApi();
+            api.registerPreviewExtensionsHandler("test", firstHandler);
+            api.registerPreviewExtensionsHandler("test", vi.fn().mockResolvedValue({ buttons: [button] }));
+
+            await expect(api.getExtensionsForPreview(PREVIEW)).resolves.toEqual({
+                buttons: [{ ...button, id: "test:0" }],
+            });
+            expect(firstHandler).not.toHaveBeenCalled();
+        });
+
+        it("should skip a handler that fails and keep the buttons from the others", async () => {
+            const button = mkButton("one");
+            const api = new UrlPreviewApi();
+            api.registerPreviewExtensionsHandler("broken", vi.fn().mockRejectedValue(new Error("Handler failed")));
+            api.registerPreviewExtensionsHandler("working", vi.fn().mockResolvedValue({ buttons: [button] }));
+
+            await expect(api.getExtensionsForPreview(PREVIEW)).resolves.toEqual({
+                buttons: [{ ...button, id: "working:0" }],
+            });
+        });
     });
 });

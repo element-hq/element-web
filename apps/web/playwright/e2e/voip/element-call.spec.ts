@@ -1110,7 +1110,7 @@ test.describe("Element Call", () => {
 
             await expect(page.getByRole("heading", { name: "Approve widget permissions" })).toBeVisible();
             // approve
-            await page.getByTestId("dialog-primary-button").click();
+            await page.getByRole("dialog").getByRole("button", { name: "Approve" }).click();
 
             // Switch back and forth a few times to trigger the bug.
 

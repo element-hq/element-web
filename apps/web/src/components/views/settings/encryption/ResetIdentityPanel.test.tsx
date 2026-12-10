@@ -7,7 +7,7 @@
 
 // @vitest-environment happy-dom
 
-import React from "react";
+import React, { act } from "react";
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { type MatrixClient } from "matrix-js-sdk/src/matrix";
 import { sleep } from "matrix-js-sdk/src/utils";
@@ -65,5 +65,46 @@ describe("<ResetIdentityPanel />", () => {
             withClientContextRenderOptions(matrixClient),
         );
         expect(asFragment()).toMatchSnapshot();
+    });
+
+    it("should show an error dialog if resetEncryption fails", async () => {
+        const user = userEvent.setup();
+        vi.spyOn(console, "error").mockReturnValue(undefined);
+
+        const onReset = vi.fn();
+        const rendered = render(
+            <ResetIdentityPanel variant="compromised" onReset={onReset} onCancelClick={vi.fn()} />,
+            withClientContextRenderOptions(matrixClient),
+        );
+
+        const resetEncryptionPromise = Promise.withResolvers<void>();
+        vi.spyOn(matrixClient.getCrypto()!, "resetEncryption").mockReturnValue(resetEncryptionPromise.promise);
+
+        const continueButton = rendered.getByRole("button", { name: "Continue" });
+        await user.click(continueButton);
+
+        // Before the failure, the panel should include a spinner
+        await expect(rendered.findByText("Reset in progress...")).resolves.toBeVisible();
+
+        // Once the reset fails, an error dialog should appear
+        await act(async () => {
+            resetEncryptionPromise.reject(new Error("fail"));
+        });
+        const dialog = await screen.findByRole("dialog");
+        expect(dialog).toHaveTextContent("Error when resetting encryption");
+        expect(console.error).toHaveBeenCalledWith(
+            expect.stringContaining("Error when resetting encryption"),
+            expect.anything(),
+        );
+
+        // ... and the spinner should disappear. The Continue button should be enabled again.
+        expect(rendered.queryByText("Reset in progress...")).not.toBeInTheDocument();
+        expect(rendered.getByRole("button", { name: "Continue" })).toBeEnabled();
+
+        // The reset callback should not have been called
+        expect(onReset).not.toHaveBeenCalled();
+
+        // Dismiss the error dialog to prevent it bleeding into other tests
+        await user.click(screen.getByRole("button", { name: "OK" }));
     });
 });

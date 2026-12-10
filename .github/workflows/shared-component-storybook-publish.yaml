@@ -13,7 +13,7 @@ permissions:
 jobs:
     build:
         name: Build storybook
-        uses: ./.github/workflows/shared-component-storybook-build.yml
+        uses: $/.github/workflows/shared-component-storybook-build.yml
 
     publish:
         name: Publish storybook

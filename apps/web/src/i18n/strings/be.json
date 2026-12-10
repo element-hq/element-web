@@ -22,7 +22,6 @@
         "add": "Дадаць",
         "add_existing_room": "Дадаць існуючы пакой",
         "apply": "Прымяніць",
-        "approve": "Зацвердзіць",
         "ask_to_join": "Запыт на далучэнне",
         "back": "Назад",
         "call": "Званок",
@@ -4148,9 +4147,6 @@
     "widget": {
         "added_by": "Віджэт дадаў(-ла)",
         "capabilities_dialog": {
-            "content_starting_text": "Гэты віджэт хоча:",
-            "decline_all_permission": "Адхіліць усе",
-            "remember_Selection": "Запомніць мой выбар для гэтага віджэта",
             "title": "Пацвердзіце дазволы віджэта"
         },
         "capability": {

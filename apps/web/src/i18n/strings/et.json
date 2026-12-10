@@ -20,7 +20,6 @@
         "add": "Lisa",
         "add_existing_room": "Lisa olemasolev jututuba",
         "apply": "Rakenda",
-        "approve": "Nõustu",
         "ask_to_join": "Küsi võimalust liitumiseks",
         "back": "Tagasi",
         "call": "Helista",
@@ -666,7 +665,7 @@
         "join_rule_change_notice": "Sa saad seda alati jututoa seadistustest muuta.",
         "join_rule_invite": "Vaid kutsega",
         "join_rule_invite_label": "See jututuba on leitav vaid kutse olemasolul ning liitumine on võimalik vaid kutse alusel.",
-        "join_rule_knock_label": "Kõik võivad liituda, kuid jututoa haldur või moderaator peab eelnevalt ligipääsu kinnitama. Sa saad seda hiljem muuta.",
+        "join_rule_knock_label": "Kõik peavad paluma ligipääsu.",
         "join_rule_public_label": "Kõik võivad selle jututoaga liituda, sealhulgas kasutajad väljastpoolt sinu organisatsiooni.",
         "join_rule_public_parent_space_label": "Mitte ainult <SpaceName/> kogukonna liikmed, vaid kõik võivad selle kogukonnaga liituda, sealhulgas huvilised väljastpoolt sinu organisatsiooni.",
         "join_rule_restricted": "Standardne",
@@ -2343,7 +2342,7 @@
             "join_rule_invite": "Vaid kutsega",
             "join_rule_invite_description": "Liitumine toimub vaid kutse alusel.",
             "join_rule_knock": "Küsi võimalust liitumiseks",
-            "join_rule_knock_description": "Kasutajade ei saa liituda enne, kui selleks vastav luba on antud.",
+            "join_rule_knock_description": "Kõik peavad paluma ligipääsu.",
             "join_rule_public": "Kõik",
             "join_rule_public_description": "Kõik võivad liituda, sealhulgas kasutajad väljastpoolt sinu organisatsiooni.",
             "join_rule_restricted": "Kogukonna liikmed",
@@ -2555,7 +2554,8 @@
             },
             "offline_device": {
                 "offline_device_active": "Aktiivne",
-                "offline_device_not_available": "Pole saadaval"
+                "offline_device_not_available": "Pole saadaval",
+                "title": "Seade pole võrgus"
             },
             "recovery": {
                 "backup_set_up_hint": "Taastevõtme muutmiseks ava menüüst <b>Seadistused → Krüptimine → Varundus</b>",
@@ -4053,9 +4053,6 @@
     "widget": {
         "added_by": "Vidina lisaja",
         "capabilities_dialog": {
-            "content_starting_text": "See vidin sooviks:",
-            "decline_all_permission": "Keeldu kõigist",
-            "remember_Selection": "Jäta meelde minu valik selle vidina kohta",
             "title": "Anna vidinale õigused"
         },
         "capability": {
@@ -4068,6 +4065,7 @@
             "change_avatar_active_room": "Muuda oma aktiivse jututoa tunnuspilti",
             "change_avatar_this_room": "Muuda selle jututoa tunnuspilti",
             "change_encryption_this_room": "Lülita krüptimine selles jututoas sisse",
+            "change_join_rules_this_room": "Muuda, kes saavad selle jututoaga liituda",
             "change_name_active_room": "Muuda oma aktiivse jututoa nime",
             "change_name_this_room": "Muuda selle jututoa nime",
             "change_topic_active_room": "Muuda oma aktiivse jututoa teemat",
@@ -4079,14 +4077,20 @@
             "remove_ban_invite_leave_this_room": "Sellest jututoast inimeste eemaldamine, väljamüksamine, keelamine või tuppa kutsumine",
             "see_avatar_change_active_room": "Vaata kui hetkel aktiivse jututoa tunnuspilt muutub",
             "see_avatar_change_this_room": "Vaata kui selle jututoa tunnuspilt muutub",
+            "see_call_notifications_this_room": "Kuva kõneteavitusi selles jututoas",
+            "see_calls_this_room": "Vaata kõnesid selles jututoas",
             "see_event_type_sent_active_room": "Vaata oma aktiivsesse jututuppa saadetud <b>%(eventType)s</b> sündmusi",
             "see_event_type_sent_this_room": "Vaata siia jututuppa saadetud <b>%(eventType)s</b> sündmusi",
+            "see_join_rules_this_room": "Vaata, kes saavad selle jututoaga liituda",
+            "see_locations_sent_this_room": "Vaata selles jututoas avaldatud asukohti",
             "see_messages_sent_active_room": "Vaata sõnumeid oma aktiivses jututoas",
             "see_messages_sent_this_room": "Vaata selle jututoa sõnumeid",
             "see_msgtype_sent_active_room": "Näha sinu aktiivsesse jututuppa saadetud <b>%(msgtype)s</b> sõnumeid",
             "see_msgtype_sent_this_room": "Näha sellesse jututuppa saadetud <b>%(msgtype)s</b> sõnumeid",
             "see_name_change_active_room": "Vaata kui hetkel aktiivse jututoa nimi muutub",
             "see_name_change_this_room": "Vaata kui selle jututoa nimi muutub",
+            "see_polls_this_room": "Vaata küsitlusi selles jututoas",
+            "see_reactions_this_room": "Vaata reageerimisi selles jututoas",
             "see_sent_emotes_active_room": "Näha emotesid sinu aktiivses jututoas",
             "see_sent_emotes_this_room": "Vaata selle jututoa emotesid",
             "see_sticker_posted_active_room": "Vaata kui keegi on saatnud kleepse aktiivsesse jututuppa",
@@ -4113,7 +4117,8 @@
             "switch_room": "Vaheta vaadatavat jututuba",
             "switch_room_message_user": "Muuda jututuba, sõnumit või kasutajat, mida hetkel vaatad",
             "upgrade_room_active_room": "Uuenda oma aktiivset jututuba",
-            "upgrade_room_this_room": "Uuenda seda jututuba"
+            "upgrade_room_this_room": "Uuenda seda jututuba",
+            "user_directory_search": "Otsi kasutajate kataloogist"
         },
         "close_to_view_right_panel": "Sellel paneelil kuvamiseks sulge see vidin",
         "context_menu": {

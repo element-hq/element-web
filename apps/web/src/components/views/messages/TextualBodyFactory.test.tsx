@@ -35,6 +35,7 @@ import { type UrlPreviewGroupViewModelProps } from "../../../viewmodels/message-
 import SettingsStore from "../../../settings/SettingsStore";
 import dis from "../../../dispatcher/dispatcher";
 import { Action } from "../../../dispatcher/actions";
+import { ModuleApi } from "../../../modules/Api";
 
 vi.mock("../../../hooks/useMediaVisible", () => ({
     __esModule: true,
@@ -712,6 +713,19 @@ describe("<TextualBody />", () => {
                 undefined,
                 true,
             );
+        });
+
+        it("adds buttons provided by modules to the preview", async () => {
+            const onClick = vi.fn();
+            vi.spyOn(ModuleApi.instance.urlPreviews, "getExtensionsForPreview").mockResolvedValue({
+                buttons: [{ label: "Module action", icon: <svg />, onClick }],
+            });
+
+            await renderPreviews();
+
+            fireEvent.click(await screen.findByRole("button", { name: "Module action" }));
+            expect(onClick).toHaveBeenCalled();
+            expect(screen.getByRole("button", { name: "Open link" })).toBeInTheDocument();
         });
 
         it("should listen to showUrlPreview change", async () => {

@@ -26,7 +26,6 @@ import { type VoiceRecordingStore } from "../stores/VoiceRecordingStore";
 import type PerformanceMonitor from "../performance";
 import type UIStore from "../stores/UIStore";
 import { type SetupEncryptionStore } from "../stores/SetupEncryptionStore";
-import { type RoomScrollStateStore } from "../stores/RoomScrollStateStore";
 import { type ConsoleLogger, type IndexedDBLogStore } from "../rageshake/rageshake";
 import type ActiveWidgetStore from "../stores/ActiveWidgetStore";
 import type { CallStatusListener } from "../CallStatusListener";
@@ -74,6 +73,11 @@ declare global {
     function setTimeout(handler: TimerHandler, timeout: number, ...args: any[]): number;
 
     interface Window {
+        // The rageshake logger and log store, set up by `rageshake.ts`. Unset until rageshake is initialised.
+        mx_rage_logger?: ConsoleLogger;
+        mx_rage_initPromise?: Promise<void>;
+        mx_rage_initStoragePromise?: Promise<void>;
+        mx_rage_store?: IndexedDBLogStore;
         mxSendRageshake: (text: string, withLogs?: boolean) => Promise<void>;
         matrixLogger: typeof logger;
         matrixChat?: MatrixChat;
@@ -82,10 +86,6 @@ declare global {
         mxDispatcher: MatrixDispatcher;
         mxMatrixClientPeg: IMatrixClientPeg;
         mxReactSdkConfig: DeepReadonly<IConfigOptions>;
-
-        // https://docs.microsoft.com/en-us/previous-versions/hh772328(v=vs.85)
-        // we only ever check for its existence, so we can ignore its actual type
-        MSStream?: unknown;
 
         mxContentMessages: ContentMessages;
         mxToastStore: ToastStore;
@@ -104,7 +104,6 @@ declare global {
         mxUIStore: UIStore;
         mxSetupEncryptionStore?: SetupEncryptionStore;
         mxInitialCryptoStore?: InitialCryptoSetupStore;
-        mxRoomScrollStateStore?: RoomScrollStateStore;
         mxActiveWidgetStore?: ActiveWidgetStore;
         mxOnRecaptchaLoaded?: () => void;
         mxModuleLoader: ModuleLoader;
@@ -198,9 +197,4 @@ declare global {
               ) => string;
               isReady: () => boolean;
           };
-
-    var mx_rage_logger: ConsoleLogger;
-    var mx_rage_initPromise: Promise<void>;
-    var mx_rage_initStoragePromise: Promise<void>;
-    var mx_rage_store: IndexedDBLogStore;
 }

@@ -19,15 +19,10 @@ import { preloadCryptoIfLoggedIn } from "./preloadCrypto";
 import "./modernizr.cjs";
 import { polyfillTouchEvent } from "../@types/polyfill";
 
+// Common CSS, which webpack processes into bundle.css. Our own CSS (which is themed) is built from
+// separate webpack entry points; see the themes in webpack.config.ts.
 import "../../res/css/_index.pcss";
-// Require common CSS here; this will make webpack process it into bundle.css.
-// Our own CSS (which is themed) is imported via separate webpack entry points
-// in webpack.config.js
-// eslint-disable-next-line @typescript-eslint/no-require-imports,import/no-commonjs,unicorn/prefer-module
-require("katex/dist/katex.css");
-
-// eslint-disable-next-line @typescript-eslint/no-require-imports,import/no-commonjs,unicorn/prefer-module
-require("./localstorage-fix");
+import "katex/dist/katex.css";
 
 // Patch a fake window.TouchEvent for re-resizable's unguarded `instanceof TouchEvent`.
 polyfillTouchEvent();
@@ -149,7 +144,7 @@ async function start(): Promise<void> {
         const preventRedirect = !!parsedUrl.params.threepid || parsedUrl.location.length > 0;
 
         if (!preventRedirect) {
-            const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+            const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent);
             const isAndroid = /Android/.test(navigator.userAgent);
             if (isIos || isAndroid) {
                 if (sessionStorage.getItem("skip_mobile_redirect") !== "true") {
@@ -254,7 +249,6 @@ start().catch((err) => {
     // with some basic styling to make the iframe full page
     document.body.style.removeProperty("height");
     const iframe = document.createElement("iframe");
-    // @ts-ignore - typescript seems to only like the IE syntax for iframe sandboxing
     iframe["sandbox"] = "";
     iframe.src = supportedBrowser ? "static/unable-to-load.html" : "static/incompatible-browser.html";
     iframe.style.width = "100%";

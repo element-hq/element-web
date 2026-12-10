@@ -45,12 +45,39 @@ describe("Settings", () => {
             expect(SettingsStore.disabledMessage("feature_element_call_document_pip")).toBeUndefined();
         });
 
+        it("keeps the flag off and explains why without the React component", async () => {
+            await SettingsStore.setValue("feature_element_call_react", null, SettingLevel.DEVICE, false);
+
+            expect(SettingsStore.getValue("feature_element_call_document_pip")).toBe(false);
+            expect(SettingsStore.canSetValue("feature_element_call_document_pip", null, SettingLevel.DEVICE)).toBe(
+                false,
+            );
+            expect(SettingsStore.disabledMessage("feature_element_call_document_pip")).toBe(
+                "Requires rendering Element Call as a React component.",
+            );
+        });
+
         it("shows the Element Desktop reason when the React component is also off", async () => {
             await SettingsStore.setValue("feature_element_call_react", null, SettingLevel.DEVICE, false);
             window.electron = {} as Electron;
 
             expect(SettingsStore.disabledMessage("feature_element_call_document_pip")).toBe(
                 "Not available in BrandedClient Desktop yet.",
+            );
+        });
+    });
+
+    describe("feature_retention", () => {
+        afterEach(async () => {
+            await SettingsStore.setValue("feature_sliding_sync", null, SettingLevel.DEVICE, null);
+        });
+
+        it("explains why it is off while Sliding Sync is enabled", async () => {
+            await SettingsStore.setValue("feature_sliding_sync", null, SettingLevel.DEVICE, true);
+
+            expect(SettingsStore.getValue("feature_retention")).toBe(false);
+            expect(SettingsStore.disabledMessage("feature_retention")).toBe(
+                "Retention policy cannot be enabled while Sliding Sync is enabled.",
             );
         });
     });
