@@ -22,6 +22,11 @@ Work through the steps in order. Do not fix anything before step 2 has a verdict
 
 ### Pre-flight (e2e only)
 
+- Run these checks, and the run loops, outside the sandbox. Inside Claude Code's macOS sandbox `lsof`
+  and `pgrep` only see processes the same command started, so an empty result proves nothing, and
+  playwright would silently reuse another checkout's server on 8080. Cross-check with
+  `curl -s -o /dev/null -w "%{http_code}\n" http://localhost:8080/config.json`: `000` means nothing
+  is listening.
 - `lsof -ti:8080`. If something listens, check whose it is
   (`lsof -a -d cwd -p "$(lsof -ti:8080 | paste -sd, -)"`). Ask before killing; it may be the user's dev
   server or another checkout.
@@ -41,6 +46,9 @@ pnpm nx run-many -t test:unit:prepare  # unit
 
 ### Commands
 
+- `-g` (playwright) and `-t` (vitest) take a regex, not a literal name. Use a part of the name with
+  none of `( ) [ ] { } ? . * + | ^ $ \`, or escape those with `\`.
+
 - **e2e**, from `apps/web`:
 
     ```sh
@@ -48,8 +56,10 @@ pnpm nx run-many -t test:unit:prepare  # unit
         --repeat-each=40 --ignore-snapshots --trace=retain-on-failure
     ```
 
-    Call playwright directly. `pnpm test:playwright -- …` goes through nx, which drops the filters and
-    runs the whole suite. Check the output says "Running 40 tests".
+    Do not write `pnpm test:playwright -- …`: the script already ends in `--`, so playwright gets a
+    second one and reads every option after it as a file name, which drops the filters and runs the
+    whole suite. `pnpm test:playwright <spec> …` (AGENTS.md) works, but rebuilds through nx on every
+    run; the direct call skips that. Check the output says "Running 40 tests".
 
 - **e2e `@screenshot` flake**: wrap the same command in `pnpm exec playwright-screenshots …` and drop
   `--ignore-snapshots`. This runs the browser in Linux Docker against the `-linux` baselines, the only
@@ -87,6 +97,8 @@ Discard:
 - Missing `*-darwin.png`: a screenshot test run without the Docker wrapper.
 - A timeout at a different step than CI (login, room creation, …) while throttling is on: the
   throttling caused it, not the flake.
+- e2e: a failure seen on the dev server but never on the production build (see below): a dev-only
+  effect such as React StrictMode mounting twice, not the CI flake.
 
 Record the failure rate (n/40). It is the baseline for step 3.
 
@@ -95,12 +107,18 @@ Record the failure rate (n/40). It is the baseline for step 3.
 0/40 does not rule out a flake: one that fails 2% of the time passes 40 runs in a row almost half the
 time. Add one thing at a time, and rerun 40 after each:
 
-1. Use the browser/project CI failed on (Firefox, WebKit, Dendrite, …) and run the whole spec file
+1. e2e: run against a production build, as CI does. The local dev server is a development build
+   with React StrictMode, which runs effects twice; CI serves `./webapp`. With port 8080 free, from
+   `apps/web`: `pnpm run build` (copy `element.io/develop/config.json` to `config.json` first if
+   there is none), then the command above prefixed with `CI=1` and with
+   `--retries=0 --max-failures=0 --reporter=line` added. `CI=1` makes playwright serve `./webapp`,
+   but also turns on retries and a failure cap, which would hide the count.
+2. Use the browser/project CI failed on (Firefox, WebKit, Dendrite, …) and run the whole spec file
    rather than the one test, to catch ordering and leaked state.
-2. e2e: run the browser in Docker via `playwright-screenshots`, which is slower than the host browser.
+3. e2e: run the browser in Docker via `playwright-screenshots`, which is slower than the host browser.
    Do not load the host CPU (no `yes` loops or similar): it slows the user's machine.
 
-3. Slow the app, temporarily in the test (Chromium only):
+4. Slow the app, temporarily in the test (Chromium only):
 
     ```ts
     const cdp = await page.context().newCDPSession(page);
@@ -115,10 +133,10 @@ time. Add one thing at a time, and rerun 40 after each:
 
     Or delay only the suspected request with `page.route(url, async (route) => { await new Promise((r) => setTimeout(r, 2000)); await route.continue(); })`.
 
-4. Unit tests: `--sequence.shuffle`, run the whole file and its neighbouring files together, and
+5. Unit tests: `--sequence.shuffle`, run the whole file and its neighbouring files together, and
    review fake timers and promises that are not awaited. Then delay the suspected mock, temporarily:
    `await new Promise((r) => setTimeout(r, 50));` at the top of the mocked async function.
-5. Still 0/40: say so plainly. Continue from the CI trace alone, and mark any fix as unverified.
+6. Still 0/40: say so plainly. Continue from the CI trace alone, and mark any fix as unverified.
 
 ## 2. Analyse: test or app?
 
@@ -142,6 +160,8 @@ time. Add one thing at a time, and rerun 40 after each:
 - Confirm the cause when the rate is low: delay the suspected step (a mock in a unit test, a request
   in e2e, see step 1). If the test then fails on every run with the same error as CI, the cause is
   confirmed. Keep the delay for step 3.
+- e2e: a failure reproduced only on the dev server is not evidence of an app bug in CI. Reproduce it
+  on the production build (step 1) before calling it one.
 - Tell the user the verdict and the evidence before fixing.
 
 ## 3. Fix and prove
