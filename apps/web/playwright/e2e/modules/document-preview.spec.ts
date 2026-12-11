@@ -66,4 +66,26 @@ test.describe("Document Preview API", () => {
         await expect(rightPanel.getByRole("heading", { name: "broken.md" })).toBeVisible();
         await expect(rightPanel.getByRole("alert")).toHaveText("Unable to load this file.");
     });
+
+    test("should open a view the module renders in the right panel", async ({ page, room, app }) => {
+        await app.viewRoomById(room.roomId);
+        await selectModuleOption(page, app, "Open custom view");
+
+        const rightPanel = page.locator(".mx_RightPanel");
+        await expect(rightPanel.getByRole("heading", { name: "Module editor" })).toBeVisible();
+        await expect(rightPanel.getByText("Module editor contents")).toBeVisible();
+        await expect(page.locator(".mx_Dialog")).not.toBeVisible();
+
+        await rightPanel.getByRole("button", { name: "Close" }).click();
+        await expect(rightPanel.getByText("Module editor contents")).not.toBeVisible();
+    });
+
+    test("should title a custom view generically when it has no title", async ({ page, room, app }) => {
+        await app.viewRoomById(room.roomId);
+        await selectModuleOption(page, app, "Open untitled custom view");
+
+        const rightPanel = page.locator(".mx_RightPanel");
+        await expect(rightPanel.getByRole("heading", { name: "Document" })).toBeVisible();
+        await expect(rightPanel.getByText("Module editor contents")).toBeVisible();
+    });
 });
