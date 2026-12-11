@@ -223,7 +223,13 @@ export type X509SignFnOptions = {
  * The result type for an {@link X509SignFn}.
  */
 export type X509SignerResult = {
+    /** The raw bytes of the digital signature, using the scheme specified in {@link signature_scheme}. */
     signature_bytes: Uint8Array;
+
+    /**
+     * The PEM-encoded certificate chain, starting with the device's own
+     * certificate, followed by intermediate certificates.
+     */
     certificate_chain: string;
 
     /**
