@@ -83,6 +83,14 @@ export type SetStatusViewProps = {
      * Ignored if the user already has a status set, as their existing status is shown instead.
      */
     initialCustomMode?: boolean;
+
+    /**
+     * How the status choices are shown.
+     * - `"listbox"`: a list attached below the "set status" prompt, for use in a page.
+     * - `"menu"`: a menu beside the parent menu, for use inside a Menu (such as the user menu).
+     * Default: "listbox"
+     */
+    variant?: "listbox" | "menu";
 };
 
 function StatusOption({ value }: { value: StatusValue }): React.ReactNode {
@@ -94,7 +102,7 @@ function StatusOption({ value }: { value: StatusValue }): React.ReactNode {
     );
 }
 
-export function SetStatusView({ vm, initialCustomMode = false }: SetStatusViewProps): JSX.Element {
+export function SetStatusView({ vm, initialCustomMode = false, variant = "listbox" }: SetStatusViewProps): JSX.Element {
     const { userStatus, recentEmojis, disabled } = useViewModel(vm);
     const [customMode, setCustomMode] = useState(initialCustomMode);
 
@@ -123,23 +131,30 @@ export function SetStatusView({ vm, initialCustomMode = false }: SetStatusViewPr
     }
 
     const renderTrigger = (props: DropdownTriggerProps): JSX.Element => {
-        const trigger = (
+        const content = (
+            <>
+                <ReactionIcon />
+                <Text as="span" type="body" size="md" weight="medium">
+                    {_t("status|set_status|set_status_prompt")}
+                </Text>
+            </>
+        );
+        const className = classNames(styles.setStatusTrigger, { [styles.disabledTrigger]: disabled });
+
+        return (
             <div className={styles.setStatusContainer}>
                 <Link
-                    className={classNames(styles.setStatusTrigger, { [styles.disabledTrigger]: disabled })}
+                    role="button"
+                    tabIndex={disabled ? -1 : 0}
+                    className={className}
                     aria-label={_t("status|set_status|set_status_prompt")}
                     aria-disabled={disabled}
                     {...props}
                 >
-                    <ReactionIcon />
-                    <Text as="span" type="body" size="md" weight="medium">
-                        {_t("status|set_status|set_status_prompt")}
-                    </Text>
+                    {content}
                 </Link>
             </div>
         );
-
-        return trigger;
     };
 
     const onValueChange = (value: StatusValue): void => {
@@ -172,6 +187,8 @@ export function SetStatusView({ vm, initialCustomMode = false }: SetStatusViewPr
             onValueChange={onValueChange}
             renderItem={renderItem}
             disabled={disabled}
+            variant={variant}
+            menuTitle={_t("status|set_status|set_status_prompt")}
         />
     );
 }
