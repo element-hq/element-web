@@ -16,6 +16,7 @@ import { type Playback, PlaybackState } from "./Playback";
 import { UPDATE_EVENT } from "../stores/AsyncStore";
 import { MockedPlayback } from "./__mocks__";
 import { SDKContextClass } from "../contexts/SDKContextClass";
+import { PlaybackManager } from "./PlaybackManager";
 
 describe("PlaybackQueue", () => {
     let playbackQueue: PlaybackQueue;
@@ -87,5 +88,67 @@ describe("PlaybackQueue", () => {
         expect(playbackQueue.clockStates.has("b")).toBe(false);
         // @ts-ignore
         expect(playbackQueue.clockStates.has("c")).toBe(true);
+    });
+
+    describe("with two voice messages", () => {
+        const voiceMessage = (id: string): MatrixEvent =>
+            ({
+                getId: () => id,
+                getType: () => "m.room.message",
+                getContent: () => ({ "msgtype": "m.audio", "org.matrix.msc3245.voice": {}, "url": "mxc://a/b" }),
+            }) as unknown as MatrixEvent;
+
+        let first: MatrixEvent;
+        let firstPlayback: MockedPlayback;
+        let secondPlayback: MockedPlayback;
+
+        beforeEach(() => {
+            first = voiceMessage("$first");
+            const second = voiceMessage("$second");
+            mockRoom.getLiveTimeline = vi.fn().mockReturnValue({ getEvents: () => [first, second] });
+            firstPlayback = new MockedPlayback(PlaybackState.Decoding, 30, 0);
+            secondPlayback = new MockedPlayback(PlaybackState.Decoding, 30, 0);
+            playbackQueue.unsortedEnqueue(first, firstPlayback as unknown as Playback);
+            playbackQueue.unsortedEnqueue(second, secondPlayback as unknown as Playback);
+
+            // Both get ready, and the first one plays
+            firstPlayback.setState(PlaybackState.Stopped);
+            secondPlayback.setState(PlaybackState.Stopped);
+            firstPlayback.setState(PlaybackState.Playing);
+            firstPlayback.liveData.update([4, 30]);
+        });
+
+        it("plays the next one when the one playing ends", () => {
+            firstPlayback.setState(PlaybackState.Stopped);
+
+            expect(secondPlayback.play).toHaveBeenCalled();
+        });
+
+        it("doesn't play the next one when another playback of the one playing gets ready", () => {
+            // As the reply quote of the message, or its thread, makes one
+            const pauseAllExcept = vi.spyOn(PlaybackManager.instance, "pauseAllExcept");
+            const quotePlayback = new MockedPlayback(PlaybackState.Decoding, 30, 0);
+            playbackQueue.unsortedEnqueue(first, quotePlayback as unknown as Playback);
+            quotePlayback.setState(PlaybackState.Stopped);
+
+            expect(secondPlayback.play).not.toHaveBeenCalled();
+            expect(pauseAllExcept).not.toHaveBeenCalled();
+            // It shows where the message got to
+            expect(quotePlayback.skipTo).toHaveBeenCalledWith(4);
+
+            // The message still plays the next one at its end
+            firstPlayback.setState(PlaybackState.Stopped);
+            expect(secondPlayback.play).toHaveBeenCalled();
+        });
+
+        it("picks up where the one playing was when it shows again, without playing the next one", () => {
+            // Its view went away, as when the timeline is scrolled far from it, and a new one loads it again
+            const shownAgain = new MockedPlayback(PlaybackState.Decoding, 30, 0);
+            playbackQueue.unsortedEnqueue(first, shownAgain as unknown as Playback);
+            shownAgain.setState(PlaybackState.Stopped);
+
+            expect(shownAgain.skipTo).toHaveBeenCalledWith(4);
+            expect(secondPlayback.play).not.toHaveBeenCalled();
+        });
     });
 });

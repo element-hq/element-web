@@ -33,6 +33,7 @@ export class PlaybackQueue {
     private static queues = new Map<string, PlaybackQueue>(); // keyed by room ID
 
     private playbacks = new Map<string, Playback>(); // keyed by event ID
+    private lastStates = new WeakMap<Playback, PlaybackState>(); // the last state each playback told us about
     private clockStates = new Map<string, number>(); // keyed by event ID
     private playbackIdOrder: string[] = []; // event IDs, last == current
     private currentPlaybackId: string | null = null; // event ID, broken out from above for ease of use
@@ -107,13 +108,19 @@ export class PlaybackQueue {
     }
 
     private onPlaybackStateChange(playback: Playback, mxEvent: MatrixEvent, newState: PlaybackState): void {
+        // A playback that stops has only reached its end if it was playing. Otherwise it has just got ready, such as
+        // the one a reply quote or a thread makes for a message shown in the timeline too: that one picks up where
+        // the user got to, and must not count as the end of the message, which would play the next one.
+        const hasEnded = newState === PlaybackState.Stopped && this.lastStates.get(playback) === PlaybackState.Playing;
+        this.lastStates.set(playback, newState);
+
         // Remember where the user got to in playback
         const wasLastPlaying = this.currentPlaybackId === mxEvent.getId();
         const currentClockState = this.clockStates.get(mxEvent.getId()!);
 
-        if (newState === PlaybackState.Stopped && currentClockState !== undefined && !wasLastPlaying) {
+        if (newState === PlaybackState.Stopped && currentClockState !== undefined && !hasEnded) {
             void playback.skipTo(currentClockState);
-        } else if (newState === PlaybackState.Stopped) {
+        } else if (hasEnded) {
             // Remove the now-useless clock for some space savings
             this.clockStates.delete(mxEvent.getId()!);
 
