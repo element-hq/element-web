@@ -33,6 +33,62 @@ jobs:
             dist-dir: apps/web
             version-dirs: apps/web apps/desktop
 
+    # Tidies develop by removing the version plans a final release shipped. This is only housekeeping: the release
+    # notes leave out plans that were in the previous final release whether or not they have been removed.
+    consume-plans:
+        name: Remove released version plans from develop
+        needs: release
+        if: inputs.mode == 'final'
+        runs-on: ubuntu-26.04
+        permissions: {} # Uses ELEMENT_BOT_TOKEN instead
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+              with:
+                  ref: develop
+                  # Plans are read from the release tag
+                  fetch-depth: 0
+                  # We push the result and want CI to run on it, so we can't use the GITHUB_TOKEN
+                  token: ${{ secrets.ELEMENT_BOT_TOKEN }}
+                  persist-credentials: true # zizmor: ignore[artipacked]
+
+            - name: Find the release
+              id: release
+              run: |
+                  # The release job commits the released version to staging and tags it
+                  tag="v$(git show origin/staging:apps/web/package.json | jq -r .version)"
+                  git rev-parse --quiet --verify "refs/tags/$tag" >/dev/null || { echo "::error::Tag $tag not found"; exit 1; }
+                  echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+            - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+              with:
+                  cache: true
+                  install: false
+
+            - run: pnpm install --frozen-lockfile --prod --filter ./packages/release-tools
+
+            - name: Remove released plans
+              run: |
+                  removed=$(node packages/release-tools/src/cli.ts consume "$TAG")
+                  if [ -z "$removed" ]; then
+                      echo "No version plans from $TAG to remove"
+                      exit 0
+                  fi
+                  echo "Removing: $removed"
+
+                  git config user.email "releases@riot.im"
+                  git config user.name "RiotRobot"
+                  git add -A .nx/version-plans
+                  git commit -m "Remove version plans released in $TAG"
+
+                  # Retry if something else was pushed to the branch meanwhile
+                  for attempt in 1 2 3; do
+                      git push origin HEAD:develop && exit 0
+                      git pull --rebase origin develop
+                  done
+                  exit 1
+              env:
+                  TAG: ${{ steps.release.outputs.tag }}
+
     check:
         name: Post release checks
         needs: release

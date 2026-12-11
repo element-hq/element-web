@@ -17,12 +17,12 @@ into our repo (https://help.github.com/articles/using-pull-requests/)
 We use GitHub's pull request workflow to review the contribution, and either
 ask you to make any refinements needed or merge it and make them ourselves.
 
-Your PR should have a title that describes what change is being made. This
-is used for the text in the Changelog entry by default (see below), so a good
+Your PR should have a title that describes what change is being made. A good
 title will tell a user succinctly what change is being made. "Fix bug where
 cows had five legs" and, "Add support for miniature horses" are examples of good
 titles. Don't include an issue number here: that belongs in the description.
-Definitely don't use the GitHub default of "Update file.ts".
+Definitely don't use the GitHub default of "Update file.ts". If your change is
+user-facing, it also needs a release notes entry (see [Release notes](#release-notes)).
 
 Your PR description needs to include these things:
 
@@ -76,24 +76,62 @@ Once we know that you want to contribute and have confirmed that the new feature
 
 Only once all of the above is met should you open a PR with your proposed changes.
 
-### Changelogs
+### Release notes
 
-There's no need to manually add Changelog entries: we use information in the
-pull request to populate the information that goes into the changelogs our
-users see, both for Element Web itself and other projects on which it is based.
-The PR title will be used for the changelog entry.
+The release notes for Element Web and Element Desktop are written in the pull
+request that makes the change, as a _version plan_: a small Markdown file in
+`.nx/version-plans/`. A PR that changes `apps/web` or `apps/desktop` must add
+one, unless it has no user-facing effect. A CI check ("Release plan") fails
+until it does.
 
-For some PRs, it's not useful to have an entry in the user-facing changelog (this is
-the default for PRs labelled with `T-Task`):
+```md
+---
+element-apps: fix
+---
 
-_Remove outdated comment from `Ungulates.ts`_
+Fix bug where cows had five legs
+```
 
-Other metadata can be added using labels.
+Write the file by hand: the name doesn't matter as long as it is unique, for
+example `.nx/version-plans/five-legged-cows.md`. The directory must only contain
+version plans. Alternatively, `pnpm nx release plan` creates one for both apps
+interactively; select only the `element-apps` group.
 
-- `X-Breaking-Change`: A breaking change - adding this label will mean the change causes a _major_ version bump.
-- `T-Enhancement`: A new feature - adding this label will mean the change causes a _minor_ version bump.
+The front matter names exactly one app and says what kind of change it is:
+
+- `element-apps`: a change to both Element Web and Element Desktop. Most changes are this.
+- `element-web`: a change to Element Web only, e.g. its Docker image or `config.json` handling.
+- `element-desktop`: a change to Element Desktop only.
+
+Each version plan names one project, so if your PR changes more than one,
+add a plan for each.
+
+The value after the colon picks the section of the release notes. It doesn't
+affect the version number.
+
+- `feat`: a new feature or enhancement.
+- `fix`: a bug fix.
+- `feat!`: a breaking change.
+
+(`minor`, `patch` and `major`, which `pnpm nx release plan` writes, mean the same.)
+
+Start the text with `Security:` or `Deprecation:` to list it under Security or
+Deprecations instead. The text is written for users, like a good PR title. The
+release notes link your PR and credit you automatically.
+
+Some PRs don't need an entry, such as code comments, CI fixes, refactors or
+tests. Label these `T-Task` and the check will skip them. Changes only to tests,
+stories or Markdown never need one.
+
+PRs also need at least one of these labels, for triage and our tooling across
+repositories:
+
+- `T-Enhancement`: A new feature.
 - `T-Defect`: A bug fix (in either code or docs).
-- `T-Task`: No user-facing changes, eg. code comments, CI fixes, refactors or tests. Won't have a changelog entry unless you specify one.
+- `T-Deprecation`: Deprecates or removes a feature.
+- `X-Breaking-Change`: A breaking change.
+- `T-Task`: No user-facing changes, eg. code comments, CI fixes, refactors or tests.
+- `Dependencies`: A dependency update.
 
 If you don't have permission to add labels, your PR reviewer(s) can work with you
 to add them: ask in the PR description or comments.
