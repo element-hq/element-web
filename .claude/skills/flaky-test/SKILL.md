@@ -79,6 +79,10 @@ pnpm nx run-many -t test:unit:prepare  # unit
 
     Variants of the `vitest run` line, same loop:
     - `*.test.browser.tsx`: add `--project 'element-web (browser)'`.
+    - Screenshot flake in a `*.test.browser.tsx`: its screenshot tests are skipped unless `CI` or the
+      Docker browser is set. Run the loop from `apps/web`, with the path still relative to the root:
+      `pnpm exec playwright-screenshots pnpm -w exec vitest run --project 'element-web (browser)' <path> -t "<test name>"`.
+      Never pass `--update`.
     - `packages/shared-components`: run the loop from that directory with
       `pnpm exec vitest run --project unit <path> -t "<test name>"`.
 
@@ -101,16 +105,19 @@ Discard:
 
 Record the failure rate (n/40). It is the baseline for step 3.
 
-e2e: before keeping a baseline from the dev server, reproduce the failure on the production build
-(next section). If it never fails there, it is a dev-only effect, not the CI flake: discard it.
+e2e: a baseline from the dev server must be confirmed on the production build (next section). Run
+it there about 3 divided by the failure rate times, and at least 40 (2/40 on the dev server means 60
+runs). If it fails with the same error, use that rate as the baseline. If it does not, the dev-server
+failure is not confirmed as the CI flake: do not fix against it, and continue with "If 0/40" on the
+production build.
 
 ### Production build (e2e)
 
 The local dev server is a development build with React StrictMode, which runs effects twice. CI
-serves a production build from `./webapp`. To run against one, with port 8080 free, from `apps/web`:
+serves a production build from `./webapp`. To get closer to CI, with port 8080 free, from `apps/web`:
 
 ```sh
-pnpm run build   # again after every change to app source
+CI_PACKAGE=true pnpm run build   # again after every change to app source
 CI=1 pnpm exec playwright test playwright/e2e/<spec>.spec.ts --project=Chrome -g "<test name>" \
     --repeat-each=40 --ignore-snapshots --trace=retain-on-failure \
     --retries=0 --max-failures=0 --reporter=line
@@ -122,12 +129,16 @@ leftover `test.only` fail the run. The build copies `apps/web/config.json` into 
 playwright waits for it before starting; if there is none, copy `element.io/develop/config.json` to
 `apps/web/config.json` before building, as CI does.
 
+`CI_PACKAGE=true` turns off minification, as in CI's build. One difference remains: CI builds
+against the `develop` branch of matrix-js-sdk, a local build uses the version installed or linked in
+this checkout.
+
 ### If 0/40: make the environment more like CI
 
 0/40 does not rule out a flake: one that fails 2% of the time passes 40 runs in a row almost half the
 time. Add one thing at a time, and rerun 40 after each:
 
-1. e2e: run against the production build (previous section), as CI does.
+1. e2e: run against the production build (previous section), if not done yet.
 2. Use the browser/project CI failed on (Firefox, WebKit, Dendrite, …) and run the whole spec file
    rather than the one test, to catch ordering and leaked state.
 3. e2e: run the browser in Docker via `playwright-screenshots`, which is slower than the host browser.
@@ -139,6 +150,7 @@ time. Add one thing at a time, and rerun 40 after each:
     ```ts
     const cdp = await page.context().newCDPSession(page);
     await cdp.send("Emulation.setCPUThrottlingRate", { rate: 6 });
+    await cdp.send("Network.enable");
     await cdp.send("Network.emulateNetworkConditions", {
         offline: false,
         latency: 300,
@@ -147,11 +159,17 @@ time. Add one thing at a time, and rerun 40 after each:
     });
     ```
 
+    Before reporting a 0/40 with throttling, check it applied: the test must take clearly longer
+    than without it.
+
     Or delay only the suspected request with `page.route(url, async (route) => { await new Promise((r) => setTimeout(r, 2000)); await route.continue(); })`.
 
 5. Unit tests: `--sequence.shuffle`, run the whole file and its neighbouring files together, and
    review fake timers and promises that are not awaited. Then delay the suspected mock, temporarily:
-   `await new Promise((r) => setTimeout(r, 50));` at the top of the mocked async function.
+   `await new Promise((r) => setTimeout(r, 50));` at the top of the mocked async function. If the
+   test uses `vi.useFakeTimers()`, this `setTimeout` never fires and every run times out, which is
+   not a reproduction. Keep the real one at the top of the test file, before fake timers are
+   installed (`const realSetTimeout = setTimeout;`), and use it for the delay.
 6. Still 0/40: say so plainly. Continue from the CI trace alone, and mark any fix as unverified.
 
 ## 2. Analyse: test or app?
@@ -175,7 +193,7 @@ time. Add one thing at a time, and rerun 40 after each:
   wrong: the app.
 - Confirm the cause when the rate is low: delay the suspected step (a mock in a unit test, a request
   in e2e, see step 1). If the test then fails on every run with the same error as CI, the cause is
-  confirmed. Keep the delay for step 3.
+  confirmed. A plain test timeout does not confirm it. Keep the delay for step 3.
 - e2e: a failure reproduced only on the dev server is not evidence of an app bug in CI. Reproduce it
   on the production build (step 1, "Production build") before calling it one.
 - Tell the user the verdict and the evidence before fixing.
