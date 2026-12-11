@@ -24,9 +24,9 @@ Work through the steps in order. Do not fix anything before step 2 has a verdict
 
 - Run these checks, and the run loops, outside the sandbox. Inside Claude Code's macOS sandbox `lsof`
   and `pgrep` only see processes the same command started, so an empty result proves nothing, and
-  playwright would silently reuse another checkout's server on 8080. Cross-check with
-  `curl -s -o /dev/null -w "%{http_code}\n" http://localhost:8080/config.json`: `000` means nothing
-  is listening.
+  playwright would silently reuse another checkout's server on 8080. Cross-check, also outside the
+  sandbox, with `curl -s -o /dev/null -w "%{http_code}\n" http://localhost:8080/config.json`: `000`
+  then means nothing is listening.
 - `lsof -ti:8080`. If something listens, check whose it is
   (`lsof -a -d cwd -p "$(lsof -ti:8080 | paste -sd, -)"`). Ask before killing; it may be the user's dev
   server or another checkout.
@@ -46,8 +46,8 @@ pnpm nx run-many -t test:unit:prepare  # unit
 
 ### Commands
 
-- `-g` (playwright) and `-t` (vitest) take a regex, not a literal name. Use a part of the name with
-  none of `( ) [ ] { } ? . * + | ^ $ \`, or escape those with `\`.
+- `-g` (playwright) and `-t` (vitest) take a regex, not a literal name. Use a part of the name that
+  has none of `( ) [ ] { } ? . * + | ^ $ \`.
 
 - **e2e**, from `apps/web`:
 
@@ -56,10 +56,11 @@ pnpm nx run-many -t test:unit:prepare  # unit
         --repeat-each=40 --ignore-snapshots --trace=retain-on-failure
     ```
 
-    Do not write `pnpm test:playwright -- …`: the script already ends in `--`, so playwright gets a
-    second one and reads every option after it as a file name, which drops the filters and runs the
-    whole suite. `pnpm test:playwright <spec> …` (AGENTS.md) works, but rebuilds through nx on every
-    run; the direct call skips that. Check the output says "Running 40 tests".
+    Do not write `pnpm test:playwright -- …`: the script already ends in `--`, so playwright gets
+    `test -- <spec> --project=…` and ignores the options after the `--`. The run is then not limited
+    to your project or test. `pnpm test:playwright <spec> …` (AGENTS.md) works; it goes through nx
+    first, which hides playwright's output unless the run fails. Check the output says "Running 40
+    tests".
 
 - **e2e `@screenshot` flake**: wrap the same command in `pnpm exec playwright-screenshots …` and drop
   `--ignore-snapshots`. This runs the browser in Linux Docker against the `-linux` baselines, the only
@@ -97,26 +98,41 @@ Discard:
 - Missing `*-darwin.png`: a screenshot test run without the Docker wrapper.
 - A timeout at a different step than CI (login, room creation, …) while throttling is on: the
   throttling caused it, not the flake.
-- e2e: a failure seen on the dev server but never on the production build (see below): a dev-only
-  effect such as React StrictMode mounting twice, not the CI flake.
 
 Record the failure rate (n/40). It is the baseline for step 3.
+
+e2e: before keeping a baseline from the dev server, reproduce the failure on the production build
+(next section). If it never fails there, it is a dev-only effect, not the CI flake: discard it.
+
+### Production build (e2e)
+
+The local dev server is a development build with React StrictMode, which runs effects twice. CI
+serves a production build from `./webapp`. To run against one, with port 8080 free, from `apps/web`:
+
+```sh
+pnpm run build   # again after every change to app source
+CI=1 pnpm exec playwright test playwright/e2e/<spec>.spec.ts --project=Chrome -g "<test name>" \
+    --repeat-each=40 --ignore-snapshots --trace=retain-on-failure \
+    --retries=0 --max-failures=0 --reporter=line
+```
+
+`CI=1` makes playwright serve `./webapp`. It also turns on retries and a failure cap, which
+`--retries=0 --max-failures=0` turn off again so that every failure is counted, and it makes a
+leftover `test.only` fail the run. The build copies `apps/web/config.json` into `./webapp`, and
+playwright waits for it before starting; if there is none, copy `element.io/develop/config.json` to
+`apps/web/config.json` before building, as CI does.
 
 ### If 0/40: make the environment more like CI
 
 0/40 does not rule out a flake: one that fails 2% of the time passes 40 runs in a row almost half the
 time. Add one thing at a time, and rerun 40 after each:
 
-1. e2e: run against a production build, as CI does. The local dev server is a development build
-   with React StrictMode, which runs effects twice; CI serves `./webapp`. With port 8080 free, from
-   `apps/web`: `pnpm run build` (copy `element.io/develop/config.json` to `config.json` first if
-   there is none), then the command above prefixed with `CI=1` and with
-   `--retries=0 --max-failures=0 --reporter=line` added. `CI=1` makes playwright serve `./webapp`,
-   but also turns on retries and a failure cap, which would hide the count.
+1. e2e: run against the production build (previous section), as CI does.
 2. Use the browser/project CI failed on (Firefox, WebKit, Dendrite, …) and run the whole spec file
    rather than the one test, to catch ordering and leaked state.
 3. e2e: run the browser in Docker via `playwright-screenshots`, which is slower than the host browser.
-   Do not load the host CPU (no `yes` loops or similar): it slows the user's machine.
+   Only the Chrome, Dendrite and Pinecone projects connect to it; Firefox and WebKit still run on
+   the host. Do not load the host CPU (no `yes` loops or similar): it slows the user's machine.
 
 4. Slow the app, temporarily in the test (Chromium only):
 
@@ -161,7 +177,7 @@ time. Add one thing at a time, and rerun 40 after each:
   in e2e, see step 1). If the test then fails on every run with the same error as CI, the cause is
   confirmed. Keep the delay for step 3.
 - e2e: a failure reproduced only on the dev server is not evidence of an app bug in CI. Reproduce it
-  on the production build (step 1) before calling it one.
+  on the production build (step 1, "Production build") before calling it one.
 - Tell the user the verdict and the evidence before fixing.
 
 ## 3. Fix and prove
@@ -176,4 +192,6 @@ time. Add one thing at a time, and rerun 40 after each:
 - Rerun the command that gave the baseline. Scale the number of runs to the baseline: about 3 divided
   by the failure rate, and at least 40 (1/40 before means 120 runs, 10/40 means 40). A long loop can
   run in the background. It must be 0 failures. Report the before and after rates.
+- If the baseline came from the production build and the fix touched app source, run
+  `pnpm run build` again first: `CI=1` serves the prebuilt `./webapp`, not your edit.
 - `pnpm lint:js:fix` and `pnpm lint:fmt:fix`. Leave changes uncommitted; do not open a PR.
