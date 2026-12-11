@@ -40,6 +40,7 @@ import {
     THREAD_RELATION_TYPE,
     type MatrixClient,
     type RoomSummary,
+    RelationType,
 } from "matrix-js-sdk/src/matrix";
 import { KnownMembership, type RoomJoinRulesEventContent } from "matrix-js-sdk/src/types";
 import { logger } from "matrix-js-sdk/src/logger";
@@ -669,7 +670,6 @@ export class RoomView extends React.Component<IRoomProps, IRoomState> {
             mainSplitContentType: room ? this.getMainSplitContentType(room) : undefined,
             initialEventId: undefined, // default to clearing this, will get set later in the method if needed
             isInitialEventHighlighted: false, // likewise
-            showRightPanel: roomId ? this.context.rightPanelStore.isOpenForRoom(roomId) : false,
             promptAskToJoin: promptAskToJoin,
         };
 
@@ -686,7 +686,7 @@ export class RoomView extends React.Component<IRoomProps, IRoomState> {
         }
 
         // The store also holds the restored scroll position when switching rooms
-        const initialEventId = this.roomViewStore.getInitialEventId();
+        let initialEventId = this.roomViewStore.getInitialEventId();
         if (initialEventId) {
             let initialEvent = room?.findEventById(initialEventId);
             // The event does not exist in the current sync data
@@ -700,6 +700,26 @@ export class RoomView extends React.Component<IRoomProps, IRoomState> {
             if (!initialEvent && this.context.client && roomId) {
                 initialEvent = (await fetchInitialEvent(this.context.client, roomId, initialEventId)) ?? undefined;
                 if (this.unmounted) return;
+            }
+
+            // An edit or a reaction has no tile of its own unless hidden events are shown, so open the message it
+            // applies to
+            const appliesToId =
+                !this.state.showHiddenEvents &&
+                (initialEvent?.isRelation(RelationType.Replace) || initialEvent?.isRelation(RelationType.Annotation))
+                    ? initialEvent.relationEventId
+                    : undefined;
+            if (appliesToId) {
+                let appliesTo = room?.findEventById(appliesToId);
+                if (!appliesTo && this.context.client && roomId) {
+                    appliesTo = (await fetchInitialEvent(this.context.client, roomId, appliesToId)) ?? undefined;
+                    if (this.unmounted) return;
+                }
+                // If that message can't be loaded, open at the edit or the reaction itself
+                if (appliesTo) {
+                    initialEventId = appliesToId;
+                    initialEvent = appliesTo;
+                }
             }
 
             newState.initialEventPixelOffset = this.roomViewStore.getInitialEventPixelOffset() ?? undefined;
@@ -791,6 +811,9 @@ export class RoomView extends React.Component<IRoomProps, IRoomState> {
             // Ensure the right panel timeline is open to show the linked event
             this.context.rightPanelStore.setCard({ phase: RightPanelPhases.Timeline }, true, room.roomId);
         }
+
+        // Read the right panel last, as it can change while the initial event is fetched above
+        newState.showRightPanel ??= roomId ? this.context.rightPanelStore.isOpenForRoom(roomId) : false;
 
         this.setState(newState as IRoomState);
         // At this point, newState.roomId could be null (e.g. the alias might not
@@ -1166,10 +1189,11 @@ export class RoomView extends React.Component<IRoomProps, IRoomState> {
     }
 
     private onRightPanelStoreUpdate = (): void => {
-        const { roomId } = this.state;
-        this.setState({
+        // Read the room from the pending state: the store can update before the state that sets the room is applied,
+        // such as when a fetched permalink event opens a thread straight after the room view's first update
+        this.setState(({ roomId }) => ({
             showRightPanel: roomId ? this.context.rightPanelStore.isOpenForRoom(roomId) : false,
-        });
+        }));
     };
 
     private onPageUnload = (event: BeforeUnloadEvent): string | undefined => {

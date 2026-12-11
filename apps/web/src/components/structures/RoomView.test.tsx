@@ -18,11 +18,13 @@ import {
     type MatrixClient,
     MatrixError,
     MatrixEvent,
+    RelationType,
     Room,
     RoomEvent,
     RoomMember,
     RoomStateEvent,
     SearchResult,
+    type Thread,
     User,
 } from "matrix-js-sdk/src/matrix";
 import { type CryptoApi, CryptoEvent, UserVerificationStatus } from "matrix-js-sdk/src/crypto-api";
@@ -76,6 +78,7 @@ import MediaDeviceHandler, { MediaDeviceKindEnum } from "../../MediaDeviceHandle
 import Modal, { type ComponentProps } from "../../Modal.tsx";
 import ErrorDialog from "../views/dialogs/ErrorDialog.tsx";
 import * as pinnedEventHooks from "../../hooks/usePinnedEvents";
+import * as EventUtils from "../../utils/EventUtils";
 import { TimelineRenderingType } from "../../contexts/RoomContext";
 import { ModuleApi } from "../../modules/Api";
 import MatrixClientBackedController from "../../settings/controllers/MatrixClientBackedController.ts";
@@ -161,6 +164,7 @@ describe("RoomView", () => {
         // Can't vi.restoreAllMocks() because some tests will break
         vi.spyOn(pinnedEventHooks, "usePinnedEvents").mockRestore();
         vi.spyOn(pinnedEventHooks, "useSortedFetchedPinnedEvents").mockRestore();
+        vi.spyOn(EventUtils, "fetchInitialEvent").mockRestore();
 
         cleanup();
     });
@@ -426,6 +430,33 @@ describe("RoomView", () => {
             await flushPromises();
 
             expect(ref.current!.state.initialEventId).toBe(event.getId());
+        });
+
+        it("keeps the right panel opened while the initial event is fetched", async () => {
+            const fetched = mkMessage({ room: room.roomId, user: "@bob:example.org", msg: "Fetched", event: true });
+            let resolveFetch!: (event: MatrixEvent) => void;
+            vi.spyOn(EventUtils, "fetchInitialEvent").mockImplementation(
+                () => new Promise((resolve) => (resolveFetch = resolve)),
+            );
+            await mountRoomView();
+
+            // Follow a link to an event the room view has to fetch, and open the room info meanwhile
+            await act(() =>
+                stores.roomViewStore.viewRoom({
+                    action: Action.ViewRoom,
+                    room_id: room.roomId,
+                    event_id: fetched.getId(),
+                    metricsTrigger: undefined,
+                }),
+            );
+            act(() => stores.rightPanelStore.setCard({ phase: RightPanelPhases.RoomSummary }, true, room.roomId));
+            room.getUnfilteredTimelineSet().addLiveEvent(fetched, { addToState: false });
+            await act(async () => {
+                resolveFetch(fetched);
+                await flushPromises();
+            });
+
+            expect(screen.getByTestId("right-panel")).toBeTruthy();
         });
     });
 
@@ -725,6 +756,140 @@ describe("RoomView", () => {
 
             expect(stores.rightPanelStore.isOpen).toEqual(true);
             expect(stores.rightPanelStore.currentCard.phase).toEqual(RightPanelPhases.Timeline);
+        });
+    });
+
+    describe("following a link to a thread reply that has to be fetched", () => {
+        it("shows the right panel when the store opens it before the room view's first update is applied", async () => {
+            vi.spyOn(room, "getMyMembership").mockReturnValue(KnownMembership.Join);
+            const rootEvent = mkEvent({
+                event: true,
+                type: EventType.RoomMessage,
+                user: "@alice:example.org",
+                room: room.roomId,
+                content: {},
+            });
+            const reply = mkEvent({
+                event: true,
+                type: EventType.RoomMessage,
+                user: "@alice:example.org",
+                room: room.roomId,
+                content: {},
+            });
+            vi.spyOn(reply, "getThread").mockReturnValue({ rootEvent } as Thread);
+            let resolveFetch!: (event: MatrixEvent) => void;
+            vi.spyOn(EventUtils, "fetchInitialEvent").mockImplementation(
+                () => new Promise((resolve) => (resolveFetch = resolve)),
+            );
+
+            // A link from another room: the room view mounts with the reply still being fetched
+            await act(() =>
+                stores.roomViewStore.viewRoom({
+                    action: Action.ViewRoom,
+                    room_id: room.roomId,
+                    event_id: reply.getId(),
+                    highlighted: true,
+                    metricsTrigger: undefined,
+                }),
+            );
+            await mountRoomView();
+
+            // Opening the thread updates the right panel store while React still holds the update that sets the room
+            await act(async () => {
+                resolveFetch(reply);
+                for (let i = 0; i < 5; i++) await Promise.resolve();
+                stores.rightPanelStore.setCard({ phase: RightPanelPhases.RoomSummary }, true, room.roomId);
+            });
+
+            await expect(screen.findByTestId("right-panel")).resolves.toBeTruthy();
+        });
+    });
+
+    describe("following a link to an edit or a reaction", () => {
+        /** Open a link to an edit or a reaction of a thread reply that the room view has to fetch. */
+        async function linkToRelation(relType: RelationType, { replyFound = true } = {}) {
+            vi.spyOn(room, "getMyMembership").mockReturnValue(KnownMembership.Join);
+            const rootEvent = mkEvent({
+                event: true,
+                type: EventType.RoomMessage,
+                user: "@alice:example.org",
+                room: room.roomId,
+                content: {},
+            });
+            const reply = mkEvent({
+                event: true,
+                type: EventType.RoomMessage,
+                user: "@alice:example.org",
+                room: room.roomId,
+                content: {},
+            });
+            vi.spyOn(reply, "getThread").mockReturnValue({ rootEvent } as Thread);
+            const relation = mkEvent({
+                event: true,
+                type: relType === RelationType.Replace ? EventType.RoomMessage : EventType.Reaction,
+                user: "@alice:example.org",
+                room: room.roomId,
+                content: { "m.relates_to": { rel_type: relType, event_id: reply.getId() } },
+            });
+            const fetch = vi
+                .spyOn(EventUtils, "fetchInitialEvent")
+                .mockImplementation(async (client, roomId, eventId) =>
+                    eventId === relation.getId() ? relation : replyFound ? reply : null,
+                );
+            const dispatch = vi.spyOn(defaultDispatcher, "dispatch");
+
+            await act(() =>
+                stores.roomViewStore.viewRoom({
+                    action: Action.ViewRoom,
+                    room_id: room.roomId,
+                    event_id: relation.getId(),
+                    highlighted: true,
+                    metricsTrigger: undefined,
+                }),
+            );
+            return { reply, relation, fetch, dispatch };
+        }
+
+        it.each([
+            ["an edit", RelationType.Replace],
+            ["a reaction", RelationType.Annotation],
+        ])("opens the thread at the reply %s applies to", async (_, relType) => {
+            const { reply, dispatch } = await linkToRelation(relType);
+            await mountRoomView();
+
+            await waitFor(() =>
+                expect(dispatch).toHaveBeenCalledWith(
+                    expect.objectContaining({ action: Action.ShowThread, initialEvent: reply }),
+                ),
+            );
+        });
+
+        it("opens the edit itself if the message it applies to can't be loaded", async () => {
+            const { relation } = await linkToRelation(RelationType.Replace, { replyFound: false });
+            // The edit is in the room's timeline, so the timeline can load at it
+            room.getUnfilteredTimelineSet().addLiveEvent(relation, { addToState: false });
+            const ref = createRef<RoomView>();
+            await mountRoomView(ref);
+
+            expect(ref.current!.state.initialEventId).toBe(relation.getId());
+        });
+
+        it("opens the edit itself when hidden events are shown, as it has its own tile then", async () => {
+            await SettingsStore.setValue("showHiddenEventsInTimeline", null, SettingLevel.DEVICE, true);
+            try {
+                const { reply, relation, fetch } = await linkToRelation(RelationType.Replace);
+                await mountRoomView();
+
+                await waitFor(() =>
+                    expect(fetch).toHaveBeenCalledWith(expect.anything(), room.roomId, relation.getId()),
+                );
+                await act(async () => {
+                    for (let i = 0; i < 5; i++) await Promise.resolve();
+                });
+                expect(fetch).not.toHaveBeenCalledWith(expect.anything(), room.roomId, reply.getId());
+            } finally {
+                await SettingsStore.setValue("showHiddenEventsInTimeline", null, SettingLevel.DEVICE, null);
+            }
         });
     });
 

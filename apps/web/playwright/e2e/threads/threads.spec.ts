@@ -5,11 +5,14 @@ Copyright 2023 The Matrix.org Foundation C.I.C.
 SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Commercial
 Please see LICENSE files in the repository root for full details.
 */
+import type { Page } from "@playwright/test";
+
 import { SettingLevel } from "../../../src/settings/SettingLevel";
 import { Layout } from "../../../src/settings/enums/Layout";
 import { test, expect } from "../../element-web-test";
 import { isDendrite } from "../../plugins/homeserver/dendrite";
 import { getSampleFilePath } from "../../sample-files";
+import { type Bot } from "../../pages/bot";
 
 test.describe("Threads", () => {
     test.skip(isDendrite, "due to a Dendrite bug https://github.com/element-hq/dendrite/issues/3489");
@@ -637,4 +640,97 @@ test.describe("Threads", () => {
         expect(threadHeaderBox?.height).toBe(pinnedBannerBox?.height);
         await expect(threadPanelHeader).toHaveCSS("height", "64px");
     });
+
+    test("opens the thread at a reply that was not loaded when following a permalink to it", async ({
+        page,
+        app,
+        user,
+        bot,
+    }) => {
+        const { roomId, replyId } = await createRoomWithLongThread(bot, user.userId);
+        await app.client.joinRoom(roomId);
+        const otherRoomId = await app.client.createRoom({ name: "Elsewhere" });
+
+        // Open the room and its thread list, so the room knows the thread but not its first reply
+        await page.goto("/#/room/" + roomId);
+        await expect(page.locator(".mx_RoomView_body").getByText("Main timeline message 30")).toBeVisible();
+        await page.locator(".mx_RoomHeader").getByRole("button", { name: "Threads" }).click();
+        await expect(page.locator(".mx_ThreadPanel").getByText("Who is coming on the hike?")).toBeVisible();
+
+        // Leave the room, then follow a permalink to the first reply
+        await page.goto("/#/room/" + otherRoomId);
+        await expect(page.locator(".mx_RoomHeader").getByText("Elsewhere")).toBeVisible();
+        await page.goto(`/#/room/${roomId}/${replyId}`);
+
+        await expectReplyHighlightedInThread(page, replyId);
+    });
+
+    test("opens a thread the room has not loaded when following a permalink to one of its replies from another room", async ({
+        page,
+        app,
+        user,
+        bot,
+    }) => {
+        const { roomId, replyId } = await createRoomWithLongThread(bot, user.userId);
+        await app.client.joinRoom(roomId);
+        const otherRoomId = await app.client.createRoom({ name: "Elsewhere" });
+
+        // Follow the permalink from another room without opening the room first, so the room knows neither
+        // the thread nor the reply
+        await page.goto("/#/room/" + otherRoomId);
+        await expect(page.locator(".mx_RoomHeader").getByText("Elsewhere")).toBeVisible();
+        await page.goto(`/#/room/${roomId}/${replyId}`);
+
+        await expectReplyHighlightedInThread(page, replyId);
+    });
+
+    for (const target of ["the reply", "its edit"] as const) {
+        test(`opens the thread at an edited reply when following a permalink to ${target}`, async ({
+            page,
+            app,
+            user,
+            bot,
+        }) => {
+            const { roomId, replyId } = await createRoomWithLongThread(bot, user.userId);
+            const { event_id: editId } = await bot.sendEvent(roomId, null, "m.room.message", {
+                "msgtype": "m.text",
+                "body": "* I am bringing the new packing list",
+                "m.new_content": { msgtype: "m.text", body: "I am bringing the new packing list" },
+                "m.relates_to": { rel_type: "m.replace", event_id: replyId },
+            });
+            await app.client.joinRoom(roomId);
+            const otherRoomId = await app.client.createRoom({ name: "Elsewhere" });
+
+            await page.goto("/#/room/" + otherRoomId);
+            await expect(page.locator(".mx_RoomHeader").getByText("Elsewhere")).toBeVisible();
+            await page.goto(`/#/room/${roomId}/${target === "the reply" ? replyId : editId}`);
+
+            await expectReplyHighlightedInThread(page, replyId);
+            await expect(page.locator(".mx_ThreadView").getByText("I am bringing the new packing list")).toBeVisible();
+        });
+    }
 });
+
+/**
+ * Has the bot write a room before the user joins, so the user's client only loads what it is shown: a thread with
+ * more replies than the thread's first page holds (30), then the main timeline.
+ */
+async function createRoomWithLongThread(bot: Bot, userId: string): Promise<{ roomId: string; replyId: string }> {
+    const roomId = await bot.createRoom({ name: "Weekend plans", invite: [userId] });
+    const { event_id: rootId } = await bot.sendMessage(roomId, "Who is coming on the hike?");
+    const { event_id: replyId } = await bot.sendMessage(roomId, "I am bringing the packing list", rootId);
+    for (let i = 2; i <= 40; i++) {
+        await bot.sendMessage(roomId, `Reply ${i}`, rootId);
+    }
+    for (let i = 1; i <= 30; i++) {
+        await bot.sendMessage(roomId, `Main timeline message ${i}`);
+    }
+    return { roomId, replyId };
+}
+
+async function expectReplyHighlightedInThread(page: Page, replyId: string): Promise<void> {
+    const reply = page.locator(`.mx_ThreadView .mx_EventTile[data-event-id="${replyId}"]`);
+    await expect(reply).toBeVisible();
+    await expect(reply).toHaveClass(/stateSelected/);
+    await expect(page.getByRole("dialog", { name: "Failed to load timeline position" })).not.toBeVisible();
+}
