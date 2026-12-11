@@ -193,3 +193,17 @@ export function buildExif(fields: ExifDisplayFields): Uint8Array<ArrayBuffer> | 
     if (hasInterop) writeIfd(view, interopOffset, interopEntries);
     return bytes;
 }
+
+/**
+ * Builds a TIFF structure with an empty IFD0, used where an Exif block must keep its length.
+ */
+export function buildEmptyTiff(): Uint8Array<ArrayBuffer> {
+    const bytes = new Uint8Array(8 + ifdSize(0));
+    const view = dataView(bytes);
+    // The TIFF header: "MM" for big-endian, the magic number 42 and the offset of IFD0, straight after it.
+    view.setUint16(0, 0x4d4d);
+    view.setUint16(2, 42);
+    view.setUint32(4, 8);
+    // IFD0 is all zeros: no entries and no next IFD.
+    return bytes;
+}

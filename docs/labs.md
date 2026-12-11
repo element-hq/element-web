@@ -123,7 +123,7 @@ which does not support these windows yet.
 
 ## Remove location and other metadata from uploads (`feature_strip_upload_metadata`)
 
-Removes metadata which could identify the sender from images and audio before they are uploaded. The media itself
+Removes metadata which could identify the sender from images, video and audio before they are uploaded. The media itself
 is not re-encoded, so its quality is unchanged, and the parts needed to display it correctly are kept: orientation,
 colour space, etc.
 
@@ -138,6 +138,8 @@ Supported formats:
 - WebP
 - GIF
 - BMP
-- MP3, FLAC and WAV audio
+- HEIC, HEIF and AVIF
+- MP4, QuickTime (MOV), M4V and 3GP video
+- M4A, MP3, FLAC and WAV audio
 
-Other files, including other image and audio formats and video, are uploaded unchanged.
+Other files, including other image, video and audio formats, are uploaded unchanged.
