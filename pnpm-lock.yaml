@@ -283,7 +283,7 @@ packageExtensionsChecksum: sha256-OMxI+rv6kuc2Hg/YIx72sTtW0WZj5Dhoee/xJv9Dfb0=
 
 patchedDependencies:
   '@arcmantle/vite-plugin-import-css-sheet': 8019aa9feca17db6bab3483612b4150c911d70b58fddc52bf2d7258a1484a747
-  '@tanstack/virtual-core@3': 764c42cedcc501c8f5ee54723bbc3ca26a8a59d35f5b35a9ec6afdc3436149e7
+  '@tanstack/virtual-core@3': d3f87bb59721266ca062869f51cee7dca3ed7f6773e579275de2ef78218a380d
   '@types/auto-launch': b60dc9846a11a1684ce52c55493f29ea398d3dc44b88f66ab44e9843d6c01538
   '@vector-im/matrix-wysiwyg': 7bdf6150f2905bc2f055a6bcaa7b9d78fa7ffde82e800bcc454ac7b0096bd65e
   counterpart@0: 77910c2cd261da602c5535e57d3fc08fb57a632dd192cf5cf1c533d3c5db07ec
@@ -1311,8 +1311,8 @@ importers:
         specifier: ^1.7.0
         version: 1.16.0
       '@tanstack/react-virtual':
-        specifier: 3.14.29
-        version: 3.14.29(react-dom@19.3.1)(react@19.3.1)
+        specifier: 3.14.34
+        version: 3.14.34(react-dom@19.3.1)(react@19.3.1)
       '@vector-im/compound-design-tokens':
         specifier: 'catalog:'
         version: 11.3.0(@types/react@19.3.3)(react@19.3.1)
@@ -5835,14 +5835,14 @@ packages:
     resolution: {integrity: sha512-4BAffykYOgO+5nzBWYwE3W90sBgLJoUPRWWcL8wlyiM8IB8ipJz3UMJ9KXQd1RKQXpKp8Tutn80HZtWsu2u76w==}
     engines: {node: '>=10'}
 
-  '@tanstack/react-virtual@3.14.29':
-    resolution: {integrity: sha512-NxuAWagvxdpEYh/7+VWEIKDorOMRYD2SfkD7y3JAIm40Tl3yYPrL1dHpHOdSb2Z4qlCKRKWRDcy/6s/qDbqpWg==}
+  '@tanstack/react-virtual@3.14.34':
+    resolution: {integrity: sha512-RxK8QJ84ZEiJvsH0Mcxkd2QvTDKkUpVxzlYj3cLm9pzjnkdKx79467YytZcNzA7hns6mjMuSHKsoMweQ0SNusA==}
     peerDependencies:
       react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
       react-dom: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
 
-  '@tanstack/virtual-core@3.19.14':
-    resolution: {integrity: sha512-3z6q1IVEwPqkXJCOGkfpGKrGCFUDgQFHFlKCOxHJZ59+fuHOBfEgY6RDD+1RrqWRrhKnKTafby6r9QoH8AWaNA==}
+  '@tanstack/virtual-core@3.20.0':
+    resolution: {integrity: sha512-rCoZM0eKlBOwhpZu9Ai/RRyGV4E8z4IrPRYB4wikodOAm70Ty322FEILocX/ZFC8x4AwUBbD7nC4DSDO0gZ93A==}
 
   '@testcontainers/postgresql@12.2.2':
     resolution: {integrity: sha512-ePhFeUswU6aHJ1HETznfnVKuR0KYtGkMfqE1DTltgSt21WokXFby/I+c7g/fPXSE9sfxfE+GtyoUeohejpVcSA==}
@@ -17151,13 +17151,13 @@ snapshots:
     dependencies:
       defer-to-connect: 2.0.1
 
-  '@tanstack/react-virtual@3.14.29(react-dom@19.3.1)(react@19.3.1)':
+  '@tanstack/react-virtual@3.14.34(react-dom@19.3.1)(react@19.3.1)':
     dependencies:
-      '@tanstack/virtual-core': 3.19.14(patch_hash=764c42cedcc501c8f5ee54723bbc3ca26a8a59d35f5b35a9ec6afdc3436149e7)
+      '@tanstack/virtual-core': 3.20.0(patch_hash=d3f87bb59721266ca062869f51cee7dca3ed7f6773e579275de2ef78218a380d)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  '@tanstack/virtual-core@3.19.14(patch_hash=764c42cedcc501c8f5ee54723bbc3ca26a8a59d35f5b35a9ec6afdc3436149e7)': {}
+  '@tanstack/virtual-core@3.20.0(patch_hash=d3f87bb59721266ca062869f51cee7dca3ed7f6773e579275de2ef78218a380d)': {}
 
   '@testcontainers/postgresql@12.2.2':
     dependencies:
