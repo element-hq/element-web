@@ -77,11 +77,36 @@ export function CheckRecoveryKey({ onFinish, onCancelClick, dialog }: Readonly<C
  * Rejects if there is no key to check against, or if the check itself fails.
  */
 async function isCurrentRecoveryKey(client: MatrixClient, input: string): Promise<boolean> {
+    return (await validateCurrentRecoveryKey(client, input)) !== null;
+}
+
+/**
+ * Get information about the recovery key (secret storage key) provided, if it
+ * matches the current recovery key.
+ *
+ * The provided input is what the user typed: this could be a standard recovery
+ * key or a "custom recovery key" (passphrase).
+ *
+ * If there is no recovery key set up, throws an Error.
+ *
+ * Returns an array: [
+ *     string - the ID of the key (will normally be the default key ID),
+ *     SecretStorageKeyDescription - the "keyInfo" - iv and mac validating the
+ *                                   key,
+ *     Uint8Array<ArrayBuffer> - the bytes of the key itself, after decoding,
+ * ]
+ *
+ * or, if the supplied input does not match the recovery key, returns null.
+ */
+export async function validateCurrentRecoveryKey(
+    client: MatrixClient,
+    input: string,
+): Promise<[string, SecretStorageKeyDescription, Uint8Array<ArrayBuffer>] | null> {
     const keyTuple = await client.secretStorage.getKey();
     // "Incorrect key" would be misleading when there is no key to check against
     if (!keyTuple) throw new Error("The recovery key cannot be checked, as there is no default secret storage key");
     // Per the spec, a description with no MAC matches any key, so `checkKey` returning true is intended
-    const [, keyInfo] = keyTuple;
+    const [keyId, keyInfo] = keyTuple;
 
     const inputToKey = makeInputToKey(keyInfo);
     // A key set up with a passphrase can be unlocked by either the key itself or that passphrase, so try both
@@ -95,7 +120,7 @@ async function isCurrentRecoveryKey(client: MatrixClient, input: string): Promis
             continue;
         }
         // Failures past this point are errors to surface, not an incorrect key
-        if (await client.secretStorage.checkKey(key, keyInfo)) return true;
+        if (await client.secretStorage.checkKey(key, keyInfo)) return [keyId, keyInfo, key];
     }
-    return false;
+    return null;
 }
