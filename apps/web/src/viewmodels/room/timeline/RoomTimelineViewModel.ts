@@ -37,6 +37,7 @@ import { haveRendererForEvent, pickFactory } from "../../../events/EventTileFact
 import shouldHideEvent from "../../../shouldHideEvent";
 import SettingsStore from "../../../settings/SettingsStore";
 import { clearRoomNotification } from "../../../utils/notifications";
+import { isRoomSetupEvent } from "../../../utils/room/isRoomSetupEvent";
 import { findLastSuccessfulWeSent } from "./event-tile/EventTileReceiptState";
 import {
     getReadReceiptsByShownEvent,
@@ -74,6 +75,46 @@ function sendStateOf(event: MatrixEvent): EventSendState | undefined {
         default:
             return undefined;
     }
+}
+
+/** Row keys for the room intro and the history notice; neither can share a key with an event. */
+const ROOM_INTRO_KEY = "room-intro";
+const HISTORY_UNAVAILABLE_KEY = "history-unavailable";
+
+/** Whether this is the event that created the room, which is the first event in its history. */
+function isRoomCreateEvent(event: MatrixEvent): boolean {
+    return event.getType() === EventType.RoomCreate && event.getStateKey() === "";
+}
+
+/**
+ * The "Encryption enabled" events sent while the room was being set up. They are shown above the
+ * room intro instead of at their position in the timeline.
+ *
+ * CreationGrouper does the same in the old timeline. It collapses the setup events that follow
+ * the create event on the same day (see {@link isRoomSetupEvent}) into a summary, and moves the
+ * encryption events out of it to above the intro so they stay visible. The new timeline has no
+ * summary yet, but keeps that order.
+ *
+ * @param events - The loaded events, oldest first.
+ * @param createIndex - The index of the create event in `events`.
+ * @param hasRow - Whether an event gets a row of its own.
+ */
+function setupEncryptionEvents(
+    events: MatrixEvent[],
+    createIndex: number,
+    hasRow: (event: MatrixEvent) => boolean,
+): MatrixEvent[] {
+    const createEvent = events[createIndex];
+    const createDay = new Date(createEvent.getTs()).toDateString();
+    const found: MatrixEvent[] = [];
+    for (const event of events.slice(createIndex + 1)) {
+        // Like CreationGrouper, look past events that have no row.
+        if (!hasRow(event)) continue;
+        if (new Date(event.getTs()).toDateString() !== createDay) break;
+        if (!isRoomSetupEvent(createEvent, event)) break;
+        if (event.getType() === EventType.RoomEncryption) found.push(event);
+    }
+    return found;
 }
 
 const PAGINATE_SIZE = 100;
@@ -1749,18 +1790,61 @@ export class RoomTimelineViewModel
         // so the user sees an explicit "this is the start" marker.
         const suppressLeadingSeparator = this.timelineWindow.canPaginate(Direction.Backward);
 
-        for (const event of events) {
+        // With nothing older to fetch and no create event loaded, the server stopped short of the
+        // start of the room, so say why there is nothing above the first event, as MessagePanel does.
+        let historyUnavailablePending =
+            !this.timelineWindow.canPaginate(Direction.Backward) && !events.some(isRoomCreateEvent);
+
+        const pushEventRow = (event: MatrixEvent, eventId: string): void => {
+            items.push({
+                key: eventId,
+                kind: "event",
+                event,
+                continuation: this.getCachedContinuation(eventId, prevEvent, event),
+                lastInSection: false, // computed in the post-pass below, once the next event is known
+                sendState: sendStateOf(event),
+            });
+            prevEvent = event;
+        };
+
+        // Insert the read-marker item directly after the event it belongs to.
+        // Uses the per-session frozen marker so the divider position never
+        // changes during the session (see {@link freezeReadMarkerForSession}).
+        // Works correctly for wire-encrypted anchors too, because the slot
+        // exists immediately.
+        const pushReadMarkerIfAt = (eventId: string): void => {
+            if (this.frozenMarkerEventId && eventId === this.frozenMarkerEventId) {
+                items.push({ key: "read-marker", kind: "read-marker" });
+            }
+        };
+
+        // Events that already have a row above the room intro, so get none at their own position.
+        const shownAboveIntro = new Set<MatrixEvent>();
+
+        for (const [index, event] of events.entries()) {
             const eventId = event.getId();
             if (!eventId) continue;
+            if (shownAboveIntro.has(event)) {
+                // The read marker stays at the event's position in the timeline, because the
+                // rows between the intro and here have been read too.
+                pushReadMarkerIfAt(eventId);
+                continue;
+            }
 
             // Messages still being decrypted are left out, so the view never measures a small
             // placeholder it has to swap for a full message a moment later — the repeated
             // re-measuring was the original cause of the timeline going blank. They are added at
             // their real size once decryption finishes (see onEventDecrypted).
-            if (!this.shouldIncludeEvent(event, showHiddenEvents)) {
-                filteredCount++;
-                continue;
-            }
+            //
+            // The create event usually has no row of its own (only in an upgraded room, or with
+            // hidden events shown), but it is not skipped here. The room intro is added at its
+            // position, and going through the date logic below puts the first day's date
+            // separator above the intro. If it were skipped, the separator would come from the
+            // next event with a row and end up below the intro.
+            const included = this.shouldIncludeEvent(event, showHiddenEvents);
+            const isCreate = isRoomCreateEvent(event);
+            if (!included) filteredCount++;
+            if (!included && !isCreate) continue;
 
             // Insert date separator when the day changes (or for the very
             // first event when we're at the start of the timeline). Only
@@ -1786,25 +1870,28 @@ export class RoomTimelineViewModel
             // separator so we still emit one when the day changes mid-list.
             lastDate = dateKey;
 
-            items.push({
-                key: eventId,
-                kind: "event",
-                event,
-                continuation: this.getCachedContinuation(eventId, prevEvent, event),
-                lastInSection: false, // computed in the post-pass below, once the next event is known
-                sendState: sendStateOf(event),
-            });
-
-            // Insert the read-marker item directly after the event it belongs to.
-            // Uses the per-session frozen marker so the divider position never
-            // changes during the session (see {@link freezeReadMarkerForSession}).
-            // Works correctly for wire-encrypted anchors too, because the slot
-            // exists immediately.
-            if (this.frozenMarkerEventId && eventId === this.frozenMarkerEventId) {
-                items.push({ key: "read-marker", kind: "read-marker" });
+            if (historyUnavailablePending) {
+                items.push({ key: HISTORY_UNAVAILABLE_KEY, kind: "history-unavailable" });
+                historyUnavailablePending = false;
             }
 
-            prevEvent = event;
+            if (included) {
+                pushEventRow(event, eventId);
+                pushReadMarkerIfAt(eventId);
+            }
+
+            // MessagePanel puts the intro after the create event and before the rest of the
+            // room's setup events, except "Encryption enabled", which it shows above the intro.
+            if (isCreate) {
+                const hasRow = (e: MatrixEvent): boolean => this.shouldIncludeEvent(e, showHiddenEvents);
+                for (const encryptionEvent of setupEncryptionEvents(events, index, hasRow)) {
+                    const encryptionEventId = encryptionEvent.getId();
+                    if (!encryptionEventId) continue;
+                    pushEventRow(encryptionEvent, encryptionEventId);
+                    shownAboveIntro.add(encryptionEvent);
+                }
+                items.push({ key: ROOM_INTRO_KEY, kind: "room-intro" });
+            }
         }
 
         // lastInSection: an event closes its continuation group when the next

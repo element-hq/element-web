@@ -33,11 +33,11 @@ import defaultDispatcher from "../../../dispatcher/dispatcher";
 import type { RoomContextType } from "../../../contexts/RoomContext.ts";
 import { SDKContextClass } from "../../../contexts/SDKContextClass.ts";
 
-const renderNewRoomIntro = (client: MatrixClient, room: Room | LocalRoom) => {
-    render(
+const renderNewRoomIntro = (client: MatrixClient, room: Room | LocalRoom, as?: "li" | "div") => {
+    return render(
         <ScopedRoomContextProvider {...({ room, roomId: room.roomId } as unknown as RoomContextType)}>
             <LinkedTextContext.Provider value={{}}>
-                <NewRoomIntro />
+                <NewRoomIntro as={as} />
             </LinkedTextContext.Provider>
         </ScopedRoomContextProvider>,
         clientAndSDKContextRenderOptions(client, SDKContextClass.instance),
@@ -92,6 +92,18 @@ describe("NewRoomIntro", () => {
                 "Only the two of you are in this conversation, unless either of you invites anyone to join.",
             ),
         ).not.toBeInTheDocument();
+    });
+
+    it("is a list item by default, for the old timeline's list", () => {
+        const { container } = renderNewRoomIntro(client, new Room(roomId, client, client.getSafeUserId()));
+
+        expect(container.querySelector(".mx_NewRoomIntro")?.tagName).toBe("LI");
+    });
+
+    it("can be a div, for a timeline that wraps each row in a list item itself", () => {
+        const { container } = renderNewRoomIntro(client, new Room(roomId, client, client.getSafeUserId()), "div");
+
+        expect(container.querySelector(".mx_NewRoomIntro")?.tagName).toBe("DIV");
     });
 
     describe("for a DM LocalRoom", () => {
