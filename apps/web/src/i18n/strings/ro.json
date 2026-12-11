@@ -1849,7 +1849,6 @@
     "powered_by_matrix": "Funcționează cu Matrix",
     "presence": {
         "away": "Absent(ă)",
-        "busy": "Ocupat(ă)",
         "idle": "Inactiv(ă)",
         "idle_for": "Inactiv(ă) de %(duration)s",
         "offline": "Offline",
@@ -1899,8 +1898,6 @@
         "count_of_successfully_restored_keys": "S-au restabilit cu succes %(sessionCount)s chei",
         "enter_key_description": "Accesați istoricul mesajelor securizate și configurați mesageria securizată introducând cheia de recuperare.",
         "enter_key_title": "Introduceți cheia de recuperare",
-        "incorrect_security_phrase_dialog": "Backupul nu a putut fi decriptat cu această frază de securitate: verificați dacă ați introdus fraza de securitate corectă.",
-        "incorrect_security_phrase_title": "Frază de securitate incorectă",
         "key_backup_warning": "<b>Avertisment</b>: ar trebui să configurați backupul cheii numai de pe un computer de încredere.",
         "key_fetch_in_progress": "Se preiau cheile de pe server…",
         "key_forgotten_text": "Dacă ați uitat cheia de recuperare, puteți <button>configura noi opțiuni de recuperare</button>",
@@ -1910,8 +1907,6 @@
         "load_error_content": "Nu se poate încărca starea copiei de rezervă",
         "load_keys_progress": "%(completed)s din %(total)s chei restabilite",
         "no_backup_error": "Nu s-a găsit niciun backup!",
-        "recovery_key_mismatch_description": "Backupul nu a putut fi decriptat cu această cheie de recuperare: verificați dacă ați introdus cheia de recuperare corectă.",
-        "recovery_key_mismatch_title": "Cheia de recuperare nu corespunde",
         "restore_failed_error": "Nu se poate restabili backupul"
     },
     "right_panel": {
@@ -3189,7 +3184,6 @@
         "view": "Vizualizează camera cu adresa specificată",
         "whois": "Afișează informații despre un utilizator"
     },
-    "sliding_sync_legacy_no_longer_supported": "Sincronizarea glisantă veche nu mai este acceptată. Autentificați-vă din nou pentru a activa noul indicator de sincronizare glisantă.",
     "space": {
         "add_existing_room_space": {
             "create": "Doriți să adăugați o cameră nouă?",

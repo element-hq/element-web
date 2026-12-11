@@ -1820,7 +1820,6 @@
     "powered_by_matrix": "A gépházban: Matrix",
     "presence": {
         "away": "Távol",
-        "busy": "Foglalt",
         "idle": "Várakozik",
         "idle_for": "%(duration)s óta tétlen",
         "offline": "Nem érhető el",
@@ -1870,8 +1869,6 @@
         "count_of_successfully_restored_keys": "%(sessionCount)s kulcs sikeresen helyreállítva",
         "enter_key_description": "A helyreállítási kulcs megadásával hozzáférhet a régi biztonságos üzeneteihez és beállíthatja a biztonságos üzenetküldést.",
         "enter_key_title": "Adja meg a helyreállítási kulcsot",
-        "incorrect_security_phrase_dialog": "A mentést nem lehet visszafejteni ezzel a biztonsági jelmondattal: ellenőrizze, hogy a megfelelő biztonsági jelmondatot adta-e meg.",
-        "incorrect_security_phrase_title": "Helytelen biztonsági jelmondat",
         "key_backup_warning": "<b>Figyelmeztetés</b>: csak biztonságos számítógépről állítson be kulcsmentést.",
         "key_fetch_in_progress": "Kulcsok lekérése a kiszolgálóról…",
         "key_forgotten_text": "Ha elfelejtette a helyreállítási kulcsot, <button>állítson be új helyreállítási lehetőséget</button>",
@@ -1881,8 +1878,6 @@
         "load_error_content": "A mentés állapotát nem lehet lekérdezni",
         "load_keys_progress": "%(completed)s/%(total)s kulcs helyreállítva",
         "no_backup_error": "Nem található mentés!",
-        "recovery_key_mismatch_description": "Ezzel a helyreállítási kulccsal t nem lehet visszafejteni a mentést: ellenőrizze, hogy a biztonsági kulcsot jól adta-e meg.",
-        "recovery_key_mismatch_title": "A helyreállítási kulcsok nem egyeznek",
         "restore_failed_error": "A mentést nem lehet helyreállítani"
     },
     "right_panel": {
@@ -3128,7 +3123,6 @@
         "view": "Megadott címmel rendelkező szobák megjelenítése",
         "whois": "Információt jelenít meg a felhasználóról"
     },
-    "sliding_sync_legacy_no_longer_supported": "Az örökölt csúszóablakos szinkronizálás már nem támogatott: jelentkezzen be újra, hogy engedélyezze az új csúszóablakos szinkronizálás jelzőjét",
     "space": {
         "add_existing_room_space": {
             "create": "Inkább új szobát adna hozzá?",
