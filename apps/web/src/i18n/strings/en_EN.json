@@ -2255,6 +2255,7 @@
         "notifications": {
             "browse_button": "Browse",
             "custom_sound_prompt": "Set a new custom sound",
+            "error_saving_sound": "Unable to save the notification sound. The file may be too large or the upload may have failed.",
             "notification_sound": "Notification sound",
             "settings_link": "Get notifications as set up in your <a>settings</a>",
             "sounds_section": "Sounds",
