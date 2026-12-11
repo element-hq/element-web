@@ -174,19 +174,70 @@ export interface X509ClientInitOpts {
      * the user's identity so compatible clients will recognise this user as verified without manual verification
      * taking place. If you supply this you must also supply `x509Validity`.
      */
-    signer?: (item: Uint8Array) => Promise<{
-        signature_bytes: Uint8Array;
-        certificate_chain: string;
-        signature_scheme: "RsaPssSha512";
-    }>;
+    signer?: X509SignFn;
 
     /**
      * Optional function returning the validity period of the X.509 certificate used for
      * signing, as the number of milliseconds since the Unix epoch. If you supply this you must also supply
      * `x509Signer`.
      */
-    validity?: () => number;
+    validity?: X509ValidityFn;
 }
+
+/**
+ * The type of the user-provided JavaScript validity function that should
+ * return the certificate's validity period in milliseconds since the Unix
+ * epoch.
+ *
+ * The returned value must be a number representing the certificate's "not after"
+ * time, in milliseconds since the Unix epoch.
+ */
+export type X509ValidityFn = () => number;
+
+/**
+ * The type of the user-provided JavaScript signer function for signing items
+ * via X.509.
+ *
+ * The function is called with two arguments:
+ *
+ *  * a `Uint8Array` containing the raw data to be signed (typically an object
+ *    serialised with canonical JSON).
+ *  * an {@link X509SignOptions} instance.
+ */
+export type X509SignFn = (message: Uint8Array, options: X509SignFnOptions) => Promise<X509SignerResult>;
+
+/**
+ * A set of utility functions that are passed into the {@link X509SignFn}.
+ */
+export type X509SignFnOptions = {
+    /**
+     * Parse the given PEM-encoded certificate, and determine if it matches the
+     * given User ID.
+     *
+     * Returns `false` for unparseable user IDs or certificates.
+     */
+    certMatchesUserId(user_id: string, certificate_pem: string): boolean;
+};
+
+/**
+ * The result type for an {@link X509SignFn}.
+ */
+export type X509SignerResult = {
+    /** The raw bytes of the digital signature, using the scheme specified in {@link signature_scheme}. */
+    signature_bytes: Uint8Array;
+
+    /**
+     * The PEM-encoded certificate chain, starting with the device's own
+     * certificate, followed by intermediate certificates.
+     */
+    certificate_chain: string;
+
+    /**
+     * The type of X.509 signature that was created. Must be "RsaPssSha512" since that is the only
+     * supported signature scheme.
+     */
+    signature_scheme: "RsaPssSha512";
+};
 
 /**
  * Methods which manage aspects of the way the matrix-js-sdk Client is created and configured.
