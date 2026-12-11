@@ -1,0 +1,13 @@
+<!--
+Copyright 2026 Element Creations Ltd.
+
+SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
+Please see LICENSE in the repository root for full details.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="600" viewBox="0 0 300 600">
+    <rect width="300" height="600" fill="#f5e8d0" />
+    <rect width="300" height="100" fill="#155e75" />
+    <circle cx="150" cy="230" r="85" fill="#e09f3e" />
+    <path d="M0 430 95 315l75 90 55-65 75 90v170H0z" fill="#335c67" />
+    <rect y="540" width="300" height="60" fill="#9e2a2b" />
+</svg>
