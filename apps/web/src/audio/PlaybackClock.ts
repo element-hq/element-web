@@ -74,7 +74,8 @@ export class PlaybackClock implements IDestroyable {
         // remainder of the division operation, we're assuming that playback is
         // incomplete or stopped, thus giving an accurate position within the active
         // clip segment.
-        return (this.context.currentTime - this.clipStart) % this.clipDuration || 0;
+        // Without a known duration the time is not limited, rather than stuck at 0
+        return (this.context.currentTime - this.clipStart) % (this.clipDuration || Infinity) || 0;
     }
 
     public get liveData(): SimpleObservable<number[]> {

@@ -15,6 +15,37 @@ import { type PlaybackClock } from "../../audio/PlaybackClock";
 import { UPDATE_EVENT } from "../../stores/AsyncStore";
 import { type PublicInterface } from "./@types/common";
 
+/**
+ * Builds a small file that reads as Ogg Opus: the two header pages, then pages of audio packets.
+ * It cannot be decoded, tests using it mock the decoding.
+ * @param durationSeconds The duration of the audio packets of the file
+ * @param declaredSeconds The duration the file declares, the same unless given
+ * @param channelCount The number of channels the file declares
+ */
+export const createOggOpusBuffer = (
+    durationSeconds = 10,
+    declaredSeconds = durationSeconds,
+    channelCount = 1,
+): ArrayBuffer => {
+    const text = (value: string): number[] => [...value].map((c) => c.charCodeAt(0));
+    const page = (packets: number[][]): number[] => {
+        const header = new DataView(new ArrayBuffer(27));
+        text("OggS").forEach((c, i) => header.setUint8(i, c));
+        header.setBigUint64(6, BigInt(declaredSeconds * 48000), true);
+        header.setUint8(26, packets.length); // one segment per packet
+        return [...new Uint8Array(header.buffer), ...packets.map((packet) => packet.length), ...packets.flat()];
+    };
+
+    // The header is its name, a version, the channel count, then fields which are not read
+    const opusHead = [...text("OpusHead"), 1, channelCount, ...new Array<number>(9).fill(0)];
+    const bytes = [...page([opusHead]), ...page([text("OpusTags")])];
+    // Each audio packet is a single byte which says that it holds one frame of 20ms
+    for (let packetCount = durationSeconds * 50; packetCount > 0; packetCount -= 255) {
+        bytes.push(...page(Array.from({ length: Math.min(packetCount, 255) }, () => [0x08])));
+    }
+    return new Uint8Array(bytes).buffer;
+};
+
 export const createTestPlayback = (overrides: Partial<Playback> = {}): Playback => {
     const eventEmitter = new EventEmitter();
 

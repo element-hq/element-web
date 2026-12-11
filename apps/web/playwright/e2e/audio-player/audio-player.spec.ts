@@ -253,6 +253,34 @@ test.describe("Audio player", { tag: ["@no-firefox", "@no-webkit"] }, () => {
         await expect(container.getByRole("button", { name: "Play" })).toBeVisible();
     });
 
+    test("should play an Opus audio file", async ({ page, app }) => {
+        // The other sample files are Vorbis. Only a short Opus file is decoded, the others are played
+        // through an audio element.
+        await sendAudioFile(app, "10sec-opus.ogg");
+
+        const container = page.getByRole("region", { name: "Audio player" });
+        await expect(container.getByRole("time")).toHaveText("00:10");
+        await expect(container.getByRole("timer")).toHaveText("00:00");
+
+        await container.getByRole("button", { name: "Play" }).click();
+        await expect(container.getByRole("button", { name: "Pause" })).toBeVisible();
+        await expect(container.getByRole("timer")).not.toHaveText("00:00");
+    });
+
+    test("should play a long audio file whose event declares a short duration", async ({ page, app }) => {
+        // The file is small but lasts 2 hours, and sendAudioFile declares 1 second in the event.
+        // Decoding it would take more than a gigabyte of memory.
+        await sendAudioFile(app, "2hours-opus.ogg");
+
+        const container = page.getByRole("region", { name: "Audio player" });
+        // The duration of the file is shown, not the one of the event
+        await expect(container.getByRole("time")).toHaveText("02:00:00");
+
+        await container.getByRole("button", { name: "Play" }).click();
+        await expect(container.getByRole("button", { name: "Pause" })).toBeVisible();
+        await expect(container.getByRole("timer")).not.toHaveText("00:00");
+    });
+
     test("should support downloading an audio file", async ({ page, app }) => {
         await uploadFile(app, "1sec.ogg");
 
