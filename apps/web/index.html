@@ -16,24 +16,24 @@
     <meta name="apple-mobile-web-app-title" content="Element">
     <meta name="application-name" content="Element">
     <meta name="theme-color" content="#ffffff">
-    <meta property="og:image" content="%OG_IMAGE_URL%" />
+    <meta property="og:image" content="https://app.element.io/themes/element/img/logos/opengraph.png" />
     <!-- The fonts the welcome screen uses. Otherwise the browser only finds them once the theme stylesheet has loaded
          and the text is laid out, and shows the text in a fallback font meanwhile. -->
     <link rel="preload" as="font" type="font/woff2" href="/node_modules/@fontsource/inter/files/inter-latin-400-normal.woff2" crossorigin="anonymous">
     <link rel="preload" as="font" type="font/woff2" href="/node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2" crossorigin="anonymous">
     <meta http-equiv="Content-Security-Policy" content="
         default-src 'none';
-        style-src 'self' 'unsafe-inline' %CSP_EXTRA_SOURCE%;
-        script-src 'self' 'wasm-unsafe-eval' https://www.recaptcha.net/recaptcha/ https://www.gstatic.com/recaptcha/ %CSP_EXTRA_SOURCE%;
+        style-src 'self' 'unsafe-inline';
+        script-src 'self' 'wasm-unsafe-eval' https://www.recaptcha.net/recaptcha/ https://www.gstatic.com/recaptcha/;
         img-src * blob: data:;
         connect-src * blob:;
-        font-src 'self' data: %CSP_EXTRA_SOURCE%;
+        font-src 'self' data:;
         media-src * blob: data:;
         child-src * blob: data:;
-        worker-src 'self' blob: %CSP_EXTRA_SOURCE%;
+        worker-src 'self' blob:;
         frame-src * blob: data:;
-        form-action 'self' %CSP_EXTRA_SOURCE%;
-        manifest-src 'self' %CSP_EXTRA_SOURCE%;
+        form-action 'self';
+        manifest-src 'self';
     ">
   </head>
   <body style="height: 100%; margin: 0;">

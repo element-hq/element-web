@@ -39,11 +39,6 @@ import { retryDynamicImports } from "./vite/retryDynamicImports.ts";
 import sourcemaps from "rollup-plugin-sourcemaps2";
 import type { sentryVitePlugin as sentryVitePluginType } from "@sentry/vite-plugin";
 
-// Environment variables
-// RIOT_OG_IMAGE_URL: specifies the URL to the image which should be used for the opengraph logo.
-// CSP_EXTRA_SOURCE: specifies a URL which should be appended to each CSP directive which uses 'self',
-//   this can be helpful if your deployment has redirects for old bundles to another origin.
-
 let sentryVitePlugin: typeof sentryVitePluginType | undefined;
 // This plugin throws an error on import on some platforms like ppc64le & s390x even if the plugin isn't called,
 // so we import it conditionally.
@@ -58,8 +53,6 @@ if (process.env.SENTRY_DSN) {
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 dotenv.config({ quiet: true });
-let ogImageUrl = process.env.RIOT_OG_IMAGE_URL;
-if (!ogImageUrl) ogImageUrl = "https://app.element.io/themes/element/img/logos/opengraph.png";
 
 /** Where the build lists the packages it bundles and their licences. */
 const LICENSE_FILE_NAME = "licenses.json";
@@ -414,9 +407,6 @@ export default defineConfig(({ command, mode }) => {
         // The app knows its version immediately; see also `versionFile`
         "process.env.VERSION": JSON.stringify(VERSION),
         "process.env.NODE_ENV": JSON.stringify(devMode ? "development" : "production"),
-        // For the `%NAME%` placeholders in the pages, which Vite fills in from `import.meta.env`
-        "import.meta.env.OG_IMAGE_URL": JSON.stringify(ogImageUrl),
-        "import.meta.env.CSP_EXTRA_SOURCE": JSON.stringify(process.env.CSP_EXTRA_SOURCE ?? ""),
         ...sharedDefine,
     };
 
