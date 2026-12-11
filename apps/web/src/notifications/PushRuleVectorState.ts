@@ -23,11 +23,6 @@ export enum VectorState {
 
 // oxlint-disable-next-line typescript/no-extraneous-class
 export class PushRuleVectorState {
-    // Backwards compatibility (things should probably be using the enum above instead)
-    public static OFF = VectorState.Off;
-    public static ON = VectorState.On;
-    public static LOUD = VectorState.Loud;
-
     /**
      * Enum for state of a push rule as defined by the Vector UI.
      * @readonly
@@ -52,8 +47,8 @@ export class PushRuleVectorState {
     /**
      * Convert a pushrule's actions to a PushRuleVectorState.
      *
-     * Determines whether a content rule is in the PushRuleVectorState.ON
-     * category or in PushRuleVectorState.LOUD, regardless of its enabled
+     * Determines whether a content rule is in the VectorState.On
+     * category or in VectorState.Loud, regardless of its enabled
      * state. Returns null if it does not match these categories.
      */
     public static contentRuleVectorStateKind(rule: IPushRule): VectorState | null {

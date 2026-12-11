@@ -173,7 +173,7 @@ overrides:
 
     # https://github.com/advisories/GHSA-6v5v-wf23-fmfq
     markdown-it: ^14.3.0
-    vitepress>vite: 8.4.1
+    vitepress>vite: "catalog:"
     # https://github.com/advisories/GHSA-qxg6-89mg-rqv8
     "@vitest/mocker@4 <4.1.12": ^4.1.12
     # https://github.com/advisories/GHSA-g2r8-wvmj-jf5w
