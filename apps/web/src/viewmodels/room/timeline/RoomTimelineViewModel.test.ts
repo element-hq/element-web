@@ -26,7 +26,7 @@ import {
 } from "matrix-js-sdk/src/matrix";
 import { KnownMembership } from "matrix-js-sdk/src/types";
 import { type TimelineItem } from "@element-hq/web-shared-components";
-import { createTestClient, mkMembership, mkMessage } from "test-utils";
+import { createTestClient, mkEvent, mkMembership, mkMessage } from "test-utils";
 
 import SettingsStore from "../../../settings/SettingsStore";
 import { RoomTimelineViewModel } from "./RoomTimelineViewModel";
@@ -785,6 +785,125 @@ describe("RoomTimelineViewModel", () => {
 
             // Falls back to fetching around the marker rather than scrolling nowhere.
             expect(scrollNow).not.toHaveBeenCalled();
+        });
+
+        it("reloads the timeline at a marker that is newer than the loaded messages", async () => {
+            seedTimeline([makeMessage("$a"), makeMessage("$b")]);
+            room.addAccountData([
+                new MatrixEvent({ type: EventType.FullyRead, room_id: ROOM_ID, content: { event_id: "$later" } }),
+            ]);
+            const vm = await createStartedViewModel();
+            vm.onAnchorReached();
+            // The start of the room is loaded: nothing older to fetch, and the marker is further down.
+            const tw = (vm as any).timelineWindow;
+            vi.spyOn(tw, "canPaginate").mockImplementation((...a: unknown[]) => a[0] === Direction.Forward);
+            const load = vi.spyOn(tw, "load").mockResolvedValue(undefined);
+            vm.onVisibleRangeChanged(0, vm.getSnapshot().items.length - 1);
+            expect(vm.getSnapshot().canJumpToReadMarker).toBe("below");
+            const scrollNow = vi.fn();
+
+            vm.onJumpToReadMarker(scrollNow);
+
+            expect(load).toHaveBeenCalledWith("$later", expect.any(Number));
+            expect(scrollNow).not.toHaveBeenCalled();
+        });
+
+        describe("when the marker is not loaded and there is history on both sides", () => {
+            /** A view model in the middle of the room, with the marker somewhere outside what is loaded. */
+            const createViewModelInMidHistory = async (): Promise<RoomTimelineViewModel> => {
+                seedTimeline([makeMessage("$a", { ts: 1000 }), makeMessage("$b", { ts: 2000 })]);
+                room.addAccountData([
+                    new MatrixEvent({ type: EventType.FullyRead, room_id: ROOM_ID, content: { event_id: "$marker" } }),
+                ]);
+                const vm = await createStartedViewModel();
+                vm.onAnchorReached();
+                vi.spyOn((vm as any).timelineWindow, "canPaginate").mockReturnValue(true);
+                return vm;
+            };
+
+            it.each([
+                { ts: 500, side: "above" },
+                { ts: 3000, side: "below" },
+            ])("fetches the marker's message to point the jump $side", async ({ ts, side }) => {
+                vi.mocked(client.fetchRoomEvent).mockResolvedValue({ event_id: "$marker", origin_server_ts: ts });
+                const vm = await createViewModelInMidHistory();
+
+                vm.onVisibleRangeChanged(0, vm.getSnapshot().items.length - 1);
+
+                // No jump is offered until we know which way it is.
+                expect(vm.getSnapshot().canJumpToReadMarker).toBe(false);
+                await vi.waitFor(() => expect(vm.getSnapshot().canJumpToReadMarker).toBe(side));
+                expect(client.fetchRoomEvent).toHaveBeenCalledTimes(1);
+                expect(client.fetchRoomEvent).toHaveBeenCalledWith(ROOM_ID, "$marker");
+            });
+
+            it("uses the marker's message without fetching it when the client already has it", async () => {
+                const vm = await createViewModelInMidHistory();
+                vi.spyOn(room, "findEventById").mockImplementation((id) =>
+                    id === "$marker" ? makeMessage("$marker", { ts: 500 }) : undefined,
+                );
+
+                vm.onVisibleRangeChanged(0, vm.getSnapshot().items.length - 1);
+
+                expect(vm.getSnapshot().canJumpToReadMarker).toBe("above");
+                expect(client.fetchRoomEvent).not.toHaveBeenCalled();
+            });
+
+            it("offers no jump when the marker's message cannot be fetched", async () => {
+                vi.mocked(client.fetchRoomEvent).mockRejectedValue(new Error("M_NOT_FOUND"));
+                const vm = await createViewModelInMidHistory();
+
+                vm.onVisibleRangeChanged(0, vm.getSnapshot().items.length - 1);
+
+                await vi.waitFor(() => expect(client.fetchRoomEvent).toHaveBeenCalled());
+                expect(vm.getSnapshot().canJumpToReadMarker).toBe(false);
+            });
+        });
+
+        it("is not shown when only a reaction comes after it", async () => {
+            const reaction = mkEvent({
+                event: true,
+                type: EventType.Reaction,
+                room: ROOM_ID,
+                user: OTHER_USER_ID,
+                content: { "m.relates_to": { rel_type: RelationType.Annotation, event_id: "$b", key: "👍" } },
+            });
+            seedTimeline([makeMessage("$a"), makeMessage("$b"), reaction]);
+            room.addAccountData([
+                new MatrixEvent({ type: EventType.FullyRead, room_id: ROOM_ID, content: { event_id: "$b" } }),
+            ]);
+
+            const vm = await createStartedViewModel();
+
+            // The reaction has no row, so the line would sit at the very bottom.
+            expect(kinds(vm.getSnapshot().items)).not.toContain("read-marker");
+        });
+
+        it("is not shown when only our own messages come after it", async () => {
+            seedTimeline([makeMessage("$a"), makeMessage("$b", { user: client.getSafeUserId() })]);
+            room.addAccountData([
+                new MatrixEvent({ type: EventType.FullyRead, room_id: ROOM_ID, content: { event_id: "$a" } }),
+            ]);
+
+            const vm = await createStartedViewModel();
+
+            expect(kinds(vm.getSnapshot().items)).not.toContain("read-marker");
+        });
+
+        it("is shown when someone else's message comes after it", async () => {
+            seedTimeline([
+                makeMessage("$a"),
+                makeMessage("$b", { user: client.getSafeUserId() }),
+                makeMessage("$c", { user: OTHER_USER_ID }),
+            ]);
+            room.addAccountData([
+                new MatrixEvent({ type: EventType.FullyRead, room_id: ROOM_ID, content: { event_id: "$a" } }),
+            ]);
+
+            const vm = await createStartedViewModel();
+
+            const items = vm.getSnapshot().items;
+            expect(items[indexOfKey(items, "$a") + 1]?.kind).toBe("read-marker");
         });
 
         it("removes the marker when everything is marked as read", async () => {
