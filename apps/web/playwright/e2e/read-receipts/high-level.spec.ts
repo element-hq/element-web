@@ -105,12 +105,7 @@ test.describe("Read receipts", { tag: "@mergequeue" }, () => {
             await util.assertMessageNotLoaded("Msg0010");
 
             // And we page up, loading in old messages
-            await util.pageUp();
-            await page.waitForTimeout(200);
-            await util.pageUp();
-            await page.waitForTimeout(200);
-            await util.pageUp();
-            await util.assertMessageLoaded("Msg0010");
+            await util.pageUpUntilMessageLoaded("Msg0010");
 
             // Then the room remains read
             await util.assertStillRead(room2);

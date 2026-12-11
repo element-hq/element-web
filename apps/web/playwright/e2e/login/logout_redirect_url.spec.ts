@@ -22,12 +22,12 @@ test.use({
 });
 
 test.describe("logout with logout_redirect_url", () => {
-    test("should respect logout_redirect_url", async ({ page, user }) => {
+    test("should respect logout_redirect_url", async ({ page, app, user }) => {
         await page.getByRole("button", { name: "User menu" }).click();
         await expect(page.getByText(user.displayName!, { exact: true })).toBeVisible();
 
-        // give a change for the outstanding requests queue to settle before logging out
-        await page.waitForTimeout(2000);
+        // Let the client finish starting up before logging out
+        await expect.poll(() => app.client.evaluate((cli) => cli.isInitialSyncComplete())).toBe(true);
         await page.getByRole("menu", { name: "User menu" }).getByRole("menuitem", { name: "All settings" }).click();
         await page.getByRole("button", { name: "Remove this device" }).click();
         await page.getByRole("button", { name: "Remove this device anyway" }).click();

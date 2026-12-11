@@ -7,6 +7,7 @@ Please see LICENSE files in the repository root for full details.
 */
 
 import { type Locator } from "@playwright/test";
+import type { Method } from "matrix-js-sdk/src/matrix";
 
 import { expect, test } from "../../element-web-test";
 import {
@@ -159,8 +160,21 @@ test.describe("Cryptography", function () {
                 await expect(lastTileE2eIcon).not.toBeVisible();
 
                 // Workaround for https://github.com/element-hq/element-web/issues/27267. It can take up to 10 seconds for
-                // the key to be backed up.
-                await page.waitForTimeout(10000);
+                // the key to be backed up, so wait until the server reports a key in the backup. This asks the
+                // server directly because the crypto API only returns the backup info it cached earlier.
+                await expect
+                    .poll(
+                        () =>
+                            app.client.evaluate(async (cli) => {
+                                const info = await cli.http.authedRequest<{ count: number }>(
+                                    "GET" as Method,
+                                    "/room_keys/version",
+                                );
+                                return info.count;
+                            }),
+                        { timeout: 30000 },
+                    )
+                    .toBeGreaterThan(0);
 
                 /* log out, and back in */
                 await logOutOfElement(page);

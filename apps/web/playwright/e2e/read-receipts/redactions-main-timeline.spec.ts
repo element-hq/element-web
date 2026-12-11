@@ -240,7 +240,7 @@ test.describe("Read receipts", { tag: "@mergequeue" }, () => {
                 // And the room is read
                 await util.goTo(room2);
                 await util.assertRead(room2);
-                await page.waitForTimeout(200);
+                await util.waitForServerToCountRoomAsRead(room2);
                 await util.goTo(room1);
 
                 // When I react to the redacted message

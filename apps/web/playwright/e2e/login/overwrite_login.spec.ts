@@ -10,9 +10,7 @@ import { test, expect } from "../../element-web-test";
 import { logIntoElement } from "../crypto/utils";
 
 test.describe("Overwrite login action", () => {
-    // This seems terminally flakey: https://github.com/element-hq/element-web/issues/27363
-    // I tried verious things to try & deflake it, to no avail: https://github.com/matrix-org/matrix-react-sdk/pull/12506
-    test.skip("Try replace existing login with new one", async ({ page, app, credentials, homeserver }) => {
+    test("Try replace existing login with new one", async ({ page, app, credentials, homeserver }) => {
         await logIntoElement(page, credentials);
 
         const userMenu = await app.openUserMenu();

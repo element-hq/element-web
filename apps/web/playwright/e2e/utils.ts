@@ -8,59 +8,36 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
-import { uniqueId } from "lodash";
-import { expect, type Page } from "@playwright/test";
+import { expect, type JSHandle, type Page } from "@playwright/test";
 
-import type { ClientEvent, MatrixEvent, Room } from "matrix-js-sdk/src/matrix";
+import type { Room } from "matrix-js-sdk/src/matrix";
 import { type Client } from "../pages/client";
 
 /**
- * Resolves when room state matches predicate.
- * @param page Page instance
+ * Resolves when the room, as the given client sees it, matches the predicate.
  * @param client Client instance that can be user or bot
  * @param roomId room id to find room and check
- * @param predicate defines condition that is used to check the room state
- *
- * FIXME this does not do what it is supposed to do, and I think it is unfixable.
- *   `page.exposeFunction` adds a function which returns a Promise. `window[predicateId](room)` therefore
- *   always returns a truthy value (a Promise).  But even if you fix that: as far as I can tell, the Room is
- *   just passed to the callback function as a JSON blob: you cannot actually call any methods on it, so the
- *   callback is useless.
- *
- * @deprecated This function is broken.
+ * @param predicate defines condition that is used to check the room state. It runs in the page, so it cannot use
+ *   variables from the test: pass anything it needs as `arg`.
+ * @param arg passed to the predicate as its second argument
  */
 export async function waitForRoom(
-    page: Page,
     client: Client,
     roomId: string,
-    predicate: (room: Room) => boolean,
+    predicate: (room: Room, arg: string | undefined) => boolean,
+    arg?: string,
 ): Promise<void> {
-    const predicateId = uniqueId("waitForRoom");
-    await page.exposeFunction(predicateId, predicate);
-    await client.evaluateHandle(
-        (matrixClient, { roomId, predicateId }) => {
-            return new Promise<Room>((resolve) => {
-                const room = matrixClient.getRoom(roomId)!;
-
-                if ((<any>window)[predicateId](room)) {
-                    resolve(room);
-                    return;
-                }
-
-                function onEvent(ev: MatrixEvent) {
-                    if (ev.getRoomId() !== roomId) return;
-
-                    if ((<any>window)[predicateId](room)) {
-                        matrixClient.removeListener("event" as ClientEvent, onEvent);
-                        resolve(room);
-                    }
-                }
-
-                matrixClient.on("event" as ClientEvent, onEvent);
-            });
-        },
-        { roomId, predicateId },
-    );
+    await expect
+        .poll(async () => {
+            const room = await client.evaluateHandle((cli, roomId) => cli.getRoom(roomId), roomId);
+            try {
+                if (await room.evaluate((room) => room === null)) return false;
+                return await (room as JSHandle<Room>).evaluate(predicate, arg);
+            } finally {
+                await room.dispose();
+            }
+        })
+        .toBe(true);
 }
 
 export async function selectHomeserver(page: Page, homeserverUrl: string) {

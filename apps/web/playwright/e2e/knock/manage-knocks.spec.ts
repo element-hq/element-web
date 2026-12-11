@@ -80,15 +80,21 @@ test.describe("Manage Knocks", () => {
         await expect(roomKnocksBar).not.toBeVisible();
 
         // Should receive Bob's "m.room.member" with "leave" membership when access is denied
-        await waitForRoom(page, app.client, room.roomId, (room) => {
-            const events = room.getLiveTimeline().getEvents();
-            return events.some(
-                (e) =>
-                    e.getType() === "m.room.member" &&
-                    e.getContent()?.membership === "leave" &&
-                    e.getContent()?.displayname === "Bob",
-            );
-        });
+        // The leave event for a denied knock carries no display name, so match it by user ID
+        await waitForRoom(
+            app.client,
+            room.roomId,
+            (room, userId) => {
+                const events = room.getLiveTimeline().getEvents();
+                return events.some(
+                    (e) =>
+                        e.getType() === "m.room.member" &&
+                        e.getStateKey() === userId &&
+                        e.getContent()?.membership === "leave",
+                );
+            },
+            bot.credentials!.userId,
+        );
 
         // The knock and its denial are only two events, so they are shown individually rather
         // than collapsed into a membership summary.
@@ -126,15 +132,21 @@ test.describe("Manage Knocks", () => {
         await expect(settingsGroup.getByText(/^Bob/)).not.toBeVisible();
 
         // Should receive Bob's "m.room.member" with "leave" membership when access is denied
-        await waitForRoom(page, app.client, room.roomId, (room) => {
-            const events = room.getLiveTimeline().getEvents();
-            return events.some(
-                (e) =>
-                    e.getType() === "m.room.member" &&
-                    e.getContent()?.membership === "leave" &&
-                    e.getContent()?.displayname === "Bob",
-            );
-        });
+        // The leave event for a denied knock carries no display name, so match it by user ID
+        await waitForRoom(
+            app.client,
+            room.roomId,
+            (room, userId) => {
+                const events = room.getLiveTimeline().getEvents();
+                return events.some(
+                    (e) =>
+                        e.getType() === "m.room.member" &&
+                        e.getStateKey() === userId &&
+                        e.getContent()?.membership === "leave",
+                );
+            },
+            bot.credentials!.userId,
+        );
         await app.settings.closeDialog();
 
         // The knock and its denial are only two events, so they are shown individually rather
@@ -153,7 +165,7 @@ test.describe("Manage Knocks", () => {
         await confirmBan(page);
         await expect(settingsGroup.getByText(/^Bob/)).not.toBeVisible();
 
-        await waitForBan(page, app, room.roomId, bot.credentials!.userId);
+        await waitForBan(app, room.roomId, bot.credentials!.userId);
         await app.settings.closeDialog();
         await expect(page.getByText("Alice banned Bob: Knock spam")).toBeVisible();
     });
@@ -166,16 +178,20 @@ async function confirmBan(page: Page): Promise<void> {
 }
 
 /** Wait until the room has a "ban" membership event for the given user. */
-async function waitForBan(page: Page, app: ElementAppPage, roomId: string, userId: string): Promise<void> {
-    await waitForRoom(page, app.client, roomId, (room) =>
-        room
-            .getLiveTimeline()
-            .getEvents()
-            .some(
-                (e) =>
-                    e.getType() === "m.room.member" &&
-                    e.getStateKey() === userId &&
-                    e.getContent()?.membership === "ban",
-            ),
+async function waitForBan(app: ElementAppPage, roomId: string, userId: string): Promise<void> {
+    await waitForRoom(
+        app.client,
+        roomId,
+        (room, userId) =>
+            room
+                .getLiveTimeline()
+                .getEvents()
+                .some(
+                    (e) =>
+                        e.getType() === "m.room.member" &&
+                        e.getStateKey() === userId &&
+                        e.getContent()?.membership === "ban",
+                ),
+        userId,
     );
 }

@@ -15,9 +15,7 @@ test.describe("Presence tests", () => {
     });
 
     test.describe("bob unreachable", () => {
-        // This is failing on CI (https://github.com/element-hq/element-web/issues/27270)
-        // but not locally, so debugging this is going to be tricky. Let's disable it for now.
-        test.skip("renders unreachable presence state correctly", async ({ page, app, user, bot: bob }) => {
+        test("renders unreachable presence state correctly", async ({ page, app, user, bot: bob }) => {
             await app.client.createRoom({ name: "My Room", invite: [bob.credentials!.userId] });
             await app.viewRoomByName("My Room");
 
@@ -25,6 +23,8 @@ test.describe("Presence tests", () => {
                 client.stopClient();
             });
 
+            // Add the unreachable presence to the next /sync response only
+            let presenceDelivered = false;
             await page.route(
                 `**/sync*`,
                 async (route) => {
@@ -46,15 +46,24 @@ test.describe("Presence tests", () => {
                             },
                         },
                     });
+                    presenceDelivered = true;
                 },
                 { times: 1 },
             );
-            await app.client.createRoom({}); // trigger sync
 
-            await app.toggleRoomInfoPanel();
-            await page.locator(".mx_RightPanel").getByText("People").click();
-            await expect(page.locator(".mx_EntityTile_unreachable")).toContainText("Bob");
-            await expect(page.locator(".mx_EntityTile_unreachable")).toContainText("User's server unreachable");
+            // The sync request already in flight when the route was added is not intercepted, and the intercepted one
+            // is a long poll which only returns when something happens. Keep creating rooms until the modified
+            // response has been delivered rather than assuming a single room is enough to trigger it.
+            await expect(async () => {
+                await app.client.createRoom({});
+                expect(presenceDelivered).toBe(true);
+            }).toPass();
+
+            const memberlist = await app.toggleMemberlistPanel();
+            await memberlist.locator(".mx_MemberTileView").filter({ hasText: "Bob" }).click();
+            await expect(
+                page.locator(".mx_UserInfo").getByText("Account provider of the user is unreachable"),
+            ).toBeVisible();
         });
     });
 });
