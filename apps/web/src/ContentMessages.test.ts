@@ -20,7 +20,7 @@ import {
 } from "matrix-js-sdk/src/matrix";
 import { type ImageInfo } from "matrix-js-sdk/src/types";
 import encrypt, { type IEncryptedFile } from "matrix-encrypt-attachment";
-import { createTestClient, flushPromises, mkEvent } from "test-utils";
+import { createTestClient, mkEvent } from "test-utils";
 
 import ContentMessages, { UploadCanceledError, uploadFile } from "./ContentMessages";
 import { clearUploadedMediaCache, queryUploadedMediaCache } from "./utils/UploadedMediaCache";
@@ -286,7 +286,8 @@ describe("ContentMessages", () => {
 
             expect(upload.loaded).toBe(0);
             expect(upload.total).toBe(file.size);
-            await flushPromises();
+            // The file is read into memory before it is uploaded.
+            await vi.waitFor(() => expect(client.uploadContent).toHaveBeenCalled());
             const { progressHandler } = vi.mocked(client.uploadContent).mock.calls[0][1]!;
             progressHandler!({ loaded: 123, total: 1234 });
             expect(upload.loaded).toBe(123);
@@ -346,6 +347,13 @@ describe("ContentMessages", () => {
         const file = new File(["text with metadata"], "notes.txt", { type: "text/plain" });
         const strippedFile = new File(["text"], "notes.txt", { type: "text/plain" });
 
+        // What is uploaded is an in-memory copy of the file, so compare its contents and name.
+        async function expectUploaded(expected: File): Promise<void> {
+            const [uploaded, opts] = vi.mocked(client.uploadContent).mock.calls[0];
+            await expect((uploaded as Blob).text()).resolves.toBe(await expected.text());
+            expect(opts).toEqual(expect.objectContaining({ name: expected.name }));
+        }
+
         beforeEach(() => {
             vi.mocked(doMaybeLocalRoomAction).mockImplementation(
                 <T>(roomId: string, fn: (actualRoomId: string) => Promise<T>) => fn(roomId),
@@ -366,7 +374,7 @@ describe("ContentMessages", () => {
             await contentMessages.sendContentToRoom(file, roomId, undefined, client, undefined);
 
             expect(stripFileMetadata).toHaveBeenCalledWith(file);
-            expect(client.uploadContent).toHaveBeenCalledWith(strippedFile, expect.anything());
+            await expectUploaded(strippedFile);
             expect(client.sendMessage).toHaveBeenCalledWith(
                 roomId,
                 null,
@@ -378,7 +386,7 @@ describe("ContentMessages", () => {
             await contentMessages.sendContentToRoom(file, roomId, undefined, client, undefined, undefined, false);
 
             expect(stripFileMetadata).not.toHaveBeenCalled();
-            expect(client.uploadContent).toHaveBeenCalledWith(file, expect.anything());
+            await expectUploaded(file);
         });
 
         it("does not remove metadata when the labs feature is disabled", async () => {
@@ -455,7 +463,8 @@ describe("ContentMessages", () => {
             vi.mocked(client.uploadContent).mockReturnValue(deferred.promise);
             const file1 = new File([], "file1");
             const prom = contentMessages.sendContentToRoom(file1, roomId, undefined, client, undefined);
-            await flushPromises();
+            // The file is read into memory before it is uploaded.
+            await vi.waitFor(() => expect(client.uploadContent).toHaveBeenCalled());
             const { abortController } = vi.mocked(client.uploadContent).mock.calls[0][1]!;
             expect(abortController!.signal.aborted).toBeFalsy();
             const [upload] = contentMessages.getCurrentUploads();
@@ -485,7 +494,10 @@ describe("uploadFile", () => {
         expect(res.url).toBe("mxc://server/file");
         expect(res.file).toBeFalsy();
         expect(encrypt.encryptAttachment).not.toHaveBeenCalled();
-        expect(client.uploadContent).toHaveBeenCalledWith(file, expect.objectContaining({ progressHandler }));
+        expect(client.uploadContent).toHaveBeenCalledWith(
+            expect.any(Blob),
+            expect.objectContaining({ progressHandler }),
+        );
     });
 
     it("should encrypt the file if the room is encrypted", async () => {
@@ -525,7 +537,35 @@ describe("uploadFile", () => {
 
         await uploadFile(client, "!roomId:server", file);
 
-        expect(queryUploadedMediaCache("mxc://server/plain")).toBe(file);
+        await expect(queryUploadedMediaCache("mxc://server/plain")!.text()).resolves.toBe("hello");
+    });
+
+    it("should upload and keep an in-memory copy of a file rather than the file on disk", async () => {
+        clearUploadedMediaCache();
+        vi.mocked(client.uploadContent).mockResolvedValue({ content_uri: "mxc://server/plain" });
+        const file = new File(["hello"], "image.png", { type: "image/png" });
+
+        await uploadFile(client, "!roomId:server", file);
+
+        const [uploaded, opts] = vi.mocked(client.uploadContent).mock.calls[0];
+        expect(uploaded).not.toBe(file);
+        expect(uploaded).toBeInstanceOf(Blob);
+        expect((uploaded as Blob).type).toBe("image/png");
+        await expect((uploaded as Blob).text()).resolves.toBe("hello");
+        expect(opts).toEqual(expect.objectContaining({ name: "image.png" }));
+        expect(queryUploadedMediaCache("mxc://server/plain")).toBe(uploaded);
+    });
+
+    it("should upload a file too big to cache as it is, without keeping it", async () => {
+        clearUploadedMediaCache();
+        vi.mocked(client.uploadContent).mockResolvedValue({ content_uri: "mxc://server/huge" });
+        const file = new File(["hello"], "huge.png", { type: "image/png" });
+        Object.defineProperty(file, "size", { value: 65 * 1024 * 1024 });
+
+        await uploadFile(client, "!roomId:server", file);
+
+        expect(client.uploadContent).toHaveBeenCalledWith(file, expect.anything());
+        expect(queryUploadedMediaCache("mxc://server/huge")).toBeUndefined();
     });
 
     it("should keep the plaintext of an encrypted upload rather than the ciphertext", async () => {
@@ -536,11 +576,14 @@ describe("uploadFile", () => {
             data: new ArrayBuffer(123),
             info: {} as IEncryptedFile,
         });
-        const file = new Blob(["hello"]);
+        const file = new Blob(["hello"], { type: "image/png" });
 
         await uploadFile(client, "!roomId:server", file);
 
-        expect(queryUploadedMediaCache("mxc://server/encrypted")).toBe(file);
+        const cached = queryUploadedMediaCache("mxc://server/encrypted")!;
+        expect(cached).not.toBe(file);
+        expect(cached.type).toBe("image/png");
+        await expect(cached.text()).resolves.toBe("hello");
     });
 
     it("should throw UploadCanceledError upon aborting the upload", async () => {
