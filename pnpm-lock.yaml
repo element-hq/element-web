@@ -200,8 +200,8 @@ catalogs:
       specifier: 11.3.0
       version: 11.3.0
     '@vector-im/compound-web':
-      specifier: github:element-hq/compound-web#301c7236f8abfd0b4cb4ba92da9a8dfec97ac737
-      version: https://codeload.github.com/element-hq/compound-web/tar.gz/301c7236f8abfd0b4cb4ba92da9a8dfec97ac737
+      specifier: github:element-hq/compound-web#f00ecda88f8d58e04ed5490c976b43a3987c1722
+      version: https://codeload.github.com/element-hq/compound-web/tar.gz/f00ecda88f8d58e04ed5490c976b43a3987c1722
     '@vitejs/plugin-react':
       specifier: 6.3.1
       version: 6.3.1
@@ -505,7 +505,7 @@ importers:
         version: 7.29.16
       '@element-hq/element-call-component':
         specifier: 0.30.1
-        version: 0.30.1(@vector-im/compound-design-tokens@11.3.0)(@vector-im/compound-web@https://codeload.github.com/element-hq/compound-web/tar.gz/301c7236f8abfd0b4cb4ba92da9a8dfec97ac737)(react-dom@19.3.1)(react@19.3.1)
+        version: 0.30.1(@vector-im/compound-design-tokens@11.3.0)(@vector-im/compound-web@https://codeload.github.com/element-hq/compound-web/tar.gz/f00ecda88f8d58e04ed5490c976b43a3987c1722)(react-dom@19.3.1)(react@19.3.1)
       '@element-hq/element-web-module-api':
         specifier: workspace:*
         version: link:../../packages/module-api
@@ -538,7 +538,7 @@ importers:
         version: 11.3.0(@types/react@19.3.3)(react@19.3.1)
       '@vector-im/compound-web':
         specifier: 'catalog:'
-        version: https://codeload.github.com/element-hq/compound-web/tar.gz/301c7236f8abfd0b4cb4ba92da9a8dfec97ac737(@fontsource/inconsolata@5.3.0)(@fontsource/inter@5.3.0)(@types/react-dom@19.3.0)(@types/react@19.3.3)(@vector-im/compound-design-tokens@11.3.0)(react-dom@19.3.1)(react@19.3.1)
+        version: https://codeload.github.com/element-hq/compound-web/tar.gz/f00ecda88f8d58e04ed5490c976b43a3987c1722(@fontsource/inconsolata@5.3.0)(@fontsource/inter@5.3.0)(@types/react-dom@19.3.0)(@types/react@19.3.3)(@vector-im/compound-design-tokens@11.3.0)(react-dom@19.3.1)(react@19.3.1)
       '@vector-im/matrix-wysiwyg':
         specifier: 2.40.0
         version: 2.40.0(patch_hash=7bdf6150f2905bc2f055a6bcaa7b9d78fa7ffde82e800bcc454ac7b0096bd65e)(react@19.3.1)
@@ -1479,7 +1479,7 @@ importers:
         version: typescript@7.0.2
       '@vector-im/compound-web':
         specifier: 'catalog:'
-        version: https://codeload.github.com/element-hq/compound-web/tar.gz/301c7236f8abfd0b4cb4ba92da9a8dfec97ac737(@fontsource/inconsolata@5.3.0)(@fontsource/inter@5.3.0)(@types/react-dom@19.3.0)(@types/react@19.3.3)(@vector-im/compound-design-tokens@11.3.0)(react-dom@19.3.1)(react@19.3.1)
+        version: https://codeload.github.com/element-hq/compound-web/tar.gz/f00ecda88f8d58e04ed5490c976b43a3987c1722(@fontsource/inconsolata@5.3.0)(@fontsource/inter@5.3.0)(@types/react-dom@19.3.0)(@types/react@19.3.3)(@vector-im/compound-design-tokens@11.3.0)(react-dom@19.3.1)(react@19.3.1)
       '@vitejs/plugin-react':
         specifier: 'catalog:'
         version: 6.3.1(vite@8.4.1)
@@ -6480,8 +6480,8 @@ packages:
       '@types/react':
         optional: true
 
-  '@vector-im/compound-web@https://codeload.github.com/element-hq/compound-web/tar.gz/301c7236f8abfd0b4cb4ba92da9a8dfec97ac737':
-    resolution: {gitHosted: true, integrity: sha512-nTS6d43265EwKcV5OtnT64UCPVuCSJuvRZbyKwuH0K29vaTQQaVGFjrMaz1PRbt6rshcsfVK/4UzFIZr7wDkDw==, tarball: https://codeload.github.com/element-hq/compound-web/tar.gz/301c7236f8abfd0b4cb4ba92da9a8dfec97ac737}
+  '@vector-im/compound-web@https://codeload.github.com/element-hq/compound-web/tar.gz/f00ecda88f8d58e04ed5490c976b43a3987c1722':
+    resolution: {gitHosted: true, integrity: sha512-uVynaC/rfTkO2MWGkr8SNJeot2iP0YZNm17zcvVMKIImNBHGRkgDXB+kV0WUBXuxn+KupnFlVgqEn8Ho+xN7VA==, tarball: https://codeload.github.com/element-hq/compound-web/tar.gz/f00ecda88f8d58e04ed5490c976b43a3987c1722}
     version: 10.8.1
     peerDependencies:
       '@fontsource/inconsolata': ^5
@@ -15089,10 +15089,10 @@ snapshots:
       - supports-color
     optional: true
 
-  '@element-hq/element-call-component@0.30.1(@vector-im/compound-design-tokens@11.3.0)(@vector-im/compound-web@https://codeload.github.com/element-hq/compound-web/tar.gz/301c7236f8abfd0b4cb4ba92da9a8dfec97ac737)(react-dom@19.3.1)(react@19.3.1)':
+  '@element-hq/element-call-component@0.30.1(@vector-im/compound-design-tokens@11.3.0)(@vector-im/compound-web@https://codeload.github.com/element-hq/compound-web/tar.gz/f00ecda88f8d58e04ed5490c976b43a3987c1722)(react-dom@19.3.1)(react@19.3.1)':
     dependencies:
       '@vector-im/compound-design-tokens': 11.3.0(@types/react@19.3.3)(react@19.3.1)
-      '@vector-im/compound-web': https://codeload.github.com/element-hq/compound-web/tar.gz/301c7236f8abfd0b4cb4ba92da9a8dfec97ac737(@fontsource/inconsolata@5.3.0)(@fontsource/inter@5.3.0)(@types/react-dom@19.3.0)(@types/react@19.3.3)(@vector-im/compound-design-tokens@11.3.0)(react-dom@19.3.1)(react@19.3.1)
+      '@vector-im/compound-web': https://codeload.github.com/element-hq/compound-web/tar.gz/f00ecda88f8d58e04ed5490c976b43a3987c1722(@fontsource/inconsolata@5.3.0)(@fontsource/inter@5.3.0)(@types/react-dom@19.3.0)(@types/react@19.3.3)(@vector-im/compound-design-tokens@11.3.0)(react-dom@19.3.1)(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
@@ -18370,7 +18370,7 @@ snapshots:
       - '@types/react-dom'
       - react-dom
 
-  '@vector-im/compound-web@https://codeload.github.com/element-hq/compound-web/tar.gz/301c7236f8abfd0b4cb4ba92da9a8dfec97ac737(@fontsource/inconsolata@5.3.0)(@fontsource/inter@5.3.0)(@types/react-dom@19.3.0)(@types/react@19.3.3)(@vector-im/compound-design-tokens@11.3.0)(react-dom@19.3.1)(react@19.3.1)':
+  '@vector-im/compound-web@https://codeload.github.com/element-hq/compound-web/tar.gz/f00ecda88f8d58e04ed5490c976b43a3987c1722(@fontsource/inconsolata@5.3.0)(@fontsource/inter@5.3.0)(@types/react-dom@19.3.0)(@types/react@19.3.3)(@vector-im/compound-design-tokens@11.3.0)(react-dom@19.3.1)(react@19.3.1)':
     dependencies:
       '@floating-ui/react': 0.27.20(react-dom@19.3.1)(react@19.3.1)
       '@floating-ui/react-dom': 2.1.9(react-dom@19.3.1)(react@19.3.1)

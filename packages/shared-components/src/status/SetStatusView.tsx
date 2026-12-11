@@ -5,7 +5,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
-import React, { type JSX, useState, useCallback } from "react";
+import React, { type JSX, useState, useCallback, useMemo, useRef } from "react";
 import { Dropdown, type DropdownTriggerProps, Link, Text } from "@vector-im/compound-web";
 import { ReactionIcon } from "@vector-im/compound-design-tokens/assets/web/icons";
 
@@ -112,8 +112,34 @@ export function SetStatusView({ vm, initialCustomMode = false, variant = "listbo
         return <StatusOption value={value} />;
     }, []);
 
+    // Setting or clearing the status swaps the "set status" trigger and the status pill, removing the
+    // element that had focus. Move focus to the one that replaces it, so a keyboard user isn't left on
+    // the page body (and, in a menu, can still use the arrow keys).
+    const focusOnMount = useRef<"trigger" | "clearButton" | null>(null);
+    const [triggerRef, clearButtonRef] = useMemo(() => {
+        const focusIfWanted =
+            (target: "trigger" | "clearButton") =>
+            (element: HTMLElement | null): void => {
+                if (element && focusOnMount.current === target) {
+                    focusOnMount.current = null;
+                    element.focus();
+                }
+            };
+        return [focusIfWanted("trigger"), focusIfWanted("clearButton")];
+    }, []);
+
+    const setStatus = (status: UserStatus): void => {
+        focusOnMount.current = "clearButton";
+        vm.setStatus(status);
+    };
+
+    const clearStatus = (): void => {
+        focusOnMount.current = "trigger";
+        vm.clearStatus();
+    };
+
     if (userStatus) {
-        return <StatusPillView status={userStatus} clearStatus={vm.clearStatus} />;
+        return <StatusPillView status={userStatus} clearStatus={clearStatus} clearButtonRef={clearButtonRef} />;
     }
 
     if (customMode) {
@@ -121,7 +147,7 @@ export function SetStatusView({ vm, initialCustomMode = false, variant = "listbo
             <CustomStatusView
                 onSave={(status) => {
                     setCustomMode(false);
-                    vm.setStatus(status);
+                    setStatus(status);
                 }}
                 onCancel={() => setCustomMode(false)}
                 recentEmojis={recentEmojis}
@@ -141,19 +167,23 @@ export function SetStatusView({ vm, initialCustomMode = false, variant = "listbo
         );
         const className = classNames(styles.setStatusTrigger, { [styles.disabledTrigger]: disabled });
 
+        // In the menu variant, the parent menu makes the trigger one of its items, so we must provide
+        // nothing for tabIndex, otherwise it will override the menu's.
+        const tabIndexProps = variant === "listbox" ? { tabIndex: disabled ? -1 : 0 } : {};
         return (
-            <div className={styles.setStatusContainer}>
-                <Link
-                    role="button"
-                    tabIndex={disabled ? -1 : 0}
-                    className={className}
-                    aria-label={_t("status|set_status|set_status_prompt")}
-                    aria-disabled={disabled}
-                    {...props}
-                >
-                    {content}
-                </Link>
-            </div>
+            <Link
+                {...tabIndexProps}
+                className={className}
+                aria-label={_t("status|set_status|set_status_prompt")}
+                aria-disabled={disabled}
+                {...props}
+                ref={(element: HTMLAnchorElement | null) => {
+                    props.ref?.(element);
+                    triggerRef(element);
+                }}
+            >
+                {content}
+            </Link>
         );
     };
 
@@ -173,7 +203,7 @@ export function SetStatusView({ vm, initialCustomMode = false, variant = "listbo
             return;
         }
 
-        vm.setStatus({
+        setStatus({
             emoji: status.emoji,
             text: _t(status.textKey),
         });
@@ -181,6 +211,7 @@ export function SetStatusView({ vm, initialCustomMode = false, variant = "listbo
 
     return (
         <Dropdown<StatusValue>
+            className={styles.setStatusContainer}
             values={STATUS_KEYS}
             label={null}
             trigger={renderTrigger}

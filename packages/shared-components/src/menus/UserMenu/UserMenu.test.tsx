@@ -58,7 +58,7 @@ describe("UserMenu", () => {
 
     describe("set status", () => {
         // The user menu may not be visible on the first frame while it is positioned
-        const trigger = (): Promise<HTMLElement> => screen.findByRole("button", { name: "What's your status?" });
+        const trigger = (): Promise<HTMLElement> => screen.findByRole("menuitem", { name: "What's your status?" });
         const away = (): HTMLElement | null => screen.queryByRole("menuitem", { name: "🌴Away" });
 
         it("opens the status choices as a menu beside the user menu", async () => {
@@ -81,6 +81,25 @@ describe("UserMenu", () => {
 
             expect(setStatus).toHaveBeenCalledWith({ emoji: "🌴", text: "Away" });
             await waitFor(() => expect(away()).not.toBeInTheDocument());
+            expect(screen.getByRole("menuitem", { name: "All settings" })).toBeVisible();
+        });
+
+        it("can be reached with the arrow keys and used with the keyboard", async () => {
+            render(<WithStatusDropdownOpen />);
+            const setStatus = WithStatusDropdownOpen.args.setStatusViewModel!.setStatus;
+            const button = await trigger();
+            button.closest<HTMLElement>("[role=menu]")!.focus();
+
+            // The status trigger is the first item in the user menu
+            await userEvent.keyboard("{ArrowDown}");
+            expect(button).toHaveFocus();
+
+            await userEvent.keyboard("{ArrowRight}");
+            await waitFor(() => expect(screen.getByRole("menuitem", { name: "💬In a meeting" })).toHaveFocus());
+
+            await userEvent.keyboard("{Enter}");
+
+            expect(setStatus).toHaveBeenCalledWith({ emoji: "💬", text: "In a meeting" });
             expect(screen.getByRole("menuitem", { name: "All settings" })).toBeVisible();
         });
 
