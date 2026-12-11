@@ -1214,7 +1214,6 @@
     "powered_by_matrix": "Keyrt með Matrix",
     "presence": {
         "away": "Fjarverandi",
-        "busy": "Upptekinn",
         "idle": "Iðjulaust",
         "idle_for": "Aðgerðalaust í %(duration)s",
         "offline": "Ónettengt",
@@ -1248,14 +1247,12 @@
     "restore_key_backup_dialog": {
         "count_of_decryption_failures": "Mistókst að afkóða %(failedCount)s setur!",
         "enter_key_title": "Settu inn öryggislykil",
-        "incorrect_security_phrase_title": "Rangur öryggisfrasi",
         "key_is_invalid": "Ekki gildur öryggislykill",
         "key_is_valid": "Þetta lítur út eins og gildur öryggislykill!",
         "keys_restored_title": "Dulritunarlyklar endurheimtir",
         "load_error_content": "Tókst ekki að hlaða inn stöðu öryggisafritunar dulritunarlykla",
         "load_keys_progress": "%(completed)s af %(total)s lyklum endurheimtir",
         "no_backup_error": "Ekkert öryggisafrit fannst!",
-        "recovery_key_mismatch_title": "Misræmi í öryggislyklum",
         "restore_failed_error": "Tekst ekki að endurheimta öryggisafrit"
     },
     "right_panel": {

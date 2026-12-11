@@ -11,14 +11,15 @@
         "register_dialog_title": "Запытаць доступ"
     },
     "de_DE": {
+        "guest_badge": "Gast",
         "join_cta": "Als Gast beitreten",
-        "join_message": "Treten Sie dem Raum bei, um teilzunehmen",
-        "register_dialog_busy": "Erstelle dein Konto...",
-        "register_dialog_continue_label": "Als Gast fortfahren",
-        "register_dialog_error": "Die Anmeldung als Gastnutzer ist fehlgeschlagen.",
-        "register_dialog_existing_account": "Ich habe bereits einen Account.",
+        "join_message": "Tritt dem Chat bei, um teilzunehmen",
+        "register_dialog_busy": "Dein Konto wird erstellt …",
+        "register_dialog_continue_label": "Als Gast weiter",
+        "register_dialog_error": "Die Kontoerstellung ist fehlgeschlagen.",
+        "register_dialog_existing_account": "Ich habe bereits ein Konto.",
         "register_dialog_field_label": "Name",
-        "register_dialog_register_username_label": "Benutzername",
+        "register_dialog_register_username_label": "Nutzername",
         "register_dialog_title": "Zugriff anfordern"
     },
     "en": {

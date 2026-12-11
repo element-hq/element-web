@@ -1262,7 +1262,6 @@
     "powered_by_matrix": "Mogelijk gemaakt door Matrix",
     "presence": {
         "away": "Afwezig",
-        "busy": "Bezet",
         "idle": "Afwezig",
         "idle_for": "Afwezig voor %(duration)s",
         "offline_for": "Offline voor %(duration)s",
@@ -1297,8 +1296,6 @@
         "count_of_successfully_restored_keys": "Succesvol %(sessionCount)s sleutels hersteld",
         "enter_key_description": "Ga naar uw veilige berichtengeschiedenis en stel veilige berichten in door uw veiligheidssleutel in te voeren.",
         "enter_key_title": "Veiligheidssleutel invoeren",
-        "incorrect_security_phrase_dialog": "Back-up kon niet worden ontsleuteld met dit veiligheidswachtwoord: controleer of u het juiste veiligheidswachtwoord hebt ingevoerd.",
-        "incorrect_security_phrase_title": "Onjuist veiligheidswachtwoord",
         "key_backup_warning": "<b>Let op</b>: stel sleutelback-up enkel in op een vertrouwde computer.",
         "key_forgotten_text": "Als u uw veiligheidssleutel bent vergeten, kunt u <button>nieuwe herstelopties instellen</button>",
         "key_is_invalid": "Geen geldige veiligheidssleutel",
@@ -1307,8 +1304,6 @@
         "load_error_content": "Kan back-upstatus niet laden",
         "load_keys_progress": "%(completed)s van %(total)s sleutels hersteld",
         "no_backup_error": "Geen back-up gevonden!",
-        "recovery_key_mismatch_description": "Back-up kon niet worden ontcijferd met deze veiligheidssleutel: controleer of u de juiste veiligheidssleutel hebt ingevoerd.",
-        "recovery_key_mismatch_title": "Verkeerde veiligheidssleutel",
         "restore_failed_error": "Kan back-up niet terugzetten"
     },
     "right_panel": {

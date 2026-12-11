@@ -1833,7 +1833,6 @@
     "powered_by_matrix": "Põhineb Matrix'il",
     "presence": {
         "away": "Eemal",
-        "busy": "Hõivatud",
         "idle": "Jõude",
         "idle_for": "Jõude %(duration)s",
         "offline": "Võrgust väljas",
@@ -1883,8 +1882,6 @@
         "count_of_successfully_restored_keys": "%(sessionCount)s sessiooni võtme taastamine õnnestus",
         "enter_key_description": "Sisestades taastevõtme pääsed ligi oma turvatud sõnumitele ning sätid tööle krüptitud sõnumivahetuse.",
         "enter_key_title": "Sisesta taastevõti",
-        "incorrect_security_phrase_dialog": "Selle turvafraasiga ei õnnestunud varundust dekrüptida: palun kontrolli, kas sa kasutad õiget turvafraasi.",
-        "incorrect_security_phrase_title": "Vigane turvafraas",
         "key_backup_warning": "<b>Hoiatus</b>: sa peaksid võtmete varunduse seadistama vaid usaldusväärsest arvutist.",
         "key_fetch_in_progress": "Laadin serverist võtmeid…",
         "key_forgotten_text": "Kui sa oled unustanud oma taastevõtme, siis sa võid <button>seadistada uued taastamise võimalused</button>",
@@ -1894,8 +1891,6 @@
         "load_error_content": "Varunduse oleku laadimine ei õnnestunud",
         "load_keys_progress": "%(completed)s / %(total)s võtit taastatud",
         "no_backup_error": "Varukoopiat ei leidunud!",
-        "recovery_key_mismatch_description": "Selle taastevõtmega ei õnnestunud varukoopiat dekrüptida: palun kontrolli, kas sa kasutad õiget taastevõtit.",
-        "recovery_key_mismatch_title": "Taastevõtmed ei klapi",
         "restore_failed_error": "Varukoopiast taastamine ei õnnestu"
     },
     "right_panel": {
@@ -3154,7 +3149,6 @@
         "view": "Vaata sellise aadressiga jututuba",
         "whois": "Näitab teavet kasutaja kohta"
     },
-    "sliding_sync_legacy_no_longer_supported": "Järkjärgulise sünkroonimise (Sliding sync) varasem lahendus pole enam toetatud: uue lahenduse kasutamiseks palun logi rakendusesse uuesti sisse",
     "space": {
         "add_existing_room_space": {
             "create": "Kas sa selle asemel soovid lisada jututuba?",

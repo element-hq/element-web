@@ -1409,7 +1409,6 @@
     },
     "presence": {
         "away": "Prom",
-        "busy": "Aizņemts",
         "idle": "Dīkstāvē",
         "idle_for": "Dīkstāvē (neaktīvs) %(duration)s",
         "offline": "Bezsaistē",
@@ -1447,9 +1446,7 @@
     "restore_key_backup_dialog": {
         "count_of_decryption_failures": "Neizdevās atšifrēt %(failedCount)s sesijas.",
         "enter_key_title": "Ievadiet drošības atslēgu",
-        "incorrect_security_phrase_title": "Nepareiza slepenā frāze",
-        "key_forgotten_text": "Ja ir aizmirsta drošības atslēga, tad var <button>iestatīt jaunas atkopšanas iespējas</button>",
-        "recovery_key_mismatch_title": "Drošības atslēgas atšķiras"
+        "key_forgotten_text": "Ja ir aizmirsta drošības atslēga, tad var <button>iestatīt jaunas atkopšanas iespējas</button>"
     },
     "right_panel": {
         "add_integrations": "Pievienot logrīkus, tiltus un botus",

@@ -1763,7 +1763,6 @@
     "powered_by_matrix": "Běží na Matrixu",
     "presence": {
         "away": "Pryč",
-        "busy": "Zaneprázdněný",
         "idle": "Nečinný/á",
         "idle_for": "Nečinný po dobu %(duration)s",
         "offline": "Offline",
@@ -1813,8 +1812,6 @@
         "count_of_successfully_restored_keys": "Úspěšně obnoveno %(sessionCount)s klíčů",
         "enter_key_description": "Získejte přístup k historii zabezpečených zpráv a nastavte zabezpečené zasílání zpráv zadáním klíče pro obnovení.",
         "enter_key_title": "Zadejte klíč pro obnovení",
-        "incorrect_security_phrase_dialog": "Zálohu nebylo možné dešifrovat pomocí této bezpečnostní fráze: ověřte, zda jste zadali správnou bezpečnostní frázi.",
-        "incorrect_security_phrase_title": "Nesprávná bezpečnostní fráze",
         "key_backup_warning": "<b>Uporoznění</b>: záloha by měla být prováděna na důvěryhodném počítači.",
         "key_fetch_in_progress": "Načítání klíčů ze serveru…",
         "key_forgotten_text": "Pokud jste zapomněli klíč pro obnovení, můžete <button>nastavit nové možnosti obnovení</button>",
@@ -1824,8 +1821,6 @@
         "load_error_content": "Nepovedlo se načíst stav zálohy",
         "load_keys_progress": "Obnoveno %(completed)s z %(total)s klíčů",
         "no_backup_error": "Nenalezli jsme žádnou zálohu!",
-        "recovery_key_mismatch_description": "Zálohu se nepodařilo dešifrovat pomocí tohoto klíče pro obnovení: ověřte, zda jste zadali správný klíč pro obnovení.",
-        "recovery_key_mismatch_title": "Neshoda klíče pro obnovení",
         "restore_failed_error": "Nepovedlo se obnovit ze zálohy"
     },
     "right_panel": {
@@ -3058,7 +3053,6 @@
         "view": "Zobrazí místnost s danou adresou",
         "whois": "Zobrazuje informace o uživateli"
     },
-    "sliding_sync_legacy_no_longer_supported": "Starší klouzavá synchronizace již není podporována: pro aktivaci nové klouzavé synchronizace se prosím znovu přihlaste.",
     "space": {
         "add_existing_room_space": {
             "create": "Chcete místo toho přidat novou místnost?",

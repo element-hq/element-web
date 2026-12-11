@@ -1853,7 +1853,6 @@
     "powered_by_matrix": "Zasilane przez Matrix",
     "presence": {
         "away": "Z dala od urządzenia",
-        "busy": "Zajęty",
         "idle": "Bezczynny",
         "idle_for": "Bezczynny przez %(duration)s",
         "offline": "Niedostępny",
@@ -1903,8 +1902,6 @@
         "count_of_successfully_restored_keys": "Przywrócono pomyślnie %(sessionCount)s kluczy",
         "enter_key_description": "Uzyskaj dostęp do zabezpieczonej historii wiadomości i ustaw bezpieczną komunikację wprowadzając swój klucz przywracania.",
         "enter_key_title": "Wprowadź klucz przywracania",
-        "incorrect_security_phrase_dialog": "Kopia zapasowa nie mogła zostać rozszyfrowana za pomocą tego Hasła bezpieczeństwa: upewnij się, że wprowadzono prawidłowe Hasło bezpieczeństwa.",
-        "incorrect_security_phrase_title": "Nieprawidłowe hasło bezpieczeństwa",
         "key_backup_warning": "<b>Ostrzeżenie</b>: kopia zapasowa klucza powinna być konfigurowana tylko z zaufanego komputera.",
         "key_fetch_in_progress": "Pobieranie kluczy z serwera…",
         "key_forgotten_text": "Jeśli zapomniałeś swojego klucza przywracania, możesz <button>skonfigurować nowe opcje odzyskiwania</button>",
@@ -1914,8 +1911,6 @@
         "load_error_content": "Nie udało się załadować stanu kopii zapasowej",
         "load_keys_progress": "%(completed)s z %(total)s kluczy przywrócono",
         "no_backup_error": "Nie znaleziono kopii zapasowej!",
-        "recovery_key_mismatch_description": "Nie udało się odszyfrować kopii zapasowej za pomocą podanego klucza: upewnij się, że wprowadzono prawidłowy klucz przywracania.",
-        "recovery_key_mismatch_title": "Klucze przywracania nie pasują do siebie",
         "restore_failed_error": "Przywrócenie kopii zapasowej jest niemożliwe"
     },
     "right_panel": {
@@ -3202,7 +3197,6 @@
         "view": "Przegląda pokój z podanym adresem",
         "whois": "Pokazuje informacje na temat użytkownika"
     },
-    "sliding_sync_legacy_no_longer_supported": "Starsza metoda synchronizacji sliding sync nie jest już obsługiwana: zaloguj się ponownie, aby włączyć nową flagę synchronizacji sliding sync",
     "space": {
         "add_existing_room_space": {
             "create": "Chcesz zamiast tego dodać nowy pokój?",

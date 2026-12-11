@@ -1838,7 +1838,6 @@
     "powered_by_matrix": "Propulsé par Matrix",
     "presence": {
         "away": "Absent",
-        "busy": "Occupé",
         "idle": "Inactif",
         "idle_for": "Inactif depuis %(duration)s",
         "offline": "Hors ligne",
@@ -1888,8 +1887,6 @@
         "count_of_successfully_restored_keys": "%(sessionCount)s clés ont été restaurées avec succès",
         "enter_key_description": "Accédez à votre historique de messages chiffrés et mettez en place la messagerie sécurisée en saisissant votre clé de récupération.",
         "enter_key_title": "Saisir la clé de récupération",
-        "incorrect_security_phrase_dialog": "La sauvegarde n’a pas pu être déchiffrée avec cette phrase de sécurité : merci de vérifier que vous avez saisi la bonne phrase de sécurité.",
-        "incorrect_security_phrase_title": "Phrase de sécurité incorrecte",
         "key_backup_warning": "<b>Attention</b> : vous ne devriez configurer la sauvegarde des clés que depuis un ordinateur de confiance.",
         "key_fetch_in_progress": "Récupération des clés depuis le serveur…",
         "key_forgotten_text": "Si vous avez oublié votre clé de récupération, vous pouvez <button>définir de nouvelles options de récupération</button>",
@@ -1899,8 +1896,6 @@
         "load_error_content": "Impossible de récupérer l’état de la sauvegarde",
         "load_keys_progress": "%(completed)s clés sur %(total)s restaurées",
         "no_backup_error": "Aucune sauvegarde n’a été trouvée !",
-        "recovery_key_mismatch_description": "La sauvegarde n’a pas pu être déchiffrée avec cette clé de récupération : merci de vérifier que vous avez saisi la bonne clé de récupération.",
-        "recovery_key_mismatch_title": "Clé de récupération non concordante",
         "restore_failed_error": "Impossible de restaurer la sauvegarde"
     },
     "right_panel": {
@@ -3163,7 +3158,6 @@
         "view": "Affiche le salon avec cette adresse",
         "whois": "Affiche des informations à propos de l’utilisateur"
     },
-    "sliding_sync_legacy_no_longer_supported": "L'ancienne fonctionnalité Sliding Sync n'est plus prise en charge : veuillez vous déconnecter puis vous reconnecter pour activer la nouvelle version de la fonctionnalité Sliding Sync",
     "space": {
         "add_existing_room_space": {
             "create": "Voulez-vous plutôt ajouter un nouveau salon ?",

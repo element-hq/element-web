@@ -1719,7 +1719,6 @@
     "powered_by_matrix": "Wedi'i bweru gan Matrix",
     "presence": {
         "away": "I ffwrdd",
-        "busy": "Prysur",
         "idle": "Yn segur",
         "idle_for": "Segur am %(duration)s",
         "offline": "All-lein",
@@ -1763,8 +1762,6 @@
         "count_of_successfully_restored_keys": "Wedi adfer %(sessionCount)s allwedd yn llwyddiannus",
         "enter_key_description": "Cyrchwch hanes eich negeseuon diogel a gosodwch negeseuon diogel trwy nodi'ch Allwedd Adfer.",
         "enter_key_title": "Rhowch Allwedd Adfer",
-        "incorrect_security_phrase_dialog": "Nid oedd modd dadgryptio copi wrth gefn gyda'r Ymadrodd Diogelwch hwn: gwiriwch eich bod wedi rhoi'r Ymadrodd Diogelwch cywir.",
-        "incorrect_security_phrase_title": "Ymadrodd Diogelwch Anghywir",
         "key_backup_warning": "<b>Rhybudd</b>: dim ond o gyfrifiadur rydych chi'n ymddiried ynddo y dylech chi greu allwedd wrth gefn.",
         "key_fetch_in_progress": "Wrthi'n nôl allweddi o'r gweinydd…",
         "key_forgotten_text": "Os ydych wedi anghofio eich Allwedd Adfer gallwch <button> greu dewisiadau adfer newydd</button>",
@@ -1774,8 +1771,6 @@
         "load_error_content": "Methu llwytho statws wrth gefn",
         "load_keys_progress": "%(completed)s o %(total)s allweddi wedi'u hadfer",
         "no_backup_error": "Heb ganfod copi wrth gefn!",
-        "recovery_key_mismatch_description": "Nid oedd modd dadgryptio copi wrth gefn gyda'r Allwedd Adfer hon: gwiriwch eich bod wedi rhoi'r Allwedd Adfer cywir.",
-        "recovery_key_mismatch_title": "Dim cyfatebiaeth Allwedd Adfer",
         "restore_failed_error": "Methu adfer copi wrth gefn"
     },
     "right_panel": {
@@ -3008,7 +3003,6 @@
         "view": "Ystafell golygfeydd gyda chyfeiriad a roddwyd",
         "whois": "Yn arddangos gwybodaeth am ddefnyddiwr"
     },
-    "sliding_sync_legacy_no_longer_supported": "Nid yw cydweddu hen lithro bellach yn cael ei gefnogi: allgofnodwch ac yna ail fewngofnodi i alluogi'r faner cydweddu llithro newydd",
     "space": {
         "add_existing_room_space": {
             "create": "Eisiau ychwanegu ystafell newydd yn lle?",

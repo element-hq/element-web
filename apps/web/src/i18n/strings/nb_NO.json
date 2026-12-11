@@ -1716,7 +1716,6 @@
     "powered_by_matrix": "Drevet av Matrix",
     "presence": {
         "away": "Borte",
-        "busy": "Opptatt",
         "idle": "Inaktiv",
         "idle_for": "Inaktiv for %(duration)s",
         "offline": "Frakoblet",
@@ -1760,8 +1759,6 @@
         "count_of_successfully_restored_keys": "Vellykket gjenoppretting av %(sessionCount)s nøkler",
         "enter_key_description": "Få tilgang til den sikre meldingsloggen din og konfigurer sikker melding ved å skrive inn sikkerhetsnøkkelen.",
         "enter_key_title": "Skriv inn gjenopprettingsnøkkel",
-        "incorrect_security_phrase_dialog": "Sikkerhetskopiering kunne ikke dekrypteres med denne sikkerhetsfrasen: Kontroller at du skrev inn riktig sikkerhetsfrase.",
-        "incorrect_security_phrase_title": "Feil sikkerhetsfrase",
         "key_backup_warning": "<b>Advarsel</b>: Du bør bare konfigurere sikkerhetskopiering av nøkler fra en pålitelig datamaskin.",
         "key_fetch_in_progress": "Henter nøkler fra serveren...",
         "key_forgotten_text": "Hvis du har glemt sikkerhetsnøkkelen, kan du <button> konfigurere nye gjenopprettingsalternativer </button>",
@@ -1771,8 +1768,6 @@
         "load_error_content": "Klarte ikke å laste sikkerhetskopi-status",
         "load_keys_progress": "%(completed)s av %(total)s nøkler gjenopprettet",
         "no_backup_error": "Ingen sikkerhetskopier ble funnet!",
-        "recovery_key_mismatch_description": "Sikkerhetskopien kunne ikke dekrypteres med denne gjenopprettingsnøkkelen: Kontroller at du har angitt riktig gjenopprettingsnøkkel.",
-        "recovery_key_mismatch_title": "Manglende samsvar mellom gjenopprettingsnøkler",
         "restore_failed_error": "Kan ikke gjenopprette sikkerhetskopien"
     },
     "right_panel": {
@@ -2973,7 +2968,6 @@
         "view": "Viser rom med oppgitt adresse",
         "whois": "Viser informasjon om en bruker"
     },
-    "sliding_sync_legacy_no_longer_supported": "Eldre sliding sync støttes ikke lenger: logg ut og inn igjen for å aktivere det nye sliding sync-flagget",
     "space": {
         "add_existing_room_space": {
             "create": "Vil du legge til et nytt rom i stedet?",

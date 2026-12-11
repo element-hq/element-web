@@ -3,6 +3,10 @@
         "hide_widget": "Схаваць %(name)s",
         "show_widget": "Паказаць %(name)s"
     },
+    "de_DE": {
+        "hide_widget": "%(name)s ausblenden",
+        "show_widget": "%(name)s einblenden"
+    },
     "en": {
         "hide_widget": "Hide %(name)s",
         "show_widget": "Show %(name)s"
