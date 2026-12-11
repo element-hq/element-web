@@ -45,7 +45,7 @@ describe("<ForgotPassword>", () => {
 
     // Paste rather than type to avoid slow zxcvbn validation per character.
     const typeIntoField = async (label: string, value: string): Promise<void> => {
-        await userEvent.click(screen.getByLabelText(label), { delay: null });
+        await userEvent.click(await screen.findByLabelText(label), { delay: null });
         await userEvent.paste(value);
     };
 
@@ -238,8 +238,8 @@ describe("<ForgotPassword>", () => {
                     await click(screen.getByText("Next"));
                 });
 
-                it("should show the password input view", () => {
-                    expect(screen.getByText("Reset your password")).toBeInTheDocument();
+                it("should show the password input view", async () => {
+                    await expect(screen.findByText("Reset your password")).resolves.toBeInTheDocument();
                 });
 
                 describe("and entering different passwords", () => {
@@ -289,16 +289,18 @@ describe("<ForgotPassword>", () => {
                         });
 
                         it("should send the new password (once)", async () => {
-                            expect(client.setPassword).toHaveBeenCalledWith(
-                                {
-                                    type: "m.login.email.identity",
-                                    threepid_creds: {
-                                        client_secret: expect.any(String),
-                                        sid: testSid,
+                            await waitFor(() =>
+                                expect(client.setPassword).toHaveBeenCalledWith(
+                                    {
+                                        type: "m.login.email.identity",
+                                        threepid_creds: {
+                                            client_secret: expect.any(String),
+                                            sid: testSid,
+                                        },
                                     },
-                                },
-                                testPassword,
-                                false,
+                                    testPassword,
+                                    false,
+                                ),
                             );
 
                             // it should not retry to set the password
@@ -313,16 +315,18 @@ describe("<ForgotPassword>", () => {
                         });
 
                         it("should send the new password and show the click validation link dialog", async () => {
-                            expect(client.setPassword).toHaveBeenCalledWith(
-                                {
-                                    type: "m.login.email.identity",
-                                    threepid_creds: {
-                                        client_secret: expect.any(String),
-                                        sid: testSid,
+                            await waitFor(() =>
+                                expect(client.setPassword).toHaveBeenCalledWith(
+                                    {
+                                        type: "m.login.email.identity",
+                                        threepid_creds: {
+                                            client_secret: expect.any(String),
+                                            sid: testSid,
+                                        },
                                     },
-                                },
-                                testPassword,
-                                false,
+                                    testPassword,
+                                    false,
+                                ),
                             );
                             await expect(
                                 screen.findByText("Verify your email to continue"),
