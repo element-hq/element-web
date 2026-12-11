@@ -139,17 +139,8 @@ export default class TimelineCard extends React.Component<IProps, IState> {
     };
 
     private onScroll = (): void => {
-        const timelinePanel = this.timelinePanel.current;
-        if (!timelinePanel) return;
-        if (timelinePanel.isAtEndOfLiveTimeline()) {
-            this.setState({
-                atEndOfLiveTimeline: true,
-            });
-        } else {
-            this.setState({
-                atEndOfLiveTimeline: false,
-            });
-        }
+        if (!this.timelinePanel.current) return;
+        this.updateAtEndOfLiveTimeline();
 
         if (this.state.initialEventId && this.state.isInitialEventHighlighted) {
             dis.dispatch<ViewRoomPayload>({
@@ -161,6 +152,12 @@ export default class TimelineCard extends React.Component<IProps, IState> {
                 metricsTrigger: undefined, // room doesn't change
             });
         }
+    };
+
+    private updateAtEndOfLiveTimeline = (): void => {
+        const atEndOfLiveTimeline = !!this.timelinePanel.current?.isAtEndOfLiveTimeline();
+        // This component always re-renders on setState, so skip it when nothing changed.
+        if (atEndOfLiveTimeline !== this.state.atEndOfLiveTimeline) this.setState({ atEndOfLiveTimeline });
     };
 
     private onMeasurement = (narrow: boolean): void => {
@@ -243,6 +240,7 @@ export default class TimelineCard extends React.Component<IProps, IState> {
                                     eventId={this.state.initialEventId}
                                     highlightedEventId={highlightedEventId}
                                     onScroll={this.onScroll}
+                                    onEventsChanged={this.updateAtEndOfLiveTimeline}
                                 />
                             </EventPresentationContextProvider>
                         </div>
