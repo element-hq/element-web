@@ -9,6 +9,7 @@ import React from "react";
 import { render, screen } from "@test-utils";
 import { describe, it, expect, vi } from "vitest";
 import userEvent from "@testing-library/user-event";
+import { userEvent as browserUserEvent } from "vitest/browser";
 
 import { Default } from "./GroupView.stories";
 import { BaseViewModel } from "../../core/viewmodel";
@@ -50,5 +51,28 @@ describe("<GroupView />", () => {
             { keys: "[/MouseLeft]" },
         ]);
         expect(vm.onLeftPanelResized).toHaveBeenCalledOnce();
+    });
+
+    it("should not set the cursor on every element of the page when the separator is hovered", async () => {
+        render(
+            <div style={{ display: "flex", width: "600px", height: "200px" }}>
+                <GroupView vm={new MockViewModel()}>
+                    <Panel>Test</Panel>
+                    <Separator style={{ width: "8px" }} />
+                    <Panel>Test</Panel>
+                </GroupView>
+            </div>,
+        );
+        const separator = screen.getByRole("separator");
+        const cursorRules = (): string[] =>
+            [...document.adoptedStyleSheets]
+                .flatMap((sheet) => [...sheet.cssRules])
+                .map((rule) => rule.cssText)
+                .filter((rule) => rule.includes("cursor"));
+
+        // The library only sees a real pointer
+        await browserUserEvent.hover(separator);
+        expect(separator).toHaveAttribute("data-separator", "hover");
+        expect(cursorRules()).toEqual([]);
     });
 });
