@@ -12,7 +12,12 @@ import { type SynapseConfig } from "@element-hq/element-web-playwright-common/li
 import { type Logger } from "@element-hq/element-web-playwright-common/lib/utils/logger.js";
 
 import { LiveKitContainer, type StartedLiveKitContainer } from "./livekit";
-import { LiveKitJwtServiceContainer, type StartedLiveKitJwtServiceContainer } from "./lk-jwt-service";
+import {
+    LIVEKIT_JWT_SERVICE_ALIAS,
+    LIVEKIT_JWT_SERVICE_REGISTRATION_FILE,
+    LiveKitJwtServiceContainer,
+    type StartedLiveKitJwtServiceContainer,
+} from "./lk-jwt-service";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -24,23 +29,30 @@ type FileToCopy = Parameters<GenericContainer["withCopyFilesToContainer"]>[0][nu
  */
 export const MATRIX_RTC_SERVER_NAME = "homeserver";
 
+/** Where the jwt service's application service registration is placed inside the Synapse container. */
+const REGISTRATION_TARGET = "/data/lk-jwt-service-registration.yaml";
+
 export interface StartedMatrixRTCBackend {
     livekit: StartedLiveKitContainer;
     jwtService: StartedLiveKitJwtServiceContainer;
-    /** Synapse configuration to merge in so clients discover the backend via `/rtc/transports`. */
+    /**
+     * Synapse configuration to merge in so clients discover the backend via `/rtc/transports` and the jwt
+     * service is registered as an application service. Refers to {@link synapseFiles}, so apply both.
+     */
     synapseConfig: Partial<SynapseConfig>;
-    /** Self-signed certificate for Synapse's TLS federation listener. */
+    /** Files the Synapse configuration refers to (the TLS certificate and the jwt service's registration). */
     synapseFiles: FileToCopy[];
     stop(): Promise<void>;
 }
 
 /**
  * Starts a MatrixRTC backend (LiveKit SFU + lk-jwt-service) on the given network and returns the Synapse
- * configuration that wires a homeserver up to it: a TLS federation listener the jwt service can validate
- * OpenID tokens against, the MSCs Element Call relies on, and the transport announcement.
+ * configuration that wires a homeserver up to it: the jwt service's application service registration, a TLS
+ * federation listener the jwt service can validate OpenID tokens against, the MSCs Element Call and the jwt
+ * service rely on, and the transport announcement.
  */
 export async function startMatrixRTCBackend(network: StartedNetwork, logger: Logger): Promise<StartedMatrixRTCBackend> {
-    const livekit = await new LiveKitContainer("lk-jwt-service")
+    const livekit = await new LiveKitContainer(LIVEKIT_JWT_SERVICE_ALIAS)
         .withNetwork(network)
         .withLogConsumer(logger.getConsumer("livekit"))
         .start();
@@ -77,6 +89,8 @@ export async function startMatrixRTCBackend(network: StartedNetwork, logger: Log
         ],
         tls_certificate_path: "/data/tls.crt",
         tls_private_key_path: "/data/tls.key",
+        // lk-jwt-service only runs as an application service of the homeserver.
+        app_service_config_files: [REGISTRATION_TARGET],
         experimental_features: {
             // MSC4143: `/rtc/transports` announcement
             msc4143_enabled: true,
@@ -86,6 +100,10 @@ export async function startMatrixRTCBackend(network: StartedNetwork, logger: Log
             msc4222_enabled: true,
             // MSC4354: sticky events for MatrixRTC memberships
             msc4354_enabled: true,
+            // MSC4502: membership look-ups for lk-jwt-service
+            msc4502_enabled: true,
+            // MSC4512: proxying `/rtc/livekit/*` to lk-jwt-service
+            msc4512_enabled: true,
         },
         // MSC4140 delayed events, used for the delayed leave event
         max_event_delay_duration: "24h",
@@ -96,6 +114,7 @@ export async function startMatrixRTCBackend(network: StartedNetwork, logger: Log
     } as Partial<SynapseConfig>;
 
     const synapseFiles: FileToCopy[] = [
+        { source: LIVEKIT_JWT_SERVICE_REGISTRATION_FILE, target: REGISTRATION_TARGET },
         {
             source: path.join(__dirname, "res", "matrix-rtc", "tls.crt"),
             target: "/data/tls.crt",
