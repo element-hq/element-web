@@ -12,7 +12,7 @@ import { playwright } from "@vitest/browser-playwright";
 import { env, platform } from "node:process";
 
 import rootConfig from "../../vitest.config.ts";
-import { getMinimumBrowserVersions } from "./supportedBrowsers.ts";
+import { sharedDefine, svgrOptions } from "./vite/shared.ts";
 
 function resolve(specifier: string): string {
     return fileURLToPath(import.meta.resolve(specifier));
@@ -34,19 +34,11 @@ const canCompareScreenshots = Boolean(wsEndpoint || env["CI"]);
 const browserPlatform = canCompareScreenshots ? "linux" : platform;
 
 export default defineProject({
-    // Matches the DefinePlugin values in webpack.config.ts
-    define: {
-        __MINIMUM_BROWSER_VERSIONS__: JSON.stringify(getMinimumBrowserVersions()),
-    },
+    define: sharedDefine,
     resolve: {
         alias: [
             { find: "test-utils-rtl", replacement: resolve("./src/test/test-utils/vitest-matrix-react") },
             { find: "test-utils", replacement: resolve("./src/test/test-utils") },
-            // Stub this out as we lack AudioWorkletProcessor in the test env
-            {
-                find: "./recorderWorkletFactory",
-                replacement: resolve("./__mocks__/empty.js"),
-            },
             // Stub out legacy modules so we don't need to build them first
             {
                 find: "../modules.js",
@@ -107,15 +99,7 @@ export default defineProject({
                         resolve("./src/test/css-module-class-serializer.ts"),
                     ],
                 },
-                plugins: [
-                    svgr({
-                        svgrOptions: {
-                            ref: true,
-                            svgProps: { "role": "presentation", "aria-hidden": "true" },
-                            expandProps: "end",
-                        },
-                    }),
-                ],
+                plugins: [svgr({ svgrOptions })],
             },
             {
                 extends: true,

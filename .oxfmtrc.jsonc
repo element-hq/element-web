@@ -17,7 +17,6 @@
         "electron/pub",
         "**/.idea",
         "/.tmp",
-        "webpack-stats.json",
         ".vscode",
         ".vscode/",
         ".env",
@@ -27,8 +26,8 @@
         "/apps/web/src/modules.ts",
         "/apps/web/src/modules.js",
         "src/i18n/strings",
-        // Raises an error because it contains a template var breaking the script tag,
-        "/apps/web/src/vector/index.html",
+        // Not formatted while it was a webpack template; formatting it is a change of its own
+        "/apps/web/index.html",
         "/apps/web/src/vector/modernizr.cjs",
         "/docs/lib",
         "/book",

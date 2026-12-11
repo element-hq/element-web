@@ -18,8 +18,8 @@ import { parseAppUrl } from "./url_utils";
 import { preloadCryptoIfLoggedIn } from "./preloadCrypto";
 import "./modernizr.cjs";
 
-// Common CSS, which webpack processes into bundle.css. Our own CSS (which is themed) is built from
-// separate webpack entry points; see the themes in webpack.config.ts.
+// Common CSS, which goes into bundle.css. Our own CSS (which is themed) is built as a stylesheet
+// for each theme; see `THEME_STYLESHEETS` in theme.ts.
 import "../../res/css/_index.pcss";
 import "katex/dist/katex.css";
 
@@ -102,7 +102,7 @@ async function start(): Promise<void> {
     preloadCryptoIfLoggedIn();
 
     if (shouldPolyFillIntlSegmenter()) {
-        await import(/* webpackChunkName: "intl-segmenter-polyfill" */ "@formatjs/intl-segmenter/polyfill-force.js");
+        await import("@formatjs/intl-segmenter/polyfill-force.js");
     }
 
     // load init.ts async so that its code is not executed immediately and we can catch any exceptions
@@ -119,11 +119,7 @@ async function start(): Promise<void> {
         showIncompatibleBrowser,
         _t,
         extractErrorMessageFromError,
-    } = await import(
-        /* webpackChunkName: "init" */
-        /* webpackPreload: true */
-        "./init"
-    );
+    } = await import("./init");
 
     // Now perform the next stage of initialisation. This has its own try/catch in which we render
     // a react error page on failure.

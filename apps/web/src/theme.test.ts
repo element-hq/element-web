@@ -20,12 +20,22 @@ describe("theme", () => {
     });
 
     describe("setTheme", () => {
-        let lightTheme: HTMLStyleElement;
-        let darkTheme: HTMLStyleElement;
-        let lightCustomTheme: HTMLStyleElement;
-
-        let spyQuerySelectorAll: ReturnType<typeof vi.spyOn>;
         let spyClassList: ReturnType<typeof vi.spyOn>;
+
+        /** The stylesheet `setTheme` added to the page for a theme. */
+        const stylesheetOf = (theme: string): HTMLLinkElement =>
+            document.querySelector<HTMLLinkElement>(`link[data-mx-theme="${theme}"]`)!;
+
+        /** Sets a theme, then has its stylesheet finish loading. */
+        async function setThemeAndLoad(theme: string, stylesheet = theme): Promise<void> {
+            const promise = setTheme(theme);
+            stylesheetOf(stylesheet).onload!({} as Event);
+            await promise;
+        }
+
+        /** The custom theme stylesheets `setTheme` added to the page. */
+        const customThemeStyles = (spy: { mock: { calls: unknown[][] } }): HTMLStyleElement[] =>
+            spy.mock.calls.map(([node]) => node).filter((node) => node instanceof HTMLStyleElement);
 
         beforeAll(() => {
             const meta = document.createElement("meta");
@@ -34,23 +44,7 @@ describe("theme", () => {
         });
 
         beforeEach(() => {
-            const styles = ["light", "dark", "light-custom", "dark-custom"].map(
-                (theme) =>
-                    ({
-                        dataset: {
-                            mxTheme: theme,
-                        },
-                        disabled: true,
-                        href: "fake URL",
-                        onload: (): void => void 0,
-                    }) as unknown as HTMLStyleElement,
-            );
-            lightTheme = styles[0];
-            darkTheme = styles[1];
-            lightCustomTheme = styles[2];
-
             vi.spyOn(document.body, "style", "get").mockReturnValue([] as any);
-            spyQuerySelectorAll = vi.spyOn(document, "querySelectorAll").mockReturnValue(styles as any);
             spyClassList = vi.spyOn(document.body.classList, "add");
         });
 
@@ -58,63 +52,61 @@ describe("theme", () => {
             vi.useRealTimers();
         });
 
-        it("should switch theme on onload call", async () => {
-            // When
-            await new Promise((resolve) => {
-                void setTheme("light").then(resolve);
-                lightTheme.onload!({} as Event);
-            });
+        it("adds the theme's stylesheet to the page, and switches to it once it has loaded", async () => {
+            await setThemeAndLoad("dark");
+            await setThemeAndLoad("light");
 
-            // Then
-            expect(spyQuerySelectorAll).toHaveBeenCalledWith("[data-mx-theme]");
-            expect(lightTheme.disabled).toBe(false);
-            expect(darkTheme.disabled).toBe(true);
+            expect(stylesheetOf("light").disabled).toBe(false);
+            expect(stylesheetOf("dark").disabled).toBe(true);
             expect(spyClassList).toHaveBeenCalledWith("cpd-theme-light");
         });
 
-        it("should switch to dark", async () => {
-            // When
-            await new Promise((resolve) => {
-                void setTheme("dark").then(resolve);
-                darkTheme.onload!({} as Event);
-            });
+        it("adds each theme's stylesheet only once", async () => {
+            await setThemeAndLoad("light");
+            await setThemeAndLoad("dark");
+            await setThemeAndLoad("light");
 
-            // Then
+            expect(document.querySelectorAll('link[data-mx-theme="light"]')).toHaveLength(1);
+        });
+
+        it("should switch to dark", async () => {
+            await setThemeAndLoad("dark");
+
             expect(spyClassList).toHaveBeenCalledWith("cpd-theme-dark");
         });
 
+        it("rejects an unknown theme", async () => {
+            await expect(setTheme("sepia")).rejects.toThrow("Unknown theme sepia");
+        });
+
         it("should reject promise on onerror call", () => {
-            return expect(
-                new Promise((resolve) => {
-                    setTheme("light").catch((e) => resolve(e));
-                    lightTheme.onerror!("call onerror");
-                }),
-            ).resolves.toBe("call onerror");
+            const promise = setTheme("light");
+            stylesheetOf("light").onerror!("call onerror");
+            return expect(promise).rejects.toBe("call onerror");
         });
 
         it("should switch theme if CSS are preloaded", async () => {
-            // When
-            vi.spyOn(document, "styleSheets", "get").mockReturnValue([lightTheme] as any);
+            vi.spyOn(document, "styleSheets", "get").mockImplementation(
+                () => [...document.querySelectorAll<HTMLLinkElement>("link[data-mx-theme]")] as any,
+            );
+            await setThemeAndLoad("dark");
 
             await setTheme("light");
 
-            // Then
-            expect(lightTheme.disabled).toBe(false);
-            expect(darkTheme.disabled).toBe(true);
+            expect(stylesheetOf("light").disabled).toBe(false);
+            expect(stylesheetOf("dark").disabled).toBe(true);
         });
 
         it("should switch theme if CSS is loaded during pooling", async () => {
-            // When
+            await setThemeAndLoad("dark");
             vi.useFakeTimers();
-            await new Promise((resolve) => {
-                void setTheme("light").then(resolve);
-                vi.spyOn(document, "styleSheets", "get").mockReturnValue([lightTheme] as any);
-                vi.advanceTimersByTime(200);
-            });
+            const promise = setTheme("light");
+            vi.spyOn(document, "styleSheets", "get").mockReturnValue([stylesheetOf("light")] as any);
+            vi.advanceTimersByTime(200);
+            await promise;
 
-            // Then
-            expect(lightTheme.disabled).toBe(false);
-            expect(darkTheme.disabled).toBe(true);
+            expect(stylesheetOf("light").disabled).toBe(false);
+            expect(stylesheetOf("dark").disabled).toBe(true);
         });
 
         it("should reject promise if polling maximum value is reached", async () => {
@@ -135,14 +127,11 @@ describe("theme", () => {
                 },
             ]);
 
-            const spy = vi.spyOn(document.head, "appendChild").mockImplementation(() => undefined as any);
-            await new Promise((resolve) => {
-                void setTheme("custom-blue").then(resolve);
-                lightCustomTheme.onload!({} as Event);
-            });
-            expect(spy).toHaveBeenCalled();
-            expect(spy.mock.calls[0][0].textContent).toMatchSnapshot();
-            spy.mockRestore();
+            const spy = vi.spyOn(document.head, "appendChild");
+            await setThemeAndLoad("custom-blue", "light-custom");
+            const styles = customThemeStyles(spy);
+            expect(styles).toHaveLength(1);
+            expect(styles[0].textContent).toMatchSnapshot();
         });
 
         it("does not give custom theme style sheets a title", async () => {
@@ -163,16 +152,13 @@ describe("theme", () => {
                 },
             ] as any);
 
-            const spy = vi.spyOn(document.head, "appendChild").mockImplementation(() => undefined as any);
-            await new Promise((resolve) => {
-                void setTheme("custom-blue").then(resolve);
-                lightCustomTheme.onload!({} as Event);
-            });
-            expect(spy).toHaveBeenCalledTimes(2);
-            for (const [style] of spy.mock.calls) {
-                expect((style as HTMLStyleElement).hasAttribute("title")).toBe(false);
+            const spy = vi.spyOn(document.head, "appendChild");
+            await setThemeAndLoad("custom-blue", "light-custom");
+            const styles = customThemeStyles(spy);
+            expect(styles).toHaveLength(2);
+            for (const style of styles) {
+                expect(style.hasAttribute("title")).toBe(false);
             }
-            spy.mockRestore();
         });
 
         it("should handle 4-char rgba hex strings", async () => {
@@ -189,10 +175,7 @@ describe("theme", () => {
             vi.spyOn(document.body, "style", "get").mockReturnValue({
                 setProperty: spy,
             } as any);
-            await new Promise((resolve) => {
-                void setTheme("custom-blue").then(resolve);
-                lightCustomTheme.onload!({} as Event);
-            });
+            await setThemeAndLoad("custom-blue", "light-custom");
             expect(spy).toHaveBeenCalledWith("--sidebar-color", "#abcd");
             expect(spy).toHaveBeenCalledWith("--sidebar-color-0pct", "#aabbcc00");
             expect(spy).toHaveBeenCalledWith("--sidebar-color-15pct", "#aabbcc21");
@@ -213,10 +196,7 @@ describe("theme", () => {
             vi.spyOn(document.body, "style", "get").mockReturnValue({
                 setProperty: spy,
             } as any);
-            await new Promise((resolve) => {
-                void setTheme("custom-blue").then(resolve);
-                lightCustomTheme.onload!({} as Event);
-            });
+            await setThemeAndLoad("custom-blue", "light-custom");
             expect(spy).toHaveBeenCalledWith("--sidebar-color", "#abcdef");
             expect(spy).toHaveBeenCalledWith("--sidebar-color-0pct", "#abcdef00");
             expect(spy).toHaveBeenCalledWith("--sidebar-color-15pct", "#abcdef26");
@@ -265,14 +245,6 @@ describe("theme", () => {
         });
 
         it("should not remove font family custom properties", async () => {
-            // Mock theme elements
-            const lightTheme = {
-                dataset: { mxTheme: "light" },
-                disabled: true,
-                href: "fake URL",
-                onload: (): void => void 0,
-            } as unknown as HTMLStyleElement;
-
             const removePropertySpy = vi.fn();
             const styleObject = {
                 0: FontWatcher.FONT_FAMILY_CUSTOM_PROPERTY,
@@ -282,13 +254,11 @@ describe("theme", () => {
                 removeProperty: removePropertySpy,
             };
             vi.spyOn(document.body, "style", "get").mockReturnValue(styleObject as any);
-            vi.spyOn(document, "querySelectorAll").mockReturnValue([lightTheme] as any);
 
             // Trigger clearCustomTheme via setTheme
-            await new Promise((resolve) => {
-                void setTheme("light").then(resolve);
-                lightTheme.onload!({} as Event);
-            });
+            const promise = setTheme("light");
+            document.querySelector<HTMLLinkElement>('link[data-mx-theme="light"]')!.onload!({} as Event);
+            await promise;
 
             // Check that font properties were NOT removed
             expect(removePropertySpy).not.toHaveBeenCalledWith(FontWatcher.FONT_FAMILY_CUSTOM_PROPERTY);

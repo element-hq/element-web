@@ -5,54 +5,6 @@ SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
 Please see LICENSE in the repository root for full details.
 */
 
-class StartupError extends Error {}
-
-/*
- * We need to know the bundle path before we can fetch the sourcemap files.  In a production environment, we can guess
- * it using this.
- */
-async function getBundleName(baseUrl) {
-    const res = await fetch(new URL("index.html", baseUrl).toString());
-    if (!res.ok) {
-        throw new StartupError(`Couldn't fetch index.html to prefill bundle; ${res.status} ${res.statusText}`);
-    }
-    const index = await res.text();
-    return index
-        .split("\n")
-        .map((line) => line.match(/<script src="bundles\/([^/]+)\/bundle.js"/))
-        .filter((result) => result)
-        .map((result) => result[1])[0];
-}
-
-function validateBundle(value) {
-    return value.match(/^[0-9a-f]{20}$/) ? Some.of(value) : None;
-}
-
-/* A custom fetcher that abandons immediately upon getting a response.
- * The purpose of this is just to validate that the user entered a real bundle, and provide feedback.
- */
-const bundleCache = new Map();
-function bundleSubject(baseUrl, bundle) {
-    if (!bundle.match(/^[0-9a-f]{20}$/)) throw new Error("Bad input");
-    if (bundleCache.has(bundle)) {
-        return bundleCache.get(bundle);
-    }
-    const fetcher = new rxjs.BehaviorSubject(Pending.of());
-    bundleCache.set(bundle, fetcher);
-
-    void fetch(new URL(`bundles/${bundle}/bundle.js.map`, baseUrl).toString()).then((res) => {
-        void res.body.cancel(); /* Bail on the download immediately - it could be big! */
-        const status = res.ok;
-        if (status) {
-            fetcher.next(Success.of());
-        } else {
-            fetcher.next(FetchError.of(`Failed to fetch: ${res.status} ${res.statusText}`));
-        }
-    });
-
-    return fetcher;
-}
-
 /*
  * Convert a ReadableStream of bytes into an Observable of a string
  * The observable will emit a stream of Pending objects and will concatenate
@@ -155,24 +107,11 @@ function ProgressBar({ fetchStatus }) {
  */
 function BundlePicker() {
     const [baseUrl, setBaseUrl] = React.useState(new URL("..", window.location).toString());
-    const [bundle, setBundle] = React.useState("");
     const [file, setFile] = React.useState("");
     const [line, setLine] = React.useState("1");
     const [column, setColumn] = React.useState("");
     const [result, setResult] = React.useState(None);
-    const [bundleFetchStatus, setBundleFetchStatus] = React.useState(None);
     const [fileFetchStatus, setFileFetchStatus] = React.useState(None);
-
-    /* On baseUrl change, try to fill in the bundle name for the user */
-    React.useEffect(() => {
-        console.log("DEBUG", baseUrl);
-        getBundleName(baseUrl).then((name) => {
-            console.log("DEBUG", name);
-            if (bundle === "" && validateBundle(name) !== None) {
-                setBundle(name);
-            }
-        }, console.log.bind(console));
-    }, [baseUrl, bundle]);
 
     /* ------------------------- */
     /* Follow user state changes */
@@ -180,11 +119,6 @@ function BundlePicker() {
     const onBaseUrlChange = React.useCallback((event) => {
         const value = event.target.value;
         setBaseUrl(value);
-    }, []);
-
-    const onBundleChange = React.useCallback((event) => {
-        const value = event.target.value;
-        setBundle(value);
     }, []);
 
     const onFileChange = React.useCallback((event) => {
@@ -206,29 +140,15 @@ function BundlePicker() {
     /* Plumb data-fetching observables through to React */
     /* ------------------------------------------------ */
 
-    /* Whenever a valid bundle name is input, go see if it's a real bundle on the server */
-    React.useEffect(
-        () =>
-            validateBundle(bundle).fold({
-                some: (value) => {
-                    const subscription = bundleSubject(baseUrl, value)
-                        .pipe(rxjs.operators.map(Some.of))
-                        .subscribe(setBundleFetchStatus);
-                    return () => subscription.unsubscribe();
-                },
-                none: () => setBundleFetchStatus(None),
-            }),
-        [baseUrl, bundle],
-    );
-
     /* Whenever a valid javascript file is input, see if it corresponds to a sourcemap file and initiate a fetch
-     * if so. */
+     * if so. The file is named as in a stack trace, relative to `bundles/`, such as `vendor.3f2a9c1b.js`, or
+     * `<bundle hash>/vendor.js` for builds which put their bundles in a directory of their own. */
     React.useEffect(() => {
-        if (!file.match(/.\.js$/) || validateBundle(bundle) === None) {
+        if (!file.match(/.\.js$/)) {
             setFileFetchStatus(None);
             return;
         }
-        const observable = fetchAsSubject(new URL(`bundles/${bundle}/${file}.map`, baseUrl).toString()).pipe(
+        const observable = fetchAsSubject(new URL(`bundles/${file}.map`, baseUrl).toString()).pipe(
             rxjs.operators.map((fetchStatus) =>
                 fetchStatus.flatMap((value) => {
                     try {
@@ -242,7 +162,7 @@ function BundlePicker() {
         );
         const subscription = observable.subscribe(setFileFetchStatus);
         return () => subscription.unsubscribe();
-    }, [baseUrl, bundle, file]);
+    }, [baseUrl, file]);
 
     /*
      * Whenever we have a valid fetched sourcemap, and a valid line, attempt to find the original position from the
@@ -290,22 +210,6 @@ function BundlePicker() {
             ),
             e(
                 "div",
-                { className: "bundle" },
-                e("label", { htmlFor: "bundle" }, "Bundle"),
-                e("input", {
-                    name: "bundle",
-                    required: true,
-                    pattern: "[0-9a-f]{20}",
-                    onChange: onBundleChange,
-                    value: bundle,
-                }),
-                bundleFetchStatus.fold({
-                    some: (fetchStatus) => e(ProgressBar, { fetchStatus }),
-                    none: () => null,
-                }),
-            ),
-            e(
-                "div",
                 { className: "file" },
                 e("label", { htmlFor: "file" }, "File"),
                 e("input", {
@@ -349,7 +253,7 @@ function BundlePicker() {
             "div",
             null,
             result.fold({
-                none: () => "Select a bundle, file and line",
+                none: () => "Select a file and line",
                 some: (value) => e("pre", null, value),
             }),
         ),

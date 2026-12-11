@@ -124,11 +124,7 @@ export async function loadTheme(): Promise<void> {
 
 export async function loadApp(urlParams: URLParams): Promise<void> {
     // load app.js async so that its code is not executed immediately and we can catch any exceptions
-    const module = await import(
-        /* webpackChunkName: "element-web-app" */
-        /* webpackPreload: true */
-        "./app"
-    );
+    const module = await import("./app");
     function setWindowMatrixChat(matrixChat: MatrixChat): void {
         window.matrixChat = matrixChat;
     }
@@ -137,10 +133,7 @@ export async function loadApp(urlParams: URLParams): Promise<void> {
 }
 
 export async function showError(title: string, messages?: string[]): Promise<void> {
-    const { ErrorView } = await import(
-        /* webpackChunkName: "error-view" */
-        "../async-components/structures/ErrorView"
-    );
+    const { ErrorView } = await import("../async-components/structures/ErrorView");
     getRoot().render(
         <StrictMode>
             <ErrorView title={title} messages={messages} />
@@ -149,10 +142,7 @@ export async function showError(title: string, messages?: string[]): Promise<voi
 }
 
 export async function showIncompatibleBrowser(onAccept: () => void): Promise<void> {
-    const { UnsupportedBrowserView } = await import(
-        /* webpackChunkName: "error-view" */
-        "../async-components/structures/ErrorView"
-    );
+    const { UnsupportedBrowserView } = await import("../async-components/structures/ErrorView");
     getRoot().render(
         <StrictMode>
             <UnsupportedBrowserView onAccept={onAccept} />
@@ -171,8 +161,8 @@ export async function loadPlugins(): Promise<void> {
     const moduleLoader = new ModuleLoader(ModuleApi.instance);
     window.mxModuleLoader = moduleLoader;
     for (const src of modules) {
-        // We need to instruct webpack to not mangle this import as it is not available at compile time
-        const module = await import(/* webpackIgnore: true */ src);
+        // We need to instruct Vite to not touch this import as it is not available at compile time
+        const module = await import(/* @vite-ignore */ src);
         await moduleLoader.load(module);
     }
     await moduleLoader.start();

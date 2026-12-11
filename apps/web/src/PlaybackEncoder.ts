@@ -17,9 +17,7 @@ export class PlaybackEncoder {
     }
 
     private readonly worker = new WorkerManager<Request, Response>(
-        new Worker(/* webpackChunkName: "playback.worker" */ new URL("./workers/playback.worker.ts", import.meta.url), {
-            type: "module",
-        }),
+        new Worker(new URL("./workers/playback.worker.ts", import.meta.url), { type: "module" }),
     );
 
     public getPlaybackWaveform(input: Float32Array): Promise<number[]> {

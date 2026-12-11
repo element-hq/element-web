@@ -17,9 +17,7 @@ export class BlurhashEncoder {
     }
 
     private readonly worker = new WorkerManager<Request, Response>(
-        new Worker(/* webpackChunkName: "blurhash.worker" */ new URL("./workers/blurhash.worker.ts", import.meta.url), {
-            type: "module",
-        }),
+        new Worker(new URL("./workers/blurhash.worker.ts", import.meta.url), { type: "module" }),
     );
 
     public getBlurhash(imageData: ImageData): Promise<string> {

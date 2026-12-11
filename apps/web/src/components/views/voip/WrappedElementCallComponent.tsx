@@ -47,10 +47,9 @@ const loadElementCall = async (
  */
 const RealElementCall = lazy(() =>
     loadElementCall(
-        Promise.all([
-            import(/* webpackChunkName: "element-call-component" */ "@element-hq/element-call-component"),
-            import(/* webpackChunkName: "element-call-component" */ "./ElementCallComponent.css"),
-        ]).then(([m]) => m),
+        Promise.all([import("@element-hq/element-call-component"), import("./ElementCallComponent.css")]).then(
+            ([m]) => m,
+        ),
     ),
 );
 
@@ -58,9 +57,7 @@ const RealElementCall = lazy(() =>
  * The mock, for Playwright (no LiveKit in Element Web's test backend) and offline development. Only
  * fetched when `Developer.elementCallMockComponent` is on.
  */
-const MockElementCall = lazy(() =>
-    loadElementCall(import(/* webpackChunkName: "element-call-mock" */ "./ElementCallMock")),
-);
+const MockElementCall = lazy(() => loadElementCall(import("./ElementCallMock")));
 
 /**
  * Marks the call ready once the (lazily loaded) Element Call component has mounted. Element Call's

@@ -182,13 +182,7 @@ export function createMatrixClient(opts: ICreateClientOpts): MatrixClient {
             dbName: "riot-web-sync",
             localStorage,
             workerFactory: () =>
-                new Worker(
-                    /* webpackChunkName: "indexeddb.worker" */ new URL(
-                        "../workers/indexeddb.worker.ts",
-                        import.meta.url,
-                    ),
-                    { type: "module" },
-                ),
+                new Worker(new URL("../workers/indexeddb.worker.ts", import.meta.url), { type: "module" }),
         });
     } else if (localStorage) {
         storeOpts.store = new MemoryStore({ localStorage });

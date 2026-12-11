@@ -76,9 +76,15 @@ jobs:
                   tag: ${{ github.ref_name }}
                   out-file-path: _deploy
 
-            - name: Merge current bundles into target
+            # Pages loaded from the live version go on fetching its files, such as scripts, stylesheets, workers,
+            # fonts and images, which the new version may not have. Those named after their contents never clash
+            # between versions, so the new version can serve the live version's alongside its own; copying without
+            # overwriting leaves the new version's own untouched.
+            - name: Merge the live version's hashed files into target
               if: steps.current_download.outcome == 'success'
-              run: cp -vnpr _current_version/bundles/* _deploy/bundles/
+              run: |
+                  (cd _current_version && find . -type f | sed 's|^\./||') | apps/web/scripts/filter-hashed-files.sh \
+                      | rsync -a --ignore-existing --itemize-changes --files-from=- _current_version/ _deploy/
 
             - name: Copy config
               run: cp apps/web/element.io/app/config.json _deploy/config.json
