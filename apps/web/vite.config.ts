@@ -31,6 +31,8 @@ import postcssPresetEnv from "postcss-preset-env";
 import postcssMixins from "postcss-mixins";
 import postcssNested from "postcss-nested";
 
+import { replacePlugin } from "rolldown/plugins";
+
 import pkgJson from "./package.json" with { type: "json" };
 import { parseEmojiDataWithoutSkins } from "./emojiData.ts";
 import { sharedDefine, svgrOptions } from "./vite/shared.ts";
@@ -122,6 +124,15 @@ function forPcssOnly(plugin: AcceptedPlugin): PostcssPlugin {
             return pcssPlugin.prepare ? { ...pcssPlugin, ...pcssPlugin.prepare(result) } : pcssPlugin;
         },
     };
+}
+
+/**
+ * Finds the global object with `globalThis` rather than `new Function("return this")()`, which the CSP blocks.
+ * opus-recorder's webpack-built code tries `this` first, which finds nothing in strict code such as our bundle.
+ */
+function globalObjectWithoutEval(): Rolldown.Plugin {
+    // The delimiters mark where the text may start and end: the default, word boundaries, cannot end after `)`
+    return replacePlugin({ 'new Function("return this")()': "globalThis" }, { delimiters: ["", ""] });
 }
 
 /**
@@ -591,6 +602,9 @@ export default defineConfig(({ command, mode }) => {
             assetsInlineLimit: 0,
             reportCompressedSize: false,
             chunkSizeWarningLimit: 10_000,
+            rolldownOptions: {
+                plugins: [globalObjectWithoutEval()],
+            },
         },
 
         builder: {
@@ -756,7 +770,7 @@ export default defineConfig(({ command, mode }) => {
                 .filter((dep) => !["@babel/runtime", "@matrix-org/matrix-sdk-crypto-wasm"].includes(dep))
                 .map((dep) => `matrix-js-sdk > ${dep}`),
             rolldownOptions: {
-                plugins: [emojiDataWithoutSkins()],
+                plugins: [emojiDataWithoutSkins(), globalObjectWithoutEval()],
             },
         },
 

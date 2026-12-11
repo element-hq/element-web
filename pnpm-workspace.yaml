@@ -37,6 +37,8 @@ catalog:
     "@fontsource/inter": 5.3.0
     # vite
     vite: 8.4.1
+    # The version of Rolldown which Vite uses, for its built-in plugins
+    rolldown: 1.3.4
     vite-plugin-svgr: 5.2.0
     vitest: 5.1.2
     "@vitest/coverage-v8": 5.1.2
@@ -128,9 +130,6 @@ patchedDependencies:
     "@storybook/react@10.6.9": patches/@storybook__react@10.6.9.patch
     # Use the built-ins for isArray & isDate rather than needing a polyfill for node's `util` in browser builds
     counterpart@0: patches/counterpart@0.18.6.patch
-    # Find the global object with `globalThis` rather than `new Function`, which the CSP blocks: in our bundle,
-    # which is strict, webpack's old `this` lookup no longer finds it first
-    opus-recorder@8.0.5: patches/opus-recorder@8.0.5.patch
 
 peerDependencyRules:
     allowedVersions:

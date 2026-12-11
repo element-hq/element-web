@@ -157,6 +157,7 @@
         "postcss-preset-env": "11.6.3",
         "postcss-scss": "4.0.9",
         "postcss-simple-vars": "7.0.1",
+        "rolldown": "catalog:",
         "rollup-plugin-sourcemaps2": "^0.5.10",
         "serve": "catalog:",
         "shared-types": "workspace:*",

@@ -241,6 +241,9 @@ catalogs:
     react-dom:
       specifier: ^19.0.0
       version: 19.3.1
+    rolldown:
+      specifier: 1.3.4
+      version: 1.3.4
     serve:
       specifier: 14.2.8
       version: 14.2.8
@@ -290,7 +293,6 @@ patchedDependencies:
   counterpart@0: 77910c2cd261da602c5535e57d3fc08fb57a632dd192cf5cf1c533d3c5db07ec
   knip: b6261929beedee701787dd4061927d6a96fd102b4e2042f45a462413bf241515
   linkify-html: 1761c1eabe25d9fae83f74f27a20b3d24515840a4a8747bb04828df46bcfdea2
-  opus-recorder@8.0.5: 1ceebedaf8cc3d0c0c7fdf8a5c657a10f8a13316caaf34c1323aa9e503b3a450
   plist: 7a3c35087f0ab2a8efbac9e2899990f07d61e2b3e41d8d962ef0bdb0786e1af7
   postcss-mixins: 30fc882486b610a1c252340c87a99f1030c50e698a3c57c837eff7232e29d6d0
   react-blurhash: 58bc7f075478017ce27bcc252e8509876390db106246bd5b0a7446642cc4b505
@@ -629,7 +631,7 @@ importers:
         version: 4.1.2
       opus-recorder:
         specifier: ^8.0.3
-        version: 8.0.5(patch_hash=1ceebedaf8cc3d0c0c7fdf8a5c657a10f8a13316caaf34c1323aa9e503b3a450)
+        version: 8.0.5
       pako:
         specifier: ^3.0.0
         version: 3.0.3
@@ -850,6 +852,9 @@ importers:
       postcss-simple-vars:
         specifier: 7.0.1
         version: 7.0.1(postcss@8.5.34)
+      rolldown:
+        specifier: 'catalog:'
+        version: 1.3.4
       rollup-plugin-sourcemaps2:
         specifier: ^0.5.10
         version: 0.5.10(@types/node@25.9.12)(rollup@4.64.2)
@@ -19992,7 +19997,7 @@ snapshots:
       type-check: 0.4.0
       word-wrap: 1.2.5
 
-  opus-recorder@8.0.5(patch_hash=1ceebedaf8cc3d0c0c7fdf8a5c657a10f8a13316caaf34c1323aa9e503b3a450): {}
+  opus-recorder@8.0.5: {}
 
   ora@5.4.1:
     dependencies:
