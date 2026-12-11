@@ -6,6 +6,8 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import { type ImageInfo } from "matrix-js-sdk/src/types";
+
 import { bytesEqual, startsWith } from "./media/bytes";
 import { type PngChunk, readPngChunks } from "./media/png";
 
@@ -15,6 +17,17 @@ const PHYS_HIDPI = new Uint8Array([0x00, 0x00, 0x16, 0x25, 0x00, 0x00, 0x16, 0x2
 
 export function mayBeAnimated(mimeType?: string): boolean {
     return ["image/gif", "image/webp", "image/png", "image/apng", "image/avif"].includes(mimeType!);
+}
+
+/**
+ * Reads the `is_animated` flag of an image's info, as per MSC4230.
+ * Prefers the stable field, falling back to the unstable one sent by older clients.
+ *
+ * @param info - The `info` of an `m.image` message or `m.sticker` event.
+ * @returns whether the sender said the image is animated, or undefined if they did not say.
+ */
+export function getIsAnimated(info?: ImageInfo): boolean | undefined {
+    return info?.is_animated ?? info?.["org.matrix.msc4230.is_animated"];
 }
 
 /**
