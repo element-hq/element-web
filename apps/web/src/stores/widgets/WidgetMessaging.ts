@@ -481,8 +481,8 @@ export class WidgetMessaging extends TypedEventEmitter<WidgetMessagingEvent, Wid
     }
 
     /**
-     * Stops the widget messaging for if it is started. Skips stopping if it is an active
-     * widget.
+     * Stops the widget messaging if it is started. Skips stopping if it is a persistent
+     * widget whose iframe is still in the document.
      * @param opts
      */
     public stop(opts = { forceDestroy: false }): void {
@@ -497,7 +497,12 @@ export class WidgetMessaging extends TypedEventEmitter<WidgetMessagingEvent, Wid
             // at a page that is reasonably safe to use in the event the iframe
             // doesn't wink away.
             this.iframe.src = "about:blank";
-        } else if (ActiveWidgetStore.instance.getWidgetPersistence(this.widget.id, this.roomId ?? null)) {
+        } else if (
+            // Persistence keeps a widget running while its iframe is on the page. Once the iframe has been
+            // removed (as AppTile does when it replaces one) there is nothing left to keep running.
+            this.iframe.isConnected &&
+            ActiveWidgetStore.instance.getWidgetPersistence(this.widget.id, this.roomId ?? null)
+        ) {
             logger.log("Skipping destroy - persistent widget");
             return;
         }

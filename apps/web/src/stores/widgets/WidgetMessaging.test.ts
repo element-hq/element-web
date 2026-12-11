@@ -76,6 +76,8 @@ vi.mock("matrix-widget-api", async () => {
                 setViewedRoomId: vi.fn(),
                 hasCapability: vi.fn(),
                 updateTheme: vi.fn(),
+                stop: vi.fn(),
+                removeAllListeners: vi.fn(),
             };
         }),
     };
@@ -390,6 +392,59 @@ describe("WidgetMessaging", () => {
             expect(messaging.feedEvent).toHaveBeenCalledTimes(2);
             expect(messaging.feedEvent).toHaveBeenLastCalledWith(event.getEffectiveEvent());
         });
+    });
+});
+
+describe.each([
+    { kind: "room widget", inRoom: true },
+    // Persistence of an account widget is keyed by no room
+    { kind: "account widget", inRoom: false },
+])("WidgetMessaging for a persistent $kind", ({ inRoom }) => {
+    const app: IApp = {
+        id: "persistent",
+        creatorUserId: "@alice:example.org",
+        type: "example",
+        url: "https://example.org",
+        roomId: "!1:example.org",
+    };
+    const persistenceRoomId = inRoom ? app.roomId : null;
+    let widget: WidgetMessaging;
+    let iframe: HTMLIFrameElement;
+
+    beforeEach(() => {
+        stubClient();
+        const client = MatrixClientPeg.safeGet();
+        widget = new WidgetMessaging(new ElementWidget(app), {
+            app,
+            room: inRoom ? mkRoom(client, app.roomId) : undefined,
+            userId: "@alice:example.org",
+            creatorUserId: "@alice:example.org",
+            waitForIframeLoad: true,
+            userWidget: false,
+        });
+        iframe = document.createElement("iframe");
+        document.body.appendChild(iframe);
+        widget.start(iframe);
+        ActiveWidgetStore.instance.setWidgetPersistence(app.id, persistenceRoomId, true);
+    });
+
+    afterEach(() => {
+        ActiveWidgetStore.instance.setWidgetPersistence(app.id, persistenceRoomId, false);
+        widget.stop();
+        iframe.remove();
+    });
+
+    it("keeps running when stopped while its iframe is in the document", () => {
+        widget.stop();
+        expect(widget.widgetApi).not.toBeNull();
+    });
+
+    it("stops once its iframe has been removed from the document", () => {
+        const widgetApi = widget.widgetApi!;
+        iframe.remove();
+        widget.stop();
+        expect(widget.widgetApi).toBeNull();
+        expect(widgetApi.stop).toHaveBeenCalled();
     });
 });
 
