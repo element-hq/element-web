@@ -33,6 +33,7 @@ import {
     ambiguousLinkTooltipRenderer,
     codeBlockRenderer,
     emoticonRenderer,
+    copyableCodeRenderer,
     spoilerRenderer,
 } from "../../renderer";
 import { filterBoolean } from "../../utils/arrays";
@@ -68,6 +69,11 @@ export interface ReplacerOptions {
      * @default false
      */
     renderTooltipsForAmbiguousLinks?: boolean;
+    /**
+     * Whether to make numbers and codes, such as a two-factor login code, copyable with a click.
+     * @default false
+     */
+    renderCopyableCodes?: boolean;
 }
 
 /**
@@ -159,6 +165,8 @@ const createReplacer = (props: EventContentBodyViewModelProps): Replacer => {
     const keywordRegexpPattern = mxEvent ? getPushDetailsKeywordPatternRegexp(mxEvent) : undefined;
 
     const replacers = filterBoolean<RendererMap>([
+        // Before the pills: it passes the text around the code on to them, which they do not do for it.
+        options.renderCopyableCodes ? copyableCodeRenderer : undefined,
         options.renderMentionPills ? mentionPillRenderer : undefined,
         options.renderKeywordPills && keywordRegexpPattern ? keywordPillRenderer : undefined,
         options.renderTooltipsForAmbiguousLinks && PlatformPeg.get()?.needsUrlTooltips()
@@ -241,6 +249,7 @@ export class EventContentBodyViewModel
             renderSpoilers: props.renderSpoilers ?? false,
             renderCodeBlocks: props.renderCodeBlocks ?? false,
             renderTooltipsForAmbiguousLinks: props.renderTooltipsForAmbiguousLinks ?? false,
+            renderCopyableCodes: props.renderCopyableCodes ?? false,
             enableBigEmoji: props.enableBigEmoji ?? SettingsStore.getValue("TextualBody.enableBigEmoji"),
             shouldShowPillAvatar: props.shouldShowPillAvatar ?? SettingsStore.getValue("Pill.shouldShowPillAvatar"),
         };
@@ -351,5 +360,12 @@ export class EventContentBodyViewModel
         const replacer = createReplacer(this.props);
 
         this.snapshot.merge({ replacer });
+    };
+
+    public setRenderCopyableCodes = (renderCopyableCodes: boolean): void => {
+        // A new replacer is never equal to the old one, so merge cannot tell that nothing changed.
+        if (this.props.renderCopyableCodes === renderCopyableCodes) return;
+        this.props.renderCopyableCodes = renderCopyableCodes;
+        this.snapshot.merge({ replacer: createReplacer(this.props) });
     };
 }

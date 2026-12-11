@@ -30,13 +30,22 @@ export const getSingleTextContentNode = (node: Element): string | null => {
  * @param node - the node to check
  * @param matcher - a function that returns true if the node matches
  */
-export const hasParentMatching = (node: Element, matcher: (node: ParentNode | null) => boolean): boolean => {
+export const hasParentMatching = (node: Element | Text, matcher: (node: ParentNode | null) => boolean): boolean => {
     let parent = node.parentNode;
     while (parent) {
         if (matcher(parent)) return true;
         parent = parent.parentNode;
     }
     return false;
+};
+
+/**
+ * Returns true if the node is a link, code or a spoiler. Text in those has its own response to a click.
+ * @param node - the node to check
+ */
+export const isLinkCodeOrSpoiler = (node: ParentNode | null): boolean => {
+    if (node?.type !== "tag") return false;
+    return ["a", "code", "pre"].includes(node.tagName.toLowerCase()) || "data-mx-spoiler" in node.attribs;
 };
 
 /**

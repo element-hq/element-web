@@ -26,7 +26,7 @@ import { getRoomContext } from "test-utils/room";
 import DMRoomMap from "../../../utils/DMRoomMap";
 import { TextualBodyFactory as TextualBody } from "./TextualBodyFactory";
 import MatrixClientContext from "../../../contexts/MatrixClientContext";
-import RoomContext from "../../../contexts/RoomContext";
+import RoomContext, { TimelineRenderingType } from "../../../contexts/RoomContext";
 import { RoomPermalinkCreator } from "../../../utils/permalinks/Permalinks";
 import { type MediaEventHelper } from "../../../utils/MediaEventHelper";
 import Modal from "../../../Modal";
@@ -811,5 +811,76 @@ describe("<TextualBody />", () => {
             enableSettings("urlPreviewsEnabled_e2ee_bundled_only");
             expect(renderAndGetKind({ isRoomEncrypted: false })).toBe("preferbundled");
         });
+    });
+
+    describe("copying from the text", () => {
+        afterEach(() => {
+            vi.restoreAllMocks();
+        });
+
+        const disableSetting = (disabled: string): void => {
+            const original = SettingsStore.getValue;
+            vi.spyOn(SettingsStore, "getValue").mockImplementation((setting, ...rest) =>
+                setting === disabled ? false : original(setting, ...rest),
+            );
+        };
+
+        const renderMessage = (props = {}, roomContextOverrides = {}): HTMLElement => {
+            DMRoomMap.makeShared(defaultMatrixClient);
+            const mxEvent = mkFormattedMessage(
+                "Your verification code is 482913, run `spam`",
+                "Your verification code is 482913, run <code>spam</code>",
+            );
+            return getComponent({ mxEvent, ...props }, undefined, undefined, roomContextOverrides).container;
+        };
+
+        it("offers to copy a code in a formatted message", () => {
+            renderMessage();
+            expect(screen.getByRole("button", { name: "Copy 482913" })).toBeInTheDocument();
+        });
+
+        it("offers to copy a code in a message without formatting", () => {
+            DMRoomMap.makeShared(defaultMatrixClient);
+            getComponent({ mxEvent: mkRoomTextMessage("Your verification code is 482913") });
+            expect(screen.getByRole("button", { name: "Copy 482913" })).toBeInTheDocument();
+        });
+
+        it.each([
+            "https://example.org/2024/post-482913?id=482913",
+            "https://example.org/482913",
+            "@bot-1234:example.org",
+            "#room-2024:example.org",
+        ])("keeps %s in one piece", (link) => {
+            DMRoomMap.makeShared(defaultMatrixClient);
+            getComponent({ mxEvent: mkRoomTextMessage(`See ${link} for 4829`) });
+            expect(screen.getByRole("link", { name: link })).toHaveTextContent(link);
+            expect(screen.getAllByRole("button", { name: /^Copy / })).toHaveLength(1);
+        });
+
+        it("leaves codes alone when the setting is off", () => {
+            disableSetting("TextualBody.enableClickToCopy");
+            renderMessage();
+            expect(screen.queryByRole("button", { name: "Copy 482913" })).not.toBeInTheDocument();
+        });
+
+        it.each([
+            ["inhibitInteraction", { inhibitInteraction: true }],
+            ["forExport", { forExport: true }],
+            ["hideCopyControls", { hideCopyControls: true }],
+            ["highlightLink", { highlightLink: "#/room/!spam:eggs" }],
+        ])("leaves the text alone with %s", (_name, props) => {
+            const container = renderMessage(props);
+            expect(container).toHaveTextContent("482913");
+            expect(screen.queryByRole("button", { name: "Copy 482913" })).not.toBeInTheDocument();
+        });
+
+        it.each([TimelineRenderingType.ThreadsList, TimelineRenderingType.Notification])(
+            "leaves the text alone in the %s timeline, where a click opens the message",
+            (timelineRenderingType) => {
+                const container = renderMessage({}, { timelineRenderingType });
+                expect(container).toHaveTextContent("482913");
+                expect(screen.queryByRole("button", { name: "Copy 482913" })).not.toBeInTheDocument();
+            },
+        );
     });
 });
