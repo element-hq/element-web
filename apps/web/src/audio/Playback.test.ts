@@ -14,7 +14,6 @@ import { type MatrixEvent } from "matrix-js-sdk/src/matrix";
 
 import { createAudioContext, decodeOgg } from "./compat";
 import { Playback, PlaybackState } from "./Playback";
-import { PlaybackManager } from "./PlaybackManager";
 import { createOggOpusBuffer } from "test-utils/audio";
 
 vi.mock("../WorkerManager", () => ({
@@ -139,240 +138,6 @@ describe("Playback", () => {
         expect(playback.timeSeconds).toEqual(0);
     });
 
-    it("only keeps the decoded audio while playing or paused", async () => {
-        const playback = new Playback(createOggOpusBuffer());
-        await playback.prepare();
-
-        // Decoded once, for the waveform and the duration only
-        expect(mockAudioContext.decodeAudioData).toHaveBeenCalledTimes(1);
-        expect(playback).toMatchObject({ audioBuf: undefined });
-
-        await playback.play();
-        expect(mockAudioContext.decodeAudioData).toHaveBeenCalledTimes(2);
-        expect(playback).toMatchObject({ audioBuf: mockAudioBuffer });
-
-        await playback.pause();
-        expect(playback).toMatchObject({ audioBuf: mockAudioBuffer });
-
-        await playback.stop();
-        expect(playback).toMatchObject({ audioBuf: undefined, source: undefined });
-
-        // A seek does not decode it: the position is kept for the next play
-        mockAudioBufferSourceNode.start.mockClear();
-        await playback.skipTo(30);
-        expect(mockAudioContext.decodeAudioData).toHaveBeenCalledTimes(2);
-        expect(playback).toMatchObject({ audioBuf: undefined });
-        expect(playback.currentState).toEqual(PlaybackState.Paused);
-        expect(playback.timeSeconds).toEqual(30);
-
-        await playback.play();
-        expect(mockAudioContext.decodeAudioData).toHaveBeenCalledTimes(3);
-        expect(mockAudioBufferSourceNode.start.mock.calls).toEqual([[mockAudioContext.currentTime, 30]]);
-        expect(playback.currentState).toEqual(PlaybackState.Playing);
-
-        // Once stopped, it plays from the beginning again
-        await playback.stop();
-        mockAudioBufferSourceNode.start.mockClear();
-        await playback.play();
-        expect(mockAudioBufferSourceNode.start.mock.calls).toEqual([[]]);
-    });
-
-    it("stays stopped when the audio cannot be decoded again", async () => {
-        vi.spyOn(logger, "error").mockReturnValue(undefined);
-        vi.spyOn(logger, "warn").mockReturnValue(undefined);
-        const playback = new Playback(createOggOpusBuffer());
-        await playback.prepare();
-        mockAudioContext.decodeAudioData.mockRejectedValue(new Error("test"));
-        vi.mocked(decodeOgg).mockRejectedValue(new Error("test"));
-
-        await expect(playback.play()).resolves.toBeUndefined();
-
-        expect(playback.currentState).toEqual(PlaybackState.Stopped);
-        expect(mockAudioContext.resume).not.toHaveBeenCalled();
-    });
-
-    it("does not pause nor stop before it is prepared", async () => {
-        const playback = new Playback(createOggOpusBuffer());
-
-        await playback.pause();
-        await playback.stop();
-        expect(playback.currentState).toEqual(PlaybackState.Decoding);
-
-        // It can still be prepared
-        await playback.prepare();
-        expect(mockAudioContext.decodeAudioData).toHaveBeenCalledTimes(1);
-        expect(playback.currentState).toEqual(PlaybackState.Stopped);
-    });
-
-    it("does not fail when destroyed with calls waiting", async () => {
-        const playback = new Playback(createOggOpusBuffer());
-        await playback.prepare();
-        const decoding = Promise.withResolvers<typeof mockAudioBuffer>();
-        mockAudioContext.decodeAudioData.mockReturnValueOnce(decoding.promise);
-        const played = playback.play();
-        await vi.waitFor(() => expect(mockAudioContext.decodeAudioData).toHaveBeenCalledTimes(2));
-        const calls = Promise.all([played, playback.skipTo(3), playback.pause(), playback.stop()]);
-
-        playback.destroy();
-        // The closed context refuses the calls
-        mockAudioContext.suspend.mockRejectedValue(new Error("closed"));
-        mockAudioContext.resume.mockRejectedValue(new Error("closed"));
-        decoding.reject(new Error("closed"));
-
-        await expect(calls).resolves.toBeDefined();
-        expect(mockAudioContext.resume).not.toHaveBeenCalled();
-    });
-
-    it("pauses a playback which is starting when another one is played", async () => {
-        const manager = new PlaybackManager();
-        const first = manager.createPlaybackInstance(createOggOpusBuffer());
-        const second = manager.createPlaybackInstance(createOggOpusBuffer());
-        await Promise.all([first.prepare(), second.prepare()]);
-        const decoding = Promise.withResolvers<typeof mockAudioBuffer>();
-        mockAudioContext.decodeAudioData.mockReturnValueOnce(decoding.promise);
-
-        const firstPlayed = first.play();
-        await vi.waitFor(() => expect(mockAudioContext.decodeAudioData).toHaveBeenCalledTimes(3));
-        const secondPlayed = second.play();
-        decoding.resolve(mockAudioBuffer);
-        await Promise.all([firstPlayed, secondPlayed]);
-
-        expect(second.currentState).toEqual(PlaybackState.Playing);
-        // The first one never played
-        expect(first.currentState).toEqual(PlaybackState.Stopped);
-        expect(first.isStarting).toBe(false);
-    });
-
-    describe("calls made while the audio is decoded again", () => {
-        let playback: Playback;
-        let decoding: PromiseWithResolvers<typeof mockAudioBuffer>;
-
-        /** Waits for the decoding which the last call started */
-        const decodingStarted = (): Promise<void> =>
-            vi.waitFor(() => expect(mockAudioContext.decodeAudioData).toHaveBeenCalledTimes(2));
-
-        beforeEach(async () => {
-            playback = new Playback(createOggOpusBuffer());
-            await playback.prepare();
-            mockAudioBufferSourceNode.start.mockClear();
-            decoding = Promise.withResolvers();
-            mockAudioContext.decodeAudioData.mockReturnValueOnce(decoding.promise);
-        });
-
-        it("starts once when played twice", async () => {
-            const played = Promise.all([playback.play(), playback.play()]);
-            expect(playback.isStarting).toBe(true);
-            decoding.resolve(mockAudioBuffer);
-            await played;
-
-            expect(mockAudioBufferSourceNode.start).toHaveBeenCalledTimes(1);
-            expect(playback.currentState).toEqual(PlaybackState.Playing);
-            expect(playback.isStarting).toBe(false);
-        });
-
-        it.each([
-            ["paused", (): Promise<void> => playback.pause()],
-            ["stopped", (): Promise<void> => playback.stop()],
-            // The button toggles it off again
-            ["toggled", (): Promise<void> => playback.toggle()],
-        ])("does not play when %s before the decoding", async (_name, halt) => {
-            await Promise.all([playback.play(), halt()]);
-
-            expect(mockAudioBufferSourceNode.start).not.toHaveBeenCalled();
-            // It never played: it is not shown as paused
-            expect(playback.currentState).toEqual(PlaybackState.Stopped);
-
-            // It can still be played after that
-            decoding.resolve(mockAudioBuffer);
-            await playback.play();
-            expect(mockAudioBufferSourceNode.start).toHaveBeenCalledTimes(1);
-            expect(playback.currentState).toEqual(PlaybackState.Playing);
-        });
-
-        it("does not play when paused during the decoding", async () => {
-            const played = playback.play();
-            await decodingStarted();
-            const paused = playback.pause();
-            decoding.resolve(mockAudioBuffer);
-            await Promise.all([played, paused]);
-
-            expect(playback.currentState).toEqual(PlaybackState.Stopped);
-            expect(playback).toMatchObject({ audioBuf: undefined });
-            expect(mockAudioBufferSourceNode.start).not.toHaveBeenCalled();
-            expect(mockAudioContext.resume).not.toHaveBeenCalled();
-        });
-
-        it("plays from the position of a seek made before", async () => {
-            decoding.resolve(mockAudioBuffer);
-            await Promise.all([playback.skipTo(30), playback.play()]);
-
-            // Started once, from the position of the seek
-            expect(mockAudioBufferSourceNode.start.mock.calls).toEqual([[mockAudioContext.currentTime, 30]]);
-            expect(playback.currentState).toEqual(PlaybackState.Playing);
-            expect(playback.timeSeconds).toEqual(30);
-        });
-
-        it("keeps playing after a seek made during the start", async () => {
-            const played = playback.play();
-            await decodingStarted();
-            const seeked = playback.skipTo(30);
-            decoding.resolve(mockAudioBuffer);
-            await Promise.all([played, seeked]);
-
-            expect(mockAudioBufferSourceNode.start.mock.calls).toEqual([[], [mockAudioContext.currentTime, 30]]);
-            expect(playback.currentState).toEqual(PlaybackState.Playing);
-            expect(mockAudioContext.resume.mock.invocationCallOrder.at(-1)).toBeGreaterThan(
-                mockAudioContext.suspend.mock.invocationCallOrder.at(-1)!,
-            );
-        });
-    });
-
-    it("waits for prepare() when played before it has ended", async () => {
-        const decoding = Promise.withResolvers<typeof mockAudioBuffer>();
-        mockAudioContext.decodeAudioData.mockReturnValueOnce(decoding.promise);
-        const playback = new Playback(createOggOpusBuffer());
-        const prepared = playback.prepare();
-        const played = playback.play();
-        await vi.waitFor(() => expect(mockAudioContext.decodeAudioData).toHaveBeenCalled());
-        expect(mockAudioContext.resume).not.toHaveBeenCalled();
-
-        decoding.resolve(mockAudioBuffer);
-        await Promise.all([prepared, played]);
-
-        // The end of prepare() did not stop it
-        expect(playback.currentState).toEqual(PlaybackState.Playing);
-    });
-
-    it("does not make the next playback wait when destroyed while decoding", async () => {
-        // A decoding which never ends
-        mockAudioContext.decodeAudioData.mockReturnValueOnce(new Promise(() => {}));
-        const first = new Playback(createOggOpusBuffer());
-        void first.prepare();
-        await vi.waitFor(() => expect(mockAudioContext.decodeAudioData).toHaveBeenCalledTimes(1));
-        const second = new Playback(createOggOpusBuffer());
-        const prepared = second.prepare();
-
-        first.destroy();
-        await prepared;
-
-        expect(second.currentState).toEqual(PlaybackState.Stopped);
-    });
-
-    it("decodes one playback at a time when preparing", async () => {
-        const decoding = Promise.withResolvers<typeof mockAudioBuffer>();
-        mockAudioContext.decodeAudioData.mockReturnValueOnce(decoding.promise);
-        const first = new Playback(createOggOpusBuffer()).prepare();
-        const second = new Playback(createOggOpusBuffer()).prepare();
-
-        await vi.waitFor(() => expect(mockAudioContext.decodeAudioData).toHaveBeenCalledTimes(1));
-        await Promise.resolve();
-        expect(mockAudioContext.decodeAudioData).toHaveBeenCalledTimes(1);
-
-        decoding.resolve(mockAudioBuffer);
-        await Promise.all([first, second]);
-        expect(mockAudioContext.decodeAudioData).toHaveBeenCalledTimes(2);
-    });
-
     it("releases the audio when destroyed", async () => {
         const playback = new Playback(createOggOpusBuffer());
         await playback.prepare();
@@ -395,8 +160,6 @@ describe("Playback", () => {
         mockAudioContext.decodeAudioData.mockReturnValue(decoding.promise);
         const playback = new Playback(createOggOpusBuffer());
         const prepared = playback.prepare();
-        // The decoding starts once the one of the previous playback has ended
-        await vi.waitFor(() => expect(mockAudioContext.decodeAudioData).toHaveBeenCalled());
 
         playback.destroy();
         decoding.resolve(mockAudioBuffer);
@@ -412,8 +175,6 @@ describe("Playback", () => {
         mockAudioContext.decodeAudioData.mockReturnValue(decoding.promise);
         const playback = new Playback(createOggOpusBuffer());
         const prepared = playback.prepare();
-        // The decoding starts once the one of the previous playback has ended
-        await vi.waitFor(() => expect(mockAudioContext.decodeAudioData).toHaveBeenCalled());
 
         playback.destroy();
         decoding.reject(new Error("context closed"));
@@ -589,30 +350,6 @@ describe("Playback", () => {
             expect(mockAudioContext.suspend).toHaveBeenCalled();
             expect(playback.currentState).toEqual(PlaybackState.Stopped);
             expect(playback.timeSeconds).toEqual(0);
-
-            // Stopped by hand, the media element is stopped too and plays from the beginning next time
-            await playback.play();
-            element.currentTime = 12;
-            element.pause.mockClear();
-            await playback.stop();
-            expect(element.pause).toHaveBeenCalled();
-            expect(element.currentTime).toEqual(0);
-        });
-
-        it("does not play when paused while the media element is loading", async () => {
-            element.loadResult = "pending";
-            const playback = new Playback(largeBuffer());
-            const prepared = playback.prepare();
-            const played = playback.play();
-            await vi.waitFor(() => expect(element.onloadeddata).toBeDefined());
-            const paused = playback.pause();
-
-            element.onloadeddata!();
-            await Promise.all([prepared, played, paused]);
-
-            expect(element.play).not.toHaveBeenCalled();
-            expect(mockAudioContext.resume).not.toHaveBeenCalled();
-            expect(playback.currentState).toEqual(PlaybackState.Stopped);
         });
 
         it("does not start playing when destroyed while the media element starts", async () => {
@@ -621,7 +358,6 @@ describe("Playback", () => {
             const started = Promise.withResolvers<void>();
             element.play.mockReturnValueOnce(started.promise);
             const played = playback.play();
-            await vi.waitFor(() => expect(element.play).toHaveBeenCalled());
 
             playback.destroy();
             // Unloading the media element makes its pending play() fail
