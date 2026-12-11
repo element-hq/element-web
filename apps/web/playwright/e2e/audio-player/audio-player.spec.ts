@@ -258,7 +258,7 @@ test.describe("Audio player", { tag: ["@no-firefox", "@no-webkit"] }, () => {
         // through an audio element.
         await sendAudioFile(app, "10sec-opus.ogg");
 
-        const container = page.locator(".mx_EventTile").last().getByRole("region", { name: "Audio player" });
+        const container = page.getByRole("region", { name: "Audio player" });
         await expect(container.getByRole("time")).toHaveText("00:10");
         await expect(container.getByRole("timer")).toHaveText("00:00");
 
@@ -272,7 +272,7 @@ test.describe("Audio player", { tag: ["@no-firefox", "@no-webkit"] }, () => {
         // Decoding it would take more than a gigabyte of memory.
         await sendAudioFile(app, "2hours-opus.ogg");
 
-        const container = page.locator(".mx_EventTile").last().getByRole("region", { name: "Audio player" });
+        const container = page.getByRole("region", { name: "Audio player" });
         // The duration of the file is shown, not the one of the event
         await expect(container.getByRole("time")).toHaveText("02:00:00");
 
