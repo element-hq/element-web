@@ -74,6 +74,10 @@ packageExtensions:
         dependencies:
             # Declare the `events` package it requires, rather than relying on node's built-in or a polyfill of it
             events: ^3.3.0
+    vitest-plugin-vis@6:
+        dependencies:
+            # Fix missing type dependency, keep in step with the vitest version in the catalog
+            "@vitest/expect": 5.1.2
 
 allowBuilds:
     matrix-js-sdk: true
@@ -121,11 +125,8 @@ patchedDependencies:
     # at the end when the scroller shrinks (#1298) and reading the scroller's size with each scroll event (#1378)
     "@tanstack/virtual-core@3": patches/@tanstack__virtual-core@3.patch
     # Tweaks to record screenshot diffs as vitest artifacts
-    vitest-plugin-vis@5: patches/vitest-plugin-vis@5.7.0.patch
-    storybook-addon-vis@4: patches/storybook-addon-vis@4.8.0.patch
-    # Bundled types squash `@ts-expect-error` comments onto the line they cover, so they fail type checks
-    # https://github.com/storybookjs/storybook/issues/37336
-    "@storybook/react@10.6.9": patches/@storybook__react@10.6.9.patch
+    vitest-plugin-vis@6: patches/vitest-plugin-vis@6.0.0.patch
+    storybook-addon-vis@5: patches/storybook-addon-vis@5.0.0.patch
     # Use the built-ins for isArray & isDate rather than needing a polyfill for node's `util` in browser builds
     counterpart@0: patches/counterpart@0.18.6.patch
 

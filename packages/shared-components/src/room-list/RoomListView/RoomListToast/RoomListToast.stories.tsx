@@ -5,13 +5,13 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../../.storybook/preview";
 import React from "react";
 import { fn } from "storybook/test";
 
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { RoomListToast } from "./RoomListToast";
 
-const meta = {
+const meta = preview.meta({
     title: "Room List/RoomListToast",
     component: RoomListToast,
     tags: ["autodocs"],
@@ -28,7 +28,14 @@ const meta = {
     },
     decorators: [
         (Story) => (
-            <div style={{ position: "relative", width: "320px", height: "100px", backgroundColor: "grey" }}>
+            <div
+                style={{
+                    position: "relative",
+                    width: "320px",
+                    height: "100px",
+                    backgroundColor: "grey",
+                }}
+            >
                 <Story />
             </div>
         ),
@@ -39,21 +46,17 @@ const meta = {
             url: "https://www.figma.com/design/qurBlLqjf3mRNpyZ1ffamm/ER-213---Sections?node-id=1233-22137&t=ftTEpAma7PgRaaqB-4",
         },
     },
-} satisfies Meta<typeof RoomListToast>;
+});
+export const SectionCreated = meta.story();
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const SectionCreated: Story = {};
-
-export const ChatMoved: Story = {
+export const ChatMoved = meta.story({
     args: {
         type: "chat_moved",
     },
-};
+});
 
-export const UnreadActivity: Story = {
+export const UnreadActivity = meta.story({
     args: {
         type: "unread_activity",
     },
-};
+});

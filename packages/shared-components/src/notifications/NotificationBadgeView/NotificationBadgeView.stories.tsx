@@ -5,10 +5,9 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../.storybook/preview";
 import React, { type JSX } from "react";
 import { fn } from "storybook/test";
-
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useMockedViewModel } from "../../core/viewmodel";
 import { withViewDocs } from "../../../.storybook/withViewDocs";
 import {
@@ -29,7 +28,7 @@ const NotificationBadgeViewWrapperImpl = ({ onClick, ...snapshotProps }: Wrapper
 
 const NotificationBadgeViewWrapper = withViewDocs(NotificationBadgeViewWrapperImpl, NotificationBadgeView);
 
-const meta = {
+const meta = preview.meta({
     title: "Notifications/NotificationBadgeView",
     component: NotificationBadgeViewWrapper,
     tags: ["autodocs"],
@@ -46,53 +45,50 @@ const meta = {
         tabIndex: undefined,
         showUnsentTooltip: false,
     },
-} satisfies Meta<typeof NotificationBadgeViewWrapper>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Notification = meta.story();
 
-export const Notification: Story = {};
-
-export const Dot: Story = {
+export const Dot = meta.story({
     args: {
         badgeType: "dot",
         symbol: null,
         isNotification: true,
     },
-};
+});
 
-export const Highlight: Story = {
+export const Highlight = meta.story({
     args: {
         isHighlight: true,
         symbol: "!",
     },
-};
+});
 
-export const Knocked: Story = {
+export const Knocked = meta.story({
     args: {
         isKnocked: true,
         symbol: "!",
     },
-};
+});
 
-export const Clickable: Story = {
+export const Clickable = meta.story({
     args: {
         isClickable: true,
         ariaLabel: "Jump to first unread room",
         tabIndex: 0,
     },
-};
+});
 
-export const WithTooltip: Story = {
+export const WithTooltip = meta.story({
     args: {
         isHighlight: true,
         symbol: "!",
         showUnsentTooltip: true,
     },
-};
+});
 
-export const Hidden: Story = {
+export const Hidden = meta.story({
     args: {
         shouldRender: false,
     },
-};
+});

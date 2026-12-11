@@ -6,19 +6,16 @@
  */
 
 import { render, screen } from "@test-utils";
-import { composeStories } from "@storybook/react-vite";
 import React from "react";
 import userEvent from "@testing-library/user-event";
 import { fireEvent } from "@testing-library/dom";
 import { describe, it, vi, afterEach, expect } from "vitest";
 
-import * as stories from "./AudioPlayerView.stories.tsx";
+import { Default, NoMediaName, NoSize, HasError } from "./AudioPlayerView.stories.tsx";
 import { AudioPlayerView, type AudioPlayerViewActions, type AudioPlayerViewSnapshot } from "./AudioPlayerView";
 import { MockViewModel } from "../../../../../core/viewmodel/MockViewModel.ts";
 import { I18nContext } from "../../../../../core/i18n/i18nContext.ts";
 import { I18nApi } from "../../../../../core/i18n/I18nApi.ts";
-
-const { Default, NoMediaName, NoSize, HasError } = composeStories(stories);
 
 describe("AudioPlayerView", () => {
     afterEach(() => {
@@ -26,22 +23,22 @@ describe("AudioPlayerView", () => {
     });
 
     it("renders the audio player in default state", () => {
-        const { container } = render(<Default />);
+        const { container } = render(<Default.Component />);
         expect(container).toMatchSnapshot();
     });
 
     it("renders the audio player without media name", () => {
-        const { container } = render(<NoMediaName />);
+        const { container } = render(<NoMediaName.Component />);
         expect(container).toMatchSnapshot();
     });
 
     it("renders the audio player without size", () => {
-        const { container } = render(<NoSize />);
+        const { container } = render(<NoSize.Component />);
         expect(container).toMatchSnapshot();
     });
 
     it("renders the audio player in error state", () => {
-        const { container } = render(<HasError />);
+        const { container } = render(<HasError.Component />);
         expect(container).toMatchSnapshot();
     });
 

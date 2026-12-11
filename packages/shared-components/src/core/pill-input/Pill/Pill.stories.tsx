@@ -5,29 +5,34 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../../.storybook/preview";
 import React from "react";
 import { fn } from "storybook/test";
-
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Pill } from "./Pill";
 
-const meta = {
+const meta = preview.meta({
     title: "Core/Pill",
     component: Pill,
     tags: ["autodocs"],
     args: {
         label: "Pill",
-        children: <div style={{ width: 20, height: 20, borderRadius: "100%", backgroundColor: "#ccc" }} />,
+        children: (
+            <div
+                style={{
+                    width: 20,
+                    height: 20,
+                    borderRadius: "100%",
+                    backgroundColor: "#ccc",
+                }}
+            />
+        ),
         onClick: fn(),
     },
-} satisfies Meta<typeof Pill>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
-export const WithoutCloseButton: Story = {
+export const Default = meta.story();
+export const WithoutCloseButton = meta.story({
     args: {
         onClick: undefined,
     },
-};
+});

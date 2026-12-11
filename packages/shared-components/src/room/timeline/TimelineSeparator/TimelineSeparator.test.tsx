@@ -6,13 +6,10 @@
  */
 
 import { render } from "@test-utils";
-import { composeStories } from "@storybook/react-vite";
 import React from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import * as stories from "./TimelineSeparator.stories.tsx";
-
-const { Default, WithHtmlChild, WithoutChildren, WithDateEvent, WithLateEvent } = composeStories(stories);
+import { Default, WithHtmlChild, WithoutChildren, WithDateEvent, WithLateEvent } from "./TimelineSeparator.stories.tsx";
 
 describe("TimelineSeparator", () => {
     afterEach(() => {
@@ -21,27 +18,27 @@ describe("TimelineSeparator", () => {
 
     describe("Snapshot tests", () => {
         it("renders the timeline separator in default state", () => {
-            const { container } = render(<Default />);
+            const { container } = render(<Default.Component />);
             expect(container).toMatchSnapshot();
         });
 
         it("renders the timeline separator with HTML child", () => {
-            const { container } = render(<WithHtmlChild />);
+            const { container } = render(<WithHtmlChild.Component />);
             expect(container).toMatchSnapshot();
         });
 
         it("renders the timeline separator with date event", () => {
-            const { container } = render(<WithDateEvent />);
+            const { container } = render(<WithDateEvent.Component />);
             expect(container).toMatchSnapshot();
         });
 
         it("renders the timeline separator with late event", () => {
-            const { container } = render(<WithLateEvent />);
+            const { container } = render(<WithLateEvent.Component />);
             expect(container).toMatchSnapshot();
         });
 
         it("renders the timeline separator without children", () => {
-            const { container } = render(<WithoutChildren />);
+            const { container } = render(<WithoutChildren.Component />);
             expect(container).toMatchSnapshot();
         });
     });

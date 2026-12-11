@@ -8,35 +8,32 @@
 import React from "react";
 import { render } from "@test-utils";
 import { describe, it, expect } from "vitest";
-import { composeStories } from "@storybook/react-vite";
 
-import * as stories from "./Banner.stories.tsx";
-
-const { Default, Info, Success, WithAction, WithAvatarImage, Critical } = composeStories(stories);
+import { Default, Info, Success, WithAction, WithAvatarImage, Critical } from "./Banner.stories.tsx";
 
 describe("AvatarWithDetails", () => {
     it("renders a default banner", () => {
-        const { container } = render(<Default />);
+        const { container } = render(<Default.Component />);
         expect(container).toMatchSnapshot();
     });
     it("renders a info banner", () => {
-        const { container } = render(<Info />);
+        const { container } = render(<Info.Component />);
         expect(container).toMatchSnapshot();
     });
     it("renders a success banner", () => {
-        const { container } = render(<Success />);
+        const { container } = render(<Success.Component />);
         expect(container).toMatchSnapshot();
     });
     it("renders a critical banner", () => {
-        const { container } = render(<Critical />);
+        const { container } = render(<Critical.Component />);
         expect(container).toMatchSnapshot();
     });
     it("renders a banner with an action", () => {
-        const { container } = render(<WithAction />);
+        const { container } = render(<WithAction.Component />);
         expect(container).toMatchSnapshot();
     });
     it("renders a banner with an avatar iamge", () => {
-        const { container } = render(<WithAvatarImage />);
+        const { container } = render(<WithAvatarImage.Component />);
         expect(container).toMatchSnapshot();
     });
 });

@@ -5,14 +5,14 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
-import { type Meta, type StoryObj } from "@storybook/react-vite";
+import preview from "../../../.storybook/preview";
 import React from "react";
 import { fn } from "storybook/test";
 import { CheckIcon } from "@vector-im/compound-design-tokens/assets/web/icons";
 
 import { GenericToast } from "./GenericToast";
 
-const meta = {
+const meta = preview.meta({
     title: "Core/GenericToast",
     component: GenericToast,
     tags: ["autodocs"],
@@ -23,39 +23,36 @@ const meta = {
         secondaryLabel: "Reject",
         onSecondaryClick: fn(),
     },
-} satisfies Meta<typeof GenericToast>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const WithDetail: Story = {
+export const WithDetail = meta.story({
     args: {
         detail: "Some more detail about the toast.",
     },
-};
+});
 
-export const PrimaryOnly: Story = {
+export const PrimaryOnly = meta.story({
     args: {
         secondaryLabel: undefined,
         onSecondaryClick: undefined,
     },
-};
+});
 
-export const Destructive: Story = {
+export const Destructive = meta.story({
     args: {
         destructive: "secondary",
     },
-};
+});
 
-export const WithIcons: Story = {
+export const WithIcons = meta.story({
     args: {
         PrimaryIcon: CheckIcon,
     },
-};
+});
 
-export const WithLink: Story = {
+export const WithLink = meta.story({
     args: {
         description: (
             <span>
@@ -64,4 +61,4 @@ export const WithLink: Story = {
             </span>
         ),
     },
-};
+});

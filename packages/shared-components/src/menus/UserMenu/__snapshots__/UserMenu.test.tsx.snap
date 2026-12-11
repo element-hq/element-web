@@ -95,7 +95,9 @@ exports[`UserMenu > renders a button with a longer name 1`] = `
 `;
 
 exports[`UserMenu > renders a guest menu 1`] = `
-<body>
+<body
+  class="cpd-theme-light"
+>
   
   
 
@@ -148,7 +150,9 @@ exports[`UserMenu > renders a guest menu 1`] = `
 `;
 
 exports[`UserMenu > renders a menu 1`] = `
-<body>
+<body
+  class="cpd-theme-light"
+>
   
   
 
@@ -202,6 +206,7 @@ exports[`UserMenu > renders a menu 1`] = `
 
 exports[`UserMenu > renders a menu without an avatar 1`] = `
 <body
+  class="cpd-theme-light"
   data-scroll-locked="1"
   style="pointer-events: none;"
 >
@@ -290,6 +295,7 @@ exports[`UserMenu > renders a menu without an avatar 1`] = `
       <div
         class="_area_1vt8x_8 _content_3dqwm_39"
         role="none"
+        style="--cpd-menu-scroll-gap: 4px;"
       >
         <section
           class="UserMenu-module_profile UserMenu-module_profilePrimary"
@@ -666,6 +672,7 @@ exports[`UserMenu > renders a menu without an avatar 1`] = `
 
 exports[`UserMenu > renders an open menu 1`] = `
 <body
+  class="cpd-theme-light"
   data-scroll-locked="1"
   style="pointer-events: none;"
 >
@@ -754,6 +761,7 @@ exports[`UserMenu > renders an open menu 1`] = `
       <div
         class="_area_1vt8x_8 _content_3dqwm_39"
         role="none"
+        style="--cpd-menu-scroll-gap: 4px;"
       >
         <section
           class="UserMenu-module_profile UserMenu-module_profilePrimary"

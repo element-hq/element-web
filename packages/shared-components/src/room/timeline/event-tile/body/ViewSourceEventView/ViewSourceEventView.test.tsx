@@ -7,7 +7,6 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
-import { composeStories } from "@storybook/react-vite";
 import { fireEvent, render, screen } from "@test-utils";
 import React from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -19,9 +18,7 @@ import {
     type ViewSourceEventViewModel,
     type ViewSourceEventViewSnapshot,
 } from "./ViewSourceEventView";
-import * as stories from "./ViewSourceEventView.stories";
-
-const { Default, Expanded } = composeStories(stories);
+import { Default, Expanded } from "./ViewSourceEventView.stories";
 
 class TestViewSourceEventViewModel
     extends MockViewModel<ViewSourceEventViewSnapshot>
@@ -61,7 +58,7 @@ describe("ViewSourceEventView", () => {
     };
 
     it("renders the default story", () => {
-        const { container } = render(<Default />);
+        const { container } = render(<Default.Component />);
 
         expect(container).toMatchSnapshot();
         expect(screen.getByText('{ "type": m.room.message }')).toBeInTheDocument();
@@ -69,7 +66,7 @@ describe("ViewSourceEventView", () => {
     });
 
     it("renders the expanded story", () => {
-        const { container } = render(<Expanded />);
+        const { container } = render(<Expanded.Component />);
 
         expect(container).toMatchSnapshot();
         expect(screen.getByText(/"sender": "@alice:example\.org"/)).toBeInTheDocument();

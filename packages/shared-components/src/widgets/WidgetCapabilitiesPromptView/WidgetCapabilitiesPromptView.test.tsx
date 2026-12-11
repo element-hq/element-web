@@ -6,20 +6,17 @@
  */
 
 import { render, screen } from "@test-utils";
-import { composeStories } from "@storybook/react-vite";
 import React from "react";
 import userEvent from "@testing-library/user-event";
 import { describe, it, vi, afterEach, expect } from "vitest";
 
-import * as stories from "./WidgetCapabilitiesPromptView.stories";
+import { Default, SomeDeclined, NotRemembered } from "./WidgetCapabilitiesPromptView.stories";
 import {
     WidgetCapabilitiesPromptView,
     type WidgetCapabilitiesPromptViewActions,
     type WidgetCapabilitiesPromptViewSnapshot,
 } from "./WidgetCapabilitiesPromptView";
 import { MockViewModel } from "../../core/viewmodel/MockViewModel";
-
-const { Default, SomeDeclined, NotRemembered } = composeStories(stories);
 
 describe("WidgetCapabilitiesPromptView", () => {
     afterEach(() => {
@@ -28,17 +25,17 @@ describe("WidgetCapabilitiesPromptView", () => {
 
     describe("Storybook snapshots", () => {
         it("renders the default state", () => {
-            const { container } = render(<Default />);
+            const { container } = render(<Default.Component />);
             expect(container).toMatchSnapshot();
         });
 
         it("renders some capabilities declined", () => {
-            const { container } = render(<SomeDeclined />);
+            const { container } = render(<SomeDeclined.Component />);
             expect(container).toMatchSnapshot();
         });
 
         it("renders without remembering the selection", () => {
-            const { container } = render(<NotRemembered />);
+            const { container } = render(<NotRemembered.Component />);
             expect(container).toMatchSnapshot();
         });
     });

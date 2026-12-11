@@ -5,23 +5,20 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
-import { composeStories } from "@storybook/react-vite";
 import { render } from "@test-utils";
 import React from "react";
 import { describe, it, expect } from "vitest";
 
-import * as stories from "./RichList.stories";
-
-const { Default, Empty } = composeStories(stories);
+import { Default, Empty } from "./RichList.stories";
 
 describe("RichItem", () => {
     it("renders the list", () => {
-        const { container } = render(<Default />);
+        const { container } = render(<Default.Component />);
         expect(container).toMatchSnapshot();
     });
 
     it("renders the list with isEmpty=true", () => {
-        const { container } = render(<Empty />);
+        const { container } = render(<Empty.Component />);
         expect(container).toMatchSnapshot();
     });
 });

@@ -5,8 +5,8 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../../../../.storybook/preview";
 import React from "react";
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { DocumentIcon, ExpandIcon, DownloadIcon } from "@vector-im/compound-design-tokens/assets/web/icons";
 
 import { VideoPreviewTile } from "./MediaPreviewTile";
@@ -16,7 +16,7 @@ import { VideoPreviewTile } from "./MediaPreviewTile";
 import demoVideo from "../../../../../../static/videoPreviewDemo.webm?inline";
 import { prepareVideosForSnapshot } from "../../../../../../.storybook/prepareVideosForSnapshot";
 
-const meta = {
+const meta = preview.meta({
     title: "Room/Timeline/MediaPreviewGroupView/MediaPreviewTile/VideoPreviewTile",
     component: VideoPreviewTile,
     tags: ["autodocs"],
@@ -42,49 +42,45 @@ const meta = {
             url: "https://www.figma.com/design/sI9A2kV2K4xeiyqJsL7Ey3/Links-and-Files?node-id=728-8112",
         },
     },
-} satisfies Meta<typeof VideoPreviewTile>;
+});
 
-export default meta;
+export const Default = meta.story();
 
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
-
-export const Uncollapsed: Story = {
+export const Uncollapsed = meta.story({
     args: {
         videoSize: "full",
     },
-};
+});
 
-export const TallBanner: Story = {
+export const TallBanner = meta.story({
     args: {
         videoSize: "tallbanner",
     },
-};
+});
 
-export const ClickableUncollapsedVideo: Story = {
+export const ClickableUncollapsedVideo = meta.story({
     args: {
         videoSize: "full",
         videoOnClick: () => {
             return {};
         },
     },
-};
+});
 
-export const WithHeaderUrl: Story = {
+export const WithHeaderUrl = meta.story({
     args: {
         headerUrl: "https://example.com/holiday-clip.mp4",
     },
-};
+});
 
-export const ClickableVideo: Story = {
+export const ClickableVideo = meta.story({
     args: {
         videoOnClick: () => {},
     },
-};
+});
 
-export const NoButtons: Story = {
+export const NoButtons = meta.story({
     args: {
         buttons: [],
     },
-};
+});

@@ -6,35 +6,32 @@
  */
 
 import { render, screen } from "@test-utils";
-import { composeStories } from "@storybook/react-vite";
 import React from "react";
 import { describe, expect, it } from "vitest";
 
-import * as stories from "./NotificationBadgeView.stories";
-
-const { Notification, Dot, Knocked, Hidden } = composeStories(stories);
+import { Notification, Dot, Knocked, Hidden } from "./NotificationBadgeView.stories";
 
 describe("NotificationBadgeView", () => {
     it("renders the default notification badge", () => {
-        const { container } = render(<Notification />);
+        const { container } = render(<Notification.Component />);
 
         expect(container).toMatchSnapshot();
     });
 
     it("renders a dot badge", () => {
-        render(<Dot />);
+        render(<Dot.Component />);
 
         expect(screen.getByTestId("notification-badge")).toHaveAttribute("data-badge-type", "dot");
     });
 
     it("renders a knocked badge icon", () => {
-        render(<Knocked />);
+        render(<Knocked.Component />);
 
         expect(screen.getByLabelText("Request to join sent")).toBeInTheDocument();
     });
 
     it("does not render when hidden", () => {
-        const { container } = render(<Hidden />);
+        const { container } = render(<Hidden.Component />);
 
         expect(container.firstChild).toBeNull();
     });

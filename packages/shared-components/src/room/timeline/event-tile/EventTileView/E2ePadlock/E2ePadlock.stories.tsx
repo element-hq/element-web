@@ -5,10 +5,10 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "../../../../../../.storybook/preview";
 import { E2ePadlock, E2ePadlockIcon } from "./E2ePadlock";
 
-const meta = {
+const meta = preview.meta({
     title: "Timeline/Timeline Event/E2ePadlock",
     component: E2ePadlock,
     tags: ["autodocs"],
@@ -23,23 +23,20 @@ const meta = {
         title: "The authenticity of this message could not be guaranteed",
         className: "",
     },
-} satisfies Meta<typeof E2ePadlock>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Normal = meta.story();
 
-export const Normal: Story = {};
-
-export const Warning: Story = {
+export const Warning = meta.story({
     args: {
         icon: E2ePadlockIcon.Warning,
         title: "This message was sent unencrypted",
     },
-};
+});
 
-export const DecryptionFailure: Story = {
+export const DecryptionFailure = meta.story({
     args: {
         icon: E2ePadlockIcon.DecryptionFailure,
         title: "Unable to decrypt message",
     },
-};
+});

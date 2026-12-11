@@ -5,20 +5,28 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../../.storybook/preview";
 import React from "react";
 import { fn } from "storybook/test";
-
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { RichItem } from "./RichItem";
 
 const currentTimestamp = new Date("2025-03-09T12:00:00Z").getTime();
 
-const meta = {
+const meta = preview.meta({
     title: "Core/RichItem",
     component: RichItem,
     tags: ["autodocs"],
     args: {
-        avatar: <div style={{ width: 32, height: 32, backgroundColor: "#ccc", borderRadius: "50%" }} />,
+        avatar: (
+            <div
+                style={{
+                    width: 32,
+                    height: 32,
+                    backgroundColor: "#ccc",
+                    borderRadius: "50%",
+                }}
+            />
+        ),
         title: "Rich Item Title",
         description: "This is a description of the rich item.",
         timestamp: currentTimestamp,
@@ -37,34 +45,31 @@ const meta = {
             <RichItem {...args} />
         </ul>
     ),
-} satisfies Meta<typeof RichItem>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const Selected: Story = {
+export const Selected = meta.story({
     args: {
         selected: true,
     },
-};
+});
 
-export const WithoutTimestamp: Story = {
+export const WithoutTimestamp = meta.story({
     args: {
         timestamp: undefined,
     },
-};
+});
 
-export const Hover: Story = {
+export const Hover = meta.story({
     parameters: { pseudo: { hover: true } },
-};
+});
 
-export const Separator: Story = {
+export const Separator = meta.story({
     render: (args) => (
         <ul role="listbox" style={{ all: "unset", listStyle: "none" }}>
             <RichItem {...args} />
             <RichItem {...args} />
         </ul>
     ),
-};
+});

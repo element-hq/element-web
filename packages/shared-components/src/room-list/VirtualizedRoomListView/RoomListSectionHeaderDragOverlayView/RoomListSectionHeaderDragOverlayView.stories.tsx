@@ -5,10 +5,10 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../../.storybook/preview";
 import React, { type JSX } from "react";
 import { fn } from "storybook/test";
 
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
     type RoomListSectionHeaderViewSnapshot,
     type RoomListSectionHeaderActions,
@@ -25,7 +25,11 @@ const RoomListSectionHeaderDragOverlayWrapperImpl = ({
     removeSection,
     ...rest
 }: RoomListSectionHeaderDragOverlayProps): JSX.Element => {
-    const vm = useMockedViewModel(rest, { onClick, editSection, removeSection });
+    const vm = useMockedViewModel(rest, {
+        onClick,
+        editSection,
+        removeSection,
+    });
     return <RoomListSectionHeaderDragOverlayView vm={vm} />;
 };
 const RoomListSectionHeaderDragOverlayWrapper = withViewDocs(
@@ -33,7 +37,7 @@ const RoomListSectionHeaderDragOverlayWrapper = withViewDocs(
     RoomListSectionHeaderDragOverlayView,
 );
 
-const meta = {
+const meta = preview.meta({
     title: "Room List/RoomListSectionHeaderDragOverlayView",
     component: RoomListSectionHeaderDragOverlayWrapper,
     tags: ["autodocs"],
@@ -56,9 +60,5 @@ const meta = {
         editSection: fn(),
         removeSection: fn(),
     },
-} satisfies Meta<typeof RoomListSectionHeaderDragOverlayWrapper>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
+});
+export const Default = meta.story();

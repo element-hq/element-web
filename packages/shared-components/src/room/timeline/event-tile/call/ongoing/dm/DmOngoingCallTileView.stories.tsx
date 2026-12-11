@@ -5,9 +5,8 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../../../../../.storybook/preview";
 import React from "react";
-
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type DmOngoingCallTileViewSnapshot, DmOngoingCallTileView } from "./DmOngoingCallTileView";
 import { MockViewModel, useMockedViewModel } from "../../../../../../core/viewmodel";
 import { withViewDocs } from "../../../../../../../.storybook/withViewDocs";
@@ -27,7 +26,7 @@ const DmOngoingCallTileViewWrapperImpl = ({
 
 const DmOngoingCallTileViewWrapper = withViewDocs(DmOngoingCallTileViewWrapperImpl, DmOngoingCallTileView);
 
-const meta = {
+const meta = preview.meta({
     title: "Timeline/Timeline Event/Call/Ongoing/DmOngoingCallTileView",
     component: DmOngoingCallTileViewWrapper,
     tags: ["autodocs"],
@@ -48,7 +47,11 @@ const meta = {
         isJoinable: true,
         isJoined: false,
         join: () => {},
-        memberAvatarViewModel: new MockMemberAvatarViewModel({ id: "@bob:m.org", name: "Bob", url: profileLink1 }),
+        memberAvatarViewModel: new MockMemberAvatarViewModel({
+            id: "@bob:m.org",
+            name: "Bob",
+            url: profileLink1,
+        }),
         facePileViewModel: new MockFacePileViewModel([
             { id: "@bob:m.org", name: "Bob", url: profileLink1 },
             { id: "@riley:m.org", name: "Riley", url: profileLink2 },
@@ -65,54 +68,50 @@ const meta = {
             mask: [".duration"],
         },
     },
-} satisfies Meta<typeof DmOngoingCallTileViewWrapper>;
+});
 
-export default meta;
+export const Default = meta.story();
 
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
-
-export const IncomingVoiceCall: Story = {
+export const IncomingVoiceCall = meta.story({
     args: {
         callDirection: CallDirection.Incoming,
         callType: CallType.Voice,
     },
-};
+});
 
-export const IncomingVideoCall: Story = {
+export const IncomingVideoCall = meta.story({
     args: {
         callDirection: CallDirection.Incoming,
         callType: CallType.Video,
     },
-};
+});
 
-export const OutgoingVoiceCall: Story = {
+export const OutgoingVoiceCall = meta.story({
     args: {
         callDirection: CallDirection.Outgoing,
         callType: CallType.Voice,
     },
-};
+});
 
-export const OutgoingVideoCall: Story = {
+export const OutgoingVideoCall = meta.story({
     args: {
         callDirection: CallDirection.Outgoing,
         callType: CallType.Video,
     },
-};
+});
 
-export const VoiceCallInProgress: Story = {
+export const VoiceCallInProgress = meta.story({
     args: {
         callType: CallType.Voice,
         isJoined: true,
         callHasOtherParticipants: true,
     },
-};
+});
 
-export const VideoCallInProgress: Story = {
+export const VideoCallInProgress = meta.story({
     args: {
         callType: CallType.Video,
         isJoined: true,
         callHasOtherParticipants: true,
     },
-};
+});

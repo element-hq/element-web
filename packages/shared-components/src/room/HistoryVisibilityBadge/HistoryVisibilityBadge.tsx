@@ -15,13 +15,14 @@ import {
 
 import { _t } from "../../core/i18n/i18n";
 
-interface Props {
+/** Props for {@link HistoryVisibilityBadge}. */
+export interface HistoryVisibilityBadgeProps {
     /** The history visibility of the room, according to the room state. */
     historyVisibility: "invited" | "joined" | "shared" | "world_readable";
 }
 
 /** A badge showing the history visibility of a room. */
-export function HistoryVisibilityBadge({ historyVisibility }: Props): JSX.Element | null {
+export function HistoryVisibilityBadge({ historyVisibility }: HistoryVisibilityBadgeProps): JSX.Element | null {
     const iconProps = {
         color: "var(--cpd-color-icon-info-primary)",
         width: "1rem", // 16px at the default font size, per the design

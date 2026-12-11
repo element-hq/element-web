@@ -5,7 +5,7 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
-import { type Meta, type StoryFn } from "@storybook/react-vite";
+import preview from "../../../.storybook/preview";
 import React, { type FC, type JSX, type ReactNode } from "react";
 
 import { useMockedViewModel } from "../../core/viewmodel";
@@ -27,7 +27,14 @@ const PersistedElementMock: FC<{ children: ReactNode }> = ({ children }) => <>{c
 
 /** Stands in for Element Call, which cannot be loaded outside Element Web. */
 const ElementCallMock: FC = () => (
-    <div style={{ height: "100%", minHeight: 240, backgroundColor: "grey", borderRadius: "8px" }} />
+    <div
+        style={{
+            height: "100%",
+            minHeight: 240,
+            backgroundColor: "grey",
+            borderRadius: "8px",
+        }}
+    />
 );
 
 const ElementCallAppTileViewWrapperImpl = ({
@@ -47,7 +54,7 @@ const ElementCallAppTileViewWrapper = withViewDocs(ElementCallAppTileViewWrapper
  * it puts in the snapshot, and stories load none of that CSS. These stories therefore show the
  * structure and the injected components, not the tile's final box.
  */
-export default {
+const meta = preview.meta({
     title: "Room/ElementCallAppTileView",
     component: ElementCallAppTileViewWrapper,
     // No visual snapshots: the tile's box is styled entirely by the application's CSS, which stories
@@ -62,34 +69,40 @@ export default {
         PersistedElement: PersistedElementMock,
         ElementCall: ElementCallMock,
     },
-} satisfies Meta<typeof ElementCallAppTileViewWrapper>;
-
-const Template: StoryFn<typeof ElementCallAppTileViewWrapper> = (args) => <ElementCallAppTileViewWrapper {...args} />;
+});
 
 /**
  * The call in its persisted root, with no class names: the tile's box is left entirely to the application.
  */
-export const Default = Template.bind({});
-Default.args = {};
+export const Default = meta.story({
+    args: {},
+});
 
 /**
  * The application's class names on the tile's elements, for its containers to style the tile by.
  */
-export const WithClassNames = Template.bind({});
-WithClassNames.args = {
-    classNames: { root: "tile", persistedWrapper: "persistedWrapper", body: "body" },
-};
+export const WithClassNames = meta.story({
+    args: {
+        classNames: {
+            root: "tile",
+            persistedWrapper: "persistedWrapper",
+            body: "body",
+        },
+    },
+});
 
 /**
  * An overlay rendered over the call, inside the persisted root.
  */
-export const WithOverlay = Template.bind({});
-WithOverlay.args = {
-    overlay: <div data-testid="overlay">Overlay</div>,
-};
+export const WithOverlay = meta.story({
+    args: {
+        overlay: <div data-testid="overlay">Overlay</div>,
+    },
+});
 
 /**
  * There is no Element Call in this room: the tile renders nothing at all.
  */
-export const Hidden = Template.bind({});
-Hidden.args = { hidden: true };
+export const Hidden = meta.story({
+    args: { hidden: true },
+});

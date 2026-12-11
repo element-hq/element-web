@@ -6,13 +6,19 @@
  */
 
 import React from "react";
-import { composeStories } from "@storybook/react-vite";
 import { fireEvent, render, screen } from "@test-utils";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
 import { MockViewModel } from "../../../../../core/viewmodel/MockViewModel";
-import * as stories from "./ImageBodyView.stories";
+import {
+    Default,
+    Hidden,
+    LoadingWithSpinner,
+    LoadingWithBlurhash,
+    AnimatedPreview,
+    ErrorState,
+} from "./ImageBodyView.stories";
 import {
     ImageBodyView,
     ImageBodyViewPlaceholder,
@@ -20,9 +26,6 @@ import {
     type ImageBodyViewActions,
     type ImageBodyViewSnapshot,
 } from "./ImageBodyView";
-
-const { Default, Hidden, LoadingWithSpinner, LoadingWithBlurhash, AnimatedPreview, ErrorState } =
-    composeStories(stories);
 
 class TestImageBodyViewModel extends MockViewModel<ImageBodyViewSnapshot> implements ImageBodyViewActions {
     public onLinkClick?: ImageBodyViewActions["onLinkClick"];
@@ -48,7 +51,7 @@ describe("ImageBodyView", () => {
         ["animated-preview", AnimatedPreview],
         ["error", ErrorState],
     ])("matches snapshot for %s story", (_name, Story) => {
-        const { container } = render(<Story />);
+        const { container } = render(<Story.Component />);
         expect(container).toMatchSnapshot();
     });
 

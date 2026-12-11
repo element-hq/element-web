@@ -5,10 +5,10 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../.storybook/preview";
 import React, { type JSX } from "react";
 import { expect, fn, waitFor } from "storybook/test";
 
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { FilterId } from "../RoomListPrimaryFilters";
 import { RoomListView, type RoomListViewSnapshot, type RoomListViewActions } from "./RoomListView";
 import type { Room } from "../VirtualizedRoomListView/RoomListItemWrapper/RoomListItemView";
@@ -69,7 +69,7 @@ const RoomListViewWrapperImpl = ({
 };
 const RoomListViewWrapper = withViewDocs(RoomListViewWrapperImpl, RoomListView);
 
-const meta = {
+const meta = preview.meta({
     title: "Room List/RoomListView",
     component: RoomListViewWrapper,
     tags: ["autodocs"],
@@ -131,39 +131,35 @@ const meta = {
             url: "https://www.figma.com/design/vlmt46QDdE4dgXDiyBJXqp/ER-33-Left-Panel?node-id=2925-19126",
         },
     },
-} satisfies Meta<typeof RoomListViewWrapper>;
+});
+export const Default = meta.story();
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
-
-export const Section: Story = {
+export const Section = meta.story({
     args: {
         isFlatList: false,
     },
-};
+});
 
-export const Loading: Story = {
+export const Loading = meta.story({
     args: {
         isLoadingRooms: true,
     },
-};
+});
 
-export const Empty: Story = {
+export const Empty = meta.story({
     args: {
         isRoomListEmpty: true,
     },
-};
+});
 
-export const EmptyWithoutCreatePermission: Story = {
+export const EmptyWithoutCreatePermission = meta.story({
     args: {
         isRoomListEmpty: true,
         canCreateRoom: false,
     },
-};
+});
 
-export const WithActiveFilter: Story = {
+export const WithActiveFilter = meta.story({
     args: {
         filterIds: ["unread", "people", "rooms"],
         activeFilterId: "people",
@@ -173,9 +169,9 @@ export const WithActiveFilter: Story = {
             filterKeys: ["people"],
         },
     },
-};
+});
 
-export const WithSelection: Story = {
+export const WithSelection = meta.story({
     args: {
         roomListState: {
             activeRoomIndex: 0,
@@ -183,92 +179,92 @@ export const WithSelection: Story = {
             filterKeys: undefined,
         },
     },
-};
+});
 
-export const EmptyPeopleFilter: Story = {
+export const EmptyPeopleFilter = meta.story({
     args: {
         isRoomListEmpty: true,
         filterIds: ["people", "rooms"],
         activeFilterId: "people",
     },
-};
+});
 
-export const EmptyRoomsFilter: Story = {
+export const EmptyRoomsFilter = meta.story({
     args: {
         isRoomListEmpty: true,
         filterIds: ["rooms", "people"],
         activeFilterId: "rooms",
     },
-};
+});
 
-export const EmptyUnreadFilter: Story = {
+export const EmptyUnreadFilter = meta.story({
     args: {
         isRoomListEmpty: true,
         filterIds: ["unread", "people"],
         activeFilterId: "unread",
     },
-};
+});
 
-export const EmptyInvitesFilter: Story = {
+export const EmptyInvitesFilter = meta.story({
     args: {
         isRoomListEmpty: true,
         filterIds: ["invites", "people"],
         activeFilterId: "invites",
     },
-};
+});
 
-export const EmptyMentionsFilter: Story = {
+export const EmptyMentionsFilter = meta.story({
     args: {
         isRoomListEmpty: true,
 
         filterIds: ["mentions", "people"],
         activeFilterId: "mentions",
     },
-};
+});
 
-export const SmallFlatList: Story = {
+export const SmallFlatList = meta.story({
     args: {
         sections: mockSmallListSections,
     },
-};
+});
 
-export const LargeFlatList: Story = {
+export const LargeFlatList = meta.story({
     args: {
         sections: mockLargeListSections,
         getRoomItemViewModel: createGetRoomItemViewModel(mockLargeListRoomIds),
         getSectionHeaderViewModel: createGetSectionHeaderViewModel(mockLargeListSections.map((section) => section.id)),
     },
-};
+});
 
-export const SmallSectionList: Story = {
+export const SmallSectionList = meta.story({
     args: {
         isFlatList: false,
         sections: mockSmallListSections,
     },
-};
+});
 
-export const LargeSectionList: Story = {
+export const LargeSectionList = meta.story({
     args: {
         isFlatList: false,
         sections: mockLargeListSections,
         getRoomItemViewModel: createGetRoomItemViewModel(mockLargeListRoomIds),
         getSectionHeaderViewModel: createGetSectionHeaderViewModel(mockLargeListSections.map((section) => section.id)),
     },
-};
+});
 
-export const Toast: Story = {
+export const Toast = meta.story({
     args: {
         toast: "section_created",
     },
-};
+});
 
-export const UnreadActivityBelow: Story = {
+export const UnreadActivityBelow = meta.story({
     args: {
         toast: "unread_activity",
     },
-};
+});
 
-export const ToastOverStickySection: Story = {
+export const ToastOverStickySection = meta.story({
     tags: ["autodocs", "!snapshot"],
     args: {
         isFlatList: false,
@@ -276,17 +272,23 @@ export const ToastOverStickySection: Story = {
     },
     play: async ({ canvas, canvasElement }) => {
         // Wait for the virtualized list to mount its rows before scrolling.
-        await canvas.findByRole("button", { name: "Toggle Favourites section" });
+        await canvas.findByRole("button", {
+            name: "Toggle Favourites section",
+        });
         const scroller = canvasElement.querySelector<HTMLElement>('[role="treegrid"]')!;
 
         // Scroll to the end of the list so the last section header ("Low-priority") gets mounted.
         scroller.scrollTop = scroller.scrollHeight;
-        await canvas.findByRole("button", { name: "Toggle Low-priority section" });
+        await canvas.findByRole("button", {
+            name: "Toggle Low-priority section",
+        });
 
         // Scroll until the header row sits just above the bottom edge of the viewport, overlapping the toast.
         const bottomOffset = 28;
         await waitFor(() => {
-            const header = canvas.getByRole("button", { name: "Toggle Low-priority section" });
+            const header = canvas.getByRole("button", {
+                name: "Toggle Low-priority section",
+            });
             const gap = scroller.getBoundingClientRect().bottom - header.getBoundingClientRect().bottom;
             if (Math.abs(gap - bottomOffset) > 1) {
                 scroller.scrollTop -= gap - bottomOffset;
@@ -296,4 +298,4 @@ export const ToastOverStickySection: Story = {
 
         await expect(canvasElement).toMatchImageSnapshot();
     },
-};
+});

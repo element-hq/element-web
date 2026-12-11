@@ -5,7 +5,6 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
-import { composeStories } from "@storybook/react-vite";
 import { render, screen } from "@test-utils";
 import React, { type MouseEventHandler } from "react";
 import userEvent from "@testing-library/user-event";
@@ -18,23 +17,21 @@ import {
     type ReactionsRowViewModel,
     type ReactionsRowViewSnapshot,
 } from "./ReactionsRowView";
-import * as stories from "./ReactionsRow.stories";
-
-const { Default, WithShowAllButton, Hidden } = composeStories(stories);
+import { Default, WithShowAllButton, Hidden } from "./ReactionsRow.stories";
 
 describe("ReactionsRowView", () => {
     it("renders the default reactions row", () => {
-        const { container } = render(<Default />);
+        const { container } = render(<Default.Component />);
         expect(container).toMatchSnapshot();
     });
 
     it("renders the row with a show-all button", () => {
-        const { container } = render(<WithShowAllButton />);
+        const { container } = render(<WithShowAllButton.Component />);
         expect(container).toMatchSnapshot();
     });
 
     it("does not render the row when hidden", () => {
-        render(<Hidden />);
+        render(<Hidden.Component />);
         expect(screen.queryByRole("toolbar")).not.toBeInTheDocument();
     });
 

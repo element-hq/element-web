@@ -5,20 +5,17 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
-import { composeStories } from "@storybook/react-vite";
 import { render, screen } from "@test-utils";
 import React from "react";
 import { describe, expect, it } from "vitest";
 
 import { MockViewModel } from "../../../../../core/viewmodel";
 import { MJitsiWidgetEventView } from "./MJitsiWidgetEventView";
-import * as stories from "./MJitsiWidgetEventView.stories";
-
-const { Started, Updated, Ended, Hidden, WithTimestamp } = composeStories(stories);
+import { Started, Updated, Ended, Hidden, WithTimestamp } from "./MJitsiWidgetEventView.stories";
 
 describe("MJitsiWidgetEventView", () => {
     it("renders the Started story", () => {
-        const { container } = render(<Started />);
+        const { container } = render(<Started.Component />);
 
         expect(container).toMatchSnapshot();
         expect(screen.getByText("Video conference started by Alice")).toBeInTheDocument();
@@ -26,7 +23,7 @@ describe("MJitsiWidgetEventView", () => {
     });
 
     it("renders the Updated story", () => {
-        const { container } = render(<Updated />);
+        const { container } = render(<Updated.Component />);
 
         expect(container).toMatchSnapshot();
         expect(screen.getByText("Video conference updated by Alice")).toBeInTheDocument();
@@ -34,7 +31,7 @@ describe("MJitsiWidgetEventView", () => {
     });
 
     it("renders the Ended story without a subtitle", () => {
-        const { container } = render(<Ended />);
+        const { container } = render(<Ended.Component />);
 
         expect(container).toMatchSnapshot();
         expect(screen.getByText("Video conference ended by Alice")).toBeInTheDocument();
@@ -42,14 +39,14 @@ describe("MJitsiWidgetEventView", () => {
     });
 
     it("renders nothing when hidden", () => {
-        const { container } = render(<Hidden />);
+        const { container } = render(<Hidden.Component />);
 
         expect(container).toMatchSnapshot();
         expect(screen.queryByText(/Video conference/)).not.toBeInTheDocument();
     });
 
     it("renders a timestamp", () => {
-        const { container } = render(<WithTimestamp />);
+        const { container } = render(<WithTimestamp.Component />);
 
         expect(container).toMatchSnapshot();
         expect(screen.getByText("14:56")).toBeInTheDocument();

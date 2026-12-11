@@ -7,23 +7,20 @@
 
 import React from "react";
 import { render } from "@test-utils";
-import { composeStories } from "@storybook/react-vite";
 import userEvent from "@testing-library/user-event";
 import { describe, it, vi, expect } from "vitest";
 import { getByTestId } from "storybook/test";
 
-import * as stories from "./WidgetPipView.stories.tsx";
-
-const { Default } = composeStories(stories);
+import { Default } from "./WidgetPipView.stories.tsx";
 
 describe("WidgetPipView", () => {
     it("renders", () => {
-        const { container } = render(<Default />);
+        const { container } = render(<Default.Component />);
         expect(container).toMatchSnapshot();
     });
     it("detects back click action", async () => {
         const onBackClick = vi.fn();
-        const { container, getByRole } = render(<Default onBackClick={onBackClick} />);
+        const { container, getByRole } = render(<Default.Component onBackClick={onBackClick} />);
         expect(container).toMatchSnapshot();
 
         const button = getByRole("button", { name: "Back" });
@@ -32,7 +29,7 @@ describe("WidgetPipView", () => {
     });
     it("detects double click triggers back", async () => {
         const onBackClick = vi.fn();
-        const { container } = render(<Default onStartMoving={onBackClick} />);
+        const { container } = render(<Default.Component onStartMoving={onBackClick} />);
         expect(container).toMatchSnapshot();
 
         const pipContainer = getByTestId(container, "widget-pip-container");
@@ -41,7 +38,7 @@ describe("WidgetPipView", () => {
     });
     it("detects on mouse down for drag", async () => {
         const onStartMoving = vi.fn();
-        const { container } = render(<Default onStartMoving={onStartMoving} />);
+        const { container } = render(<Default.Component onStartMoving={onStartMoving} />);
         expect(container).toMatchSnapshot();
 
         const pipContainer = getByTestId(container, "widget-pip-container");

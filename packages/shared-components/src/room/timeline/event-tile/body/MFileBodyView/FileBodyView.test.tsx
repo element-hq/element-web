@@ -6,7 +6,6 @@
  */
 
 import React, { type MouseEvent } from "react";
-import { composeStories } from "@storybook/react-vite";
 import { fireEvent, render, screen } from "@test-utils";
 import { describe, it, expect, vi } from "vitest";
 
@@ -14,14 +13,7 @@ import { FileBodyView, FileBodyViewState, type FileBodyViewActions, type FileBod
 import { MockViewModel } from "../../../../../core/viewmodel/MockViewModel";
 import { I18nApi } from "../../../../../index";
 import { I18nContext } from "../../../../../core/i18n/i18nContext";
-import * as stories from "./FileBodyView.stories";
-
-const renderWithI18n = (ui: React.ReactElement): ReturnType<typeof render> =>
-    render(ui, {
-        wrapper: ({ children }) => <I18nContext.Provider value={new I18nApi()}>{children}</I18nContext.Provider>,
-    });
-
-const {
+import {
     Default,
     Export,
     Invalid,
@@ -34,7 +26,12 @@ const {
     LongFilenameDownload,
     OpenableInfo,
     OpenableLongFilenameInfo,
-} = composeStories(stories);
+} from "./FileBodyView.stories";
+
+const renderWithI18n = (ui: React.ReactElement): ReturnType<typeof render> =>
+    render(ui, {
+        wrapper: ({ children }) => <I18nContext.Provider value={new I18nApi()}>{children}</I18nContext.Provider>,
+    });
 
 const defaultSnapshot: FileBodyViewSnapshot = {
     state: FileBodyViewState.UNENCRYPTED,
@@ -73,7 +70,7 @@ describe("FileBodyView", () => {
         ["openable-info", OpenableInfo],
         ["openable-long-filename-info", OpenableLongFilenameInfo],
     ])("matches snapshot for %s story", (_name, Story) => {
-        const { container } = renderWithI18n(<Story />);
+        const { container } = renderWithI18n(<Story.Component />);
         expect(container).toMatchSnapshot();
     });
 

@@ -5,51 +5,48 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
-import { composeStories } from "@storybook/react-vite";
 import { describe, expect, it } from "vitest";
 import React from "react";
 import { render } from "@test-utils";
 
-import * as Stories from "./DmOngoingCallTileView.stories";
-
-const {
+import {
     IncomingVideoCall,
     IncomingVoiceCall,
     OutgoingVideoCall,
     OutgoingVoiceCall,
     VideoCallInProgress,
     VoiceCallInProgress,
-} = composeStories(Stories);
+} from "./DmOngoingCallTileView.stories";
 
 describe("DmOngoingCallTileView", () => {
     describe("renders the tile", () => {
         it("IncomingVideoCall", () => {
-            const { container } = render(<IncomingVideoCall />);
+            const { container } = render(<IncomingVideoCall.Component />);
             expect(container).toMatchSnapshot();
         });
 
         it("IncomingVoiceCall", () => {
-            const { container } = render(<IncomingVoiceCall />);
+            const { container } = render(<IncomingVoiceCall.Component />);
             expect(container).toMatchSnapshot();
         });
 
         it("OutgoingVideoCall", () => {
-            const { container } = render(<OutgoingVideoCall />);
+            const { container } = render(<OutgoingVideoCall.Component />);
             expect(container).toMatchSnapshot();
         });
 
         it("OutgoingVoiceCall", () => {
-            const { container } = render(<OutgoingVoiceCall />);
+            const { container } = render(<OutgoingVoiceCall.Component />);
             expect(container).toMatchSnapshot();
         });
 
         it("VoiceCallInProgress", () => {
-            const { container } = render(<VoiceCallInProgress />);
+            const { container } = render(<VoiceCallInProgress.Component />);
             expect(container).toMatchSnapshot();
         });
 
         it("VideoCallInProgress", () => {
-            const { container } = render(<VideoCallInProgress />);
+            const { container } = render(<VideoCallInProgress.Component />);
             expect(container).toMatchSnapshot();
         });
     });

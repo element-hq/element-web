@@ -5,9 +5,8 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../../../../../.storybook/preview";
 import React from "react";
-
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type RoomOngoingCallTileViewSnapshot, RoomOngoingCallTileView } from "./RoomOngoingCallTileView";
 import { MockViewModel, useMockedViewModel } from "../../../../../../core/viewmodel";
 import { withViewDocs } from "../../../../../../../.storybook/withViewDocs";
@@ -28,7 +27,7 @@ const RoomOngoingCallTileViewWrapperImpl = ({
 
 const RoomOngoingCallTileViewWrapper = withViewDocs(RoomOngoingCallTileViewWrapperImpl, RoomOngoingCallTileView);
 
-const meta = {
+const meta = preview.meta({
     title: "Timeline/Timeline Event/Call/Ongoing/RoomOngoingCallTileView",
     component: RoomOngoingCallTileViewWrapper,
     tags: ["autodocs"],
@@ -51,7 +50,11 @@ const meta = {
         isJoinable: true,
         isJoined: false,
         join: () => {},
-        memberAvatarViewModel: new MockMemberAvatarViewModel({ id: "@bob:m.org", name: "Bob", url: profileLink1 }),
+        memberAvatarViewModel: new MockMemberAvatarViewModel({
+            id: "@bob:m.org",
+            name: "Bob",
+            url: profileLink1,
+        }),
         facePileViewModel: new MockFacePileViewModel([
             { id: "@bob:m.org", name: "Bob", url: profileLink1 },
             { id: "@riley:m.org", name: "Riley", url: profileLink2 },
@@ -69,29 +72,25 @@ const meta = {
             url: "https://www.figma.com/design/rTaQE2nIUSLav4Tg3nozq7/Compound-Web-Components?node-id=11217-3901&t=OvT1LOc5wH4kXt0a-4",
         },
     },
-} satisfies Meta<typeof RoomOngoingCallTileViewWrapper>;
+});
 
-export default meta;
+export const Default = meta.story();
 
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
-
-export const RoomCallWithoutOtherParticipants: Story = {
+export const RoomCallWithoutOtherParticipants = meta.story({
     args: {
         callHasOtherParticipants: false,
         totalParticipants: 1,
     },
-};
+});
 
-export const RoomCallIgnored: Story = {
+export const RoomCallIgnored = meta.story({
     args: {
         isCallIgnored: true,
     },
-};
+});
 
-export const RoomCallJoined: Story = {
+export const RoomCallJoined = meta.story({
     args: {
         isJoined: true,
     },
-};
+});

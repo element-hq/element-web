@@ -5,20 +5,17 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
-import { composeStories } from "@storybook/react-vite";
 import { render, screen } from "@test-utils";
 import React from "react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
 import { HiddenMediaPlaceholder } from "./HiddenMediaPlaceholder";
-import * as stories from "./HiddenMediaPlaceholder.stories";
-
-const { Default } = composeStories(stories);
+import { Default } from "./HiddenMediaPlaceholder.stories";
 
 describe("HiddenMediaPlaceholder", () => {
     it("renders the default story", () => {
-        const { container } = render(<Default />);
+        const { container } = render(<Default.Component />);
 
         expect(container).toMatchSnapshot();
         expect(screen.getByRole("button", { name: "Show image" })).toBeInTheDocument();

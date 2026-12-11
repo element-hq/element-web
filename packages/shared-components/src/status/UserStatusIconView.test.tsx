@@ -5,29 +5,26 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
-import { composeStories } from "@storybook/react-vite";
 import React from "react";
 import { describe, expect, it } from "vitest";
 import userEvent from "@testing-library/user-event";
 import { render, screen, waitFor } from "@test-utils";
 
-import * as stories from "./UserStatusIconView.stories";
-
-const { Default, NoStatus } = composeStories(stories);
+import { Default, NoStatus } from "./UserStatusIconView.stories";
 
 describe("UserStatusIconView", () => {
     it("renders nothing when the user has no status", () => {
-        const { container } = render(<NoStatus />);
+        const { container } = render(<NoStatus.Component />);
         expect(container).toBeEmptyDOMElement();
     });
 
     it("renders the status emoji", () => {
-        render(<Default />);
+        render(<Default.Component />);
         expect(screen.getByText("🐎")).toBeInTheDocument();
     });
 
     it("shows the status text in a tooltip on hover", async () => {
-        render(<Default />);
+        render(<Default.Component />);
 
         await userEvent.hover(screen.getByText("🐎"));
         await waitFor(() => {

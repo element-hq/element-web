@@ -5,7 +5,7 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
-import { type Meta, type StoryObj } from "@storybook/react-vite";
+import preview from "../../.storybook/preview";
 import React, { type JSX } from "react";
 import { fn } from "storybook/test";
 
@@ -27,7 +27,7 @@ const SetStatusViewWrapperImpl = ({
 
 const SetStatusViewWrapper = withViewDocs(SetStatusViewWrapperImpl, SetStatusView);
 
-const meta = {
+const meta = preview.meta({
     title: "Status/SetStatusView",
     component: SetStatusViewWrapper,
     tags: ["autodocs"],
@@ -35,24 +35,21 @@ const meta = {
         setStatus: fn(),
         clearStatus: fn(),
     },
-} satisfies Meta<typeof SetStatusViewWrapper>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const NoStatus = meta.story();
 
-export const NoStatus: Story = {};
-
-export const WithStatus: Story = {
+export const WithStatus = meta.story({
     args: {
         userStatus: { emoji: "🦩", text: "Flamboyant" },
     },
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
     args: {
         disabled: true,
     },
-};
+});
 
 // Rules needed for any story where the menu is open.
 const MENU_OPEN_A11Y_RULES = [
@@ -68,7 +65,7 @@ const MENU_OPEN_A11Y_RULES = [
     },
 ];
 
-export const Open: Story = {
+export const Open = meta.story({
     parameters: {
         a11y: {
             config: {
@@ -77,4 +74,4 @@ export const Open: Story = {
         },
     },
     tags: ["!dev", "!autodocs"],
-};
+});

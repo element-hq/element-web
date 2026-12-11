@@ -6,20 +6,17 @@
  */
 
 import { render, screen } from "@test-utils";
-import { composeStories } from "@storybook/react-vite";
 import React from "react";
 import userEvent from "@testing-library/user-event";
 import { describe, it, vi, afterEach, expect } from "vitest";
 
-import * as stories from "./LegacyCryptoUnsupportedView.stories";
+import { Default } from "./LegacyCryptoUnsupportedView.stories";
 import {
     LegacyCryptoUnsupportedView,
     type LegacyCryptoUnsupportedViewActions,
     type LegacyCryptoUnsupportedViewSnapshot,
 } from "./LegacyCryptoUnsupportedView";
 import { MockViewModel } from "../../core/viewmodel/MockViewModel";
-
-const { Default } = composeStories(stories);
 
 describe("LegacyCryptoUnsupportedView", () => {
     afterEach(() => {
@@ -28,7 +25,7 @@ describe("LegacyCryptoUnsupportedView", () => {
 
     describe("Storybook snapshots", () => {
         it("renders the default state", () => {
-            const { container } = render(<Default />);
+            const { container } = render(<Default.Component />);
             expect(container).toMatchSnapshot();
         });
     });
