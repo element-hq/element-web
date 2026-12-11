@@ -20,7 +20,6 @@
         "add": "Aggiungi",
         "add_existing_room": "Aggiungi stanza esistente",
         "apply": "Applica",
-        "approve": "Approva",
         "ask_to_join": "Chiedi di entrare",
         "back": "Indietro",
         "call": "Chiama",
@@ -1470,7 +1469,6 @@
     "powered_by_matrix": "Offerto da Matrix",
     "presence": {
         "away": "Assente",
-        "busy": "Occupato",
         "idle": "Inattivo",
         "idle_for": "Inattivo per %(duration)s",
         "offline": "Offline",
@@ -1510,8 +1508,6 @@
         "count_of_successfully_restored_keys": "Ripristinate %(sessionCount)s chiavi correttamente",
         "enter_key_description": "Accedi alla cronologia sicura dei messaggi e imposta la messaggistica sicura inserendo la tua chiave di sicurezza.",
         "enter_key_title": "Inserisci chaive di sicurezza",
-        "incorrect_security_phrase_dialog": "Impossibile decifrare il backup con questa password di sicurezza: verifica di avere inserito la password di sicurezza corretta.",
-        "incorrect_security_phrase_title": "Password di sicurezza sbagliata",
         "key_backup_warning": "<b>Attenzione</b>: dovresti impostare il backup chiavi solo da un computer fidato.",
         "key_fetch_in_progress": "Ricezione delle chiavi dal server…",
         "key_forgotten_text": "Se hai dimenticato la tua chiave di sicurezza puoi <button>impostare nuove opzioni di recupero</button>",
@@ -1521,8 +1517,6 @@
         "load_error_content": "Impossibile caricare lo stato del backup",
         "load_keys_progress": "%(completed)s di %(total)s chiavi ripristinate",
         "no_backup_error": "Nessun backup trovato!",
-        "recovery_key_mismatch_description": "Impossibile decifrare il backup con questa chiave di sicurezza: verifica di avere inserito la chiave di sicurezza corretta.",
-        "recovery_key_mismatch_title": "La chiave di sicurezza non corrisponde",
         "restore_failed_error": "Impossibile ripristinare il backup"
     },
     "right_panel": {
@@ -3279,9 +3273,6 @@
     "widget": {
         "added_by": "Widget aggiunto da",
         "capabilities_dialog": {
-            "content_starting_text": "Il widget vorrebbe:",
-            "decline_all_permission": "Rifiuta tutti",
-            "remember_Selection": "Ricorda la mia scelta per questo widget",
             "title": "Approva permessi del widget"
         },
         "capability": {

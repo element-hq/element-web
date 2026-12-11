@@ -6,8 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
-.mx_DecoratedRoomAvatar,
-.mx_ExtraTile {
+.mx_DecoratedRoomAvatar {
     position: relative;
     contain: content;
     line-height: 0;
@@ -59,11 +58,6 @@ Please see LICENSE files in the repository root for full details.
     .mx_DecoratedRoomAvatar_icon_away::before {
         content: "";
         background-color: $presence-away;
-    }
-
-    .mx_DecoratedRoomAvatar_icon_busy::before {
-        content: "";
-        background-color: $presence-busy;
     }
 
     .mx_DecoratedRoomAvatar_notificationBadge {

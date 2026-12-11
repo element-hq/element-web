@@ -729,7 +729,7 @@ test.describe("Timeline", () => {
                 page
                     .locator(".mx_EventTile")
                     .last()
-                    .getByText(/1.12 KB/),
+                    .getByText(/1.07 KB/),
             ).toBeVisible();
         });
 

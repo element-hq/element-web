@@ -20,7 +20,6 @@
         "add": "Tambahkan",
         "add_existing_room": "Tambahkan ruangan yang sudah ada",
         "apply": "Terapkan",
-        "approve": "Setujui",
         "ask_to_join": "Bertanya untuk bergabung",
         "back": "Kembali",
         "call": "Panggil",
@@ -1713,7 +1712,6 @@
     "powered_by_matrix": "Diberdayakan oleh Matrix",
     "presence": {
         "away": "Idle",
-        "busy": "Sibuk",
         "idle": "Diam",
         "idle_for": "Idle untuk %(duration)s",
         "offline": "Luring",
@@ -1757,8 +1755,6 @@
         "count_of_successfully_restored_keys": "Berhasil memulihkan %(sessionCount)s kunci",
         "enter_key_description": "Akses riwayat pesan aman Anda dan siapkan perpesanan aman dengan memasukkan Kunci Keamanan Anda.",
         "enter_key_title": "Masukkan Kunci Keamanan",
-        "incorrect_security_phrase_dialog": "Cadangan tidak dapat didekripsikan dengan Frasa Keamanan ini: mohon periksa jika Anda memasukkan Frasa Keamanan yang benar.",
-        "incorrect_security_phrase_title": "Frasa Keamanan tidak benar",
         "key_backup_warning": "<b>Peringatan</b>: Anda seharusnya menyiapkan cadangan kunci di komputer yang dipercayai.",
         "key_fetch_in_progress": "Mendapatkan kunci- dari server…",
         "key_forgotten_text": "Jika Anda lupa Kunci Keamanan, Anda dapat <button>menyiapkan opsi pemulihan baru</button>",
@@ -1768,8 +1764,6 @@
         "load_error_content": "Tidak dapat memuat status cadangan",
         "load_keys_progress": "%(completed)s dari %(total)s kunci dipulihkan",
         "no_backup_error": "Tidak ada cadangan yang ditemukan!",
-        "recovery_key_mismatch_description": "Cadangan tidak dapat didekripsi dengan Kunci Pemulihan ini: mohon pastikan Anda memasukkan Kunci Pemulihan yang benar.",
-        "recovery_key_mismatch_title": "Kunci Keamanan tidak cocok",
         "restore_failed_error": "Tidak dapat memulihkan cadangan"
     },
     "right_panel": {
@@ -2963,7 +2957,6 @@
         "view": "Menampilkan ruangan dengan alamat yang ditentukan",
         "whois": "Menampilkan informasi tentang sebuah pengguna"
     },
-    "sliding_sync_legacy_no_longer_supported": "Sinkronisasi geser lama tidak lagi didukung: silakan keluar dan masuk kembali untuk mengaktifkan bendera sinkronisasi geser yang baru",
     "space": {
         "add_existing_room_space": {
             "create": "Ingin menambahkan sebuah ruangan yang baru saja?",
@@ -3762,9 +3755,6 @@
     "widget": {
         "added_by": "Widget ditambahkan oleh",
         "capabilities_dialog": {
-            "content_starting_text": "Widget ini ingin:",
-            "decline_all_permission": "Tolak Semua",
-            "remember_Selection": "Ingat pilihan saya untuk widget ini",
             "title": "Setujui izin widget"
         },
         "capability": {

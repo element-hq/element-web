@@ -44,7 +44,6 @@ describe("<LocationViewDialog />", () => {
     it("renders marker correctly for self share", () => {
         const selfShareEvent = makeLocationEvent("geo:51.5076,-0.1276", LocationAssetType.Self);
         const member = new RoomMember(roomId, userId);
-        // @ts-ignore cheat assignment to property
         selfShareEvent.sender = member;
         const { container } = getComponent({ mxEvent: selfShareEvent });
         expect(container.querySelector(".mx_BaseAvatar")?.getAttribute("title")).toEqual(userId);

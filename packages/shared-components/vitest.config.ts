@@ -11,7 +11,6 @@ import { fileURLToPath } from "node:url";
 import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
 import { storybookVis } from "storybook-addon-vis/vitest-plugin";
 import { playwright, type PlaywrightProviderOptions } from "@vitest/browser-playwright";
-import { nodePolyfills } from "vite-plugin-node-polyfills";
 import react from "@vitejs/plugin-react";
 import path from "node:path";
 
@@ -108,8 +107,6 @@ export default defineConfig({
             },
             {
                 extends: true,
-                // as any is workaround for https://github.com/davidmyersdev/vite-plugin-node-polyfills/issues/150
-                plugins: [nodePolyfills({ include: ["util"], globals: { global: false } }) as any],
                 test: {
                     name: "unit",
                     browser: {
@@ -137,8 +134,6 @@ export default defineConfig({
     },
     optimizeDeps: {
         include: [
-            "vite-plugin-node-polyfills/shims/buffer",
-            "vite-plugin-node-polyfills/shims/process",
             "@vector-im/compound-design-tokens/assets/web/icons",
             "storybook/preview-api",
             // The room-list view pulls in a heavy dnd-kit + react-virtuoso graph. If these are left to
@@ -158,4 +153,7 @@ export default defineConfig({
         },
     },
     plugins: [react()],
+    // @matrix-org/emojibase-bindings reads process.env.MAX_EMOJI_VERSION when it loads,
+    // and there is no `process` in the browser. Leave it unset, as it is for the web app.
+    define: { "process.env.MAX_EMOJI_VERSION": "undefined" },
 });

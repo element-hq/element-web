@@ -145,14 +145,7 @@ export default class WebPlatform extends BasePlatform {
      * 'denied' otherwise.
      */
     public requestNotificationPermission(): Promise<string> {
-        // annoyingly, the latest spec says this returns a
-        // promise, but this is only supported in Chrome 46
-        // and Firefox 47, so adapt the callback API.
-        return new Promise(function (resolve, reject) {
-            window.Notification.requestPermission((result) => {
-                resolve(result);
-            }).catch(reject);
-        });
+        return window.Notification.requestPermission();
     }
 
     private async getMostRecentVersion(): Promise<string> {

@@ -20,7 +20,6 @@
         "add": "Ametraka",
         "add_existing_room": "Anampy ny efitrano misy",
         "apply": "Manatontonsa",
-        "approve": "Hanaiky",
         "ask_to_join": "Mangataka ny hiaraka",
         "back": "Afara",
         "call": "Antso",
@@ -1454,7 +1453,6 @@
     },
     "presence": {
         "away": "Lavitra",
-        "busy": "Be asa",
         "idle": "Tsy an-tserasera",
         "idle_for": "Tsy iseo mandritra%(durée)s",
         "offline": "Ivelany serasera",
@@ -1494,8 +1492,6 @@
         "count_of_successfully_restored_keys": "Naverina tamin&#39;ny laoniny%(sessionCount)s lakilen'ilay",
         "enter_key_description": "Midira amin'ny tantarany hafatrao azo antoka ary manangana hafatra azo antoka amin'ny alàlany fampidiranao ny Key Security.",
         "enter_key_title": "Ampidiro ny fiarovana Key",
-        "incorrect_security_phrase_dialog": "Ny vakorakitra dia tsy azo vakiana amin'ity fehezan-teny fiarovana ity: azafady, hamarino fa nampiditra ny fehezan-teny fiarovana marina ianao.",
-        "incorrect_security_phrase_title": "Andian-teny fiarovana diso",
         "key_backup_warning": "<b>FAMPITANDREMANA</b> : tokony hametraka famandrihana fanalahidy avy amin'ny solosaina azo itokisana ihany ianao.",
         "key_fetch_in_progress": "Maka fanalahidy amin'ny mpizara…",
         "key_forgotten_text": "Raha adinonao ny Key Security anao dia azonao atao<button> manangana safidy fanarenana vaovao</button>",
@@ -1505,8 +1501,6 @@
         "load_error_content": "Tsy afaka mampiditra sata backup",
         "load_keys_progress": "%(completed)snY%(total)s naverina tamin'ny laoniny ny fanalahidy",
         "no_backup_error": "Tsy misy vakorakitra hita!",
-        "recovery_key_mismatch_description": "Nomaniny ho solon'izay dia tsy azo crypted amin'ny fiarovana ity Key: azafady manamarina fa niditra ny marina Security Key.",
-        "recovery_key_mismatch_title": "Tsy mifanaraka amin'ny fiarovana ny Key",
         "restore_failed_error": "Tsy afaka namerina ny vakorakitra"
     },
     "right_panel": {
@@ -3260,9 +3254,6 @@
     "widget": {
         "added_by": "Widget nampidirin'i",
         "capabilities_dialog": {
-            "content_starting_text": "Ity widget ity dia te:",
-            "decline_all_permission": "Nofoanana daholo",
-            "remember_Selection": "Tsarovy ny safidiko ho an'ity widget ity",
             "title": "Ankatoavy ny fahazoan-dàlana widget"
         },
         "capability": {

@@ -3,6 +3,7 @@
         "seek_bar_label": "Audio-Suchleiste"
     },
     "action": {
+        "approve": "Genehmigen",
         "back": "Zurück",
         "cancel": "Abbrechen",
         "click": "Auswählen",
@@ -20,11 +21,13 @@
         "new_room": "Neue Gruppe",
         "new_section": "Neuer Abschnitt",
         "new_video_room": "Neuer Videochat",
+        "next": "Weiter",
         "no": "Nein",
         "open_menu": "Menü öffnen",
         "pause": "Pausieren",
         "pin": "Fixieren",
         "play": "Abspielen",
+        "previous": "Zurück",
         "react": "Reagieren",
         "remove": "Entfernen",
         "remove_this_device": "Dieses Gerät entfernen",
@@ -49,13 +52,19 @@
         "url_preview": {
             "clear_all": "Alle entfernen",
             "collapse": "URL-Vorschauen einklappen",
-            "failed": "Vorschau konnte nicht geladen werden",
+            "expand": "URL-Vorschauen ausklappen",
+            "failed": "Keine Vorschau verfügbar",
             "loading": "Vorschau wird geladen …",
             "n_links": {
                 "one": "%(count)s Link",
                 "other": "%(count)s Links"
             },
-            "remove": "URL-Vorschau entfernen"
+            "remove": "Vorschau entfernen",
+            "show_fewer": "Weniger Vorschauen anzeigen",
+            "show_n_more": {
+                "one": "%(count)s weitere Vorschau anzeigen",
+                "other": "%(count)s weitere Vorschauen anzeigen"
+            }
         }
     },
     "devtools": {
@@ -209,11 +218,12 @@
         "empty": {
             "no_chats": "Bisher keine Chats",
             "no_chats_description": "Lege los, indem du jemandem schreibst oder eine Gruppe erstellst",
+            "no_chats_description_no_dm": "Lege los, indem du eine Gruppe erstellst",
             "no_chats_description_no_room_rights": "Lege los, indem du jemandem schreibst",
             "no_invites": "Du hast keine ungelesenen Einladungen",
             "no_mentions": "Du hast keine ungelesenen Erwähnungen",
             "no_people": "Du hast noch keine Direktnachrichten",
-            "no_people_description": "Wähle Filter ab, um Chats zu sehen",
+            "no_people_description": "Du kannst Filter abwählen, um deine anderen Chats zu sehen",
             "no_rooms": "Du bist noch in keinem Chat",
             "no_rooms_description": "Wähle Filter ab, um Chats zu sehen",
             "no_unread": "Glückwunsch! Du hast keine ungelesenen Nachrichten",
@@ -427,12 +437,17 @@
         }
     },
     "widget": {
+        "capabilities_dialog": {
+            "content_starting_text": "Dieses Widget möchte:",
+            "decline_all_permission": "Alles ablehnen",
+            "remember_selection": "Meine Auswahl für dieses Widget merken"
+        },
         "context_menu": {
             "move_left": "Nach links schieben",
             "move_right": "Nach rechts schieben",
             "remove": "Für alle entfernen",
             "revoke": "Berechtigungen widerrufen",
-            "screenshot": "Bildschirmfoto",
+            "screenshot": "Screenshot erstellen",
             "start_audio_stream": "Audiostream starten"
         }
     }

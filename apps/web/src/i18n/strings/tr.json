@@ -20,7 +20,6 @@
         "add": "Ekle",
         "add_existing_room": "Mevcut odayı ekle",
         "apply": "Uygula",
-        "approve": "Onayla",
         "ask_to_join": "Katılmak için sor",
         "back": "Geri",
         "call": "Ara",
@@ -1604,7 +1603,6 @@
     "powered_by_matrix": "Matrix tarafından desteklenmektedir",
     "presence": {
         "away": "Uzakta",
-        "busy": "Meşgul",
         "idle": "Boş",
         "idle_for": "%(duration)s süresince boşta",
         "offline": "Çevrimdışı",
@@ -1644,8 +1642,6 @@
         "count_of_successfully_restored_keys": "%(sessionCount)s anahtarları başarıyla geri yüklendi",
         "enter_key_description": "Güvenlik Anahtarınızı girerek güvenli mesaj geçmişinize erişin ve güvenli mesajlaşmayı ayarlayın.",
         "enter_key_title": "Güvenlik Anahtarını Girin",
-        "incorrect_security_phrase_dialog": "Bu Güvenlik İfadesi ile yedeklemenin şifresi çözülemedi: lütfen doğru Güvenlik İfadesini girdiğinizden emin olun.",
-        "incorrect_security_phrase_title": "Yanlış Güvenlik İfadesi",
         "key_backup_warning": "<b>Uyarı</b> : Anahtar yedeklemesini yalnızca güvenilir bir bilgisayardan ayarlamalısınız.",
         "key_fetch_in_progress": "Anahtarlar sunucudan alınıyor...",
         "key_forgotten_text": "Güvenlik Anahtarınızı unuttuysanız şunları yapabilirsiniz: <button>yeni kurtarma seçenekleri ayarlayın</button>",
@@ -1655,8 +1651,6 @@
         "load_error_content": "Yedek durumu yüklenemiyor",
         "load_keys_progress": "%(completed)s / %(total)s anahtarlar geri yüklendi",
         "no_backup_error": "Yedek bulunamadı!",
-        "recovery_key_mismatch_description": "Bu Güvenlik Anahtarı ile yedeklemenin şifresi çözülemedi: lütfen doğru Güvenlik Anahtarı'nı girdiğinizden emin olun.",
-        "recovery_key_mismatch_title": "Güvenlik Anahtarı uyuşmazlığı",
         "restore_failed_error": "Yedekleme geri yüklenemiyor"
     },
     "right_panel": {
@@ -3581,9 +3575,6 @@
     "widget": {
         "added_by": "Widget ekleyen",
         "capabilities_dialog": {
-            "content_starting_text": "Bu widget şunları istiyor:",
-            "decline_all_permission": "Tümünü Reddet",
-            "remember_Selection": "Bu görsel bileşen işin seçimimi hatırla",
             "title": "Widget izinlerini onayla"
         },
         "capability": {
