@@ -420,7 +420,7 @@ describe("PosthogAnalytics", () => {
 
             await simulateLogin(true, false);
 
-            expect(register).toHaveBeenCalled();
+            expect(vi.mocked(fakePosthog).register).toHaveBeenCalled();
             for (const [properties] of vi.mocked(fakePosthog).register.mock.calls) {
                 expect(properties).not.toHaveProperty("cryptoSDK");
             }
