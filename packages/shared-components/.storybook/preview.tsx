@@ -5,7 +5,11 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
-import type { ArgTypes, Decorator, Preview, ReactRenderer, StrictArgs } from "@storybook/react-vite";
+import { definePreview, type Decorator, type ReactRenderer, type StrictArgs } from "@storybook/react-vite";
+import addonA11y from "@storybook/addon-a11y";
+import addonDesigns from "@storybook/addon-designs";
+import addonDocs from "@storybook/addon-docs";
+import addonVis from "storybook-addon-vis";
 import "@fontsource/inter/400.css";
 import "@fontsource/inter/500.css";
 import "@fontsource/inter/600.css";
@@ -27,10 +31,11 @@ import {
 } from "../src";
 import { setLanguage } from "../src/core/i18n/i18n";
 import { type StoryContext } from "storybook/internal/csf";
+import { type GlobalTypes } from "storybook/internal/types";
 import { DragDropProvider } from "@dnd-kit/react";
 import { PointerActivationConstraints, PointerSensor } from "@dnd-kit/dom";
 
-export const globalTypes = {
+const globalTypes = {
     theme: {
         name: "Theme",
         description: "Global theme for components",
@@ -87,14 +92,7 @@ export const globalTypes = {
             ],
         },
     },
-    initialGlobals: {
-        theme: "light",
-        language: "en",
-        eventLayout: "group",
-        eventDensity: "default",
-        rootCss: "storybook",
-    },
-} satisfies ArgTypes;
+} satisfies GlobalTypes;
 
 const allThemesClasses = globalTypes.theme.toolbar.items.map(({ value }) => `cpd-theme-${value}`);
 
@@ -210,7 +208,51 @@ const withDragDropProvider: Decorator = (Story) => {
     );
 };
 
-const preview: Preview = {
+export default definePreview({
+    addons: [
+        // Listed before addonA11y, as the vis docs require when no `reset` is given
+        addonVis({
+            async auto() {
+                const style = document.createElement("style");
+                style.setAttribute("type", "text/css");
+                style.appendChild(
+                    document.createTextNode(`
+                        /* Inhibit all animations for the screenshot to be more stable */
+                        *, *::before, *::after {
+                            animation: none !important;
+                        }
+                        /*
+                         * Mask spinner for video overlay during screenshot generation on playwright tests.
+                         */
+                        [data-video-body-mask-target] {
+                            position: relative;
+                        }
+                        [data-video-body-mask-target]::after {
+                            content: "";
+                            position: absolute;
+                            inset-inline-start: 50%;
+                            inset-block-start: 50%;
+                            width: 112px;
+                            height: 112px;
+                            transform: translate(-50%, -50%);
+                            border-radius: 999px;
+                            background: #ff4fcf;
+                            pointer-events: none;
+                        }
+                        /* Hide all storybook elements */
+                        .sb-wrapper {
+                            visibility: hidden !important;
+                        }
+                    `),
+                );
+                document.head.appendChild(style);
+            },
+        }),
+        addonA11y(),
+        addonDocs(),
+        addonDesigns(),
+    ],
+    globalTypes,
     tags: ["autodocs", "snapshot"],
     initialGlobals: {
         rootCss: "storybook",
@@ -218,6 +260,7 @@ const preview: Preview = {
         language: "en",
         eventLayout: "group",
         eventDensity: "default",
+        viewport: { value: "visualTest" },
     },
     decorators: [
         withRootCss,
@@ -229,11 +272,6 @@ const preview: Preview = {
         withDragDropProvider,
     ],
     parameters: {
-        options: {
-            storySort: {
-                method: "alphabetical",
-            },
-        },
         a11y: {
             /*
              * Configure test behavior
@@ -259,10 +297,7 @@ const preview: Preview = {
                     styles: { width: "960px", height: "720px" },
                 },
             },
-            defaultViewport: "visualTest",
         },
     },
     loaders: [languageLoader],
-} satisfies Preview;
-
-export default preview;
+});

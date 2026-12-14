@@ -15,7 +15,6 @@
     "action": {
         "accept": "קבל",
         "add": "הוספה",
-        "approve": "אישור",
         "back": "אחורה",
         "cancel": "ביטול",
         "change": "שנה",
@@ -1095,8 +1094,6 @@
         "count_of_successfully_restored_keys": "שוחזר בהצלחה %(sessionCount)s מפתחות",
         "enter_key_description": "גש להיסטוריית ההודעות המאובטחות שלך והגדר הודעות מאובטחות על ידי הזנת מפתח האבטחה שלך.",
         "enter_key_title": "הזן מפתח אבטחה",
-        "incorrect_security_phrase_dialog": "לא ניתן לפענח גיבוי עם ביטוי אבטחה זה: אנא ודא שהזנת את ביטוי האבטחה הנכון.",
-        "incorrect_security_phrase_title": "ביטוי אבטחה שגוי",
         "key_backup_warning": "<b>אזהרה</b>: עליך להגדיר גיבוי מפתחות הצפנה רק ממחשב מהימן.",
         "key_forgotten_text": "אם שכחת את מפתח האבטחה שלך תוכל <button> להגדיר אפשרויות שחזור חדשות</button>",
         "key_is_invalid": "מפתח האבטחה לא חוקי",
@@ -1104,8 +1101,6 @@
         "load_error_content": "לא ניתן לטעון את מצב הגיבוי",
         "load_keys_progress": "%(completed)s שניות מתוך %(total)s מפתחות שוחזרו",
         "no_backup_error": "לא נמצא גיבוי!",
-        "recovery_key_mismatch_description": "לא ניתן היה לפענח את הגיבוי באמצעות מפתח האבטחה הזה: ודא שהזנת את מפתח האבטחה הנכון.",
-        "recovery_key_mismatch_title": "מפתחות האבטחה לא תואמים",
         "restore_failed_error": "לא ניתן לשחזר את הגיבוי"
     },
     "right_panel": {
@@ -2287,9 +2282,6 @@
     "widget": {
         "added_by": "ישומון נוסף על ידי",
         "capabilities_dialog": {
-            "content_starting_text": "יישומון זה רוצה:",
-            "decline_all_permission": "סרב להכל",
-            "remember_Selection": "זכור את הבחירה שלי עבור יישומון זה",
             "title": "אשר הרשאות יישומון"
         },
         "capability": {

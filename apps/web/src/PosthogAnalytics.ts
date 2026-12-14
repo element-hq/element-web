@@ -140,8 +140,9 @@ export class PosthogAnalytics {
     private watchSettingRef?: string;
     private dispatcherRef?: string;
 
-    // Will be set when the matrixClient is passed to the analytics object (e.g. on login).
-    private currentCryptoBackend?: "Rust" | "Legacy" = undefined;
+    // Whether the client has crypto, which it doesn't in low bandwidth mode.
+    // Set when the matrixClient is passed to the analytics object (e.g. on login).
+    private clientHasCrypto = false;
 
     public static get instance(): PosthogAnalytics {
         if (!this._instance) {
@@ -180,7 +181,6 @@ export class PosthogAnalytics {
         SettingsStore.monitorSetting("urlPreviewsEnabled", null);
         this.onLayoutUpdated();
         this.onUrlPreviewSettingUpdated(SettingsStore.getValue("urlPreviewsEnabled"));
-        this.updateCryptoSuperProperty();
     }
 
     private initPosthog(posthog: PostHog, projectApiKey: string, apiHost: string): void {
@@ -430,23 +430,14 @@ export class PosthogAnalytics {
         if (!this.enabled || this.anonymity === Anonymity.Disabled) return;
         // Update super property for cryptoSDK in posthog.
         // This property will be subsequently passed in every event.
-        if (this.currentCryptoBackend) {
-            this.registerSuperProperties({ cryptoSDK: this.currentCryptoBackend });
+        if (this.clientHasCrypto) {
+            // Rust is the only crypto backend
+            this.registerSuperProperties({ cryptoSDK: "Rust" });
         }
     }
 
     public async updateAnonymityFromSettings(client: MatrixClient, pseudonymousOptIn: boolean): Promise<void> {
-        // Temporary until we have migration code to switch crypto sdk.
-        if (client.getCrypto()) {
-            const cryptoVersion = client.getCrypto()!.getVersion();
-            // version for rust is something like "Rust SDK 0.6.0 (9c6b550), Vodozemac 0.5.0"
-            // for legacy it will be 'Olm x.x.x"
-            if (cryptoVersion.includes("Rust SDK")) {
-                this.currentCryptoBackend = "Rust";
-            } else {
-                this.currentCryptoBackend = "Legacy";
-            }
-        }
+        this.clientHasCrypto = client.getCrypto() !== undefined;
 
         // Update this.anonymity based on the user's analytics opt-in settings
         const anonymity = pseudonymousOptIn ? Anonymity.Pseudonymous : Anonymity.Disabled;

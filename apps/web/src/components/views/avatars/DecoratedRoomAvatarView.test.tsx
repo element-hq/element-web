@@ -86,7 +86,6 @@ describe("<DecoratedRoomAvatarView />", () => {
     it.each([
         { presence: Presence.Online, label: "Online" },
         { presence: Presence.Offline, label: "Offline" },
-        { presence: Presence.Busy, label: "Busy" },
         { presence: Presence.Away, label: "Away" },
     ])("should render the $presence presence", ({ presence, label }) => {
         vi.mocked(useRoomAvatarViewModel).mockReturnValue({

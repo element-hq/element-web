@@ -5,10 +5,9 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../../.storybook/preview";
 import React, { type JSX } from "react";
 import { expect, userEvent, within } from "storybook/test";
-
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { DateSeparatorView, type DateSeparatorViewSnapshot, type DateSeparatorViewActions } from "./DateSeparatorView";
 import { useMockedViewModel } from "../../../core/viewmodel/useMockedViewModel";
 import { withViewDocs } from "../../../../.storybook/withViewDocs";
@@ -23,12 +22,17 @@ const DateSeparatorViewWrapperImpl = ({
     className,
     ...rest
 }: DateSeparatorProps & { className?: string }): JSX.Element => {
-    const vm = useMockedViewModel(rest, { onLastWeekPicked, onLastMonthPicked, onBeginningPicked, onDatePicked });
+    const vm = useMockedViewModel(rest, {
+        onLastWeekPicked,
+        onLastMonthPicked,
+        onBeginningPicked,
+        onDatePicked,
+    });
     return <DateSeparatorView vm={vm} className={className} />;
 };
 const DateSeparatorViewWrapper = withViewDocs(DateSeparatorViewWrapperImpl, DateSeparatorView);
 
-const meta = {
+const meta = preview.meta({
     title: "Timeline/Timeline Meta/DateSeparatorView",
     component: DateSeparatorViewWrapper,
     tags: ["autodocs"],
@@ -40,20 +44,17 @@ const meta = {
     args: {
         label: "Today",
     },
-} satisfies Meta<typeof DateSeparatorViewWrapper>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const HasExtraClassNames: Story = {
+export const HasExtraClassNames = meta.story({
     args: {
         className: "extra_class_1 extra_class_2",
     },
-};
+});
 
-export const WithJumpToTooltip: Story = {
+export const WithJumpToTooltip = meta.story({
     args: {
         jumpToEnabled: true,
         jumpFromDate: "2025-01-15",
@@ -67,9 +68,9 @@ export const WithJumpToTooltip: Story = {
         await userEvent.hover(canvas.getByText("Today"));
         await expect(within(canvasElement.ownerDocument.body).findByRole("tooltip")).resolves.toBeInTheDocument();
     },
-};
+});
 
-export const WithJumpToDatePicker: Story = {
+export const WithJumpToDatePicker = meta.story({
     args: {
         jumpToEnabled: true,
         jumpFromDate: "2025-01-15",
@@ -85,10 +86,10 @@ export const WithJumpToDatePicker: Story = {
             within(canvasElement.ownerDocument.body).findByText("Scroll to date"),
         ).resolves.toBeInTheDocument();
     },
-};
+});
 
-export const LongLocalizedLabel: Story = {
+export const LongLocalizedLabel = meta.story({
     args: {
         label: "Wednesday, December 17, 2025 at 11:59 PM Coordinated Universal Time",
     },
-};
+});

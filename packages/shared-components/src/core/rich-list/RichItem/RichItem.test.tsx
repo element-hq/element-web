@@ -5,14 +5,11 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
-import { composeStories } from "@storybook/react-vite";
 import { render } from "@test-utils";
 import React from "react";
 import { describe, it, vi, beforeAll, expect } from "vitest";
 
-import * as stories from "./RichItem.stories";
-
-const { Default, Selected, WithoutTimestamp } = composeStories(stories);
+import { Default, Selected, WithoutTimestamp } from "./RichItem.stories";
 
 describe("RichItem", () => {
     beforeAll(() => {
@@ -20,17 +17,17 @@ describe("RichItem", () => {
     });
 
     it("renders the item in default state", () => {
-        const { container } = render(<Default />);
+        const { container } = render(<Default.Component />);
         expect(container).toMatchSnapshot();
     });
 
     it("renders the item in selected state", () => {
-        const { container } = render(<Selected />);
+        const { container } = render(<Selected.Component />);
         expect(container).toMatchSnapshot();
     });
 
     it("renders the item without timestamp", () => {
-        const { container } = render(<WithoutTimestamp />);
+        const { container } = render(<WithoutTimestamp.Component />);
         expect(container).toMatchSnapshot();
     });
 });
