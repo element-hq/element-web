@@ -58,7 +58,7 @@ import { attachMentions, attachRelation } from "./utils/messages.ts";
 import { doMaybeLocalRoomAction } from "./utils/local-room";
 import { blobIsAnimated, blobIsHiDpiPng } from "./utils/Image.ts";
 import { PosthogAnalytics } from "./PosthogAnalytics.ts";
-import { cacheUploadedMedia } from "./utils/UploadedMediaCache";
+import { cacheUploadedMedia, fitsUploadedMediaCache, inMemoryBlob } from "./utils/UploadedMediaCache";
 import { stripFileMetadata } from "./utils/media/stripFileMetadata";
 import { MetadataStripError } from "./utils/media/MetadataStripError";
 
@@ -356,7 +356,8 @@ export async function uploadFile(
         }
         if (abortController.signal.aborted) throw new UploadCanceledError();
 
-        cacheUploadedMedia(url, file);
+        // Keep the plaintext already read into memory rather than the file it came from.
+        if (fitsUploadedMediaCache(file.size)) cacheUploadedMedia(url, inMemoryBlob(data, file.type));
 
         // If the attachment is encrypted then bundle the URL along with the information
         // needed to decrypt the attachment and add it under a file key.
@@ -367,16 +368,28 @@ export async function uploadFile(
             } as EncryptedFile,
         };
     } else {
+        // Read a file small enough to be cached into memory first, so that what is cached is exactly what
+        // was uploaded and stays readable after the file changes on disk.
+        const copy = fitsUploadedMediaCache(file.size)
+            ? inMemoryBlob(await readFileAsArrayBuffer(file), file.type)
+            : undefined;
+        if (abortController.signal.aborted) throw new UploadCanceledError();
+
         let url: string;
         try {
-            ({ content_uri: url } = await matrixClient.uploadContent(file, { progressHandler, abortController }));
+            ({ content_uri: url } = await matrixClient.uploadContent(copy ?? file, {
+                progressHandler,
+                abortController,
+                // The in-memory copy has no name of its own, so pass the file's on.
+                name: file instanceof File ? file.name : undefined,
+            }));
         } catch (e) {
             if (abortController.signal.aborted) throw new UploadCanceledError();
             console.error("Failed to upload file", e);
             throw new UploadFailedError(e);
         }
         if (abortController.signal.aborted) throw new UploadCanceledError();
-        cacheUploadedMedia(url, file);
+        if (copy) cacheUploadedMedia(url, copy);
         // If the attachment isn't encrypted then include the URL directly.
         return { url };
     }

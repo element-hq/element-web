@@ -399,8 +399,7 @@ test.describe("Editing", () => {
         // paginating in the event itself. Hence, we create a bot user which creates the room and populates it before
         // we join.
 
-        // "bob" now creates the room, and sends a load of events in it. Note that all of this happens via calls on
-        // the js-sdk rather than Cypress commands, so uses regular async/await.
+        // "bob" now creates the room, and sends a load of events in it via calls on the js-sdk.
         const testRoomId = await bob.createRoom({ name: "TestRoom", visibility: "public" as Visibility });
 
         const { event_id: originalEventId } = await bob.sendMessage(testRoomId, {
@@ -433,7 +432,7 @@ test.describe("Editing", () => {
             await bob.sendMessage(testRoomId, mkPadding(i++));
         }
 
-        // now have the cypress user join the room, jump to the original event, and wait for the event to be visible
+        // now have the test user join the room, jump to the original event, and wait for the event to be visible
         await app.client.joinRoom(testRoomId);
         // joinRoom is a bare API call, so wait for the join to arrive over sync before the client can
         // know the room (getRoom() below is null until then). Do not open the room in the UI to achieve

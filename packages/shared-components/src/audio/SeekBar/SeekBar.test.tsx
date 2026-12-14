@@ -7,15 +7,12 @@
 
 import { render } from "@test-utils";
 import React from "react";
-import { composeStories } from "@storybook/react-vite";
 import { describe, it, expect } from "vitest";
 
-import * as stories from "./SeekBar.stories.tsx";
-const { Default } = composeStories(stories);
-
+import { Default } from "./SeekBar.stories.tsx";
 describe("Seekbar", () => {
     it("renders the clock", () => {
-        const { container } = render(<Default />);
+        const { container } = render(<Default.Component />);
         expect(container).toMatchSnapshot();
     });
 });

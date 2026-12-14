@@ -278,7 +278,6 @@ describe("WidgetLayoutStore", () => {
 
         // @ts-ignore bypass private ctor for tests
         const store = tearDownAfterTest(new WidgetLayoutStore());
-        // @ts-ignore calling private method
         expect(() => store.onNotReady()).not.toThrow();
     });
 });

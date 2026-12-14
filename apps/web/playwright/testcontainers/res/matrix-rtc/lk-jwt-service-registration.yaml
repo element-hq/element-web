@@ -1,0 +1,18 @@
+# Application service registration for lk-jwt-service, loaded by both Synapse and lk-jwt-service itself.
+id: lk-jwt-service
+as_token: "playwright_lk_jwt_service_as_token"
+hs_token: "playwright_lk_jwt_service_hs_token"
+# Arbitrary: the service joins no rooms and sends no events itself.
+sender_localpart: _lk_jwt_service
+# Lets the service act for any local user, to check memberships and manage delayed leave events.
+namespaces:
+    users:
+        - exclusive: false
+          regex: ".*"
+# The service needs no room events.
+url: null
+# MSC4502: membership look-ups
+io.element.msc4502.scopes: ["urn:matrix:client:io.element.msc4502:rooms:is_joined"]
+# MSC4512: Synapse forwards `/rtc/livekit/*` to the service, addressed by its network alias
+io.element.msc4512.proxy_prefix: "rtc/livekit"
+io.element.msc4512.proxy_url: "http://lk-jwt-service:8080"

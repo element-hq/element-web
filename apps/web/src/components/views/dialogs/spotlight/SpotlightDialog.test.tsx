@@ -50,7 +50,6 @@ vi.mock("../../../../customisations/helpers/UIComponents", async (importOriginal
 });
 
 vi.mock("../../../../utils/direct-messages", async () => ({
-    // @ts-ignore
     ...(await vi.importActual("../../../../utils/direct-messages")),
     startDmOnFirstMessage: vi.fn(),
 }));

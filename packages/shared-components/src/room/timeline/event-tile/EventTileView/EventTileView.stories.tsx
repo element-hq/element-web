@@ -5,9 +5,9 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../../../.storybook/preview";
 import React from "react";
 import classNames from "classnames";
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 import { ThreadsIcon } from "@vector-im/compound-design-tokens/assets/web/icons";
 
@@ -132,7 +132,9 @@ const getBoundary = (
 const StoryDebugFrame = ({
     children,
     ref,
-}: React.PropsWithChildren<{ ref?: React.Ref<HTMLDivElement> }>): React.ReactElement => {
+}: React.PropsWithChildren<{
+    ref?: React.Ref<HTMLDivElement>;
+}>): React.ReactElement => {
     const frameRef = React.useRef<HTMLDivElement>(null);
     const activeBoundaryRef = React.useRef<StoryBoundary | null>(null);
     const [activeBoundary, setActiveBoundary] = React.useState<StoryBoundary | null>(null);
@@ -235,7 +237,14 @@ const StorySender = ({
     id?: string;
     className?: string;
 }): React.ReactElement => {
-    const vm = useMockedViewModel({ displayName: name, displayIdentifier: id, emphasizeDisplayName: true }, {});
+    const vm = useMockedViewModel(
+        {
+            displayName: name,
+            displayIdentifier: id,
+            emphasizeDisplayName: true,
+        },
+        {},
+    );
     return <DisambiguatedProfileView vm={vm} className={className} />;
 };
 
@@ -286,7 +295,9 @@ const StoryBody = (): React.ReactElement => {
         body: "Here is a realistic event tile body with enough text to show the available width.\nThis second line makes wrapping and vertical rhythm visible in Storybook.",
     };
     const contentVm = useMockedViewModel(contentSnapshot, {});
-    const bodySnapshot: TextualBodyViewSnapshot = { kind: TextualBodyViewKind.TEXT };
+    const bodySnapshot: TextualBodyViewSnapshot = {
+        kind: TextualBodyViewKind.TEXT,
+    };
     const bodyVm = useMockedViewModel(bodySnapshot, {});
 
     return <TextualBodyView vm={bodyVm} body={<EventContentBodyView vm={contentVm} as="div" />} />;
@@ -419,8 +430,18 @@ const StoryReplyChain = (): React.ReactElement => (
 );
 const storyMediaSizes = {
     small: { label: "Small", maxWidth: 1, maxHeight: 1, aspectRatio: "1 / 1" },
-    medium: { label: "Medium", maxWidth: 320, maxHeight: 180, aspectRatio: "16 / 9" },
-    large: { label: "Large", maxWidth: 800, maxHeight: 600, aspectRatio: "4 / 3" },
+    medium: {
+        label: "Medium",
+        maxWidth: 320,
+        maxHeight: 180,
+        aspectRatio: "16 / 9",
+    },
+    large: {
+        label: "Large",
+        maxWidth: 800,
+        maxHeight: 600,
+        aspectRatio: "4 / 3",
+    },
 } as const;
 
 type StoryMediaSize = keyof typeof storyMediaSizes;
@@ -430,7 +451,9 @@ const StoryMediaImage = ({
     maxWidth,
     maxHeight,
     aspectRatio,
-}: Pick<ImageBodyViewSnapshot, "maxWidth" | "maxHeight" | "aspectRatio"> & { label: string }): React.ReactElement => {
+}: Pick<ImageBodyViewSnapshot, "maxWidth" | "maxHeight" | "aspectRatio"> & {
+    label: string;
+}): React.ReactElement => {
     const snapshot: ImageBodyViewSnapshot = {
         state: ImageBodyViewState.READY,
         alt: `${label} example media`,
@@ -975,9 +998,9 @@ const storyPresentationPolicies: Partial<Record<EventTileViewProps["root"]["shap
 };
 
 const formatPresentation = ({ layout, density }: StoryPresentation): string =>
-    `${layout === "group" ? "Group" : layout === "bubble" ? "Bubble" : "IRC"} / ${
-        density === "compact" ? "Compact" : "Default"
-    }`;
+    `${
+        layout === "group" ? "Group" : layout === "bubble" ? "Bubble" : "IRC"
+    } / ${density === "compact" ? "Compact" : "Default"}`;
 
 const resolveStoryPresentation = (
     shape: EventTileViewProps["root"]["shape"],
@@ -1003,7 +1026,9 @@ const resolveStoryPresentation = (
 
     const constraints = policy.fixedLayout
         ? `fixes the shape to ${shape} and the layout to Group`
-        : `renders the ${shape} shape and supports ${policy.allowedLayouts.map((layout) => formatPresentation({ layout, density: "default" }).split(" /")[0]).join(" or ")} layout`;
+        : `renders the ${shape} shape and supports ${policy.allowedLayouts
+              .map((layout) => formatPresentation({ layout, density: "default" }).split(" /")[0])
+              .join(" or ")} layout`;
     const densityConstraint = policy.fixedDensity
         ? " and Default density"
         : "; Compact density is available only with Group layout";
@@ -1135,7 +1160,10 @@ function EventTileViewStoryContent({
             ...boundaryState,
             ...state,
         };
-        const interaction = tileInteractions[suffix] ?? { hovered: false, focused: false };
+        const interaction = tileInteractions[suffix] ?? {
+            hovered: false,
+            focused: false,
+        };
         const showActionBar =
             shape === "ThreadsList" || tileState.actionBarFocused || interaction.hovered || interaction.focused;
         const timestamp = hideTimestampStoryOverride ? undefined : createStoryTimestamp(layout, isLast, showActionBar);
@@ -1253,7 +1281,11 @@ function EventTileViewStoryContent({
                     {renderTile(
                         false,
                         "rich-bob-first",
-                        { continuation: false, lastInSection: false, hasReply: true },
+                        {
+                            continuation: false,
+                            lastInSection: false,
+                            hasReply: true,
+                        },
                         false,
                         undefined,
                         undefined,
@@ -1266,7 +1298,10 @@ function EventTileViewStoryContent({
                         false,
                         <StoryShortBody />,
                         undefined,
-                        { body: <StoryShortBody />, receipt: <StoryReceipt empty /> },
+                        {
+                            body: <StoryShortBody />,
+                            receipt: <StoryReceipt empty />,
+                        },
                     )}
                     {renderTile(
                         true,
@@ -1321,11 +1356,23 @@ function EventTileViewStoryContent({
         if (roomMessages === "threeEach") {
             return (
                 <>
-                    {renderTile(false, "bob-first", { continuation: false, lastInSection: false })}
-                    {renderTile(false, "bob-middle", { continuation: true, lastInSection: false })}
+                    {renderTile(false, "bob-first", {
+                        continuation: false,
+                        lastInSection: false,
+                    })}
+                    {renderTile(false, "bob-middle", {
+                        continuation: true,
+                        lastInSection: false,
+                    })}
                     {renderTile(false, "bob-last", { continuation: true, lastInSection: true }, true)}
-                    {renderTile(true, "alice-first", { continuation: false, lastInSection: false })}
-                    {renderTile(true, "alice-middle", { continuation: true, lastInSection: false })}
+                    {renderTile(true, "alice-first", {
+                        continuation: false,
+                        lastInSection: false,
+                    })}
+                    {renderTile(true, "alice-middle", {
+                        continuation: true,
+                        lastInSection: false,
+                    })}
                     {renderTile(true, "alice-last", { continuation: true, lastInSection: true }, true)}
                 </>
             );
@@ -1337,21 +1384,33 @@ function EventTileViewStoryContent({
                     {renderTile(
                         false,
                         "informational-first",
-                        { info: true, continuation: false, lastInSection: false },
+                        {
+                            info: true,
+                            continuation: false,
+                            lastInSection: false,
+                        },
                         false,
                         <StoryInformationalBody>Alex changed the room name.</StoryInformationalBody>,
                     )}
                     {renderTile(
                         true,
                         "informational-notifications-own",
-                        { info: true, continuation: false, lastInSection: false },
+                        {
+                            info: true,
+                            continuation: false,
+                            lastInSection: false,
+                        },
                         false,
                         <StoryInformationalBody>Notifications are enabled.</StoryInformationalBody>,
                     )}
                     {renderTile(
                         false,
                         "informational-last",
-                        { info: true, continuation: false, lastInSection: false },
+                        {
+                            info: true,
+                            continuation: false,
+                            lastInSection: false,
+                        },
                         false,
                         <StoryInformationalBody>
                             This longer informational event demonstrates how shared textual event styling handles a
@@ -1361,7 +1420,11 @@ function EventTileViewStoryContent({
                     {renderTile(
                         true,
                         "informational-reaction-own",
-                        { info: true, continuation: false, lastInSection: false },
+                        {
+                            info: true,
+                            continuation: false,
+                            lastInSection: false,
+                        },
                         false,
                         <StoryInformationalBody>Info message with reaction</StoryInformationalBody>,
                         undefined,
@@ -1374,7 +1437,11 @@ function EventTileViewStoryContent({
                     {renderTile(
                         false,
                         "informational-reaction-received",
-                        { info: true, continuation: false, lastInSection: true },
+                        {
+                            info: true,
+                            continuation: false,
+                            lastInSection: true,
+                        },
                         true,
                         <StoryInformationalBody>Info message with reaction</StoryInformationalBody>,
                         undefined,
@@ -1402,7 +1469,11 @@ function EventTileViewStoryContent({
                     {renderTile(
                         false,
                         "aligned-event",
-                        { alignedBetweenBubbles: true, continuation: false, lastInSection: true },
+                        {
+                            alignedBetweenBubbles: true,
+                            continuation: false,
+                            lastInSection: true,
+                        },
                         false,
                         <StoryCallStartedBody />,
                         false,
@@ -1420,9 +1491,18 @@ function EventTileViewStoryContent({
 
         return (
             <>
-                {renderTile(false, "bob-first", { continuation: false, lastInSection: false })}
-                {renderTile(false, "bob-middle", { continuation: true, lastInSection: false })}
-                {renderTile(false, "bob-last", { continuation: true, lastInSection: true })}
+                {renderTile(false, "bob-first", {
+                    continuation: false,
+                    lastInSection: false,
+                })}
+                {renderTile(false, "bob-middle", {
+                    continuation: true,
+                    lastInSection: false,
+                })}
+                {renderTile(false, "bob-last", {
+                    continuation: true,
+                    lastInSection: true,
+                })}
                 {renderTile(
                     true,
                     "alice-single",
@@ -1439,7 +1519,11 @@ function EventTileViewStoryContent({
             {renderTile(
                 false,
                 "search-context-before",
-                { contextual: showSearchContextOpacity, continuation: false, lastInSection: false },
+                {
+                    contextual: showSearchContextOpacity,
+                    continuation: false,
+                    lastInSection: false,
+                },
                 false,
                 <StorySearchContextBody body="Earlier context message in the room." />,
             )}
@@ -1453,7 +1537,11 @@ function EventTileViewStoryContent({
             {renderTile(
                 false,
                 "search-context-after",
-                { contextual: showSearchContextOpacity, continuation: true, lastInSection: true },
+                {
+                    contextual: showSearchContextOpacity,
+                    continuation: true,
+                    lastInSection: true,
+                },
                 true,
                 <StorySearchContextBody body="Later context message in the room." />,
             )}
@@ -1516,7 +1604,10 @@ const bubbleGlobals = {
     eventDensity: "default",
 } as const;
 const ircGlobals = { eventLayout: "irc", eventDensity: "default" } as const;
-const compactGroupGlobals = { eventLayout: "group", eventDensity: "compact" } as const;
+const compactGroupGlobals = {
+    eventLayout: "group",
+    eventDensity: "compact",
+} as const;
 
 const shapeDescriptions = {
     Room: "Application slot contract: sender, avatar, body, timestamp, and optional padlock, replyChain, footer, threadInfo, receipt, actionBar, and contextMenu slots. Optional slots depend on the event and interaction state.",
@@ -1541,7 +1632,8 @@ const shapeDescriptionParameters = (shape: keyof typeof shapeDescriptions, note?
     },
 });
 
-const storyHelpers = {
+// Shared with EventTileView.state.stories.tsx, and excluded from the stories in the meta.
+export const storyHelpers = {
     EventTileViewStory,
     eventTileStoryDefaults,
     bubbleGlobals,
@@ -1570,9 +1662,11 @@ const storyHelpers = {
     shapeDescriptionParameters,
 };
 
-const meta = {
+const meta = preview.meta({
     title: "Timeline/EventTileView/Shapes",
     component: EventTileViewStory,
+    // storyHelpers is shared with EventTileView.state.stories.tsx, not a story
+    excludeStories: ["storyHelpers"],
     tags: ["autodocs"],
     render: (args) => <EventTileViewStory {...args} />,
     argTypes: {
@@ -1605,61 +1699,57 @@ const meta = {
         shape: "Room",
         ...eventTileStoryDefaults,
     },
-    storyHelpers,
-} satisfies Meta<typeof EventTileViewStory> & { storyHelpers: typeof storyHelpers };
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const interactiveTags = ["skip-test", "!snapshot"];
 const visualTags = ["!dev", "!autodocs", "snapshot"];
 
-export const Room: Story = {
+export const Room = meta.story({
     tags: interactiveTags,
     ...shapeDescriptionParameters("Room"),
     args: {
         roomMessages: "rich",
         slots: richRoomSlots,
     },
-};
+});
 
-export const ThreadsList: Story = {
+export const ThreadsList = meta.story({
     tags: interactiveTags,
     ...shapeDescriptionParameters("ThreadsList"),
     args: {
         shape: "ThreadsList",
         slots: threadsListSlots,
     },
-};
+});
 
-export const Thread: Story = {
+export const Thread = meta.story({
     tags: interactiveTags,
     ...shapeDescriptionParameters("Thread"),
     args: {
         shape: "Thread",
         slots: threadSlots,
     },
-};
+});
 
-export const Card: Story = {
+export const Card = meta.story({
     tags: interactiveTags,
     ...shapeDescriptionParameters("Card"),
     args: {
         shape: "Card",
         slots: cardSlots,
     },
-};
+});
 
-export const Notification: Story = {
+export const Notification = meta.story({
     tags: interactiveTags,
     ...shapeDescriptionParameters("Notification"),
     args: {
         shape: "Notification",
         slots: notificationSlots,
     },
-};
+});
 
-export const File: Story = {
+export const File = meta.story({
     tags: interactiveTags,
     ...shapeDescriptionParameters("File"),
     args: {
@@ -1671,9 +1761,9 @@ export const File: Story = {
             body: <StoryFileBody />,
         },
     },
-};
+});
 
-export const Search: Story = {
+export const Search = meta.story({
     tags: interactiveTags,
     ...shapeDescriptionParameters("Search"),
     args: {
@@ -1690,42 +1780,42 @@ export const Search: Story = {
             threadInfo: <StorySearchThreadInfo />,
         },
     },
-};
+});
 
-export const Pinned: Story = {
+export const Pinned = meta.story({
     tags: interactiveTags,
     ...shapeDescriptionParameters("Pinned"),
     args: {
         shape: "Pinned",
     },
-};
+});
 
-export const RoomGroupDefault: Story = {
+export const RoomGroupDefault = meta.story({
     name: "Room - Group - Default",
     tags: visualTags,
     globals: groupGlobals,
-    args: Room.args,
-};
+    args: Room.input.args,
+});
 
-export const RoomGroupCompact: Story = {
+export const RoomGroupCompact = meta.story({
     name: "Room - Group - Compact",
     tags: visualTags,
     globals: compactGroupGlobals,
-    args: Room.args,
-};
+    args: Room.input.args,
+});
 
-export const RoomBubbleDefault: Story = {
+export const RoomBubbleDefault = meta.story({
     name: "Room - Bubble - Default",
     tags: visualTags,
     globals: bubbleGlobals,
-    args: Room.args,
-};
+    args: Room.input.args,
+});
 
 /**
  * The host is wider than the summary's maximum width, so each summary has room
  * to sit on either side and must stay on its own bubble's side.
  */
-export const RoomBubbleLongThreadPreview: Story = {
+export const RoomBubbleLongThreadPreview = meta.story({
     name: "Room - Bubble - Long thread preview",
     tags: visualTags,
     globals: bubbleGlobals,
@@ -1733,76 +1823,76 @@ export const RoomBubbleLongThreadPreview: Story = {
         roomMessages: "longThreadPreview",
         containerWidth: 960,
     },
-};
+});
 
-export const RoomIrcDefault: Story = {
+export const RoomIrcDefault = meta.story({
     name: "Room - IRC - Default",
     tags: visualTags,
     globals: ircGlobals,
-    args: Room.args,
-};
+    args: Room.input.args,
+});
 
-export const CardGroupDefault: Story = {
+export const CardGroupDefault = meta.story({
     name: "Card - Group - Default",
     tags: visualTags,
     globals: groupGlobals,
-    args: Card.args,
-};
+    args: Card.input.args,
+});
 
-export const CardBubbleDefault: Story = {
+export const CardBubbleDefault = meta.story({
     name: "Card - Bubble - Default",
     tags: visualTags,
     globals: bubbleGlobals,
-    args: Card.args,
-};
+    args: Card.input.args,
+});
 
-export const ThreadsListGroup: Story = {
+export const ThreadsListGroup = meta.story({
     name: "Threads list - Group",
     tags: visualTags,
     globals: groupGlobals,
-    args: ThreadsList.args,
-};
+    args: ThreadsList.input.args,
+});
 
-export const ThreadGroup: Story = {
+export const ThreadGroup = meta.story({
     name: "Thread - Group",
     tags: visualTags,
     globals: groupGlobals,
-    args: Thread.args,
-};
+    args: Thread.input.args,
+});
 
-export const ThreadBubbleSelected: Story = {
+export const ThreadBubbleSelected = meta.story({
     name: "Thread - Bubble - Selected",
     tags: visualTags,
     globals: bubbleGlobals,
     // Selected rather than hovered: Storybook's userEvent cannot trigger CSS
     // :hover, and selection paints the same background.
-    args: { ...Thread.args, state: { selected: true } },
-};
+    args: { ...Thread.input.args, state: { selected: true } },
+});
 
-export const NotificationGroup: Story = {
+export const NotificationGroup = meta.story({
     name: "Notification - Group",
     tags: visualTags,
     globals: groupGlobals,
-    args: Notification.args,
-};
+    args: Notification.input.args,
+});
 
-export const FileGroup: Story = {
+export const FileGroup = meta.story({
     name: "File - Group",
     tags: visualTags,
     globals: groupGlobals,
-    args: File.args,
-};
+    args: File.input.args,
+});
 
-export const SearchGroup: Story = {
+export const SearchGroup = meta.story({
     name: "Search - Group",
     tags: visualTags,
     globals: groupGlobals,
-    args: { ...Search.args, showSearchContextOpacity: false },
-};
+    args: { ...Search.input.args, showSearchContextOpacity: false },
+});
 
-export const PinnedGroup: Story = {
+export const PinnedGroup = meta.story({
     name: "Pinned - Group",
     tags: visualTags,
     globals: groupGlobals,
-    args: Pinned.args,
-};
+    args: Pinned.input.args,
+});

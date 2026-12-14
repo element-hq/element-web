@@ -5,7 +5,6 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
-import { composeStories } from "@storybook/react-vite";
 import { fireEvent, render, screen } from "@test-utils";
 import React from "react";
 import userEvent from "@testing-library/user-event";
@@ -18,23 +17,21 @@ import {
     type RoomAvatarViewModel,
     type RoomAvatarViewSnapshot,
 } from "./RoomAvatarView";
-import * as stories from "./RoomAvatar.stories";
-
-const { Default, SpaceRoom, Clickable } = composeStories(stories);
+import { Default, SpaceRoom, Clickable } from "./RoomAvatar.stories";
 
 describe("RoomAvatarView", () => {
     it("renders a round avatar with initial letter", () => {
-        const { container } = render(<Default />);
+        const { container } = render(<Default.Component />);
         expect(container).toMatchSnapshot();
     });
 
     it("renders a square avatar for a space", () => {
-        const { container } = render(<SpaceRoom />);
+        const { container } = render(<SpaceRoom.Component />);
         expect(container).toMatchSnapshot();
     });
 
     it("renders a clickable avatar", () => {
-        const { container } = render(<Clickable />);
+        const { container } = render(<Clickable.Component />);
         expect(container).toMatchSnapshot();
     });
 

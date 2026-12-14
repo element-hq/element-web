@@ -5,54 +5,60 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
-import { composeStories } from "@storybook/react-vite";
 import { render, screen, waitFor } from "@test-utils";
 import React from "react";
 import { describe, it, expect } from "vitest";
 import userEvent from "@testing-library/user-event";
 
-import * as stories from "./UserMenu.stories.tsx";
-
-const { Default, LongerName, Condensed, Guest, Open, NoAvatar, WithStatus, WithStatusOpen, WithStatusDropdownOpen } =
-    composeStories(stories);
+import {
+    Default,
+    LongerName,
+    Condensed,
+    Guest,
+    Open,
+    NoAvatar,
+    WithStatus,
+    WithStatusOpen,
+    WithStatusDropdownOpen,
+} from "./UserMenu.stories.tsx";
 
 describe("UserMenu", () => {
     it("renders a button", async () => {
-        const { container } = render(<Default />);
+        const { container } = render(<Default.Component />);
         expect(container).toMatchSnapshot();
     });
     it("renders a button with a longer name", async () => {
-        const { container } = render(<LongerName />);
+        const { container } = render(<LongerName.Component />);
         expect(container).toMatchSnapshot();
     });
     it("renders condensed view", async () => {
-        const { container } = render(<Condensed />);
+        const { container } = render(<Condensed.Component />);
         expect(container).toMatchSnapshot();
     });
     it("renders the status emoji when set", async () => {
-        const { container } = render(<WithStatus />);
+        const { container } = render(<WithStatus.Component />);
         expect(container).toMatchSnapshot();
     });
     it("renders a menu", async () => {
-        const { baseElement, getByRole } = render(<Default />);
+        const { baseElement, getByRole } = render(<Default.Component />);
         await userEvent.click(getByRole("button"));
         expect(baseElement).toMatchSnapshot();
     });
     it("renders a guest menu", async () => {
-        const { baseElement, getByRole } = render(<Guest />);
+        const { baseElement, getByRole } = render(<Guest.Component />);
         await userEvent.click(getByRole("button"));
         expect(baseElement).toMatchSnapshot();
     });
     it("renders an open menu", async () => {
-        const { baseElement } = render(<Open />);
+        const { baseElement } = render(<Open.Component />);
         expect(baseElement).toMatchSnapshot();
     });
     it("renders a menu without an avatar", async () => {
-        const { baseElement } = render(<NoAvatar />);
+        const { baseElement } = render(<NoAvatar.Component />);
         expect(baseElement).toMatchSnapshot();
     });
     it("renders an open menu with user status", async () => {
-        const { container } = render(<WithStatusOpen />);
+        const { container } = render(<WithStatusOpen.Component />);
         expect(container).toMatchSnapshot();
     });
 
@@ -62,7 +68,7 @@ describe("UserMenu", () => {
         const away = (): HTMLElement | null => screen.queryByRole("menuitem", { name: "🌴Away" });
 
         it("opens the status choices as a menu beside the user menu", async () => {
-            render(<WithStatusDropdownOpen />);
+            render(<WithStatusDropdownOpen.Component />);
             const button = await trigger();
             expect(button).toHaveAttribute("aria-haspopup", "menu");
 
@@ -73,8 +79,8 @@ describe("UserMenu", () => {
         });
 
         it("sets a status and leaves the user menu open", async () => {
-            render(<WithStatusDropdownOpen />);
-            const setStatus = WithStatusDropdownOpen.args.setStatusViewModel!.setStatus;
+            render(<WithStatusDropdownOpen.Component />);
+            const setStatus = WithStatusDropdownOpen.input.args.setStatusViewModel!.setStatus;
 
             await userEvent.click(await trigger());
             await userEvent.click(away()!);
@@ -85,7 +91,7 @@ describe("UserMenu", () => {
         });
 
         it("closes only the status menu on Escape", async () => {
-            render(<WithStatusDropdownOpen />);
+            render(<WithStatusDropdownOpen.Component />);
             await userEvent.click(await trigger());
 
             await userEvent.keyboard("{Escape}");

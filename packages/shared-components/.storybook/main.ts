@@ -5,7 +5,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
-import type { StorybookConfig } from "@storybook/react-vite";
+import { defineMain } from "@storybook/react-vite/node";
 import fs from "node:fs";
 import { mergeConfig, normalizePath, type Plugin } from "vite";
 import path from "node:path";
@@ -55,16 +55,16 @@ function layerSharedComponentCssModules(): Plugin {
     };
 }
 
-const config: StorybookConfig = {
+export default defineMain({
     stories: ["../src/**/*.stories.@(js|jsx|mjs|ts|tsx)"],
     addons: [
-        "@storybook/addon-docs",
-        "@storybook/addon-designs",
-        "@storybook/addon-a11y",
-        "@storybook/addon-vitest",
+        getAbsolutePath("@storybook/addon-docs"),
+        getAbsolutePath("@storybook/addon-designs"),
+        getAbsolutePath("@storybook/addon-a11y"),
+        getAbsolutePath("@storybook/addon-vitest"),
         getAbsolutePath("storybook-addon-vis"),
     ],
-    framework: "@storybook/react-vite",
+    framework: getAbsolutePath("@storybook/react-vite"),
     core: {
         disableTelemetry: true,
     },
@@ -124,5 +124,5 @@ const config: StorybookConfig = {
         ...config,
         STORYBOOK_LANGUAGES: JSON.stringify(Object.keys(languages)),
     }),
-};
-export default config;
+    storySorts: [{ method: "alphabetical" }],
+});
