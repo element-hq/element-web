@@ -28,7 +28,7 @@ export interface MultiSelectContextValue {
 }
 
 /**
- * Provided by `MultiSelectContextProvider` around a timeline that can select events. Null outside one, while the
+ * Provided by `MultiSelectContextProvider` around a timeline that can select events. Null while the
  * `feature_multi_select_forward` Labs flag is off, and while the timeline can't select (for example during search).
  */
 export const MultiSelectContext = createContext<MultiSelectContextValue | null>(null);

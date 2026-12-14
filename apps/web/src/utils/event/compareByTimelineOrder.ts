@@ -10,7 +10,7 @@ import { type EventTimelineSet, type MatrixEvent } from "matrix-js-sdk/src/matri
 /**
  * Build a comparator that orders events the way a timeline set shows them, oldest first, using
  * {@link EventTimelineSet.compareEventOrdering}. That's the order the homeserver gave the events in, which isn't always
- * timestamp order: a remote server's clock can be wrong, federation can delay events, and bridges can set any timestamp.
+ * timestamp order: events do not always arrive in sequence, and remote senders may choose to use a non-current timestamp.
  *
  * Events the set can't place (not loaded in it, or in timeline chunks that aren't linked) fall back to their timestamp,
  * then their event ID.
