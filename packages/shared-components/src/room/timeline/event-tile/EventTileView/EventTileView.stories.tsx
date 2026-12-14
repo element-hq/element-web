@@ -1918,6 +1918,13 @@ export const RoomGroupSelecting = meta.story({
     args: RoomSelecting.input.args,
 });
 
+export const RoomBubbleSelecting = meta.story({
+    name: "Room - Bubble - Selecting",
+    tags: visualTags,
+    globals: bubbleGlobals,
+    args: RoomSelecting.input.args,
+});
+
 export const RoomGroupDefault = meta.story({
     name: "Room - Group - Default",
     tags: visualTags,
