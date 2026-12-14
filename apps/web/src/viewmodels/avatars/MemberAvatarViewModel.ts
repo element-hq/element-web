@@ -8,7 +8,7 @@
 import { BaseViewModel, type MemberAvatarViewSnapshot } from "@element-hq/web-shared-components";
 import { type MatrixClient, RoomStateEvent, type RoomMember } from "matrix-js-sdk/src/matrix";
 
-import { mediaFromMxc } from "../../../customisations/Media";
+import { mediaFromMxc } from "../../customisations/Media";
 
 interface Props {
     /**

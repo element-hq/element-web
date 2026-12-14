@@ -21,8 +21,8 @@ import {
 import { CallType } from "matrix-js-sdk/src/webrtc/call";
 
 import { type CallStore } from "../../../../../../../stores/CallStore";
-import { MemberAvatarViewModel } from "../../../../../../../components/viewmodels/avatars/MemberAvatarViewModel";
-import { FacePileViewModel } from "../../../../../../../components/viewmodels/avatars/FacePileViewModel";
+import { MemberAvatarViewModel } from "../../../../../../avatars/MemberAvatarViewModel";
+import { FacePileViewModel } from "../../../../../../avatars/FacePileViewModel";
 import { CallEvent, type ElementCall } from "../../../../../../../models/Call";
 import { placeCall } from "../../../../../../../utils/room/placeCall";
 import { PlatformCallType } from "../../../../../../../hooks/room/useRoomCall";

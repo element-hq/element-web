@@ -37,7 +37,7 @@ import MImageReplyBody from "../../../../components/views/messages/MImageReplyBo
 import MVoiceMessageBody from "../../../../components/views/messages/MVoiceMessageBody";
 import { isVoiceMessage } from "../../../../utils/EventUtils";
 import { getEventDisplayInfo } from "../../../../utils/EventRenderingUtils";
-import { MemberAvatarViewModel as AppMemberAvatarViewModel } from "../../../../components/viewmodels/avatars/MemberAvatarViewModel";
+import { MemberAvatarViewModel as AppMemberAvatarViewModel } from "../../../avatars/MemberAvatarViewModel";
 import {
     DisambiguatedProfileViewModel as AppDisambiguatedProfileViewModel,
     type MemberInfo,

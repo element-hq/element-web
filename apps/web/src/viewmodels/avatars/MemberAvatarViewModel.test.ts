@@ -13,7 +13,7 @@ import { mkEvent, mkRoom, mkRoomMember, stubClient, tearDownAfterTest } from "te
 
 import { MemberAvatarViewModel } from "./MemberAvatarViewModel";
 
-vi.mock(import("../../../customisations/Media"), () => {
+vi.mock(import("../../customisations/Media"), () => {
     return {
         mediaFromMxc: vi.fn().mockReturnValue({
             getThumbnailOfSourceHttp: () => "avatar-url",
