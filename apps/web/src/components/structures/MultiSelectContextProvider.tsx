@@ -66,8 +66,16 @@ export function MultiSelectContextProvider({
     }, [instance]);
 
     // The timelines which use this context do not remount when changing rooms, so use timelineKey changes to stop
-    // any current selection. This also stops it when the provider unmounts.
-    useEffect(() => () => instance?.stop(), [instance, timelineKey]);
+    // any current selection. This also stops it when the provider unmounts. Drop the instance here as well, rather
+    // than relying on the Stopped listener above still being attached when this cleanup runs. This cleanup also runs
+    // when a new instance replaces this one, so leave the new one in place.
+    useEffect(
+        () => () => {
+            instance?.stop();
+            setInstance((current) => (current === instance ? null : current));
+        },
+        [instance, timelineKey],
+    );
 
     // Stop any current selection while the timeline can't select, for example while it shows search results.
     useEffect(() => {
