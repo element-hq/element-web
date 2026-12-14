@@ -10,6 +10,8 @@
         "test:unit": "vitest"
     },
     "dependencies": {
+        "@octokit/rest": "^22.0.1",
+        "simple-git": "^4.3.0",
         "yaml": "^2.9.1"
     },
     "devDependencies": {

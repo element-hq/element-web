@@ -5,9 +5,9 @@ SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
 Please see LICENSE in the repository root for full details.
 */
 
-import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { simpleGit } from "simple-git";
 import { parse } from "yaml";
 
 /** Where nx keeps version plans, relative to the workspace root. */
@@ -67,10 +67,6 @@ export function findInvalidVersionPlans(root: string): string[] {
     return problems;
 }
 
-function git(args: string[], root: string): string {
-    return execFileSync("git", args, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] });
-}
-
 /**
  * List the version plans for Element Web & Desktop as they were at `ref` (a tag, branch or commit), leaving out those
  * for anything else that shares the directory, which is released separately.
@@ -80,18 +76,20 @@ function git(args: string[], root: string): string {
  * @returns their paths relative to the workspace root. Empty if there were none.
  * @throws if `ref` doesn't exist.
  */
-export function listAppPlansAt(ref: string, root: string): string[] {
-    const files = git(["ls-tree", "-z", "--name-only", ref, `${PLANS_DIR}/`], root)
-        .split("\0")
-        .filter(Boolean);
-    return files.filter((file) => {
-        try {
-            // Each plan names one project, so that decides whose it is
-            const named = namedIn(git(["show", `${ref}:${file}`], root));
-            return named.length === 1 && APP_TARGETS.has(named[0]);
-        } catch {
-            // Not a version plan we can read, so not one a release of the apps used
-            return false;
-        }
-    });
+export async function listAppPlansAt(ref: string, root: string): Promise<string[]> {
+    const git = simpleGit(root);
+    const files = (await git.raw(["ls-tree", "-z", "--name-only", ref, `${PLANS_DIR}/`])).split("\0").filter(Boolean);
+    const isAppPlan = await Promise.all(
+        files.map(async (file) => {
+            try {
+                // Each plan names one project, so that decides whose it is
+                const named = namedIn(await git.show(`${ref}:${file}`));
+                return named.length === 1 && APP_TARGETS.has(named[0]);
+            } catch {
+                // Not a version plan we can read, so not one a release of the apps used
+                return false;
+            }
+        }),
+    );
+    return files.filter((_, i) => isAppPlan[i]);
 }

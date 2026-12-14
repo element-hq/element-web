@@ -5,10 +5,10 @@ SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
 Please see LICENSE in the repository root for full details.
 */
 
-import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { simpleGit, type SimpleGit } from "simple-git";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { findInvalidVersionPlans, listAppPlansAt } from "./versionPlans.ts";
@@ -74,23 +74,33 @@ describe("findInvalidVersionPlans", () => {
 });
 
 describe("listAppPlansAt", () => {
-    function git(...args: string[]): void {
+    let git: SimpleGit;
+
+    async function commit(): Promise<void> {
+        await git.add("-A");
+        await git.commit("Commit", undefined, { "--allow-empty": null });
+    }
+
+    beforeEach(async () => {
         // Keep the developer's git configuration (signing, hooks) out of the test
-        const isolated = ["-c", "commit.gpgsign=false", "-c", "tag.gpgsign=false", "-c", "core.hooksPath=/dev/null"];
-        const identity = ["-c", "user.name=Test", "-c", "user.email=test@example.org"];
-        execFileSync("git", [...isolated, ...identity, ...args], { cwd: root, stdio: "ignore" });
-    }
-
-    function commit(): void {
-        git("add", "-A");
-        git("commit", "-q", "--allow-empty", "-m", "Commit");
-    }
-
-    beforeEach(() => {
-        git("init", "-q", "-b", "develop");
+        const config = {
+            "commit.gpgsign": "false",
+            "tag.gpgsign": "false",
+            "core.hooksPath": "/dev/null",
+            "user.name": "Test",
+            "user.email": "test@example.org",
+        };
+        git = simpleGit({
+            baseDir: root,
+            config: Object.entries(config).map(([key, value]) => `${key}=${value}`),
+            // simple-git only passes keys it considers safe unless they are allowed
+            allowConfig: Object.keys(config),
+            strict: true,
+        });
+        await git.init(["-b", "develop"]);
     });
 
-    it("lists the plans for the apps and their release group, leaving out everything else", () => {
+    it("lists the plans for the apps and their release group, leaving out everything else", async () => {
         write("group.md", "---\nelement-apps: fix\n---\n\nFix both\n");
         write("web plan.md", "---\nelement-web: feat\n---\n\nAdd to web\n");
         write("desktop.md", '---\n"element-desktop": fix\n---\n\nFix desktop\n');
@@ -98,35 +108,35 @@ describe("listAppPlansAt", () => {
         write("module.md", "---\nbanner: fix\n---\n\nFix the banner\n");
         write("several.md", "---\nelement-web: fix\nbanner: fix\n---\n\nNot valid\n");
         write("README.md", "Not a plan\n");
-        commit();
+        await commit();
 
-        expect(listAppPlansAt("HEAD", root)).toEqual([
+        expect(await listAppPlansAt("HEAD", root)).toEqual([
             ".nx/version-plans/desktop.md",
             ".nx/version-plans/group.md",
             ".nx/version-plans/web plan.md",
         ]);
     });
 
-    it("reads the plans as they were at the ref, not as they are now", () => {
+    it("reads the plans as they were at the ref, not as they are now", async () => {
         write("released.md", "---\nelement-apps: fix\n---\n\nFix\n");
         write("was a package.md", '---\n"@element-hq/web-shared-components": minor\n---\n\nAdd\n');
-        commit();
-        git("tag", "v1.0.0");
+        await commit();
+        await git.addTag("v1.0.0");
         write("later.md", "---\nelement-apps: feat\n---\n\nAdd\n");
         write("was a package.md", "---\nelement-web: fix\n---\n\nRetargeted\n");
         rmSync(path.join(root, ".nx/version-plans/released.md"));
-        commit();
+        await commit();
 
-        expect(listAppPlansAt("v1.0.0", root)).toEqual([".nx/version-plans/released.md"]);
+        expect(await listAppPlansAt("v1.0.0", root)).toEqual([".nx/version-plans/released.md"]);
     });
 
-    it("lists nothing when the ref has no version plans", () => {
-        commit();
-        expect(listAppPlansAt("HEAD", root)).toEqual([]);
+    it("lists nothing when the ref has no version plans", async () => {
+        await commit();
+        expect(await listAppPlansAt("HEAD", root)).toEqual([]);
     });
 
-    it("fails for a ref that doesn't exist", () => {
-        commit();
-        expect(() => listAppPlansAt("v9.9.9", root)).toThrow();
+    it("fails for a ref that doesn't exist", async () => {
+        await commit();
+        await expect(listAppPlansAt("v9.9.9", root)).rejects.toThrow();
     });
 });

@@ -5,13 +5,15 @@ SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
 Please see LICENSE in the repository root for full details.
 */
 
-import { execFile } from "node:child_process";
+import { Octokit } from "@octokit/rest";
 import { type ChangelogChange } from "nx/release/changelog-renderer";
+import { simpleGit, type SimpleGit } from "simple-git";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { type ReleaseNotesRenderer as Renderer } from "./ReleaseNotesRenderer.ts";
 
-vi.mock("node:child_process", () => ({ execFile: vi.fn() }));
+vi.mock("@octokit/rest", () => ({ Octokit: vi.fn() }));
+vi.mock("simple-git", () => ({ simpleGit: vi.fn() }));
 
 /** Loaded afresh for each test, as it remembers the pull request authors it has looked up. */
 let ReleaseNotesRenderer: typeof Renderer;
@@ -27,18 +29,30 @@ function fakeRemoteReleaseClient(slug: string | null = "owner/repo"): RemoteRele
     } as Partial<RemoteReleaseClient> as RemoteReleaseClient;
 }
 
-/** The subjects of the commits made by {@link change}, by hash, for the fake `git log`. */
-let subjects: Record<string, string>;
+/** The commits made by {@link change}, by full hash: the pull request that merged each, or null if none did. */
+let commits: Record<string, number | null>;
+
+/** Pull requests that contain a commit without having merged it (e.g. on a fork), by the commit's full hash. */
+let containing: Record<string, number[]>;
+
+/** The full hash of the commit nx abbreviates as `short`, as the fake repository has it. */
+const fullHash = (short: string): string => short.padEnd(40, "0");
 
 /**
  * A change as nx makes it from a version plan.
  * @param description - the plan's text.
- * @param subject - the subject of the commit that added the plan; omit for a plan that was never committed.
+ * @param mergedBy - the pull request that merged the commit that added the plan; null for a commit pushed directly;
+ *   omit for a plan that was never committed.
  * @param overrides - anything else to set, e.g. the `scope` for a plan that names one app.
  */
-function change(description: string, subject?: string, overrides: Partial<ChangelogChange> = {}): ChangelogChange {
-    const hash = `abc${Object.keys(subjects).length}`;
-    if (subject !== undefined) subjects[hash] = subject;
+function change(
+    description: string,
+    mergedBy?: number | null,
+    overrides: Partial<ChangelogChange> = {},
+): ChangelogChange {
+    // nx gives the abbreviated hash (git's `%h`)
+    const short = (Object.keys(commits).length + 1).toString(16).padStart(7, "0");
+    if (mergedBy !== undefined) commits[fullHash(short)] = mergedBy;
     return {
         type: "fix",
         scope: "",
@@ -47,9 +61,9 @@ function change(description: string, subject?: string, overrides: Partial<Change
         body: "",
         isBreaking: false,
         affectedProjects: "*",
-        authors: subject === undefined ? undefined : [{ name: "Alice", email: "alice@example.org" }],
-        // nx also lists every pull request it finds in the subject, which the renderer doesn't go by
-        githubReferences: subject === undefined ? [] : [{ type: "hash", value: hash }],
+        authors: mergedBy === undefined ? undefined : [{ name: "Alice", email: "alice@example.org" }],
+        // nx also lists every pull request it finds in the commit's subject, which the renderer doesn't go by
+        githubReferences: mergedBy === undefined ? [] : [{ type: "hash", value: short }],
         ...overrides,
     };
 }
@@ -72,38 +86,76 @@ function render(
     return renderer.render();
 }
 
-/**
- * Answer the commands the renderer runs: `git log` for a commit's subject, and `gh api repos/owner/repo/pulls/<n>`
- * with the login and branch given for that pull request (`"login"` or `"login branch"`), failing if there is none.
- */
-function mockPullRequests(pullRequests: Record<number, string>): void {
-    type Callback = (error: Error | null, stdout: string) => void;
-    // execFile has many overloads; this is the one the renderer calls
-    const implementation = (file: string, args: string[], callback: Callback): void => {
-        if (file === "git") return callback(null, `${subjects[args.at(-1)!]}\n`);
-        const found = pullRequests[Number(args[1].split("/").pop())];
-        const [login, branch = "some-branch"] = found?.split(" ") ?? [];
-        callback(found ? null : new Error("gh: Not Found (HTTP 404)"), found ? `${login} ${branch}\n` : "");
-    };
-    vi.mocked(execFile).mockImplementation(implementation as unknown as typeof execFile);
-}
+/** The GitHub API requests made, as `commits/<hash>` or `pulls/<n>`. */
+let requests: string[];
 
-/** The `gh` calls made, as the pull request numbers looked up. */
-function lookedUp(): number[] {
-    const calls = vi.mocked(execFile).mock.calls.filter(([file]) => file === "gh");
-    return calls.map(([, args]) => Number((args as string[])[1].split("/").pop()));
+/**
+ * Answer what the renderer asks, as a repository of {@link commits} on GitHub with the given pull requests
+ * (`"login"` or `"login branch"` by number):
+ * - `git rev-parse` of an abbreviated hash, through simple-git, failing for a commit the repository doesn't have;
+ * - the pull requests associated with a commit, through Octokit: those that merely contain it, then the one that
+ *   merged it, if any;
+ * - a pull request by number, through Octokit, failing with a 404 for one there isn't.
+ * With `failing`, every GitHub request fails, as when GitHub can't be reached.
+ */
+function mockGitHub(pullRequests: Record<number, string>, { failing = false } = {}): void {
+    const revparse = async (args: string[]): Promise<string> => {
+        const full = fullHash(args.at(-1)!.replace("^{commit}", ""));
+        if (!(full in commits)) throw new Error("fatal: Needed a single revision");
+        return full;
+    };
+    vi.mocked(simpleGit).mockReturnValue({ revparse } as unknown as SimpleGit);
+
+    const pullRequest = (number: number, mergeCommit: string): object | undefined => {
+        const [login, branch = "some-branch"] = pullRequests[number]?.split(" ") ?? [];
+        return login ? { number, user: { login }, head: { ref: branch }, merge_commit_sha: mergeCommit } : undefined;
+    };
+    const request = async <T>(name: string, answer: () => T): Promise<{ data: T }> => {
+        requests.push(name);
+        if (failing) throw new Error("connect ECONNREFUSED");
+        return { data: answer() };
+    };
+    const github = {
+        rest: {
+            repos: {
+                listPullRequestsAssociatedWithCommit: ({ commit_sha }: { commit_sha: string }) =>
+                    request(`commits/${commit_sha}`, () => [
+                        // GitHub lists unrelated pull requests too, so put them first: the first result isn't the answer
+                        ...(containing[commit_sha] ?? []).map((number) => pullRequest(number, "f".repeat(40))),
+                        ...(commits[commit_sha] ? [pullRequest(commits[commit_sha], commit_sha)] : []),
+                    ]),
+            },
+            pulls: {
+                get: ({ pull_number }: { pull_number: number }) =>
+                    request(`pulls/${pull_number}`, () => {
+                        const found = pullRequest(pull_number, "e".repeat(40));
+                        if (!found) throw Object.assign(new Error("Not Found"), { status: 404 });
+                        return found;
+                    }),
+            },
+        },
+        paginate: async <P>(method: (params: P) => Promise<{ data: unknown[] }>, params: P) =>
+            (await method(params)).data,
+    };
+    // A function, not an arrow function, as the renderer calls it with `new`
+    vi.mocked(Octokit).mockImplementation(function () {
+        return github;
+    } as unknown as typeof Octokit);
 }
 
 describe("ReleaseNotesRenderer", () => {
     beforeEach(async () => {
         vi.resetModules();
-        subjects = {};
+        commits = {};
+        containing = {};
+        requests = [];
         ({ ReleaseNotesRenderer } = await import("./ReleaseNotesRenderer.ts"));
-        mockPullRequests({});
+        mockGitHub({});
     });
 
     afterEach(() => {
         vi.resetAllMocks();
+        vi.unstubAllEnvs();
     });
 
     it("renders nothing when there are no changes", async () => {
@@ -132,32 +184,34 @@ describe("ReleaseNotesRenderer", () => {
     });
 
     it("marks changes to one app and lists them after changes to both, newest pull request first", async () => {
+        mockGitHub({ 1: "alice-gh", 2: "alice-gh", 7: "alice-gh", 8: "alice-gh", 9: "alice-gh" });
         const notes = await render([
-            change("Desktop old", "Desktop old (#1)", { scope: "element-desktop" }),
-            change("Web", "Web (#9)", { scope: "element-web" }),
-            change("Both old", "Both old (#2)"),
-            change("Desktop new", "Desktop new (#8)", { scope: "element-desktop" }),
-            change("Both new", "Both new (#7)"),
+            change("Desktop old", 1, { scope: "element-desktop" }),
+            change("Web", 9, { scope: "element-web" }),
+            change("Both old", 2),
+            change("Desktop new", 8, { scope: "element-desktop" }),
+            change("Both new", 7),
             change("B uncommitted"),
             change("A uncommitted"),
         ]);
 
         expect(notes.split("\n").slice(2)).toEqual([
-            "* Both new ([#7](https://github.com/owner/repo/pull/7)). Contributed by Alice.",
-            "* Both old ([#2](https://github.com/owner/repo/pull/2)). Contributed by Alice.",
+            "* Both new ([#7](https://github.com/owner/repo/pull/7)). Contributed by @alice-gh.",
+            "* Both old ([#2](https://github.com/owner/repo/pull/2)). Contributed by @alice-gh.",
             "* A uncommitted.",
             "* B uncommitted.",
-            "* **Web:** Web ([#9](https://github.com/owner/repo/pull/9)). Contributed by Alice.",
-            "* **Desktop:** Desktop new ([#8](https://github.com/owner/repo/pull/8)). Contributed by Alice.",
-            "* **Desktop:** Desktop old ([#1](https://github.com/owner/repo/pull/1)). Contributed by Alice.",
+            "* **Web:** Web ([#9](https://github.com/owner/repo/pull/9)). Contributed by @alice-gh.",
+            "* **Desktop:** Desktop new ([#8](https://github.com/owner/repo/pull/8)). Contributed by @alice-gh.",
+            "* **Desktop:** Desktop old ([#1](https://github.com/owner/repo/pull/1)). Contributed by @alice-gh.",
         ]);
     });
 
     it("renders the whole release group's changes, whichever project nx asks about", async () => {
+        mockGitHub({ 1: "alice-gh", 2: "alice-gh", 3: "alice-gh" });
         const changes = [
-            change("Both", "Both (#1)"),
-            change("Web", "Web (#2)", { scope: "element-web", affectedProjects: ["element-web"] }),
-            change("Desktop", "Desktop (#3)", { scope: "element-desktop", affectedProjects: ["element-desktop"] }),
+            change("Both", 1),
+            change("Web", 2, { scope: "element-web", affectedProjects: ["element-web"] }),
+            change("Desktop", 3, { scope: "element-desktop", affectedProjects: ["element-desktop"] }),
         ];
 
         const notes = await render(changes, undefined, "element-web");
@@ -167,10 +221,11 @@ describe("ReleaseNotesRenderer", () => {
     });
 
     it("keeps further lines in the list item and drops a full stop before the link", async () => {
-        const notes = await render([change("Fix config.json handling.\n\nSee the docs:\n- one\n- two", "Fix (#5)")]);
+        mockGitHub({ 5: "alice-gh" });
+        const notes = await render([change("Fix config.json handling.\n\nSee the docs:\n- one\n- two", 5)]);
 
         expect(notes.split("\n").slice(2)).toEqual([
-            "* Fix config.json handling ([#5](https://github.com/owner/repo/pull/5)). Contributed by Alice.",
+            "* Fix config.json handling ([#5](https://github.com/owner/repo/pull/5)). Contributed by @alice-gh.",
             "",
             "  See the docs:",
             "  - one",
@@ -178,115 +233,117 @@ describe("ReleaseNotesRenderer", () => {
         ]);
     });
 
-    it("credits the pull request's author by login", async () => {
-        mockPullRequests({ 5: "alice-gh" });
+    it("asks GitHub for the pull request that merged the commit, by its full hash", async () => {
+        vi.stubEnv("GITHUB_TOKEN", "a-token");
+        mockGitHub({ 5: "alice-gh" });
+        const fix = change("Fix", 5);
 
-        expect(await render([change("Fix", "Fix (#5)")])).toContain("pull/5)). Contributed by @alice-gh.");
-        expect(execFile).toHaveBeenCalledWith(
-            "gh",
-            ["api", "repos/owner/repo/pulls/5", "--jq", '.user.login + " " + .head.ref'],
-            expect.any(Function),
+        expect(await render([fix])).toContain("pull/5)). Contributed by @alice-gh.");
+        expect(Octokit).toHaveBeenCalledWith({ auth: "a-token" });
+        expect(requests).toEqual([`commits/${fullHash(fix.githubReferences![0].value)}`]);
+    });
+
+    it("goes by the pull request that merged the commit, not others that contain it", async () => {
+        mockGitHub({ 5: "alice-gh", 6: "mallory-gh", 7: "bob-gh" });
+        const fix = change("Fix", 5);
+        // e.g. an unmerged pull request on a fork whose branch has the commit, and a later one built on it
+        containing[fullHash(fix.githubReferences![0].value)] = [6, 7];
+
+        expect(await render([fix])).toBe(
+            "## 🐛 Bug Fixes\n\n* Fix ([#5](https://github.com/owner/repo/pull/5)). Contributed by @alice-gh.",
         );
     });
 
-    it("looks up each pull request once, however many times nx renders", async () => {
-        mockPullRequests({ 5: "alice-gh" });
+    it("links no pull request for a commit that none merged", async () => {
+        mockGitHub({ 6: "mallory-gh" });
+        // e.g. a security fix pushed straight to staging, which a fork's pull request happens to contain
+        const fix = change("Fix a vulnerability", null);
+        containing[fullHash(fix.githubReferences![0].value)] = [6];
+
+        expect(await render([fix])).toBe("## 🐛 Bug Fixes\n\n* Fix a vulnerability. Contributed by Alice.");
+    });
+
+    it("links no pull request for a commit it can't find", async () => {
+        const fix = change("Fix", 5);
+        // e.g. the commit wasn't fetched
+        delete commits[fullHash(fix.githubReferences![0].value)];
+
+        expect(await render([fix])).toBe("## 🐛 Bug Fixes\n\n* Fix. Contributed by Alice.");
+        expect(requests).toEqual([]);
+    });
+
+    it("looks up each commit and pull request once, however many times nx renders", async () => {
+        mockGitHub({ 5: "alice-gh", 12: "alice-gh", 13: "RiotRobot backport-12-to-staging" });
         const changes = [
-            change("Fix one", "Fix two things (#5)", { scope: "element-web" }),
-            change("Fix another", "Fix two things (#5)", { scope: "element-desktop" }),
+            change("Fix one", 5, { scope: "element-web" }),
+            change("Fix another", 13, { scope: "element-desktop" }),
         ];
+        // A second plan added by the first one's commit, as nx gives each plan the commit that added it
+        changes.push({ ...changes[0], description: "\nFix a third\n" });
 
         await render(changes, undefined, "element-web");
         expect(await render(changes, undefined, "element-desktop")).toContain("Contributed by @alice-gh.");
-        expect(lookedUp()).toEqual([5]);
+        expect(requests.filter((request) => request.startsWith("commits/"))).toHaveLength(2);
+        expect(requests.filter((request) => request === "pulls/12")).toHaveLength(1);
     });
 
     it("credits the pull request a backport came from, going by the backport bot's branch", async () => {
-        mockPullRequests({ 12: "alice-gh", 13: "RiotRobot backport-12-to-staging" });
+        mockGitHub({ 12: "alice-gh", 13: "RiotRobot backport-12-to-staging" });
         const robot = { authors: [{ name: "ElementRobot", email: "" }] };
 
-        const notes = await render([
-            change("Named in the subject", "Fix a thing (#12) (#13)", robot),
-            // The bot doesn't always put the original's number in the title
-            change("Not named in the subject", "[Backport staging] Fix another thing (#13)", robot),
-        ]);
-        expect(notes.split("\n").slice(2)).toEqual([
-            "* Named in the subject ([#12](https://github.com/owner/repo/pull/12)). Contributed by @alice-gh.",
-            "* Not named in the subject ([#12](https://github.com/owner/repo/pull/12)). Contributed by @alice-gh.",
-        ]);
+        expect(await render([change("Fix", 13, robot)])).toBe(
+            "## 🐛 Bug Fixes\n\n* Fix ([#12](https://github.com/owner/repo/pull/12)). Contributed by @alice-gh.",
+        );
     });
 
     it("links the original of a backport without credit when it can't be looked up", async () => {
-        mockPullRequests({ 13: "RiotRobot backport-12-to-staging" });
+        mockGitHub({ 13: "RiotRobot backport-12-to-staging" });
         const robot = { authors: [{ name: "ElementRobot", email: "" }] };
 
-        expect(await render([change("Fix", "Fix a thing (#12) (#13)", robot)])).toBe(
+        expect(await render([change("Fix", 13, robot)])).toBe(
             "## 🐛 Bug Fixes\n\n* Fix ([#12](https://github.com/owner/repo/pull/12)).",
         );
     });
 
-    it("only goes by the pull request number that ends the subject", async () => {
-        mockPullRequests({ 12: "mallory-gh", 14: "bob-gh", 15: "RiotRobot not-a-backport" });
-
-        const notes = await render([
-            change("Revert via a pull request", 'Revert "Fix a thing (#12)" (#14)'),
-            // git's own subject for a revert, pushed without a pull request
-            change("Revert pushed directly", 'Revert "Fix a thing (#12)"'),
-            change("Mentioned in passing", "Fix (#12) properly"),
-            change("Not GitHub's format", "Fix a thing (fixes #12)"),
-            // A bot's pull request whose title names another one isn't a backport of it
-            change("Bot with a quoted title", "Update things (#12) (#15)"),
-        ]);
-        expect(notes.split("\n").slice(2)).toEqual([
-            "* Bot with a quoted title ([#15](https://github.com/owner/repo/pull/15)).",
-            "* Revert via a pull request ([#14](https://github.com/owner/repo/pull/14)). Contributed by @bob-gh.",
-            "* Mentioned in passing. Contributed by Alice.",
-            "* Not GitHub's format. Contributed by Alice.",
-            "* Revert pushed directly. Contributed by Alice.",
-        ]);
-        expect(lookedUp().sort()).toEqual([14, 15]);
-    });
-
-    it("doesn't take a person's branch name as a backport", async () => {
+    it("doesn't take a bot's other branches, or a person's branch name, as a backport", async () => {
         // Anyone can name a branch on their fork
-        mockPullRequests({ 12: "alice-gh", 16: "mallory-gh backport-12-to-staging" });
+        mockGitHub({ 12: "alice-gh", 15: "RiotRobot not-a-backport", 16: "mallory-gh backport-12-to-staging" });
 
-        expect(await render([change("Fix", "Fix (#16)")])).toContain("pull/16)). Contributed by @mallory-gh.");
+        const notes = await render([change("By the bot", 15), change("By a person", 16)]);
+        expect(notes).toContain(
+            "* By a person ([#16](https://github.com/owner/repo/pull/16)). Contributed by @mallory-gh.",
+        );
+        expect(notes).toContain("* By the bot ([#15](https://github.com/owner/repo/pull/15)).");
+        expect(requests).not.toContain("pulls/12");
     });
 
     it("doesn't credit bots", async () => {
-        mockPullRequests({ 20: "renovate[bot] renovate/things", 21: "RiotRobot" });
+        mockGitHub({ 20: "renovate[bot] renovate/things", 21: "RiotRobot" });
         const notes = await render([
-            change("By a bot", "Update things (#20)"),
+            change("By a bot", 20),
             // The release bot opens other pull requests than backports
-            change("By the backport bot", "Upgrade dependencies (#21)"),
-            // Without a login, the commit author's name decides
-            change("By the release bot", "Fix (#22)", { authors: [{ name: "RiotRobot", email: "" }] }),
-            change("By the backport bot's commit", "Fix (#23)", { authors: [{ name: "ElementRobot", email: "" }] }),
-            change("By an app", "Fix (#24)", { authors: [{ name: "dependabot[bot]", email: "" }] }),
+            change("By the backport bot", 21),
+            // Without a pull request, the commit author's name decides
+            change("By the release bot", null, { authors: [{ name: "RiotRobot", email: "" }] }),
+            change("By the backport bot's commit", null, { authors: [{ name: "ElementRobot", email: "" }] }),
+            change("By an app", null, { authors: [{ name: "dependabot[bot]", email: "" }] }),
         ]);
 
         expect(notes).not.toContain("Contributed by");
         expect(notes).toContain("* By the backport bot ([#21](https://github.com/owner/repo/pull/21)).");
     });
 
-    it("falls back to the commit author's name when the login can't be looked up", async () => {
-        const notes = await render([
-            change("With a pull request", "Fix (#5)"),
-            // e.g. a security fix pushed straight to staging
-            change("Without a pull request", "Fix a vulnerability"),
-        ]);
+    it("falls back to the commit author's name without a link when GitHub can't be asked", async () => {
+        mockGitHub({ 5: "alice-gh" }, { failing: true });
 
-        expect(notes).toContain(
-            "* With a pull request ([#5](https://github.com/owner/repo/pull/5)). Contributed by Alice.",
-        );
-        expect(notes).toContain("* Without a pull request. Contributed by Alice.");
+        expect(await render([change("Fix", 5)])).toBe("## 🐛 Bug Fixes\n\n* Fix. Contributed by Alice.");
     });
 
     it("leaves out links and lookups when the repository isn't on GitHub", async () => {
-        const notes = await render([change("Fix", "Fix (#5)")], fakeRemoteReleaseClient(null));
+        mockGitHub({ 5: "alice-gh" });
+        const notes = await render([change("Fix", 5)], fakeRemoteReleaseClient(null));
 
         expect(notes).toBe("## 🐛 Bug Fixes\n\n* Fix. Contributed by Alice.");
-        expect(lookedUp()).toEqual([]);
+        expect(requests).toEqual([]);
     });
 });

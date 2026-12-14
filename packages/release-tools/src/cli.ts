@@ -105,7 +105,7 @@ export async function main(args: string[], print: (line: string) => void, root =
     }
 
     if (command === "released" && rest.length === 1) {
-        listAppPlansAt(rest[0], root).forEach(print);
+        (await listAppPlansAt(rest[0], root)).forEach(print);
         return 0;
     }
 

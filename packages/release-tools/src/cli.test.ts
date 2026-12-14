@@ -143,7 +143,7 @@ describe("cli", () => {
 
     describe("main released", () => {
         it("lists the app plans at a ref", async () => {
-            vi.mocked(listAppPlansAt).mockReturnValue([".nx/version-plans/a.md", ".nx/version-plans/b c.md"]);
+            vi.mocked(listAppPlansAt).mockResolvedValue([".nx/version-plans/a.md", ".nx/version-plans/b c.md"]);
 
             expect(await main(["released", "v1.12.37"], print, root)).toBe(0);
             expect(listAppPlansAt).toHaveBeenCalledWith("v1.12.37", root);

@@ -49,8 +49,8 @@ jobs:
                   version=$(node packages/release-tools/src/cli.ts draft "$RUNNER_TEMP/notes.md")
                   echo "version=$version" >> "$GITHUB_OUTPUT"
               env:
-                  # For the gh CLI, which looks up pull request authors
-                  GH_TOKEN: ${{ github.token }}
+                  # For the GitHub API, to find the pull request that added each version plan and who opened it
+                  GITHUB_TOKEN: ${{ github.token }}
 
             - name: Create or update the draft release
               uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9

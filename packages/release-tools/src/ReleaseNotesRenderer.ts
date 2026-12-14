@@ -5,8 +5,10 @@ SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
 Please see LICENSE in the repository root for full details.
 */
 
-import { execFile } from "node:child_process";
+import { env } from "node:process";
+import { Octokit } from "@octokit/rest";
 import changelogRenderer, { type ChangelogChange } from "nx/release/changelog-renderer";
+import { simpleGit } from "simple-git";
 
 // nx is CommonJS, so Node gives us its exports object where a bundler would give us the class itself
 const DefaultChangelogRenderer = "default" in changelogRenderer ? changelogRenderer.default : changelogRenderer;
@@ -44,32 +46,51 @@ interface Entry {
 
 /** What we need to know about a pull request. */
 interface PullRequest {
+    number: number;
     /** The GitHub login of whoever opened it. */
     login: string;
     /** The branch it was opened from. */
     branch: string;
 }
 
-/** Pull requests already looked up, by `owner/repo#number`. Shared, as nx renders once per project. */
+/**
+ * Pull requests already looked up: by `owner/repo#number`, and the one that merged a commit by `owner/repo@hash`.
+ * Shared, as nx renders once per project.
+ */
 const pullRequests = new Map<string, Promise<PullRequest | undefined>>();
 
-/** Run a command, giving its trimmed output, or undefined if it fails or prints nothing. */
-function run(file: string, args: string[]): Promise<string | undefined> {
-    return new Promise((resolve) => {
-        execFile(file, args, (error, stdout) => resolve(error ? undefined : stdout.trim() || undefined));
-    });
+/** Read a pull request as the GitHub API gives it. */
+function toPullRequest(data: {
+    number: number;
+    user: { login: string } | null;
+    head: { ref: string };
+}): PullRequest | undefined {
+    return data.user ? { number: data.number, login: data.user.login, branch: data.head.ref } : undefined;
+}
+
+let octokit: Octokit | undefined;
+
+/**
+ * The GitHub API client, made when first needed. It authenticates with GITHUB_TOKEN if that is set, as in CI;
+ * without it, requests are anonymous, which works for a public repository within a lower rate limit.
+ */
+function github(): Octokit {
+    octokit ??= new Octokit({ auth: env.GITHUB_TOKEN });
+    return octokit;
 }
 
 /**
- * The pull request that merged the commit which added a version plan: GitHub ends the subject of a squash merge
- * with its number. We read the subject ourselves because nx takes a reference from anywhere in it, including one
- * a title only quotes, as in `Revert "Fix a thing (#12)"`.
+ * The full hash of the commit that added a version plan. nx gives an abbreviated one (git's `%h`), which GitHub
+ * would also accept, but we compare it with the full hash GitHub reports.
  */
-async function mergedBy(change: ChangelogChange): Promise<number | undefined> {
-    const commit = change.githubReferences?.find((ref) => ref.type === "hash")?.value;
-    const subject = commit && (await run("git", ["log", "-1", "--format=%s", commit]));
-    const match = /\(#(\d+)\)$/.exec(subject ?? "");
-    return match ? Number(match[1]) : undefined;
+async function commitOf(change: ChangelogChange): Promise<string | undefined> {
+    const hash = change.githubReferences?.find((ref) => ref.type === "hash")?.value;
+    if (!hash) return undefined;
+    // A commit we can't read (e.g. not fetched) has no pull request we can find
+    const full = await simpleGit()
+        .revparse(["--verify", "--quiet", `${hash}^{commit}`])
+        .catch(() => undefined);
+    return full || undefined;
 }
 
 /**
@@ -123,8 +144,8 @@ export class ReleaseNotesRenderer extends DefaultChangelogRenderer {
 
     /** Work out the pull request to link and who to credit, from the commit that added the version plan. */
     private async attribute(change: ChangelogChange): Promise<Pick<Entry, "pr" | "credit">> {
-        let pr = await mergedBy(change);
-        let pullRequest = pr === undefined ? undefined : await this.lookUp(pr);
+        let pullRequest = await this.mergedBy(change);
+        let pr = pullRequest?.number;
 
         // The backport bot opens its pull requests from a branch named after the one it is backporting, which is
         // the one to link and credit. Only its own branches count: anyone can name a branch on a fork.
@@ -141,20 +162,48 @@ export class ReleaseNotesRenderer extends DefaultChangelogRenderer {
         return { pr, credit: ` Contributed by ${login ? "@" : ""}${name}.` };
     }
 
+    /**
+     * Ask GitHub for the pull request that merged the commit which added a version plan: the one whose merge commit
+     * it is. GitHub also lists pull requests that merely contain the commit, such as unmerged ones on forks.
+     * Gives undefined for a commit that no pull request merged (e.g. one pushed directly), or if the lookup fails.
+     */
+    private async mergedBy(change: ChangelogChange): Promise<PullRequest | undefined> {
+        const repo = this.repository();
+        const commit = repo && (await commitOf(change));
+        if (!commit) return undefined;
+
+        return this.cached(`${repo.owner}/${repo.repo}@${commit}`, async () => {
+            const listed = await github().paginate(github().rest.repos.listPullRequestsAssociatedWithCommit, {
+                ...repo,
+                commit_sha: commit,
+                per_page: 100,
+            });
+            const merging = listed.find((pullRequest) => pullRequest.merge_commit_sha === commit);
+            return merging && toPullRequest(merging);
+        });
+    }
+
     /** Look a pull request up on GitHub. Gives undefined if that isn't possible. */
     private lookUp(pr: number): Promise<PullRequest | undefined> {
-        const repository = this.remoteReleaseClient.getRemoteRepoData()?.slug;
-        if (!repository) return Promise.resolve(undefined);
+        const repo = this.repository();
+        if (!repo) return Promise.resolve(undefined);
+        return this.cached(`${repo.owner}/${repo.repo}#${pr}`, async () => {
+            const { data } = await github().rest.pulls.get({ ...repo, pull_number: pr });
+            return toPullRequest(data);
+        });
+    }
 
-        const key = `${repository}#${pr}`;
+    /** The GitHub repository the release is for, or undefined if it isn't on GitHub. */
+    private repository(): { owner: string; repo: string } | undefined {
+        const [owner, repo] = this.remoteReleaseClient.getRemoteRepoData()?.slug.split("/") ?? [];
+        return owner && repo ? { owner, repo } : undefined;
+    }
+
+    /** Look a pull request up once per key, giving undefined if the lookup fails. */
+    private cached(key: string, lookUp: () => Promise<PullRequest | undefined>): Promise<PullRequest | undefined> {
         let pullRequest = pullRequests.get(key);
         if (!pullRequest) {
-            // The gh CLI is on GitHub's runners and authenticates itself, from GH_TOKEN in CI
-            const query = '.user.login + " " + .head.ref';
-            pullRequest = run("gh", ["api", `repos/${repository}/pulls/${pr}`, "--jq", query]).then((output) => {
-                const [login, branch = ""] = output?.split(" ") ?? [];
-                return login ? { login, branch } : undefined;
-            });
+            pullRequest = lookUp().catch(() => undefined);
             pullRequests.set(key, pullRequest);
         }
         return pullRequest;
