@@ -60,6 +60,13 @@ export class MemberAvatarViewModel extends BaseViewModel<MemberAvatarViewSnapsho
         }
     }
 
+    /**
+     * The room member this avatar is for.
+     */
+    public get member(): RoomMember {
+        return this.props.member;
+    }
+
     private onUpdate = (event: unknown, state: unknown, member: RoomMember): void => {
         if (member.userId === this.props.member.userId) {
             const newSnapshot = computeSnapshot(this.props);

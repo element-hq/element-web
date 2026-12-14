@@ -16,7 +16,7 @@ interface Props {
      */
     size: number;
     /**
-     * List of room-members from which to render the face-pile..
+     * The room members to show in the face-pile, in display order. All of them are shown.
      */
     members: RoomMember[];
 
@@ -30,34 +30,50 @@ interface Props {
  * View model for rendering face-piles.
  */
 export class FacePileViewModel extends BaseViewModel<FacePileViewSnapshot, Props> {
-    private viewModelMap: Set<MemberAvatarViewModel> = new Set();
+    /**
+     * Avatar view models for the members currently shown, keyed by user id.
+     */
+    private memberAvatarViewModels = new Map<string, MemberAvatarViewModel>();
 
     public constructor(props: Props) {
         super(props, { memberAvatarViewModels: [] });
-        this.computeSnapshot();
-    }
-
-    private computeSnapshot(): void {
-        for (const vm of this.viewModelMap.values()) {
-            vm.dispose();
-        }
-        this.viewModelMap = new Set();
-        const members = this.props.members.slice(0, 3);
-        for (const member of members) {
-            const vm = this.disposables.track(
-                new MemberAvatarViewModel({ size: this.props.size, member, cli: this.props.cli }),
-            );
-            this.viewModelMap.add(vm);
-        }
-        this.snapshot.set({ memberAvatarViewModels: Array.from(this.viewModelMap.values()) });
+        this.disposables.track(() => {
+            for (const vm of this.memberAvatarViewModels.values()) vm.dispose();
+            this.memberAvatarViewModels.clear();
+        });
+        this.snapshot.merge({ memberAvatarViewModels: this.computeMemberAvatarViewModels() });
     }
 
     /**
-     * Update the room-members from which the face-pile is rendered.
-     * @param newMembers The list of new room members
+     * Build the avatar view models for the current members, reusing existing ones where the member is unchanged
+     * and disposing the ones for members who are no longer shown.
      */
-    public updateMembers(newMembers: RoomMember[]): void {
-        this.props.members = newMembers;
-        this.computeSnapshot();
+    private computeMemberAvatarViewModels(): MemberAvatarViewModel[] {
+        const previous = this.memberAvatarViewModels;
+        const next = new Map<string, MemberAvatarViewModel>();
+        for (const member of this.props.members) {
+            const existing = previous.get(member.userId);
+            if (existing && existing.member === member) {
+                next.set(member.userId, existing);
+                previous.delete(member.userId);
+            } else {
+                next.set(
+                    member.userId,
+                    new MemberAvatarViewModel({ size: this.props.size, member, cli: this.props.cli }),
+                );
+            }
+        }
+        for (const vm of previous.values()) vm.dispose();
+        this.memberAvatarViewModels = next;
+        return Array.from(next.values());
+    }
+
+    /**
+     * Update the room members shown in the face-pile.
+     * @param members The room members to show, in display order.
+     */
+    public setMembers(members: RoomMember[]): void {
+        this.props = { ...this.props, members };
+        this.snapshot.merge({ memberAvatarViewModels: this.computeMemberAvatarViewModels() });
     }
 }

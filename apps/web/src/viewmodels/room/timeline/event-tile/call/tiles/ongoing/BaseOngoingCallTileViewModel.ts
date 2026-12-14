@@ -31,6 +31,11 @@ import { getIntentFromEvent } from "../../common";
 import { DurationViewModel } from "./components/DurationViewModel";
 import type LegacyCallHandler from "../../../../../../../LegacyCallHandler.tsx";
 
+/**
+ * The maximum number of participants shown in the tile's face pile.
+ */
+const MAX_FACE_PILE_MEMBERS = 3;
+
 export interface Props {
     /**
      * The id of the room.
@@ -113,7 +118,11 @@ function computeSnapshot(props: Props): CommonOngoingCallTileViewSnapshot {
     const callDirection = cli.getUserId() === startedUserId ? CallDirection.Outgoing : CallDirection.Incoming;
 
     // Create the avatar vms
-    const facePileViewModel = new FacePileViewModel({ size: 20, members: participants, cli });
+    const facePileViewModel = new FacePileViewModel({
+        size: 20,
+        members: participants.slice(0, MAX_FACE_PILE_MEMBERS),
+        cli,
+    });
     const memberAvatarViewModel = new MemberAvatarViewModel({ member: startedMember, size: 20, cli });
 
     const isJoinable = !!room
@@ -193,7 +202,7 @@ export class BaseOngoingCallViewModel<
         const isJoined = !!this.props.callStore.getActiveCall(roomId);
         const members = Array.from(participants.keys());
         const callHasOtherParticipants = doesCallHaveOtherParticipants(this.props.mxEvent, members);
-        (this.getSnapshot().facePileViewModel as FacePileViewModel).updateMembers(members);
+        (this.getSnapshot().facePileViewModel as FacePileViewModel).setMembers(members.slice(0, MAX_FACE_PILE_MEMBERS));
         this.snapshot.merge({ isJoined, callHasOtherParticipants, ...extraSnapshot });
     }
 }

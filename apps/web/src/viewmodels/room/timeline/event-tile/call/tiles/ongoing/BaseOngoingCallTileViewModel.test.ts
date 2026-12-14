@@ -122,6 +122,32 @@ describe("BaseOngoingCallViewModel", () => {
             expect(vm.getSnapshot().callHasOtherParticipants).toStrictEqual(true);
         });
 
+        it("facePileViewModel shows at most 3 participants", () => {
+            const cli = stubClient();
+
+            const mxEvent = getMockedRtcNotificationEvent("audio", 100, 100);
+            mxEvent.sender = getMockedMember(roomId, "@alice:m.org", "Alice");
+
+            const bob = getMockedMember(roomId, "@bob:m.org", "Bob");
+            const call = MockedCall.create().withParticipants([mxEvent.sender, bob]);
+            const callStore = MockedCallStore.create(call);
+
+            const vm = new BaseOngoingCallViewModel({ mxEvent, cli, callStore, roomId, legacyCallHandler });
+            tearDownAfterTest(vm);
+            const facePileSnapshot = (): string[] =>
+                vm
+                    .getSnapshot()
+                    .facePileViewModel.getSnapshot()
+                    .memberAvatarViewModels.map((avatarVm) => avatarVm.getSnapshot().id);
+            expect(facePileSnapshot()).toEqual(["@alice:m.org", "@bob:m.org"]);
+
+            const james = getMockedMember(roomId, "@james:m.org", "James");
+            const jo = getMockedMember(roomId, "@jo:m.org", "Jo");
+            call.withParticipants([mxEvent.sender, bob, james, jo]);
+            call.emit(CallEvent.Participants, call.participants, new Map());
+            expect(facePileSnapshot()).toEqual(["@alice:m.org", "@bob:m.org", "@james:m.org"]);
+        });
+
         it("isJoinable", () => {
             const cli = stubClient();
             const room = mkRoom(cli, roomId);
