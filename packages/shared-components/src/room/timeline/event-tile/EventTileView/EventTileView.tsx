@@ -43,7 +43,7 @@ export function EventTileView({
     const selection = root.selection;
 
     /**
-     * Common attributes for every direct child of the root.
+     * Common attributes for every direct child of the root. Not applied to notification, file and thread-list shape.
      */
     const getCommonAttributes = (): Pick<React.HTMLAttributes<HTMLElement>, "inert"> => ({
         // When in selection mode, no interaction on the tile content is allowed.
