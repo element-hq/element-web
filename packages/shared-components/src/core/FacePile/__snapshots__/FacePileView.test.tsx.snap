@@ -1,0 +1,482 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`FacePileView > Storybook snapshots > renders as a pill 1`] = `
+<div>
+  <div
+    aria-label="12 members"
+    aria-labelledby="react-use-id-1"
+    class="FacePileView-module_facePile FacePileView-module_pill FacePileView-module_clickable"
+    data-testid="face-pile"
+    role="button"
+    tabindex="0"
+  >
+    <div
+      class="_stacked-avatars_va14e_109 FacePileView-module_stack"
+    >
+      <span
+        aria-label="@bob:m.org"
+        class="_avatar_va14e_8"
+        data-color="1"
+        data-type="round"
+        role="img"
+        style="--cpd-avatar-size: 20px;"
+      >
+        <img
+          alt=""
+          class="_image_va14e_43"
+          data-type="round"
+          height="20px"
+          loading="lazy"
+          referrerpolicy="no-referrer"
+          src="/static/profile-pics/profile1.png"
+          width="20px"
+        />
+      </span>
+      <span
+        aria-label="@riley:m.org"
+        class="_avatar_va14e_8"
+        data-color="3"
+        data-type="round"
+        role="img"
+        style="--cpd-avatar-size: 20px;"
+      >
+        <img
+          alt=""
+          class="_image_va14e_43"
+          data-type="round"
+          height="20px"
+          loading="lazy"
+          referrerpolicy="no-referrer"
+          src="/static/profile-pics/profile2.png"
+          width="20px"
+        />
+      </span>
+      <span
+        aria-label="@andi:m.org"
+        class="_avatar_va14e_8"
+        data-color="4"
+        data-type="round"
+        role="img"
+        style="--cpd-avatar-size: 20px;"
+      >
+        <img
+          alt=""
+          class="_image_va14e_43"
+          data-type="round"
+          height="20px"
+          loading="lazy"
+          referrerpolicy="no-referrer"
+          src="/static/profile-pics/profile3.png"
+          width="20px"
+        />
+      </span>
+    </div>
+    <span
+      class="FacePileView-module_summary"
+    >
+      12
+    </span>
+  </div>
+</div>
+`;
+
+exports[`FacePileView > Storybook snapshots > renders as a pressed pill 1`] = `
+<div>
+  <div
+    aria-label="12 members"
+    aria-labelledby="react-use-id-1"
+    aria-pressed="true"
+    class="FacePileView-module_facePile FacePileView-module_pill FacePileView-module_clickable"
+    data-testid="face-pile"
+    role="button"
+    tabindex="0"
+  >
+    <div
+      class="_stacked-avatars_va14e_109 FacePileView-module_stack"
+    >
+      <span
+        aria-label="@bob:m.org"
+        class="_avatar_va14e_8"
+        data-color="1"
+        data-type="round"
+        role="img"
+        style="--cpd-avatar-size: 20px;"
+      >
+        <img
+          alt=""
+          class="_image_va14e_43"
+          data-type="round"
+          height="20px"
+          loading="lazy"
+          referrerpolicy="no-referrer"
+          src="/static/profile-pics/profile1.png"
+          width="20px"
+        />
+      </span>
+      <span
+        aria-label="@riley:m.org"
+        class="_avatar_va14e_8"
+        data-color="3"
+        data-type="round"
+        role="img"
+        style="--cpd-avatar-size: 20px;"
+      >
+        <img
+          alt=""
+          class="_image_va14e_43"
+          data-type="round"
+          height="20px"
+          loading="lazy"
+          referrerpolicy="no-referrer"
+          src="/static/profile-pics/profile2.png"
+          width="20px"
+        />
+      </span>
+      <span
+        aria-label="@andi:m.org"
+        class="_avatar_va14e_8"
+        data-color="4"
+        data-type="round"
+        role="img"
+        style="--cpd-avatar-size: 20px;"
+      >
+        <img
+          alt=""
+          class="_image_va14e_43"
+          data-type="round"
+          height="20px"
+          loading="lazy"
+          referrerpolicy="no-referrer"
+          src="/static/profile-pics/profile3.png"
+          width="20px"
+        />
+      </span>
+    </div>
+    <span
+      class="FacePileView-module_summary"
+    >
+      12
+    </span>
+  </div>
+</div>
+`;
+
+exports[`FacePileView > Storybook snapshots > renders default 1`] = `
+<div>
+  <div
+    class="FacePileView-module_facePile FacePileView-module_default"
+    data-testid="face-pile"
+  >
+    <div
+      class="_stacked-avatars_va14e_109 FacePileView-module_stack"
+    >
+      <span
+        aria-label="@bob:m.org"
+        class="_avatar_va14e_8"
+        data-color="1"
+        data-type="round"
+        role="img"
+        style="--cpd-avatar-size: 20px;"
+      >
+        <img
+          alt=""
+          class="_image_va14e_43"
+          data-type="round"
+          height="20px"
+          loading="lazy"
+          referrerpolicy="no-referrer"
+          src="/static/profile-pics/profile1.png"
+          width="20px"
+        />
+      </span>
+      <span
+        aria-label="@riley:m.org"
+        class="_avatar_va14e_8"
+        data-color="3"
+        data-type="round"
+        role="img"
+        style="--cpd-avatar-size: 20px;"
+      >
+        <img
+          alt=""
+          class="_image_va14e_43"
+          data-type="round"
+          height="20px"
+          loading="lazy"
+          referrerpolicy="no-referrer"
+          src="/static/profile-pics/profile2.png"
+          width="20px"
+        />
+      </span>
+      <span
+        aria-label="@andi:m.org"
+        class="_avatar_va14e_8"
+        data-color="4"
+        data-type="round"
+        role="img"
+        style="--cpd-avatar-size: 20px;"
+      >
+        <img
+          alt=""
+          class="_image_va14e_43"
+          data-type="round"
+          height="20px"
+          loading="lazy"
+          referrerpolicy="no-referrer"
+          src="/static/profile-pics/profile3.png"
+          width="20px"
+        />
+      </span>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`FacePileView > Storybook snapshots > renders with member tooltips 1`] = `
+<div>
+  <div
+    class="FacePileView-module_facePile FacePileView-module_default"
+    data-testid="face-pile"
+  >
+    <div
+      class="_stacked-avatars_va14e_109 FacePileView-module_stack"
+    >
+      <button
+        aria-label="@bob:m.org"
+        aria-labelledby="react-use-id-1"
+        class="_avatar_va14e_8"
+        data-color="1"
+        data-type="round"
+        role="img"
+        style="--cpd-avatar-size: 24px;"
+      >
+        <img
+          alt=""
+          class="_image_va14e_43"
+          data-type="round"
+          height="24px"
+          loading="lazy"
+          referrerpolicy="no-referrer"
+          src="/static/profile-pics/profile1.png"
+          width="24px"
+        />
+      </button>
+      <button
+        aria-label="@riley:m.org"
+        aria-labelledby="react-use-id-2"
+        class="_avatar_va14e_8"
+        data-color="3"
+        data-type="round"
+        role="img"
+        style="--cpd-avatar-size: 24px;"
+      >
+        <img
+          alt=""
+          class="_image_va14e_43"
+          data-type="round"
+          height="24px"
+          loading="lazy"
+          referrerpolicy="no-referrer"
+          src="/static/profile-pics/profile2.png"
+          width="24px"
+        />
+      </button>
+      <button
+        aria-label="@andi:m.org"
+        aria-labelledby="react-use-id-3"
+        class="_avatar_va14e_8"
+        data-color="4"
+        data-type="round"
+        role="img"
+        style="--cpd-avatar-size: 24px;"
+      >
+        <img
+          alt=""
+          class="_image_va14e_43"
+          data-type="round"
+          height="24px"
+          loading="lazy"
+          referrerpolicy="no-referrer"
+          src="/static/profile-pics/profile3.png"
+          width="24px"
+        />
+      </button>
+      <svg
+        class="FacePileView-module_more"
+        fill="currentColor"
+        height="1em"
+        viewBox="0 0 24 24"
+        width="1em"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d="M6 14q-.824 0-1.412-.588A1.93 1.93 0 0 1 4 12q0-.825.588-1.412A1.93 1.93 0 0 1 6 10q.824 0 1.412.588Q8 11.175 8 12t-.588 1.412A1.93 1.93 0 0 1 6 14m6 0q-.825 0-1.412-.588A1.93 1.93 0 0 1 10 12q0-.825.588-1.412A1.93 1.93 0 0 1 12 10q.825 0 1.412.588Q14 11.175 14 12t-.588 1.412A1.93 1.93 0 0 1 12 14m6 0q-.824 0-1.413-.588A1.93 1.93 0 0 1 16 12q0-.825.587-1.412A1.93 1.93 0 0 1 18 10q.824 0 1.413.588Q20 11.175 20 12t-.587 1.412A1.93 1.93 0 0 1 18 14"
+        />
+      </svg>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`FacePileView > Storybook snapshots > renders with overflow and summary 1`] = `
+<div>
+  <div
+    class="FacePileView-module_facePile FacePileView-module_default"
+    data-testid="face-pile"
+  >
+    <div
+      class="_stacked-avatars_va14e_109 FacePileView-module_stack"
+    >
+      <span
+        aria-label="@bob:m.org"
+        class="_avatar_va14e_8"
+        data-color="1"
+        data-type="round"
+        role="img"
+        style="--cpd-avatar-size: 28px;"
+      >
+        <img
+          alt=""
+          class="_image_va14e_43"
+          data-type="round"
+          height="28px"
+          loading="lazy"
+          referrerpolicy="no-referrer"
+          src="/static/profile-pics/profile1.png"
+          width="28px"
+        />
+      </span>
+      <span
+        aria-label="@riley:m.org"
+        class="_avatar_va14e_8"
+        data-color="3"
+        data-type="round"
+        role="img"
+        style="--cpd-avatar-size: 28px;"
+      >
+        <img
+          alt=""
+          class="_image_va14e_43"
+          data-type="round"
+          height="28px"
+          loading="lazy"
+          referrerpolicy="no-referrer"
+          src="/static/profile-pics/profile2.png"
+          width="28px"
+        />
+      </span>
+      <span
+        aria-label="@andi:m.org"
+        class="_avatar_va14e_8"
+        data-color="4"
+        data-type="round"
+        role="img"
+        style="--cpd-avatar-size: 28px;"
+      >
+        <img
+          alt=""
+          class="_image_va14e_43"
+          data-type="round"
+          height="28px"
+          loading="lazy"
+          referrerpolicy="no-referrer"
+          src="/static/profile-pics/profile3.png"
+          width="28px"
+        />
+      </span>
+      <svg
+        class="FacePileView-module_more"
+        fill="currentColor"
+        height="1em"
+        viewBox="0 0 24 24"
+        width="1em"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d="M6 14q-.824 0-1.412-.588A1.93 1.93 0 0 1 4 12q0-.825.588-1.412A1.93 1.93 0 0 1 6 10q.824 0 1.412.588Q8 11.175 8 12t-.588 1.412A1.93 1.93 0 0 1 6 14m6 0q-.825 0-1.412-.588A1.93 1.93 0 0 1 10 12q0-.825.588-1.412A1.93 1.93 0 0 1 12 10q.825 0 1.412.588Q14 11.175 14 12t-.588 1.412A1.93 1.93 0 0 1 12 14m6 0q-.824 0-1.413-.588A1.93 1.93 0 0 1 16 12q0-.825.587-1.412A1.93 1.93 0 0 1 18 10q.824 0 1.413.588Q20 11.175 20 12t-.587 1.412A1.93 1.93 0 0 1 18 14"
+        />
+      </svg>
+    </div>
+    <span
+      class="FacePileView-module_summary"
+    >
+      12 people you know have joined
+    </span>
+  </div>
+</div>
+`;
+
+exports[`FacePileView > Storybook snapshots > renders with tooltip 1`] = `
+<div>
+  <div
+    aria-describedby="react-use-id-1"
+    aria-labelledby="react-use-id-2"
+    class="FacePileView-module_facePile FacePileView-module_default FacePileView-module_clickable"
+    data-testid="face-pile"
+    role="button"
+    tabindex="0"
+  >
+    <div
+      class="_stacked-avatars_va14e_109 FacePileView-module_stack"
+    >
+      <span
+        aria-label="@bob:m.org"
+        class="_avatar_va14e_8"
+        data-color="1"
+        data-type="round"
+        role="img"
+        style="--cpd-avatar-size: 28px;"
+      >
+        <img
+          alt=""
+          class="_image_va14e_43"
+          data-type="round"
+          height="28px"
+          loading="lazy"
+          referrerpolicy="no-referrer"
+          src="/static/profile-pics/profile1.png"
+          width="28px"
+        />
+      </span>
+      <span
+        aria-label="@riley:m.org"
+        class="_avatar_va14e_8"
+        data-color="3"
+        data-type="round"
+        role="img"
+        style="--cpd-avatar-size: 28px;"
+      >
+        <img
+          alt=""
+          class="_image_va14e_43"
+          data-type="round"
+          height="28px"
+          loading="lazy"
+          referrerpolicy="no-referrer"
+          src="/static/profile-pics/profile2.png"
+          width="28px"
+        />
+      </span>
+      <span
+        aria-label="@andi:m.org"
+        class="_avatar_va14e_8"
+        data-color="4"
+        data-type="round"
+        role="img"
+        style="--cpd-avatar-size: 28px;"
+      >
+        <img
+          alt=""
+          class="_image_va14e_43"
+          data-type="round"
+          height="28px"
+          loading="lazy"
+          referrerpolicy="no-referrer"
+          src="/static/profile-pics/profile3.png"
+          width="28px"
+        />
+      </span>
+    </div>
+  </div>
+</div>
+`;

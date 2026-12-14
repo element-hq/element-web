@@ -12,6 +12,8 @@ import { mkRoomMember, stubClient, tearDownAfterTest } from "test-utils";
 
 import { FacePileViewModel } from "./FacePileViewModel";
 import { type MemberAvatarViewModel } from "./MemberAvatarViewModel";
+import defaultDispatcher from "../../dispatcher/dispatcher";
+import { Action } from "../../dispatcher/actions";
 
 describe("FacePileViewModel", () => {
     it("should compute the correct initial state", () => {
@@ -62,5 +64,76 @@ describe("FacePileViewModel", () => {
         const disposeAlice = vi.spyOn(vm.getSnapshot().memberAvatarViewModels[0] as MemberAvatarViewModel, "dispose");
         vm.dispose();
         expect(disposeAlice).toHaveBeenCalled();
+    });
+
+    it("should show the overflow icon only when asked", () => {
+        const cli = stubClient();
+        const alice = mkRoomMember("!my-room:m.org", "@alice:m.org");
+        const vm = tearDownAfterTest(new FacePileViewModel({ cli, members: [alice], size: 20, overflow: true }));
+        expect(vm.getSnapshot().overflow).toBe(true);
+
+        vm.setMembers([alice]);
+        expect(vm.getSnapshot().overflow).toBe(false);
+    });
+
+    it("should update its labels on setLabels()", () => {
+        const cli = stubClient();
+        const vm = tearDownAfterTest(
+            new FacePileViewModel({
+                cli,
+                members: [],
+                size: 20,
+                summary: "1",
+                tooltipLabel: "People",
+                ariaLabel: "1 member",
+            }),
+        );
+        expect(vm.getSnapshot()).toMatchObject({ summary: "1", tooltipLabel: "People", ariaLabel: "1 member" });
+
+        vm.setLabels({ summary: "2", tooltipCaption: "Alice and Bob" });
+        expect(vm.getSnapshot()).toMatchObject({
+            summary: "2",
+            tooltipLabel: undefined,
+            tooltipCaption: "Alice and Bob",
+            ariaLabel: undefined,
+        });
+    });
+
+    it("should update its pressed state on setPressed()", () => {
+        const vm = tearDownAfterTest(new FacePileViewModel({ cli: stubClient(), members: [], size: 20 }));
+        expect(vm.getSnapshot().isPressed).toBeUndefined();
+        vm.setPressed(true);
+        expect(vm.getSnapshot().isPressed).toBe(true);
+    });
+
+    it("should be clickable as a whole when it has an onClick handler", () => {
+        const onClick = vi.fn();
+        const vm = tearDownAfterTest(
+            new FacePileViewModel({ cli: stubClient(), members: [], size: 20, onClick, viewUserOnClick: true }),
+        );
+        // A click handler for the whole face pile takes over from clicks on each member.
+        expect(vm.getSnapshot()).toMatchObject({ isClickable: true, isMemberClickable: false });
+        vm.onClick();
+        expect(onClick).toHaveBeenCalled();
+
+        vm.setOnClick(undefined);
+        expect(vm.getSnapshot()).toMatchObject({ isClickable: false, isMemberClickable: true });
+        vm.onClick();
+        expect(onClick).toHaveBeenCalledTimes(1);
+    });
+
+    it("should view the user when a member is clicked", () => {
+        const dispatch = vi.spyOn(defaultDispatcher, "dispatch").mockImplementation(() => {});
+        const alice = mkRoomMember("!my-room:m.org", "@alice:m.org");
+        const vm = tearDownAfterTest(
+            new FacePileViewModel({ cli: stubClient(), members: [alice], size: 20, viewUserOnClick: true }),
+        );
+        expect(vm.getSnapshot().isMemberClickable).toBe(true);
+
+        vm.onMemberClick("@alice:m.org");
+        expect(dispatch).toHaveBeenCalledWith({ action: Action.ViewUser, member: alice });
+
+        vm.onMemberClick("@unknown:m.org");
+        expect(dispatch).toHaveBeenCalledTimes(1);
     });
 });

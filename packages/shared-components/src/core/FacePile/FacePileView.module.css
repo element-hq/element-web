@@ -1,0 +1,65 @@
+/*
+ * Copyright 2026 Element Creations Ltd.
+ *
+ * SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Commercial
+ * Please see LICENSE files in the repository root for full details.
+ */
+
+.facePile {
+    display: flex;
+    align-items: center;
+    /* For enhanced visibility under contrast control */
+    outline: 1px solid transparent;
+}
+
+.stack {
+    flex-shrink: 0;
+}
+
+.clickable {
+    cursor: pointer;
+}
+
+.more {
+    /* Needed to calculate the offset on the face pile */
+    --cpd-avatar-size: var(--cpd-space-7x);
+    position: relative;
+    border-radius: 100%;
+    width: var(--cpd-space-7x);
+    height: var(--cpd-space-7x);
+    box-sizing: border-box;
+    padding: var(--cpd-space-1x);
+    background-color: var(--cpd-color-bg-subtle-secondary);
+    color: var(--cpd-color-gray-800);
+    display: inline-block;
+    z-index: 1;
+    /* For enhanced visibility under contrast control */
+    outline: 1px solid transparent;
+}
+
+.default .summary {
+    margin-inline-start: var(--cpd-space-3x);
+    font: var(--cpd-font-body-md-regular);
+    color: var(--cpd-color-gray-800);
+}
+
+.pill {
+    gap: var(--cpd-space-2x);
+    padding: var(--cpd-space-1-5x);
+    border-radius: 9999px;
+    color: var(--cpd-color-text-secondary);
+    background: var(--cpd-color-bg-canvas-default);
+    font: var(--cpd-font-body-sm-medium);
+    user-select: none;
+
+    &:hover {
+        color: var(--cpd-color-text-primary);
+        background: var(--cpd-color-bg-subtle-primary);
+    }
+
+    &[aria-pressed="true"] {
+        color: var(--cpd-color-text-action-accent);
+        background: var(--cpd-color-bg-success-subtle);
+        font: var(--cpd-font-body-sm-semibold);
+    }
+}

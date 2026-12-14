@@ -5,7 +5,7 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
-import React from "react";
+import React, { type ComponentProps } from "react";
 import { Avatar } from "@vector-im/compound-web";
 
 import { useViewModel, type ViewModel } from "../viewmodel";
@@ -35,20 +35,42 @@ export interface MemberAvatarViewSnapshot {
 
 export type MemberAvatarViewModel = ViewModel<MemberAvatarViewSnapshot>;
 
-interface MemberAvatarViewProps {
+/**
+ * Props for {@link MemberAvatarView}. Other button attributes and the ref are passed to the underlying avatar,
+ * so it can be used as a tooltip trigger.
+ */
+interface MemberAvatarViewProps extends Omit<
+    ComponentProps<typeof Avatar>,
+    "id" | "name" | "src" | "size" | "onClick"
+> {
     vm: MemberAvatarViewModel;
 
     /**
      * Additional class names for this component.
      */
     classNames?: string;
+
+    /**
+     * Called when the avatar is clicked. When set, the avatar is rendered as a button.
+     */
+    onClick?: () => void;
 }
 
 /**
  * View for rendering the avatar for a given member.
  */
-export function MemberAvatarView(props: MemberAvatarViewProps): React.ReactNode {
-    const { name, id, url, size } = useViewModel(props.vm);
+export function MemberAvatarView({ vm, classNames, onClick, ...props }: MemberAvatarViewProps): React.ReactNode {
+    const { name, id, url, size } = useViewModel(vm);
 
-    return <Avatar className={props.classNames} name={name} id={id} src={url} size={size} />;
+    return (
+        <Avatar
+            {...props}
+            className={classNames}
+            name={name}
+            id={id}
+            src={url}
+            size={size}
+            onClick={onClick ? () => onClick() : undefined}
+        />
+    );
 }

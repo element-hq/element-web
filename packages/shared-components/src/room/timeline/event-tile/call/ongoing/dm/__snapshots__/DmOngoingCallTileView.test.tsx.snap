@@ -432,46 +432,51 @@ exports[`DmOngoingCallTileView > renders the tile > VideoCallInProgress 1`] = `
         style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: center; --mx-flex-justify: start; --mx-flex-gap: 6px; --mx-flex-wrap: nowrap;"
       >
         <div
-          class="_stacked-avatars_va14e_109 common-module_facepile"
+          class="FacePileView-module_facePile FacePileView-module_default common-module_facepile"
+          data-testid="face-pile"
         >
-          <span
-            aria-label="@bob:m.org"
-            class="_avatar_va14e_8"
-            data-color="1"
-            data-type="round"
-            role="img"
-            style="--cpd-avatar-size: 20px;"
+          <div
+            class="_stacked-avatars_va14e_109 FacePileView-module_stack"
           >
-            <img
-              alt=""
-              class="_image_va14e_43"
+            <span
+              aria-label="@bob:m.org"
+              class="_avatar_va14e_8"
+              data-color="1"
               data-type="round"
-              height="20px"
-              loading="lazy"
-              referrerpolicy="no-referrer"
-              src="/static/profile-pics/profile1.png"
-              width="20px"
-            />
-          </span>
-          <span
-            aria-label="@riley:m.org"
-            class="_avatar_va14e_8"
-            data-color="3"
-            data-type="round"
-            role="img"
-            style="--cpd-avatar-size: 20px;"
-          >
-            <img
-              alt=""
-              class="_image_va14e_43"
+              role="img"
+              style="--cpd-avatar-size: 20px;"
+            >
+              <img
+                alt=""
+                class="_image_va14e_43"
+                data-type="round"
+                height="20px"
+                loading="lazy"
+                referrerpolicy="no-referrer"
+                src="/static/profile-pics/profile1.png"
+                width="20px"
+              />
+            </span>
+            <span
+              aria-label="@riley:m.org"
+              class="_avatar_va14e_8"
+              data-color="3"
               data-type="round"
-              height="20px"
-              loading="lazy"
-              referrerpolicy="no-referrer"
-              src="/static/profile-pics/profile2.png"
-              width="20px"
-            />
-          </span>
+              role="img"
+              style="--cpd-avatar-size: 20px;"
+            >
+              <img
+                alt=""
+                class="_image_va14e_43"
+                data-type="round"
+                height="20px"
+                loading="lazy"
+                referrerpolicy="no-referrer"
+                src="/static/profile-pics/profile2.png"
+                width="20px"
+              />
+            </span>
+          </div>
         </div>
         <div
           class="common-module_title"
@@ -533,46 +538,51 @@ exports[`DmOngoingCallTileView > renders the tile > VoiceCallInProgress 1`] = `
         style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: center; --mx-flex-justify: start; --mx-flex-gap: 6px; --mx-flex-wrap: nowrap;"
       >
         <div
-          class="_stacked-avatars_va14e_109 common-module_facepile"
+          class="FacePileView-module_facePile FacePileView-module_default common-module_facepile"
+          data-testid="face-pile"
         >
-          <span
-            aria-label="@bob:m.org"
-            class="_avatar_va14e_8"
-            data-color="1"
-            data-type="round"
-            role="img"
-            style="--cpd-avatar-size: 20px;"
+          <div
+            class="_stacked-avatars_va14e_109 FacePileView-module_stack"
           >
-            <img
-              alt=""
-              class="_image_va14e_43"
+            <span
+              aria-label="@bob:m.org"
+              class="_avatar_va14e_8"
+              data-color="1"
               data-type="round"
-              height="20px"
-              loading="lazy"
-              referrerpolicy="no-referrer"
-              src="/static/profile-pics/profile1.png"
-              width="20px"
-            />
-          </span>
-          <span
-            aria-label="@riley:m.org"
-            class="_avatar_va14e_8"
-            data-color="3"
-            data-type="round"
-            role="img"
-            style="--cpd-avatar-size: 20px;"
-          >
-            <img
-              alt=""
-              class="_image_va14e_43"
+              role="img"
+              style="--cpd-avatar-size: 20px;"
+            >
+              <img
+                alt=""
+                class="_image_va14e_43"
+                data-type="round"
+                height="20px"
+                loading="lazy"
+                referrerpolicy="no-referrer"
+                src="/static/profile-pics/profile1.png"
+                width="20px"
+              />
+            </span>
+            <span
+              aria-label="@riley:m.org"
+              class="_avatar_va14e_8"
+              data-color="3"
               data-type="round"
-              height="20px"
-              loading="lazy"
-              referrerpolicy="no-referrer"
-              src="/static/profile-pics/profile2.png"
-              width="20px"
-            />
-          </span>
+              role="img"
+              style="--cpd-avatar-size: 20px;"
+            >
+              <img
+                alt=""
+                class="_image_va14e_43"
+                data-type="round"
+                height="20px"
+                loading="lazy"
+                referrerpolicy="no-referrer"
+                src="/static/profile-pics/profile2.png"
+                width="20px"
+              />
+            </span>
+          </div>
         </div>
         <div
           class="common-module_title"
