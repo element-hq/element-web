@@ -28,16 +28,29 @@ jobs:
                   cache: true
                   install: false
 
-            - run: pnpm install --frozen-lockfile --prod --filter ./packages/release-tools
+            # nx needs the whole workspace installed to load its projects
+            - run: pnpm install --frozen-lockfile
 
             - name: Generate release notes
               id: notes
               run: |
-                  version=$(node packages/release-tools/src/cli.ts version)
+                  # The plans of the previous final release stay on staging until the next branch cut, so leave
+                  # them out. This goes by what that release contained rather than by which plans have been
+                  # removed from develop since, so the notes are right even if that tidying didn't happen.
+                  previous=$(git tag --list 'v*' --sort=-v:refname | grep -m1 -E '^v[0-9]+\.[0-9]+\.[0-9]+$')
+                  released=$(node packages/release-tools/src/cli.ts released "$previous")
+                  while IFS= read -r plan; do
+                      [ -n "$plan" ] || continue
+                      # A plan that has been removed since then and is here again is a new one with the same name
+                      removed=$(git --literal-pathspecs log -1 --format=%h --diff-filter=D "$previous..HEAD" -- "$plan")
+                      [ -n "$removed" ] || rm -f "$plan"
+                  done <<< "$released"
+
+                  version=$(node packages/release-tools/src/cli.ts draft "$RUNNER_TEMP/notes.md")
                   echo "version=$version" >> "$GITHUB_OUTPUT"
-                  node packages/release-tools/src/cli.ts render "$version" > "$RUNNER_TEMP/notes.md"
               env:
-                  GITHUB_TOKEN: ${{ github.token }}
+                  # For the gh CLI, which looks up pull request authors
+                  GH_TOKEN: ${{ github.token }}
 
             - name: Create or update the draft release
               uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9

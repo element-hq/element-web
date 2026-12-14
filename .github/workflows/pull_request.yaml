@@ -48,7 +48,29 @@ jobs:
             - run: pnpm install --frozen-lockfile
 
             - name: Check for version plans
-              run: node packages/release-tools/src/cli.ts check --base "$BASE" --head "$HEAD"
+              run: |
+                  check() {
+                      # nx accepts plans naming several projects, so enforce our one-project rule first. This looks
+                      # at every plan, not only this pull request's: one that got in unchecked (a pull request
+                      # labelled T-Task skips this job) is noticed now rather than when a release is drafted.
+                      node packages/release-tools/src/cli.ts check || return 1
+
+                      # nx accepts any plan that is waiting to be released, so every pull request would pass once
+                      # one is. Leave only the plans this pull request adds for it to find. `nx release changelog`
+                      # can already restrict itself to plans added between two commits
+                      # (`--resolve-version-plans`); if `plan:check` gains the same option, this can go.
+                      merge_base=$(git merge-base "$BASE" "$HEAD") || return 1
+                      git ls-tree -z --name-only "$merge_base" .nx/version-plans/ | xargs -0 rm -f
+
+                      pnpm nx release plan:check --base="$merge_base" --head="$HEAD"
+                  }
+                  check || {
+                      echo "::error title=Release plan::There is a problem with the version plans (see the output" \
+                          "above). A pull request that changes Element Web or Element Desktop must add a version" \
+                          "plan for the release notes, or be labelled T-Task if it isn't user-facing. See" \
+                          "https://github.com/element-hq/element-web/blob/develop/CONTRIBUTING.md#release-notes"
+                      exit 1
+                  }
               env:
                   BASE: ${{ github.event.pull_request.base.sha }}
                   HEAD: ${{ github.event.pull_request.head.sha }}

@@ -5,119 +5,128 @@ SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
 Please see LICENSE in the repository root for full details.
 */
 
+import { execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { TempRepo } from "./test/TempRepo.ts";
-import {
-    findInvalidVersionPlans,
-    isAppPlan,
-    parseVersionPlan,
-    planScope,
-    readVersionPlans,
-    readVersionPlansAt,
-} from "./versionPlans.ts";
+import { findInvalidVersionPlans, listAppPlansAt } from "./versionPlans.ts";
 
-describe("parseVersionPlan", () => {
-    it("reads the target, bump and body", () => {
-        const plan = parseVersionPlan("a.md", "---\nelement-apps: feat\n---\n\nSome text\n\nMore text\n");
-        expect(plan).toEqual({
-            fileName: "a.md",
-            path: ".nx/version-plans/a.md",
-            target: "element-apps",
-            bump: "feat",
-            body: "Some text\n\nMore text",
-        });
+let root: string;
+
+function write(fileName: string, content: string): void {
+    mkdirSync(path.join(root, ".nx/version-plans"), { recursive: true });
+    writeFileSync(path.join(root, ".nx/version-plans", fileName), content);
+}
+
+beforeEach(() => {
+    root = mkdtempSync(path.join(tmpdir(), "release-tools-"));
+});
+
+afterEach(() => {
+    rmSync(root, { recursive: true, force: true });
+});
+
+describe("findInvalidVersionPlans", () => {
+    it("finds nothing when there is no version plans directory", () => {
+        expect(findInvalidVersionPlans(root)).toEqual([]);
     });
 
-    it("reads a quoted package name", () => {
-        expect(parseVersionPlan("a.md", '---\n"@element-hq/web-shared-components": minor\n---\nText').target).toBe(
-            "@element-hq/web-shared-components",
-        );
+    it("accepts plans that name one project or release group", () => {
+        write("group.md", "---\nelement-apps: fix\n---\n\nFix both\n");
+        write("project.md", '---\n# A comment\n"@element-hq/web-shared-components": minor\n---\n\nAdd a component\n');
+        write("windows.md", "---\r\nelement-desktop: feat\r\n---\r\n\r\nAdd a tray icon\r\n");
+        write("flow.md", "---\n{ element-web: fix }\n---\n\nFix web\n");
+        // nx reports a plan without text; it isn't ours to check
+        write("no text.md", "---\nelement-web: fix\n---");
+
+        expect(findInvalidVersionPlans(root)).toEqual([]);
     });
 
-    it("rejects plans naming more than one project", () => {
-        expect(() =>
-            parseVersionPlan("a.md", '---\nelement-apps: feat\n"@element-hq/web-shared-components": minor\n---\nText'),
-        ).toThrow(
-            "a.md names element-apps, @element-hq/web-shared-components: each version plan must name exactly one",
-        );
-        expect(() => parseVersionPlan("a.md", "---\nelement-web: fix\nelement-desktop: fix\n---\nText")).toThrow(
-            "Use one file per project, and `element-apps` for a change to both",
-        );
+    it("rejects a plan that names several, however it is written", () => {
+        write("b.md", "---\nelement-web: fix\nelement-desktop: fix\n---\n\nFix both\n");
+        write("a.md", '---\n{ element-apps: fix, "@element-hq/web-shared-components": minor }\n---\n\nFix\n');
+
+        expect(findInvalidVersionPlans(root)).toEqual([
+            expect.stringMatching(/^Version plan a\.md names element-apps, @element-hq\/web-shared-components: each/),
+            expect.stringMatching(/^Version plan b\.md names element-web, element-desktop: each version plan must/),
+        ]);
     });
 
-    it("rejects plans naming no project", () => {
-        expect(() => parseVersionPlan("a.md", "---\n# nothing here\n---\nText")).toThrow("a.md doesn't name a project");
-    });
+    it("rejects files that aren't version plans", () => {
+        write(".gitkeep", "");
+        write("README.md", "Version plans live here\n");
+        write("empty.md", "---\n# nothing yet\n---\n\nFix\n");
+        write("list.md", "---\n- element-web\n---\n\nFix\n");
+        write("scalar.md", "---\nelement-web\n---\n\nFix\n");
+        write("broken.md", "---\nelement-web: [fix\n---\n\nFix\n");
 
-    it("rejects files without front matter", () => {
-        expect(() => parseVersionPlan("README.md", "# Version plans")).toThrow("has no front matter");
-    });
-
-    it("rejects front matter that isn't a mapping of strings", () => {
-        expect(() => parseVersionPlan("a.md", "---\n- apps\n---\nText")).toThrow("must be a mapping");
-        expect(() => parseVersionPlan("a.md", "---\nelement-apps: 1\n---\nText")).toThrow("non-string bump");
+        const problems = findInvalidVersionPlans(root);
+        expect(problems).toHaveLength(6);
+        expect(problems[0]).toContain("Version plan .gitkeep has no front matter");
+        expect(problems[1]).toContain("Version plan README.md has no front matter");
+        expect(problems[2]).toContain("Version plan broken.md ");
+        expect(problems[3]).toContain("Version plan empty.md doesn't name a project");
+        expect(problems[4]).toContain("Version plan list.md has front matter that isn't a mapping");
+        expect(problems[5]).toContain("Version plan scalar.md has front matter that isn't a mapping");
     });
 });
 
-describe("plan helpers", () => {
-    const plan = (frontMatter: string) => parseVersionPlan("a.md", `---\n${frontMatter}\n---\nText`);
+describe("listAppPlansAt", () => {
+    function git(...args: string[]): void {
+        // Keep the developer's git configuration (signing, hooks) out of the test
+        const isolated = ["-c", "commit.gpgsign=false", "-c", "tag.gpgsign=false", "-c", "core.hooksPath=/dev/null"];
+        const identity = ["-c", "user.name=Test", "-c", "user.email=test@example.org"];
+        execFileSync("git", [...isolated, ...identity, ...args], { cwd: root, stdio: "ignore" });
+    }
 
-    it("recognises app plans", () => {
-        expect(isAppPlan(plan("element-desktop: feat"))).toBe(true);
-        expect(isAppPlan(plan("other: fix"))).toBe(false);
-        // Not inherited object properties
-        expect(isAppPlan(plan("toString: fix"))).toBe(false);
-    });
-
-    it.each([
-        ["element-apps: fix", "both"],
-        ["element-web: fix", "web"],
-        ["element-desktop: fix", "desktop"],
-    ])("scopes %j to %s", (frontMatter, scope) => {
-        expect(planScope(plan(frontMatter))).toBe(scope);
-    });
-
-    it("has no scope for other plans", () => {
-        expect(() => planScope(plan("other: fix"))).toThrow("is not for the apps");
-    });
-});
-
-describe("reading plans", () => {
-    let repo: TempRepo;
+    function commit(): void {
+        git("add", "-A");
+        git("commit", "-q", "--allow-empty", "-m", "Commit");
+    }
 
     beforeEach(() => {
-        repo = new TempRepo();
+        git("init", "-q", "-b", "develop");
     });
 
-    afterEach(() => {
-        repo.remove();
-    });
+    it("lists the plans for the apps and their release group, leaving out everything else", () => {
+        write("group.md", "---\nelement-apps: fix\n---\n\nFix both\n");
+        write("web plan.md", "---\nelement-web: feat\n---\n\nAdd to web\n");
+        write("desktop.md", '---\n"element-desktop": fix\n---\n\nFix desktop\n');
+        write("package.md", '---\n"@element-hq/web-shared-components": minor\n---\n\nAdd a component\n');
+        write("module.md", "---\nbanner: fix\n---\n\nFix the banner\n");
+        write("several.md", "---\nelement-web: fix\nbanner: fix\n---\n\nNot valid\n");
+        write("README.md", "Not a plan\n");
+        commit();
 
-    it("returns nothing when there is no plans directory", () => {
-        expect(readVersionPlans(repo.dir)).toEqual([]);
-        expect(readVersionPlansAt("HEAD", repo.dir)).toEqual([]);
-    });
-
-    it("reads plans from the working tree and from a ref", () => {
-        repo.addPlan("b.md", "element-apps: fix", "Second", "Second (#2)");
-        repo.addPlan("a.md", "element-web: feat", "First", "First (#1)");
-        repo.git("tag", "v1.0.0");
-        repo.write(".nx/version-plans/c.md", "---\nelement-apps: fix\n---\nUncommitted");
-
-        expect(readVersionPlans(repo.dir).map((p) => p.fileName)).toEqual(["a.md", "b.md", "c.md"]);
-        expect(readVersionPlansAt("v1.0.0", repo.dir).map((p) => p.body)).toEqual(["First", "Second"]);
-    });
-
-    it("reports every invalid plan, and refuses to read them", () => {
-        repo.write(".nx/version-plans/good.md", "---\nelement-apps: fix\n---\nGood");
-        repo.write(".nx/version-plans/mixed.md", "---\nelement-apps: fix\nother: fix\n---\nMixed");
-        repo.write(".nx/version-plans/README.md", "# Version plans");
-
-        expect(findInvalidVersionPlans(repo.dir)).toEqual([
-            "Version plan README.md has no front matter",
-            expect.stringContaining("Version plan mixed.md names element-apps, other"),
+        expect(listAppPlansAt("HEAD", root)).toEqual([
+            ".nx/version-plans/desktop.md",
+            ".nx/version-plans/group.md",
+            ".nx/version-plans/web plan.md",
         ]);
-        expect(() => readVersionPlans(repo.dir)).toThrow("README.md has no front matter");
+    });
+
+    it("reads the plans as they were at the ref, not as they are now", () => {
+        write("released.md", "---\nelement-apps: fix\n---\n\nFix\n");
+        write("was a package.md", '---\n"@element-hq/web-shared-components": minor\n---\n\nAdd\n');
+        commit();
+        git("tag", "v1.0.0");
+        write("later.md", "---\nelement-apps: feat\n---\n\nAdd\n");
+        write("was a package.md", "---\nelement-web: fix\n---\n\nRetargeted\n");
+        rmSync(path.join(root, ".nx/version-plans/released.md"));
+        commit();
+
+        expect(listAppPlansAt("v1.0.0", root)).toEqual([".nx/version-plans/released.md"]);
+    });
+
+    it("lists nothing when the ref has no version plans", () => {
+        commit();
+        expect(listAppPlansAt("HEAD", root)).toEqual([]);
+    });
+
+    it("fails for a ref that doesn't exist", () => {
+        commit();
+        expect(() => listAppPlansAt("v9.9.9", root)).toThrow();
     });
 });

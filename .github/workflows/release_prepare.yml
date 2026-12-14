@@ -76,12 +76,14 @@ jobs:
                   plans=.nx/version-plans
                   latest=$(git tag --list 'v*' --sort=-v:refname | grep -m1 -E '^v[0-9]+\.[0-9]+\.[0-9]+$' || true)
                   unreleased=""
-                  for file in $(git ls-tree -r --name-only HEAD -- "$plans/"); do
+                  # Read line by line, as file names can have spaces
+                  while IFS= read -r file; do
+                      [ -n "$file" ] || continue
                       if ! git cat-file -e "origin/develop:$file" 2>/dev/null && ! git cat-file -e "$latest:$file" 2>/dev/null; then
                           echo "::error::$file is only on staging and hasn't been released; add it to develop first"
                           unreleased=1
                       fi
-                  done
+                  done <<< "$(git ls-tree -r --name-only HEAD -- "$plans/")"
                   [ -z "$unreleased" ] || exit 1
 
                   git merge --no-commit --no-ff origin/develop || true

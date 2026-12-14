@@ -20,8 +20,8 @@
         "buildConfig": ["{projectRoot}/package.json", "{projectRoot}/tsconfig*.json", "{projectRoot}/vite.config.ts"]
     },
     // Version plans (.nx/version-plans/*.md) feed the release notes; see CONTRIBUTING.md.
-    // We don't run `nx release` itself: packages/release-tools renders the notes and the release workflows
-    // set the versions.
+    // We don't run `nx release` itself: packages/release-tools asks nx for the next version and the release notes,
+    // and the release workflows do the rest.
     "release": {
         "versionPlans": {
             // Changes that never need a release notes entry. Paths use gitignore syntax.

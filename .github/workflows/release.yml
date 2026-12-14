@@ -68,16 +68,21 @@ jobs:
 
             - name: Remove released plans
               run: |
-                  removed=$(node packages/release-tools/src/cli.ts consume "$TAG")
-                  if [ -z "$removed" ]; then
+                  # Go by the app plans in the release tag, so exactly what was released is removed even though
+                  # develop has moved on. Plans for anything else stay until their own release. Plans develop
+                  # doesn't have are skipped, and a plan reworded on staging is removed too: the cut
+                  # (release_prepare.yml) gives staging develop's plans, so this can't conflict.
+                  released=$(node packages/release-tools/src/cli.ts released "$TAG")
+                  while IFS= read -r plan; do
+                      [ -z "$plan" ] || git --literal-pathspecs rm --ignore-unmatch -- "$plan"
+                  done <<< "$released"
+                  if git diff --cached --quiet; then
                       echo "No version plans from $TAG to remove"
                       exit 0
                   fi
-                  echo "Removing: $removed"
 
                   git config user.email "releases@riot.im"
                   git config user.name "RiotRobot"
-                  git add -A .nx/version-plans
                   git commit -m "Remove version plans released in $TAG"
 
                   # Retry if something else was pushed to the branch meanwhile
