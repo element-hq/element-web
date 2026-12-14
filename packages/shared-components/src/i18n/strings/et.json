@@ -52,6 +52,7 @@
         "url_preview": {
             "clear_all": "Eemalda kõik",
             "collapse": "Klõpsa võrguaadresside eelvaated kokku",
+            "expand": "Ava võrguaadresside eelvaated",
             "failed": "Ühtegi eelvaadet pole saadaval",
             "loading": "Laadin eelvaadet…",
             "n_links": {
