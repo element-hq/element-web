@@ -11,12 +11,18 @@ Please see LICENSE files in the repository root for full details.
 import { vi, describe, it, expect, beforeEach, afterEach } from "vitest";
 import { logger } from "matrix-js-sdk/src/logger";
 import browserslist from "browserslist";
-import { devices } from "playwright-core";
+import { createRequire } from "node:module";
 
 import { getBrowserSupport, checkBrowserSupport, LOCAL_STORAGE_KEY } from "./SupportedBrowser";
 import { getMinimumBrowserVersions } from "../supportedBrowsers.ts";
 import ToastStore from "./stores/ToastStore";
 import { GenericToast } from "@element-hq/web-shared-components";
+
+// Loaded without its types: playwright-core's types import Electron's, whose global additions to
+// `document.createElement` break type checking elsewhere in the app.
+const { devices } = createRequire(import.meta.url)("playwright-core") as {
+    devices: Record<string, { userAgent: string }>;
+};
 
 vi.mock("matrix-js-sdk/src/logger");
 // Only used by the build-time getMinimumBrowserVersions: the app reads the versions baked in by the build
