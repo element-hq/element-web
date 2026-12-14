@@ -303,9 +303,10 @@
         overflow: visible;
     }
 
-    /* Hover and focus provides no background change when in selection mode */
-    &:not(.stateSelecting):hover .line,
-    &:not(.stateSelecting):focus-within .line {
+    /* Hover and focus provide no background change when in selection mode. :where() keeps the specificity the same,
+       so the state backgrounds below still win, such as a highlighted message's. */
+    &:where(:not(.stateSelecting)):hover .line,
+    &:where(:not(.stateSelecting)):focus-within .line {
         background-color: var(--event-tile-state-hover-background);
     }
 
