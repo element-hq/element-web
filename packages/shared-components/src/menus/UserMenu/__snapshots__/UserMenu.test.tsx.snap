@@ -315,6 +315,7 @@ exports[`UserMenu > renders a menu without an avatar 1`] = `
                 data-size="md"
                 rel="noreferrer noopener"
                 role="button"
+                tabindex="0"
               >
                 <svg
                   fill="currentColor"
@@ -685,6 +686,7 @@ exports[`UserMenu > renders an open menu 1`] = `
                 data-size="md"
                 rel="noreferrer noopener"
                 role="button"
+                tabindex="0"
               >
                 <svg
                   fill="currentColor"
