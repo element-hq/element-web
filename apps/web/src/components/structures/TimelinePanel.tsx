@@ -134,6 +134,10 @@ interface IProps {
     // callback which is called when the panel is scrolled.
     onScroll?(event: Event): void;
 
+    // callback which is called when the displayed events change, as they can reach the live end
+    // without a scroll (e.g. when they fit on screen).
+    onEventsChanged?(): void;
+
     onEventScrolledIntoView?(eventId?: string): void;
 
     // callback which is called when the read-up-to mark is updated.
@@ -324,7 +328,10 @@ class TimelinePanel extends React.Component<IProps, IState> {
         this.initTimeline(this.props);
     }
 
-    public componentDidUpdate(prevProps: Readonly<IProps>): void {
+    public componentDidUpdate(prevProps: Readonly<IProps>, prevState: Readonly<IState>): void {
+        // Skip while loading: there is no message panel yet, so we can't tell whether we're at the end.
+        if (prevState.events !== this.state.events && this.messagePanel.current) this.props.onEventsChanged?.();
+
         if (prevProps.timelineSet !== this.props.timelineSet) {
             // throw new Error("changing timelineSet on a TimelinePanel is not supported");
 
