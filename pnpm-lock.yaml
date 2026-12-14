@@ -293,7 +293,7 @@ patchedDependencies:
   postcss-mixins: 30fc882486b610a1c252340c87a99f1030c50e698a3c57c837eff7232e29d6d0
   react-blurhash: 58bc7f075478017ce27bcc252e8509876390db106246bd5b0a7446642cc4b505
   storybook-addon-vis@5: aea4f803a4039c8356a71acbd10663e29fc0169c8e001df11dce2b6bedce684a
-  vitest-plugin-vis@6: 452711a4baf2a594566b32191cbb68f43d8e6bdd268640cca3f16fe2efb7bc91
+  vitest-plugin-vis@6: b9739f4d2fbd977d4322b9d01ff3cc7e9d408ad4072472c642bab373c451412c
 
 importers:
 
@@ -23662,7 +23662,7 @@ snapshots:
       storybook: 11.0.2(@types/react@19.3.3)(prettier@2.8.8)(react@19.3.1)
       type-plus: 8.0.1(@typescript/typescript6@6.0.2)
       vitest: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@25.9.12)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jsdom@31.0.1)(vite@8.4.1)
-      vitest-plugin-vis: 6.0.0(patch_hash=452711a4baf2a594566b32191cbb68f43d8e6bdd268640cca3f16fe2efb7bc91)(@typescript/typescript6@6.0.2)(@vitest/browser-playwright@5.1.2)(@vitest/browser@4.1.11)(babel-plugin-macros@3.1.0)(vitest@5.1.2)
+      vitest-plugin-vis: 6.0.0(patch_hash=b9739f4d2fbd977d4322b9d01ff3cc7e9d408ad4072472c642bab373c451412c)(@typescript/typescript6@6.0.2)(@vitest/browser-playwright@5.1.2)(@vitest/browser@4.1.11)(babel-plugin-macros@3.1.0)(vitest@5.1.2)
     transitivePeerDependencies:
       - '@vitest/browser-playwright'
       - '@vitest/browser-webdriverio'
@@ -24489,7 +24489,7 @@ snapshots:
       moo-color: 1.0.3
       vitest: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@25.9.12)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jsdom@31.0.1)(vite@8.4.1)
 
-  vitest-plugin-vis@6.0.0(patch_hash=452711a4baf2a594566b32191cbb68f43d8e6bdd268640cca3f16fe2efb7bc91)(@typescript/typescript6@6.0.2)(@vitest/browser-playwright@5.1.2)(@vitest/browser@4.1.11)(babel-plugin-macros@3.1.0)(vitest@5.1.2):
+  vitest-plugin-vis@6.0.0(patch_hash=b9739f4d2fbd977d4322b9d01ff3cc7e9d408ad4072472c642bab373c451412c)(@typescript/typescript6@6.0.2)(@vitest/browser-playwright@5.1.2)(@vitest/browser@4.1.11)(babel-plugin-macros@3.1.0)(vitest@5.1.2):
     dependencies:
       '@vitest/browser': 4.1.11(vite@8.4.1)(vitest@5.1.2)
       '@vitest/expect': 5.1.2
