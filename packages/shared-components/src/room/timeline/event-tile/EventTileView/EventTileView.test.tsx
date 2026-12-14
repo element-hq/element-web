@@ -768,6 +768,17 @@ describe("EventTileView selection", () => {
         expect(checkbox().checked).toBe(true);
     });
 
+    it("marks the tile as selected only while its message is selected", () => {
+        const { rerender } = render(<EventTileView {...selecting({ selected: false })} />);
+        const tile = screen.getByTestId("event-tile");
+        expect(tile).not.toHaveClass(styles.stateSelectionSelected);
+
+        rerender(<EventTileView {...selecting({ selected: true })} />);
+        expect(tile).toHaveClass(styles.stateSelectionSelected);
+        // Distinct from the existing state for a focused message.
+        expect(tile).not.toHaveClass(styles.stateSelected);
+    });
+
     it("hides the checkbox from assistive technology and the tab order", () => {
         const { container } = render(<EventTileView {...selecting()} />);
         const checkbox = container.querySelector('input[type="checkbox"]')!;
