@@ -111,10 +111,10 @@ describe("SpaceRoomView", () => {
     describe("SpaceLanding", () => {
         it("should show member list right panel phase on members click on landing", async () => {
             const spy = vi.spyOn(RightPanelStore.instance, "setCard");
-            const { container } = await renderSpaceRoomView();
+            await renderSpaceRoomView();
 
             await expect(screen.findByText("Welcome to")).resolves.toBeVisible();
-            fireEvent.click(container.querySelector(".mx_FacePile")!);
+            fireEvent.click(screen.getByTestId("face-pile"));
 
             expect(spy).toHaveBeenCalledWith({ phase: RightPanelPhases.MemberList });
         });

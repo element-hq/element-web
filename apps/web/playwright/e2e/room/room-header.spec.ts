@@ -41,7 +41,7 @@ test.describe("Room Header", () => {
             await expect(infoButtons.last()).toBeVisible();
 
             // Memberlist button
-            await expect(header.locator(".mx_FacePile")).toBeVisible();
+            await expect(header.getByTestId("face-pile")).toBeVisible();
 
             // There should be both a voice and a video call button
             await expect(header.getByRole("button", { name: "Video call" })).toBeVisible();
@@ -133,7 +133,7 @@ test.describe("Room Header", () => {
                     await expect(infoButtons.last()).toBeVisible();
 
                     // Facepile
-                    await expect(header.locator(".mx_FacePile")).toBeVisible();
+                    await expect(header.getByTestId("face-pile")).toBeVisible();
 
                     // Chat, Threads and Notification buttons
                     await expect(header.getByRole("button", { name: "Chat" })).toBeVisible();

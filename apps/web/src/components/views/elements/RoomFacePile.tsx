@@ -6,50 +6,73 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
-import React, { type FC, type HTMLAttributes, useContext } from "react";
+import React, { type FC, useContext, useEffect, useMemo } from "react";
 import { type Room, type RoomMember } from "matrix-js-sdk/src/matrix";
 import { KnownMembership } from "matrix-js-sdk/src/types";
 import { sortBy } from "lodash";
+import { FacePileView, useCreateAutoDisposedViewModel } from "@element-hq/web-shared-components";
 
 import { _t } from "../../../languageHandler";
 import DMRoomMap from "../../../utils/DMRoomMap";
-import FacePile from "./FacePile";
 import { useRoomMembers } from "../../../hooks/useRoomMembers";
 import MatrixClientContext from "../../../contexts/MatrixClientContext";
-import { type ButtonEvent } from "./AccessibleButton";
+import { FacePileViewModel } from "../../../viewmodels/avatars/FacePileViewModel";
 
 const DEFAULT_NUM_FACES = 5;
 
 const isKnownMember = (member: RoomMember): boolean => !!DMRoomMap.shared().getDMRoomsForUserId(member.userId)?.length;
 
-interface IProps extends HTMLAttributes<HTMLSpanElement> {
+interface IProps {
     room: Room;
+    /**
+     * Only show members the user has a DM with, and show a summary of how many of them have joined.
+     */
     onlyKnownUsers?: boolean;
+    /**
+     * The maximum number of avatars to show.
+     */
     numShown?: number;
-    onClick?: (e: ButtonEvent) => void | Promise<void>;
+    /**
+     * Called when the face pile is clicked. When unset, the face pile is not a button.
+     */
+    onClick?: () => void;
+    /**
+     * Class names for positioning the face pile within its parent.
+     */
+    className?: string;
 }
 
-const RoomFacePile: FC<IProps> = ({ room, onlyKnownUsers = true, numShown = DEFAULT_NUM_FACES, ...props }) => {
+const RoomFacePile: FC<IProps> = ({
+    room,
+    onlyKnownUsers = true,
+    numShown = DEFAULT_NUM_FACES,
+    onClick,
+    className,
+}) => {
     const cli = useContext(MatrixClientContext);
     const isJoined = room.getMyMembership() === KnownMembership.Join;
-    let members = useRoomMembers(room);
-    const count = members.length;
+    const roomMembers = useRoomMembers(room);
+    const count = roomMembers.length;
 
-    // sort users with an explicit avatar first
-    const iteratees = [(member: RoomMember) => (member.getMxcAvatarUrl() ? 0 : 1)];
-    if (onlyKnownUsers) {
-        members = members.filter(isKnownMember);
-    } else {
-        // sort known users first
-        iteratees.unshift((member) => (isKnownMember(member) ? 0 : 1));
-    }
+    const { members, shownMembers } = useMemo(() => {
+        // sort users with an explicit avatar first
+        const iteratees = [(member: RoomMember): number => (member.getMxcAvatarUrl() ? 0 : 1)];
+        let members = roomMembers;
+        if (onlyKnownUsers) {
+            members = members.filter(isKnownMember);
+        } else {
+            // sort known users first
+            iteratees.unshift((member) => (isKnownMember(member) ? 0 : 1));
+        }
 
-    // exclude ourselves from the shown members list
-    const shownMembers = sortBy(
-        members.filter((m) => m.userId !== cli.getUserId()),
-        iteratees,
-    ).slice(0, numShown);
-    if (shownMembers.length < 1) return null;
+        // exclude ourselves from the shown members list
+        const shownMembers = sortBy(
+            members.filter((m) => m.userId !== cli.getUserId()),
+            iteratees,
+        ).slice(0, numShown);
+        return { members, shownMembers };
+    }, [roomMembers, onlyKnownUsers, numShown, cli]);
+    const overflow = members.length > numShown;
 
     // We reverse the order of the shown faces in CSS to simplify their visual overlap,
     // reverse members in tooltip order to make the order between the two match up.
@@ -57,27 +80,37 @@ const RoomFacePile: FC<IProps> = ({ room, onlyKnownUsers = true, numShown = DEFA
         .map((m) => m.name)
         .reverse()
         .join(", ");
+    const tooltipLabel = onClick ? _t("room|face_pile_tooltip_label", { count }) : _t("common|n_members", { count });
+    const tooltipCaption = isJoined
+        ? _t("room|face_pile_tooltip_shortcut_joined", { commaSeparatedMembers })
+        : _t("room|face_pile_tooltip_shortcut", { commaSeparatedMembers });
+    const summary = onlyKnownUsers ? _t("room|face_pile_summary", { count: members.length }) : undefined;
 
-    return (
-        <FacePile
-            members={shownMembers}
-            size="28px"
-            overflow={members.length > numShown}
-            tooltipLabel={
-                props.onClick ? _t("room|face_pile_tooltip_label", { count }) : _t("common|n_members", { count })
-            }
-            tooltipShortcut={
-                isJoined
-                    ? _t("room|face_pile_tooltip_shortcut_joined", { commaSeparatedMembers })
-                    : _t("room|face_pile_tooltip_shortcut", { commaSeparatedMembers })
-            }
-            {...props}
-        >
-            {onlyKnownUsers && (
-                <span className="mx_FacePile_summary">{_t("room|face_pile_summary", { count: members.length })}</span>
-            )}
-        </FacePile>
+    const vm = useCreateAutoDisposedViewModel(
+        () =>
+            new FacePileViewModel({
+                cli,
+                members: shownMembers,
+                overflow,
+                size: 28,
+                summary,
+                tooltipLabel,
+                tooltipCaption,
+                onClick,
+            }),
     );
+    useEffect(() => {
+        vm.setMembers(shownMembers, overflow);
+    }, [vm, shownMembers, overflow]);
+    useEffect(() => {
+        vm.setLabels({ summary, tooltipLabel, tooltipCaption });
+    }, [vm, summary, tooltipLabel, tooltipCaption]);
+    useEffect(() => {
+        vm.setOnClick(onClick);
+    }, [vm, onClick]);
+
+    if (shownMembers.length < 1) return null;
+    return <FacePileView vm={vm} classNames={className} />;
 };
 
 export default RoomFacePile;

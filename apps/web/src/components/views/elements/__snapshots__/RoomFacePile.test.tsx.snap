@@ -5,19 +5,19 @@ exports[`<RoomFacePile /> > renders 1`] = `
   <div
     aria-describedby="react-use-id-1"
     aria-labelledby="react-use-id-2"
-    class="mx_AccessibleButton mx_FacePile"
-    role="button"
+    class="_facePile _default"
+    data-testid="face-pile"
     tabindex="0"
   >
     <div
-      class="_stacked-avatars"
+      class="_stacked-avatars _stack"
     >
       <span
-        class="_avatar mx_BaseAvatar _avatar-imageless"
+        aria-label="@bob:example.org"
+        class="_avatar _avatar-imageless"
         data-color="4"
-        data-testid="avatar-img"
         data-type="round"
-        role="presentation"
+        role="img"
         style="--cpd-avatar-size: 28px;"
       >
         b

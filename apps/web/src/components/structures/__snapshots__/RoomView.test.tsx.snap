@@ -1293,14 +1293,20 @@ exports[`RoomView > should hide the composer when hideComposer=true 1`] = `
             <div
               aria-label="0 members"
               aria-labelledby="react-use-id-5"
-              class="mx_AccessibleButton mx_FacePile"
+              aria-pressed="false"
+              class="_facePile _pill _clickable"
+              data-testid="face-pile"
               role="button"
               tabindex="0"
             >
               <div
-                class="_stacked-avatars"
+                class="_stacked-avatars _stack"
               />
-              0
+              <span
+                class="_summary"
+              >
+                0
+              </span>
             </div>
           </div>
         </header>
@@ -1846,14 +1852,20 @@ exports[`RoomView > should hide the pinned message banner when hidePinnedMessage
             <div
               aria-label="0 members"
               aria-labelledby="react-use-id-5"
-              class="mx_AccessibleButton mx_FacePile"
+              aria-pressed="false"
+              class="_facePile _pill _clickable"
+              data-testid="face-pile"
               role="button"
               tabindex="0"
             >
               <div
-                class="_stacked-avatars"
+                class="_stacked-avatars _stack"
               />
-              0
+              <span
+                class="_summary"
+              >
+                0
+              </span>
             </div>
           </div>
         </header>
@@ -2329,14 +2341,20 @@ exports[`RoomView > should hide the right panel when hideRightPanel=true 1`] = `
             <div
               aria-label="0 members"
               aria-labelledby="react-use-id-5"
-              class="mx_AccessibleButton mx_FacePile mx_FacePile_toggled"
+              aria-pressed="true"
+              class="_facePile _pill _clickable"
+              data-testid="face-pile"
               role="button"
               tabindex="0"
             >
               <div
-                class="_stacked-avatars"
+                class="_stacked-avatars _stack"
               />
-              0
+              <span
+                class="_summary"
+              >
+                0
+              </span>
             </div>
           </div>
         </header>
@@ -2812,14 +2830,20 @@ exports[`RoomView > should not display the timeline when the room encryption is 
             <div
               aria-label="0 members"
               aria-labelledby="react-use-id-5"
-              class="mx_AccessibleButton mx_FacePile"
+              aria-pressed="false"
+              class="_facePile _pill _clickable"
+              data-testid="face-pile"
               role="button"
               tabindex="0"
             >
               <div
-                class="_stacked-avatars"
+                class="_stacked-avatars _stack"
               />
-              0
+              <span
+                class="_summary"
+              >
+                0
+              </span>
             </div>
           </div>
         </header>
@@ -3049,14 +3073,20 @@ exports[`RoomView > should not display the timeline when the room encryption is 
             <div
               aria-label="0 members"
               aria-labelledby="react-use-id-6"
-              class="mx_AccessibleButton mx_FacePile"
+              aria-pressed="false"
+              class="_facePile _pill _clickable"
+              data-testid="face-pile"
               role="button"
               tabindex="0"
             >
               <div
-                class="_stacked-avatars"
+                class="_stacked-avatars _stack"
               />
-              0
+              <span
+                class="_summary"
+              >
+                0
+              </span>
             </div>
           </div>
         </header>
@@ -3547,14 +3577,20 @@ exports[`RoomView > video rooms > should render joined video room view 1`] = `
             <div
               aria-label="0 members"
               aria-labelledby="react-use-id-4"
-              class="mx_AccessibleButton mx_FacePile"
+              aria-pressed="false"
+              class="_facePile _pill _clickable"
+              data-testid="face-pile"
               role="button"
               tabindex="0"
             >
               <div
-                class="_stacked-avatars"
+                class="_stacked-avatars _stack"
               />
-              0
+              <span
+                class="_summary"
+              >
+                0
+              </span>
             </div>
           </div>
         </header>

@@ -360,7 +360,7 @@ export class ElementAppPage {
      * @returns locator to the memberlist panel
      */
     public async toggleMemberlistPanel(): Promise<Locator> {
-        const locator = this.page.locator(".mx_FacePile");
+        const locator = this.page.locator(".mx_RoomHeader").getByTestId("face-pile");
         await locator.click();
         const memberlist = this.page.locator(".mx_MemberListView");
         await memberlist.waitFor();

@@ -78,39 +78,6 @@ Please see LICENSE files in the repository root for full details.
     flex-shrink: 0;
 }
 
-.mx_RoomHeader .mx_FacePile {
-    color: $secondary-content;
-    background: $background;
-    display: flex;
-    align-items: center;
-    gap: var(--cpd-space-2x);
-    border-radius: 9999px;
-    padding: var(--cpd-space-1-5x);
-    cursor: pointer;
-    user-select: none;
-    font: var(--cpd-font-body-sm-medium);
-
-    /* RoomAvatar doesn't pass classes down to avatar
-    So set style here
-    using div because compound classes are not stable */
-    > div {
-        flex-shrink: 0;
-    }
-
-    &:hover {
-        color: $primary-content;
-        background: var(--cpd-color-bg-subtle-primary);
-    }
-
-    &.mx_FacePile_toggled {
-        background: var(--cpd-color-bg-success-subtle);
-        color: var(--cpd-color-text-action-accent);
-        font: var(--cpd-font-body-sm-semibold);
-        /* For enhanced visibility under contrast control */
-        outline: 1px solid transparent;
-    }
-}
-
 .mx_RoomHeader .mx_BaseAvatar {
     flex-shrink: 0;
 }

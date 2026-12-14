@@ -173,7 +173,7 @@ const RoomPreviewCard: FC<IProps> = ({ room, onJoinButtonClicked, onRejectButton
             <h1 className="mx_RoomPreviewCard_name">{name}</h1>
             <RoomInfoLine room={room} />
             <RoomTopic room={room} className="mx_RoomPreviewCard_topic" />
-            {room.getJoinRule() === "public" && <RoomFacePile room={room} />}
+            {room.getJoinRule() === "public" && <RoomFacePile room={room} className="mx_RoomPreviewCard_facePile" />}
             {cannotJoin ? (
                 <div className="mx_RoomPreviewCard_notice">
                     <InfoSolidIcon />

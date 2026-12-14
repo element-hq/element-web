@@ -6,8 +6,9 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
-import React, { type Ref, useCallback, useContext, useMemo, type JSX } from "react";
+import React, { type Ref, useCallback, useContext, useEffect, useMemo, type JSX } from "react";
 import { VideoCallSolidIcon } from "@vector-im/compound-design-tokens/assets/web/icons";
+import { FacePileView, useCreateAutoDisposedViewModel } from "@element-hq/web-shared-components";
 
 import type { MatrixEvent, RoomMember } from "matrix-js-sdk/src/matrix";
 import { ConnectionState, type ElementCall } from "../../../models/Call";
@@ -19,7 +20,7 @@ import { Action } from "../../../dispatcher/actions";
 import AccessibleButton, { type AccessibleButtonKind, type ButtonEvent } from "../elements/AccessibleButton";
 import MemberAvatar from "../avatars/MemberAvatar";
 import { LiveContentSummary } from "../rooms/LiveContentSummary";
-import FacePile from "../elements/FacePile";
+import { FacePileViewModel } from "../../../viewmodels/avatars/FacePileViewModel";
 import MatrixClientContext from "../../../contexts/MatrixClientContext";
 import { CallDuration, SessionDuration } from "../voip/CallDuration";
 
@@ -48,8 +49,23 @@ const ActiveCallEvent = ({
 }: ActiveCallEventProps): JSX.Element => {
     const senderName = useMemo(() => mxEvent.sender?.name ?? mxEvent.getSender(), [mxEvent]);
 
+    const cli = useContext(MatrixClientContext);
     const facePileMembers = useMemo(() => participatingMembers.slice(0, MAX_FACES), [participatingMembers]);
     const facePileOverflow = participatingMembers.length > facePileMembers.length;
+    const facePileVm = useCreateAutoDisposedViewModel(
+        () =>
+            new FacePileViewModel({
+                cli,
+                members: facePileMembers,
+                overflow: facePileOverflow,
+                size: 24,
+                showMemberTooltips: true,
+                viewUserOnClick: true,
+            }),
+    );
+    useEffect(() => {
+        facePileVm.setMembers(facePileMembers, facePileOverflow);
+    }, [facePileVm, facePileMembers, facePileOverflow]);
 
     return (
         <div className="mx_CallEvent_wrapper" ref={ref}>
@@ -70,7 +86,7 @@ const ActiveCallEvent = ({
                             active={false}
                             participantCount={participatingMembers.length}
                         />
-                        <FacePile members={facePileMembers} size="24px" overflow={facePileOverflow} />
+                        <FacePileView vm={facePileVm} />
                     </div>
                     {call && <SessionDuration session={call.session} />}
                     <AccessibleButton
