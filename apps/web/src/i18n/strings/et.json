@@ -743,7 +743,7 @@
     },
     "credits": {
         "default_cover_photo": "<photo>Vaikimisi kasutatava kaanepildi</photo> autoriõiguste omanik on <author>Jesús Roncero</author> ja seda fotot kasutame vastavalt <terms>CC-BY-SA 4.0</terms> litsentsi tingimustele.",
-        "twemoji": "<twemoji>Twemoji</twemoji> emotikonide autoriõiguste omanik on <author>Twitter, Inc koos kaasautoritega</author> ning neid kasutame vastavalt <terms>CC-BY 4.0</terms> litsentsi tingimustele.",
+        "twemoji": "<twemoji>Twemoji</twemoji> emotikonide autoriõiguste omanik on © <author>Twitter, Inc koos kaasautoritega</author> ning neid kasutame vastavalt <terms>CC-BY 4.0</terms> litsentsi tingimustele. Täiendava kaastöö allikas on <sable>Sable</sable>.",
         "twemoji_colr": "<colr>Twemoji-colr</colr> kirjatüübi autoriõiguste omanik on <author>Mozilla Foundation</author> seda kasutame vastavalt <terms>Apache 2.0</terms> litsentsi tingimustele."
     },
     "decline_invitation_dialog": {
@@ -2511,6 +2511,7 @@
                 "breadcrumb_description": "Kui sul pole juurdepääsu ühelegi teisele verifitseeritud seadmele ja sul pole oma kasutajakonto taastevõtit, peate rakenduse kasutamise jätkamiseks oma digitaalse identiteedi lähtestama.",
                 "breadcrumb_description_no_verification_method": "Sul pole juurdepääsu ühelegi teisele verifitseeritud seadmele ega oma taastevõtmele, seega pead selle rakenduse kasutamise jätkamiseks oma digitaalse identiteedi lähtestama.",
                 "breadcrumb_first_description": "Sinu kasutajakonto andmed, kontaktid, eelistused ja vestluste loend säiluvad",
+                "breadcrumb_first_description_no_encrypted_chats": "Paistab, et sul pole veel ühtegi krüptitud vestlust. Kui see on õige, võid oma digitaalse identiteedi lähtestamisega turvaliselt jätkata.",
                 "breadcrumb_fourth_description": "Kõik seadmed, millesse oled sisse logitud, pead uuesti kinnitama.",
                 "breadcrumb_page": "Lähtesta krüptimine",
                 "breadcrumb_second_description": "Sa kaotad ligipääsu krüptitud vestluste ajalooole, mis on salvestatud vaid serveris",
@@ -4058,6 +4059,7 @@
             "capability": "<b>%(capability)s</b> võimekus",
             "change_avatar_active_room": "Muuda oma aktiivse jututoa tunnuspilti",
             "change_avatar_this_room": "Muuda selle jututoa tunnuspilti",
+            "change_encryption_active_room": "Lülita oma aktiivses jututoas krüptimine sisse",
             "change_encryption_this_room": "Lülita krüptimine selles jututoas sisse",
             "change_join_rules_this_room": "Muuda, kes saavad selle jututoaga liituda",
             "change_name_active_room": "Muuda oma aktiivse jututoa nime",
@@ -4073,6 +4075,7 @@
             "see_avatar_change_this_room": "Vaata kui selle jututoa tunnuspilt muutub",
             "see_call_notifications_this_room": "Kuva kõneteavitusi selles jututoas",
             "see_calls_this_room": "Vaata kõnesid selles jututoas",
+            "see_encryption_this_room": "Vaata jututoa krüptimise seadistusi",
             "see_event_type_sent_active_room": "Vaata oma aktiivsesse jututuppa saadetud <b>%(eventType)s</b> sündmusi",
             "see_event_type_sent_this_room": "Vaata siia jututuppa saadetud <b>%(eventType)s</b> sündmusi",
             "see_join_rules_this_room": "Vaata, kes saavad selle jututoaga liituda",
@@ -4083,6 +4086,8 @@
             "see_msgtype_sent_this_room": "Näha sellesse jututuppa saadetud <b>%(msgtype)s</b> sõnumeid",
             "see_name_change_active_room": "Vaata kui hetkel aktiivse jututoa nimi muutub",
             "see_name_change_this_room": "Vaata kui selle jututoa nimi muutub",
+            "see_policy_rules_this_room": "Vaata selle jututoa modereerimisreegleid",
+            "see_polls_active_room": "Vaata küsitlusi oma aktiivses jututoas",
             "see_polls_this_room": "Vaata küsitlusi selles jututoas",
             "see_reactions_this_room": "Vaata reageerimisi selles jututoas",
             "see_sent_emotes_active_room": "Näha emotesid sinu aktiivses jututoas",

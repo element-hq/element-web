@@ -15,7 +15,7 @@
         "edit": "Bearbeiten",
         "explore_rooms": "Chats erkunden",
         "go": "Los",
-        "hide": "Verbergen",
+        "hide": "Ausblenden",
         "invite": "Einladen",
         "new_conversation": "Neu",
         "new_room": "Neue Gruppe",
@@ -44,9 +44,9 @@
     "common": {
         "attachment": "Anhang",
         "encryption_enabled": "Verschlüsselung aktiviert",
-        "loading": "Wird geladen …",
+        "loading": "Wird geladen …",
         "options": "Optionen",
-        "preferences": "Einstellungen"
+        "preferences": "Präferenzen"
     },
     "composer": {
         "url_preview": {
@@ -54,7 +54,7 @@
             "collapse": "URL-Vorschauen einklappen",
             "expand": "URL-Vorschauen ausklappen",
             "failed": "Keine Vorschau verfügbar",
-            "loading": "Vorschau wird geladen …",
+            "loading": "Vorschau wird geladen …",
             "n_links": {
                 "one": "%(count)s Link",
                 "other": "%(count)s Links"
@@ -70,7 +70,7 @@
     "devtools": {
         "custom_themes": {
             "add": "Benutzerdefiniertes Design hinzufügen",
-            "downloading": "Benutzerdefiniertes Design wird heruntergeladen…",
+            "downloading": "Benutzerdefiniertes Design wird heruntergeladen …",
             "error_already_installed": "Ein Design mit diesem Namen ist bereits installiert.",
             "error_downloading": "Fehler beim Herunterladen des Designs",
             "error_invalid": "Ungültiges Designschema.",
@@ -84,7 +84,7 @@
     },
     "document_viewer": {
         "error_load": "Diese Datei kann nicht geladen werden.",
-        "loading": "Dokument wird geladen …"
+        "loading": "Dokument wird geladen …"
     },
     "emoji": {
         "categories": "Kategorien",
@@ -180,7 +180,7 @@
             "retry_all": "Alle wiederholen",
             "select_messages_to_retry": "Du kannst einzelne oder alle Nachrichten erneut senden oder löschen",
             "server_connectivity_lost_description": "Nachrichten werden gespeichert und gesendet, wenn die Verbindung wiederhergestellt ist.",
-            "server_connectivity_lost_title": "Verbindung zum Server wurde unterbrochen.",
+            "server_connectivity_lost_title": "Verbindung zum Server unterbrochen.",
             "some_messages_not_sent": "Einige Nachrichten konnten nicht gesendet werden"
         }
     },
@@ -198,10 +198,10 @@
             "drag_over_before": "%(source)s wird vor %(target)s abgelegt",
             "drag_over_original": "%(source)s kehrt an seine ursprüngliche Position zurück",
             "drag_start": "%(source)s wird gezogen",
-            "invitation": "Öffne die Chat Einladung zu %(roomName)s.",
+            "invitation": "Öffne die Einladung zum Chat %(roomName)s.",
             "mention": {
-                "one": "Öffne die Chat Einladung zu %(roomName)s mit einer Erwähnung.",
-                "other": "Öffne die Chat Einladung zu %(roomName)s mit %(count)s Erwähnungen."
+                "one": "Öffne den Chat %(roomName)s mit einer ungelesenen Erwähnung.",
+                "other": "Öffne den Chat %(roomName)s mit %(count)s ungelesenen Erwähnungen."
             },
             "unread": {
                 "one": "Öffne den Chat %(roomName)s mit einer ungelesenen Nachricht.",
@@ -225,7 +225,7 @@
             "no_people": "Du hast noch keine Direktnachrichten",
             "no_people_description": "Du kannst Filter abwählen, um deine anderen Chats zu sehen",
             "no_rooms": "Du bist noch in keinem Chat",
-            "no_rooms_description": "Wähle Filter ab, um Chats zu sehen",
+            "no_rooms_description": "Du kannst Filter abwählen, um deine anderen Chats zu sehen",
             "no_unread": "Glückwunsch! Du hast keine ungelesenen Nachrichten",
             "show_activity": "Alle Aktivitäten ansehen",
             "show_chats": "Alle Chats anzeigen"
@@ -279,8 +279,8 @@
             "unread_first": "Ungelesen zuerst"
         },
         "space_menu": {
-            "home": "Space Home",
-            "space_settings": "Space Einstellungen"
+            "home": "Space-Übersicht",
+            "space_settings": "Space-Einstellungen"
         },
         "unread_messages": "Ungelesene Nachrichten"
     },
@@ -289,7 +289,7 @@
             "away": "Abwesend",
             "be_right_back": "Gleich zurück",
             "choose_emoji": "Emoji auswählen",
-            "custom": "Benutzerdefiniert …",
+            "custom": "Benutzerdefiniert …",
             "custom_status_placeholder": "Status (erforderlich)",
             "focus_time": "Fokuszeit",
             "in_a_meeting": "In einer Besprechung",
@@ -328,16 +328,16 @@
             "ongoing": {
                 "common": {
                     "call_started_by": "%(startedByDisplayName)s hat einen Anruf gestartet",
-                    "join_button": "Beitreten"
+                    "join_button": "Teilnehmen"
                 },
                 "dm": {
                     "call_started": "Anruf gestartet",
-                    "title": "Laufender Anruf"
+                    "title": "Anruf läuft"
                 },
                 "room": {
                     "join_count": {
-                        "one": "%(count)s ist beigetreten",
-                        "other": "%(count)s sind beigetreten"
+                        "one": "%(count)s nimmt teil",
+                        "other": "%(count)s nehmen teil"
                     },
                     "title": "Gruppenanruf läuft"
                 }
@@ -410,7 +410,7 @@
         }
     },
     "user_menu": {
-        "link_new_device": "Neues Gerät verbinden",
+        "link_new_device": "Neues Gerät verknüpfen",
         "open_feedback": "Feedback",
         "open_home": "Startseite",
         "open_security": "Sicherheit & Datenschutz",
