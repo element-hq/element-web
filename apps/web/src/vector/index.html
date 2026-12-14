@@ -17,17 +17,28 @@
     <meta name="application-name" content="Element">
     <meta name="theme-color" content="#ffffff">
     <meta property="og:image" content="<%= og_image_url %>" />
+    <%
+      // What requires each entry in our CSP:
+      // * style-src: 'unsafe-inline': https://github.com/element-hq/element-web/issues/36305
+      // script-src: 'wasm-unsafe-eval' - rust crypto sdk: no way to load wasm without this as of 2026
+      // img-src: * - to work with user-specified homeserevers. blob: for encrypted media. data: for qr codes, default avatars, favicon badge & others
+      // connect-src: * blob: - to work with user-specified homeservers. blob: is for loading images from continuity camera in Safari
+      // media-src: * for user-specified homeservers, blob: for encrypted media. data: for audio & video messages.
+      // child-src: see worker-src / frame-src but for backwards compat
+      // worker-src: blob for element call e2e worker
+      // frame-src: for loading widgets which can be from anywhere
+    %>
     <meta http-equiv="Content-Security-Policy" content="
         default-src 'none';
         style-src 'self' 'unsafe-inline' <%= csp_extra_source %>;
         script-src 'self' 'wasm-unsafe-eval' https://www.recaptcha.net/recaptcha/ https://www.gstatic.com/recaptcha/ <%= csp_extra_source %>;
         img-src * blob: data:;
         connect-src * blob:;
-        font-src 'self' data: <%= csp_extra_source %>;
+        font-src 'self' <%= csp_extra_source %>;
         media-src * blob: data:;
         child-src * blob: data:;
         worker-src 'self' blob: <%= csp_extra_source %>;
-        frame-src * blob: data:;
+        frame-src * data:;
         form-action 'self' <%= csp_extra_source %>;
         manifest-src 'self' <%= csp_extra_source %>;
     ">
