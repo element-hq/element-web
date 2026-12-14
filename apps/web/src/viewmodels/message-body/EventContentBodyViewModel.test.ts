@@ -100,6 +100,7 @@ describe("EventContentBodyViewModel", () => {
                 stripReply: true,
                 enableBigEmoji: true,
                 mediaIsVisible: false,
+                stripHtmlColours: true,
             }),
         );
         tearDownAfterTest(vm);
@@ -110,6 +111,7 @@ describe("EventContentBodyViewModel", () => {
             stripReplyFallback: true,
             mediaIsVisible: false,
             linkify: true,
+            stripHtmlColours: true,
         });
         expect(snapshot.body).toBe("Hello world");
         expect(snapshot.replacer).toBe(replacer);
@@ -136,6 +138,7 @@ describe("EventContentBodyViewModel", () => {
 
         expect(getValueSpy).toHaveBeenCalledWith("TextualBody.enableBigEmoji");
         expect(getValueSpy).toHaveBeenCalledWith("Pill.shouldShowPillAvatar");
+        expect(getValueSpy).toHaveBeenCalledWith("stripHtmlColours", undefined);
         expect(mockedBodyToNode).toHaveBeenCalledWith(
             defaultContent,
             undefined,

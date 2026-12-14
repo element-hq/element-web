@@ -118,6 +118,7 @@ export interface EventContentBodyViewModelProps extends ReplacerOptions {
      * @default false
      */
     enableBigEmoji?: boolean;
+    stripHtmlColours?: boolean;
     /**
      * Whether media is visible in the event.
      * @default true
@@ -199,6 +200,7 @@ export class EventContentBodyViewModel
             stripReplyFallback: stripReply,
             mediaIsVisible,
             linkify,
+            stripHtmlColours: props.stripHtmlColours,
         });
 
         return {
@@ -242,6 +244,8 @@ export class EventContentBodyViewModel
             renderCodeBlocks: props.renderCodeBlocks ?? false,
             renderTooltipsForAmbiguousLinks: props.renderTooltipsForAmbiguousLinks ?? false,
             enableBigEmoji: props.enableBigEmoji ?? SettingsStore.getValue("TextualBody.enableBigEmoji"),
+            stripHtmlColours:
+                props.stripHtmlColours ?? SettingsStore.getValue("stripHtmlColours", props.mxEvent?.getRoomId()),
             shouldShowPillAvatar: props.shouldShowPillAvatar ?? SettingsStore.getValue("Pill.shouldShowPillAvatar"),
         };
 
@@ -258,6 +262,17 @@ export class EventContentBodyViewModel
             },
         );
         this.disposables.track(() => SettingsStore.unwatchSetting(enableBigEmojiWatcherRef));
+
+        const stripHtmlColoursWatcherRef = SettingsStore.watchSetting(
+            "stripHtmlColours",
+            null,
+            (_settingName, _roomId, _level, _newValAtLevel, _newVal) => {
+                this.setStripHtmlColours(
+                    SettingsStore.getValue("stripHtmlColours", this.props.mxEvent?.getRoomId()),
+                );
+            },
+        );
+        this.disposables.track(() => SettingsStore.unwatchSetting(stripHtmlColoursWatcherRef));
 
         const shouldShowPillAvatarWatcherRef = SettingsStore.watchSetting(
             "Pill.shouldShowPillAvatar",
@@ -341,6 +356,13 @@ export class EventContentBodyViewModel
 
     public setEnableBigEmoji = (enableBigEmoji?: boolean): void => {
         this.props.enableBigEmoji = enableBigEmoji;
+        const { body, formattedBody, className } = EventContentBodyViewModel.computeBodySnapshot(this.props);
+
+        this.snapshot.merge({ body, formattedBody, className });
+    };
+
+    public setStripHtmlColours = (stripHtmlColours?: boolean): void => {
+        this.props.stripHtmlColours = stripHtmlColours;
         const { body, formattedBody, className } = EventContentBodyViewModel.computeBodySnapshot(this.props);
 
         this.snapshot.merge({ body, formattedBody, className });

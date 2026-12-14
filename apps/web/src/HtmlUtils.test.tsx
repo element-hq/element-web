@@ -93,6 +93,43 @@ describe("bodyToHtml", () => {
         expect(html).toBe('<a href="https://example.org" target="_self">Example</a>');
     });
 
+    it("strips HTML colours from formatted messages when stripHtmlColours is set", () => {
+        const html = bodyToHtml(
+            {
+                body: "bold red on blue",
+                msgtype: "m.text",
+                formatted_body:
+                    '<b>bold</b> <font color="red">red</font> <span data-mx-color="#ff0000">red</span> <span data-mx-bg-color="#0000ff">blue</span>',
+                format: "org.matrix.custom.html",
+            },
+            [],
+            { stripHtmlColours: true },
+        );
+
+        expect(html).toContain("<b>bold</b>");
+        expect(html).toContain("<font>red</font>");
+        expect(html).toContain("<span>red</span>");
+        expect(html).toContain("<span>blue</span>");
+        expect(html).not.toContain("color");
+        expect(html).not.toContain("#ff0000");
+        expect(html).not.toContain("#0000ff");
+    });
+
+    it("keeps HTML colours from formatted messages by default", () => {
+        const html = bodyToHtml(
+            {
+                body: "red",
+                msgtype: "m.text",
+                formatted_body: '<font color="red">red</font> <span data-mx-color="#ff0000">red</span>',
+                format: "org.matrix.custom.html",
+            },
+            [],
+        );
+
+        expect(html).toContain('<font color="red">red</font>');
+        expect(html).toContain('<span style="color:#ff0000">red</span>');
+    });
+
     it("should not respect HTML tags in plaintext message highlighting", () => {
         const html = bodyToHtml(
             {

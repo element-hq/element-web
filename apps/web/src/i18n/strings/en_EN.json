@@ -3016,6 +3016,7 @@
             "label": "Open %(brand)s when you log in to your computer",
             "minimised": "Minimised"
         },
+        "strip_html_colours": "Strip colours from message text",
         "tac_only_notifications": "In the Other threads tab, only show notifications",
         "use_12_hour_format": "Show timestamps in 12 hour format (e.g. 2:30pm)",
         "use_command_enter_send_message": "Use Command + Enter to send a message",
