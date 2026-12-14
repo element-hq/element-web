@@ -5,9 +5,10 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../../.storybook/preview";
 import React, { type JSX } from "react";
 import { fn, expect, waitFor } from "storybook/test";
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import type { StoryObj } from "@storybook/react-vite";
 
 import { TimelineView } from "./TimelineView";
 import type { TimelineItem, TimelineViewActions, TimelineViewSnapshot } from "./types";
@@ -25,29 +26,50 @@ const LINES = [
     "Passed on the second go.",
     "Great, merging now.",
 ];
-const mockEvents = Array.from({ length: 12 }, (_, i) => ({
-    key: `evt-${i}`,
-    sender: SENDERS[i % SENDERS.length],
-    body: LINES[i % LINES.length],
-}));
-const mockContent = new Map(mockEvents.map((e) => [e.key, e]));
+interface MockEvent {
+    sender: string;
+    body: string;
+}
 
-const mockItems: TimelineItem[] = mockEvents.map((e) => ({
-    key: e.key,
+const mockItems: TimelineItem[] = Array.from({ length: 12 }, (_, i) => ({
+    key: `evt-${i}`,
     kind: "event",
+    event: {
+        sender: SENDERS[i % SENDERS.length],
+        body: LINES[i % LINES.length],
+    } satisfies MockEvent,
     continuation: false,
     lastInSection: true,
 }));
 
 const renderItem = (item: TimelineItem): React.ReactNode => {
-    const content = mockContent.get(item.key);
-    if (!content) return null;
+    if (item.kind !== "event") return null;
+    const content = item.event as MockEvent;
     return (
-        <div style={{ padding: "6px 12px", minHeight: "44px", boxSizing: "border-box" }}>
-            <div style={{ fontWeight: 600, fontSize: "13px", color: "var(--cpd-color-text-primary)" }}>
+        <div
+            style={{
+                padding: "6px 12px",
+                minHeight: "44px",
+                boxSizing: "border-box",
+            }}
+        >
+            <div
+                style={{
+                    fontWeight: 600,
+                    fontSize: "13px",
+                    color: "var(--cpd-color-text-primary)",
+                }}
+            >
                 {content.sender}
             </div>
-            <div style={{ fontSize: "14px", color: "var(--cpd-color-text-primary)" }}>{content.body}</div>
+            <div
+                style={{
+                    fontSize: "14px",
+                    color: "var(--cpd-color-text-primary)",
+                }}
+            >
+                {content.body}
+            </div>
         </div>
     );
 };
@@ -63,6 +85,7 @@ const TimelineViewWrapperImpl = ({
     onJumpToReadMarker,
     onMarkAllAsRead,
     onJumpToLive,
+    onJumpToStart,
     ...snapshot
 }: TimelineStoryProps): JSX.Element => {
     const vm = useMockedViewModel(snapshot, {
@@ -74,6 +97,7 @@ const TimelineViewWrapperImpl = ({
         onJumpToReadMarker,
         onMarkAllAsRead,
         onJumpToLive,
+        onJumpToStart,
     });
     return (
         <div style={{ height: "400px", border: "1px solid #ccc" }}>
@@ -90,7 +114,7 @@ const waitForReveal: NonNullable<StoryObj["play"]> = async ({ canvasElement }) =
     await waitFor(() => expect(scroller).toBeVisible());
 };
 
-const meta = {
+const meta = preview.meta({
     title: "Timeline/TimelineView",
     component: TimelineViewWrapper,
     tags: ["autodocs"],
@@ -111,6 +135,7 @@ const meta = {
         onJumpToReadMarker: fn(),
         onMarkAllAsRead: fn(),
         onJumpToLive: fn(),
+        onJumpToStart: fn(),
     },
     decorators: [
         (Story) => (
@@ -127,26 +152,22 @@ const meta = {
             failureThreshold: 30,
         },
     },
-} satisfies Meta<typeof TimelineViewWrapper>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
-
+});
 /** A live timeline pinned to the bottom — no overlay controls. */
-export const Default: Story = {};
+export const Default = meta.story();
 
 /** Scrolled up off the live end, with unread messages: the jump-to-bottom badge shows. */
-export const WithJumpToBottom: Story = {
+export const WithJumpToBottom = meta.story({
     args: {
         atLiveEnd: false,
         isAtBottom: false,
         numUnreadMessages: 3,
     },
-};
+});
 
 /** A read marker above the viewport surfaces the unread bar. */
-export const WithUnreadMarker: Story = {
+export const WithUnreadMarker = meta.story({
     args: {
         canJumpToReadMarker: "above",
     },
-};
+});

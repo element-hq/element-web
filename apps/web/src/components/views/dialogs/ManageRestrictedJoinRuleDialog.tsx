@@ -28,8 +28,14 @@ interface IProps {
     onFinished(this: void, rooms?: string[]): void;
 }
 
+/** A selected room we know nothing about, as we are not in it. */
+interface UnknownRoom {
+    roomId: string;
+    name: string;
+}
+
 const Entry: React.FC<{
-    room: Room;
+    room: Room | UnknownRoom;
     checked: boolean;
     onChange(this: void, value: boolean): void;
 }> = ({ room, checked, onChange }) => {
@@ -95,7 +101,7 @@ const ManageRestrictedJoinRuleDialog: React.FC<IProps> = ({ room, selected, onFi
                 selected?.map((roomId) => {
                     const room = cli.getRoom(roomId);
                     if (!room) {
-                        return { roomId, name: roomId } as Room;
+                        return { roomId, name: roomId };
                     }
                     if (room.getMyMembership() !== KnownMembership.Join || !room.isSpaceRoom()) {
                         return room;
@@ -114,7 +120,7 @@ const ManageRestrictedJoinRuleDialog: React.FC<IProps> = ({ room, selected, onFi
         [spacesContainingRoom, otherJoinedSpaces, otherEntries, lcQuery],
     );
 
-    const onChange = (checked: boolean, room: Room): void => {
+    const onChange = (checked: boolean, room: Room | UnknownRoom): void => {
         if (checked) {
             newSelected.add(room.roomId);
         } else {

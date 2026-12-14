@@ -6,17 +6,14 @@
  */
 
 import { render, screen } from "@test-utils";
-import { composeStories } from "@storybook/react-vite";
 import React from "react";
 import userEvent from "@testing-library/user-event";
 import { describe, it, vi, afterEach, expect } from "vitest";
 
-import * as stories from "./SectionCreationView.stories";
+import { Default, Edition, AddRooms } from "./SectionCreationView.stories";
 import { SectionCreationView } from "./SectionCreationView";
 import { MockViewModel } from "../../core/viewmodel/MockViewModel";
 import { type SectionCreationViewActions, type SectionCreationViewSnapshot } from "./types";
-
-const { Default, Edition, AddRooms } = composeStories(stories);
 
 describe("SectionCreationView", () => {
     afterEach(() => {
@@ -25,17 +22,17 @@ describe("SectionCreationView", () => {
 
     describe("Storybook snapshots", () => {
         it("renders the creation state", () => {
-            const { container } = render(<Default />);
+            const { container } = render(<Default.Component />);
             expect(container).toMatchSnapshot();
         });
 
         it("renders the edition state", () => {
-            const { container } = render(<Edition />);
+            const { container } = render(<Edition.Component />);
             expect(container).toMatchSnapshot();
         });
 
         it("renders the add room state", () => {
-            const { container } = render(<AddRooms />);
+            const { container } = render(<AddRooms.Component />);
             expect(container).toMatchSnapshot();
         });
     });

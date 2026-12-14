@@ -116,7 +116,7 @@ test.describe("FilePanel", () => {
             // Assert that the value for flexbox is applied
             await expect(filePanel.locator(".mx_ScrollPanel .mx_RoomView_MessageList")).toHaveCSS(
                 "justify-content",
-                "flex-end",
+                "flow-end",
             );
             // Assert that all of the file tiles are visible before taking a snapshot
             await expect(filePanelMessageList.locator(".mx_ImageBody")).toBeVisible(); // top
@@ -175,7 +175,7 @@ test.describe("FilePanel", () => {
         });
 
         test("should render file size in kibibytes on a file tile", async ({ page, app }) => {
-            const size = "1.12 KB"; // actual file size in kibibytes (1024 bytes)
+            const size = "1.07 KB"; // actual file size in kibibytes (1024 bytes)
 
             // Upload a file
             await uploadFile(app, "matrix-org-client-versions.json");

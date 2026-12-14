@@ -31,7 +31,9 @@ import {
     MatrixEvent,
     SyncState,
     type AccountDataEvents,
+    EventTimelineSet,
 } from "matrix-js-sdk/src/matrix";
+import { ReEmitter } from "matrix-js-sdk/src/ReEmitter";
 import { KnownMembership } from "matrix-js-sdk/src/types";
 import { CallMembership, type SessionMembershipData, type MatrixRTCSession } from "matrix-js-sdk/src/matrixrtc";
 import { randomUUID } from "node:crypto";
@@ -64,6 +66,8 @@ import { type ThreadPayload } from "./dispatcher/payloads/ThreadPayload";
 import { Action } from "./dispatcher/actions";
 import { addReplyToMessageContent } from "./utils/Reply";
 import type * as audioCompat from "./audio/compat";
+import { shouldShowComponent } from "./customisations/helpers/UIComponents";
+import { UIComponent } from "./settings/UIFeature";
 
 vi.mock("./utils/notifications", async () => ({
     ...(await vi.importActual<typeof notificationsUtils>("./utils/notifications")),
@@ -74,6 +78,8 @@ vi.mock("./audio/compat", async () => ({
     ...(await vi.importActual<typeof audioCompat>("./audio/compat")),
     createAudioContext: vi.fn(),
 }));
+
+vi.mock("./customisations/helpers/UIComponents", () => ({ shouldShowComponent: vi.fn() }));
 
 const settingsStoreGetValue = SettingsStore.getValue;
 
@@ -151,6 +157,7 @@ describe("Notifier", () => {
             decryptEventIfNeeded: vi.fn(),
             getRoom: vi.fn(),
             getPushActionsForEvent: vi.fn(),
+            getNotifTimelineSet: vi.fn().mockReturnValue(null),
             // Mock required because TextForEvent now evaluates supportsVoip for RTCNotification to trigger OS popups.
             // The true/false value is arbitrary here, as this test only verifies the in-app toast creation, not the OS text output.
             supportsVoip: vi.fn().mockReturnValue(true),
@@ -299,6 +306,24 @@ describe("Notifier", () => {
             expect(MockPlatform.displayNotification).toHaveBeenCalledWith(testRoom.name, "hey", null, testRoom, event);
         });
 
+        it("creates a single notification for a highlight also added to the notification timeline set", () => {
+            // Set up the notification timeline set as the client and sync loop do
+            const notifTimelineSet = new EventTimelineSet(undefined, { timelineSupport: true, pendingEvents: false });
+            mockClient.getNotifTimelineSet.mockReturnValue(notifTimelineSet);
+            new ReEmitter(mockClient).reEmit(notifTimelineSet, [RoomEvent.Timeline]);
+            mockClient.getPushActionsForEvent.mockReturnValue({
+                notify: true,
+                tweaks: { highlight: true, sound: true },
+            });
+
+            mockClient!.emit(ClientEvent.Sync, SyncState.Syncing, null);
+            emitLiveEvent(event);
+            notifTimelineSet.addLiveEvent(event, { addToState: true });
+
+            expect(MockPlatform.displayNotification).toHaveBeenCalledTimes(1);
+            expect(MockPlatform.loudNotification).toHaveBeenCalledTimes(1);
+        });
+
         it("closes a desktop notification when room is marked read", () => {
             mockClient!.emit(ClientEvent.Sync, SyncState.Syncing, null);
             emitLiveEvent(event);
@@ -337,6 +362,112 @@ describe("Notifier", () => {
             // without noisy
             expect(MockPlatform.loudNotification).not.toHaveBeenCalled();
         });
+
+        describe("room invites", () => {
+            // An invite arrives as stripped state rather than as a timeline event, so it reaches the
+            // room's state without ever passing through the live timeline.
+            const inviteRoomWith = (sender: string, membership = KnownMembership.Invite): Room => {
+                const room = new Room("!invite:server.org", mockClient, mockClient.getSafeUserId());
+                room.currentState.setStateEvents([
+                    new MatrixEvent({
+                        sender,
+                        type: EventType.RoomMember,
+                        state_key: userId,
+                        room_id: room.roomId,
+                        content: { membership: KnownMembership.Invite },
+                    }),
+                ]);
+                room.updateMyMembership(membership);
+                return room;
+            };
+
+            // A room invited to for the first time only reaches the store once the whole sync
+            // response has been applied, which is after the membership change is announced.
+            const beInvited = (room: Room, previous?: string): void => {
+                mockClient.getRoom.mockImplementation((id) => (id === room.roomId ? null : testRoom));
+                mockClient!.emit(RoomEvent.MyMembership, room, room.getMyMembership(), previous);
+                mockClient.getRoom.mockImplementation((id) => (id === room.roomId ? room : testRoom));
+            };
+
+            const syncCompletes = (): void => {
+                mockClient!.emit(ClientEvent.Sync, SyncState.Syncing, SyncState.Syncing);
+            };
+
+            beforeEach(() => {
+                // Put the notifier past its startup sync, where invites are deliberately ignored.
+                mockClient!.emit(ClientEvent.Sync, SyncState.Syncing, null);
+            });
+
+            it("notifies when we are invited to a room", () => {
+                const room = inviteRoomWith("@alice:server.org");
+
+                beInvited(room);
+                syncCompletes();
+
+                expect(MockPlatform.displayNotification).toHaveBeenCalled();
+                expect(MockPlatform.loudNotification).toHaveBeenCalled();
+            });
+
+            it("notifies once, however many syncs redeliver the invite", () => {
+                const room = inviteRoomWith("@alice:server.org");
+
+                beInvited(room);
+                syncCompletes();
+                syncCompletes();
+
+                expect(MockPlatform.displayNotification).toHaveBeenCalledTimes(1);
+            });
+
+            it("does not notify for invites which were already pending before syncing started", () => {
+                notifier.stop();
+                notifier.start();
+                const room = inviteRoomWith("@alice:server.org");
+
+                beInvited(room);
+                syncCompletes();
+
+                expect(MockPlatform.displayNotification).not.toHaveBeenCalled();
+            });
+
+            it("does not notify for an invite we accepted elsewhere in the same sync", () => {
+                // A gappy sync can announce the invite and the join we already made from another
+                // device in one response, leaving us joined by the time it has been applied.
+                const room = inviteRoomWith("@alice:server.org", KnownMembership.Join);
+
+                beInvited(room, KnownMembership.Leave);
+                syncCompletes();
+
+                expect(MockPlatform.displayNotification).not.toHaveBeenCalled();
+            });
+
+            it("does not notify when we join a room", () => {
+                const room = inviteRoomWith("@alice:server.org", KnownMembership.Join);
+
+                beInvited(room, KnownMembership.Invite);
+                syncCompletes();
+
+                expect(MockPlatform.displayNotification).not.toHaveBeenCalled();
+            });
+
+            it("does not notify for an invite we sent to ourselves", () => {
+                const room = inviteRoomWith(userId);
+
+                beInvited(room);
+                syncCompletes();
+
+                expect(MockPlatform.displayNotification).not.toHaveBeenCalled();
+            });
+
+            it("does not notify when the invite does not have a notify push action", () => {
+                mockClient.getPushActionsForEvent.mockReturnValue({ notify: false, tweaks: {} });
+                const room = inviteRoomWith("@alice:server.org");
+
+                beInvited(room);
+                syncCompletes();
+
+                expect(MockPlatform.displayNotification).not.toHaveBeenCalled();
+            });
+        });
     });
 
     describe("displayPopupNotification", () => {
@@ -345,8 +476,8 @@ describe("Notifier", () => {
             { event: { is_silenced: false }, count: 1 },
             { event: undefined, count: 1 },
         ];
-        it.each(testCases)("does not dispatch when notifications are silenced", ({ event, count }) => {
-            mockClient.setAccountData(accountDataEventKey, event!);
+        it.each(testCases)("does not dispatch when notifications are silenced", async ({ event, count }) => {
+            await mockClient.setAccountData(accountDataEventKey, event!);
             notifier.displayPopupNotification(testEvent, testRoom);
             expect(MockPlatform.displayNotification).toHaveBeenCalledTimes(count);
         });
@@ -497,13 +628,13 @@ describe("Notifier", () => {
             { event: { is_silenced: false }, count: 1 },
             { event: undefined, count: 1 },
         ];
-        it.each(testCases)("does not dispatch when notifications are silenced", ({ event, count }) => {
+        it.each(testCases)("does not dispatch when notifications are silenced", async ({ event, count }) => {
             // It's not ideal to only look at whether this function has been called
             // but avoids starting to look into DOM stuff
             notifier.getSoundForRoom = vi.fn();
 
-            mockClient.setAccountData(accountDataEventKey, event!);
-            notifier.playAudioNotification(testEvent, testRoom);
+            await mockClient.setAccountData(accountDataEventKey, event!);
+            await notifier.playAudioNotification(testEvent, testRoom);
             expect(notifier.getSoundForRoom).toHaveBeenCalledTimes(count);
         });
     });
@@ -517,14 +648,14 @@ describe("Notifier", () => {
     describe("playAudioNotification throttle (macOS wake-from-sleep stacking)", () => {
         let playSpy: MockInstance;
 
-        beforeEach(() => {
+        beforeEach(async () => {
             vi.useFakeTimers();
             vi.setSystemTime(0);
 
             // Ensure notifications are not silenced so we exercise the throttle,
             // not the silencing gate.
             accountDataStore = {};
-            mockClient.setAccountData(accountDataEventKey, { is_silenced: false });
+            await mockClient.setAccountData(accountDataEventKey, { is_silenced: false });
 
             // Default sound path (no custom room sound).
             vi.spyOn(notifier, "getSoundForRoom").mockReturnValue(null);
@@ -595,7 +726,7 @@ describe("Notifier", () => {
         });
 
         it("does not play, and does not arm the throttle, when notifications are silenced", async () => {
-            mockClient.setAccountData(accountDataEventKey, { is_silenced: true });
+            await mockClient.setAccountData(accountDataEventKey, { is_silenced: true });
 
             await notifier.playAudioNotification(testEvent, testRoom);
             await notifier.playAudioNotification(testEvent, testRoom);
@@ -605,7 +736,7 @@ describe("Notifier", () => {
 
             // ...and the silenced calls did NOT arm the throttle: once un-silenced, the next event plays
             // immediately (a regression arming the throttle on silenced events would suppress this).
-            mockClient.setAccountData(accountDataEventKey, { is_silenced: false });
+            await mockClient.setAccountData(accountDataEventKey, { is_silenced: false });
             await notifier.playAudioNotification(testEvent, testRoom);
             expect(playSpy).toHaveBeenCalledTimes(1);
         });
@@ -704,7 +835,7 @@ describe("Notifier", () => {
             expect(ToastStore.sharedInstance().addOrReplaceToast).toHaveBeenCalledTimes(1);
         });
 
-        it("shows group call toast even if the call membership is not stored locally", () => {
+        it("shows group call toast even if the call membership is not stored locally", async () => {
             vi.spyOn(testRoom, "findEventById").mockReturnValue(undefined);
             vi.spyOn(mockClient, "fetchRoomEvent").mockImplementation(async (roomId, eventId) => {
                 if (eventId === "$memberEventId" && roomId === testRoom.roomId) {
@@ -718,7 +849,7 @@ describe("Notifier", () => {
             });
 
             const notificationEvent = emitCallNotificationEvent();
-            waitFor(() => {
+            await waitFor(() => {
                 expect(ToastStore.sharedInstance().addOrReplaceToast).toHaveBeenCalledWith(
                     expect.objectContaining({
                         key: getIncomingCallToastKey(callId, roomId),
@@ -735,47 +866,41 @@ describe("Notifier", () => {
             { "m.relates_to": undefined },
             { "m.relates_to": { rel_type: "m.reference" } },
             { "m.relates_to": { event_id: "$memberEventId", rel_type: "something.else" } },
-        ])("ignores invalid relations for call notification", (content) => {
+        ])("ignores invalid relations for call notification", async (content) => {
             emitCallNotificationEvent({ content });
-            waitFor(() => {
+            await waitFor(() => {
                 expect(ToastStore.sharedInstance().addOrReplaceToast).not.toHaveBeenCalled();
             });
         });
 
-        it("ignores a call if the membership is missing", () => {
+        it("ignores a call if the membership is missing", async () => {
             vi.spyOn(testRoom, "findEventById").mockReturnValue(undefined);
             vi.spyOn(mockClient, "fetchRoomEvent").mockImplementation(async () => {
                 throw new Error("Test mockClient.fetchRoomEvent expected not to find event");
             });
 
             emitCallNotificationEvent();
-            waitFor(() => {
+            await waitFor(() => {
                 expect(ToastStore.sharedInstance().addOrReplaceToast).not.toHaveBeenCalled();
             });
         });
 
-        it("should not show toast when group call is already connected", () => {
+        it("should not show toast when group call is already connected", async () => {
             const members = [
-                new CallMembership(
+                await CallMembership.parseFromEvent(
                     mkEvent({
                         event: true,
                         room: testRoom.roomId,
                         user: userId,
                         type: EventType.GroupCallMemberPrefix,
-                        content: {},
-                    }),
-                    {
-                        // TODO: Once https://github.com/matrix-org/matrix-js-sdk/pull/5134 is merged this can be MembershipKind.Session
-                        kind: "session" as any,
-                        data: {
+                        content: {
                             call_id: "123",
                             application: "m.call",
                             focus_active: { type: "livekit", focus_selection: "oldest_membership" },
                             foci_preferred: [],
                             device_id: "DEVICE",
                         },
-                    },
-                    "hashed_id_XXXAAAAA",
+                    }),
                 ),
             ];
 
@@ -913,6 +1038,30 @@ describe("Notifier", () => {
         it("should show a pop-up for an audio message", () => {
             notifier.evaluateEvent(mkAudioEvent());
             expect(notifier.displayPopupNotification).toHaveBeenCalledTimes(1);
+        });
+    });
+
+    describe("shouldShowPrompt", () => {
+        beforeEach(() => {
+            localStorage.removeItem("notifications_hidden");
+            vi.spyOn(notifier, "isEnabled").mockReturnValue(false);
+            vi.spyOn(mockClient.pushProcessor, "getPushRuleById").mockReturnValue({
+                rule_id: ".m.rule.master",
+                default: true,
+                enabled: false,
+                actions: [],
+            });
+            vi.mocked(shouldShowComponent).mockReturnValue(true);
+        });
+
+        it("should show the prompt when notifications are disabled", () => {
+            expect(notifier.shouldShowPrompt()).toBe(true);
+        });
+
+        it("should not show the prompt when a module hides the notifications toast", () => {
+            vi.mocked(shouldShowComponent).mockReturnValue(false);
+            expect(notifier.shouldShowPrompt()).toBe(false);
+            expect(shouldShowComponent).toHaveBeenCalledWith(UIComponent.OnboardingToasts);
         });
     });
 

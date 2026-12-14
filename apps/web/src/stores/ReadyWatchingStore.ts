@@ -7,6 +7,7 @@
  */
 
 import { type MatrixClient, SyncState } from "matrix-js-sdk/src/matrix";
+import { logger } from "matrix-js-sdk/src/logger";
 // oxlint-disable-next-line no-restricted-imports
 import { EventEmitter } from "events";
 
@@ -29,7 +30,9 @@ export abstract class ReadyWatchingStore extends EventEmitter implements IDestro
 
         // MatrixClientPeg can be undefined in tests because of circular dependencies with other stores
         const matrixClient = MatrixClientPeg?.get();
-        if (matrixClient) {
+        // A client with no sync state yet has not reached PREPARED and may be replaying its cached sync, so leave it to
+        // the PREPARED handler below rather than updating the store for every event of that replay
+        if (matrixClient && matrixClient.getSyncState() !== null) {
             this.matrixClient = matrixClient;
             await this.onReady();
         }
@@ -43,8 +46,16 @@ export abstract class ReadyWatchingStore extends EventEmitter implements IDestro
         this.matrixClient = cli;
     }
 
+    /**
+     * Stops the store listening to the dispatcher, and releases whatever it set up for its client.
+     */
     public destroy(): void {
         this.dispatcher.unregister(this.dispatcherRef);
+        this.dispatcherRef = undefined;
+        if (this.matrixClient) {
+            this.onNotReady().catch((e) => logger.warn("Failed to release store on destroy", e));
+            this.matrixClient = undefined;
+        }
     }
 
     protected async onReady(): Promise<void> {

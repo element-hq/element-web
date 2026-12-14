@@ -30,6 +30,7 @@ import {
     RoomStateEvent,
     type RoomState,
     type Room,
+    type Thread,
 } from "matrix-js-sdk/src/matrix";
 import {
     ClientWidgetApi,
@@ -75,6 +76,8 @@ vi.mock("matrix-widget-api", async () => {
                 setViewedRoomId: vi.fn(),
                 hasCapability: vi.fn(),
                 updateTheme: vi.fn(),
+                stop: vi.fn(),
+                removeAllListeners: vi.fn(),
             };
         }),
     };
@@ -330,6 +333,38 @@ describe("WidgetMessaging", () => {
             expect(messaging.feedEvent).toHaveBeenCalledWith(event.getEffectiveEvent());
         });
 
+        it("feeds thread replies to the widget", () => {
+            const reply = mkEvent({
+                event: true,
+                id: "$event-idReply",
+                type: "m.room.message",
+                user: "@alice:example.org",
+                content: {
+                    "body": "in the thread",
+                    "m.relates_to": { event_id: "$event-id1", rel_type: "m.thread" },
+                },
+                room: "!1:example.org",
+            });
+            const room = client.getRoom("!1:example.org")!;
+            vi.mocked(room.findEventById).mockImplementation((id) => (id === "$event-id1" ? event1 : undefined));
+            room.getThread = vi.fn((id: string) =>
+                id === "$event-id1"
+                    ? ({ id, liveTimeline: { getEvents: (): MatrixEvent[] => [reply] } } as unknown as Thread)
+                    : null,
+            );
+
+            // The room's timeline has moved on past the root, but the reply is in the thread's timeline
+            client.emit(ClientEvent.Event, event2);
+            expect(messaging.feedEvent).toHaveBeenLastCalledWith(event2.getEffectiveEvent());
+            client.emit(ClientEvent.Event, reply);
+            expect(messaging.feedEvent).toHaveBeenCalledTimes(2);
+            expect(messaging.feedEvent).toHaveBeenLastCalledWith(reply.getEffectiveEvent());
+
+            // ...and only once
+            client.emit(ClientEvent.Event, reply);
+            expect(messaging.feedEvent).toHaveBeenCalledTimes(2);
+        });
+
         it("feeds incoming event that is not in timeline but relates to unknown parent to the widget", async () => {
             const event = mkEvent({
                 event: true,
@@ -357,6 +392,59 @@ describe("WidgetMessaging", () => {
             expect(messaging.feedEvent).toHaveBeenCalledTimes(2);
             expect(messaging.feedEvent).toHaveBeenLastCalledWith(event.getEffectiveEvent());
         });
+    });
+});
+
+describe.each([
+    { kind: "room widget", inRoom: true },
+    // Persistence of an account widget is keyed by no room
+    { kind: "account widget", inRoom: false },
+])("WidgetMessaging for a persistent $kind", ({ inRoom }) => {
+    const app: IApp = {
+        id: "persistent",
+        creatorUserId: "@alice:example.org",
+        type: "example",
+        url: "https://example.org",
+        roomId: "!1:example.org",
+    };
+    const persistenceRoomId = inRoom ? app.roomId : null;
+    let widget: WidgetMessaging;
+    let iframe: HTMLIFrameElement;
+
+    beforeEach(() => {
+        stubClient();
+        const client = MatrixClientPeg.safeGet();
+        widget = new WidgetMessaging(new ElementWidget(app), {
+            app,
+            room: inRoom ? mkRoom(client, app.roomId) : undefined,
+            userId: "@alice:example.org",
+            creatorUserId: "@alice:example.org",
+            waitForIframeLoad: true,
+            userWidget: false,
+        });
+        iframe = document.createElement("iframe");
+        document.body.appendChild(iframe);
+        widget.start(iframe);
+        ActiveWidgetStore.instance.setWidgetPersistence(app.id, persistenceRoomId, true);
+    });
+
+    afterEach(() => {
+        ActiveWidgetStore.instance.setWidgetPersistence(app.id, persistenceRoomId, false);
+        widget.stop();
+        iframe.remove();
+    });
+
+    it("keeps running when stopped while its iframe is in the document", () => {
+        widget.stop();
+        expect(widget.widgetApi).not.toBeNull();
+    });
+
+    it("stops once its iframe has been removed from the document", () => {
+        const widgetApi = widget.widgetApi!;
+        iframe.remove();
+        widget.stop();
+        expect(widget.widgetApi).toBeNull();
+        expect(widgetApi.stop).toHaveBeenCalled();
     });
 });
 

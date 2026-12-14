@@ -175,7 +175,7 @@ describe("<RoomListItemMoreOptionsMenu />", () => {
         const button = screen.getByRole("button", { name: "More Options" });
         await user.click(button);
 
-        expect(screen.getByRole("menuitem", { name: "Copy room link" })).toBeInTheDocument();
+        expect(screen.getByRole("menuitem", { name: "Copy link" })).toBeInTheDocument();
     });
 
     it("should call onCopyRoomLink when copy link clicked", async () => {
@@ -185,7 +185,7 @@ describe("<RoomListItemMoreOptionsMenu />", () => {
         const button = screen.getByRole("button", { name: "More Options" });
         await user.click(button);
 
-        const copyLinkOption = screen.getByRole("menuitem", { name: "Copy room link" });
+        const copyLinkOption = screen.getByRole("menuitem", { name: "Copy link" });
         await user.click(copyLinkOption);
 
         expect(mockCallbacks.onCopyRoomLink).toHaveBeenCalled();
@@ -256,15 +256,15 @@ describe("<RoomListItemMoreOptionsMenu />", () => {
         };
         render(<TestComponent />);
 
-        const favouriteItem = screen.getByRole("menuitem", { name: "Favourites" });
+        const favouriteItem = screen.getByRole("menuitemcheckbox", { name: "Favourites" });
         expect(favouriteItem).toBeInTheDocument();
         expect(favouriteItem).toHaveAttribute("aria-checked", "false");
 
-        const workItem = screen.getByRole("menuitem", { name: "Work" });
+        const workItem = screen.getByRole("menuitemcheckbox", { name: "Work" });
         expect(workItem).toBeInTheDocument();
         expect(workItem).toHaveAttribute("aria-checked", "true");
 
-        const personalItem = screen.getByRole("menuitem", { name: "Personal" });
+        const personalItem = screen.getByRole("menuitemcheckbox", { name: "Personal" });
         expect(personalItem).toBeInTheDocument();
         expect(personalItem).toHaveAttribute("aria-checked", "false");
     });
@@ -282,7 +282,7 @@ describe("<RoomListItemMoreOptionsMenu />", () => {
         };
         render(<TestComponent />);
 
-        const workItem = screen.getByRole("menuitem", { name: "Work" });
+        const workItem = screen.getByRole("menuitemcheckbox", { name: "Work" });
         await user.click(workItem);
 
         expect(mockCallbacks.onToggleSection).toHaveBeenCalledWith("element.io.section.custom1");

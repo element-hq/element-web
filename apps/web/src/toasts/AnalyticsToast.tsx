@@ -12,7 +12,7 @@ import { _t } from "../languageHandler";
 import SdkConfig from "../SdkConfig";
 import dis from "../dispatcher/dispatcher";
 import AccessibleButton from "../components/views/elements/AccessibleButton";
-import GenericToast from "../components/views/toasts/GenericToast";
+import { GenericToast } from "@element-hq/web-shared-components";
 import ToastStore from "../stores/ToastStore";
 import {
     ButtonClicked,
@@ -20,6 +20,8 @@ import {
 } from "../components/views/dialogs/AnalyticsLearnMoreDialog";
 import { Action } from "../dispatcher/actions";
 import SettingsStore from "../settings/SettingsStore";
+import { shouldShowComponent } from "../customisations/helpers/UIComponents";
+import { UIComponent } from "../settings/UIFeature";
 
 const onAccept = (): void => {
     dis.dispatch({
@@ -69,6 +71,8 @@ const onLearnMorePreviouslyOptedIn = (): void => {
 const TOAST_KEY = "analytics";
 
 export const showToast = (): void => {
+    if (!shouldShowComponent(UIComponent.OnboardingToasts)) return;
+
     const legacyAnalyticsOptIn = SettingsStore.getValue("analyticsOptIn", null, true);
 
     let props: Omit<React.ComponentProps<typeof GenericToast>, "toastKey">;

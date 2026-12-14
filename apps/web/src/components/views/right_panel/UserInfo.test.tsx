@@ -20,6 +20,7 @@ import {
     Device,
     ProfileKeyTimezone,
     ProfileKeyMSC4175Timezone,
+    SyncState,
 } from "matrix-js-sdk/src/matrix";
 import { EventEmitter } from "node:events";
 import {
@@ -130,6 +131,7 @@ beforeEach(() => {
         credentials: {},
         setPowerLevel: vi.fn(),
         getCrypto: vi.fn().mockReturnValue(mockCrypto),
+        getSyncState: vi.fn().mockReturnValue(SyncState.Syncing),
     } as unknown as MatrixClient);
     sdkContext = new TestSDKContext();
     sdkContext._client = mockClient;
@@ -201,14 +203,16 @@ describe("<UserInfo />", () => {
         describe.each([[ProfileKeyTimezone], [ProfileKeyMSC4175Timezone]])("timezone rendering (%s)", (profileKey) => {
             it("renders user timezone if set", async () => {
                 // For timezone, force a consistent locale.
-                vi.spyOn(global.Date.prototype, "toLocaleString").mockImplementation(
-                    function (this: Date, _locale, opts) {
-                        return origDate.call(this, "en-US", {
-                            ...opts,
-                            hourCycle: "h12",
-                        });
-                    },
-                );
+                vi.spyOn(global.Date.prototype, "toLocaleString").mockImplementation(function (
+                    this: Date,
+                    _locale,
+                    opts,
+                ) {
+                    return origDate.call(this, "en-US", {
+                        ...opts,
+                        hourCycle: "h12",
+                    });
+                });
                 mockClient.doesServerSupportExtendedProfiles.mockResolvedValue(true);
                 mockClient.getExtendedProfile.mockResolvedValue({ [profileKey]: "Europe/London" });
                 renderComponent();

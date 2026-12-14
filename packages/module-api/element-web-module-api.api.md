@@ -46,6 +46,8 @@ export interface Api extends DialogApiExtension, AccountAuthApiExtension, Profil
     // @alpha
     readonly customisations: CustomisationsApi;
     // @alpha
+    readonly documentPreviews: DocumentPreviewApi;
+    // @alpha
     readonly extras: ExtrasApi;
     readonly i18n: I18nApi;
     readonly navigation: NavigationApi;
@@ -61,6 +63,14 @@ export interface Api extends DialogApiExtension, AccountAuthApiExtension, Profil
     readonly widget: WidgetApi;
     // @alpha
     readonly widgetLifecycle: WidgetLifecycleApi;
+    // @alpha
+    readonly x509?: X509Api;
+}
+
+// @alpha
+export interface BaseSettings<T extends SettingValueType = SettingValueType> {
+    default: T;
+    supportedLevels: Level[];
 }
 
 // @alpha
@@ -73,12 +83,32 @@ export interface BuiltinsApi {
 // @alpha
 export type CapabilitiesApprover = (widget: WidgetDescriptor, requestedCapabilities: Set<string>) => MaybePromise<Set<string> | undefined>;
 
+// @alpha
+export interface CertificateInfo {
+    // (undocumented)
+    issuer: string;
+    // (undocumented)
+    serialNumber: string;
+    // (undocumented)
+    subject: string;
+    // (undocumented)
+    subjectAltName?: string;
+    // (undocumented)
+    validFrom: Date;
+    // (undocumented)
+    validTo: Date;
+}
+
 // @public
 export interface ClientApi {
     accountData: AccountDataApi;
     // @alpha
     readonly creationManagement: ClientCreationManagementApi;
+    getClientRequestApi(permittedOrigins: Set<string>): ClientRequestApi;
     getRoom: (id: string) => Room | null;
+    // @alpha
+    readonly toDevice: ToDeviceApi;
+    waitForClientStarted(): Promise<void>;
 }
 
 // @public
@@ -86,6 +116,11 @@ export interface ClientCreationManagementApi {
     // @deprecated
     setUserVerificationCaCertsPem(pem: string | null): void;
     setX509ClientInitOpts(opts: X509ClientInitOpts): void;
+}
+
+// @public
+export interface ClientRequestApi {
+    doAuthenticatedRequest(resource: URL | string, init?: RequestInit): Promise<Response>;
 }
 
 // @alpha
@@ -140,6 +175,7 @@ export interface CustomComponentsApi {
     registerLoginComponent(renderer: CustomLoginRenderFunction): void;
     registerMessageRenderer(eventTypeOrFilter: string | ((mxEvent: MatrixEvent) => boolean), renderer: CustomMessageRenderFunction, hints?: CustomMessageRenderHints): void;
     registerRoomPreviewBar(renderer: CustomRoomPreviewBarRenderFunction): void;
+    registerUserNameDecoration(renderer: CustomUserNameDecorationRenderFunction): void;
 }
 
 // @alpha
@@ -185,6 +221,12 @@ export type CustomMessageComponentProps = {
 };
 
 // @alpha
+export interface CustomMessageGrouping {
+    getKey?: (mxEvent: MatrixEvent) => string;
+    getSummary: (events: readonly MatrixEvent[]) => string;
+}
+
+// @alpha
 export type CustomMessageRenderFunction = (
 props: CustomMessageComponentProps,
 originalComponent?: (props?: OriginalMessageComponentProps) => React.JSX.Element) => JSX.Element;
@@ -193,6 +235,9 @@ originalComponent?: (props?: OriginalMessageComponentProps) => React.JSX.Element
 export type CustomMessageRenderHints = {
     allowEditingEvent?: boolean;
     allowDownloadingMedia?: (mxEvent: MatrixEvent) => Promise<boolean>;
+    renderAsInfoMessage?: boolean;
+    renderSenderProfile?: boolean;
+    renderGroupSummary?: CustomMessageGrouping;
 };
 
 // @alpha
@@ -205,6 +250,14 @@ export type CustomRoomPreviewBarComponentProps = {
 export type CustomRoomPreviewBarRenderFunction = (
 props: CustomRoomPreviewBarComponentProps,
 originalComponent: (props: CustomRoomPreviewBarComponentProps) => JSX.Element) => JSX.Element;
+
+// @alpha
+export type CustomUserNameDecorationProps = {
+    userId: string;
+};
+
+// @alpha
+export type CustomUserNameDecorationRenderFunction = (props: CustomUserNameDecorationProps) => JSX.Element | null;
 
 // @public
 export interface DialogApiExtension {
@@ -222,7 +275,8 @@ export type DialogHandle<M> = {
 
 // @public
 export interface DialogOptions {
-    title: string;
+    ariaLabel?: string;
+    title?: string;
 }
 
 // @public
@@ -230,6 +284,25 @@ export type DialogProps<M> = {
     onSubmit(this: void, model: M): void;
     onCancel(this: void): void;
 };
+
+// @alpha
+export interface DocumentPreviewApi {
+    getPreviewOpener(file: DocumentPreviewFileInfo): DocumentPreviewOpener | null;
+}
+
+// @alpha
+export interface DocumentPreviewFile {
+    blob: () => Promise<Blob>;
+}
+
+// @alpha
+export interface DocumentPreviewFileInfo {
+    mimetype: string;
+    name?: string;
+}
+
+// @alpha
+export type DocumentPreviewOpener = (file: DocumentPreviewFile) => void;
 
 // @alpha
 export type ExtendablePropsRenderFunction<BaseProps> = <P extends BaseProps>(
@@ -240,20 +313,75 @@ originalComponent: (props: P) => JSX.Element) => JSX.Element;
 export interface ExtrasApi {
     addRoomHeaderButtonCallback(cb: RoomHeaderButtonsCallback): void;
     getVisibleRoomBySpaceKey(spaceKey: string, cb: () => string[]): void;
+    setCreditsAttribution(attributionId: string, render: () => JSX.Element): void;
     setSpacePanelItem(spaceKey: string, props: SpacePanelItemProps): void;
 }
+
+// @alpha
+export interface HardwareKey {
+    // (undocumented)
+    label: string;
+    // (undocumented)
+    manufacturerID: string;
+    // (undocumented)
+    maxPinLength: number;
+    // (undocumented)
+    minPinLength: number;
+    // (undocumented)
+    model: string;
+    // (undocumented)
+    serialNumber: string;
+}
+
+// @alpha
+export type HardwareKeyState = "absent" | "noSigningKey" | "open" | "authenticated";
 
 // @public
 export interface I18nApi {
     humanizeTime(this: void, timeMillis: number): string;
     get language(): string;
+    namespaced(this: void, namespace: string): I18nApi;
     register(this: void, translations: Partial<Translations>): void;
+    registerLanguage(this: void, language: string, translations: LanguageTranslations): void;
     translate(this: void, key: keyof Translations, variables?: StringVariables): string;
     translate(this: void, key: keyof Translations, variables: Variables | undefined, tags: Tags): ReactNode;
 }
 
 // @alpha
 export type IdentityApprover = (widget: WidgetDescriptor) => MaybePromise<boolean | undefined>;
+
+// @alpha
+export interface IncomingToDeviceMessage {
+    readonly content: unknown;
+    readonly sender: string;
+    readonly type: string;
+}
+
+// @public
+export interface LanguageTranslations {
+    // (undocumented)
+    [key: string]: string | LanguageTranslations;
+}
+
+// @alpha
+export enum Level {
+    // (undocumented)
+    ACCOUNT = "account",
+    // (undocumented)
+    CONFIG = "config",
+    // (undocumented)
+    DEFAULT = "default",
+    // (undocumented)
+    DEVICE = "device",
+    // (undocumented)
+    PLATFORM = "platform",
+    // (undocumented)
+    ROOM = "room",
+    // (undocumented)
+    ROOM_ACCOUNT = "room-account",
+    // (undocumented)
+    ROOM_DEVICE = "room-device"
+}
 
 // @alpha
 export type LocationRenderFunction = () => JSX.Element;
@@ -305,6 +433,10 @@ export class ModuleLoader {
     start(): Promise<void>;
 }
 
+// @alpha
+export interface ModuleSettingValues {
+}
+
 // @public
 export interface NavigationApi {
     openRoom(roomIdOrAlias: string, opts?: OpenRoomOptions): void;
@@ -325,11 +457,21 @@ export type OriginalMessageComponentProps = {
 };
 
 // @alpha
+export interface OutgoingToDeviceMessage {
+    readonly content: Record<string, unknown>;
+    readonly recipientDeviceId: string;
+    readonly recipientUserId: string;
+    readonly type: string;
+}
+
+// @alpha
 export type PreloadApprover = (widget: WidgetDescriptor) => MaybePromise<boolean | undefined>;
 
 // @public
 export interface Profile {
+    deviceId?: string;
     displayName?: string;
+    homeserverUrl?: string;
     isGuest?: boolean;
     userId?: string;
 }
@@ -350,7 +492,10 @@ export interface RichVariables {
 // @public
 export interface Room {
     getLastActiveTimestamp: () => number;
+    // @alpha
+    getStateEvents(eventType: string): Watchable<RoomStateEvent[]>;
     id: string;
+    isEncrypted: Watchable<boolean | undefined>;
     name: Watchable<string>;
 }
 
@@ -364,6 +509,12 @@ export interface RoomListStoreApi {
 }
 
 // @alpha
+export interface RoomStateEvent {
+    content: Record<string, unknown>;
+    stateKey: string;
+}
+
+// @alpha
 export interface RoomViewProps {
     enableReadReceiptsAndMarkersOnActivity?: boolean;
     hideComposer?: boolean;
@@ -374,9 +525,24 @@ export interface RoomViewProps {
 }
 
 // @alpha
+export type SettingName<K extends string> = K extends `module.${string}` ? K extends keyof ModuleSettingValues ? K : never : K;
+
+// @alpha
 export interface SettingsApi {
+    // @deprecated
     getValue<T = any>(settingName: string, roomId?: string | null, excludeDefault?: boolean): T | undefined;
+    getValueWatchable<K extends string>(settingName: SettingName<K>, roomId?: string | null, excludeDefault?: boolean): Watchable<SettingValue<K>>;
+    registerSettings(settings: {
+        [K in keyof ModuleSettingValues]: BaseSettings<ModuleSettingValues[K]>;
+    }): void;
+    setValue<K extends string>(settingName: SettingName<K>, roomId: string | null, level: Level, value: SettingValue<K>): Promise<void>;
 }
+
+// @alpha
+export type SettingValue<K extends string> = K extends keyof ModuleSettingValues ? ModuleSettingValues[K] : any;
+
+// @alpha
+export type SettingValueType = null | string | number | boolean;
 
 // @alpha
 export interface SpacePanelItemProps {
@@ -412,6 +578,12 @@ export type SubstitutionValue = number | string | ReactNode | ((sub: string) => 
 // @public
 export type Tags = Record<string, SubstitutionValue>;
 
+// @alpha
+export interface ToDeviceApi {
+    onMessage(type: string, listener: (message: IncomingToDeviceMessage) => void): () => void;
+    sendMessage(message: OutgoingToDeviceMessage): Promise<void>;
+}
+
 // @public
 export type Translations = Record<string, {
     [ietfLanguageTag: string]: string;
@@ -420,23 +592,50 @@ export type Translations = Record<string, {
 // @alpha
 export const enum UIComponent {
     AddIntegrations = "UIComponent.addIntegrations",
+    CreateDM = "UIComponent.dmCreation",
     CreateRooms = "UIComponent.roomCreation",
     CreateSpaces = "UIComponent.spaceCreation",
     ExploreRooms = "UIComponent.exploreRooms",
     FilterContainer = "UIComponent.filterContainer",
     InviteUsers = "UIComponent.sendInvites",
+    OnboardingToasts = "UIComponent.onboardingToasts",
+    PublicRooms = "UIComponent.publicRooms",
+    ReleaseAnnouncements = "UIComponent.releaseAnnouncements",
     RoomOptionsMenu = "UIComponent.roomOptionsMenu"
 }
 
 // @alpha
 export interface UrlPreviewApi {
+    registerPreviewExtensionsHandler(handlerName: string, handler: UrlPreviewExtensionHandler): void;
     registerPreviewHandler(regex: RegExp, handler: UrlPreviewHandler): void;
 }
+
+// @alpha
+export type UrlPreviewExtensionButton = {
+    icon: JSX.Element;
+    onClick: () => void;
+    label: string;
+};
 
 // Warning: (ae-forgotten-export) The symbol "UrlPreview" needs to be exported by the entry point index.d.ts
 //
 // @alpha
+export type UrlPreviewExtensionHandler = (preview: UrlPreview, mxEvent?: MatrixEvent) => Promise<UrlPreviewExtensions | null>;
+
+// @alpha
+export type UrlPreviewExtensions = {
+    buttons?: UrlPreviewExtensionButton[];
+};
+
+// @alpha
 export type UrlPreviewHandler = (url: string, mxEvent?: MatrixEvent) => Promise<UrlPreview | null>;
+
+// @alpha
+export interface UserCertificate {
+    certificate: CertificateInfo;
+    chain: string;
+    chainValidTo: Date;
+}
 
 // @public
 export function useWatchable<T>(watchable: Watchable<T>): T;
@@ -486,16 +685,79 @@ export interface WidgetLifecycleApi {
     registerPreloadApprover(approver: PreloadApprover): void;
 }
 
+// @alpha
+export interface X509Api {
+    getKeyState(serialNumber: string): Promise<X509Result<HardwareKeyState>>;
+    getUserCertificate(): Promise<X509Result<UserCertificate>>;
+    listHardwareKeys(): Promise<X509Result<HardwareKey[]>>;
+    logIntoKey(serialNumber: string, pin: string): Promise<X509LoginResult>;
+    signData(serialNumber: string, data: Uint8Array): Promise<X509Result<Uint8Array>>;
+}
+
 // @public
 export interface X509ClientInitOpts {
-    signer?: (item: Uint8Array) => Promise<{
-        signature_bytes: Uint8Array;
-        certificate_chain: string;
-        signature_scheme: "RsaPssSha512";
-    }>;
+    signer?: X509SignFn;
     userVerificationCaCertsPem?: string;
-    validity?: () => number;
+    validity?: X509ValidityFn;
 }
+
+// @alpha
+export interface X509IpcError {
+    // (undocumented)
+    code: X509IpcErrorCode;
+    // (undocumented)
+    message?: string;
+    pkcs11Code?: number;
+}
+
+// @alpha
+export type X509IpcErrorCode =
+/**
+* No PKCS#11 library is configured or it could not be loaded.
+*/
+| "MODULE_NOT_LOADED"
+| "KEY_NOT_FOUND"
+| "CERTIFICATE_NOT_FOUND"
+| "CERTIFICATE_INVALID"
+| "PRIVATE_KEY_NOT_FOUND"
+/**
+* `signData` was called before `logIntoKey`, or the session was invalidated since.
+*/
+| "LOGIN_REQUIRED"
+/**
+* An upstream error from the PKCS#11 library. Carries a `CKR_*` code.
+*/
+| "UPSTREAM_PKCS11"
+| "UNKNOWN";
+
+// @alpha
+export interface X509LoginError extends X509IpcError {
+    triesRemaining?: number;
+}
+
+// @alpha
+export type X509LoginResult = X509Result<void, X509LoginError>;
+
+// @alpha
+export type X509Result<T, E extends X509IpcError = X509IpcError> = { ok: true; data: T } | { ok: false; error: E };
+
+// @public
+export type X509SignerResult = {
+    signature_bytes: Uint8Array;
+    certificate_chain: string;
+    signature_scheme: "RsaPssSha512";
+};
+
+// @public
+export type X509SignFn = (message: Uint8Array, options: X509SignFnOptions) => Promise<X509SignerResult>;
+
+// @public
+export type X509SignFnOptions = {
+    certMatchesUserId(user_id: string, certificate_pem: string): boolean;
+};
+
+// @public
+export type X509ValidityFn = () => number;
 
 // (No @packageDocumentation comment for this package)
 

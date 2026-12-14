@@ -33,9 +33,16 @@ Please see LICENSE files in the repository root for full details.
 import { logger } from "matrix-js-sdk/src/logger";
 import { secureRandomString } from "matrix-js-sdk/src/randomstring";
 
-import { getCircularReplacer } from "../utils/JSON";
+import { consoleFunctionsToLevels, formatLogArg, type LogFunctionName } from "./logFormat";
+import { listenForWorkerLogs } from "./workerLogs";
 
 const FLUSH_RATE_MS = 30 * 1000;
+
+/**
+ * Matches the value of a `token=` URL parameter, such as an `access_token` or a `loginToken`, to remove it from
+ * log lines. It runs to the end of the parameter, as tokens can contain characters like `_`.
+ */
+const TOKEN_PATTERN = /(token=)[^&#\s"']+/gi;
 
 /** the length of log data we keep in indexeddb (and include in the reports), if there are more than 24 hours of logs */
 const MAX_LOG_SIZE = 1024 * 1024 * 5; // 5 MB
@@ -44,14 +51,6 @@ const MAX_LOG_SIZE = 1024 * 1024 * 5; // 5 MB
 const MAX_LOG_SIZE_24H = 1024 * 1024 * 100; // 100 MB
 
 type LogFunction = (...args: (Error | DOMException | object | string)[]) => void;
-const consoleFunctionsToLevels = {
-    log: "I",
-    info: "I",
-    warn: "W",
-    error: "E",
-    debug: "D",
-} as const;
-type LogFunctionName = keyof typeof consoleFunctionsToLevels;
 
 // A class which monkey-patches the global console and stores log lines.
 export class ConsoleLogger {
@@ -80,17 +79,7 @@ export class ConsoleLogger {
         const ts = new Date().toISOString();
 
         // Convert objects and errors to helpful things
-        args = args.map((arg) => {
-            if (arg instanceof DOMException) {
-                return arg.message + ` (${arg.name} | ${arg.code})`;
-            } else if (arg instanceof Error) {
-                return arg.message + (arg.stack ? `\n${arg.stack}` : "");
-            } else if (typeof arg === "object") {
-                return JSON.stringify(arg, getCircularReplacer());
-            } else {
-                return arg;
-            }
-        });
+        args = args.map((arg) => formatLogArg(arg));
 
         // Some browsers support string formatting which we're not doing here
         // so the lines are a little more ugly but easy to implement / quick to
@@ -100,7 +89,7 @@ export class ConsoleLogger {
         // eslint-disable-next-line @typescript-eslint/no-base-to-string
         let line = `${ts} ${level} ${args.join(" ")}\n`;
         // Do some cleanup
-        line = line.replace(/token=[a-zA-Z0-9-]+/gm, "token=xxxxx");
+        line = line.replace(TOKEN_PATTERN, "$1xxxxx");
         // Using + really is the quickest way in JS
         // http://jsperf.com/concat-vs-plus-vs-join
         this.logs += line;
@@ -483,6 +472,27 @@ function selectQuery<T>(
 }
 
 /**
+ * Log errors which nothing caught, as the browser reports them to the console itself, bypassing
+ * the console functions which {@link ConsoleLogger} wraps.
+ *
+ * @param target - the window to listen to.
+ * @param consoleLogger - the logger to log the errors to.
+ */
+export function logUncaughtErrors(target: Window, consoleLogger: ConsoleLogger): void {
+    target.addEventListener("error", (event) => {
+        // `error` is missing for errors from scripts on other origins, and can be any value which was thrown.
+        consoleLogger.log(
+            "E",
+            "Uncaught error:",
+            event.error ?? `${event.message} at ${event.filename}:${event.lineno}:${event.colno}`,
+        );
+    });
+    target.addEventListener("unhandledrejection", (event) => {
+        consoleLogger.log("E", "Unhandled promise rejection:", event.reason);
+    });
+}
+
+/**
  * Configure rage shaking support for sending bug reports.
  * Modifies globals.
  * @param {boolean} setUpPersistence When true (default), the persistence will
@@ -490,23 +500,30 @@ function selectQuery<T>(
  * @returns {Promise} Resolves when set up.
  */
 export function init(setUpPersistence = true): Promise<void> {
-    if (global.mx_rage_initPromise) {
-        return global.mx_rage_initPromise;
+    if (window.mx_rage_initPromise) {
+        return window.mx_rage_initPromise;
     }
-    global.mx_rage_logger = new ConsoleLogger();
-    global.mx_rage_logger.monkeyPatch(window.console);
+    const consoleLogger = new ConsoleLogger();
+    window.mx_rage_logger = consoleLogger;
+    consoleLogger.monkeyPatch(window.console);
+    logUncaughtErrors(window, consoleLogger);
+
+    // Workers have their own console, so they send their lines here to be stored with ours.
+    listenForWorkerLogs(({ source, level, line }) => {
+        window.mx_rage_logger?.log(level, `[${source}]`, line);
+    });
 
     // log unhandled rejections in the rageshake
     window.addEventListener("unhandledrejection", (event) => {
-        global.mx_rage_logger.log("error", `Unhandled promise rejection: ${event.reason}`);
+        window.mx_rage_logger?.log("error", `Unhandled promise rejection: ${event.reason}`);
     });
 
     if (setUpPersistence) {
         return tryInitStorage();
     }
 
-    global.mx_rage_initPromise = Promise.resolve();
-    return global.mx_rage_initPromise;
+    window.mx_rage_initPromise = Promise.resolve();
+    return window.mx_rage_initPromise;
 }
 
 /**
@@ -515,8 +532,8 @@ export function init(setUpPersistence = true): Promise<void> {
  * @returns {Promise} Resolves when complete.
  */
 export function tryInitStorage(): Promise<void> {
-    if (global.mx_rage_initStoragePromise) {
-        return global.mx_rage_initStoragePromise;
+    if (window.mx_rage_initStoragePromise) {
+        return window.mx_rage_initStoragePromise;
     }
 
     logger.log("Configuring rageshake persistence...");
@@ -529,27 +546,30 @@ export function tryInitStorage(): Promise<void> {
     } catch {}
 
     if (indexedDB) {
-        global.mx_rage_store = new IndexedDBLogStore(indexedDB, global.mx_rage_logger);
-        global.mx_rage_initStoragePromise = global.mx_rage_store.connect();
+        // init() sets up the logger before storage is configured
+        const store = new IndexedDBLogStore(indexedDB, window.mx_rage_logger!);
+        window.mx_rage_store = store;
+        const initStoragePromise = store.connect();
+        window.mx_rage_initStoragePromise = initStoragePromise;
 
         // Fire off a task in the background which will clean up old logs in the store
-        void global.mx_rage_initStoragePromise.then(() => {
-            global.mx_rage_store.consume().catch((e) => {
+        void initStoragePromise.then(() => {
+            store.consume().catch((e) => {
                 logger.error("Error cleaning up rageshake store", e);
             });
         });
 
-        return global.mx_rage_initStoragePromise;
+        return initStoragePromise;
     }
-    global.mx_rage_initStoragePromise = Promise.resolve();
-    return global.mx_rage_initStoragePromise;
+    window.mx_rage_initStoragePromise = Promise.resolve();
+    return window.mx_rage_initStoragePromise;
 }
 
 export function flush(): void {
-    if (!global.mx_rage_store) {
+    if (!window.mx_rage_store) {
         return;
     }
-    void global.mx_rage_store.flush();
+    void window.mx_rage_store.flush();
 }
 
 /**
@@ -561,10 +581,10 @@ export function flush(): void {
  * @returns {Promise} Resolves if cleaned logs.
  */
 export async function cleanup(): Promise<void> {
-    if (!global.mx_rage_store) {
+    if (!window.mx_rage_store) {
         return;
     }
-    await global.mx_rage_store.consume();
+    await window.mx_rage_store.consume();
 }
 
 /**
@@ -573,19 +593,19 @@ export async function cleanup(): Promise<void> {
  * @returns {Array<{lines: string, id, string}>}  list of log data
  */
 export async function getLogsForReport(): Promise<{ lines: string; id: string }[]> {
-    if (!global.mx_rage_logger) {
+    if (!window.mx_rage_logger) {
         throw new Error("No console logger, did you forget to call init()?");
     }
     // If in incognito mode, store is null, but we still want bug report
     // sending to work going off the in-memory console logs.
-    if (global.mx_rage_store) {
+    if (window.mx_rage_store) {
         // flush most recent logs
-        await global.mx_rage_store.flush();
-        return global.mx_rage_store.consume();
+        await window.mx_rage_store.flush();
+        return window.mx_rage_store.consume();
     } else {
         return [
             {
-                lines: global.mx_rage_logger.flush(true),
+                lines: window.mx_rage_logger.flush(true),
                 id: "-",
             },
         ];

@@ -20,7 +20,6 @@ coverage
 /index.html
 # version file and tarball created by `npm pack` / `yarn pack`
 /git-revision.txt
-jest-sonar.xml
 
 *storybook.log
 storybook-static
@@ -28,7 +27,11 @@ storybook-static
 /packages/shared-components/node_modules
 /packages/shared-components/dist
 /packages/shared-components/src/i18nKeys.d.ts
-/packages/shared-components/.vitest-attachments
+
+# Vitest blob reports, merged HTML reports, and attachments (screenshots recorded on failing
+# tests) - written at the repo root by `pnpm test:unit`, or under a package's own directory when
+# running vitest scoped to it directly
+.vitest
 
 # TSC incremental compilation information
 *.tsbuildinfo

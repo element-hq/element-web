@@ -8,9 +8,9 @@ Please see LICENSE files in the repository root for full details.
 
 import EventEmitter from "node:events";
 import { vi, type MockedObject } from "vitest";
-import { type MockedObjectDeep } from "@vitest/spy";
 import { Feature, ServerSupport } from "matrix-js-sdk/src/feature";
-import { type MatrixClient, type Room, User } from "matrix-js-sdk/src/matrix";
+import { type MatrixClient, type Room, SyncState, User } from "matrix-js-sdk/src/matrix";
+import { type PushProcessor } from "matrix-js-sdk/src/pushprocessor";
 
 import { MatrixClientPeg } from "../../MatrixClientPeg";
 import { type MethodLikeKeys, type PropertyLikeKeys } from "./@types/common";
@@ -69,7 +69,11 @@ export const getMockClientWithEventEmitter = (
     vi.spyOn(MatrixClientPeg, "get").mockReturnValue(mock);
     vi.spyOn(MatrixClientPeg, "safeGet").mockReturnValue(mock);
 
-    // @ts-ignore simplified test stub
+    // Stores only adopt a client with a sync state on start, so default to one which is already syncing
+    if (!("getSyncState" in mockProperties)) {
+        mock.getSyncState = vi.fn<MatrixClient["getSyncState"]>().mockReturnValue(SyncState.Syncing);
+    }
+
     mock.canSupport = new Map();
     Object.keys(Feature).forEach((feature) => {
         mock.canSupport.set(feature as Feature, ServerSupport.Stable);
@@ -90,20 +94,19 @@ export const unmockClientPeg = () => {
     });
  * ```
  */
-export const mockClientMethodsUser = (userId = "@alice:domain") =>
-    ({
-        getUserId: vi.fn().mockReturnValue(userId),
-        getDomain: vi.fn().mockReturnValue(userId.split(":")[1]),
-        getSafeUserId: vi.fn().mockReturnValue(userId),
-        getUser: vi.fn().mockReturnValue(new User(userId)),
-        isGuest: vi.fn().mockReturnValue(false),
-        mxcUrlToHttp: vi.fn().mockReturnValue("mock-mxcUrlToHttp"),
-        credentials: { userId },
-        getThreePids: vi.fn().mockResolvedValue({ threepids: [] }),
-        getAccessToken: vi.fn(),
-        getDeviceId: vi.fn(),
-        getAccountData: vi.fn(),
-    }) satisfies MockedObjectDeep<any>;
+export const mockClientMethodsUser = (userId = "@alice:domain") => ({
+    getUserId: vi.fn<MatrixClient["getUserId"]>().mockReturnValue(userId),
+    getDomain: vi.fn<MatrixClient["getDomain"]>().mockReturnValue(userId.split(":")[1]),
+    getSafeUserId: vi.fn<MatrixClient["getSafeUserId"]>().mockReturnValue(userId),
+    getUser: vi.fn<MatrixClient["getUser"]>().mockReturnValue(new User(userId)),
+    isGuest: vi.fn<MatrixClient["isGuest"]>().mockReturnValue(false),
+    mxcUrlToHttp: vi.fn<MatrixClient["mxcUrlToHttp"]>().mockReturnValue("mock-mxcUrlToHttp"),
+    credentials: { userId },
+    getThreePids: vi.fn<MatrixClient["getThreePids"]>().mockResolvedValue({ threepids: [] }),
+    getAccessToken: vi.fn<MatrixClient["getAccessToken"]>(),
+    getDeviceId: vi.fn<MatrixClient["getDeviceId"]>(),
+    getAccountData: vi.fn<MatrixClient["getAccountData"]>(),
+});
 
 /**
  * Returns basic mocked client methods related to rendering events
@@ -113,22 +116,20 @@ export const mockClientMethodsUser = (userId = "@alice:domain") =>
     });
  * ```
  */
-export const mockClientMethodsEvents = () =>
-    ({
-        decryptEventIfNeeded: vi.fn(),
-        getPushActionsForEvent: vi.fn(),
-    }) satisfies MockedObjectDeep<any>;
+export const mockClientMethodsEvents = () => ({
+    decryptEventIfNeeded: vi.fn<MatrixClient["decryptEventIfNeeded"]>(),
+    getPushActionsForEvent: vi.fn<MatrixClient["getPushActionsForEvent"]>(),
+});
 
 /**
  * Returns basic mocked pushProcessor
  */
-export const mockClientPushProcessor = () =>
-    ({
-        pushProcessor: {
-            getPushRuleById: vi.fn(),
-            ruleMatchesEvent: vi.fn(),
-        },
-    }) satisfies MockedObjectDeep<any>;
+export const mockClientPushProcessor = () => ({
+    pushProcessor: {
+        getPushRuleById: vi.fn<PushProcessor["getPushRuleById"]>(),
+        ruleMatchesEvent: vi.fn<PushProcessor["ruleMatchesEvent"]>(),
+    },
+});
 
 /**
  * Returns basic mocked client methods related to server support
@@ -160,16 +161,9 @@ export const mockClientMethodsDevice = (
 });
 
 export const mockClientMethodsCrypto = (): Partial<
-    Record<MethodLikeKeys<MatrixClient> & PropertyLikeKeys<MatrixClient>, unknown>
-> => ({
-    isKeyBackupKeyStored: vi.fn(),
-    getCrossSigningCacheCallbacks: vi.fn().mockReturnValue({ getCrossSigningKeyCache: vi.fn() }),
-    secretStorage: {
-        hasKey: vi.fn(),
-        isStored: vi.fn().mockResolvedValue(null),
-        getDefaultKeyId: vi.fn().mockResolvedValue(null),
-    },
-    getCrypto: vi.fn().mockReturnValue({
+    Record<MethodLikeKeys<MatrixClient> | PropertyLikeKeys<MatrixClient>, unknown>
+> => {
+    const crypto = {
         getUserDeviceInfo: vi.fn(),
         getDeviceVerificationStatus: vi.fn().mockResolvedValue(null),
         getCrossSigningStatus: vi.fn().mockResolvedValue({
@@ -183,14 +177,26 @@ export const mockClientMethodsCrypto = (): Partial<
         }),
         isCrossSigningReady: vi.fn().mockResolvedValue(true),
         isSecretStorageReady: vi.fn(),
+        isDehydrationSupported: vi.fn().mockResolvedValue(undefined),
         getSessionBackupPrivateKey: vi.fn(),
         getVersion: vi.fn().mockReturnValue("Version 0"),
         getOwnDeviceKeys: vi.fn().mockReturnValue(new Promise(() => {})),
         getCrossSigningKeyId: vi.fn(),
         isEncryptionEnabledInRoom: vi.fn().mockResolvedValue(false),
         getKeyBackupInfo: vi.fn().mockResolvedValue(null),
-    }),
-});
+    };
+
+    return {
+        isKeyBackupKeyStored: vi.fn(),
+        secretStorage: {
+            getKey: vi.fn().mockResolvedValue(null),
+            hasKey: vi.fn(),
+            isStored: vi.fn().mockResolvedValue(null),
+            getDefaultKeyId: vi.fn().mockResolvedValue(null),
+        },
+        getCrypto: vi.fn().mockReturnValue(crypto),
+    };
+};
 
 export const mockClientMethodsRooms = (rooms: Room[] = []): Partial<Record<MethodLikeKeys<MatrixClient>, unknown>> => ({
     getVisibleRooms: vi.fn().mockReturnValue(rooms),

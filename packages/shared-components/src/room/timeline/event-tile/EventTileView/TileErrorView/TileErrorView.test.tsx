@@ -6,7 +6,6 @@
  */
 
 import React, { type MouseEventHandler } from "react";
-import { composeStories } from "@storybook/react-vite";
 import userEvent from "@testing-library/user-event";
 import { render, screen } from "@test-utils";
 import { describe, expect, it, vi } from "vitest";
@@ -18,25 +17,23 @@ import {
     type TileErrorViewModel,
     type TileErrorViewSnapshot,
 } from "./TileErrorView";
-import * as stories from "./TileErrorView.stories";
-
-const { Default, BubbleLayout, WithoutActions } = composeStories(stories);
+import { Default, BubbleLayout, WithoutActions } from "./TileErrorView.stories";
 
 describe("TileErrorView", () => {
     it("renders the default tile error state", () => {
-        const { container } = render(<Default />);
+        const { container } = render(<Default.Component />);
         expect(container).toMatchSnapshot();
     });
 
     it("renders the bubble layout variant", () => {
-        const { container } = render(<BubbleLayout />, {
+        const { container } = render(<BubbleLayout.Component />, {
             presentation: { layout: "bubble" },
         });
         expect(container).toMatchSnapshot();
     });
 
     it("renders the fallback text without actions", () => {
-        render(<WithoutActions />);
+        render(<WithoutActions.Component />);
 
         expect(screen.getByText("Can't load this message (m.room.message)")).toBeInTheDocument();
         expect(screen.queryByRole("button", { name: "Submit debug logs" })).not.toBeInTheDocument();

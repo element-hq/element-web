@@ -18,7 +18,7 @@ import { Action } from "../../dispatcher/actions";
 import { type CheckUpdatesPayload } from "../../dispatcher/payloads/CheckUpdatesPayload";
 import { _t } from "../../languageHandler";
 import ToastStore from "../../stores/ToastStore.ts";
-import GenericToast from "../../components/views/toasts/GenericToast.tsx";
+import { GenericToast } from "@element-hq/web-shared-components";
 import SdkConfig from "../../SdkConfig.ts";
 import type { ActionPayload } from "../../dispatcher/payloads.ts";
 import * as SessionLock from "../../utils/SessionLock.ts";
@@ -38,6 +38,7 @@ export default class WebPlatform extends BasePlatform {
     // oxlint-disable-next-line node/no-process-env
     private static readonly VERSION = process.env.VERSION!; // baked in by Webpack
     private readonly registerServiceWorkerPromise: Promise<void>;
+    private updateCheckInterval?: number;
 
     public constructor() {
         super();
@@ -61,14 +62,23 @@ export default class WebPlatform extends BasePlatform {
     }
 
     private async registerServiceWorker(): Promise<void> {
+        // Listen before registering, as a service worker already in control may ask us for user info at any time.
+        navigator.serviceWorker.addEventListener("message", this.onServiceWorkerPostMessage);
+
         // sw.js is exported by webpack, sourced from `/src/serviceworker/index.ts`
         const registration = await navigator.serviceWorker.register("sw.js");
         if (!registration) {
             throw new Error("Service worker registration failed");
         }
 
-        navigator.serviceWorker.addEventListener("message", this.onServiceWorkerPostMessage);
         await registration.update();
+
+        // A hard reload loads the page without the service worker in control, so it would not see our media
+        // requests and they would go out unauthenticated. Ask the active service worker to take control of us.
+        if (!navigator.serviceWorker.controller) {
+            const { active } = await navigator.serviceWorker.ready;
+            active?.postMessage({ type: "claim" });
+        }
     }
 
     private handleServiceWorkerRegistrationError = (): void => {
@@ -135,14 +145,7 @@ export default class WebPlatform extends BasePlatform {
      * 'denied' otherwise.
      */
     public requestNotificationPermission(): Promise<string> {
-        // annoyingly, the latest spec says this returns a
-        // promise, but this is only supported in Chrome 46
-        // and Firefox 47, so adapt the callback API.
-        return new Promise(function (resolve, reject) {
-            window.Notification.requestPermission((result) => {
-                resolve(result);
-            }).catch(reject);
-        });
+        return window.Notification.requestPermission();
     }
 
     private async getMostRecentVersion(): Promise<string> {
@@ -188,7 +191,15 @@ export default class WebPlatform extends BasePlatform {
             console.log("Update reloading to " + url.toString());
             window.location.href = url.toString();
         });
-        setInterval(() => this.pollForUpdate(showUpdateToast, hideUpdateToast), POKE_RATE_MS);
+        this.updateCheckInterval = setInterval(
+            () => this.pollForUpdate(showUpdateToast, hideUpdateToast),
+            POKE_RATE_MS,
+        );
+    }
+
+    public destroy(): void {
+        super.destroy();
+        clearInterval(this.updateCheckInterval);
     }
 
     public async canSelfUpdate(): Promise<boolean> {

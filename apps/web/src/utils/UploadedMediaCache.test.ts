@@ -5,17 +5,19 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, expectTypeOf, beforeEach } from "vitest";
 
 import {
+    type InMemoryBlob,
     cacheUploadedMedia,
     clearUploadedMediaCache,
     forgetUploadedMedia,
+    inMemoryBlob,
     queryUploadedMediaCache,
 } from "./UploadedMediaCache";
 
 describe("UploadedMediaCache", () => {
-    const blobOfSize = (size: number): Blob => new Blob([new Uint8Array(size)]);
+    const blobOfSize = (size: number): InMemoryBlob => inMemoryBlob(new ArrayBuffer(size), "");
 
     beforeEach(() => {
         clearUploadedMediaCache();
@@ -25,6 +27,14 @@ describe("UploadedMediaCache", () => {
         const blob = blobOfSize(10);
         cacheUploadedMedia("mxc://server/a", blob);
         expect(queryUploadedMediaCache("mxc://server/a")).toBe(blob);
+    });
+
+    it("only accepts blobs made from bytes in memory", () => {
+        // Checked by the type checker rather than at runtime. A File may be a reference to a file on disk,
+        // and so may any other Blob, such as one made from a File.
+        expectTypeOf<File>().not.toExtend<InMemoryBlob>();
+        expectTypeOf<Blob>().not.toExtend<InMemoryBlob>();
+        expectTypeOf(inMemoryBlob(new ArrayBuffer(1), "")).toExtend<InMemoryBlob>();
     });
 
     it("returns undefined for an unknown, null or undefined mxc URI", () => {

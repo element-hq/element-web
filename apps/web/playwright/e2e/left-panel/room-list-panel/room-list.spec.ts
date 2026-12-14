@@ -6,9 +6,9 @@
  */
 
 import { type Page } from "@playwright/test";
-import { closeReleaseAnnouncementIfExists, rejectToast } from "@element-hq/element-web-playwright-common";
+import { rejectToast } from "@element-hq/element-web-playwright-common";
 
-import type { AccountDataEvents } from "matrix-js-sdk/src/matrix";
+import type { AccountDataEvents, Visibility } from "matrix-js-sdk/src/matrix";
 import { expect, test } from "../../../element-web-test";
 import { type Bot } from "../../../pages/bot";
 import { type ElementAppPage } from "../../../pages/ElementAppPage";
@@ -26,9 +26,6 @@ test.describe("Room list", () => {
         // The toasts are displayed above the search section
         await rejectToast(page, "Verify this device");
         await rejectToast(page, "Notifications");
-
-        // Close the release announcement about the new room list sections
-        await closeReleaseAnnouncementIfExists(page, "Introducing Sections");
 
         // focus the user menu to avoid to have hover decoration
         await page.getByRole("button", { name: "User menu" }).focus();
@@ -114,14 +111,14 @@ test.describe("Room list", () => {
             await roomItemMenu.click();
 
             // Default settings should be selected
-            await expect(page.getByRole("menuitem", { name: "Match default settings" })).toHaveAttribute(
-                "aria-selected",
+            await expect(page.getByRole("menuitemradio", { name: "Match default settings" })).toHaveAttribute(
+                "aria-checked",
                 "true",
             );
             await expect(page).toMatchScreenshot("room-list-item-open-notification-options.png");
 
             // It should make the room muted
-            await page.getByRole("menuitem", { name: "Mute room" }).click();
+            await page.getByRole("menuitemradio", { name: "Mute room" }).click();
 
             // Put focus on the room list
             await roomListView.getByRole("option", { name: "Open room room28" }).click();
@@ -142,7 +139,10 @@ test.describe("Room list", () => {
             await roomItemMenu.click();
 
             // The Mute room option should be selected
-            await expect(page.getByRole("menuitem", { name: "Mute room" })).toHaveAttribute("aria-selected", "true");
+            await expect(page.getByRole("menuitemradio", { name: "Mute room" })).toHaveAttribute(
+                "aria-checked",
+                "true",
+            );
             await expect(page).toMatchScreenshot("room-list-item-open-notification-options-selection.png");
         });
 
@@ -198,9 +198,12 @@ test.describe("Room list", () => {
                 await bot.sendMessage(roomId, "I am a robot. Beep.");
 
                 await roomListView.getByRole("option", { name: "Open room room20" }).click();
+                await expect(page.getByRole("heading", { name: "room20", level: 1 })).toBeVisible();
 
                 // Make sure the room with the unread is visible before we press the keyboard action to select it
-                await expect(roomListView.getByRole("option", { name: "1 notification" })).toBeVisible();
+                await expect(
+                    roomListView.getByRole("option", { name: "Open room 1 notification with 1 unread message." }),
+                ).toBeVisible();
 
                 await page.keyboard.press("Alt+Shift+ArrowDown");
 
@@ -247,8 +250,8 @@ test.describe("Room list", () => {
                 // Open the menu
                 await page.keyboard.press("Enter");
                 // Wait for the menu to be open
-                await expect(page.getByRole("menuitem", { name: "Match default settings" })).toHaveAttribute(
-                    "aria-selected",
+                await expect(page.getByRole("menuitemradio", { name: "Match default settings" })).toHaveAttribute(
+                    "aria-checked",
                     "true",
                 );
 
@@ -355,7 +358,8 @@ test.describe("Room list", () => {
         test("should be a video room", { tag: "@screenshot" }, async ({ page, app, user }) => {
             await page
                 .getByRole("navigation", { name: "Room list" })
-                .getByRole("button", { name: "New conversation" })
+                .getByLabel("Room options")
+                .getByRole("button", { name: "New" })
                 .click();
             await page.getByRole("menuitem", { name: "New video room" }).click();
             await page.getByRole("textbox", { name: "Name" }).fill("video room");
@@ -376,6 +380,58 @@ test.describe("Room list", () => {
             await page.getByRole("button", { name: "User menu" }).hover();
 
             await expect(videoRoom).toMatchScreenshot("room-list-item-video.png");
+        });
+    });
+
+    test.describe("Preview room", () => {
+        test("should show a peeked room while it is open", async ({ page, app, bot }) => {
+            const peekableId = await bot.createRoom({
+                name: "Peekable",
+                // @ts-ignore Visibility enum is not accessible
+                visibility: "public",
+                initial_state: [
+                    {
+                        type: "m.room.history_visibility",
+                        content: {
+                            history_visibility: "world_readable",
+                        },
+                        state_key: "",
+                    },
+                ],
+            });
+            await app.client.createRoom({ name: "Other" });
+
+            const roomListView = getRoomList(page);
+            const peekableRoom = roomListView.getByRole("option", { name: "Open room Peekable" });
+
+            await app.viewRoomById(peekableId);
+            await expect(peekableRoom).toBeVisible();
+
+            await app.viewRoomByName("Other");
+            await expect(peekableRoom).not.toBeVisible();
+        });
+
+        test("should show a previewed room below the fold", async ({ page, app, bot }) => {
+            // Enough favourites to push the Chats section below the visible area
+            await page.setViewportSize({ width: 1280, height: 560 });
+            for (let i = 0; i < 10; i++) {
+                const roomId = await app.client.createRoom({ name: `favourite${i}` });
+                await app.client.evaluate(async (client, roomId) => {
+                    await client.setRoomTag(roomId, "m.favourite", { order: 0.5 });
+                }, roomId);
+            }
+
+            // Not world readable, so the client can't peek and the room list item comes from the room summary
+            const summaryRoomId = await bot.createRoom({ name: "Summary room", visibility: "public" as Visibility });
+
+            const roomListView = getRoomList(page);
+            await expect(roomListView.getByRole("button", { name: "Open room favourite9" })).toBeVisible();
+            await app.viewRoomById(summaryRoomId);
+            await expect(page.getByRole("button", { name: "Join the discussion" })).toBeVisible();
+
+            await app.scrollListToBottom(roomListView);
+            await expect(roomListView.getByRole("button", { name: "Open room Summary room" })).toBeVisible();
+            await expect(page.getByText("Something went wrong!")).not.toBeVisible();
         });
     });
 

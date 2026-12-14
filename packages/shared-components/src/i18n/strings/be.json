@@ -1,0 +1,444 @@
+{
+    "a11y": {
+        "seek_bar_label": "Паўзунок прайгравання аўдыя"
+    },
+    "action": {
+        "back": "Назад",
+        "cancel": "Адмена",
+        "click": "Выбраць",
+        "close": "Закрыць",
+        "collapse": "Згарнуць",
+        "delete": "Выдаліць",
+        "dismiss": "Адхіліць",
+        "download": "Спампаваць",
+        "edit": "Змяніць",
+        "explore_rooms": "Даследуйце пакоі",
+        "go": "Перайсці",
+        "hide": "Схаваць",
+        "invite": "Запрасіць",
+        "new_conversation": "Новы чат",
+        "new_room": "Новы пакой",
+        "new_section": "Новы раздзел",
+        "new_video_room": "Новы відэапакой",
+        "no": "Не",
+        "open_menu": "Адкрыць меню",
+        "pause": "Паўза",
+        "pin": "Замацаваць",
+        "play": "Прайграць",
+        "react": "Адрэагаваць",
+        "remove": "Выдаліць",
+        "remove_this_device": "Выдаліць гэту прыладу",
+        "reply": "Адказаць",
+        "reply_in_thread": "Адказаць у гутарцы",
+        "retry": "Паўтарыць",
+        "save": "Захаваць",
+        "search": "Пошук",
+        "start_chat": "Пачаць чат",
+        "unpin": "Адмацаваць",
+        "view_source": "Паказаць зыходны код",
+        "yes": "Так"
+    },
+    "common": {
+        "attachment": "Далучэнне",
+        "encryption_enabled": "Шыфраванне ўключана",
+        "loading": "Загрузка…",
+        "options": "Параметры",
+        "preferences": "Параметры"
+    },
+    "composer": {
+        "url_preview": {
+            "clear_all": "Ачысціць усё",
+            "collapse": "Згарнуць перадпрагляд спасылак",
+            "failed": "Не ўдалося загрузіць перадпрагляд",
+            "loading": "Загрузка перадпрагляду…",
+            "n_links": {
+                "one": "%(count)s спасылка",
+                "few": "%(count)s спасылкі",
+                "many": "%(count)s спасылак"
+            },
+            "remove": "Выдаліць перадпрагляд спасылкі"
+        }
+    },
+    "devtools": {
+        "custom_themes": {
+            "add": "Дадаць карыстальніцкую тэму",
+            "downloading": "Спампоўванне карыстальніцкай тэмы…",
+            "error_already_installed": "Тэма з такой назвай ужо ўсталявана.",
+            "error_downloading": "Памылка спампоўвання тэмы",
+            "error_invalid": "Няправільная схема тэмы.",
+            "error_save_failed": "Не ўдалося захаваць змены. Магчыма, яны ўсё ж завершацца ў фонавым рэжыме.",
+            "help": "Увядзіце URL карыстальніцкай тэмы, якую хочаце прымяніць.",
+            "installed_heading": "Усталяваныя карыстальніцкія тэмы",
+            "refresh": "Спампаваць тэму зноў",
+            "url_label": "URL карыстальніцкай тэмы"
+        },
+        "toggle_event": "Зыходны код падзеі"
+    },
+    "document_viewer": {
+        "error_load": "Не ўдалося загрузіць гэты файл.",
+        "loading": "Загрузка дакумента…"
+    },
+    "emoji": {
+        "categories": "Катэгорыі",
+        "category_activities": "Заняткі",
+        "category_animals_nature": "Жывёлы і прырода",
+        "category_flags": "Сцягі",
+        "category_food_drink": "Ежа і напоі",
+        "category_frequently_used": "Часта ўжываныя",
+        "category_objects": "Прадметы",
+        "category_smileys_people": "Смайлікі і людзі",
+        "category_symbols": "Сімвалы",
+        "category_travel_places": "Падарожжы і месцы",
+        "quick_reactions": "Хуткія рэакцыі"
+    },
+    "emoji_picker": {
+        "cancel_search_label": "Скасаваць пошук",
+        "emoji_picker": "Выбар эмодзі"
+    },
+    "encryption": {
+        "delete_key_storage": {
+            "description": "Калі вы выдаліце ўсе свае прылады, то страціце гісторыю зашыфраваных чатаў, і вам давядзецца скінуць лічбавую асобу.",
+            "error": "Не ўдалося выдаліць сховішча ключоў. Паспрабуйце зноў."
+        }
+    },
+    "error": {
+        "legacy_crypto_unsupported": {
+            "actions": "Спачатку вярніцеся да версіі <b>%(version)s</b> або выдаліце гэту прыладу.",
+            "description": "%(brand)s абноўлены з вельмі старой версіі і не можа перанесці сховішча шыфравання ў новы фармат.",
+            "title": "Гэту прыладу немагчыма выкарыстоўваць"
+        }
+    },
+    "keyboard": {
+        "shift": "Shift"
+    },
+    "left_panel": {
+        "open_dial_pad": "Адкрыць набор нумара",
+        "separator_label": "Націсніце або перацягніце, каб разгарнуць"
+    },
+    "menus": {
+        "user_menu": {
+            "clear_status": "Ачысціць статус",
+            "create_an_account": "Стварыць уліковы запіс",
+            "got_an_account": "Ужо ёсць уліковы запіс?",
+            "sign_in": "Увайсці",
+            "title": "Меню карыстальніка"
+        }
+    },
+    "notifications": {
+        "all_messages": "Усе паведамленні",
+        "default_settings": "Як у наладах па змаўчанні",
+        "mark_all_read": "Пазначыць усё як прачытанае",
+        "mentions_keywords": "Згадкі і ключавыя словы",
+        "message_didnt_send": "Паведамленне не адпраўлена. Націсніце, каб даведацца больш.",
+        "mute_room": "Адключыць гук у пакоі"
+    },
+    "pdf_viewer": {
+        "page_label": "Старонка %(page)s з %(total)s",
+        "page_number": "Нумар старонкі",
+        "zoom": "Маштаб",
+        "zoom_in": "Павялічыць",
+        "zoom_out": "Паменшыць"
+    },
+    "release_announcement": {
+        "room_list_section_close": "Добра",
+        "room_list_section_description": "Групуйце чаты па раздзелах, каб размовы былі ўпарадкаванымі і па іх было лёгка перамяшчацца.",
+        "room_list_section_title": "Новае: раздзелы"
+    },
+    "room": {
+        "context_menu": {
+            "title": "Параметры пакоя"
+        },
+        "history_visibility_badge": {
+            "private": "Новыя ўдзельнікі не бачаць гісторыю",
+            "shared": "Новыя ўдзельнікі бачаць гісторыю",
+            "world_readable": "Гісторыю можа бачыць любы"
+        },
+        "jump_read_marker": "Перайсці да першага непрачытанага паведамлення.",
+        "jump_to_bottom_button": "Перайсці да апошніх паведамленняў",
+        "jump_to_date": "Перайсці да даты",
+        "jump_to_date_beginning": "Пачатак пакоя",
+        "jump_to_date_prompt": "Выберыце дату, да якой перайсці",
+        "knock_sent": "Запыт на далучэнне адпраўлены",
+        "pinned_message_badge": "Замацаванае паведамленне",
+        "status_bar": {
+            "contact_account_provider": "Звярнуцца да правайдара ўліковага запісу",
+            "delete_all": "Выдаліць усе",
+            "exceeded_resource_limit_description": "Каб працягнуць карыстацца сэрвісам, звярніцеся да свайго правайдара ўліковага запісу.",
+            "exceeded_resource_limit_title": "Ваша паведамленне не адпраўлена, бо гэты сэрвіс перавысіў ліміт рэсурсаў.",
+            "failed_to_create_room_title": "Не ўдалося пачаць чат з гэтым карыстальнікам",
+            "homeserver_blocked_title": "Ваша паведамленне не адпраўлена, бо правайдар уліковага запісу заблакаваў гэты сэрвіс.",
+            "monthly_user_limit_reached_title": "Ваша паведамленне не адпраўлена, бо гэты сэрвіс дасягнуў ліміту актыўных карыстальнікаў за месяц.",
+            "requires_consent_agreement_title": "Вы не можаце адпраўляць паведамленні, пакуль не азнаёміцеся з нашымі ўмовамі і не пагодзіцеся з імі.",
+            "retry_all": "Паўтарыць усе",
+            "select_messages_to_retry": "Можна выбраць усе або асобныя паведамленні, каб адправіць іх паўторна або выдаліць",
+            "server_connectivity_lost_description": "Адпраўленыя паведамленні будуць захоўвацца, пакуль не аднавіцца злучэнне.",
+            "server_connectivity_lost_title": "Злучэнне з серверам страчана.",
+            "some_messages_not_sent": "Некаторыя вашы паведамленні не адпраўлены"
+        }
+    },
+    "room_list": {
+        "a11y": {
+            "default": "Адкрыць пакой %(roomName)s",
+            "drag_cancelled": "Перацягванне скасавана",
+            "drag_end": "%(source)s перацягнуты на %(target)s",
+            "drag_end_after": "%(source)s перацягнуты пасля %(target)s",
+            "drag_end_before": "%(source)s перацягнуты перад %(target)s",
+            "drag_end_original": "%(source)s вернуты на ранейшае месца",
+            "drag_instructions": "Націсніце прабел, каб пачаць або спыніць перацягванне, стрэлкі — каб перамяшчаць, Escape — каб скасаваць.",
+            "drag_over": "%(source)s над %(target)s",
+            "drag_over_after": "%(source)s будзе перацягнуты пасля %(target)s",
+            "drag_over_before": "%(source)s будзе перацягнуты перад %(target)s",
+            "drag_over_original": "%(source)s вернецца на ранейшае месца",
+            "drag_start": "Перацягванне %(source)s",
+            "invitation": "Адкрыць запрашэнне ў пакой %(roomName)s.",
+            "mention": {
+                "one": "Адкрыць пакой %(roomName)s з %(count)s непрачытанай згадкай.",
+                "few": "Адкрыць пакой %(roomName)s з %(count)s непрачытанымі згадкамі.",
+                "many": "Адкрыць пакой %(roomName)s з %(count)s непрачытанымі згадкамі."
+            },
+            "unread": {
+                "one": "Адкрыць пакой %(roomName)s з %(count)s непрачытаным паведамленнем.",
+                "few": "Адкрыць пакой %(roomName)s з %(count)s непрачытанымі паведамленнямі.",
+                "many": "Адкрыць пакой %(roomName)s з %(count)s непрачытанымі паведамленнямі."
+            },
+            "unsent_message": "Адкрыць пакой %(roomName)s з неадпраўленым паведамленнем.",
+            "video_call": "Адкрыць пакой %(roomName)s, ідзе відэазванок.",
+            "voice_call": "Адкрыць пакой %(roomName)s, ідзе галасавы званок."
+        },
+        "appearance": "Выгляд",
+        "chat_moved": "Чат перамешчаны",
+        "collapse_all_sections": "Згарнуць усе раздзелы",
+        "collapse_filters": "Згарнуць спіс фільтраў",
+        "empty": {
+            "no_chats": "Чатаў пакуль няма",
+            "no_chats_description": "Для пачатку напішыце каму-небудзь або стварыце пакой",
+            "no_chats_description_no_dm": "Пачніце са стварэння пакоя",
+            "no_chats_description_no_room_rights": "Для пачатку напішыце каму-небудзь",
+            "no_invites": "У вас няма непрачытаных запрашэнняў",
+            "no_mentions": "У вас няма непрачытаных згадак",
+            "no_people": "У вас пакуль няма асабістых чатаў",
+            "no_people_description": "Каб убачыць іншыя чаты, зніміце фільтры",
+            "no_rooms": "Вы пакуль не ўдзельнічаеце ні ў адным пакоі",
+            "no_rooms_description": "Каб убачыць іншыя чаты, зніміце фільтры",
+            "no_unread": "Віншуем! У вас няма непрачытаных паведамленняў",
+            "show_activity": "Паказаць усю актыўнасць",
+            "show_chats": "Паказаць усе чаты"
+        },
+        "expand_all_sections": "Разгарнуць усе раздзелы",
+        "expand_filters": "Разгарнуць спіс фільтраў",
+        "filters": {
+            "favourite": "Абранае",
+            "invites": "Запрашэнні",
+            "low_priority": "Нізкі прыярытэт",
+            "mentions": "Згадкі",
+            "people": "Людзі",
+            "rooms": "Пакоі",
+            "unread": "Непрачытаныя"
+        },
+        "list_title": "Спіс пакояў",
+        "more_options": {
+            "copy_link": "Скапіяваць спасылку",
+            "favourited": "У абраным",
+            "leave_room": "Пакінуць пакой",
+            "low_priority": "Нізкі прыярытэт",
+            "mark_read": "Пазначыць як прачытанае",
+            "mark_unread": "Пазначыць як непрачытанае",
+            "move_to_section": "Перамясціць у",
+            "remove_from_section": "Выдаліць з раздзела"
+        },
+        "notification_options": "Параметры апавяшчэнняў",
+        "open_space_menu": "Адкрыць меню прасторы",
+        "primary_filters": "Фільтры спіса пакояў",
+        "room": {
+            "more_options": "Іншыя параметры"
+        },
+        "room_options": "Параметры пакоя",
+        "section_created": "Раздзел створаны",
+        "section_creation": {
+            "description": "Раздзелы бачыце толькі вы",
+            "label": "Назва раздзела"
+        },
+        "section_header": {
+            "edit_section": "Рэдагаваць раздзел",
+            "more_options": "Іншыя параметры",
+            "remove_section": "Выдаліць раздзел",
+            "toggle": "Згарнуць або разгарнуць раздзел %(section)s",
+            "toggle_unread": "Згарнуць або разгарнуць раздзел %(section)s з непрачытанымі пакоямі"
+        },
+        "show_message_previews": "Паказваць перадпрагляд паведамленняў",
+        "sort": "Сартаванне",
+        "sort_type": {
+            "activity": "Апошняя актыўнасць",
+            "atoz": "А–Я",
+            "unread_first": "Спачатку непрачытаныя"
+        },
+        "space_menu": {
+            "home": "Галоўная прасторы",
+            "space_settings": "Налады прасторы"
+        },
+        "unread_messages": "Непрачытаныя паведамленні"
+    },
+    "status": {
+        "set_status": {
+            "away": "Адышоў",
+            "be_right_back": "Хутка вярнуся",
+            "choose_emoji": "Выбраць эмодзі",
+            "custom": "Свой…",
+            "focus_time": "Засяроджаная праца",
+            "in_a_meeting": "На сустрэчы",
+            "on_the_road": "У дарозе",
+            "set_status_prompt": "Які ў вас статус?"
+        }
+    },
+    "terms": {
+        "tac_button": "Праглядзець умовы"
+    },
+    "threads": {
+        "error_start_thread_existing_relation": "З гэтага паведамлення нельга пачаць гутарку."
+    },
+    "time": {
+        "about_day_ago": "каля дня таму",
+        "about_hour_ago": "каля гадзіны таму",
+        "about_minute_ago": "каля хвіліны таму",
+        "few_seconds_ago": "некалькі секунд таму",
+        "in_about_day": "прыблізна праз дзень",
+        "in_about_hour": "прыблізна праз гадзіну",
+        "in_about_minute": "прыблізна праз хвіліну",
+        "in_few_seconds": "праз некалькі секунд",
+        "in_n_days": "праз %(num)s дн.",
+        "in_n_hours": "праз %(num)s гадз.",
+        "in_n_minutes": "праз %(num)s хв.",
+        "n_days_ago": "%(num)s дн. таму",
+        "n_hours_ago": "%(num)s гадз. таму",
+        "n_minutes_ago": "%(num)s хв. таму"
+    },
+    "timeline": {
+        "call_tile": {
+            "declined": {
+                "call_declined": "Званок адхілены",
+                "call_declined_by_us": "Вы адхілілі званок"
+            },
+            "ongoing": {
+                "common": {
+                    "call_started_by": "%(startedByDisplayName)s пачаў(-ла) званок",
+                    "join_button": "Далучыцца"
+                },
+                "dm": {
+                    "call_started": "Званок пачаўся",
+                    "title": "Ідзе званок"
+                },
+                "room": {
+                    "join_count": {
+                        "one": "%(count)s далучыўся",
+                        "few": "%(count)s далучыліся",
+                        "many": "%(count)s далучыліся"
+                    },
+                    "title": "Ідзе групавы званок"
+                }
+            },
+            "tombstone": {
+                "room": {
+                    "title": "Групавы званок завершаны"
+                }
+            },
+            "video_call_title": "Відэазванок",
+            "voice_call_title": "Галасавы званок"
+        },
+        "decryption_failure": {
+            "blocked": "Адпраўнік заблакаваў для вас гэта паведамленне, бо ваша прылада не верыфікавана",
+            "historical_event_no_key_backup": "Старыя паведамленні недаступныя на гэтай прыладзе",
+            "historical_event_unverified_device": "Каб атрымаць доступ да старых паведамленняў, верыфікуйце гэту прыладу",
+            "historical_event_user_not_joined": "У вас няма доступу да гэтага паведамлення",
+            "sender_identity_previously_verified": "Верыфікаваная лічбавая асоба адпраўніка была скінута",
+            "sender_unsigned_device": "Адпраўлена з неабароненай прылады.",
+            "unable_to_decrypt": "Не ўдалося расшыфраваць паведамленне"
+        },
+        "download_action_decrypting": "Расшыфроўка",
+        "download_action_downloading": "Спампоўванне",
+        "e2e_state": "Стан скразнога шыфравання",
+        "m.audio": {
+            "audio_player": "Аўдыяпрайгравальнік",
+            "error_downloading_audio": "Памылка спампоўвання аўдыя",
+            "unnamed_audio": "Аўдыя без назвы"
+        },
+        "m.file": {
+            "error_invalid": "Несапраўдны файл"
+        },
+        "m.room.avatar": {
+            "changed_img": "%(senderDisplayName)s змяніў(-ла) аватар пакоя на <img/>",
+            "removed": "%(senderDisplayName)s выдаліў(-ла) аватар пакоя."
+        },
+        "m.room.encryption": {
+            "disable_attempt": "Праігнаравана спроба адключыць шыфраванне",
+            "disabled": "Шыфраванне не ўключана",
+            "enabled": "Паведамленні ў гэтым пакоі абаронены скразным шыфраваннем. Калі людзі далучацца, іх можна верыфікаваць у профілі — проста націсніце на фота профілю.",
+            "enabled_dm": "Паведамленні тут абаронены скразным шыфраваннем. Верыфікуйце %(displayName)s у профілі — націсніце на фота профілю.",
+            "enabled_local": "Паведамленні ў гэтым чаце будуць абаронены скразным шыфраваннем.",
+            "parameters_changed": "Некаторыя параметры шыфравання зменены.",
+            "unsupported": "Шыфраванне, якое выкарыстоўвае гэты пакой, не падтрымліваецца."
+        },
+        "mab": {
+            "collapse_reply_chain": "Згарнуць цытаты",
+            "copy_link_thread": "Скапіяваць спасылку на гутарку",
+            "expand_reply_chain": "Разгарнуць цытаты",
+            "label": "Дзеянні з паведамленнем",
+            "view_in_room": "Паказаць у пакоі"
+        },
+        "message_shared_by": "%(displayName)s (%(userId)s) падзяліўся(-лася) гэтым паведамленнем, бо вас не было ў пакоі, калі яго адправілі.",
+        "message_timestamp_received_at": "Атрымана: %(dateTime)s",
+        "message_timestamp_sent_at": "Адпраўлена: %(dateTime)s",
+        "mjolnir": {
+            "message_hidden": "Вы ігнаруеце гэтага карыстальніка, таму яго паведамленне схавана. <a>Усё роўна паказаць.</a>"
+        },
+        "pending_moderation": "Паведамленне чакае мадэрацыі",
+        "pending_moderation_reason": "Паведамленне чакае мадэрацыі: %(reason)s",
+        "url_preview": {
+            "show_n_more": {
+                "one": "Паказаць яшчэ %(count)s перадпрагляд",
+                "few": "Паказаць яшчэ %(count)s перадпрагляды",
+                "many": "Паказаць яшчэ %(count)s перадпраглядаў"
+            },
+            "view_audio": "Праслухаць аўдыя",
+            "view_file": "Паказаць файл",
+            "view_image": "Паказаць выяву",
+            "view_video": "Паказаць відэа"
+        }
+    },
+    "user_menu": {
+        "link_new_device": "Падключыць новую прыладу",
+        "open_feedback": "Водгук",
+        "open_home": "Галоўная",
+        "open_security": "Бяспека і прыватнасць",
+        "open_settings": "Усе налады"
+    },
+    "voip": {
+        "element_call_mock": {
+            "config_label": "Дзеючая канфігурацыя",
+            "configuration": "Канфігурацыя",
+            "host_bridge_facts": "supportsReactions: %(supportsReactions)s · allowJoinUnmutedViaIntent: %(allowJoinUnmutedViaIntent)s · close: %(close)s",
+            "in_call": "у званку",
+            "in_lobby": "у зале чакання",
+            "initialized_with": "initializeElementCall: %(value)s",
+            "log_label": "Журнал HostBridge",
+            "mute_audio": "Выключыць гук",
+            "mute_video": "Выключыць відэа",
+            "no_participants": "У гэтым званку нікога няма",
+            "participants": "Удзельнікі",
+            "status": "%(roomId)s · intent %(intent)s · %(state)s · тэма %(theme)s · мова %(language)s",
+            "title": "Element Call (mock)",
+            "unknown_room": "Невядомы пакой %(roomId)s",
+            "unmute_audio": "Уключыць гук",
+            "unmute_video": "Уключыць відэа"
+        }
+    },
+    "widget": {
+        "context_menu": {
+            "move_left": "Перамясціць улева",
+            "move_right": "Перамясціць управа",
+            "remove": "Выдаліць для ўсіх",
+            "revoke": "Адклікаць дазволы",
+            "screenshot": "Зрабіць здымак",
+            "start_audio_stream": "Пачаць аўдыятрансляцыю"
+        }
+    }
+}

@@ -7,9 +7,11 @@ Please see LICENSE files in the repository root for full details.
 */
 
 import { _t } from "../languageHandler";
-import GenericToast from "../components/views/toasts/GenericToast";
+import { GenericToast } from "@element-hq/web-shared-components";
 import ToastStore from "../stores/ToastStore";
 import SdkConfig from "../SdkConfig";
+import { shouldShowComponent } from "../customisations/helpers/UIComponents";
+import { UIComponent } from "../settings/UIFeature";
 
 const onAccept = (): void => {
     window.location.href = "mobile_guide/";
@@ -23,7 +25,9 @@ const onReject = (): void => {
 const TOAST_KEY = "mobileguide";
 
 export const showToast = (): void => {
-    const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+    if (!shouldShowComponent(UIComponent.OnboardingToasts)) return;
+
+    const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent);
     const isAndroid = /Android/.test(navigator.userAgent);
     const brand = SdkConfig.get().brand;
     if (!isIos && !isAndroid) {

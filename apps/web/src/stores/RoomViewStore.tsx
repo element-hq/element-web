@@ -10,7 +10,14 @@ Please see LICENSE files in the repository root for full details.
 
 import React, { type ReactNode } from "react";
 import * as utils from "matrix-js-sdk/src/utils";
-import { MatrixError, JoinRule, type Room, type MatrixEvent, type IJoinRoomOpts } from "matrix-js-sdk/src/matrix";
+import {
+    MatrixError,
+    JoinRule,
+    type Room,
+    type MatrixEvent,
+    type IJoinRoomOpts,
+    type RoomSummary,
+} from "matrix-js-sdk/src/matrix";
 import { KnownMembership } from "matrix-js-sdk/src/types";
 import { logger } from "matrix-js-sdk/src/logger";
 import { type ViewRoom as ViewRoomEvent } from "@matrix-org/analytics-events/types/typescript/ViewRoom";
@@ -70,13 +77,16 @@ interface State {
      */
     threadId: string | null;
     /**
-     * The ID of the room being subscribed to (in Sliding Sync)
+     * The ID of the room being subscribed to (in Sliding Sync), until it is viewed
      */
     subscribingRoomId: string | null;
     /**
      * The event to scroll to when the room is first viewed
      */
     initialEventId: string | null;
+    /**
+     * Where to put the initial event, in pixels from the bottom of the timeline, or null to centre it
+     */
     initialEventPixelOffset: number | null;
     /**
      * Whether to highlight the initial event
@@ -108,6 +118,10 @@ interface State {
     viewingCall: boolean;
 
     promptAskToJoin: boolean;
+    /**
+     * The summary of the room being viewed, if one was fetched because the client doesn't know the room.
+     */
+    roomSummary?: RoomSummary;
 }
 
 const INITIAL_STATE: State = {
@@ -183,6 +197,8 @@ export class RoomViewStore extends EventEmitter {
 
         const lastRoomId = this.state.roomId;
         this.state = Object.assign(this.state, newState);
+        // A summary only describes the room it was fetched for.
+        if (lastRoomId !== this.state.roomId) this.state.roomSummary = undefined;
         if (!this.lockedToRoomId && lastRoomId !== this.state.roomId) {
             if (lastRoomId) this.emitForRoom(lastRoomId, false);
             if (this.state.roomId) this.emitForRoom(this.state.roomId, true);
@@ -369,8 +385,10 @@ export class RoomViewStore extends EventEmitter {
                     call = CallStore.instance.getCall(payload.room_id)!;
                 }
 
-                // Custom case where we start voice calls in pip
-                if (payload.voiceOnly ?? false) {
+                // Custom case where we start voice calls in pip. Joining a call that is already in progress
+                // (the header's Join button) opens it maximised so that the lobby isn't squeezed into the pip,
+                // unless the lobby is skipped (as when answering from the incoming call toast).
+                if ((payload.voiceOnly ?? false) && (call.participants.size === 0 || payload.skipLobby)) {
                     viewingCall = false;
                     ActiveWidgetStore.instance.setWidgetPersistence(call.widget.id, room.roomId, true);
                 }
@@ -411,10 +429,16 @@ export class RoomViewStore extends EventEmitter {
                 return;
             }
 
+            // Sliding sync switches the room ID before viewing the room, so check if that is in progress too
+            const isRoomSwitch =
+                payload.room_id !== this.state.roomId || payload.room_id === this.state.subscribingRoomId;
+
             const newState: Partial<State> = {
                 roomId: payload.room_id,
+                subscribingRoomId: null,
                 roomAlias: payload.room_alias ?? null,
                 initialEventId: payload.event_id ?? null,
+                initialEventPixelOffset: null,
                 isInitialEventHighlighted: payload.highlighted ?? false,
                 initialEventScrollIntoView: payload.scroll_into_view ?? true,
                 roomLoading: false,
@@ -429,6 +453,16 @@ export class RoomViewStore extends EventEmitter {
                 wasContextSwitch: payload.context_switch ?? false,
                 viewingCall,
             };
+
+            // When switching to a room without an event, go back to where the user was when they last left it.
+            // Viewing the current room again without an event jumps to the live timeline instead.
+            if (!payload.event_id && isRoomSwitch) {
+                const scrollState = this.stores.roomScrollStateStore.getScrollState(payload.room_id);
+                if (scrollState) {
+                    newState.initialEventId = scrollState.focussedEvent;
+                    newState.initialEventPixelOffset = scrollState.pixelOffset;
+                }
+            }
 
             // Allow being given an event to be replied to when switching rooms but sanity check its for this room
             if (payload.replyingToEvent?.getRoomId() === payload.room_id) {
@@ -664,6 +698,14 @@ export class RoomViewStore extends EventEmitter {
     }
 
     /**
+     * Stops the store listening to the dispatcher, so that nothing keeps it alive.
+     */
+    public destroy(): void {
+        this.dis?.unregister(this.dispatchToken);
+        this.dispatchToken = undefined;
+    }
+
+    /**
      * Reset which dispatcher should be used to listen for actions. The old dispatcher will be
      * unregistered.
      * @param dis The new dispatcher to use.
@@ -686,6 +728,23 @@ export class RoomViewStore extends EventEmitter {
         return this.state.roomId;
     }
 
+    /**
+     * Keep the summary of the room being viewed.
+     * @param roomId The id of the room the summary was fetched for. The summary is ignored if this room isn't open.
+     * @param summary The summary of the room.
+     */
+    public setRoomSummary(roomId: string, summary: RoomSummary | undefined): void {
+        if (roomId !== this.state.roomId) return;
+        this.setState({ roomSummary: summary });
+    }
+
+    /**
+     * The summary of the room being viewed, if one was fetched.
+     */
+    public getRoomSummary(): RoomSummary | undefined {
+        return this.state.roomSummary;
+    }
+
     public getThreadId(): string | null {
         return this.state.threadId;
     }
@@ -693,6 +752,11 @@ export class RoomViewStore extends EventEmitter {
     // The event to scroll to when the room is first viewed
     public getInitialEventId(): string | null {
         return this.state.initialEventId;
+    }
+
+    // Where to put the initial event, in pixels from the bottom of the timeline, or null to centre it
+    public getInitialEventPixelOffset(): number | null {
+        return this.state.initialEventPixelOffset;
     }
 
     // Whether to highlight the initial event
@@ -759,6 +823,15 @@ export class RoomViewStore extends EventEmitter {
 
     public shouldPeek(): boolean {
         return this.state.shouldPeek;
+    }
+
+    /**
+     * Servers which are known to know about the room currently being viewed.
+     *
+     * @returns the via servers, which may be empty if we reached the room without any.
+     */
+    public getViaServers(): string[] {
+        return this.state.viaServers;
     }
 
     public getWasContextSwitch(): boolean {

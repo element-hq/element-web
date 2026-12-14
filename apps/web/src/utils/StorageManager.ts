@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
-import { IndexedDBStore, IndexedDBCryptoStore } from "matrix-js-sdk/src/matrix";
+import { IndexedDBStore } from "matrix-js-sdk/src/matrix";
 import { logger } from "matrix-js-sdk/src/logger";
 
 import { getIDBFactory } from "./StorageAccess";
@@ -160,6 +160,18 @@ export async function checkConsistency(): Promise<{
     };
 }
 
+/**
+ * Check whether an IndexedDB database with the given name exists, without creating it.
+ *
+ * @param idb - The IndexedDB factory to look in.
+ * @param dbName - The full name of the database.
+ * @returns true if the database exists.
+ */
+async function databaseExists(idb: IDBFactory, dbName: string): Promise<boolean> {
+    const databases = await idb.databases();
+    return databases.some((db) => db.name === dbName);
+}
+
 interface StoreCheck {
     exists: boolean;
     healthy: boolean;
@@ -179,34 +191,42 @@ async function checkSyncStore(): Promise<StoreCheck> {
 }
 
 async function checkCryptoStore(): Promise<StoreCheck> {
-    // check first if there is a rust crypto store
     try {
-        const rustDbExists = await IndexedDBCryptoStore.exists(getIDBFactory()!, RUST_CRYPTO_STORE_NAME);
+        const rustDbExists = await databaseExists(getIDBFactory()!, RUST_CRYPTO_STORE_NAME);
         log(`Rust Crypto store using IndexedDB contains data? ${rustDbExists}`);
 
-        if (rustDbExists) {
-            // There was an existing rust database, so consider it healthy.
-            return { exists: true, healthy: true };
-        } else {
-            // No rust store, so let's check if there is a legacy store not yet migrated.
-            try {
-                const legacyIdbExists = await IndexedDBCryptoStore.existsAndIsNotMigrated(
-                    getIDBFactory()!,
-                    LEGACY_CRYPTO_STORE_NAME,
-                );
-                log(`Legacy Crypto store using IndexedDB contains non migrated data? ${legacyIdbExists}`);
-                return { exists: legacyIdbExists, healthy: true };
-            } catch (e) {
-                error("Legacy crypto store using IndexedDB inaccessible", e);
-            }
-
-            // No need to check local storage or memory as rust stack doesn't support them.
-            // Given that rust stack requires indexeddb, set healthy to false.
-            return { exists: false, healthy: false };
-        }
+        // No need to check local storage or memory as the rust stack doesn't support them.
+        // A missing store is not in itself unhealthy: that is the normal state before the first
+        // login. `checkConsistency` separately flags the case where we expected data to be there.
+        return { exists: rustDbExists, healthy: true };
     } catch (e) {
         error("Rust crypto store using IndexedDB inaccessible", e);
         return { exists: false, healthy: false };
+    }
+}
+
+/**
+ * Check whether this session was created by a version of the application which used the legacy
+ * (libolm) crypto stack, and was never migrated to the Rust crypto stack.
+ *
+ * The rust store is checked first, because a session which *was* migrated successfully still has
+ * the legacy database sitting on disk alongside the rust one.
+ *
+ * @returns true if there is a legacy crypto store and no rust crypto store.
+ */
+export async function hasUnmigratedLegacyCryptoStore(): Promise<boolean> {
+    const idb = getIDBFactory();
+    if (!idb) return false;
+
+    try {
+        if (await databaseExists(idb, RUST_CRYPTO_STORE_NAME)) return false;
+
+        const legacyDbExists = await databaseExists(idb, LEGACY_CRYPTO_STORE_NAME);
+        log(`Legacy crypto store using IndexedDB contains data? ${legacyDbExists}`);
+        return legacyDbExists;
+    } catch (e) {
+        error("Crypto stores using IndexedDB inaccessible", e);
+        return false;
     }
 }
 

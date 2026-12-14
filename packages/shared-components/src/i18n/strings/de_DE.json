@@ -3,6 +3,7 @@
         "seek_bar_label": "Audio-Suchleiste"
     },
     "action": {
+        "approve": "Genehmigen",
         "back": "Zurück",
         "cancel": "Abbrechen",
         "click": "Auswählen",
@@ -14,18 +15,22 @@
         "edit": "Bearbeiten",
         "explore_rooms": "Chats erkunden",
         "go": "Los",
-        "hide": "Verbergen",
+        "hide": "Ausblenden",
         "invite": "Einladen",
         "new_conversation": "Neu",
         "new_room": "Neue Gruppe",
         "new_section": "Neuer Abschnitt",
         "new_video_room": "Neuer Videochat",
+        "next": "Weiter",
+        "no": "Nein",
         "open_menu": "Menü öffnen",
         "pause": "Pausieren",
         "pin": "Fixieren",
         "play": "Abspielen",
+        "previous": "Zurück",
         "react": "Reagieren",
         "remove": "Entfernen",
+        "remove_this_device": "Dieses Gerät entfernen",
         "reply": "Antworten",
         "reply_in_thread": "Im Thread antworten",
         "retry": "Erneut versuchen",
@@ -33,33 +38,39 @@
         "search": "Suchen",
         "start_chat": "Neuer Chat",
         "unpin": "Lösen",
-        "view_source": "Rohdaten anzeigen"
+        "view_source": "Rohdaten anzeigen",
+        "yes": "Ja"
     },
     "common": {
         "attachment": "Anhang",
         "encryption_enabled": "Verschlüsselung aktiviert",
-        "loading": "Wird geladen …",
+        "loading": "Wird geladen …",
         "options": "Optionen",
-        "preferences": "Einstellungen",
-        "state_encryption_enabled": "Experimentelle State-Verschlüsselung aktiviert"
+        "preferences": "Präferenzen"
     },
     "composer": {
         "url_preview": {
             "clear_all": "Alle entfernen",
             "collapse": "URL-Vorschauen einklappen",
-            "failed": "Vorschau konnte nicht geladen werden",
-            "loading": "Vorschau wird geladen …",
+            "expand": "URL-Vorschauen ausklappen",
+            "failed": "Keine Vorschau verfügbar",
+            "loading": "Vorschau wird geladen …",
             "n_links": {
                 "one": "%(count)s Link",
                 "other": "%(count)s Links"
             },
-            "remove": "URL-Vorschau entfernen"
+            "remove": "Vorschau entfernen",
+            "show_fewer": "Weniger Vorschauen anzeigen",
+            "show_n_more": {
+                "one": "%(count)s weitere Vorschau anzeigen",
+                "other": "%(count)s weitere Vorschauen anzeigen"
+            }
         }
     },
     "devtools": {
         "custom_themes": {
             "add": "Benutzerdefiniertes Design hinzufügen",
-            "downloading": "Benutzerdefiniertes Design wird heruntergeladen…",
+            "downloading": "Benutzerdefiniertes Design wird heruntergeladen …",
             "error_already_installed": "Ein Design mit diesem Namen ist bereits installiert.",
             "error_downloading": "Fehler beim Herunterladen des Designs",
             "error_invalid": "Ungültiges Designschema.",
@@ -70,6 +81,10 @@
             "url_label": "URL des benutzerdefinierten Designs"
         },
         "toggle_event": "Event-Rohdaten"
+    },
+    "document_viewer": {
+        "error_load": "Diese Datei kann nicht geladen werden.",
+        "loading": "Dokument wird geladen …"
     },
     "emoji": {
         "categories": "Kategorien",
@@ -87,6 +102,19 @@
     "emoji_picker": {
         "cancel_search_label": "Suche abbrechen",
         "emoji_picker": "Emoji-Auswahl"
+    },
+    "encryption": {
+        "delete_key_storage": {
+            "description": "Wenn du alle deine Geräte entfernst, verlierst du deinen verschlüsselten Chatverlauf und musst deine digitale Identität zurücksetzen.",
+            "error": "Schlüsselspeicher konnte nicht gelöscht werden. Bitte versuche es erneut."
+        }
+    },
+    "error": {
+        "legacy_crypto_unsupported": {
+            "actions": "Bitte führe zuerst ein Downgrade auf <b>%(version)s</b> durch oder entferne dieses Gerät.",
+            "description": "%(brand)s wurde von einer sehr alten Version aktualisiert und kann deinen Verschlüsselungsspeicher nicht in ein neues Format migrieren.",
+            "title": "Dieses Gerät kann nicht verwendet werden"
+        }
     },
     "keyboard": {
         "shift": "Umschalt"
@@ -113,10 +141,11 @@
         "mute_room": "Chat stummschalten"
     },
     "pdf_viewer": {
-        "error_load": "PDF konnte nicht geladen werden.",
-        "loading": "PDF wird geladen …",
         "page_label": "Seite %(page)s von %(total)s",
-        "page_number": "Seitenzahl"
+        "page_number": "Seitenzahl",
+        "zoom": "Zoom",
+        "zoom_in": "Vergrößern",
+        "zoom_out": "Verkleinern"
     },
     "release_announcement": {
         "room_list_section_close": "Ok",
@@ -140,6 +169,7 @@
         "knock_sent": "Beitrittsanfrage gestellt",
         "pinned_message_badge": "Fixierte Nachricht",
         "status_bar": {
+            "contact_account_provider": "Kontoanbieter kontaktieren",
             "delete_all": "Alle löschen",
             "exceeded_resource_limit_description": "Bitte wende dich an deinen Kontoanbieter, um den Dienst weiterhin nutzen zu können.",
             "exceeded_resource_limit_title": "Deine Nachricht wurde nicht gesendet, da dieser Dienst ein Ressourcenlimit überschritten hat.",
@@ -150,7 +180,7 @@
             "retry_all": "Alle wiederholen",
             "select_messages_to_retry": "Du kannst einzelne oder alle Nachrichten erneut senden oder löschen",
             "server_connectivity_lost_description": "Nachrichten werden gespeichert und gesendet, wenn die Verbindung wiederhergestellt ist.",
-            "server_connectivity_lost_title": "Verbindung zum Server wurde unterbrochen.",
+            "server_connectivity_lost_title": "Verbindung zum Server unterbrochen.",
             "some_messages_not_sent": "Einige Nachrichten konnten nicht gesendet werden"
         }
     },
@@ -168,10 +198,10 @@
             "drag_over_before": "%(source)s wird vor %(target)s abgelegt",
             "drag_over_original": "%(source)s kehrt an seine ursprüngliche Position zurück",
             "drag_start": "%(source)s wird gezogen",
-            "invitation": "Öffne die Chat Einladung zu %(roomName)s.",
+            "invitation": "Öffne die Einladung zum Chat %(roomName)s.",
             "mention": {
-                "one": "Öffne die Chat Einladung zu %(roomName)s mit einer Erwähnung.",
-                "other": "Öffne die Chat Einladung zu %(roomName)s mit %(count)s Erwähnungen."
+                "one": "Öffne den Chat %(roomName)s mit einer ungelesenen Erwähnung.",
+                "other": "Öffne den Chat %(roomName)s mit %(count)s ungelesenen Erwähnungen."
             },
             "unread": {
                 "one": "Öffne den Chat %(roomName)s mit einer ungelesenen Nachricht.",
@@ -188,13 +218,14 @@
         "empty": {
             "no_chats": "Bisher keine Chats",
             "no_chats_description": "Lege los, indem du jemandem schreibst oder eine Gruppe erstellst",
+            "no_chats_description_no_dm": "Lege los, indem du eine Gruppe erstellst",
             "no_chats_description_no_room_rights": "Lege los, indem du jemandem schreibst",
             "no_invites": "Du hast keine ungelesenen Einladungen",
             "no_mentions": "Du hast keine ungelesenen Erwähnungen",
             "no_people": "Du hast noch keine Direktnachrichten",
-            "no_people_description": "Wähle Filter ab, um Chats zu sehen",
+            "no_people_description": "Du kannst Filter abwählen, um deine anderen Chats zu sehen",
             "no_rooms": "Du bist noch in keinem Chat",
-            "no_rooms_description": "Wähle Filter ab, um Chats zu sehen",
+            "no_rooms_description": "Du kannst Filter abwählen, um deine anderen Chats zu sehen",
             "no_unread": "Glückwunsch! Du hast keine ungelesenen Nachrichten",
             "show_activity": "Alle Aktivitäten ansehen",
             "show_chats": "Alle Chats anzeigen"
@@ -248,8 +279,8 @@
             "unread_first": "Ungelesen zuerst"
         },
         "space_menu": {
-            "home": "Space Home",
-            "space_settings": "Space Einstellungen"
+            "home": "Space-Übersicht",
+            "space_settings": "Space-Einstellungen"
         },
         "unread_messages": "Ungelesene Nachrichten"
     },
@@ -258,7 +289,8 @@
             "away": "Abwesend",
             "be_right_back": "Gleich zurück",
             "choose_emoji": "Emoji auswählen",
-            "custom": "Benutzerdefiniert …",
+            "custom": "Benutzerdefiniert …",
+            "custom_status_placeholder": "Status (erforderlich)",
             "focus_time": "Fokuszeit",
             "in_a_meeting": "In einer Besprechung",
             "on_the_road": "Unterwegs",
@@ -296,16 +328,16 @@
             "ongoing": {
                 "common": {
                     "call_started_by": "%(startedByDisplayName)s hat einen Anruf gestartet",
-                    "join_button": "Beitreten"
+                    "join_button": "Teilnehmen"
                 },
                 "dm": {
                     "call_started": "Anruf gestartet",
-                    "title": "Laufender Anruf"
+                    "title": "Anruf läuft"
                 },
                 "room": {
                     "join_count": {
-                        "one": "%(count)s ist beigetreten",
-                        "other": "%(count)s sind beigetreten"
+                        "one": "%(count)s nimmt teil",
+                        "other": "%(count)s nehmen teil"
                     },
                     "title": "Gruppenanruf läuft"
                 }
@@ -339,7 +371,7 @@
             "error_invalid": "Ungültige Datei"
         },
         "m.room.avatar": {
-            "changed_img": "%(senderDisplayName)s hat das Gruppenbild geändert zu <img/>",
+            "changed_img": "%(senderDisplayName)s hat das Gruppenbild geändert: <img/>",
             "removed": "%(senderDisplayName)s hat das Gruppenbild entfernt."
         },
         "m.room.encryption": {
@@ -349,7 +381,6 @@
             "enabled_dm": "Nachrichten hier sind Ende-zu-Ende-verschlüsselt. Verifiziere %(displayName)s im Profil – wähle dazu das Profilbild.",
             "enabled_local": "Nachrichten in diesem Chat werden Ende-zu-Ende-verschlüsselt.",
             "parameters_changed": "Einige Verschlüsselungsparameter wurden geändert.",
-            "state_enabled": "Nachrichten und State-Events in diesem Chat sind Ende-zu-Ende-verschlüsselt. Wenn Personen beitreten, kannst du sie in ihrem Profil verifizieren – wähle dazu ihr Profilbild.",
             "unsupported": "Die in diesem Chat verwendete Verschlüsselung wird nicht unterstützt."
         },
         "mab": {
@@ -379,19 +410,44 @@
         }
     },
     "user_menu": {
-        "link_new_device": "Neues Gerät verbinden",
+        "link_new_device": "Neues Gerät verknüpfen",
         "open_feedback": "Feedback",
         "open_home": "Startseite",
         "open_security": "Sicherheit & Datenschutz",
         "open_settings": "Alle Einstellungen"
     },
+    "voip": {
+        "element_call_mock": {
+            "config_label": "Wirksame Konfiguration",
+            "configuration": "Konfiguration",
+            "host_bridge_facts": "supportsReactions: %(supportsReactions)s · allowJoinUnmutedViaIntent: %(allowJoinUnmutedViaIntent)s · close: %(close)s",
+            "in_call": "im Anruf",
+            "in_lobby": "in der Lobby",
+            "initialized_with": "initializeElementCall: %(value)s",
+            "log_label": "HostBridge-Protokoll",
+            "mute_audio": "Audio stummschalten",
+            "mute_video": "Video deaktivieren",
+            "no_participants": "Niemand ist in diesem Anruf",
+            "participants": "Teilnehmende",
+            "status": "%(roomId)s · Intent %(intent)s · %(state)s · Design %(theme)s · Sprache %(language)s",
+            "title": "Element Call (Mock)",
+            "unknown_room": "Unbekannter Chat %(roomId)s",
+            "unmute_audio": "Audio-Stummschaltung aufheben",
+            "unmute_video": "Video aktivieren"
+        }
+    },
     "widget": {
+        "capabilities_dialog": {
+            "content_starting_text": "Dieses Widget möchte:",
+            "decline_all_permission": "Alles ablehnen",
+            "remember_selection": "Meine Auswahl für dieses Widget merken"
+        },
         "context_menu": {
             "move_left": "Nach links schieben",
             "move_right": "Nach rechts schieben",
             "remove": "Für alle entfernen",
             "revoke": "Berechtigungen widerrufen",
-            "screenshot": "Bildschirmfoto",
+            "screenshot": "Screenshot erstellen",
             "start_audio_stream": "Audiostream starten"
         }
     }

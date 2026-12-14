@@ -48,15 +48,14 @@ describe("Favicon", () => {
         expect(favicon["context"].__getDrawCalls()).toMatchSnapshot();
     });
 
-    it("should recreate link element for firefox and opera", () => {
-        window["InstallTrigger"] = {};
-        window["opera"] = {};
+    it("should update the href of the existing link element", () => {
         const favicon = new Favicon();
         const originalLink = window.document.querySelector("link");
         favicon.badge(123);
         vi.runAllTimers();
         const newLink = window.document.querySelector("link");
-        expect(originalLink).not.toStrictEqual(newLink);
+        expect(newLink).toBe(originalLink);
+        expect(newLink?.getAttribute("href")).toMatch(/^data:image\/png/);
     });
 
     it("should default to 144px", () => {
