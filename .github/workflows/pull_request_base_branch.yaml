@@ -1,9 +1,8 @@
 name: Pull Request Base Branch
 on:
     pull_request:
-        types: [opened, edited, synchronize]
-permissions:
-    pull-requests: read # To read the PR's stack (gh stack) membership
+        types: [opened, edited, synchronize, stacked]
+permissions: {} # No permissions required
 jobs:
     check_base_branch:
         name: Check PR base branch
@@ -12,16 +11,9 @@ jobs:
             - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
               with:
                   script: |
-                      const isValidBase = (ref) => ['develop', 'staging'].includes(ref) || ref.startsWith('feat/');
-
+                      const pr = context.payload.pull_request;
                       // A PR in a stack targets the branch of the PR below it, so check the stack's base instead.
-                      // Fetch the PR as the event payload may not include the stack.
-                      const { data: pr } = await github.rest.pulls.get({
-                          ...context.repo,
-                          pull_number: context.payload.pull_request.number,
-                      });
                       const baseBranch = pr.stack ? pr.stack.base.ref : pr.base.ref;
-
-                      if (!isValidBase(baseBranch)) {
+                      if (!['develop', 'staging'].includes(baseBranch) && !baseBranch.startsWith('feat/')) {
                           core.setFailed(`Invalid base branch: ${baseBranch}`);
                       }
