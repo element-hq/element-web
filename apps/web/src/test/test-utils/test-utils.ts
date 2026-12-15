@@ -110,6 +110,7 @@ export function createTestClient(): MatrixClient {
 
         secretStorage: {
             get: vi.fn(),
+            getKey: vi.fn().mockResolvedValue(null),
             isStored: vi.fn().mockReturnValue(false),
             checkKey: vi.fn().mockResolvedValue(false),
             hasKey: vi.fn().mockReturnValue(false),
@@ -121,6 +122,7 @@ export function createTestClient(): MatrixClient {
             setPendingEvents: vi.fn().mockResolvedValue(undefined),
             storeRoom: vi.fn(),
             removeRoom: vi.fn(),
+            accountData: [],
         },
 
         getCrypto: vi.fn().mockReturnValue({
@@ -320,8 +322,8 @@ export function createTestClient(): MatrixClient {
         _unstable_sendStickyEvent: vi.fn(),
         _unstable_sendStickyDelayedEvent: vi.fn(),
         getRTCTransports: vi.fn(),
+        delegateDelayedLeave: vi.fn(),
         getLivekitToken: vi.fn(),
-        _unstable_delegateDelayedLeave: vi.fn(),
         cachedRtcTransports: {
             wait: vi.fn().mockResolvedValue([]),
             get: vi.fn().mockReturnValue([]),
@@ -709,7 +711,7 @@ export function mkStubRoom(
         findEventById: vi.fn().mockReturnValue(undefined),
         findPredecessor: vi.fn().mockReturnValue({ roomId: "", eventId: null }),
         getAltAliases: vi.fn().mockReturnValue([]),
-        getAvatarUrl: () => "mxc://avatar.url/room.png",
+        getAvatarUrl: () => "mxc://avatar.url/room",
         getCanonicalAlias: vi.fn(),
         getDMInviter: vi.fn(),
         getEventReadUpTo: vi.fn(() => null),
@@ -725,15 +727,15 @@ export function mkStubRoom(
             name: "Member",
             rawDisplayName: "Member",
             roomId: roomId,
-            getAvatarUrl: () => "mxc://avatar.url/image.png",
-            getMxcAvatarUrl: () => "mxc://avatar.url/image.png",
+            getAvatarUrl: () => "mxc://avatar.url/image",
+            getMxcAvatarUrl: () => "mxc://avatar.url/image",
             events: {},
             isKicked: () => false,
         }),
         getMembers: vi.fn().mockReturnValue([]),
         getEncryptionTargetMembers: vi.fn().mockReturnValue([]),
         getMembersWithMembership: vi.fn().mockReturnValue([]),
-        getMxcAvatarUrl: () => "mxc://avatar.url/room.png",
+        getMxcAvatarUrl: () => "mxc://avatar.url/room",
         getMyMembership: vi.fn().mockReturnValue(KnownMembership.Join),
         getPendingEvents: vi.fn().mockReturnValue([]),
         getReceiptsForEvent: vi.fn().mockReturnValue([]),

@@ -15,6 +15,7 @@ import {
     type MemberInfo,
 } from "../../../viewmodels/room/timeline/event-tile/DisambiguatedProfileViewModel";
 import { useUserStatus } from "../../../hooks/useUserStatus";
+import { ModuleApi } from "../../../modules/Api";
 
 interface IProps {
     /** Stable sender ID for the profile. */
@@ -63,6 +64,8 @@ export default function SenderProfile(props: IProps): JSX.Element {
     return isEmote ? (
         <></>
     ) : (
-        <DisambiguatedProfileView vm={disambiguatedProfileVM} className="mx_DisambiguatedProfile" />
+        <DisambiguatedProfileView vm={disambiguatedProfileVM} className="mx_DisambiguatedProfile">
+            {senderId && ModuleApi.instance.customComponents.renderUserNameDecoration(senderId)}
+        </DisambiguatedProfileView>
     );
 }

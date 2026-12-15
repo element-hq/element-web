@@ -12,9 +12,11 @@ import { ClientEvent, type MatrixClient, type ReceivedToDeviceMessage } from "ma
 import { createTestClient, stubClient } from "test-utils";
 
 import { ClientApi } from "./ClientApi";
+import { ClientRequestApi } from "./ClientRequestApi";
 import { Room } from "./models/Room";
 import { MatrixDispatcher } from "../dispatcher/dispatcher";
 import { Action } from "../dispatcher/actions";
+import { MatrixClientPeg } from "../MatrixClientPeg";
 
 function emitMessage(client: MatrixClient): void {
     client.emit(ClientEvent.ReceivedToDeviceMessage, {
@@ -67,6 +69,45 @@ describe("ClientApi", () => {
         unsubscribe();
         emitMessage(secondClient);
         expect(listener).toHaveBeenCalledTimes(2);
+    });
+
+    describe("getClientRequestApi", () => {
+        /** Make a stubbed client the current one, returning its mocked `authedFetch`. */
+        function stubClientWithFetch(): ReturnType<typeof vi.fn> {
+            const client = stubClient();
+            const authedFetch = vi.fn().mockResolvedValue(new Response());
+            client.http = { authedFetch } as unknown as MatrixClient["http"];
+            return authedFetch;
+        }
+
+        it("should return a request API", () => {
+            stubClientWithFetch();
+            const requestApi = new ClientApi(new MatrixDispatcher()).getClientRequestApi(new Set());
+            expect(requestApi).toBeInstanceOf(ClientRequestApi);
+        });
+
+        it("should use the current client for each request, across logout and login", async () => {
+            const firstFetch = stubClientWithFetch();
+            const requestApi = new ClientApi(new MatrixDispatcher()).getClientRequestApi(
+                new Set(["https://matrix.example.org"]),
+            );
+            await requestApi.doAuthenticatedRequest("https://matrix.example.org/foo");
+            expect(firstFetch).toHaveBeenCalledOnce();
+
+            // Logged out: no client to make the request with.
+            vi.spyOn(MatrixClientPeg, "safeGet").mockImplementation(() => {
+                throw new Error("not logged in");
+            });
+            await expect(requestApi.doAuthenticatedRequest("https://matrix.example.org/foo")).rejects.toThrow(
+                "not logged in",
+            );
+
+            // Logged in again: the same request API uses the new client.
+            const secondFetch = stubClientWithFetch();
+            await requestApi.doAuthenticatedRequest("https://matrix.example.org/foo");
+            expect(secondFetch).toHaveBeenCalledOnce();
+            expect(firstFetch).toHaveBeenCalledOnce();
+        });
     });
 
     describe("waitForClientStarted", () => {

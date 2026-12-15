@@ -14,6 +14,7 @@ import type { MatrixDispatcher } from "../dispatcher/dispatcher";
 import { Action } from "../dispatcher/actions";
 import type { ActionPayload } from "../dispatcher/payloads";
 import type { OnLoggedInPayload } from "../dispatcher/payloads/OnLoggedInPayload";
+import { ClientRequestApi } from "./ClientRequestApi.ts";
 
 export class ClientApi implements IClientApi {
     public readonly accountData = new AccountDataApi();
@@ -25,6 +26,10 @@ export class ClientApi implements IClientApi {
 
     public constructor(dispatcher: MatrixDispatcher) {
         dispatcher.register(this.onAction);
+    }
+
+    public getClientRequestApi(permittedOrigins: Set<string>): ClientRequestApi {
+        return new ClientRequestApi(() => MatrixClientPeg.safeGet(), permittedOrigins);
     }
 
     public getRoom(roomId: string): Room | null {

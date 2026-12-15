@@ -5,12 +5,12 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
-import { type Meta, type StoryObj } from "@storybook/react-vite";
+import preview from "../../.storybook/preview";
 import { fn } from "storybook/test";
 
 import { CustomStatusView } from "./CustomStatusView";
 
-const meta = {
+const meta = preview.meta({
     title: "Status/CustomStatusView",
     component: CustomStatusView,
     tags: ["autodocs"],
@@ -18,9 +18,6 @@ const meta = {
         onSave: fn(),
         onCancel: fn(),
     },
-} satisfies Meta<typeof CustomStatusView>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
+export const Default = meta.story();

@@ -734,6 +734,120 @@ describe("EventTileView", () => {
     });
 });
 
+describe("EventTileView selection", () => {
+    const selecting = (
+        selection: Partial<NonNullable<EventTileViewProps["root"]["selection"]>> = {},
+        overrides: Partial<EventTileViewProps> = {},
+    ): EventTileViewProps =>
+        createProps({
+            root: { ...renderState, selection: { selectable: true, selected: false, centered: false, ...selection } },
+            slots: {
+                body: (
+                    <a data-testid="body" href="https://example.org">
+                        Body link
+                    </a>
+                ),
+                avatar: <span data-testid="avatar">Avatar</span>,
+            },
+            ...overrides,
+        });
+
+    it("shows no checkbox and nothing inert while the timeline isn't selecting", () => {
+        const { container } = render(<EventTileView {...createProps()} />);
+
+        expect(container.querySelector('input[type="checkbox"]')).toBeNull();
+        expect(container.querySelector("[inert]")).toBeNull();
+    });
+
+    it("shows a checkbox that reflects whether the message is selected", () => {
+        const { container, rerender } = render(<EventTileView {...selecting({ selected: false })} />);
+        const checkbox = (): HTMLInputElement => container.querySelector('input[type="checkbox"]')!;
+        expect(checkbox().checked).toBe(false);
+
+        rerender(<EventTileView {...selecting({ selected: true })} />);
+        expect(checkbox().checked).toBe(true);
+    });
+
+    it("marks the tile as selected only while its message is selected", () => {
+        const { rerender } = render(<EventTileView {...selecting({ selected: false })} />);
+        const tile = screen.getByTestId("event-tile");
+        expect(tile).not.toHaveClass(styles.stateSelectionSelected);
+
+        rerender(<EventTileView {...selecting({ selected: true })} />);
+        expect(tile).toHaveClass(styles.stateSelectionSelected);
+        // Distinct from the existing state for a focused message.
+        expect(tile).not.toHaveClass(styles.stateSelected);
+    });
+
+    it("hides the checkbox from assistive technology and the tab order", () => {
+        const { container } = render(<EventTileView {...selecting()} />);
+        const checkbox = container.querySelector('input[type="checkbox"]')!;
+
+        expect(checkbox).toHaveAttribute("aria-hidden", "true");
+        expect(checkbox).toHaveAttribute("tabindex", "-1");
+    });
+
+    it("shows no checkbox on a message that can't be selected", () => {
+        const { container } = render(<EventTileView {...selecting({ selectable: false })} />);
+
+        expect(container.querySelector('input[type="checkbox"]')).toBeNull();
+    });
+
+    it("makes the content inert so a click on a link toggles the message instead", async () => {
+        const onToggleSelection = vi.fn();
+        render(<EventTileView {...selecting({}, { onToggleSelection })} />);
+
+        expect(screen.getByTestId("event-tile-line")).toHaveAttribute("inert");
+        await userEvent.click(screen.getByTestId("event-tile-slot-avatar"), { force: true });
+        expect(onToggleSelection).toHaveBeenCalledOnce();
+    });
+
+    it.each(["Room", "Card", "Thread"] as const)(
+        "makes every direct child of the root inert in the %s shape, but not the root",
+        (shape) => {
+            const props = selecting();
+            render(<EventTileView {...props} root={{ ...props.root, shape }} />);
+            const root = screen.getByTestId("event-tile");
+
+            expect(root).not.toHaveAttribute("inert");
+            expect(root.children.length).toBeGreaterThan(0);
+            for (const child of Array.from(root.children)) expect(child).toHaveAttribute("inert");
+        },
+    );
+
+    it("keeps the message mounted when selection starts and stops, so media doesn't reload", () => {
+        const notSelecting = selecting();
+        const { rerender } = render(
+            <EventTileView {...notSelecting} root={{ ...notSelecting.root, selection: undefined }} />,
+        );
+        const body = screen.getByTestId("body");
+
+        rerender(<EventTileView {...selecting()} />);
+        expect(screen.getByTestId("body")).toBe(body);
+
+        rerender(<EventTileView {...notSelecting} root={{ ...notSelecting.root, selection: undefined }} />);
+        expect(screen.getByTestId("body")).toBe(body);
+    });
+
+    it("toggles when the tile is clicked", () => {
+        const onToggleSelection = vi.fn();
+        const { container } = render(<EventTileView {...selecting({}, { onToggleSelection })} />);
+
+        fireEvent.click(container.firstElementChild!);
+
+        expect(onToggleSelection).toHaveBeenCalledOnce();
+    });
+
+    it("ignores clicks on a message that can't be selected", () => {
+        const onToggleSelection = vi.fn();
+        const { container } = render(<EventTileView {...selecting({ selectable: false }, { onToggleSelection })} />);
+
+        fireEvent.click(container.firstElementChild!);
+
+        expect(onToggleSelection).not.toHaveBeenCalled();
+    });
+});
+
 describe("EventTileView add-reaction control", () => {
     const renderWithReactions = (): HTMLElement => {
         const vm = new MockViewModel<ReactionsRowViewSnapshot>({
@@ -818,5 +932,150 @@ describe("EventTileView bubble layout reactions", () => {
 
     it("keeps the add-reaction control after the reactions in another user's bubble", () => {
         expect(getComputedStyle(renderAddReactionButton(false)).order).toBe("0");
+    });
+});
+
+describe("EventTileView bubble layout in a thread", () => {
+    const threadTile = (id: string, isOwnEvent: boolean, body: string): React.JSX.Element => (
+        <EventTileView
+            key={id}
+            root={{ ...renderState, id, eventId: `$${id}`, shape: "Thread", state: { isOwnEvent, hasReply: false } }}
+            slots={{
+                body: <span>{body}</span>,
+                receipt: <span style={{ display: "block", width: "34px", height: "24px" }} />,
+            }}
+        />
+    );
+
+    // ThreadView's message list in the narrowest right panel, with its 8px inline padding.
+    const renderThread = (...tiles: React.JSX.Element[]): ReturnType<typeof render> =>
+        render(
+            <ol
+                style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    boxSizing: "border-box",
+                    width: "320px",
+                    margin: 0,
+                    paddingInline: "8px",
+                    listStyle: "none",
+                }}
+            >
+                {tiles}
+            </ol>,
+            { presentation: { layout: "bubble" } },
+        );
+
+    it("ends every read receipt at the end of the thread's content box, clear of your own bubble", () => {
+        const { getByRole, getAllByTestId } = renderThread(
+            threadTile("short", false, "Can you review the draft?"),
+            threadTile("long", false, "The second section still needs a date for the venue booking"),
+            threadTile("own", true, "Sure, on it"),
+        );
+        const contentEnd = getByRole("list").getBoundingClientRect().right - 8;
+        const receipts = getAllByTestId("event-tile-slot-receipt");
+
+        expect(receipts).toHaveLength(3);
+        for (const receipt of receipts) {
+            expect(receipt.getBoundingClientRect().right).toBeCloseTo(contentEnd, 0);
+        }
+        expect(getAllByTestId("event-tile-line")[2].getBoundingClientRect().right).toBeLessThanOrEqual(
+            receipts[2].getBoundingClientRect().left,
+        );
+    });
+
+    it.each([
+        ["another user's", false],
+        ["your own", true],
+    ])("keeps the time of %s hidden event in the thread and its avatar beside the text", (_, isOwnEvent) => {
+        const { getByRole, getByTestId } = renderThread(
+            <EventTileView
+                root={{ ...renderState, shape: "Thread", state: { isOwnEvent, hasReply: false, info: true } }}
+                slots={{
+                    avatar: <span data-testid="avatar" style={{ display: "block", width: "14px", height: "14px" }} />,
+                    body: <span data-testid="body">{'{ "type": m.reaction }'}</span>,
+                    timestamp: <span data-testid="time">12:41</span>,
+                }}
+            />,
+        );
+        const contentStart = getByRole("list").getBoundingClientRect().left + 8;
+        const time = getByTestId("time").getBoundingClientRect();
+        const avatar = getByTestId("avatar").getBoundingClientRect();
+
+        expect(time.left).toBeGreaterThanOrEqual(contentStart);
+        expect(time.right).toBeLessThanOrEqual(avatar.left);
+        // The avatar ends 6px before the text, as in the group layout.
+        expect(getByTestId("body").getBoundingClientRect().left - avatar.right).toBeCloseTo(6, 0);
+    });
+});
+
+describe("EventTileView bubble layout decryption failure", () => {
+    const renderDecryptionFailure = (replyChain?: React.ReactNode): void => {
+        render(
+            <EventTileView
+                {...createProps({
+                    root: {
+                        ...renderState,
+                        state: { isOwnEvent: false, encryptionFailure: true, hasReply: replyChain !== undefined },
+                    },
+                    slots: {
+                        padlock: <span data-testid="padlock" style={{ display: "block", width: 14, height: 14 }} />,
+                        replyChain,
+                        body: <div data-testid="body">Unable to decrypt message</div>,
+                    },
+                })}
+            />,
+            { presentation: { layout: "bubble" } },
+        );
+    };
+
+    it("puts the shield beside the message on the bubble's first row", () => {
+        renderDecryptionFailure();
+        const line = screen.getByTestId("event-tile-line");
+        const shield = screen.getByTestId("padlock").getBoundingClientRect();
+        const body = screen.getByTestId("body").getBoundingClientRect();
+
+        expect(body.top).toBe(line.getBoundingClientRect().top + parseFloat(getComputedStyle(line).paddingTop));
+        expect(body.left).toBeGreaterThan(shield.right);
+        expect(shield.top + shield.height / 2).toBeCloseTo(body.top + body.height / 2, 0);
+    });
+
+    it("puts a quoted reply above the shield and the message", () => {
+        renderDecryptionFailure(<div data-testid="reply">Quoted message</div>);
+        const reply = screen.getByTestId("reply").getBoundingClientRect();
+        const shield = screen.getByTestId("padlock").getBoundingClientRect();
+        const body = screen.getByTestId("body").getBoundingClientRect();
+
+        expect(body.top).toBeGreaterThan(reply.bottom);
+        expect(body.left).toBeGreaterThan(shield.right);
+        expect(shield.top + shield.height / 2).toBeCloseTo(body.top + body.height / 2, 0);
+    });
+
+    it("lays out a message without a shield like any other bubble, as in ThreadView", () => {
+        const renderThreadTile = (encryptionFailure: boolean): { line: DOMRect; body: DOMRect } => {
+            const { container } = render(
+                <EventTileView
+                    {...createProps({
+                        root: {
+                            ...renderState,
+                            shape: "Thread",
+                            state: { isOwnEvent: false, encryptionFailure, hasReply: false },
+                        },
+                        slots: { body: <div data-testid="thread-body">Unable to decrypt message</div> },
+                    })}
+                />,
+                { presentation: { layout: "bubble" } },
+            );
+
+            return {
+                line: container.querySelector(`.${styles.line}`)!.getBoundingClientRect(),
+                body: container.querySelector("[data-testid='thread-body']")!.getBoundingClientRect(),
+            };
+        };
+        const message = renderThreadTile(false);
+        const failure = renderThreadTile(true);
+
+        expect(failure.body.left).toBe(message.body.left);
+        expect(failure.line.height).toBe(message.line.height);
     });
 });

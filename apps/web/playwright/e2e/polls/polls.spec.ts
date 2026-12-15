@@ -106,9 +106,6 @@ test.describe("Polls", () => {
         const locator = await app.openMessageComposerOptions();
         await locator.getByRole("menuitem", { name: "Poll" }).click();
 
-        // Disabled because flaky - see https://github.com/vector-im/element-web/issues/24688
-        //cy.get(".mx_CompoundDialog").percySnapshotElement("Polls Composer");
-
         const pollParams = {
             title: "Does the polls feature work?",
             options: ["Yes", "No", "Maybe?"],

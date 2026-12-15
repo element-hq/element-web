@@ -47,6 +47,3 @@ const plugin = {
 } satisfies SnapshotSerializer;
 
 export default plugin;
-// Jest compatibility exports
-export const test = plugin.test;
-export const print = plugin.print;

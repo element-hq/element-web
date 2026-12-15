@@ -19,8 +19,8 @@ import { SDKContext } from "../../contexts/SDKContext";
 /**
  * Whether, and how, the room's call can be shown in a browser Document Picture-in-Picture window.
  *
- * Available only for a connected call rendered by the Element Call React component (the
- * `feature_element_call_react` transport), in a browser that has the API.
+ * Available only with `feature_element_call_document_pip`, for a connected call rendered by the Element Call
+ * React component (the `feature_element_call_react` transport), in a browser that has the API.
  */
 export const useDocumentPip = (
     room: Room | LocalRoom,
@@ -36,11 +36,13 @@ export const useDocumentPip = (
     const call = useCall(room.roomId);
     const connected = useConnectionState(call) === ConnectionState.Connected;
     const usingReactComponent = useSettingValue("feature_element_call_react");
+    const documentPipEnabled = useSettingValue("feature_element_call_document_pip");
     const shownCall = useEventEmitterState(documentPipStore, DocumentPipStoreEvent.Update, () => documentPipStore.call);
 
     const elementCall = call instanceof ElementCall ? call : null;
     const active = elementCall !== null && shownCall === elementCall;
-    const available = DocumentPipStore.isSupported && usingReactComponent && connected && elementCall !== null;
+    const available =
+        DocumentPipStore.isSupported && documentPipEnabled && usingReactComponent && connected && elementCall !== null;
 
     const toggle = useCallback((): void => {
         if (elementCall === null) return;

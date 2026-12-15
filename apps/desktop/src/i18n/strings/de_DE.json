@@ -52,7 +52,7 @@
         }
     },
     "menu": {
-        "hide": "Verstecken",
+        "hide": "Ausblenden",
         "hide_others": "Andere verstecken",
         "services": "Dienste",
         "unhide": "Wieder anzeigen"
@@ -68,7 +68,7 @@
         "copy_image": "Bild kopieren",
         "copy_image_url": "Bild-Adresse kopieren",
         "copy_link_url": "Link-Adresse kopieren",
-        "save_image_as": "Bild speichern unter …",
+        "save_image_as": "Bild speichern unter …",
         "save_image_as_error_description": "Das Bild konnte nicht gespeichert werden",
         "save_image_as_error_title": "Bild kann nicht gespeichert werden"
     },

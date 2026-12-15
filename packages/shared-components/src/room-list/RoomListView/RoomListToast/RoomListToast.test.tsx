@@ -7,42 +7,39 @@
 
 import React from "react";
 import { render, screen } from "@test-utils";
-import { composeStories } from "@storybook/react-vite";
 import { describe, it, expect } from "vitest";
 import userEvent from "@testing-library/user-event";
 
-import * as stories from "./RoomListToast.stories";
-
-const { SectionCreated, ChatMoved, UnreadActivity } = composeStories(stories);
+import { SectionCreated, ChatMoved, UnreadActivity } from "./RoomListToast.stories";
 
 describe("<RoomListToast />", () => {
     it("renders SectionCreated story", () => {
-        const { container } = render(<SectionCreated />);
+        const { container } = render(<SectionCreated.Component />);
         expect(container).toMatchSnapshot();
     });
 
     it("renders ChatMoved story", () => {
-        const { container } = render(<ChatMoved />);
+        const { container } = render(<ChatMoved.Component />);
         expect(container).toMatchSnapshot();
     });
 
     it("renders UnreadActivity story", () => {
-        const { container } = render(<UnreadActivity />);
+        const { container } = render(<UnreadActivity.Component />);
         expect(container).toMatchSnapshot();
     });
 
     it("calls onClose when the close button is clicked", async () => {
         const user = userEvent.setup();
-        render(<SectionCreated />);
+        render(<SectionCreated.Component />);
         const closeButton = screen.getByRole("button", { name: "Close" });
         await user.click(closeButton);
-        expect(SectionCreated.args.onClose).toHaveBeenCalled();
+        expect(SectionCreated.composed.args.onClose).toHaveBeenCalled();
     });
 
     it("calls onClick when the unread-activity toast is clicked", async () => {
         const user = userEvent.setup();
-        render(<UnreadActivity />);
+        render(<UnreadActivity.Component />);
         await user.click(screen.getByRole("button", { name: "Unread messages" }));
-        expect(UnreadActivity.args.onClick).toHaveBeenCalled();
+        expect(UnreadActivity.composed.args.onClick).toHaveBeenCalled();
     });
 });
