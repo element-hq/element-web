@@ -1257,7 +1257,6 @@
     "powered_by_matrix": "Funciona grazas a Matrix",
     "presence": {
         "away": "Fóra",
-        "busy": "Ocupado",
         "idle": "En pausa",
         "idle_for": "En pausa desde %(duration)s",
         "offline": "Sen conexión",
@@ -1294,8 +1293,6 @@
         "count_of_successfully_restored_keys": "Restablecidas correctamente %(sessionCount)s chaves",
         "enter_key_description": "Accede ao teu historial de mensaxes seguras e asegura a comunicación escribindo a Chave de Seguridade.",
         "enter_key_title": "Escribe a Chave de Seguridade",
-        "incorrect_security_phrase_dialog": "Non se puido descifrar a Copia con esta Frase de Seguridade: comproba que escribiches a Frase de Seguridade correcta.",
-        "incorrect_security_phrase_title": "Frase de Seguridade incorrecta",
         "key_backup_warning": "<b>Aviso</b>: só deberías realizar a copia de apoio desde un ordenador de confianza.",
         "key_forgotten_text": "Se esqueceches a túa Chave de Seguridade podes <button>establecer novas opcións de recuperación</button>",
         "key_is_invalid": "Chave de Seguridade non válida",
@@ -1304,8 +1301,6 @@
         "load_error_content": "Non cargou o estado da copia",
         "load_keys_progress": "%(completed)s de %(total)s chaves restablecidas",
         "no_backup_error": "Non se atopou copia!",
-        "recovery_key_mismatch_description": "Non se puido descifrar a Copia con esta Chave de Seguridade: comproba que aplicaches a Chave de Seguridade correcta.",
-        "recovery_key_mismatch_title": "Non concorda a Chave de Seguridade",
         "restore_failed_error": "Non se restableceu a copia"
     },
     "right_panel": {

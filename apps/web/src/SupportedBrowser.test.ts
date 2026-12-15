@@ -11,11 +11,18 @@ Please see LICENSE files in the repository root for full details.
 import { vi, describe, it, expect, beforeEach, afterEach } from "vitest";
 import { logger } from "matrix-js-sdk/src/logger";
 import browserslist from "browserslist";
+import { createRequire } from "node:module";
 
 import { getBrowserSupport, checkBrowserSupport, LOCAL_STORAGE_KEY } from "./SupportedBrowser";
 import { getMinimumBrowserVersions } from "../supportedBrowsers.ts";
 import ToastStore from "./stores/ToastStore";
 import { GenericToast } from "@element-hq/web-shared-components";
+
+// Loaded without its types: playwright-core's types import Electron's, whose global additions to
+// `document.createElement` break type checking elsewhere in the app.
+const { devices } = createRequire(import.meta.url)("playwright-core") as {
+    devices: Record<string, { userAgent: string }>;
+};
 
 vi.mock("matrix-js-sdk/src/logger");
 // Only used by the build-time getMinimumBrowserVersions: the app reads the versions baked in by the build
@@ -89,6 +96,13 @@ describe("SupportedBrowser", () => {
         // Latest Chrome on Windows
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
     ])("should not warn for supported browsers", testUserAgentFactory());
+
+    // The device presets our e2e projects use, see playwright.config.ts. If the browserslist data moves past the
+    // browsers Playwright ships, those runs would get the unsupported browser toast.
+    it.each(["Desktop Chrome", "Desktop Firefox", "Desktop Safari"])(
+        "should not warn for Playwright's %s, which our e2e tests run in",
+        (name) => testUserAgentFactory()(devices[name].userAgent),
+    );
 
     it.each([
         // Element Nightly on macOS

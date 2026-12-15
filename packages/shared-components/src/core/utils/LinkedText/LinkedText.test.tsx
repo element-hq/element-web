@@ -8,15 +8,12 @@
 import { render } from "@test-utils";
 import { describe, it, expect, vitest } from "vitest";
 import React from "react";
-import { composeStories } from "@storybook/react-vite";
 import userEvent from "@testing-library/user-event";
 
-import * as stories from "./LinkedText.stories.tsx";
+import { Default, WithUserId, WithRoomAlias, WithCustomHref, WithCustomUrlTarget } from "./LinkedText.stories.tsx";
 import { LinkedText } from "./LinkedText.tsx";
 import { LinkifyOptionalSlashProtocols, PERMITTED_URL_SCHEMES } from "../linkify";
 import { LinkedTextContext } from "./LinkedTextContext";
-
-const { Default, WithUserId, WithRoomAlias, WithCustomHref, WithCustomUrlTarget } = composeStories(stories);
 
 describe("LinkedText", () => {
     it.each(
@@ -45,7 +42,7 @@ describe("LinkedText", () => {
     );
 
     it("renders a standard link", () => {
-        const { container } = render(<Default />);
+        const { container } = render(<Default.Component />);
         expect(container).toMatchSnapshot();
     });
 
@@ -59,22 +56,22 @@ describe("LinkedText", () => {
     });
 
     it("renders a user ID", () => {
-        const { container } = render(<WithUserId />);
+        const { container } = render(<WithUserId.Component />);
         expect(container).toMatchSnapshot();
     });
 
     it("renders a room alias", () => {
-        const { container } = render(<WithRoomAlias />);
+        const { container } = render(<WithRoomAlias.Component />);
         expect(container).toMatchSnapshot();
     });
 
     it("renders a custom target", () => {
-        const { container } = render(<WithCustomUrlTarget />);
+        const { container } = render(<WithCustomUrlTarget.Component />);
         expect(container).toMatchSnapshot();
     });
 
     it("renders a custom href", () => {
-        const { container } = render(<WithCustomHref />);
+        const { container } = render(<WithCustomHref.Component />);
         expect(container).toMatchSnapshot();
     });
 

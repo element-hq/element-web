@@ -134,6 +134,7 @@ import { type SubmitAskToJoinPayload } from "../../dispatcher/payloads/SubmitAsk
 import { onView3pidInvite } from "../../stores/right-panel/action-handlers";
 import RoomSearchAuxPanel from "../views/rooms/RoomSearchAuxPanel";
 import { PinnedMessageBanner } from "../views/rooms/PinnedMessageBanner";
+import { MultiSelectContextProvider } from "./MultiSelectContextProvider";
 import { ScopedRoomContextProvider, useScopedRoomContext } from "../../contexts/ScopedRoomContext";
 import { DeclineAndBlockInviteDialog } from "../views/dialogs/DeclineAndBlockInviteDialog";
 import { type FocusMessageSearchPayload } from "../../dispatcher/payloads/FocusMessageSearchPayload.ts";
@@ -2706,21 +2707,29 @@ export class RoomView extends React.Component<IRoomProps, IRoomState> {
         switch (mainSplitContentType) {
             case MainSplitContentType.Timeline:
                 mainSplitContentClassName = "mx_MainSplit_timeline";
+                // The provider wraps only the main split, so the right panel never sees this timeline's selection.
+                // Search results replace the timeline without unmounting it, so the provider is disabled instead.
                 mainSplitBody = (
                     <RoomUploadContextProvider>
-                        <Measured sensor={this.roomViewBody} onMeasurement={this.onMeasurement} />
-                        {auxPanel}
-                        {pinnedMessageBanner}
-                        <main className={timelineClasses} data-testid="timeline">
-                            <FileDropTarget parent={this.roomView.current} />
-                            {topUnreadMessagesBar}
-                            {jumpToBottom}
-                            {messagePanel}
-                            {searchResultsPanel}
-                        </main>
-                        {statusBarArea}
-                        {previewBar}
-                        {messageComposer}
+                        <MultiSelectContextProvider
+                            timelineKey={this.state.room.roomId}
+                            timelineSet={this.state.room.getUnfilteredTimelineSet()}
+                            disabled={!!this.state.search}
+                        >
+                            <Measured sensor={this.roomViewBody} onMeasurement={this.onMeasurement} />
+                            {auxPanel}
+                            {pinnedMessageBanner}
+                            <main className={timelineClasses} data-testid="timeline">
+                                <FileDropTarget parent={this.roomView.current} />
+                                {topUnreadMessagesBar}
+                                {jumpToBottom}
+                                {messagePanel}
+                                {searchResultsPanel}
+                            </main>
+                            {statusBarArea}
+                            {previewBar}
+                            {messageComposer}
+                        </MultiSelectContextProvider>
                     </RoomUploadContextProvider>
                 );
                 break;

@@ -7,15 +7,12 @@
 
 import React from "react";
 import { render, screen } from "@test-utils";
-import { composeStories } from "@storybook/react-vite";
 import { describe, it, expect, vi } from "vitest";
 import userEvent from "@testing-library/user-event";
 
-import * as stories from "./GroupView.stories";
+import { Default } from "./GroupView.stories";
 import { BaseViewModel } from "../../core/viewmodel";
 import { GroupView, type GroupViewActions, Panel, Separator } from "..";
-
-const { Default } = composeStories(stories);
 
 class MockViewModel extends BaseViewModel<unknown, unknown> implements GroupViewActions {
     public constructor() {
@@ -39,7 +36,7 @@ function renderPanel(): MockViewModel {
 
 describe("<GroupView />", () => {
     it("renders Default story", () => {
-        const { container } = render(<Default />);
+        const { container } = render(<Default.Component />);
         expect(container).toMatchSnapshot();
     });
 
