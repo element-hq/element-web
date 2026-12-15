@@ -281,13 +281,10 @@ export class ElementAppPage {
                     type,
                 });
                 clipboardData.items.add(file);
-                element.dispatchEvent(
-                    new ClipboardEvent("paste", {
-                        clipboardData,
-                        bubbles: true,
-                        cancelable: true,
-                    }),
-                );
+                // Firefox empties a DataTransfer passed to the constructor, so attach it afterwards
+                const event = new ClipboardEvent("paste", { bubbles: true, cancelable: true });
+                Object.defineProperty(event, "clipboardData", { value: clipboardData });
+                element.dispatchEvent(event);
             },
             [buffer.toString("base64"), name, type],
         );

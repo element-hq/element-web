@@ -30,8 +30,6 @@ import { test, expect, hideReleaseAnnouncements } from "../../element-web-test";
 test.use({
     matrixRTC: true,
     displayName: "Alice",
-    // The Chrome project only asks for the microphone; the fake devices come from its launch args.
-    permissions: ["microphone", "camera"],
 });
 
 /** Dismisses what a freshly logged-in Element Web shows before the room is usable. */
@@ -100,7 +98,7 @@ for (const embedding of ["widget", "react"] as const) {
         const callScope = (page: Page): FrameLocator | Page =>
             embedding === "widget" ? page.frameLocator('iframe[title="Element Call"]') : page;
 
-        test("two users hold a call", async ({ page, app, user, homeserver, browser, config }) => {
+        test("two users hold a call", async ({ page, app, user, homeserver, browser, config }, testInfo) => {
             // Two Element Web sessions plus a real media connection: well beyond the default budget
             test.setTimeout(180_000);
             await settleNewSession(page);
@@ -112,7 +110,8 @@ for (const embedding of ["widget", "react"] as const) {
             const bob = await homeserver.registerUser(`bob-${embedding}`, "password", "Bob");
             const bobContext = await browser.newContext({
                 baseURL: new URL(page.url()).origin,
-                permissions: ["microphone", "camera"],
+                // The project knows how its browser is given the microphone and camera (see playwright.config.ts)
+                permissions: testInfo.project.use.permissions,
             });
             const bobPage = await bobContext.newPage();
             await routeConfigJson(bobContext, homeserver.baseUrl, hideReleaseAnnouncements(config));

@@ -21,7 +21,7 @@ const baseURL = process.env["BASE_URL"] ?? "http://localhost:8080";
 const chromeProject: Project<PlaywrightTestOptions, WorkerOptions & PlaywrightWorkerOptions>["use"] = {
     ...devices["Desktop Chrome"],
     channel: "chromium",
-    permissions: ["clipboard-write", "clipboard-read", "microphone"],
+    permissions: ["clipboard-write", "clipboard-read", "microphone", "camera"],
     launchOptions: {
         args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", "--mute-audio"],
     },
@@ -45,9 +45,13 @@ export default defineConfig<{}, WorkerOptions>({
             name: "Firefox",
             use: {
                 ...devices["Desktop Firefox"],
+                // Playwright cannot grant Firefox the microphone or camera as `permissions` (it fails the whole
+                // context with "Unknown permission"), so allow them, and use fake devices, through preferences.
                 launchOptions: {
                     firefoxUserPrefs: {
                         "permissions.default.microphone": 1,
+                        "permissions.default.camera": 1,
+                        "media.navigator.streams.fake": true,
                     },
                 },
             },
@@ -57,6 +61,7 @@ export default defineConfig<{}, WorkerOptions>({
             name: "WebKit",
             use: {
                 ...devices["Desktop Safari"],
+                permissions: ["clipboard-read", "microphone", "camera"],
             },
             ignoreSnapshots: true,
         },
