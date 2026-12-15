@@ -134,8 +134,12 @@ async function infoForImageFile(matrixClient: MatrixClient, roomId: string, imag
         thumbnailType = "image/jpeg";
     }
 
-    // We don't await this immediately so it can happen in the background
-    const isAnimatedPromise = blobIsAnimated(imageFile);
+    // We don't await this immediately so it can happen in the background. It is handled here because loading the
+    // image below may fail first, and a file which can't be read must not leave an unhandled rejection behind.
+    const isAnimatedPromise = blobIsAnimated(imageFile).catch((e) => {
+        logger.warn("Failed to check whether the image is animated", e);
+        return undefined;
+    });
 
     const imageElement = await loadImageElement(imageFile);
 

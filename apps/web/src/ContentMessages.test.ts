@@ -9,7 +9,7 @@ Please see LICENSE files in the repository root for full details.
 
 // @vitest-environment happy-dom
 
-import { vi, describe, it, expect, beforeEach, afterEach } from "vitest";
+import { vi, describe, it, expect, beforeEach, afterEach, onTestFinished } from "vitest";
 import "vitest-canvas-mock";
 import {
     type ISendEventResponse,
@@ -19,6 +19,7 @@ import {
     type UploadResponse,
 } from "matrix-js-sdk/src/matrix";
 import { type ImageInfo } from "matrix-js-sdk/src/types";
+import { logger } from "matrix-js-sdk/src/logger";
 import encrypt, { type IEncryptedFile } from "matrix-encrypt-attachment";
 import { createTestClient, mkEvent } from "test-utils";
 
@@ -159,6 +160,36 @@ describe("ContentMessages", () => {
                     url: "mxc://server/file",
                     msgtype: "m.file",
                 }),
+            );
+        });
+
+        it("should fall back to m.file for an image which can't be read", async () => {
+            vi.mocked(client.uploadContent).mockResolvedValue({ content_uri: "mxc://server/file" });
+            // The image fails to load before the check for animation has read the file, which fails as well
+            Object.defineProperty(global.Image.prototype, "src", {
+                configurable: true,
+                set() {
+                    window.setTimeout(() => this.onerror(new Event("error")));
+                },
+            });
+            const file = new File(["GIF89a"], "fileName.gif", { type: "image/gif" });
+            const unreadable = new DOMException("Gone", "NotReadableError");
+            vi.spyOn(file, "arrayBuffer").mockRejectedValue(unreadable);
+            const warn = vi.spyOn(logger, "warn").mockImplementation(() => {});
+            vi.spyOn(logger, "error").mockImplementation(() => {});
+            vi.spyOn(console, "warn").mockImplementation(() => {});
+            onTestFinished(() => {
+                vi.restoreAllMocks();
+            });
+
+            await contentMessages.sendContentToRoom(file, roomId, undefined, client, undefined);
+
+            // The failed check was handled, rather than left as an unhandled rejection which would fail this run
+            expect(warn).toHaveBeenCalledWith("Failed to check whether the image is animated", unreadable);
+            expect(client.sendMessage).toHaveBeenCalledWith(
+                roomId,
+                null,
+                expect.objectContaining({ url: "mxc://server/file", msgtype: "m.file" }),
             );
         });
 
