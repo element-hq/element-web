@@ -126,6 +126,7 @@ test.describe("Element Call", () => {
         await page.route(/\/widget.html.+/, async (route) => {
             await route.fulfill({
                 status: 200,
+                contentType: "text/html",
                 // Do enough to
                 body: (await fakeCallClient).replace("widgetCodeHere", await widgetApi),
             });
@@ -1093,6 +1094,7 @@ test.describe("Element Call", () => {
             await page.route(/\/widget-with-send.html.+/, async (route) => {
                 await route.fulfill({
                     status: 200,
+                    contentType: "text/html",
                     // Do enough to
                     body: (await fakeCallClientSend).replace("widgetCodeHere", await widgetApi),
                 });

@@ -5,9 +5,9 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../../.storybook/preview";
 import React, { type JSX, useState } from "react";
 import { fn } from "storybook/test";
-import type { Meta, StoryFn } from "@storybook/react-vite";
 
 import siteIconFile from "../../../../static/element.png";
 import wideImageFile from "../../../../static/wideImage.png";
@@ -89,7 +89,7 @@ const MessageComposerUrlPreviewViewWrapper = withViewDocs(
     MessageComposerUrlPreviewView,
 );
 
-export default {
+const meta = preview.meta({
     title: "Composer/MessageComposerUrlPreview",
     component: MessageComposerUrlPreviewViewWrapper,
     tags: ["autodocs"],
@@ -99,11 +99,7 @@ export default {
             url: "https://www.figma.com/design/sI9A2kV2K4xeiyqJsL7Ey3/Link-Previews?node-id=243-8476&t=NNrkR2fxEeVenjbU-0",
         },
     },
-} satisfies Meta<typeof MessageComposerUrlPreviewViewWrapper>;
-
-const Template: StoryFn<typeof MessageComposerUrlPreviewViewWrapper> = (args) => (
-    <MessageComposerUrlPreviewViewWrapper {...args} />
-);
+});
 
 const imageEntry = {
     status: "loaded",
@@ -169,74 +165,93 @@ const plainEntry = {
     },
 } satisfies MessageComposerUrlPreviewSnapshotEntry;
 
-export const Default = Template.bind({});
-Default.args = {
-    entries: [imageEntry],
-};
+export const Default = meta.story({
+    args: {
+        entries: [imageEntry],
+    },
+});
 
 /**
  * One card per link: a preview image, a site logo, and a link with neither.
  */
-export const MultipleLinks = Template.bind({});
-MultipleLinks.args = {
-    entries: [imageEntry, logoEntry, tallImageEntry, plainEntry],
-};
+export const MultipleLinks = meta.story({
+    args: {
+        entries: [imageEntry, logoEntry, tallImageEntry, plainEntry],
+    },
+});
 
-export const WithLongTitle = Template.bind({});
-WithLongTitle.args = {
-    entries: [
-        {
-            ...logoEntry,
-            preview: {
-                ...logoEntry.preview,
-                title: "A very long title which does not fit on one line and so is cut off with an ellipsis at the end",
+export const WithLongTitle = meta.story({
+    args: {
+        entries: [
+            {
+                ...logoEntry,
+                preview: {
+                    ...logoEntry.preview,
+                    title: "A very long title which does not fit on one line and so is cut off with an ellipsis at the end",
+                },
             },
-        },
-    ],
-};
+        ],
+    },
+});
 
-export const LoadingAndFailed = Template.bind({});
-LoadingAndFailed.args = {
-    entries: [
-        imageEntry,
-        { status: "loading", matched_url: "https://element.io", include: true },
-        { status: "failed", matched_url: "https://example.com", include: true },
-    ],
-};
+export const LoadingAndFailed = meta.story({
+    args: {
+        entries: [
+            imageEntry,
+            {
+                status: "loading",
+                matched_url: "https://element.io",
+                include: true,
+            },
+            {
+                status: "failed",
+                matched_url: "https://example.com",
+                include: true,
+            },
+        ],
+    },
+});
 
 /**
  * Passing `removePreview` and `toggleCollapsed`, as the app does, adds a remove button to each card, and a
  * "Clear all" button and a collapse button to the heading.
  */
-export const WithRemoveButtons = Template.bind({});
-WithRemoveButtons.args = {
-    entries: [imageEntry, logoEntry, tallImageEntry],
-    removePreview: fn(),
-    toggleCollapsed: fn(),
-};
+export const WithRemoveButtons = meta.story({
+    args: {
+        entries: [imageEntry, logoEntry, tallImageEntry],
+        removePreview: fn(),
+        toggleCollapsed: fn(),
+    },
+});
 
 /**
  * Collapsed, only the heading is shown. The collapse button points up to show the cards again.
  */
-export const Collapsed = Template.bind({});
-Collapsed.args = {
-    ...WithRemoveButtons.args,
-    collapsed: true,
-};
+export const Collapsed = meta.story({
+    args: {
+        ...WithRemoveButtons.input.args,
+        collapsed: true,
+    },
+});
 
 /**
  * With more than three links, as the app shows them: only the first three cards, with a button to show the rest.
  */
-export const ManyLinks = Template.bind({});
-ManyLinks.args = {
-    entries: [
-        imageEntry,
-        logoEntry,
-        tallImageEntry,
-        plainEntry,
-        { status: "failed", matched_url: "https://example.com", include: true },
-    ],
-    removePreview: fn(),
-    toggleCollapsed: fn(),
-    togglePreviewLimit: fn(),
-};
+export const ManyLinks = meta.story({
+    args: {
+        entries: [
+            imageEntry,
+            logoEntry,
+            tallImageEntry,
+            plainEntry,
+            {
+                status: "failed",
+                matched_url: "https://example.com",
+                include: true,
+            },
+        ],
+        removePreview: fn(),
+        toggleCollapsed: fn(),
+        togglePreviewLimit: fn(),
+    },
+});

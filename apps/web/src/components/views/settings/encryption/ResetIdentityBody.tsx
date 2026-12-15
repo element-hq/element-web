@@ -11,7 +11,7 @@ import Devices from "@vector-im/compound-design-tokens/assets/web/icons/devices"
 import Group from "@vector-im/compound-design-tokens/assets/web/icons/group";
 import UserProfileSolid from "@vector-im/compound-design-tokens/assets/web/icons/user-profile-solid";
 import VisibilityOff from "@vector-im/compound-design-tokens/assets/web/icons/visibility-off";
-import React, { type JSX, useState } from "react";
+import React, { type JSX, useState, useCallback } from "react";
 
 import { _t } from "../../../../languageHandler";
 import { EncryptionCard } from "./EncryptionCard";
@@ -19,6 +19,7 @@ import { uiAuthCallback } from "../../../../CreateCrossSigning";
 import { EncryptionCardButtons } from "./EncryptionCardButtons";
 import { EncryptionCardEmphasisedContent } from "./EncryptionCardEmphasisedContent";
 import { useMatrixClientContext } from "../../../../contexts/MatrixClientContext";
+import { logErrorAndShowErrorDialog } from "../../../../utils/ErrorUtils.tsx";
 
 interface ResetIdentityBodyProps {
     /**
@@ -76,6 +77,17 @@ export function ResetIdentityBody({ onCancelClick, onReset, variant }: ResetIden
     // clicked again, and warn the user not to close the window.
     const [inProgress, setInProgress] = useState(false);
 
+    const onResetClicked = useCallback(async () => {
+        setInProgress(true);
+        try {
+            await matrixClient.getCrypto()?.resetEncryption((makeRequest) => uiAuthCallback(matrixClient, makeRequest));
+            onReset();
+        } catch (error) {
+            setInProgress(false);
+            logErrorAndShowErrorDialog("Error when resetting encryption", error);
+        }
+    }, [setInProgress, onReset, matrixClient]);
+
     return (
         <EncryptionCard
             Icon={UserProfileSolid}
@@ -111,17 +123,7 @@ export function ResetIdentityBody({ onCancelClick, onReset, variant }: ResetIden
             </EncryptionCardEmphasisedContent>
             {alertForVariant(variant)}
             <EncryptionCardButtons>
-                <Button
-                    destructive={destructiveForVariant(variant)}
-                    disabled={inProgress}
-                    onClick={async () => {
-                        setInProgress(true);
-                        await matrixClient
-                            .getCrypto()
-                            ?.resetEncryption((makeRequest) => uiAuthCallback(matrixClient, makeRequest));
-                        onReset();
-                    }}
-                >
+                <Button destructive={destructiveForVariant(variant)} disabled={inProgress} onClick={onResetClicked}>
                     {inProgress ? (
                         <>
                             <InlineSpinner /> {_t("settings|encryption|advanced|reset_in_progress")}

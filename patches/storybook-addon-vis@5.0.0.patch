@@ -1,7 +1,7 @@
-diff --git a/dist/vis_annotation-CJD3p9Uh.mjs b/dist/vis_annotation-CJD3p9Uh.mjs
-index 7c9b8c0102e29adbd171ff1f6b36be71db3be814..16c28c3933c11fe36ca902195e4cbfe198fc00e2 100644
---- a/dist/vis_annotation-CJD3p9Uh.mjs
-+++ b/dist/vis_annotation-CJD3p9Uh.mjs
+diff --git a/dist/vis_annotation-DXwfJMo2.mjs b/dist/vis_annotation-DXwfJMo2.mjs
+index 4d326732c41da2db6cea3c75d2427566bdf49835..e5a3802f5ae8d1de9ee0c7f239e76bf6ddc24035 100644
+--- a/dist/vis_annotation-DXwfJMo2.mjs
++++ b/dist/vis_annotation-DXwfJMo2.mjs
 @@ -22,7 +22,7 @@ function toMatchImageSnapshot$1(options) {
  	/* v8 ignore start: stub as success when not in a test (e.g. in a story) */
  	if (!test) return Promise.resolve();

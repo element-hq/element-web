@@ -13,7 +13,7 @@ import { MatrixEvent } from "matrix-js-sdk/src/matrix";
 import { stubClient } from "test-utils";
 
 import { MediaEventHelper } from "./MediaEventHelper.ts";
-import { cacheUploadedMedia, clearUploadedMediaCache } from "./UploadedMediaCache.ts";
+import { cacheUploadedMedia, clearUploadedMediaCache, inMemoryBlob } from "./UploadedMediaCache.ts";
 import * as DecryptFile from "./DecryptFile.ts";
 
 describe("MediaEventHelper", () => {
@@ -56,8 +56,9 @@ describe("MediaEventHelper", () => {
     });
 
     describe("for media this client uploaded", () => {
-        const uploaded = new Blob(["uploaded bytes"], { type: "image/png" });
-        const thumbnail = new Blob(["thumbnail bytes"], { type: "image/jpeg" });
+        const bytes = (text: string): ArrayBuffer => new TextEncoder().encode(text).buffer;
+        const uploaded = inMemoryBlob(bytes("uploaded bytes"), "image/png");
+        const thumbnail = inMemoryBlob(bytes("thumbnail bytes"), "image/jpeg");
 
         afterEach(() => {
             clearUploadedMediaCache();

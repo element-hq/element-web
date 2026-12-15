@@ -5,10 +5,10 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "../../../../../../.storybook/preview";
 import { PinnedMessageBadge } from "./PinnedMessageBadge";
 
-const meta = {
+const meta = preview.meta({
     title: "Timeline/Timeline Event/PinnedMessageBadge",
     component: PinnedMessageBadge,
     args: {
@@ -16,10 +16,6 @@ const meta = {
         "tabIndex": 0,
     },
     tags: ["autodocs"],
-} satisfies Meta<typeof PinnedMessageBadge>;
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
+export const Default = meta.story();

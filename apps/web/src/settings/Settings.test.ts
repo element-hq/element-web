@@ -69,11 +69,11 @@ describe("Settings", () => {
 
     describe("feature_retention", () => {
         afterEach(async () => {
-            await SettingsStore.setValue("feature_sliding_sync", null, SettingLevel.DEVICE, null);
+            await SettingsStore.setValue("feature_simplified_sliding_sync", null, SettingLevel.DEVICE, null);
         });
 
         it("explains why it is off while Sliding Sync is enabled", async () => {
-            await SettingsStore.setValue("feature_sliding_sync", null, SettingLevel.DEVICE, true);
+            await SettingsStore.setValue("feature_simplified_sliding_sync", null, SettingLevel.DEVICE, true);
 
             expect(SettingsStore.getValue("feature_retention")).toBe(false);
             expect(SettingsStore.disabledMessage("feature_retention")).toBe(

@@ -6,31 +6,28 @@
  */
 
 import React from "react";
-import { composeStories } from "@storybook/react-vite";
 import { render, screen } from "@test-utils";
 import { describe, expect, it } from "vitest";
 
 import { MockViewModel } from "../../../../../core/viewmodel";
 import { EventPreviewView, type EventPreviewViewModel, type EventPreviewViewSnapshot } from "./EventPreviewView";
-import * as stories from "./EventPreviewView.stories";
-
-const { Default, WithPrefix, Hidden } = composeStories(stories);
+import { Default, WithPrefix, Hidden } from "./EventPreviewView.stories";
 
 describe("EventPreviewView", () => {
     it("renders the default event preview", () => {
-        const { container } = render(<Default />);
+        const { container } = render(<Default.Component />);
 
         expect(container).toMatchSnapshot();
     });
 
     it("renders a prefixed event preview", () => {
-        const { container } = render(<WithPrefix />);
+        const { container } = render(<WithPrefix.Component />);
 
         expect(container).toMatchSnapshot();
     });
 
     it("does not render when hidden", () => {
-        render(<Hidden />);
+        render(<Hidden.Component />);
 
         expect(screen.queryByText("A short text message preview")).not.toBeInTheDocument();
     });

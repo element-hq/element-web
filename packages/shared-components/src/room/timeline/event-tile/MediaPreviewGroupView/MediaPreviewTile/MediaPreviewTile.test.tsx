@@ -6,7 +6,6 @@ Please see LICENSE in the repository root for full details.
 */
 
 import React from "react";
-import { composeStories } from "@storybook/react-vite";
 import { render, screen, waitFor } from "@test-utils";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
@@ -18,18 +17,22 @@ import {
     TextPreviewTile,
     VideoPreviewTile,
 } from "./MediaPreviewTile";
-import * as textStories from "./TextPreviewTile.stories";
-import * as imageStories from "./ImagePreviewTile.stories";
-import * as videoStories from "./VideoPreviewTile.stories";
-import * as audioStories from "./AudioPreviewTile.stories";
+import {
+    Default as DefaultText,
+    WithHeaderUrl,
+    NoButtons,
+    LinkPreview as LinkPreviewText,
+} from "./TextPreviewTile.stories";
+import {
+    Default as DefaultImage,
+    LinkPreview as LinkPreviewImage,
+    LinkPreviewWithLogo,
+} from "./ImagePreviewTile.stories";
+import { Default as DefaultVideo } from "./VideoPreviewTile.stories";
+import { Default as DefaultAudio } from "./AudioPreviewTile.stories";
 import demoImage from "../../../../../../static/wideImage.png";
 import demoVideo from "../../../../../../static/videoPreviewDemo.webm?inline";
 import demoAudio from "../../../../../../static/audioDemo.ogg";
-
-const { Default: DefaultText, WithHeaderUrl, NoButtons, LinkPreview: LinkPreviewText } = composeStories(textStories);
-const { Default: DefaultImage, LinkPreview: LinkPreviewImage, LinkPreviewWithLogo } = composeStories(imageStories);
-const { Default: DefaultVideo } = composeStories(videoStories);
-const { Default: DefaultAudio } = composeStories(audioStories);
 
 const baseProps = {
     id: "annual-report.pdf",
@@ -208,20 +211,20 @@ describe("MediaPreviewTile", () => {
 
 describe("TextPreviewTile", () => {
     it("renders the default story", () => {
-        const { container } = render(<DefaultText />);
+        const { container } = render(<DefaultText.Component />);
 
         expect(screen.getByText("annual-report.pdf")).toBeInTheDocument();
         expect(container).toMatchSnapshot();
     });
 
     it("renders the header as a link when the story provides a URL", () => {
-        render(<WithHeaderUrl />);
+        render(<WithHeaderUrl.Component />);
 
         expect(screen.getByRole("link", { name: "annual-report.pdf" })).toBeInTheDocument();
     });
 
     it("renders no buttons when the story has none", () => {
-        render(<NoButtons />);
+        render(<NoButtons.Component />);
 
         expect(screen.queryByRole("button", { name: "Download" })).not.toBeInTheDocument();
     });
@@ -233,7 +236,7 @@ describe("TextPreviewTile", () => {
     });
 
     it("renders the link preview story with its footer", () => {
-        render(<LinkPreviewText />);
+        render(<LinkPreviewText.Component />);
 
         expect(screen.getByRole("link", { name: /The Future of Artificial Intelligence/ })).toBeInTheDocument();
         expect(screen.getByText("techcrunch.com")).toBeInTheDocument();
@@ -243,7 +246,7 @@ describe("TextPreviewTile", () => {
 
 describe("ImagePreviewTile", () => {
     it("renders the default story with its image", async () => {
-        const { container } = render(<DefaultImage />);
+        const { container } = render(<DefaultImage.Component />);
 
         await waitForImage(container);
         expect(screen.getByText("annual-report.pdf")).toBeInTheDocument();
@@ -258,7 +261,7 @@ describe("ImagePreviewTile", () => {
     });
 
     it("renders the link preview story with a clickable thumbnail", async () => {
-        const { container } = render(<LinkPreviewImage />);
+        const { container } = render(<LinkPreviewImage.Component />);
 
         await waitForImage(container);
         expect(screen.getByRole("button", { name: "View image" })).toContainElement(container.querySelector("img"));
@@ -267,7 +270,7 @@ describe("ImagePreviewTile", () => {
     });
 
     it("renders the link preview with logo story with an unclickable logo", async () => {
-        const { container } = render(<LinkPreviewWithLogo />);
+        const { container } = render(<LinkPreviewWithLogo.Component />);
 
         await waitForImage(container);
         expect(screen.queryByRole("button", { name: "View image" })).not.toBeInTheDocument();
@@ -279,7 +282,7 @@ describe("ImagePreviewTile", () => {
 
 describe("VideoPreviewTile", () => {
     it("renders the default story with its video", async () => {
-        const { container } = render(<DefaultVideo />);
+        const { container } = render(<DefaultVideo.Component />);
 
         await waitForMedia(container, "video");
         expect(screen.getByText("holiday-clip.mp4")).toBeInTheDocument();
@@ -295,7 +298,7 @@ describe("VideoPreviewTile", () => {
 
 describe("AudioPreviewTile", () => {
     it("renders the default story with its audio", async () => {
-        const { container } = render(<DefaultAudio />);
+        const { container } = render(<DefaultAudio.Component />);
 
         await waitForMedia(container, "audio");
         expect(screen.getByText("voice-message.mp3")).toBeInTheDocument();

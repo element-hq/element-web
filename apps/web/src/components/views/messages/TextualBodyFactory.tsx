@@ -5,7 +5,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
-import React, { type JSX, useCallback, useContext, useEffect, useMemo, useRef } from "react";
+import React, { type JSX, useContext, useEffect, useMemo, useRef } from "react";
 import { logger as rootLogger } from "matrix-js-sdk/src/logger";
 import { MsgType } from "matrix-js-sdk/src/matrix";
 import {
@@ -15,8 +15,6 @@ import {
     useCreateAutoDisposedViewModel,
     MediaPreviewGroupPreview,
     useViewModel,
-    type MediaPreviewGroupEntry,
-    type MediaPreviewGroupEntryContent,
 } from "@element-hq/web-shared-components";
 import { type UrlPreview } from "shared-types";
 
@@ -36,17 +34,11 @@ import {
 } from "../../../viewmodels/message-body/UrlPreviewGroupViewModel";
 import PlatformPeg from "../../../PlatformPeg";
 import { useSettingValue } from "../../../hooks/useSettings";
-import { MediaPreviewGroupViewModel } from "../../../viewmodels/message-body/MediaPreviewGroupViewModel";
+import { UrlPreviewMediaGroupViewModel } from "../../../viewmodels/message-body/UrlPreviewMediaGroupViewModel";
 import { EditMessageComposerWrapper } from "../rooms/EditMessageComposerWrapper";
 import { ModuleApi } from "../../../modules/Api";
 
 const logger = rootLogger.getChild("TextualBodyFactory");
-
-/** Footer of a link preview: the link's host, e.g. "github.com". Site name if the link cannot be parsed. */
-function previewHost(preview: UrlPreview): string {
-    if (!URL.canParse(preview.link)) return preview.siteName;
-    return new URL(preview.link).hostname.toLowerCase().replace(/^www\./, "");
-}
 
 function getTextualBodyClassName(msgtype: MsgType | undefined): string {
     if (msgtype === MsgType.Notice) {
@@ -158,72 +150,19 @@ export function TextualBodyFactory(props: Readonly<IBodyProps>): JSX.Element {
         [overPreviewLimit, previewsLimited, totalPreviewCount, previews.length, urlPreviewVm],
     );
 
-    // Side layout: image left, title/description/host right. The title is the link, so no button.
-    //
-    // Show the og:image if there is one, else the site logo, else text only.
-    const previewToEntry = useCallback(
-        (preview: UrlPreview): MediaPreviewGroupEntry => {
-            let content: MediaPreviewGroupEntryContent;
-            if (preview.image !== undefined) {
-                content = {
-                    type: "image",
-                    // Prefer the thumbnail: the original may be large and animated.
-                    image: preview.image.imageThumb ?? preview.image.imageFull,
-                    imageAlt: preview.title,
-                    imageSize: "thumbnail",
-                    imageOnClick: () => {
-                        Modal.createDialog(
-                            ImageView,
-                            {
-                                src: preview.image!.imageFull, // full-res URL
-                                name: `Thumbnail of ${preview.title}`,
-                                width: preview.image?.width,
-                                height: preview.image?.height,
-                                fileSize: preview.image?.fileSize,
-                            },
-                            "mx_Dialog_lightbox",
-                            undefined,
-                            true,
-                        );
-                    },
-                };
-            } else if (preview.siteIcon !== undefined) {
-                content = {
-                    type: "image",
-                    image: preview.siteIcon,
-                    imageAlt: previewHost(preview),
-                    imageSize: "logo",
-                };
-            } else {
-                content = {
-                    type: "text",
-                };
-            }
-
-            return {
-                id: preview.link,
-                layout: "side",
-                header: preview.title,
-                headerUrl: preview.link,
-                body: preview.description?.trim() ?? "",
-                footer: previewHost(preview),
+    const mediaPreviewVm = useCreateAutoDisposedViewModel(
+        () =>
+            new UrlPreviewMediaGroupViewModel({
+                previews,
+                collapse,
+                mxEvent: props.mxEvent,
+                moduleUrlPreviewApi: ModuleApi.instance.urlPreviews,
                 // Closing a preview hides just that one, and the choice sticks across reloads.
-                onDismiss: () => {
-                    void urlPreviewVm.onHideClick(preview.link).catch((error) => {
+                onHidePreview: (link) => {
+                    void urlPreviewVm.onHideClick(link).catch((error) => {
                         logger.warn("UrlPreviewViewModel failed to hide preview", error);
                     });
                 },
-                ...content,
-            };
-        },
-        [urlPreviewVm],
-    );
-
-    const mediaPreviewVm = useCreateAutoDisposedViewModel(
-        () =>
-            new MediaPreviewGroupViewModel({
-                entries: previews.map(previewToEntry),
-                collapse,
             }),
     );
 
@@ -297,11 +236,8 @@ export function TextualBodyFactory(props: Readonly<IBodyProps>): JSX.Element {
     }, [mediaVisible, urlPreviewVm]);
 
     useEffect(() => {
-        mediaPreviewVm.setProps({
-            entries: previews.map(previewToEntry),
-            collapse,
-        });
-    }, [previews, collapse, previewToEntry, mediaPreviewVm]);
+        mediaPreviewVm.setPreviews({ previews, collapse, mxEvent: props.mxEvent });
+    }, [previews, collapse, props.mxEvent, mediaPreviewVm]);
 
     useEffect(() => {
         if (previews.length === 0) {

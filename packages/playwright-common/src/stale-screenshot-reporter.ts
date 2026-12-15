@@ -11,8 +11,8 @@ Please see LICENSE files in the repository root for full details.
  * Only intended to run from within GitHub Actions
  */
 
-import { glob } from "glob";
 import path from "node:path";
+import { glob } from "node:fs/promises";
 import { type Reporter, type TestCase } from "@playwright/test/reporter";
 import { type FullConfig } from "@playwright/test";
 
@@ -64,8 +64,7 @@ class StaleScreenshotReporter implements Reporter {
 
         const screenshotFiles = new Set<string>();
         for (const snapshotRoot of this.snapshotRoots) {
-            const files = await glob(`**/*.png`, { cwd: snapshotRoot });
-            for (const file of files) {
+            for await (const file of glob(`**/*.png`, { cwd: snapshotRoot })) {
                 screenshotFiles.add(path.join(snapshotRoot, file));
             }
         }

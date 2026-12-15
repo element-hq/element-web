@@ -94,7 +94,6 @@ test.describe("Integration Manager: Send Event", () => {
 
         await page.addInitScript(
             ({ token, integrationManagerUrl }) => {
-                window.localStorage.setItem("mx_scalar_token", token);
                 window.localStorage.setItem(`mx_scalar_token_at_${integrationManagerUrl}`, token);
             },
             {
