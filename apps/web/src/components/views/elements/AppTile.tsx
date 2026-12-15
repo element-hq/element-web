@@ -513,19 +513,15 @@ export default class AppTile extends React.Component<IProps, IState> {
             iframe.allowFullscreen = true;
             iframe.sandbox = sandboxFlags;
             this.iframeParent.appendChild(iframe);
-            // In order to start the widget messaging we need iframe.contentWindow
-            // to exist. Waiting until the next layout gives the browser a chance to
-            // initialize it.
-            requestAnimationFrame(() => {
-                // Handle the race condition (seen in strict mode) where the element is
-                // added and then removed from the DOM before we enter this callback
-                if (iframe.parentElement === null) return;
-                try {
-                    this.messaging?.start(iframe);
-                } catch (e) {
-                    logger.error("Failed to start widget", e);
-                }
-            });
+            // Start the messaging straight away, while the widget's page is still loading: a
+            // message the widget sends before we listen (such as content_loaded) is lost, and
+            // the widget would stay hidden behind the loading screen. The iframe gets its
+            // contentWindow as soon as it is attached to the document.
+            try {
+                this.messaging.start(iframe);
+            } catch (e) {
+                logger.error("Failed to start widget", e);
+            }
         }
     };
 

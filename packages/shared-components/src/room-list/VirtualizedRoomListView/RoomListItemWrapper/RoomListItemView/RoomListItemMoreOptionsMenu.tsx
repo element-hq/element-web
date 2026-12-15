@@ -162,6 +162,7 @@ export function MoreOptionContent({ vm }: MoreOptionContentProps): JSX.Element {
                                 onSelect={() => vm.onToggleSection(section.tag)}
                                 onClick={(evt) => evt.stopPropagation()}
                                 hideChevron={true}
+                                role="menuitemcheckbox"
                                 aria-checked={section.isSelected}
                             >
                                 {section.isSelected && (

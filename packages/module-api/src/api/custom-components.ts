@@ -223,6 +223,24 @@ export type CustomComposerPreviewComponentProps = {
 export type CustomComposerPreviewRenderFunction = ExtendablePropsRenderFunction<CustomComposerPreviewComponentProps>;
 
 /**
+ * Properties for a user name decoration.
+ * @alpha Subject to change.
+ */
+export type CustomUserNameDecorationProps = {
+    /**
+     * The Matrix ID of the user whose name is displayed.
+     */
+    userId: string;
+};
+
+/**
+ * Function used to render a decoration next to a user's name.
+ * Return null to render nothing.
+ * @alpha Subject to change.
+ */
+export type CustomUserNameDecorationRenderFunction = (props: CustomUserNameDecorationProps) => JSX.Element | null;
+
+/**
  * API for inserting custom components into Element.
  * @alpha Subject to change.
  */
@@ -314,4 +332,19 @@ export interface CustomComponentsApi {
         filterFn: (composerText: string, roomId: string) => boolean,
         renderer: CustomComposerPreviewRenderFunction,
     ): void;
+
+    /**
+     * Register a renderer for a decoration shown next to a user's name, in the timeline and in the member list.
+     *
+     * The render function should return a rendered component, or null to render nothing.
+     *
+     * @param renderer - The render function for the decoration.
+     * @example
+     * ```
+     *  customComponents.registerUserNameDecoration(({ userId }) => {
+     *      return userId.startsWith("@bot-") ? <YourBotBadge /> : null;
+     *  });
+     * ```
+     */
+    registerUserNameDecoration(renderer: CustomUserNameDecorationRenderFunction): void;
 }

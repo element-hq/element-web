@@ -6,7 +6,6 @@
  */
 
 import React from "react";
-import { composeStories } from "@storybook/react-vite";
 import { render, screen } from "@test-utils";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
@@ -19,33 +18,31 @@ import {
     type ThreadSummaryViewModel,
     type ThreadSummaryViewSnapshot,
 } from "./ThreadSummaryView";
-import * as stories from "./ThreadSummary.stories";
-
-const { Default, Narrow, WithNotification, DecryptionFailure, Hidden } = composeStories(stories);
+import { Default, Narrow, WithNotification, DecryptionFailure, Hidden } from "./ThreadSummary.stories";
 
 describe("ThreadSummaryView", () => {
     it("renders the default thread summary", () => {
-        const { container } = render(<Default />);
+        const { container } = render(<Default.Component />);
         expect(container).toMatchSnapshot();
     });
 
     it("renders the narrow thread summary", () => {
-        const { container } = render(<Narrow />);
+        const { container } = render(<Narrow.Component />);
         expect(container).toMatchSnapshot();
     });
 
     it("renders a notification indicator", () => {
-        const { container } = render(<WithNotification />);
+        const { container } = render(<WithNotification.Component />);
         expect(container).toMatchSnapshot();
     });
 
     it("renders a decryption failure preview", () => {
-        const { container } = render(<DecryptionFailure />);
+        const { container } = render(<DecryptionFailure.Component />);
         expect(container).toMatchSnapshot();
     });
 
     it("does not render when hidden", () => {
-        render(<Hidden />);
+        render(<Hidden.Component />);
         expect(screen.queryByRole("button", { name: "Open thread" })).not.toBeInTheDocument();
     });
 

@@ -41,6 +41,9 @@ test.describe("Encryption tab with dehydration enabled", () => {
             await dialog.getByRole("button", { name: "Verify this device" }).click();
             await util.verifyDevice(recoveryKey);
 
+            // Prevent flakiness by scrolling to top of the tab
+            await content.getByRole("heading", { name: "Key storage" }).scrollIntoViewIfNeeded();
+
             // Then we can see the Offline device section and it says 'Active'
             await content
                 .getByRole("heading", { name: "Offline device\nActive", exact: true })
@@ -60,6 +63,9 @@ test.describe("Encryption tab with dehydration enabled", () => {
                 // (And our device is verified)
                 await dialog.getByRole("button", { name: "Verify this device" }).click();
                 await util.verifyDevice(recoveryKey);
+
+                // Prevent flakiness by scrolling to top of the tab
+                await dialog.getByRole("heading", { name: "Key storage" }).scrollIntoViewIfNeeded();
 
                 // Sanity: we have a dehydrated device
                 const content = util.getEncryptionTabContent();

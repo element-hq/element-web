@@ -22,7 +22,6 @@
         "add": "Dodaj",
         "add_existing_room": "Dodaj postojeću sobu",
         "apply": "Primijeni",
-        "approve": "Odobri",
         "ask_to_join": "Zatraži pridruživanje",
         "back": "Natrag",
         "call": "Poziv",
@@ -1851,7 +1850,6 @@
     "powered_by_matrix": "Pokreće Matrix",
     "presence": {
         "away": "Odsutan/na",
-        "busy": "Zauzeto",
         "idle": "U mirovanju",
         "idle_for": "U mirovanju %(duration)s",
         "offline": "Izvan mreže",
@@ -1901,8 +1899,6 @@
         "count_of_successfully_restored_keys": "Uspješno je obnovljeno %(sessionCount)s ključeva",
         "enter_key_description": "Pristupite povijesti zaštićenih poruka i postavite zaštićene poruke tako da unesete ključ za oporavak.",
         "enter_key_title": "Unesi ključ za oporavak",
-        "incorrect_security_phrase_dialog": "Sigurnosna kopija nije se mogla dešifrirati ovim sigurnosnim izrazom: provjerite jeste li unijeli ispravan sigurnosni izraz.",
-        "incorrect_security_phrase_title": "Netočan sigurnosni izraz",
         "key_backup_warning": "<b>Upozorenje</b>: sigurnosnu kopiju ključa trebali biste postaviti samo s pouzdanog računala.",
         "key_fetch_in_progress": "Dohvaćanje ključeva s poslužitelja…",
         "key_forgotten_text": "Ako ste zaboravili ključ za oporavak, možete <button>postaviti nove mogućnosti oporavka</button>",
@@ -1912,8 +1908,6 @@
         "load_error_content": "Nije moguće učitati status sigurnosne kopije",
         "load_keys_progress": "%(completed)s od %(total)s obnovljenih ključeva",
         "no_backup_error": "Nije pronađena sigurnosna kopija!",
-        "recovery_key_mismatch_description": "Sigurnosna kopija nije se mogla dešifrirati ovim ključem za oporavak: provjerite jeste li unijeli ispravan ključ za oporavak.",
-        "recovery_key_mismatch_title": "Neusklađenost ključa za oporavak",
         "restore_failed_error": "Nije moguće vratiti sigurnosnu kopiju"
     },
     "right_panel": {
@@ -3191,7 +3185,6 @@
         "view": "Pregledava sobu s navedenom adresom",
         "whois": "Prikazuje informacije o korisniku"
     },
-    "sliding_sync_legacy_no_longer_supported": "Naslijeđeni sliding sync više nije podržan: ponovno se prijavite kako biste omogućili novu sliding sync oznaku",
     "space": {
         "add_existing_room_space": {
             "create": "Želite li umjesto toga dodati novu sobu?",
@@ -4148,9 +4141,6 @@
     "widget": {
         "added_by": "Widget je dodao/la",
         "capabilities_dialog": {
-            "content_starting_text": "Ovaj widget želi:",
-            "decline_all_permission": "Odbij sve",
-            "remember_Selection": "Upamti moj odabir za ovaj widget",
             "title": "Odobri dopuštenja widgeta"
         },
         "capability": {

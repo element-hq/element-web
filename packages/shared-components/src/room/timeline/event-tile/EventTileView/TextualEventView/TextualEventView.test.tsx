@@ -5,23 +5,20 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
-import { composeStories } from "@storybook/react-vite";
 import { render } from "@test-utils";
 import React from "react";
 import { describe, it, expect } from "vitest";
 
-import * as stories from "./TextualEventView.stories.tsx";
-
-const { Default, WithLink } = composeStories(stories);
+import { Default, WithLink } from "./TextualEventView.stories.tsx";
 
 describe("TextualEventView", () => {
     it("renders a textual event", () => {
-        const { container } = render(<Default />);
+        const { container } = render(<Default.Component />);
         expect(container).toMatchSnapshot();
     });
 
     it("renders a textual event with link", () => {
-        const { container } = render(<WithLink />);
+        const { container } = render(<WithLink.Component />);
         expect(container).toMatchSnapshot();
     });
 });

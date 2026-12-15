@@ -17,6 +17,7 @@ import {
     Preset,
     RoomType,
     JoinRule,
+    EventType,
     RoomVersionStability,
 } from "matrix-js-sdk/src/matrix";
 import { type CryptoApi } from "matrix-js-sdk/src/crypto-api";
@@ -37,6 +38,7 @@ import { ElementCallMemberEventType } from "./call-types";
 import DMRoomMap from "./utils/DMRoomMap";
 import { PreferredRoomVersions } from "./utils/PreferredRoomVersions";
 import SdkConfig from "./SdkConfig";
+import { PosthogAnalytics } from "./PosthogAnalytics";
 
 /**
  * This should be the same as
@@ -282,6 +284,53 @@ describe("createRoom", () => {
         );
     });
 
+    describe("analytics", () => {
+        beforeEach(() => {
+            vi.spyOn(PosthogAnalytics.instance, "trackEvent").mockImplementation(() => {});
+        });
+
+        it.each([
+            {
+                name: "public room",
+                getOpts: () => ({ createOpts: { preset: Preset.PublicChat } }),
+                isDM: false,
+                joinRule: "Public",
+            },
+            {
+                name: "private room",
+                getOpts: () => ({ createOpts: { preset: Preset.PrivateChat } }),
+                isDM: false,
+                joinRule: "Invite",
+            },
+            { name: "DM", getOpts: () => ({ dmUserId: "@bob:example.org" }), isDM: true, joinRule: "Invite" },
+            { name: "knock room", getOpts: () => ({ joinRule: JoinRule.Knock }), isDM: false, joinRule: "Knock" },
+            {
+                name: "restricted room outside a space",
+                getOpts: () => ({ joinRule: JoinRule.Restricted }),
+                isDM: false,
+                joinRule: "Invite",
+            },
+            {
+                name: "restricted room in a space",
+                getOpts: () => ({ joinRule: JoinRule.Restricted, parentSpace: mkRoom(client, "!parent") }),
+                isDM: false,
+                joinRule: "Restricted",
+            },
+        ])("tracks a created $name", async ({ getOpts, isDM, joinRule }) => {
+            await createRoom(client, getOpts());
+            expect(PosthogAnalytics.instance.trackEvent).toHaveBeenCalledWith({
+                eventName: "CreatedRoom",
+                isDM,
+                joinRule,
+            });
+        });
+
+        it("does not track spaces", async () => {
+            await createRoom(client, { roomType: RoomType.Space });
+            expect(PosthogAnalytics.instance.trackEvent).not.toHaveBeenCalled();
+        });
+    });
+
     describe("room versions", () => {
         afterEach(() => {
             vi.clearAllMocks();
@@ -334,6 +383,52 @@ describe("createRoom", () => {
             expect(client.createRoom).toHaveBeenCalledWith(
                 expect.objectContaining({
                     room_version: PreferredRoomVersions.RestrictedRooms,
+                }),
+            );
+        });
+        it("should use the correct room version and allow list for knock_restricted join rules", async () => {
+            client.getCapabilities.mockResolvedValue({
+                "m.room_versions": {
+                    default: "9",
+                    available: {
+                        [PreferredRoomVersions.KnockRestrictedRooms]: RoomVersionStability.Stable,
+                        "9": RoomVersionStability.Stable,
+                    },
+                },
+            });
+            await createRoom(client, { parentSpace: mkRoom(client, "!parent"), joinRule: JoinRule.KnockRestricted });
+            expect(client.createRoom).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    room_version: PreferredRoomVersions.KnockRestrictedRooms,
+                    initial_state: expect.arrayContaining([
+                        expect.objectContaining({
+                            type: EventType.RoomJoinRules,
+                            content: {
+                                join_rule: JoinRule.KnockRestricted,
+                                allow: [{ type: "m.room_membership", room_id: "!parent" }],
+                            },
+                        }),
+                    ]),
+                }),
+            );
+            // only one join rules event: the plain join rule block must skip knock_restricted
+            const { initial_state: initialState } = client.createRoom.mock.calls[0][0];
+            expect(initialState!.filter((e) => e.type === EventType.RoomJoinRules)).toHaveLength(1);
+        });
+        it("should use the default room version for knock_restricted join rules when default supports it", async () => {
+            client.getCapabilities.mockResolvedValue({
+                "m.room_versions": {
+                    default: "12",
+                    available: {
+                        [PreferredRoomVersions.KnockRestrictedRooms]: RoomVersionStability.Stable,
+                        "12": RoomVersionStability.Stable,
+                    },
+                },
+            });
+            await createRoom(client, { parentSpace: mkRoom(client, "!parent"), joinRule: JoinRule.KnockRestricted });
+            expect(client.createRoom).toHaveBeenCalledWith(
+                expect.not.objectContaining({
+                    room_version: expect.anything(),
                 }),
             );
         });

@@ -77,8 +77,8 @@ test.describe("Encryption tab", () => {
                 await dialog.getByRole("button", { name: "Verify this device" }).click();
                 await util.verifyDevice(recoveryKey);
 
-                // (Scroll to top to prevent flakes we have seen on some runs)
-                await content.evaluate((t) => (t.scrollTop = 0));
+                // Prevent flakiness by scrolling to top of the tab
+                await content.getByRole("heading", { name: "Key storage" }).scrollIntoViewIfNeeded();
 
                 // Then we can see the Offline device section but it's not available
                 await content

@@ -104,6 +104,7 @@ export interface ClientApi {
     accountData: AccountDataApi;
     // @alpha
     readonly creationManagement: ClientCreationManagementApi;
+    getClientRequestApi(permittedOrigins: Set<string>): ClientRequestApi;
     getRoom: (id: string) => Room | null;
     // @alpha
     readonly toDevice: ToDeviceApi;
@@ -115,6 +116,11 @@ export interface ClientCreationManagementApi {
     // @deprecated
     setUserVerificationCaCertsPem(pem: string | null): void;
     setX509ClientInitOpts(opts: X509ClientInitOpts): void;
+}
+
+// @public
+export interface ClientRequestApi {
+    doAuthenticatedRequest(resource: URL | string, init?: RequestInit): Promise<Response>;
 }
 
 // @alpha
@@ -169,6 +175,7 @@ export interface CustomComponentsApi {
     registerLoginComponent(renderer: CustomLoginRenderFunction): void;
     registerMessageRenderer(eventTypeOrFilter: string | ((mxEvent: MatrixEvent) => boolean), renderer: CustomMessageRenderFunction, hints?: CustomMessageRenderHints): void;
     registerRoomPreviewBar(renderer: CustomRoomPreviewBarRenderFunction): void;
+    registerUserNameDecoration(renderer: CustomUserNameDecorationRenderFunction): void;
 }
 
 // @alpha
@@ -243,6 +250,14 @@ export type CustomRoomPreviewBarComponentProps = {
 export type CustomRoomPreviewBarRenderFunction = (
 props: CustomRoomPreviewBarComponentProps,
 originalComponent: (props: CustomRoomPreviewBarComponentProps) => JSX.Element) => JSX.Element;
+
+// @alpha
+export type CustomUserNameDecorationProps = {
+    userId: string;
+};
+
+// @alpha
+export type CustomUserNameDecorationRenderFunction = (props: CustomUserNameDecorationProps) => JSX.Element | null;
 
 // @public
 export interface DialogApiExtension {
@@ -591,11 +606,27 @@ export const enum UIComponent {
 
 // @alpha
 export interface UrlPreviewApi {
+    registerPreviewExtensionsHandler(handlerName: string, handler: UrlPreviewExtensionHandler): void;
     registerPreviewHandler(regex: RegExp, handler: UrlPreviewHandler): void;
 }
 
+// @alpha
+export type UrlPreviewExtensionButton = {
+    icon: JSX.Element;
+    onClick: () => void;
+    label: string;
+};
+
 // Warning: (ae-forgotten-export) The symbol "UrlPreview" needs to be exported by the entry point index.d.ts
 //
+// @alpha
+export type UrlPreviewExtensionHandler = (preview: UrlPreview, mxEvent?: MatrixEvent) => Promise<UrlPreviewExtensions | null>;
+
+// @alpha
+export type UrlPreviewExtensions = {
+    buttons?: UrlPreviewExtensionButton[];
+};
+
 // @alpha
 export type UrlPreviewHandler = (url: string, mxEvent?: MatrixEvent) => Promise<UrlPreview | null>;
 
@@ -665,13 +696,9 @@ export interface X509Api {
 
 // @public
 export interface X509ClientInitOpts {
-    signer?: (item: Uint8Array) => Promise<{
-        signature_bytes: Uint8Array;
-        certificate_chain: string;
-        signature_scheme: "RsaPssSha512";
-    }>;
+    signer?: X509SignFn;
     userVerificationCaCertsPem?: string;
-    validity?: () => number;
+    validity?: X509ValidityFn;
 }
 
 // @alpha
@@ -713,6 +740,24 @@ export type X509LoginResult = X509Result<void, X509LoginError>;
 
 // @alpha
 export type X509Result<T, E extends X509IpcError = X509IpcError> = { ok: true; data: T } | { ok: false; error: E };
+
+// @public
+export type X509SignerResult = {
+    signature_bytes: Uint8Array;
+    certificate_chain: string;
+    signature_scheme: "RsaPssSha512";
+};
+
+// @public
+export type X509SignFn = (message: Uint8Array, options: X509SignFnOptions) => Promise<X509SignerResult>;
+
+// @public
+export type X509SignFnOptions = {
+    certMatchesUserId(user_id: string, certificate_pem: string): boolean;
+};
+
+// @public
+export type X509ValidityFn = () => number;
 
 // (No @packageDocumentation comment for this package)
 

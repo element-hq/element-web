@@ -29,7 +29,6 @@ vi.mock("../../../stores/OwnBeaconStore", async () => {
         public readonly beacons = new Map<BeaconIdentifier, Beacon>();
     }
     return {
-        // @ts-ignore
         ...(await vi.importActual("../../../stores/OwnBeaconStore")),
         OwnBeaconStore: {
             instance: new MockOwnBeaconStore() as unknown as OwnBeaconStore,
@@ -84,7 +83,6 @@ describe("<LeftPanelLiveShareWarning />", () => {
         });
 
         beforeEach(() => {
-            // @ts-ignore writing to readonly variable
             vi.mocked(OwnBeaconStore.instance).isMonitoringLiveLocation = true;
             vi.mocked(OwnBeaconStore.instance).getLiveBeaconIdsWithLocationPublishError.mockReturnValue([]);
             vi.mocked(OwnBeaconStore.instance).getLiveBeaconIds.mockReturnValue([
@@ -181,7 +179,6 @@ describe("<LeftPanelLiveShareWarning />", () => {
             expect(container.innerHTML).toBeTruthy();
 
             act(() => {
-                // @ts-ignore writing to readonly variable
                 vi.mocked(OwnBeaconStore.instance).isMonitoringLiveLocation = false;
                 OwnBeaconStore.instance.emit(OwnBeaconStoreEvent.MonitoringLivePosition);
             });

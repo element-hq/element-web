@@ -101,7 +101,6 @@ test.describe("Integration Manager: Kick", () => {
 
         await page.addInitScript(
             ({ token, integrationManagerUrl }) => {
-                window.localStorage.setItem("mx_scalar_token", token);
                 window.localStorage.setItem(`mx_scalar_token_at_${integrationManagerUrl}`, token);
             },
             {

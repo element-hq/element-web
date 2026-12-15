@@ -7,17 +7,14 @@
 
 import React from "react";
 import { render, screen } from "@test-utils";
-import { composeStories } from "@storybook/react-vite";
 import { describe, it, expect, vi } from "vitest";
 import userEvent from "@testing-library/user-event";
 
-import * as stories from "./ElementCallMockView.stories.tsx";
-
-const { Lobby, WithoutClose } = composeStories(stories);
+import { Lobby, WithoutClose } from "./ElementCallMockView.stories.tsx";
 
 describe("ElementCallMockView", () => {
     it("renders the lobby", () => {
-        const { container } = render(<Lobby />);
+        const { container } = render(<Lobby.Component />);
         expect(screen.getByRole("region", { name: "Element Call (mock)" })).toBeInTheDocument();
         expect(screen.getByText("No one is in this call")).toBeInTheDocument();
         expect(screen.getByText(/in lobby/)).toBeInTheDocument();
@@ -29,7 +26,7 @@ describe("ElementCallMockView", () => {
         const toggleJoined = vi.fn(async () => {});
         const toggleAudio = vi.fn(async () => {});
         const close = vi.fn(async () => {});
-        render(<Lobby toggleJoined={toggleJoined} toggleAudio={toggleAudio} close={close} />);
+        render(<Lobby.Component toggleJoined={toggleJoined} toggleAudio={toggleAudio} close={close} />);
 
         await user.click(screen.getByRole("button", { name: "notifyJoined" }));
         expect(toggleJoined).toHaveBeenCalled();
@@ -40,7 +37,7 @@ describe("ElementCallMockView", () => {
     });
 
     it("has no close button when the host offers no close", () => {
-        render(<WithoutClose />);
+        render(<WithoutClose.Component />);
         expect(screen.queryByRole("button", { name: "Close" })).not.toBeInTheDocument();
         expect(screen.getByText(/close: No/)).toBeInTheDocument();
     });

@@ -148,22 +148,28 @@ test.describe("Room Header", () => {
             );
         });
 
-        test("should render a working chat button which opens the timeline on a right panel", async ({
+        test("should open the timeline on a right panel by default and toggle it with the chat button", async ({
             page,
             app,
             user,
         }) => {
             await createVideoRoom(page, app);
 
-            await page.locator(".mx_RoomHeader").getByRole("button", { name: "Chat" }).click();
+            const gels = page
+                .locator(".mx_RightPanel .mx_TimelineCard")
+                .getByText("Sakura created and configured the room.");
+            const chatButton = page.locator(".mx_RoomHeader").getByRole("button", { name: "Chat" });
 
-            // Assert that the call view is still visible
+            // The timeline is open by default, next to the call view
             await expect(page.locator(".mx_CallView")).toBeVisible();
+            await expect(gels).toBeVisible();
 
-            // Assert that GELS is visible
-            await expect(
-                page.locator(".mx_RightPanel .mx_TimelineCard").getByText("Sakura created and configured the room."),
-            ).toBeVisible();
+            await chatButton.click();
+            await expect(gels).not.toBeVisible();
+
+            await chatButton.click();
+            await expect(gels).toBeVisible();
+            await expect(page.locator(".mx_CallView")).toBeVisible();
         });
     });
 });
