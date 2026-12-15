@@ -630,8 +630,8 @@ importers:
         specifier: ^1.0.3
         version: 1.0.3
       matrix-js-sdk:
-        specifier: 45.3.0-rc.1
-        version: 45.3.0-rc.1
+        specifier: 45.3.0
+        version: 45.3.0
       matrix-widget-api:
         specifier: ^1.20.0
         version: 1.20.0
@@ -9677,8 +9677,8 @@ packages:
   matrix-events-sdk@0.0.1:
     resolution: {integrity: sha512-1QEOsXO+bhyCroIe2/A5OwaxHvBm7EsSQ46DEDn8RBIfQwN5HWBpFvyWWR4QY0KHPPnnJdI99wgRiAl7Ad5qaA==}
 
-  matrix-js-sdk@45.3.0-rc.1:
-    resolution: {integrity: sha512-U/dDiuvH09goxg6c5ZnEGK7ZTGhLdMjMGJw+iqkA2jjDv2foQWQFq0+Und3DPDtPJfEMwbav/qVrMC1X91g44w==}
+  matrix-js-sdk@45.3.0:
+    resolution: {integrity: sha512-a8soQwvMQ6qdmCvZhW5iSgNy3ELtCCkdNzm0B8JuwIalGQq0L9kUgDym2GX6JdH2qqnLHZUisgFCxkEOSF5kyA==}
     engines: {node: '>=22.0.0'}
 
   matrix-web-i18n@3.6.0:
@@ -22197,7 +22197,7 @@ snapshots:
 
   matrix-events-sdk@0.0.1: {}
 
-  matrix-js-sdk@45.3.0-rc.1:
+  matrix-js-sdk@45.3.0:
     dependencies:
       '@babel/runtime': 8.0.7
       '@matrix-org/matrix-sdk-crypto-wasm': 19.1.0
