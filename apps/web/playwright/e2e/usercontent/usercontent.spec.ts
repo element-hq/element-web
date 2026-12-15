@@ -14,11 +14,6 @@ import { type ElementAppPage } from "../../pages/ElementAppPage";
  */
 test.describe("Usercontent sandboxes", () => {
     test.describe("with an attachment in a room", () => {
-        // Firefox and WebKit block the service worker (see playwright.config.ts), so the attachment never loads there
-        test.skip(
-            ({ browserName }) => browserName !== "chromium",
-            "needs the service worker to load authenticated media",
-        );
         test.use({ displayName: "Alice" });
 
         /** Uploads a sample file and sends it to a new room as a file message, then opens the room. */

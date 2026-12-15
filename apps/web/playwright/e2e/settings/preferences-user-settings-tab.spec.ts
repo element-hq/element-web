@@ -41,7 +41,7 @@ test.describe("Preferences user settings tab", () => {
         await expect(axe).toHaveNoViolations();
     });
 
-    test("should be able to change the app language", { tag: ["@no-firefox", "@no-webkit"] }, async ({ uut, user }) => {
+    test("should be able to change the app language", async ({ uut, user }) => {
         // Check language and region setting dropdown
         const languageInput = uut.getByRole("button", { name: "Language Dropdown" });
         await languageInput.scrollIntoViewIfNeeded();

@@ -50,9 +50,6 @@ export default defineConfig<{}, WorkerOptions>({
                         "permissions.default.microphone": 1,
                     },
                 },
-                // This is needed to work around an issue between Playwright routes, Firefox, and Service workers
-                // https://github.com/microsoft/playwright/issues/33561#issuecomment-2471642120
-                serviceWorkers: "block",
             },
             ignoreSnapshots: true,
         },
@@ -60,9 +57,6 @@ export default defineConfig<{}, WorkerOptions>({
             name: "WebKit",
             use: {
                 ...devices["Desktop Safari"],
-                // Seemingly WebKit has the same issue as Firefox in Playwright routes not working
-                // https://playwright.dev/docs/network#missing-network-events-and-service-workers
-                serviceWorkers: "block",
             },
             ignoreSnapshots: true,
         },
@@ -86,7 +80,7 @@ export default defineConfig<{}, WorkerOptions>({
     workers: 1,
     retries: process.env.CI ? 2 : 0,
     retryStrategy: "isolated",
-    maxFailures: process.env.CI ? 10 : undefined,
+    // maxFailures: process.env.CI ? 10 : undefined,
     reporter: process.env.CI ? [["blob"], ["github"]] : [["html", { outputFolder: "playwright/html-report" }]],
     snapshotDir: "playwright/snapshots",
     // When running the browser in docker, set the platform to `linux` as that is the platform where the browser is running

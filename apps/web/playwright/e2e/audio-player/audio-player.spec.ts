@@ -26,7 +26,7 @@ const clickButtonReply = async (tile: Locator) => {
     await expect(tile.page().getByText("Replying", { exact: true })).toBeVisible();
 };
 
-test.describe("Audio player", { tag: ["@no-firefox", "@no-webkit"] }, () => {
+test.describe("Audio player", () => {
     test.slow();
     test.use({
         displayName: "Hanako",

@@ -12,7 +12,7 @@ import { expect, test } from ".";
 import { CommandOrControl } from "../../utils";
 import { getRoomList, getRoomOptionsMenu } from "../../left-panel/room-list-panel/utils";
 
-test.describe("Threads Activity Centre", { tag: "@no-firefox" }, () => {
+test.describe("Threads Activity Centre", () => {
     test.use({
         displayName: "Alice",
         botCreateOpts: { displayName: "Other User" },

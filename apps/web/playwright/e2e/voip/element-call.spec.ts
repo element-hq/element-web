@@ -920,7 +920,7 @@ test.describe("Element Call", () => {
         });
     });
 
-    test.describe("Document Picture-in-Picture (React component)", { tag: ["@no-firefox", "@no-webkit"] }, () => {
+    test.describe("Document Picture-in-Picture (React component)", () => {
         test.use({
             room: async ({ app, bot }, use) => {
                 const roomId = await app.client.createRoom({
@@ -1054,7 +1054,7 @@ test.describe("Element Call", () => {
         });
     });
 
-    test.describe("Widget leak bug reproduction", { tag: ["@no-firefox", "@no-webkit"] }, () => {
+    test.describe("Widget leak bug reproduction", () => {
         test.use({
             config: {
                 features: {

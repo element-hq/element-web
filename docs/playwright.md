@@ -404,11 +404,10 @@ Test tags categorize tests for efficient subset execution.
 
 - **`@no-firefox`**: Tests unsupported in Firefox
     - Automatically skipped in Firefox project
-    - Common reason: Service worker required (disabled in Playwright Firefox for routing)
 
 - **`@no-webkit`**: Tests unsupported in Webkit
     - Automatically skipped in Webkit project
-    - Common reasons: Service worker required, microphone functionality unavailable
+    - Common reason: microphone functionality unavailable
 
 ### Running All Tests in a PR
 
