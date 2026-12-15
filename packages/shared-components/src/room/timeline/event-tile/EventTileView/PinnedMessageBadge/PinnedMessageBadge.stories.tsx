@@ -6,6 +6,7 @@
  */
 
 import preview from "../../../../../../.storybook/preview";
+import React from "react";
 import { PinnedMessageBadge } from "./PinnedMessageBadge";
 
 const meta = preview.meta({
@@ -19,3 +20,15 @@ const meta = preview.meta({
 });
 
 export const Default = meta.story();
+
+/** The event footer is a flex row, so the reactions next to the badge squeeze it when space is short. */
+export const InNarrowFooter = meta.story({
+    decorators: [
+        (Story) => (
+            <div style={{ display: "flex", alignItems: "center", width: "120px" }}>
+                <Story />
+                <span>Reactions that take up the rest of the footer</span>
+            </div>
+        ),
+    ],
+});
