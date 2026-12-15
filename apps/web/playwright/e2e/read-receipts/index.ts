@@ -19,6 +19,7 @@ import { test as base, expect, type Fixtures } from "../../element-web-test";
 import { type Bot } from "../../pages/bot";
 import { type Client } from "../../pages/client";
 import { type ElementAppPage } from "../../pages/ElementAppPage";
+import { waitForEvent } from "../utils";
 
 type RoomRef = { name: string; roomId: string };
 
@@ -389,22 +390,8 @@ class Helpers {
             // Wait for the event to reach the app's client before sending the next one. Tests that send lots
             // of messages in quick succession used to flake, with some events (possibly ones that refer to
             // other events, like replies) never appearing in the timeline.
-            await this.waitForEventInClient(roomId, response.event_id);
+            await waitForEvent(this.app.client, roomId, response.event_id);
         }
-    }
-
-    /**
-     * Wait until the app's client has received the event with the supplied ID.
-     */
-    private async waitForEventInClient(roomId: string, eventId: string) {
-        await expect
-            .poll(() =>
-                this.app.client.evaluate((cli, { roomId, eventId }) => !!cli.getRoom(roomId)?.findEventById(eventId), {
-                    roomId,
-                    eventId,
-                }),
-            )
-            .toBe(true);
     }
 
     /**
@@ -525,11 +512,26 @@ class Helpers {
      * Assert that this room remains read, when it was previously read.
      *
      * This proves something only because the events that could have made it unread have already
-     * reached the app: {@link receiveMessages} waits for each event it sends, {@link saveAndReload}
-     * waits for the first sync, and the room list shows a notification change as soon as the client has it.
+     * reached the app: {@link receiveMessages} waits for each event it sends, and {@link saveAndReload}
+     * waits for the first sync from the server. What is left is for the room list to draw the change,
+     * which it does without delay, so wait for the app to render before looking.
      */
     async assertStillRead(room: RoomRef) {
+        await this.waitForRender();
         await this.assertRead(room);
+    }
+
+    /**
+     * Wait for the app to draw whatever it has already been told to. Two animation frames, as an update
+     * scheduled during the first is drawn by the second.
+     */
+    private async waitForRender() {
+        await this.page.evaluate(
+            () =>
+                new Promise<void>((resolve) => {
+                    requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+                }),
+        );
     }
 
     /**
@@ -619,7 +621,7 @@ class Helpers {
                 await this.page.locator(".mx_RoomHeader").getByLabel("Threads").click();
             }
             await expect(threadPanel).toBeVisible({ timeout: 1000 });
-        }).toPass();
+        }).toPass({ timeout: 10000 });
         await threadPanel.evaluate(($panel) => {
             const $button = $panel.querySelector<HTMLElement>('[data-testid="base-card-back-button"]');
             const title = $panel.querySelector<HTMLElement>(".mx_BaseCard_header_title")?.textContent;
@@ -671,8 +673,9 @@ class Helpers {
         await this.page.reload();
         // Wait for the app to reload
         await expect(this.page.locator(".mx_RoomView")).toBeVisible();
-        // and for its first sync, so that the room list reflects everything the server has sent
-        await expect.poll(() => this.app.client.evaluate((cli) => cli.isInitialSyncComplete())).toBe(true);
+        // and for its first sync from the server, so that the room list reflects everything the server has sent.
+        // The state is "PREPARED" once the saved sync has been loaded, and only "SYNCING" after a real one.
+        await expect.poll(() => this.app.client.evaluate((cli) => cli.getSyncState())).toBe("SYNCING");
     }
 
     /**

@@ -17,15 +17,6 @@ import { ElementAppPage } from "../../pages/ElementAppPage.ts";
 import { masHomeserver } from "../../plugins/homeserver/synapse/masHomeserver.ts";
 
 test.use(masHomeserver);
-
-/**
- * Wait for the client to finish its first sync, so that logging out does not race with the requests
- * the client makes while starting up.
- */
-async function waitForInitialSync(app: ElementAppPage): Promise<void> {
-    await expect.poll(() => app.client.evaluate((cli) => cli.isInitialSyncComplete())).toBe(true);
-}
-
 test.describe("OIDC Native", { tag: ["@no-firefox", "@no-webkit"] }, () => {
     test.slow(); // trace recording takes a while here
 
@@ -115,39 +106,33 @@ test.describe("OIDC Native", { tag: ["@no-firefox", "@no-webkit"] }, () => {
         },
     );
 
-    test(
-        "can log in to an existing MAS account",
-        { tag: "@screenshot" },
-        async ({ page, app, mailpitClient }, testInfo) => {
-            // Register an account with MAS
-            await page.goto("/#/login");
-            await page.getByRole("button", { name: "Continue" }).click();
+    test("can log in to an existing MAS account", { tag: "@screenshot" }, async ({ page, mailpitClient }, testInfo) => {
+        // Register an account with MAS
+        await page.goto("/#/login");
+        await page.getByRole("button", { name: "Continue" }).click();
 
-            const userId = `alice_${testInfo.testId}`;
-            await registerAccountMas(page, mailpitClient, userId, `${userId}@email.com`, "Pa$sW0rD!");
-            await expect(page.getByText("Welcome")).toBeVisible();
+        const userId = `alice_${testInfo.testId}`;
+        await registerAccountMas(page, mailpitClient, userId, `${userId}@email.com`, "Pa$sW0rD!");
+        await expect(page.getByText("Welcome")).toBeVisible();
 
-            // Log out
-            await page.getByRole("button", { name: "User menu" }).click();
-            await expect(page.getByText(userId, { exact: true })).toBeVisible();
+        // Log out
+        await page.getByRole("button", { name: "User menu" }).click();
+        await expect(page.getByText(userId, { exact: true })).toBeVisible();
 
-            // Let the client finish starting up before logging out
-            await waitForInitialSync(app);
-            await page.getByRole("menu", { name: "User menu" }).getByRole("menuitem", { name: "All settings" }).click();
-            await page.getByRole("button", { name: "Remove this device" }).click();
-            await page.getByRole("button", { name: "Remove this device anyway" }).click();
-            await expect(page).toHaveURL(/\/#\/welcome$/);
+        await page.getByRole("menu", { name: "User menu" }).getByRole("menuitem", { name: "All settings" }).click();
+        await page.getByRole("button", { name: "Remove this device" }).click();
+        await page.getByRole("button", { name: "Remove this device anyway" }).click();
+        await expect(page).toHaveURL(/\/#\/welcome$/);
 
-            // Log in again
-            await page.goto("/#/login");
-            await page.getByRole("button", { name: "Continue" }).click();
-            await expect(page.getByText("Continue to Element?")).toBeVisible();
-            await page.getByRole("button", { name: "Continue" }).click();
+        // Log in again
+        await page.goto("/#/login");
+        await page.getByRole("button", { name: "Continue" }).click();
+        await expect(page.getByText("Continue to Element?")).toBeVisible();
+        await page.getByRole("button", { name: "Continue" }).click();
 
-            // We should be in
-            await expect(page.getByText("Confirm your digital identity")).toBeVisible();
-        },
-    );
+        // We should be in
+        await expect(page.getByText("Confirm your digital identity")).toBeVisible();
+    });
 
     test.describe("with force_verification on", () => {
         test.use({
@@ -156,82 +141,74 @@ test.describe("OIDC Native", { tag: ["@no-firefox", "@no-webkit"] }, () => {
             },
         });
 
-        test(
-            "verify dialog cannot be dismissed",
-            { tag: "@screenshot" },
-            async ({ page, app, mailpitClient }, testInfo) => {
-                // Register an account with MAS
-                await page.goto("/#/login");
+        test("verify dialog cannot be dismissed", { tag: "@screenshot" }, async ({ page, mailpitClient }, testInfo) => {
+            // Register an account with MAS
+            await page.goto("/#/login");
+            await page.getByRole("button", { name: "Continue" }).click();
+
+            const userId = `alice_${testInfo.testId}`;
+            await registerAccountMas(page, mailpitClient, userId, `${userId}@email.com`, "Pa$sW0rD!");
+            // richvdh: This takes several seconds to happen on a dev instance
+            await expect(page.getByText("Welcome")).toBeVisible({ timeout: 10000 });
+
+            // Log out
+            await page.getByRole("button", { name: "User menu" }).click();
+            await expect(page.getByText(userId, { exact: true })).toBeVisible();
+            await page.getByRole("menu", { name: "User menu" }).getByRole("menuitem", { name: "All settings" }).click();
+            await page.getByRole("button", { name: "Remove this device" }).click();
+            await page.getByRole("button", { name: "Remove this device anyway" }).click();
+            await expect(page).toHaveURL(/\/#\/welcome$/);
+
+            // Log in again
+            await page.goto("/#/login");
+            await expect(page.getByText("Sign in")).toBeVisible();
+            await page.getByRole("button", { name: "Continue" }).click();
+            await expect(page.getByText("Continue to Element?")).toBeVisible();
+            await page.getByRole("button", { name: "Continue" }).click();
+
+            await test.step("cannot skip", async () => {
+                // We should be being warned that we need to verify (but we can't)
+                // richvdh: Again, Element takes several seconds to load on a dev instance
+                await expect(page.getByText("Confirm your digital identity")).toBeVisible({ timeout: 10000 });
+
+                // And there should be no way to close this prompt
+                await expect(page.getByRole("button", { name: "Skip verification for now" })).not.toBeVisible();
+            });
+
+            // Regression test for https://github.com/element-hq/element-web/issues/35799
+            await test.step("cannot bypass by aborting an identity reset", async () => {
+                // Start an identity reset, then abandon it at the MAS approval prompt
+                await page.getByRole("button", { name: "Can't confirm?" }).click();
                 await page.getByRole("button", { name: "Continue" }).click();
+                await expect(page.getByText("Go to your account to reset your digital identity")).toBeVisible();
+                await page.getByRole("button", { name: "Close dialog" }).click();
 
-                const userId = `alice_${testInfo.testId}`;
-                await registerAccountMas(page, mailpitClient, userId, `${userId}@email.com`, "Pa$sW0rD!");
-                // richvdh: This takes several seconds to happen on a dev instance
-                await expect(page.getByText("Welcome")).toBeVisible({ timeout: 10000 });
+                // We are told the reset failed
+                await expect(page.getByText("Error when resetting encryption")).toBeVisible();
+                await page.getByRole("button", { name: "OK" }).click();
 
-                // Log out
-                await page.getByRole("button", { name: "User menu" }).click();
-                await expect(page.getByText(userId, { exact: true })).toBeVisible();
-                await waitForInitialSync(app);
-                await page
-                    .getByRole("menu", { name: "User menu" })
-                    .getByRole("menuitem", { name: "All settings" })
-                    .click();
-                await page.getByRole("button", { name: "Remove this device" }).click();
-                await page.getByRole("button", { name: "Remove this device anyway" }).click();
-                await expect(page).toHaveURL(/\/#\/welcome$/);
+                // Dismiss the reset dialog by clicking the background. It has no
+                // close button, and the background has no role to locate it by.
+                await page.locator(".mx_Dialog_background").click({ position: { x: 0, y: 0 } });
+                await expect(page.getByRole("button", { name: "Continue" })).not.toBeVisible();
 
-                // Log in again
-                await page.goto("/#/login");
-                await expect(page.getByText("Sign in")).toBeVisible();
-                await page.getByRole("button", { name: "Continue" }).click();
-                await expect(page.getByText("Continue to Element?")).toBeVisible();
-                await page.getByRole("button", { name: "Continue" }).click();
+                // We should still be at the unskippable verify prompt
+                await expect(page.getByText("Confirm your digital identity")).toBeVisible();
+                await expect(page.getByRole("button", { name: "Skip verification for now" })).not.toBeVisible();
 
-                await test.step("cannot skip", async () => {
-                    // We should be being warned that we need to verify (but we can't)
-                    // richvdh: Again, Element takes several seconds to load on a dev instance
-                    await expect(page.getByText("Confirm your digital identity")).toBeVisible({ timeout: 10000 });
-
-                    // And there should be no way to close this prompt
-                    await expect(page.getByRole("button", { name: "Skip verification for now" })).not.toBeVisible();
-                });
-
-                // Regression test for https://github.com/element-hq/element-web/issues/35799
-                await test.step("cannot bypass by aborting an identity reset", async () => {
-                    // Start an identity reset, then abandon it at the MAS approval prompt
-                    await page.getByRole("button", { name: "Can't confirm?" }).click();
-                    await page.getByRole("button", { name: "Continue" }).click();
-                    await expect(page.getByText("Go to your account to reset your digital identity")).toBeVisible();
-                    await page.getByRole("button", { name: "Close dialog" }).click();
-
-                    // We are told the reset failed
-                    await expect(page.getByText("Error when resetting encryption")).toBeVisible();
-                    await page.getByRole("button", { name: "OK" }).click();
-
-                    // Dismiss the reset dialog by clicking the background. It has no
-                    // close button, and the background has no role to locate it by.
-                    await page.locator(".mx_Dialog_background").click({ position: { x: 0, y: 0 } });
-                    await expect(page.getByRole("button", { name: "Continue" })).not.toBeVisible();
-
-                    // We should still be at the unskippable verify prompt
-                    await expect(page.getByText("Confirm your digital identity")).toBeVisible();
-                    await expect(page.getByRole("button", { name: "Skip verification for now" })).not.toBeVisible();
-
-                    // The abandoned reset must not leave us holding a new identity, since
-                    // that makes the device believe it is verified (and breaks crypto horribly).
-                    const crossSigningKeyId = await page.evaluate(() =>
-                        window.mxMatrixClientPeg.get().getCrypto()!.getCrossSigningKeyId(),
-                    );
-                    expect(crossSigningKeyId).toBeNull();
-                });
-            },
-        );
+                // The abandoned reset must not leave us holding a new identity, since
+                // that makes the device believe it is verified (and breaks crypto horribly).
+                const crossSigningKeyId = await page.evaluate(() =>
+                    window.mxMatrixClientPeg.get().getCrypto()!.getCrossSigningKeyId(),
+                );
+                expect(crossSigningKeyId).toBeNull();
+            });
+        });
 
         test(
             "continues to show verification prompt after cancelling device verification",
             { tag: "@screenshot" },
-            async ({ browser, config, homeserver, page, app, mailpitClient }, testInfo) => {
+            async ({ browser, config, homeserver, page, mailpitClient }, testInfo) => {
                 // Register an account with MAS
                 await page.goto("/#/login");
                 await page.getByRole("button", { name: "Continue" }).click();
@@ -256,7 +233,6 @@ test.describe("OIDC Native", { tag: ["@no-firefox", "@no-webkit"] }, () => {
                 // Log out
                 await page.getByRole("button", { name: "User menu" }).click();
                 await expect(page.getByText(userId, { exact: true })).toBeVisible();
-                await waitForInitialSync(app);
                 await page
                     .getByRole("menu", { name: "User menu" })
                     .getByRole("menuitem", { name: "All settings" })

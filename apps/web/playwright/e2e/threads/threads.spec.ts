@@ -351,7 +351,9 @@ test.describe("Threads", () => {
 
             await (await app.openMessageComposerOptions(true)).getByRole("menuitem", { name: "Voice Message" }).click();
             // Record for at least a second before sending
-            await expect(page.locator(".mx_ThreadView").getByText(/^00:(?!00)\d{2}$/)).toBeVisible();
+            await expect(
+                page.locator(".mx_ThreadView .mx_VoiceRecordComposerTile_recording").getByRole("time"),
+            ).toHaveText(/^00:(?!00)\d{2}$/);
             await app.getComposer(true).getByRole("button", { name: "Send voice message" }).click();
             await expect(page.locator(".mx_ThreadView .mx_MVoiceMessageBody")).toHaveCount(1);
         });

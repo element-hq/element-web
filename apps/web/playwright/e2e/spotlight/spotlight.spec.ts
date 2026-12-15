@@ -221,12 +221,9 @@ test.describe("Spotlight", () => {
             await spotlight.search(room3.name);
             await spotlight.dialog.getByRole("button", { name: /^Show:/ }).click();
 
-            // The menu is rendered outside the dialog; each server is a header followed by its "Matrix" option
-            await page
-                .locator(".mx_GenericDropdownMenu_Option--header")
-                .filter({ hasText: otherServer })
-                .locator("xpath=following-sibling::*[@role='menuitemradio'][1]")
-                .click();
+            // The menu is rendered outside the dialog. Each server offers a "Matrix" option: ours is the selected
+            // one, so the other server's is the one which is not.
+            await page.getByRole("menuitemradio", { name: "Matrix", checked: false }).click();
 
             const resultLocator = spotlight.results;
             await expect(resultLocator).toHaveCount(1);

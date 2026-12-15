@@ -14,6 +14,7 @@ import { type Bot } from "../../../pages/bot";
 import { type Client } from "../../../pages/client";
 import { type ElementAppPage } from "../../../pages/ElementAppPage";
 import { type Credentials } from "../../../plugins/homeserver";
+import { waitForEvent } from "../../utils";
 
 type RoomRef = { name: string; roomId: string };
 
@@ -196,18 +197,7 @@ export class Helpers {
             // Wait for the event to reach the app's timeline before sending the next one. Without this, some
             // tests that send lots of messages flake: events that refer to other events (e.g. replies) can be
             // lost if they arrive before the event they refer to has been processed.
-            const eventId = response.event_id;
-            await expect
-                .poll(() =>
-                    this.app.client.evaluate(
-                        (cli, { roomId, eventId }) => !!cli.getRoom(roomId)?.findEventById(eventId),
-                        {
-                            roomId,
-                            eventId,
-                        },
-                    ),
-                )
-                .toBe(true);
+            await waitForEvent(this.app.client, roomId, response.event_id);
         }
     }
 

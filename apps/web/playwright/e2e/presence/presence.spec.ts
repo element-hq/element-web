@@ -28,7 +28,10 @@ test.describe("Presence tests", () => {
             await page.route(
                 `**/sync*`,
                 async (route) => {
-                    const response = await route.fetch();
+                    // Ask the server to answer at once, rather than holding the request until something happens
+                    const url = new URL(route.request().url());
+                    url.searchParams.set("timeout", "0");
+                    const response = await route.fetch({ url: url.toString() });
                     await route.fulfill({
                         json: {
                             ...(await response.json()),
@@ -51,13 +54,10 @@ test.describe("Presence tests", () => {
                 { times: 1 },
             );
 
-            // The sync request already in flight when the route was added is not intercepted, and the intercepted one
-            // is a long poll which only returns when something happens. Keep creating rooms until the modified
-            // response has been delivered rather than assuming a single room is enough to trigger it.
-            await expect(async () => {
-                await app.client.createRoom({});
-                expect(presenceDelivered).toBe(true);
-            }).toPass();
+            // The sync request already in flight when the route was added is not intercepted, and only returns when
+            // something happens. Creating a room ends it, and the client's next request is the intercepted one.
+            await app.client.createRoom({});
+            await expect.poll(() => presenceDelivered).toBe(true);
 
             const memberlist = await app.toggleMemberlistPanel();
             await memberlist.locator(".mx_MemberTileView").filter({ hasText: "Bob" }).click();
