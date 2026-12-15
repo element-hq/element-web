@@ -115,6 +115,7 @@ export class MessageComposerUrlPreviewViewModel extends BaseViewModel<
             content: props.content ?? "",
             contentLinks: linksIn(props.content ?? ""),
             isModified: false,
+            showAllPreviews: false,
         });
         this.urlPreviewVisible = props.visible;
         this.fetcher = new UrlPreviewFetcher(props.client, Date.now(), props.showTooltips, props.moduleUrlPreviewApi);
@@ -190,6 +191,7 @@ export class MessageComposerUrlPreviewViewModel extends BaseViewModel<
                 content,
                 contentLinks: newLinks,
                 isModified: this.snapshot.current.isModified,
+                showAllPreviews: this.snapshot.current.showAllPreviews,
             });
             return;
         }
@@ -218,7 +220,13 @@ export class MessageComposerUrlPreviewViewModel extends BaseViewModel<
             return this.previewCache.get(link)!;
         });
 
-        this.snapshot.set({ entries, content, contentLinks: newLinks, isModified: true });
+        this.snapshot.set({
+            entries,
+            content,
+            contentLinks: newLinks,
+            isModified: true,
+            showAllPreviews: this.snapshot.current.showAllPreviews,
+        });
     }
 
     /**
@@ -257,6 +265,7 @@ export class MessageComposerUrlPreviewViewModel extends BaseViewModel<
                 entry.matched_url === updatedEntry.matched_url ? updatedEntry : entry,
             ),
             isModified: snapshot.isModified,
+            showAllPreviews: snapshot.showAllPreviews,
         });
     }
 
@@ -298,6 +307,8 @@ export class MessageComposerUrlPreviewViewModel extends BaseViewModel<
             this.previewCache.clear();
             this.encryptedImageCache.clear();
             this.computeSnapshotDebounced.cancel();
+            // A new message starts with its previews limited again
+            this.snapshot.merge({ showAllPreviews: false });
             return this.computeSnapshot("");
         }
 
@@ -342,7 +353,15 @@ export class MessageComposerUrlPreviewViewModel extends BaseViewModel<
             contentLinks: snapshot.contentLinks,
             entries: snapshot.entries.filter((entry) => entry.include),
             isModified: true,
+            showAllPreviews: snapshot.showAllPreviews,
         });
+    };
+
+    /**
+     * Show every preview card, or go back to showing only the first few.
+     */
+    public readonly togglePreviewLimit = (): void => {
+        this.snapshot.merge({ showAllPreviews: !this.snapshot.current.showAllPreviews });
     };
 
     /**

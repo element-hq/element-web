@@ -226,11 +226,6 @@ const DEFAULT_FAVICON_SIZE = 144;
 // supports colour, font and basic positioning parameters.
 // Based upon https://github.com/ejci/favico.js/blob/master/favico.js [MIT license]
 export default class Favicon extends IconRenderer {
-    private readonly browser = {
-        ff: typeof window.InstallTrigger !== "undefined",
-        opera: !!window.opera || navigator.userAgent.includes("Opera"),
-    };
-
     private icons: HTMLLinkElement[];
 
     private isReady = false;
@@ -278,22 +273,9 @@ export default class Favicon extends IconRenderer {
     }
 
     private setIconSrc(url: string): void {
-        // if is attached to fav icon
-        if (this.browser.ff || this.browser.opera) {
-            // for FF we need to "recreate" element, attach to dom and remove old <link>
-            const old = this.icons[this.icons.length - 1];
-            const newIcon = window.document.createElement("link");
-            this.icons = [newIcon];
-            newIcon.setAttribute("rel", "icon");
-            newIcon.setAttribute("type", "image/png");
-            window.document.getElementsByTagName("head")[0].appendChild(newIcon);
-            newIcon.setAttribute("href", url);
-            old.parentNode?.removeChild(old);
-        } else {
-            this.icons.forEach((icon) => {
-                icon.setAttribute("href", url);
-            });
-        }
+        this.icons.forEach((icon) => {
+            icon.setAttribute("href", url);
+        });
     }
 
     public badge(content: number | string, opts?: Partial<IParams>): void {

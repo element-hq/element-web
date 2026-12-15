@@ -19,14 +19,4 @@ declare module "vitest" {
     }
 }
 
-declare global {
-    // `favicon.ts` browser-sniffs these. Declared here rather than pulling in
-    // src/@types/global.d.ts, which would drag most of the app into this program —
-    // and with it the happy-dom tests, which would then see the browser matchers.
-    interface Window {
-        InstallTrigger?: unknown;
-        opera?: unknown;
-    }
-}
-
 export {};

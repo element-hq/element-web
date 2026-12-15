@@ -10,6 +10,7 @@ import SettingController from "./SettingController";
 import { type SettingLevel } from "../SettingLevel";
 import { type SettingKey, type Settings } from "../Settings.tsx";
 import PlatformPeg from "../../PlatformPeg.ts";
+import { _t } from "../../languageHandler";
 
 /**
  * Enforces that a boolean setting cannot be enabled if the incompatible setting
@@ -26,7 +27,8 @@ export default class IncompatibleController<
         private incompatibleValue:
             | Settings[WatchedSetting]["default"]
             | ((v: Settings[WatchedSetting]["default"]) => boolean) = true,
-        private readonly disabledMessage?: string,
+        /** Translated when shown, as the settings are defined before the translations are loaded. */
+        private readonly disabledMessage?: TranslationKey,
         private readonly forceReload = false,
     ) {
         super();
@@ -46,7 +48,7 @@ export default class IncompatibleController<
 
     public get settingDisabled(): boolean | string {
         if (this.incompatibleSetting) {
-            return this.disabledMessage ?? true;
+            return this.disabledMessage ? _t(this.disabledMessage) : true;
         }
         return false;
     }

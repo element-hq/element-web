@@ -1,0 +1,22 @@
+diff --git a/dist/vis_annotation-DXwfJMo2.mjs b/dist/vis_annotation-DXwfJMo2.mjs
+index 4d326732c41da2db6cea3c75d2427566bdf49835..e5a3802f5ae8d1de9ee0c7f239e76bf6ddc24035 100644
+--- a/dist/vis_annotation-DXwfJMo2.mjs
++++ b/dist/vis_annotation-DXwfJMo2.mjs
+@@ -22,7 +22,7 @@ function toMatchImageSnapshot$1(options) {
+ 	/* v8 ignore start: stub as success when not in a test (e.g. in a story) */
+ 	if (!test) return Promise.resolve();
+ 	/* v8 ignore end */
+-	return matchPageImageSnapshotAction(commands, toTaskId(test), options);
++	return matchPageImageSnapshotAction(commands, toTaskId(test), options, test);
+ }
+ 
+ // src/client/vitest_proxy.ts
+@@ -100,7 +100,7 @@ function toMatchImageSnapshot(subject, options) {
+ 	/* v8 ignore start: stub as success when not in a test (e.g. in a story) */
+ 	if (!test) return Promise.resolve(success);
+ 	/* v8 ignore end */
+-	return matchImageSnapshotAction(commands, toTaskId(test), subject, options).then(() => success);
++	return matchImageSnapshotAction(commands, toTaskId(test), subject, options, test).then(() => success);
+ }
+ 
+ // src/client/storybook/tags.ts

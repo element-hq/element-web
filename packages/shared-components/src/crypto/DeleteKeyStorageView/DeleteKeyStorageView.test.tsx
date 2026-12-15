@@ -6,20 +6,17 @@
  */
 
 import { render, screen } from "@test-utils";
-import { composeStories } from "@storybook/react-vite";
 import React from "react";
 import userEvent from "@testing-library/user-event";
 import { describe, it, vi, afterEach, expect } from "vitest";
 
-import * as stories from "./DeleteKeyStorageView.stories";
+import { Default, Busy, Failed } from "./DeleteKeyStorageView.stories";
 import {
     DeleteKeyStorageView,
     type DeleteKeyStorageViewActions,
     type DeleteKeyStorageViewSnapshot,
 } from "./DeleteKeyStorageView";
 import { MockViewModel } from "../../core/viewmodel/MockViewModel";
-
-const { Default, Busy, Failed } = composeStories(stories);
 
 describe("DeleteKeyStorageView", () => {
     afterEach(() => {
@@ -28,17 +25,17 @@ describe("DeleteKeyStorageView", () => {
 
     describe("Storybook snapshots", () => {
         it("renders the default state", () => {
-            const { container } = render(<Default />);
+            const { container } = render(<Default.Component />);
             expect(container).toMatchSnapshot();
         });
 
         it("renders the busy state", () => {
-            const { container } = render(<Busy />);
+            const { container } = render(<Busy.Component />);
             expect(container).toMatchSnapshot();
         });
 
         it("renders the failed state", () => {
-            const { container } = render(<Failed />);
+            const { container } = render(<Failed.Component />);
             expect(container).toMatchSnapshot();
         });
     });
