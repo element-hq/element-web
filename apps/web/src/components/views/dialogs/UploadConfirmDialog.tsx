@@ -8,6 +8,7 @@ Please see LICENSE files in the repository root for full details.
 */
 
 import React, { useCallback, useState, type JSX } from "react";
+import { Text } from "@vector-im/compound-web";
 
 import { _t } from "../../../languageHandler";
 import BaseDialog from "./BaseDialog";
@@ -51,8 +52,15 @@ function formatIsPreviewable(mimetype: string): boolean {
 
 /**
  * objectUrl should only be undefined if mimetype is text
+ *
+ * @param onError - called if the media can't be loaded for the preview.
  */
-function computePreviewContent(mimeType: string, fileName: string, objectUrl?: string): MediaPreviewGroupEntryContent {
+function computePreviewContent(
+    mimeType: string,
+    fileName: string,
+    objectUrl: string | undefined,
+    onError: () => void,
+): MediaPreviewGroupEntryContent {
     if (objectUrl === undefined)
         return {
             type: "text",
@@ -65,17 +73,20 @@ function computePreviewContent(mimeType: string, fileName: string, objectUrl?: s
                 imageSize: "full",
                 image: objectUrl,
                 imageAlt: fileName,
+                imageOnError: onError,
             };
         case "video":
             return {
                 type: "video",
                 videoSize: "full",
                 video: objectUrl,
+                videoOnError: onError,
             };
         case "audio":
             return {
                 type: "audio",
                 audio: objectUrl,
+                audioOnError: onError,
             };
         default:
             return {
@@ -87,9 +98,11 @@ function computePreviewContent(mimeType: string, fileName: string, objectUrl?: s
 /**
  * Owns the object URL used for the preview so that its lifetime is tied to the lifetime of the
  * view-model: it is revoked when the view-model is disposed, i.e. when the dialog unmounts.
+ *
+ * `onPreviewError` is called if the file is media which the preview could not load.
  */
 class UploadPreviewViewModel extends MediaPreviewGroupViewModel {
-    public constructor(file: File) {
+    public constructor(file: File, onPreviewError: () => void) {
         const mimeType = file.type;
         const objectUrl = formatIsPreviewable(mimeType) ? URL.createObjectURL(file) : undefined;
 
@@ -98,7 +111,7 @@ class UploadPreviewViewModel extends MediaPreviewGroupViewModel {
             header: file.name,
             body: fileSize(file.size),
             ...attachmentIcon(mimeType),
-            ...computePreviewContent(mimeType, file.name, objectUrl),
+            ...computePreviewContent(mimeType, file.name, objectUrl, onPreviewError),
         };
 
         super({ entries: [preview] });
@@ -113,7 +126,10 @@ export default function UploadConfirmDialog({
     totalFiles = 1,
     onFinished,
 }: IProps): JSX.Element {
-    const vm = useCreateAutoDisposedViewModel(() => new UploadPreviewViewModel(file));
+    // A media file the browser can't load is sent as a plain file. The preview just disappears in that case,
+    // so tell the user before they send it.
+    const [previewFailed, setPreviewFailed] = useState(false);
+    const vm = useCreateAutoDisposedViewModel(() => new UploadPreviewViewModel(file, () => setPreviewFailed(true)));
     const offerMetadataChoice = useFeatureEnabled("feature_strip_upload_metadata") && canStripFileMetadata(file.type);
     const [stripMetadata, setStripMetadata] = useState(true);
 
@@ -162,6 +178,11 @@ export default function UploadConfirmDialog({
                         <MediaPreviewGroupPreview vm={vm} />
                     </div>
                 </div>
+                {previewFailed && (
+                    <Text as="p" size="sm" role="status" className="mx_UploadConfirmDialog_previewFailed">
+                        {_t("upload_file|preview_failed")}
+                    </Text>
+                )}
                 {offerMetadataChoice && (
                     <StyledCheckbox
                         className="mx_UploadConfirmDialog_stripMetadata"

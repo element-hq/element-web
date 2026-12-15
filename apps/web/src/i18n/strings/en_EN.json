@@ -3849,6 +3849,7 @@
         "error_some_files_too_large": "Some files are <b>too large</b> to be uploaded. The file size limit is %(limit)s.",
         "error_title": "Upload Error",
         "not_image": "The file you have chosen is not a valid image file.",
+        "preview_failed": "This file can't be previewed. It may be damaged or in a format this browser doesn't support, so it will be sent as a file attachment.",
         "strip_metadata": "Remove location and other metadata",
         "title": "Upload files",
         "title_progress": "Upload files (%(current)s of %(total)s)",
