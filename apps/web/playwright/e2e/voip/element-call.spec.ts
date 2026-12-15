@@ -676,6 +676,12 @@ test.describe("Element Call", () => {
                 "should show the header buttons for taking the call out of the room view",
                 { tag: "@screenshot" },
                 async ({ page, user, room, app }) => {
+                    // The React embedding's header button opens the browser's picture-in-picture window
+                    test.skip(
+                        embedding === "react" && !(await page.evaluate(() => "documentPictureInPicture" in window)),
+                        "This browser has no Document Picture-in-Picture API",
+                    );
+
                     await app.viewRoomById(room.roomId);
                     await expect(page.getByText("Bob and one other were invited and joined")).toBeVisible();
                     const header = page.locator(".mx_RoomHeader");

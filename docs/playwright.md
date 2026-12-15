@@ -416,6 +416,9 @@ WebKit runs with service workers blocked, because Playwright cannot mock the req
 controls there. A test which needs the service worker to load authenticated media, and mocks nothing, can turn it back
 on with `test.use({ serviceWorkers: "allow" })`.
 
+Without a service worker Element shows a "Failed to load service worker" toast. The `page` fixture dismisses it, but
+a page the test opens itself (for example with `createNewInstance`) needs `dismissServiceWorkerToast(page)`.
+
 ### Running All Tests in a PR
 
 Add the `X-Run-All-Tests` label to your pull request to run all tests, including `@mergequeue` tests.

@@ -5,7 +5,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
-import { createNewInstance, rejectToast } from "@element-hq/element-web-playwright-common";
+import { createNewInstance, dismissServiceWorkerToast, rejectToast } from "@element-hq/element-web-playwright-common";
 
 import { expect, hideReleaseAnnouncements, test } from "../../element-web-test";
 import { ElementAppPage } from "../../pages/ElementAppPage";
@@ -17,10 +17,6 @@ test.use({
 
 /** Tests for MSC4268: encrypted history sharing */
 test.describe("History sharing", function () {
-    // Each extra app instance shows a "Failed to load service worker" toast where service workers are blocked,
-    // on top of the toast these tests wait for. WebKit runs without one unless a test asks for it (see
-    // playwright.config.ts).
-    test.use({ serviceWorkers: "allow" });
     test(
         "We should share history when sending invites",
         { tag: "@screenshot" },
@@ -39,6 +35,8 @@ test.describe("History sharing", function () {
             // Register a second user, and open it in a second instance of the app
             const bobCredentials = await homeserver.registerUser(`user_${testInfo.testId}_bob`, "password", "Bob");
             const bobPage = await createNewInstance(browser, bobCredentials, hideReleaseAnnouncements({}), labsFlags);
+            // The `page` fixture does this for Alice; the extra instances have to ask for it
+            await dismissServiceWorkerToast(bobPage);
             const bobElementApp = new ElementAppPage(bobPage);
             await bobElementApp.client.bootstrapCrossSigning(bobCredentials);
             await bobElementApp.closeKeyStorageToast();
@@ -81,103 +79,98 @@ test.describe("History sharing", function () {
         },
     );
 
-    // This mocks a request, which WebKit cannot do while a service worker is in control. Without one, the toast
-    // described above gets in the way.
-    test(
-        "Messages sent when we believed the room history was unshared should not be visible",
-        { tag: "@no-webkit" },
-        async (
-            { labsFlags, browser, page: alicePage, user: aliceCredentials, app: aliceElementApp, homeserver },
-            testInfo,
-        ) => {
-            test.setTimeout(60000);
+    test("Messages sent when we believed the room history was unshared should not be visible", async ({
+        labsFlags,
+        browser,
+        page: alicePage,
+        user: aliceCredentials,
+        app: aliceElementApp,
+        homeserver,
+    }, testInfo) => {
+        test.setTimeout(60000);
 
-            // In this test:
-            //   1. Alice creates an encrypted room with Bob.
-            //   2. She sets the history visibility to "shared", but Bob doesn't receive the memo
-            //   3. Bob sends a message
-            //   4. Alice invites Charlie
-            //   5. Charlie can't see the message.
+        // In this test:
+        //   1. Alice creates an encrypted room with Bob.
+        //   2. She sets the history visibility to "shared", but Bob doesn't receive the memo
+        //   3. Bob sends a message
+        //   4. Alice invites Charlie
+        //   5. Charlie can't see the message.
 
-            await aliceElementApp.client.bootstrapCrossSigning(aliceCredentials);
-            await aliceElementApp.closeKeyStorageToast();
-            await createRoom(alicePage, "TestRoom", true);
+        await aliceElementApp.client.bootstrapCrossSigning(aliceCredentials);
+        await aliceElementApp.closeKeyStorageToast();
+        await createRoom(alicePage, "TestRoom", true);
 
-            // Register a second user, and open it in a second instance of the app
-            const bobCredentials = await homeserver.registerUser(`user_${testInfo.testId}_bob`, "password", "Bob");
-            const bobPage = await createNewInstance(browser, bobCredentials, hideReleaseAnnouncements({}), labsFlags);
-            const bobElementApp = new ElementAppPage(bobPage);
-            await bobElementApp.client.bootstrapCrossSigning(bobCredentials);
-            await bobElementApp.closeKeyStorageToast();
+        // Register a second user, and open it in a second instance of the app
+        const bobCredentials = await homeserver.registerUser(`user_${testInfo.testId}_bob`, "password", "Bob");
+        const bobPage = await createNewInstance(browser, bobCredentials, hideReleaseAnnouncements({}), labsFlags);
+        await dismissServiceWorkerToast(bobPage);
+        const bobElementApp = new ElementAppPage(bobPage);
+        await bobElementApp.client.bootstrapCrossSigning(bobCredentials);
+        await bobElementApp.closeKeyStorageToast();
 
-            // ... and a third
-            const charlieCredentials = await homeserver.registerUser(
-                `user_${testInfo.testId}_charlie`,
-                "password",
-                "Charlie",
-            );
-            const charliePage = await createNewInstance(
-                browser,
-                charlieCredentials,
-                hideReleaseAnnouncements({}),
-                labsFlags,
-            );
-            const charlieElementApp = new ElementAppPage(charliePage);
-            await charlieElementApp.client.bootstrapCrossSigning(charlieCredentials);
-            await charlieElementApp.closeKeyStorageToast();
+        // ... and a third
+        const charlieCredentials = await homeserver.registerUser(
+            `user_${testInfo.testId}_charlie`,
+            "password",
+            "Charlie",
+        );
+        const charliePage = await createNewInstance(
+            browser,
+            charlieCredentials,
+            hideReleaseAnnouncements({}),
+            labsFlags,
+        );
+        await dismissServiceWorkerToast(charliePage);
+        const charlieElementApp = new ElementAppPage(charliePage);
+        await charlieElementApp.client.bootstrapCrossSigning(charlieCredentials);
+        await charlieElementApp.closeKeyStorageToast();
 
-            // Alice invites Bob, and Bob accepts
-            const roomId = await aliceElementApp.getCurrentRoomIdFromUrl();
-            await aliceElementApp.inviteUserToCurrentRoom(bobCredentials.userId, { confirmUnknownUser: true });
-            await bobElementApp.acceptInvitedRoomByName("TestRoom");
+        // Alice invites Bob, and Bob accepts
+        const roomId = await aliceElementApp.getCurrentRoomIdFromUrl();
+        await aliceElementApp.inviteUserToCurrentRoom(bobCredentials.userId, { confirmUnknownUser: true });
+        await bobElementApp.acceptInvitedRoomByName("TestRoom");
 
-            // The room now defaults to "invited" history visibility, so we need to set it to "shared" first
-            await aliceElementApp.client.sendStateEvent(roomId, "m.room.history_visibility", {
-                history_visibility: "shared",
-            });
-            await expect(
-                bobPage.getByText("Alice made future room history visible to all room members."),
-            ).toBeVisible();
+        // The room now defaults to "invited" history visibility, so we need to set it to "shared" first
+        await aliceElementApp.client.sendStateEvent(roomId, "m.room.history_visibility", {
+            history_visibility: "shared",
+        });
+        await expect(bobPage.getByText("Alice made future room history visible to all room members.")).toBeVisible();
 
-            // Bob sends a message with "shared" visibility
-            await sendMessageInCurrentRoom(bobPage, "Message1: 'shared' visibility");
-            await expect(alicePage.getByText("Message1")).toBeVisible();
+        // Bob sends a message with "shared" visibility
+        await sendMessageInCurrentRoom(bobPage, "Message1: 'shared' visibility");
+        await expect(alicePage.getByText("Message1")).toBeVisible();
 
-            // Alice sets the history visibility to "joined"
-            await aliceElementApp.client.sendStateEvent(roomId, "m.room.history_visibility", {
-                history_visibility: "joined",
-            });
-            await expect(
-                bobPage.getByText(
-                    "Alice made future room history visible to all room members, from the point they joined.",
-                ),
-            ).toBeVisible();
+        // Alice sets the history visibility to "joined"
+        await aliceElementApp.client.sendStateEvent(roomId, "m.room.history_visibility", {
+            history_visibility: "joined",
+        });
+        await expect(
+            bobPage.getByText(
+                "Alice made future room history visible to all room members, from the point they joined.",
+            ),
+        ).toBeVisible();
 
-            // Bob stops syncing, and sends a message with "joined" visibility.
-            // (Stopping syncing *before* sending the message means that the active sync will be flushed by sending the
-            // message, so that Alice's change to the history viz below won't be seen by Bob.)
-            await bobPage.route(`**/sync*`, (route) => route.fulfill({}));
-            await sendMessageInCurrentRoom(bobPage, "Message2: 'joined' visibility");
-            await expect(alicePage.getByText("Message2")).toBeVisible();
+        // Bob stops syncing, and sends a message with "joined" visibility.
+        // (Stopping syncing *before* sending the message means that the active sync will be flushed by sending the
+        // message, so that Alice's change to the history viz below won't be seen by Bob.)
+        await bobPage.route(`**/sync*`, (route) => route.fulfill({}));
+        await sendMessageInCurrentRoom(bobPage, "Message2: 'joined' visibility");
+        await expect(alicePage.getByText("Message2")).toBeVisible();
 
-            // Alice changes the history viz, but Bob doesn't receive the memo
-            await aliceElementApp.client.sendStateEvent(roomId, "m.room.history_visibility", {
-                history_visibility: "shared",
-            });
-            await sendMessageInCurrentRoom(
-                bobPage,
-                "Message3: 'shared' visibility, but Bob thinks it is still 'joined'",
-            );
+        // Alice changes the history viz, but Bob doesn't receive the memo
+        await aliceElementApp.client.sendStateEvent(roomId, "m.room.history_visibility", {
+            history_visibility: "shared",
+        });
+        await sendMessageInCurrentRoom(bobPage, "Message3: 'shared' visibility, but Bob thinks it is still 'joined'");
 
-            // Alice now invites Charlie
-            await aliceElementApp.inviteUserToCurrentRoom(charlieCredentials.userId, { confirmUnknownUser: true });
-            await charlieElementApp.acceptInvitedRoomByName("TestRoom");
+        // Alice now invites Charlie
+        await aliceElementApp.inviteUserToCurrentRoom(charlieCredentials.userId, { confirmUnknownUser: true });
+        await charlieElementApp.acceptInvitedRoomByName("TestRoom");
 
-            // Message1 should be visible
-            // Message2 should be invisible
-            // Message3 should be undecryptable
-            await expect(charliePage.getByText("Message1")).toBeVisible();
-            await expect(charliePage.getByText("You don't have access to this message")).toBeVisible();
-        },
-    );
+        // Message1 should be visible
+        // Message2 should be invisible
+        // Message3 should be undecryptable
+        await expect(charliePage.getByText("Message1")).toBeVisible();
+        await expect(charliePage.getByText("You don't have access to this message")).toBeVisible();
+    });
 });

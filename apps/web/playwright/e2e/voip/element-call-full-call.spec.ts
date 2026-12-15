@@ -7,6 +7,7 @@ Please see LICENSE files in the repository root for full details.
 
 import { type FrameLocator, type Page } from "@playwright/test";
 import {
+    dismissServiceWorkerToast,
     populateLocalStorageWithCredentials,
     rejectToast,
     routeConfigJson,
@@ -119,6 +120,8 @@ for (const embedding of ["widget", "react"] as const) {
                     permissions: testInfo.project.use.permissions,
                 });
                 const bobPage = await bobContext.newPage();
+                // The `page` fixture does this for Alice
+                await dismissServiceWorkerToast(bobPage);
                 await routeConfigJson(bobContext, homeserver.baseUrl, hideReleaseAnnouncements(config));
                 await populateLocalStorageWithCredentials(bobPage, bob);
 
