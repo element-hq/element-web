@@ -15,9 +15,7 @@ test.describe("Presence tests", () => {
     });
 
     test.describe("bob unreachable", () => {
-        // This is failing on CI (https://github.com/element-hq/element-web/issues/27270)
-        // but not locally, so debugging this is going to be tricky. Let's disable it for now.
-        test.skip("renders unreachable presence state correctly", async ({ page, app, user, bot: bob }) => {
+        test("renders unreachable presence state correctly", async ({ page, app, user, bot: bob }) => {
             await app.client.createRoom({ name: "My Room", invite: [bob.credentials!.userId] });
             await app.viewRoomByName("My Room");
 
@@ -25,10 +23,14 @@ test.describe("Presence tests", () => {
                 client.stopClient();
             });
 
+            // Add the unreachable presence to the next /sync response only
             await page.route(
                 `**/sync*`,
                 async (route) => {
-                    const response = await route.fetch();
+                    // Ask the server to answer at once, rather than holding the request until something happens
+                    const url = new URL(route.request().url());
+                    url.searchParams.set("timeout", "0");
+                    const response = await route.fetch({ url: url.toString() });
                     await route.fulfill({
                         json: {
                             ...(await response.json()),
@@ -49,12 +51,22 @@ test.describe("Presence tests", () => {
                 },
                 { times: 1 },
             );
-            await app.client.createRoom({}); // trigger sync
 
-            await app.toggleRoomInfoPanel();
-            await page.locator(".mx_RightPanel").getByText("People").click();
-            await expect(page.locator(".mx_EntityTile_unreachable")).toContainText("Bob");
-            await expect(page.locator(".mx_EntityTile_unreachable")).toContainText("User's server unreachable");
+            // The sync request already in flight when the route was added is not intercepted, and only returns when
+            // something happens. Creating a room ends it, and the client's next request is the intercepted one.
+            const presenceDelivered = page.waitForResponse(
+                async (response) =>
+                    response.url().includes("/sync") && (await response.text()).includes("io.element.unreachable"),
+                { timeout: 10000 },
+            );
+            await app.client.createRoom({});
+            await presenceDelivered;
+
+            const memberlist = await app.toggleMemberlistPanel();
+            await memberlist.locator(".mx_MemberTileView").filter({ hasText: "Bob" }).click();
+            await expect(
+                page.locator(".mx_UserInfo").getByText("Account provider of the user is unreachable"),
+            ).toBeVisible();
         });
     });
 });
