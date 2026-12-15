@@ -12,6 +12,7 @@ import { isDendrite } from "../../plugins/homeserver/dendrite";
 import { TestClientServerAPI } from "../csAPI";
 import { masHomeserver } from "../../plugins/homeserver/synapse/masHomeserver.ts";
 import { checkDeviceIsConnectedKeyBackup } from "./utils";
+import { getToast } from "@element-hq/element-web-playwright-common";
 
 // These tests register an account with MAS because then we go through the "normal" registration flow
 // and crypto gets set up. Using the 'user' fixture create a user and synthesizes an existing login,
@@ -114,6 +115,6 @@ test.describe("Key backup reset from elsewhere", () => {
         // Wait for it to try uploading the key
         await page.clock.fastForward(20000);
 
-        await expect(page.getByRole("heading", { name: "Turn on key storage" })).toBeVisible();
+        await getToast(page, "Turn on key storage");
     });
 });
