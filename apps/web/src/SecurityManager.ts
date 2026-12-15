@@ -6,7 +6,6 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
-import { lazy } from "react";
 import { type SecretStorage } from "matrix-js-sdk/src/matrix";
 import { deriveRecoveryKeyFromPassphrase, decodeRecoveryKey, type CryptoCallbacks } from "matrix-js-sdk/src/crypto-api";
 import { logger as rootLogger } from "matrix-js-sdk/src/logger";
@@ -177,14 +176,6 @@ export async function withSecretStorageKeyCache<T>(func: () => Promise<T>): Prom
     }
 }
 
-export interface AccessSecretStorageOpts {
-    /**
-     * Reset secret storage even if it's already set up.
-     * @deprecated send the user to the Encryption settings tab to reset secret storage
-     */
-    forceReset?: boolean;
-}
-
 /**
  * This helper should be used whenever you need to access secret storage. It
  * ensures that secret storage (and also cross-signing since they each depend on
@@ -208,15 +199,12 @@ export interface AccessSecretStorageOpts {
  * bootstrapped. Optional.
  * @param [opts] The options to use when accessing secret storage.
  */
-export async function accessSecretStorage(
-    func = async (): Promise<void> => {},
-    opts: AccessSecretStorageOpts = {},
-): Promise<void> {
-    await withSecretStorageKeyCache(() => doAccessSecretStorage(func, opts));
+export async function accessSecretStorage(func = async (): Promise<void> => {}): Promise<void> {
+    await withSecretStorageKeyCache(() => doAccessSecretStorage(func));
 }
 
 /** Helper for {@link #accessSecretStorage} */
-async function doAccessSecretStorage(func: () => Promise<void>, opts: AccessSecretStorageOpts): Promise<void> {
+async function doAccessSecretStorage(func: () => Promise<void>): Promise<void> {
     try {
         const cli = MatrixClientPeg.safeGet();
         const crypto = cli.getCrypto();
@@ -224,22 +212,7 @@ async function doAccessSecretStorage(func: () => Promise<void>, opts: AccessSecr
             throw new Error("End-to-end encryption is disabled - unable to access secret storage.");
         }
 
-        if (opts.forceReset) {
-            logger.debug("accessSecretStorage: resetting 4S");
-            // This dialog calls bootstrap itself after guiding the user through
-            // passphrase creation.
-            const { finished } = Modal.createDialog(
-                lazy(() => import("./async-components/views/dialogs/security/CreateSecretStorageDialog")),
-                opts,
-                undefined,
-                /* priority = */ false,
-                /* static = */ true,
-            );
-            const [confirmed] = await finished;
-            if (!confirmed) {
-                throw new Error("Secret storage creation canceled");
-            }
-        } else if (!(await cli.secretStorage.hasKey())) {
+        if (!(await cli.secretStorage.hasKey())) {
             logger.debug("accessSecretStorage: no 4S key configured");
             throw new Error("Secret storage has not been created yet.");
         } else {
