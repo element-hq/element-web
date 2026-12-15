@@ -19,6 +19,8 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 
 import { stubClient } from "test-utils";
 import RestoreKeyBackupDialog from "./RestoreKeyBackupDialog";
+import { ChangeRecoveryKeyDialog } from "./ChangeRecoveryKeyDialog";
+import Modal from "../../../../Modal";
 
 vi.mock("react-focus-lock");
 
@@ -99,5 +101,31 @@ describe("<RestoreKeyBackupDialog />", () => {
 
         await waitFor(() => expect(screen.getByText("Successfully restored 1 keys")).toBeInTheDocument());
         expect(asFragment()).toMatchSnapshot();
+    });
+
+    it("should open the recovery key dialog when the user has forgotten their recovery key", async () => {
+        vi.spyOn(matrixClient.getCrypto()!, "restoreKeyBackup").mockRejectedValue(new Error("key backup not found"));
+        vi.spyOn(matrixClient.secretStorage, "hasKey").mockResolvedValue(false);
+        const createDialog = vi.spyOn(Modal, "createDialog").mockReturnValue({
+            finished: Promise.resolve([false]),
+            close: () => {},
+        });
+
+        const onFinished = vi.fn();
+        render(<RestoreKeyBackupDialog onFinished={onFinished} />);
+        await waitFor(() => expect(screen.getByText("Enter Recovery Key")).toBeInTheDocument());
+
+        await userEvent.click(screen.getByRole("button", { name: "set up new recovery options" }));
+
+        expect(onFinished).toHaveBeenCalledWith(false);
+        await waitFor(() =>
+            expect(createDialog).toHaveBeenCalledWith(
+                ChangeRecoveryKeyDialog,
+                { userHasRecoveryKey: false },
+                undefined,
+                false,
+                true,
+            ),
+        );
     });
 });

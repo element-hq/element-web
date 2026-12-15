@@ -18,6 +18,8 @@ import Spinner from "../../elements/Spinner";
 import DialogButtons from "../../elements/DialogButtons";
 import AccessibleButton from "../../elements/AccessibleButton";
 import BaseDialog from "../BaseDialog";
+import Modal from "../../../../Modal";
+import { ChangeRecoveryKeyDialog } from "./ChangeRecoveryKeyDialog";
 
 enum ProgressState {
     PreFetch = "prefetch",
@@ -88,9 +90,19 @@ export default class RestoreKeyBackupDialog extends React.PureComponent<IProps, 
         });
     };
 
-    private onResetRecoveryClick = (): void => {
+    private onResetRecoveryClick = async (): Promise<void> => {
         this.props.onFinished(false);
-        void accessSecretStorage(async (): Promise<void> => {}, { forceReset: true });
+        // This dialog can appear before the logged-in view is shown, where the
+        // Encryption settings tab is unreachable. Open the recovery key flow as
+        // a dialog of its own.
+        const userHasRecoveryKey = await MatrixClientPeg.safeGet().secretStorage.hasKey();
+        Modal.createDialog(
+            ChangeRecoveryKeyDialog,
+            { userHasRecoveryKey },
+            undefined,
+            /* priority = */ false,
+            /* static = */ true,
+        );
     };
 
     /**
