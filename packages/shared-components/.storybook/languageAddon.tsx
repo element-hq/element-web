@@ -6,7 +6,7 @@
  */
 
 import { type Addon, types, useGlobals } from "storybook/manager-api";
-import { WithTooltip, IconButton, TooltipLinkList } from "storybook/internal/components";
+import { Select } from "storybook/internal/components";
 import React from "react";
 import { GlobeIcon } from "@storybook/icons";
 
@@ -23,38 +23,21 @@ function languageTitle(language: string): string {
 export const languageAddon: Addon = {
     title: "Language Selector",
     type: types.TOOL,
-    render: ({ active }) => {
+    render: () => {
         // oxlint-disable-next-line react-hooks/rules-of-hooks
         const [globals, updateGlobals] = useGlobals();
         const selectedLanguage = globals.language || "en";
 
         return (
-            <WithTooltip
-                placement="top"
-                trigger="click"
-                closeOnOutsideClick
-                tooltip={({ onHide }) => {
-                    return (
-                        <TooltipLinkList
-                            links={languages.map((language) => ({
-                                id: language,
-                                title: languageTitle(language),
-                                active: selectedLanguage === language,
-                                onClick: async () => {
-                                    // Update the global state with the selected language
-                                    updateGlobals({ language });
-                                    onHide();
-                                },
-                            }))}
-                        />
-                    );
-                }}
-            >
-                <IconButton title="Language">
-                    <GlobeIcon />
-                    {languageTitle(selectedLanguage)}
-                </IconButton>
-            </WithTooltip>
+            <Select
+                // Select only reads the selected option on mount, so remount it when the global changes elsewhere
+                key={selectedLanguage}
+                ariaLabel="Language"
+                icon={<GlobeIcon />}
+                defaultOptions={selectedLanguage}
+                options={languages.map((language) => ({ title: languageTitle(language), value: language }))}
+                onSelect={(language) => updateGlobals({ language })}
+            />
         );
     },
 };

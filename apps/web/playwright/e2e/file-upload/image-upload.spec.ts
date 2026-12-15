@@ -37,6 +37,44 @@ test.describe("Image Upload", () => {
         await expect(page.locator(".mx_Dialog")).toMatchScreenshot("image-upload-preview.png");
     });
 
+    test("should show the full portrait image preview", { tag: "@screenshot" }, async ({ page, app }) => {
+        await app.setComposerInputFiles("room", getSampleFilePath("portrait-preview.svg"));
+
+        const imagePreview = page.getByRole("img", { name: "portrait-preview.svg" });
+        await expect(imagePreview).toBeVisible();
+        const dimensions = await imagePreview.evaluate((image: HTMLImageElement) => ({
+            width: image.naturalWidth,
+            height: image.naturalHeight,
+        }));
+        expect(dimensions.height).toBeGreaterThan(dimensions.width);
+
+        await expect(page.locator(".mx_Dialog")).toMatchScreenshot("portrait-image-upload-preview.png");
+    });
+
+    test("should show the full portrait video preview", { tag: "@screenshot" }, async ({ page, app }) => {
+        await app.setComposerInputFiles("room", getSampleFilePath("5secvid_portrait.webm"));
+
+        const videoPreview = page.locator(".mx_UploadConfirmDialog_previewInner video");
+        await expect(videoPreview).toBeVisible();
+        await expect
+            .poll(() => videoPreview.evaluate((video: HTMLVideoElement) => video.videoHeight > video.videoWidth))
+            .toBe(true);
+
+        await expect(page.locator(".mx_Dialog")).toMatchScreenshot("portrait-video-upload-preview.png");
+    });
+
+    test("should show the full landscape video preview", { tag: "@screenshot" }, async ({ page, app }) => {
+        await app.setComposerInputFiles("room", getSampleFilePath("5secvid.webm"));
+
+        const videoPreview = page.locator(".mx_UploadConfirmDialog_previewInner video");
+        await expect(videoPreview).toBeVisible();
+        await expect
+            .poll(() => videoPreview.evaluate((video: HTMLVideoElement) => video.videoWidth > video.videoHeight))
+            .toBe(true);
+
+        await expect(page.locator(".mx_Dialog")).toMatchScreenshot("landscape-video-upload-preview.png");
+    });
+
     test.describe("metadata", () => {
         test.use({ labsFlags: ["feature_strip_upload_metadata"] });
 

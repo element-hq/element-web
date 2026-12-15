@@ -73,6 +73,11 @@ declare global {
     function setTimeout(handler: TimerHandler, timeout: number, ...args: any[]): number;
 
     interface Window {
+        // The rageshake logger and log store, set up by `rageshake.ts`. Unset until rageshake is initialised.
+        mx_rage_logger?: ConsoleLogger;
+        mx_rage_initPromise?: Promise<void>;
+        mx_rage_initStoragePromise?: Promise<void>;
+        mx_rage_store?: IndexedDBLogStore;
         mxSendRageshake: (text: string, withLogs?: boolean) => Promise<void>;
         matrixLogger: typeof logger;
         matrixChat?: MatrixChat;
@@ -81,10 +86,6 @@ declare global {
         mxDispatcher: MatrixDispatcher;
         mxMatrixClientPeg: IMatrixClientPeg;
         mxReactSdkConfig: DeepReadonly<IConfigOptions>;
-
-        // https://docs.microsoft.com/en-us/previous-versions/hh772328(v=vs.85)
-        // we only ever check for its existence, so we can ignore its actual type
-        MSStream?: unknown;
 
         mxContentMessages: ContentMessages;
         mxToastStore: ToastStore;
@@ -111,11 +112,6 @@ declare global {
 
         // electron-only
         electron?: Electron;
-        // opera-only
-        opera?: any;
-
-        // https://developer.mozilla.org/en-US/docs/Web/API/InstallTrigger
-        InstallTrigger: any;
     }
 
     interface Electron {
@@ -196,9 +192,4 @@ declare global {
               ) => string;
               isReady: () => boolean;
           };
-
-    var mx_rage_logger: ConsoleLogger;
-    var mx_rage_initPromise: Promise<void>;
-    var mx_rage_initStoragePromise: Promise<void>;
-    var mx_rage_store: IndexedDBLogStore;
 }

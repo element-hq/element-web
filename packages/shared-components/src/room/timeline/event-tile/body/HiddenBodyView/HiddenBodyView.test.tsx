@@ -6,26 +6,23 @@
  */
 
 import { render, screen } from "@test-utils";
-import { composeStories } from "@storybook/react-vite";
 import React from "react";
 import { describe, expect, it } from "vitest";
 
 import { MockViewModel } from "../../../../../core/viewmodel";
 import { HiddenBodyView, type HiddenBodyViewModel, type HiddenBodyViewSnapshot } from "./HiddenBodyView";
-import * as stories from "./HiddenBodyView.stories";
-
-const { Default, WithReason } = composeStories(stories);
+import { Default, WithReason } from "./HiddenBodyView.stories";
 
 describe("HiddenBodyView", () => {
     it("renders the default hidden body", () => {
-        const { container } = render(<Default />);
+        const { container } = render(<Default.Component />);
 
         expect(container).toMatchSnapshot();
         expect(screen.getByText("Message pending moderation")).toBeInTheDocument();
     });
 
     it("renders a hidden body with a reason", () => {
-        const { container } = render(<WithReason />);
+        const { container } = render(<WithReason.Component />);
 
         expect(container).toMatchSnapshot();
         expect(screen.getByText("Message pending moderation: spam")).toBeInTheDocument();
