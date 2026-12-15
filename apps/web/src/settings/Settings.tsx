@@ -224,7 +224,6 @@ export interface Settings {
     "feature_exclude_insecure_devices": IFeature;
     "feature_bridge_state": IFeature;
     "feature_jump_to_date": IFeature;
-    "feature_sliding_sync": IBaseSetting<boolean>;
     "feature_simplified_sliding_sync": IFeature;
     "feature_element_call_video_rooms": IFeature;
     "feature_element_call_react": IFeature;
@@ -238,6 +237,7 @@ export interface Settings {
     "feature_notifications": IFeature;
     "feature_user_status": IFeature;
     "feature_login_with_qr": IFeature;
+    "feature_multi_select_forward": IFeature;
     // These are in the feature namespace but aren't actually features
     "feature_hidebold": IBaseSetting<boolean>;
 
@@ -348,7 +348,6 @@ export interface Settings {
     "Images.size": IBaseSetting<ImageSize>;
     "showChatEffects": IBaseSetting<boolean>;
     "Performance.addSendMessageTimingMetadata": IBaseSetting<boolean>;
-    "Widgets.pinned": IBaseSetting<{ [widgetId: string]: boolean }>;
     "Widgets.layout": IBaseSetting<ILayoutSettings | null>;
     "Spaces.allRoomsInHome": IBaseSetting<boolean>;
     "Spaces.enabledMetaSpaces": IBaseSetting<Partial<Record<MetaSpace, boolean>>>;
@@ -582,13 +581,6 @@ export const SETTINGS: Settings = {
             true,
         ),
     },
-    // legacy sliding sync flag: no longer works, will error for anyone who's still using it
-    "feature_sliding_sync": {
-        supportedLevels: LEVELS_DEVICE_ONLY_SETTINGS_WITH_CONFIG_PRIORITISED,
-        supportedLevelsAreOrdered: true,
-        shouldWarn: true,
-        default: false,
-    },
     "feature_simplified_sliding_sync": {
         isFeature: true,
         labsGroup: LabGroup.Developer,
@@ -657,6 +649,14 @@ export const SETTINGS: Settings = {
         displayName: _td("labs|location_share_live"),
         description: _td("labs|location_share_live_description"),
         shouldWarn: true,
+        default: false,
+    },
+    "feature_multi_select_forward": {
+        isFeature: true,
+        labsGroup: LabGroup.Messaging,
+        displayName: _td("labs|multi_select_forward"),
+        supportedLevels: LEVELS_DEVICE_ONLY_SETTINGS_WITH_CONFIG_PRIORITISED,
+        supportedLevelsAreOrdered: true,
         default: false,
     },
     "feature_render_reaction_images": {
@@ -798,7 +798,7 @@ export const SETTINGS: Settings = {
         supportedLevels: LEVELS_DEVICE_ONLY_SETTINGS_WITH_CONFIG_PRIORITISED,
         supportedLevelsAreOrdered: true,
         controller: new IncompatibleController(
-            "feature_sliding_sync",
+            "feature_simplified_sliding_sync",
             false,
             true,
             _td("labs|feature_retention|disabled_sliding_sync"),
@@ -1277,7 +1277,7 @@ export const SETTINGS: Settings = {
     },
     "composerUrlPreviewCollapsed": {
         supportedLevels: LEVELS_DEVICE_ONLY_SETTINGS,
-        default: true,
+        default: false,
     },
     "RightPanel.phasesGlobal": {
         supportedLevels: [SettingLevel.DEVICE],
@@ -1326,13 +1326,6 @@ export const SETTINGS: Settings = {
     "Performance.addSendMessageTimingMetadata": {
         supportedLevels: [SettingLevel.CONFIG],
         default: false,
-    },
-    "Widgets.pinned": {
-        // deprecated
-        supportedLevels: LEVELS_ROOM_OR_ACCOUNT,
-        default: {},
-        // Sensitive information in widget ID
-        shouldExportToRageshake: false,
     },
     "Widgets.layout": {
         supportedLevels: LEVELS_ROOM_OR_ACCOUNT,

@@ -3,6 +3,7 @@
         "seek_bar_label": "Förloppsfält för ljud"
     },
     "action": {
+        "approve": "Godkänn",
         "back": "Tillbaka",
         "cancel": "Avbryt",
         "click": "Välj",
@@ -51,13 +52,19 @@
         "url_preview": {
             "clear_all": "Rensa allt",
             "collapse": "Minimera länkförhandsvisningar",
-            "failed": "Det gick inte att hämta förhandsvisningen",
+            "expand": "Visa URL-förhandsvisningar",
+            "failed": "Ingen förhandsgranskning tillgänglig",
             "loading": "Läser in förhandsgranskning…",
             "n_links": {
                 "one": "%(count)s länk",
                 "other": "%(count)s länkar"
             },
-            "remove": "Ta bort förhandsgranskning av länk"
+            "remove": "Ta bort förhandsgranskning",
+            "show_fewer": "Visa färre förhandsvisningar",
+            "show_n_more": {
+                "one": "Visa %(count)s annan förhandsvisning",
+                "other": "Visa %(count)s andra förhandsvisningar"
+            }
         }
     },
     "devtools": {
@@ -430,6 +437,11 @@
         }
     },
     "widget": {
+        "capabilities_dialog": {
+            "content_starting_text": "Den här widgeten vill:",
+            "decline_all_permission": "Neka alla",
+            "remember_selection": "Kom ihåg mitt val för den här widgeten"
+        },
         "context_menu": {
             "move_left": "Flytta till vänster",
             "move_right": "Flytta till höger",

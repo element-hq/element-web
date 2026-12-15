@@ -181,7 +181,6 @@ export class Bot extends Client {
                         baseUrl,
                         store: new window.matrixcs.MemoryStore(),
                         scheduler: new window.matrixcs.MatrixScheduler(),
-                        cryptoStore: new window.matrixcs.MemoryCryptoStore(),
                         cryptoCallbacks,
                         logger,
                     });
@@ -207,7 +206,6 @@ export class Bot extends Client {
                     accessToken: credentials.accessToken,
                     store: new window.matrixcs.MemoryStore(),
                     scheduler: new window.matrixcs.MatrixScheduler(),
-                    cryptoStore: new window.matrixcs.MemoryCryptoStore(),
                     cryptoCallbacks,
                     logger,
                 }) as ExtendedMatrixClient;

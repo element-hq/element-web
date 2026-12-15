@@ -9,7 +9,6 @@ Please see LICENSE files in the repository root for full details.
 // @vitest-environment happy-dom
 
 import { describe, it, expect, vi, beforeEach, afterEach, type MockInstance } from "vitest";
-// @ts-ignore
 import Recorder from "opus-recorder/dist/recorder.min.js";
 import { useMockMediaDevices } from "test-utils";
 

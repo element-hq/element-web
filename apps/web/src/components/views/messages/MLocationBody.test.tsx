@@ -160,7 +160,6 @@ describe("MLocationBody", () => {
             it("renders marker correctly for a self share", async () => {
                 const selfShareEvent = makeLocationEvent("geo:51.5076,-0.1276", LocationAssetType.Self);
                 const member = new RoomMember(roomId, userId);
-                // @ts-ignore cheat assignment to property
                 selfShareEvent.sender = member;
                 const component = getComponent({ mxEvent: selfShareEvent });
 

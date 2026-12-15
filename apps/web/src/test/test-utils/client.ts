@@ -9,7 +9,7 @@ Please see LICENSE files in the repository root for full details.
 import EventEmitter from "node:events";
 import { vi, type MockedObject } from "vitest";
 import { Feature, ServerSupport } from "matrix-js-sdk/src/feature";
-import { type MatrixClient, type Room, User } from "matrix-js-sdk/src/matrix";
+import { type MatrixClient, type Room, SyncState, User } from "matrix-js-sdk/src/matrix";
 import { type PushProcessor } from "matrix-js-sdk/src/pushprocessor";
 
 import { MatrixClientPeg } from "../../MatrixClientPeg";
@@ -69,7 +69,11 @@ export const getMockClientWithEventEmitter = (
     vi.spyOn(MatrixClientPeg, "get").mockReturnValue(mock);
     vi.spyOn(MatrixClientPeg, "safeGet").mockReturnValue(mock);
 
-    // @ts-ignore simplified test stub
+    // Stores only adopt a client with a sync state on start, so default to one which is already syncing
+    if (!("getSyncState" in mockProperties)) {
+        mock.getSyncState = vi.fn<MatrixClient["getSyncState"]>().mockReturnValue(SyncState.Syncing);
+    }
+
     mock.canSupport = new Map();
     Object.keys(Feature).forEach((feature) => {
         mock.canSupport.set(feature as Feature, ServerSupport.Stable);
@@ -185,6 +189,7 @@ export const mockClientMethodsCrypto = (): Partial<
     return {
         isKeyBackupKeyStored: vi.fn(),
         secretStorage: {
+            getKey: vi.fn().mockResolvedValue(null),
             hasKey: vi.fn(),
             isStored: vi.fn().mockResolvedValue(null),
             getDefaultKeyId: vi.fn().mockResolvedValue(null),

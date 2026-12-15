@@ -20,7 +20,6 @@
         "add": "Añadir",
         "add_existing_room": "Añadir sala ya existente",
         "apply": "Aplicar",
-        "approve": "Aprobar",
         "ask_to_join": "Pedir acceso",
         "back": "Volver",
         "call": "Llamar",
@@ -1457,7 +1456,6 @@
     "powered_by_matrix": "Funciona con Matrix",
     "presence": {
         "away": "Lejos",
-        "busy": "Ocupado",
         "idle": "En reposo",
         "idle_for": "En reposo durante %(duration)s",
         "offline": "Desconectado",
@@ -1494,8 +1492,6 @@
         "count_of_successfully_restored_keys": "%(sessionCount)s claves restauradas con éxito",
         "enter_key_description": "Accede a tu historial de mensajes seguros y configúralos introduciendo tu clave de seguridad.",
         "enter_key_title": "Introduce la clave de seguridad",
-        "incorrect_security_phrase_dialog": "No se ha podido descifrar la copia de seguridad con esa frase. Por favor, comprueba que hayas escrito bien la frase de seguridad.",
-        "incorrect_security_phrase_title": "Frase de seguridad incorrecta",
         "key_backup_warning": "<b>Advertencia</b>: deberías configurar la copia de seguridad de claves solamente usando un ordenador de confianza.",
         "key_fetch_in_progress": "Obteniendo claves del servidor…",
         "key_forgotten_text": "Si te has olvidado de tu clave de seguridad puedes <button>configurar nuevos métodos de recuperación</button>",
@@ -1505,8 +1501,6 @@
         "load_error_content": "No se puede cargar el estado de la copia de seguridad",
         "load_keys_progress": "%(completed)s de %(total)s llaves restauradas",
         "no_backup_error": "¡No se encontró una copia de seguridad!",
-        "recovery_key_mismatch_description": "La copia de seguridad no se ha podido descifrar con esta clave: por favor, comprueba que la que has introducido es correcta.",
-        "recovery_key_mismatch_title": "Las claves de seguridad no coinciden",
         "restore_failed_error": "No se pudo restaurar la copia de seguridad"
     },
     "right_panel": {
@@ -3116,9 +3110,6 @@
     "widget": {
         "added_by": "Accesorio añadido por",
         "capabilities_dialog": {
-            "content_starting_text": "A este accesorios le gustaría:",
-            "decline_all_permission": "Rechazar todo",
-            "remember_Selection": "Recordar mi selección para este accesorio",
             "title": "Aprobar permisos de widget"
         },
         "capability": {

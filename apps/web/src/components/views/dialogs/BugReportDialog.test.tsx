@@ -28,7 +28,7 @@ describe("BugReportDialog", () => {
         return render(<BugReportDialog onFinished={onFinished} />);
     }
 
-    let prevLogger: ConsoleLogger;
+    let prevLogger: ConsoleLogger | undefined;
     beforeEach(() => {
         SdkConfig.put({
             bug_report_endpoint_url: BUG_REPORT_URL,
@@ -51,12 +51,12 @@ describe("BugReportDialog", () => {
         } as unknown as Mocked<ConsoleLogger>;
         mockConsoleLogger.flush.mockReturnValue("line 1\nline 2\n");
 
-        prevLogger = global.mx_rage_logger;
-        global.mx_rage_logger = mockConsoleLogger;
+        prevLogger = window.mx_rage_logger;
+        window.mx_rage_logger = mockConsoleLogger;
     });
 
     afterEach(() => {
-        global.mx_rage_logger = prevLogger;
+        window.mx_rage_logger = prevLogger;
         vi.resetAllMocks();
         vi.restoreAllMocks();
         SdkConfig.reset();
