@@ -131,6 +131,9 @@ async function setWidgetAccountData(
 }
 
 test.describe("Stickers", () => {
+    // These tests load authenticated media, which needs the service worker. WebKit runs without one unless a
+    // test asks for it (see playwright.config.ts).
+    test.use({ serviceWorkers: "allow" });
     test.use({
         displayName: "Sally",
         room: async ({ app }, use) => {

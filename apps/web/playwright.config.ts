@@ -62,6 +62,13 @@ export default defineConfig<{}, WorkerOptions>({
             use: {
                 ...devices["Desktop Safari"],
                 permissions: ["clipboard-read", "microphone", "camera"],
+                // In WebKit, Playwright cannot see the requests of a page which a service worker controls: neither
+                // `page.route` nor `context.route` is called for them (checked with Playwright 1.66). That breaks
+                // every mocked request, and `config.json` after a reload, so service workers stay blocked here.
+                // A test which needs the service worker for authenticated media, and mocks nothing, can opt back
+                // in with `test.use({ serviceWorkers: "allow" })`.
+                // https://playwright.dev/docs/network#missing-network-events-and-service-workers
+                serviceWorkers: "block",
             },
             ignoreSnapshots: true,
         },

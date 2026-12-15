@@ -161,7 +161,11 @@ export class ElementAppPage {
     }
 
     public async viewRoomById(roomId: string): Promise<void> {
-        await this.page.goto(`/#/room/${roomId}`);
+        const hash = `#/room/${roomId}`;
+        // WebKit reloads the page when asked to go to the URL it is already at, which Chrome and Firefox do not.
+        // A reload restarts the app, and destroys any bot client living in the page.
+        if (new URL(this.page.url()).hash === hash) return;
+        await this.page.goto(`/${hash}`);
     }
 
     /**

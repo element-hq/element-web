@@ -420,9 +420,10 @@ test.describe("Threads", () => {
         });
     });
 
+    // Firefox headless lacks WebGL support, which the map needs: https://bugzilla.mozilla.org/show_bug.cgi?id=1375585
     test(
         "should send location and reply to the location on ThreadView",
-        { tag: "@screenshot" },
+        { tag: ["@screenshot", "@no-firefox"] },
         async ({ page, app, bot }) => {
             const roomId = await app.client.createRoom({});
             await app.client.inviteUser(roomId, bot.credentials!.userId);

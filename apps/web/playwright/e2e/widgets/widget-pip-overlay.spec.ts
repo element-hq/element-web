@@ -101,6 +101,12 @@ test.describe("Widget PiP overlay", () => {
         const pointerY = widgetBox.y + widgetBox.height / 2;
         await page.mouse.move(headerBox.x + headerBox.width / 2, headerBox.y + headerBox.height / 2);
         await page.mouse.down();
+        // Start with a small move that stays on the header: the PiP only captures the pointer after the first
+        // few pixels of movement, and in Firefox a big first jump lands on the PiP's own iframe, which swallows
+        // the mouse events so the drag never starts.
+        await page.mouse.move(headerBox.x + headerBox.width / 2 - 10, headerBox.y + headerBox.height / 2, {
+            steps: 3,
+        });
         await page.mouse.move(widgetBox.x + 60, pointerY, { steps: 10 });
 
         // Once the PiP header is over the maximised widget, it must be the top-most element at its position,

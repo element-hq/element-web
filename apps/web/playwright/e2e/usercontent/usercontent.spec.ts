@@ -13,6 +13,9 @@ import { type ElementAppPage } from "../../pages/ElementAppPage";
  * The usercontent pages run in sandboxed iframes with an opaque origin, away from the app: see docs/usercontent.md.
  */
 test.describe("Usercontent sandboxes", () => {
+    // These tests load authenticated media, which needs the service worker. WebKit runs without one unless a
+    // test asks for it (see playwright.config.ts).
+    test.use({ serviceWorkers: "allow" });
     test.describe("with an attachment in a room", () => {
         test.use({ displayName: "Alice" });
 

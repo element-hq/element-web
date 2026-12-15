@@ -97,6 +97,9 @@ const sendImage = async (
 };
 
 test.describe("Timeline", () => {
+    // These tests load authenticated media, which needs the service worker. WebKit runs without one unless a
+    // test asks for it (see playwright.config.ts).
+    test.use({ serviceWorkers: "allow" });
     test.use({
         displayName: OLD_NAME,
         room: async ({ app, user }, use) => {
@@ -871,7 +874,8 @@ test.describe("Timeline", () => {
             expect(await fontSize(message.locator(".mx_Emoji"))).not.toEqual(await fontSize(message));
         });
 
-        test("should render a code block quoted in a reply", async ({ page, app, room }) => {
+        // WebKit does not support `overflow-clip-margin`, which is what this checks
+        test("should render a code block quoted in a reply", { tag: "@no-webkit" }, async ({ page, app, room }) => {
             await page.goto(`/#/room/${room.roomId}`);
 
             const composer = app.getComposerField();

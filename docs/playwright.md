@@ -404,10 +404,17 @@ Test tags categorize tests for efficient subset execution.
 
 - **`@no-firefox`**: Tests unsupported in Firefox
     - Automatically skipped in Firefox project
+    - Common reasons: no WebGL in headless Firefox, `.ogg` files being reported as video
+    - Write the reason in a comment above the test
 
 - **`@no-webkit`**: Tests unsupported in Webkit
     - Automatically skipped in Webkit project
-    - Common reason: microphone functionality unavailable
+    - Common reason: the test needs both the service worker and a mocked request (see below)
+    - Write the reason in a comment above the test
+
+WebKit runs with service workers blocked, because Playwright cannot mock the requests of a page which a service worker
+controls there. A test which needs the service worker to load authenticated media, and mocks nothing, can turn it back
+on with `test.use({ serviceWorkers: "allow" })`.
 
 ### Running All Tests in a PR
 
