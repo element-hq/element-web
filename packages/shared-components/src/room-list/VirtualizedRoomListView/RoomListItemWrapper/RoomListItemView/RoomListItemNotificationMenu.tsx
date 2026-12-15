@@ -29,22 +29,29 @@ export type RoomListItemViewModel = ViewModel<RoomListItemViewSnapshot, RoomList
 export interface RoomListItemNotificationMenuProps {
     /** The room item view model */
     vm: RoomListItemViewModel;
+    /** Reports the popover opening and closing to the row, which keeps the hover menu mounted meanwhile */
+    onOpenChange?: (open: boolean) => void;
 }
 
 /**
  * The notification settings menu for room list items.
  * Displays options to change notification settings.
  */
-export function RoomListItemNotificationMenu({ vm }: RoomListItemNotificationMenuProps): JSX.Element {
+export function RoomListItemNotificationMenu({ vm, onOpenChange }: RoomListItemNotificationMenuProps): JSX.Element {
     const snapshot = useViewModel(vm);
     const [open, setOpen] = useState(false);
     const isMuted = snapshot.roomNotifState === RoomNotifState.Mute;
     const checkComponent = <CheckIcon width="24px" height="24px" color="var(--cpd-color-icon-primary)" />;
 
+    const onMenuOpenChange = (open: boolean): void => {
+        setOpen(open);
+        onOpenChange?.(open);
+    };
+
     return (
         <Menu
             open={open}
-            onOpenChange={setOpen}
+            onOpenChange={onMenuOpenChange}
             title={_t("room_list|notification_options")}
             showTitle={false}
             align="start"
@@ -64,7 +71,8 @@ export function RoomListItemNotificationMenu({ vm }: RoomListItemNotificationMen
                 onKeyDown={(e) => e.stopPropagation()}
             >
                 <MenuItem
-                    aria-selected={snapshot.roomNotifState === RoomNotifState.AllMessages}
+                    role="menuitemradio"
+                    aria-checked={snapshot.roomNotifState === RoomNotifState.AllMessages}
                     hideChevron={true}
                     label={_t("notifications|default_settings")}
                     onSelect={() => vm.onSetRoomNotifState(RoomNotifState.AllMessages)}
@@ -73,7 +81,8 @@ export function RoomListItemNotificationMenu({ vm }: RoomListItemNotificationMen
                     {snapshot.roomNotifState === RoomNotifState.AllMessages && checkComponent}
                 </MenuItem>
                 <MenuItem
-                    aria-selected={snapshot.roomNotifState === RoomNotifState.AllMessagesLoud}
+                    role="menuitemradio"
+                    aria-checked={snapshot.roomNotifState === RoomNotifState.AllMessagesLoud}
                     hideChevron={true}
                     label={_t("notifications|all_messages")}
                     onSelect={() => vm.onSetRoomNotifState(RoomNotifState.AllMessagesLoud)}
@@ -82,7 +91,8 @@ export function RoomListItemNotificationMenu({ vm }: RoomListItemNotificationMen
                     {snapshot.roomNotifState === RoomNotifState.AllMessagesLoud && checkComponent}
                 </MenuItem>
                 <MenuItem
-                    aria-selected={snapshot.roomNotifState === RoomNotifState.MentionsOnly}
+                    role="menuitemradio"
+                    aria-checked={snapshot.roomNotifState === RoomNotifState.MentionsOnly}
                     hideChevron={true}
                     label={_t("notifications|mentions_keywords")}
                     onSelect={() => vm.onSetRoomNotifState(RoomNotifState.MentionsOnly)}
@@ -91,7 +101,8 @@ export function RoomListItemNotificationMenu({ vm }: RoomListItemNotificationMen
                     {snapshot.roomNotifState === RoomNotifState.MentionsOnly && checkComponent}
                 </MenuItem>
                 <MenuItem
-                    aria-selected={snapshot.roomNotifState === RoomNotifState.Mute}
+                    role="menuitemradio"
+                    aria-checked={snapshot.roomNotifState === RoomNotifState.Mute}
                     hideChevron={true}
                     label={_t("notifications|mute_room")}
                     onSelect={() => vm.onSetRoomNotifState(RoomNotifState.Mute)}

@@ -216,8 +216,9 @@ test.describe("Custom Component API", () => {
             }
 
             await app.timeline.scrollToBottom();
-            await expect(page.getByText(/Module grouped alpha: 3 messages/)).toBeVisible();
-            await page.getByRole("button", { name: "Expand" }).last().click();
+            const summary = page.getByRole("listitem").filter({ hasText: "Module grouped alpha: 3 messages" });
+            await expect(summary).toBeVisible();
+            await summary.getByRole("button", { name: "Expand" }).click();
             await expect(page.getByText("Grouped alpha 1", { exact: true })).toBeVisible();
             await expect(page.getByText("Grouped alpha 2", { exact: true })).toBeVisible();
             await expect(page.getByText("Grouped alpha 3", { exact: true })).toBeVisible();

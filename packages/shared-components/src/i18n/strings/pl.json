@@ -20,11 +20,13 @@
         "new_room": "Nowy pokój",
         "new_section": "Nowa sekcja",
         "new_video_room": "Nowy pokój wideo",
+        "next": "Następny",
         "no": "Nie",
         "open_menu": "Otwórz menu",
         "pause": "Wstrzymaj",
         "pin": "Przypnij",
         "play": "Odtwórz",
+        "previous": "Poprzedni",
         "react": "Dodaj reakcję",
         "remove": "Usuń",
         "remove_this_device": "Usuń to urządzenie",
@@ -43,8 +45,7 @@
         "encryption_enabled": "Szyfrowanie włączone",
         "loading": "Wczytywanie…",
         "options": "Opcje",
-        "preferences": "Preferencje",
-        "state_encryption_enabled": "Eksperymentalne szyfrowanie włączone"
+        "preferences": "Preferencje"
     },
     "composer": {
         "url_preview": {
@@ -213,6 +214,7 @@
         "empty": {
             "no_chats": "Nie ma jeszcze żadnych czatów",
             "no_chats_description": "Zacznij od wysłania wiadomości lub utworzenia pokoju",
+            "no_chats_description_no_dm": "Zacznij od utworzenia pokoju",
             "no_chats_description_no_room_rights": "Zacznij od wysłania komuś wiadomości",
             "no_invites": "Nie masz żadnych nieprzeczytanych zaproszeń",
             "no_mentions": "Nie masz żadnych nieprzeczytanych wzmianek",
@@ -284,6 +286,7 @@
             "be_right_back": "Zaraz wracam",
             "choose_emoji": "Wybierz Emoji",
             "custom": "Własny…",
+            "custom_status_placeholder": "Status (wymagane)",
             "focus_time": "W trakcie skupienia",
             "in_a_meeting": "Na spotkaniu",
             "on_the_road": "W trasie",
@@ -375,7 +378,6 @@
             "enabled_dm": "Wiadomości tutaj są szyfrowane end-to-end. Sprawdź %(displayName)s na ich profilu — klikając na zdjęcie profilowe.",
             "enabled_local": "Wiadomości na tym czacie będą szyfrowane end-to-end.",
             "parameters_changed": "Niektóre parametry szyfrowania zostały zmienione.",
-            "state_enabled": "Wiadomości i zdarzenia stanowe w tym pokoju są szyfrowane end-to-end. Gdy ktoś dołączy, możesz go zweryfikować klikając na jego zdjęcie profilowe.",
             "unsupported": "Szyfrowanie wykorzystywane przez ten pokój nie jest obsługiwane."
         },
         "mab": {

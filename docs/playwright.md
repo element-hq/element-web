@@ -70,7 +70,7 @@ pnpm run test:playwright:open
 pnpm run test:playwright:screenshots
 ```
 
-For more information about visual testing, see [Visual Testing](playwright#visual-testing).
+For more information about visual testing, see [Visual Testing](#visual-testing).
 
 **Additional command line options:** <https://playwright.dev/docs/test-cli>
 

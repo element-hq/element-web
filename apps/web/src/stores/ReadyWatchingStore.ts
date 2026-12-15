@@ -30,7 +30,9 @@ export abstract class ReadyWatchingStore extends EventEmitter implements IDestro
 
         // MatrixClientPeg can be undefined in tests because of circular dependencies with other stores
         const matrixClient = MatrixClientPeg?.get();
-        if (matrixClient) {
+        // A client with no sync state yet has not reached PREPARED and may be replaying its cached sync, so leave it to
+        // the PREPARED handler below rather than updating the store for every event of that replay
+        if (matrixClient && matrixClient.getSyncState() !== null) {
             this.matrixClient = matrixClient;
             await this.onReady();
         }

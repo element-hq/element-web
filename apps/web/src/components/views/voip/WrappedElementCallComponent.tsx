@@ -8,6 +8,7 @@
 import React, { type FC, lazy, Suspense, useCallback, useContext, useEffect, useMemo } from "react";
 // Type-only: the component itself is loaded lazily below
 import type * as ElementCallComponent from "@element-hq/element-call-component";
+import { logger } from "matrix-js-sdk/src/logger";
 
 import { ElementCall as ElementCallModel } from "../../../models/Call";
 import { CallStore } from "../../../stores/CallStore";
@@ -87,6 +88,7 @@ export const WrappedElementCallComponent: FC<{
     call: ElementCallModel;
 }> = ({ call }) => {
     const client = useMatrixClientContext();
+    const room = client.getRoom(call.roomId);
     // Where the call is shown in a browser Picture-in-Picture window, so the component can follow it there
     const { documentPipStore } = useContext(SDKContext);
     // Real component or mock: independent of the widget-vs-React choice CallAppTile makes.
@@ -111,11 +113,15 @@ export const WrappedElementCallComponent: FC<{
     );
     const { intent, config } = call.componentOptions;
 
+    if (!room) {
+        logger.warn("Could not find room for call with roomId", call.roomId);
+        return null;
+    }
     return (
         <Suspense fallback={<Spinner />}>
             <ElementCall
                 client={client}
-                roomId={call.roomId}
+                room={room}
                 intent={intent}
                 config={config}
                 hostBridge={bridge}

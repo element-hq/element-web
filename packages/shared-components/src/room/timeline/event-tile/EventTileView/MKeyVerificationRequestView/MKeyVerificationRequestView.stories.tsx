@@ -5,9 +5,8 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../../../../.storybook/preview";
 import React, { type JSX } from "react";
-
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useMockedViewModel } from "../../../../../core/viewmodel";
 import { withViewDocs } from "../../../../../../.storybook/withViewDocs";
 import { MKeyVerificationRequestView, type MKeyVerificationRequestViewSnapshot } from "./MKeyVerificationRequestView";
@@ -30,7 +29,7 @@ const MKeyVerificationRequestViewWrapper = withViewDocs(
     MKeyVerificationRequestView,
 );
 
-const meta = {
+const meta = preview.meta({
     title: "Timeline/Timeline Event/MKeyVerificationRequestView",
     component: MKeyVerificationRequestViewWrapper,
     tags: ["autodocs"],
@@ -39,22 +38,19 @@ const meta = {
         subtitle: "Alice (@alice:example.org)",
         className: "",
     },
-} satisfies Meta<typeof MKeyVerificationRequestViewWrapper>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Received = meta.story();
 
-export const Received: Story = {};
-
-export const SentByMe: Story = {
+export const SentByMe = meta.story({
     args: {
         title: "You sent a verification request",
         subtitle: "Bob (@bob:example.org)",
     },
-};
+});
 
-export const WithTimestamp: Story = {
+export const WithTimestamp = meta.story({
     args: {
         timestamp: <span>14:56</span>,
     },
-};
+});
