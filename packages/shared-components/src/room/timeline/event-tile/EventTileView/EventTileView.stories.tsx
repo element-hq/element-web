@@ -1167,6 +1167,8 @@ function EventTileViewStoryContent({
         showSenderAndAvatarOverride?: boolean,
         slotsOverride?: EventTileViewProps["slots"],
         selection?: EventTileViewProps["root"]["selection"],
+        // Per-tile overrides: the line state, and hiding the sender as the application does for emotes.
+        { line, hideSender = false }: { line?: EventTileViewProps["line"]; hideSender?: boolean } = {},
     ): React.ReactElement => {
         const tileState = {
             previewClamped: shape === "ThreadsList" || shape === "Notification",
@@ -1184,7 +1186,10 @@ function EventTileViewStoryContent({
             showSenderAndAvatarOverride ??
             showSenderAndAvatarStoryOverride ??
             (layout === "irc" || !tileState.continuation);
-        const sender = createStorySender(isOwnEvent, showSenderAndAvatar && !tileState.noSender && !tileState.info);
+        const sender = createStorySender(
+            isOwnEvent,
+            showSenderAndAvatar && !tileState.noSender && !tileState.info && !hideSender,
+        );
         const avatar = createStoryAvatar(isOwnEvent, layout, showSenderAndAvatar, tileState.info ? "14px" : undefined);
         const tileSlots = {
             ...(slotsOverride ?? props.slots),
@@ -1224,6 +1229,7 @@ function EventTileViewStoryContent({
                     ),
                     line: classNames(props.classNames?.line, "storyEventLine"),
                 }}
+                line={line ?? props.line}
                 slots={slots}
                 root={{
                     ...baseRoot,
@@ -1366,6 +1372,17 @@ function EventTileViewStoryContent({
                         undefined,
                         { body: <StoryShortBody />, replyChain: <StoryReplyChain /> },
                         selectable("selecting-reply", true),
+                    )}
+                    {renderTile(
+                        false,
+                        "selecting-emote",
+                        { continuation: false, lastInSection: true, emote: true, noBubble: true },
+                        false,
+                        undefined,
+                        undefined,
+                        { body: <StoryEmoteBody /> },
+                        selectable("selecting-emote", true),
+                        { line: { emote: true }, hideSender: true },
                     )}
                     {renderTile(
                         true,
@@ -1915,6 +1932,20 @@ export const RoomGroupSelecting = meta.story({
     name: "Room - Group - Selecting",
     tags: visualTags,
     globals: groupGlobals,
+    args: RoomSelecting.input.args,
+});
+
+export const RoomBubbleSelecting = meta.story({
+    name: "Room - Bubble - Selecting",
+    tags: visualTags,
+    globals: bubbleGlobals,
+    args: RoomSelecting.input.args,
+});
+
+export const RoomIrcSelecting = meta.story({
+    name: "Room - IRC - Selecting",
+    tags: visualTags,
+    globals: ircGlobals,
     args: RoomSelecting.input.args,
 });
 

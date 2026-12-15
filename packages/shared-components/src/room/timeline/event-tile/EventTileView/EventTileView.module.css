@@ -637,8 +637,9 @@
     }
 
     /* States. */
-    &:hover .line,
-    &:focus-within .line {
+    /* Background colour for focus and hover, not set when in selection mode. */
+    &:where(:not(.stateSelecting)):hover .line,
+    &:where(:not(.stateSelecting)):focus-within .line {
         background-color: var(--event-tile-state-hover-background);
     }
 
@@ -976,7 +977,8 @@
         justify-content: flex-end;
     }
 
-    &:hover::before,
+    /* Hover background; don't show when in selection mode. */
+    &:where(:not(.stateSelecting)):hover::before,
     &.stateSelected::before {
         background: var(--event-tile-bubble-hover-background);
     }
@@ -1962,4 +1964,89 @@
 
 .selectionCheckboxCentered {
     block-size: 100%;
+}
+
+/* Bubble layout. The body slot doesn't generate a box here, so the checkbox is positioned against the bubble. */
+.root.layoutBubble.stateSelecting {
+    --event-tile-selection-checkbox-gap: var(--cpd-space-3x);
+    /* This will let us measure the tile width so that we can position the checkboxes for our own messages. */
+    container-type: inline-size;
+
+    /* The checkbox needs to be positioned outside the tile (like bubbles already are) to get the correct layout.
+       Because the checkbox itself is inert (selection actually happens on the whole tile), this leads to clicking
+       on the checkbox doing nothing.
+       So we explicitly add pointer-events here to make them clickable. */
+    &.stateSelectable::before {
+        pointer-events: auto;
+    }
+
+    .selectionCheckbox:not(.selectionCheckboxCentered) {
+        /* Centred on the first line of text inside the bubble. */
+        inset-block-start: var(--event-tile-bubble-gutter);
+        block-size: var(--event-tile-bubble-line-height);
+    }
+
+    /* Some messages like emotes and locations render without a bubble. These are rendered without a padding,
+       so we don't need the inset to position these checkboxes. */
+    &.stateNoBubble .selectionCheckbox:not(.selectionCheckboxCentered) {
+        inset-block-start: 0;
+    }
+
+    /* For our own messages, the bubble is positioned at the right end of the timeline. The following rule calculates
+       the horizontal inset from the bubble's start such that the checkboxes line up in one column with those of other
+       users' bubbles (which are shown on the left side).
+
+       There probably is a grid layout that avoids this issue but it would require a significant rework of the bubble layout.
+       */
+    &.stateOwnEvent .selectionCheckbox {
+        /* 100cqi is the tile width */
+        inset-inline-start: calc(
+            100% - 100cqi + var(--event-tile-bubble-line-margin-inline-end) +
+                var(--event-tile-bubble-line-margin-inline-start) -
+                (var(--event-tile-selection-checkbox-size) + var(--event-tile-selection-checkbox-gap))
+        );
+    }
+}
+
+/* IRC layout. The body slot doesn't generate a box here, so the checkbox is positioned against the message column. */
+.root.layoutIrc.stateSelecting {
+    --event-tile-selection-checkbox-gap: var(--cpd-space-3x);
+
+    /* Unlike the modern and bubble layout, we want to show a background for selected tiles. */
+    &.stateSelectionSelected {
+        border-radius: 8px;
+        background-color: var(--event-tile-state-selected-background);
+    }
+
+    /* Unlike the modern and bubble layout, we want to show the avatar in the IRC layout. */
+    .slotAvatar {
+        visibility: visible;
+    }
+
+    /* How far the avatar column starts before the message column. */
+    --event-tile-selection-irc-avatar-offset: var(--event-tile-irc-info-offset);
+
+    /* Emotes have no name column. The avatar moves into its place instead, so the message column starts one avatar
+       and its padding later. */
+    &.stateEmote {
+        --event-tile-selection-irc-avatar-offset: calc(
+            var(--event-tile-irc-info-offset) + var(--event-tile-irc-icon-width) + var(--event-tile-irc-right-padding)
+        );
+    }
+
+    /* The checkbox should be 12px from the avatar for all selectable tiles in this layout */
+    .selectionCheckbox {
+        inset-inline-start: calc(
+            -1 *
+                (
+                    var(--event-tile-selection-irc-avatar-offset) + var(--event-tile-selection-checkbox-gap) +
+                        var(--event-tile-selection-checkbox-size)
+                )
+        );
+    }
+
+    .selectionCheckbox:not(.selectionCheckboxCentered) {
+        /* Show the checkbox in level with the sender name. */
+        block-size: var(--event-tile-irc-slot-height);
+    }
 }

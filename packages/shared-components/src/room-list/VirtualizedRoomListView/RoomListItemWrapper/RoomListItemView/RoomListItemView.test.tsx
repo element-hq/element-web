@@ -204,7 +204,10 @@ describe("<RoomListItemView />", () => {
         await browserUser.keyboard("{Enter}");
         await screen.findByRole("menu", { name: "Notification options" });
         await commands.parkPointer();
-        await browserUser.keyboard("{ArrowDown}{Escape}");
+        await browserUser.keyboard("{ArrowDown}");
+        // Need to wait for the focus to change before pressing escape
+        await waitFor(() => expect(screen.getAllByRole("menuitemradio")[1]).toHaveFocus());
+        await browserUser.keyboard("{Escape}");
 
         await waitFor(() => expect(notificationButton).toHaveFocus());
         expect(notificationButton).toBeVisible();
