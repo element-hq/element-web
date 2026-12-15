@@ -64,16 +64,10 @@ index f2785e2eec5deb7eefb9934b28e185832d9f477c..ed30ff99d09e6a27f4806ddfe4b146ff
  export { toMatchImageSnapshot };
  
 diff --git a/dist/client/snapshot/compare_image_snapshot.mjs b/dist/client/snapshot/compare_image_snapshot.mjs
-index f0e669ff5e9f61b5df591e805fd8f649011060b6..97ee32c6f613a4200334c76532a2111ca894d192 100644
+index f0e669ff5e9f61b5df591e805fd8f649011060b6..a822d2f0896c0084dec3e0948f34bc277b05e06f 100644
 --- a/dist/client/snapshot/compare_image_snapshot.mjs
 +++ b/dist/client/snapshot/compare_image_snapshot.mjs
-@@ -1,4 +1,5 @@
- import dedent from "dedent";
-+import { recordArtifact } from "vitest";
- import { resolve } from "pathe";
- import { findChangedRegions, formatChangedRegions } from "../../shared/changed_regions.mjs";
- import { compareImage, getChangedMask } from "../../shared/compare_image.mjs";
-@@ -9,7 +10,7 @@ import { server } from "../external/vitest/vitest_browser_context_proxy.mjs";
+@@ -9,7 +9,7 @@ import { server } from "../external/vitest/vitest_browser_context_proxy.mjs";
  import { alignImagesToSameSize } from "../image/align_images.mjs";
  import { formatSnapshotPath, prettifyOptions } from "./compare_image_snapshot.logic.mjs";
  // src/client/snapshot/compare_image_snapshot.ts
@@ -82,7 +76,7 @@ index f0e669ff5e9f61b5df591e805fd8f649011060b6..97ee32c6f613a4200334c76532a2111c
  	options = {
  		...info,
  		...options
-@@ -20,6 +21,9 @@ async function compareImageSnapshot(commands, taskId, info, options) {
+@@ -20,6 +20,9 @@ async function compareImageSnapshot(commands, taskId, info, options) {
  			await writeSnapshot(commands, resolve(info.projectRoot, info.baselinePath), resultImage);
  			return;
  		}
@@ -92,7 +86,7 @@ index f0e669ff5e9f61b5df591e805fd8f649011060b6..97ee32c6f613a4200334c76532a2111c
  		throw new Error(dedent`Snapshot \`${taskId}\` has no baseline image. Please review the new snapshot and update the baseline image.
  
  				Options:    ${prettifyOptions(options)}
-@@ -66,6 +70,11 @@ async function compareImageSnapshot(commands, taskId, info, options) {
+@@ -66,6 +69,11 @@ async function compareImageSnapshot(commands, taskId, info, options) {
  		const content = plan.layout === "regions" ? "baseline, result, diff of each region" : plan.reason ? `baseline, result, diff of the whole image; not cropped, ${plan.reason}` : "baseline, result, diff of the whole image";
  		review = `\nReview:     ${formatSnapshotPath(info.projectRoot, reviewPath)} (${content})`;
  	}
@@ -104,7 +98,7 @@ index f0e669ff5e9f61b5df591e805fd8f649011060b6..97ee32c6f613a4200334c76532a2111c
  	throw new Error(dedent`Snapshot \`${taskId}\` mismatched
  
  					${options?.failureThreshold ? options?.failureThresholdType === "percent" ? `Expected image to match within ${options.failureThreshold}% but was differ by ${diffAmount}%.` : `Expected image to match within ${options.failureThreshold} pixels but was differ by ${diffAmount} pixels.` : `Expected image to match but was differ by ${options?.failureThresholdType === "percent" ? `${diffAmount}%` : `${diffAmount} pixels`}.`}${baselineImage.width !== resultImage.width || baselineImage.height !== resultImage.height ? `\nThe image size changed from ${baselineImage.width}x${baselineImage.height} to ${resultImage.width}x${resultImage.height}.` : ""}
-@@ -84,6 +93,23 @@ async function writeSnapshot(commands, path, image) {
+@@ -84,6 +92,25 @@ async function writeSnapshot(commands, path, image) {
  	const content = (await toDataURL(image)).split(",")[1];
  	return commands.writeFile(path, content, { encoding: "base64" });
  }
@@ -117,6 +111,8 @@ index f0e669ff5e9f61b5df591e805fd8f649011060b6..97ee32c6f613a4200334c76532a2111c
 +async function recordVisualRegressionArtifact(task, message, attachments) {
 +	if (!task) return;
 +	try {
++		// Only import from vitest during a test, otherwise it breaks storybook previews (web ui)
++		const { recordArtifact } = await import("vitest");
 +		await recordArtifact(task, {
 +			type: "internal:toMatchScreenshot",
 +			kind: "visual-regression",
