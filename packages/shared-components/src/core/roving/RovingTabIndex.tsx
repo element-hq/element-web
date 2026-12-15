@@ -212,32 +212,39 @@ const getReplacementActiveNode = (nodes: HTMLElement[], removedIndex: number): H
     return findNextSiblingElement(nodes, removedIndex) || findPreviousSiblingElement(nodes, removedIndex);
 };
 
-const handleRemovedActiveNode = (state: IState, removedIndex: number): void => {
-    state.activeNode = getReplacementActiveNode(state.nodes, removedIndex);
+/**
+ * Picks the node to take over the tab stop from an active node that was removed, and returns focus to it if focus
+ * was lost with the removed node.
+ */
+const handleRemovedActiveNode = (nodes: HTMLElement[], removedIndex: number): HTMLElement | undefined => {
+    const replacement = getReplacementActiveNode(nodes, removedIndex);
 
     if (document.activeElement === document.body) {
         // if the focus got reverted to the body then the user was likely focused on the unmounted element
-        setTimeout(() => state.activeNode?.focus(), 0);
+        setTimeout(() => replacement?.focus(), 0);
     }
+
+    return replacement;
 };
 
 /**
  * Reducer that tracks registered nodes and the currently active roving tab
  * stop.
+ *
+ * It returns a new state rather than changing the old one: React calls reducers twice in strict mode, and a change
+ * made by the first call would make the second one return the old state, so the update would be lost.
  */
 export const reducer: Reducer<IState, Action> = (state: IState, action: Action) => {
     switch (action.type) {
         case RovingStateActionType.Register: {
-            // Our list of nodes was empty, set activeNode to this first item
-            state.activeNode ??= action.payload.node;
-
-            if (state.nodes.includes(action.payload.node)) return state;
+            const { node } = action.payload;
+            // Ignore a node that is already registered, rather than adding it twice.
+            if (state.nodes.includes(node)) return state;
 
             // Sadly due to the potential of DOM elements swapping order we can't do anything fancy like a binary insert
-            state.nodes.push(action.payload.node);
-            state.nodes.sort(nodeSorter);
-
-            return { ...state };
+            const nodes = [...state.nodes, node].sort(nodeSorter);
+            // Our list of nodes was empty, set activeNode to this first item
+            return { ...state, activeNode: state.activeNode ?? node, nodes };
         }
 
         case RovingStateActionType.Unregister: {
@@ -247,22 +254,22 @@ export const reducer: Reducer<IState, Action> = (state: IState, action: Action) 
                 return state; // already removed, this should not happen
             }
 
-            if (state.nodes.splice(oldIndex, 1)[0] === state.activeNode) {
-                handleRemovedActiveNode(state, oldIndex);
+            const nodes = state.nodes.filter((_, index) => index !== oldIndex);
+
+            if (state.nodes[oldIndex] === state.activeNode) {
+                return { ...state, nodes, activeNode: handleRemovedActiveNode(nodes, oldIndex) };
             }
 
-            return { ...state };
+            return { ...state, nodes };
         }
 
         case RovingStateActionType.SetFocus: {
             if (state.activeNode === action.payload.node) return state;
-            state.activeNode = action.payload.node;
-            return { ...state };
+            return { ...state, activeNode: action.payload.node };
         }
 
         case RovingStateActionType.Update: {
-            state.nodes.sort(nodeSorter);
-            return { ...state };
+            return { ...state, nodes: [...state.nodes].sort(nodeSorter) };
         }
 
         default:
