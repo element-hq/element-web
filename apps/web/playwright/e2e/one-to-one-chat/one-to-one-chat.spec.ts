@@ -31,15 +31,19 @@ test.describe("1:1 chat room", () => {
     });
 
     test("should open new 1:1 chat room after leaving the old one", async ({ page, app, user2 }) => {
+        await expect(page.locator(".mx_RoomHeader_heading").getByText(user2.displayName!)).toBeVisible();
+        const oldRoomId = await app.getCurrentRoomIdFromUrl();
+
         // leave 1:1 chat room
         await app.toggleRoomInfoPanel();
         await page.getByRole("menuitem", { name: "Leave room" }).click();
         await page.getByRole("button", { name: "Leave" }).click();
 
-        // wait till the room was left
-        await expect(
-            page.getByTestId("room-list").getByRole("option", { name: `Open room ${user2.displayName}` }),
-        ).not.toBeVisible();
+        // Wait until the client has been told we left. The app reuses an existing chat for as long as the client
+        // thinks we are in it, and that only changes when the leave comes back from the server.
+        await expect
+            .poll(() => app.client.evaluate((cli, roomId) => cli.getRoom(roomId)?.getMyMembership(), oldRoomId))
+            .toBe("leave");
         // avoid race condition with routing: wait for the app to navigate away from the left room
         await expect(page).toHaveURL(/#\/home/);
 
