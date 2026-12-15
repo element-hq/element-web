@@ -5,7 +5,7 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
-import { type Meta, type StoryObj } from "@storybook/react-vite";
+import preview from "../../../.storybook/preview";
 import React, { type JSX } from "react";
 import { expect, fn, userEvent, within } from "storybook/test";
 
@@ -38,7 +38,7 @@ const UserMenuWrapperImpl = (snapshot: UserMenuViewSnapshot): JSX.Element => {
 
 const UserMenuWrapper = withViewDocs(UserMenuWrapperImpl, UserMenuView);
 
-const meta = {
+const meta = preview.meta({
     title: "Menus/UserMenu",
     component: UserMenuWrapper,
     tags: ["autodocs"],
@@ -61,23 +61,20 @@ const meta = {
             url: "https://www.figma.com/design/rTaQE2nIUSLav4Tg3nozq7/Compound-Web-Components?node-id=11583-3479&t=DwFpi7Zlq9uJr1SQ-0",
         },
     },
-} satisfies Meta<typeof UserMenuWrapper>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
     args: {
         setStatusViewModel: new MockSetStatusViewModel({}),
     },
-};
+});
 
-export const LongerName: Story = {
+export const LongerName = meta.story({
     args: {
         displayName: "Sally Sanderson with a longer name",
         setStatusViewModel: new MockSetStatusViewModel({}),
     },
-};
+});
 
 // Rules needed for any story where the menu is open, for the reasons
 // given in each rule.
@@ -94,7 +91,7 @@ const MENU_OPEN_A11Y_RULES = [
     },
 ];
 
-export const Open: Story = {
+export const Open = meta.story({
     args: {
         open: true,
         displayName: "Sally Sanderson with a longer name",
@@ -118,9 +115,9 @@ export const Open: Story = {
     // Only used for playwright tests for the menu.
     // Steals focus if actually opened on the storybook page
     tags: ["!dev", "!autodocs"],
-};
+});
 
-export const OpenVeryLongName: Story = {
+export const OpenVeryLongName = meta.story({
     args: {
         open: true,
         displayName: "Sally Sanderandersonanonanonabibblybobblywooblywobblynobblynom with a name with a very long word",
@@ -139,17 +136,17 @@ export const OpenVeryLongName: Story = {
     // Only used for playwright tests for the menu.
     // Steals focus if actually opened on the storybook page
     tags: ["!dev", "!autodocs"],
-};
+});
 
-export const Condensed: Story = {
+export const Condensed = meta.story({
     args: {
         displayName: "Sally Sanderson with a longer name",
         expanded: false,
         setStatusViewModel: new MockSetStatusViewModel({}),
     },
-};
+});
 
-export const NoAvatar: Story = {
+export const NoAvatar = meta.story({
     args: {
         displayName: "Sally Sanderson",
         userId: "@person-name:homeserver.com",
@@ -158,10 +155,10 @@ export const NoAvatar: Story = {
         showAvatar: false,
         setStatusViewModel: new MockSetStatusViewModel({}),
     },
-    parameters: Open.parameters,
-};
+    parameters: Open.input.parameters,
+});
 
-export const Guest: Story = {
+export const Guest = meta.story({
     args: {
         displayName: "Guest",
         userId: "@guest:attendees.example.org",
@@ -176,11 +173,11 @@ export const Guest: Story = {
             openSettings: true,
         },
     },
-};
+});
 
-export const GuestOpen: Story = {
+export const GuestOpen = meta.story({
     args: {
-        ...Guest.args,
+        ...Guest.input.args,
         open: true,
     },
     parameters: {
@@ -198,9 +195,9 @@ export const GuestOpen: Story = {
     // Only used for playwright tests for the menu.
     // Steals focus if actually opened on the storybook page
     tags: ["!dev", "!autodocs"],
-};
+});
 
-export const WithStatus: Story = {
+export const WithStatus = meta.story({
     args: {
         userStatus: {
             emoji: "🐹",
@@ -208,9 +205,9 @@ export const WithStatus: Story = {
         },
         setStatusViewModel: new MockSetStatusViewModel({}),
     },
-};
+});
 
-export const WithStatusOpen: Story = {
+export const WithStatusOpen = meta.story({
     args: {
         open: true,
         userStatus: {
@@ -231,9 +228,9 @@ export const WithStatusOpen: Story = {
             },
         },
     },
-};
+});
 
-export const WithStatusDropdownOpen: Story = {
+export const WithStatusDropdownOpen = meta.story({
     args: {
         open: true,
         setStatusViewModel: new MockSetStatusViewModel({}),
@@ -250,4 +247,4 @@ export const WithStatusDropdownOpen: Story = {
         await userEvent.click(await body.findByRole("combobox", { name: "What's your status?" }));
         await expect(body.findByRole("listbox")).resolves.toBeVisible();
     },
-};
+});

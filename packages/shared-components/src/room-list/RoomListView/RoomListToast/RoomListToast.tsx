@@ -19,7 +19,8 @@ export type ToastType =
     // Persistent, clickable toast surfacing unread activity below the visible area.
     | "unread_activity";
 
-interface RoomListToastProps {
+/** Props for {@link RoomListToast}. */
+export interface RoomListToastProps {
     /** The type of toast to display */
     type: ToastType;
     /** Callback when the close button is clicked (event toasts: "section_created", "chat_moved") */

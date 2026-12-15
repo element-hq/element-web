@@ -52,7 +52,15 @@ import { ScopedRoomContextProvider } from "../../../contexts/ScopedRoomContext.t
 import SettingsStore from "../../../settings/SettingsStore";
 import { RoomPermalinkCreator } from "../../../utils/permalinks/Permalinks";
 import PlatformPeg from "../../../PlatformPeg";
+import EditorStateTransfer from "../../../utils/EditorStateTransfer";
 import { EventPresentationContextProvider } from "../../../utils/EventPresentationContextProvider.tsx";
+import { ModuleApi } from "../../../modules/Api";
+import { MultiSelectContext, type MultiSelectContextValue } from "../../../contexts/MultiSelectContext";
+import { MultiSelect, MultiSelectAction } from "../../../models/MultiSelect";
+import {
+    EventTileViewModel,
+    type EventTileMultiSelectState,
+} from "../../../viewmodels/room/timeline/event-tile/EventTileViewModel";
 
 function getTile(container: HTMLElement): HTMLElement {
     const tile = container.querySelector(".mx_EventTile");
@@ -235,6 +243,214 @@ describe("EventTile", () => {
 
     afterEach(() => {
         vi.restoreAllMocks();
+    });
+
+    describe("multi-select", () => {
+        let multiSelect: MultiSelect;
+        let otherMessage: MatrixEvent;
+        let setInputs: ReturnType<typeof vi.spyOn>;
+
+        /** The selection state the tile last rendered with. */
+        const lastMultiSelectState = (): EventTileMultiSelectState | undefined => {
+            const viewModel = setInputs.mock.contexts.at(-1) as EventTileViewModel | undefined;
+            const selection = viewModel?.getSnapshot().root.selection;
+            return selection && { selectable: selection.selectable, selected: selection.selected };
+        };
+
+        /** The context a timeline gives while it is selecting with `multiSelect`, or while it isn't selecting. */
+        const contextValue = (selecting: boolean, instance: MultiSelect = multiSelect): MultiSelectContextValue => ({
+            instance: selecting ? instance : null,
+            startSelection: vi.fn(),
+        });
+
+        function renderTile(value: MultiSelectContextValue | null): ReturnType<typeof render> {
+            const roomContext = getRoomContext(room, { timelineRenderingType: TimelineRenderingType.Room });
+            return render(
+                <MultiSelectContext.Provider value={value}>
+                    <WrappedEventTile roomContext={roomContext} />
+                </MultiSelectContext.Provider>,
+            );
+        }
+
+        beforeEach(() => {
+            multiSelect = MultiSelect.create();
+            otherMessage = makeTimestampedMessage({ msg: "Another message" });
+            setInputs = vi.spyOn(EventTileViewModel.prototype, "setInputs");
+        });
+
+        const start = (initialEvent: MatrixEvent): void =>
+            multiSelect.start({ action: MultiSelectAction.Forward, compareEvents: () => 0, initialEvent });
+
+        it("has no selection state outside a timeline that can select", () => {
+            renderTile(null);
+
+            expect(lastMultiSelectState()).toBeUndefined();
+        });
+
+        it("has no selection state while the timeline isn't selecting", () => {
+            renderTile(contextValue(false));
+
+            expect(lastMultiSelectState()).toBeUndefined();
+        });
+
+        it("shows its message as selectable and selected when the selection starts on it", async () => {
+            const { rerender } = renderTile(contextValue(false));
+            const roomContext = getRoomContext(room, { timelineRenderingType: TimelineRenderingType.Room });
+
+            await act(() => start(mxEvent));
+            rerender(
+                <MultiSelectContext.Provider value={contextValue(true)}>
+                    <WrappedEventTile roomContext={roomContext} />
+                </MultiSelectContext.Provider>,
+            );
+
+            expect(lastMultiSelectState()).toEqual({ selectable: true, selected: true });
+        });
+
+        it("starts out selected when it mounts mid-selection", () => {
+            start(mxEvent);
+
+            renderTile(contextValue(true));
+
+            expect(lastMultiSelectState()).toEqual({ selectable: true, selected: true });
+        });
+
+        it("re-renders on its own when its message is selected or deselected", async () => {
+            start(otherMessage);
+            renderTile(contextValue(true));
+            expect(lastMultiSelectState()?.selected).toBe(false);
+
+            await act(() => multiSelect.select(mxEvent));
+            expect(lastMultiSelectState()?.selected).toBe(true);
+
+            await act(() => multiSelect.unselect(mxEvent.getId()!));
+            expect(lastMultiSelectState()?.selected).toBe(false);
+        });
+
+        it("doesn't re-render when another message is selected", async () => {
+            start(otherMessage);
+            renderTile(contextValue(true));
+            const renders = setInputs.mock.calls.length;
+
+            await act(() => multiSelect.select(makeTimestampedMessage({ msg: "A third message" })));
+
+            expect(setInputs.mock.calls.length).toBe(renders);
+        });
+
+        it("marks a message that can't be selected", () => {
+            mxEvent = mkEvent({
+                event: true,
+                type: EventType.RoomName,
+                room: room.roomId,
+                user: "@alice:example.org",
+                content: { name: "New name" },
+                skey: "",
+            });
+            start(otherMessage);
+
+            renderTile(contextValue(true));
+
+            expect(lastMultiSelectState()).toEqual({ selectable: false, selected: false });
+        });
+
+        it("toggles its message when clicked, and its checkbox follows", async () => {
+            start(otherMessage);
+            const { container } = renderTile(contextValue(true));
+            const checkbox = (): HTMLInputElement => container.querySelector('input[type="checkbox"]')!;
+            expect(checkbox().checked).toBe(false);
+
+            fireEvent.click(screen.getByTestId("event-tile"));
+
+            expect(multiSelect.isSelected(mxEvent.getId()!)).toBe(true);
+            await waitFor(() => expect(checkbox().checked).toBe(true));
+        });
+
+        it("shows no checkbox while the timeline isn't selecting", () => {
+            const { container } = renderTile(contextValue(false));
+
+            expect(container.querySelector('input[type="checkbox"]')).toBeNull();
+        });
+
+        it("follows its message only while the timeline is selecting", async () => {
+            const unwatch = vi.fn();
+            const watchEvent = multiSelect.watchEvent.bind(multiSelect);
+            vi.spyOn(multiSelect, "watchEvent").mockImplementation((eventId, watcher) => {
+                const stopWatching = watchEvent(eventId, watcher);
+                return () => {
+                    unwatch();
+                    stopWatching();
+                };
+            });
+            const roomContext = getRoomContext(room, { timelineRenderingType: TimelineRenderingType.Room });
+            const rerenderWith = (value: MultiSelectContextValue): void =>
+                rerender(
+                    <MultiSelectContext.Provider value={value}>
+                        <WrappedEventTile roomContext={roomContext} />
+                    </MultiSelectContext.Provider>,
+                );
+            const { rerender } = renderTile(contextValue(false));
+            expect(multiSelect.watchEvent).not.toHaveBeenCalled();
+
+            await act(() => start(otherMessage));
+            rerenderWith(contextValue(true));
+            expect(multiSelect.watchEvent).toHaveBeenCalledTimes(1);
+
+            // Another render while selecting keeps the same watcher.
+            rerenderWith(contextValue(true));
+            expect(multiSelect.watchEvent).toHaveBeenCalledTimes(1);
+
+            await act(() => multiSelect.stop());
+            rerenderWith(contextValue(false));
+            expect(unwatch).toHaveBeenCalledTimes(1);
+        });
+
+        it("moves its watcher to a new selection's instance", async () => {
+            const roomContext = getRoomContext(room, { timelineRenderingType: TimelineRenderingType.Room });
+            start(otherMessage);
+            const { rerender } = renderTile(contextValue(true));
+            const next = MultiSelect.create();
+            next.start({ action: MultiSelectAction.Forward, compareEvents: () => 0, initialEvent: otherMessage });
+            vi.spyOn(next, "watchEvent");
+
+            // The old selection stops and a new one starts in the same render, so the tile is selectable throughout.
+            rerender(
+                <MultiSelectContext.Provider value={contextValue(true, next)}>
+                    <WrappedEventTile roomContext={roomContext} />
+                </MultiSelectContext.Provider>,
+            );
+            expect(next.watchEvent).toHaveBeenCalledTimes(1);
+
+            await act(() => next.select(mxEvent));
+            expect(lastMultiSelectState()?.selected).toBe(true);
+        });
+
+        it("doesn't follow a message that can't be selected", () => {
+            mxEvent = mkEvent({
+                event: true,
+                type: EventType.RoomName,
+                room: room.roomId,
+                user: "@alice:example.org",
+                content: { name: "New name" },
+                skey: "",
+            });
+            vi.spyOn(multiSelect, "watchEvent");
+            start(otherMessage);
+
+            renderTile(contextValue(true));
+
+            expect(multiSelect.watchEvent).not.toHaveBeenCalled();
+        });
+
+        it("stops listening when unmounted", () => {
+            start(otherMessage);
+            const { unmount } = renderTile(contextValue(true));
+            unmount();
+            const renders = setInputs.mock.calls.length;
+
+            multiSelect.select(mxEvent);
+
+            expect(setInputs.mock.calls.length).toBe(renders);
+        });
     });
 
     describe("layout and tile attributes", () => {
@@ -454,6 +670,29 @@ describe("EventTile", () => {
             expect(container.querySelector('[data-testid="event-tile-slot-avatar"]')).not.toBeNull();
         });
 
+        it("renders formatted informational message bodies with the markdown class", () => {
+            mxEvent = mkMessage({
+                room: room.roomId,
+                user: "@alice:example.org",
+                msg: "Render as **informational** message",
+                formattedMsg: "Render as <strong>informational</strong> message",
+                format: "org.matrix.custom.html",
+                event: true,
+            });
+            vi.spyOn(ModuleApi.instance.customComponents, "getMessageRenderInfo").mockReturnValue({
+                hints: { renderAsInfoMessage: true },
+                hasGrouping: false,
+                getGrouping: () => null,
+            });
+
+            const { container } = getComponent();
+
+            expect(container.querySelector('[data-testid="event-tile-slot-sender"]')).toBeNull();
+            expect(container.querySelector('[data-testid="event-tile-slot-avatar"]')).not.toBeNull();
+            const body = container.querySelector(".mx_EventTile_content .mx_EventTile_body.markdown-body");
+            expect(body).toContainHTML("Render as <strong>informational</strong> message");
+        });
+
         it("renders the notification avatar independently from the sender details", () => {
             const { container } = getComponent({}, TimelineRenderingType.Notification);
             const details = container.querySelector('[data-testid="event-tile-slot-sender"]')?.parentElement;
@@ -604,6 +843,41 @@ describe("EventTile", () => {
             expect(reactionButton).toHaveTextContent("👍1");
         });
 
+        it("renders reactions once the decrypted replacement of an edited event is applied", () => {
+            // The event is already decrypted, but its edit is not yet, so the event has no content
+            const pendingEdit = mkEvent({
+                event: true,
+                type: EventType.RoomMessageEncrypted,
+                room: room.roomId,
+                user: mxEvent.getSender()!,
+                content: { algorithm: "m.megolm.v1.aes-sha2", ciphertext: "not yet decrypted" },
+            });
+            mxEvent.makeReplaced(pendingEdit);
+            const bobReaction = makeReactionEvent(room.roomId, mxEvent.getId()!, "@bob:example.org", "👍");
+            const getRelationsForEvent = vi.fn().mockReturnValue(makeRelations(new Map([["👍", [bobReaction]]])));
+
+            getComponent({ showReactions: true, getRelationsForEvent }, TimelineRenderingType.Room, {
+                canReact: true,
+            });
+            expect(screen.queryByRole("button", { name: /reacted with 👍/ })).toBeNull();
+
+            const decryptedEdit = mkEvent({
+                event: true,
+                type: EventType.RoomMessage,
+                room: room.roomId,
+                user: mxEvent.getSender()!,
+                content: {
+                    "msgtype": "m.text",
+                    "body": "* Edited",
+                    "m.new_content": { msgtype: "m.text", body: "Edited" },
+                    "m.relates_to": { rel_type: RelationType.Replace, event_id: mxEvent.getId()! },
+                },
+            });
+            act(() => mxEvent.makeReplaced(decryptedEdit));
+
+            expect(screen.getByRole("button", { name: /reacted with 👍/ })).toBeInTheDocument();
+        });
+
         it("detects the current user's reaction when rendering relation groups", () => {
             const ownReaction = makeReactionEvent(room.roomId, mxEvent.getId()!, client.getSafeUserId(), "👍");
             const getRelationsForEvent = vi.fn().mockReturnValue(
@@ -683,7 +957,7 @@ describe("EventTile", () => {
         });
 
         it("does not render the message action bar on hover while editing", async () => {
-            const { container } = getComponent({ editState: {} as EventTileProps["editState"] });
+            const { container } = getComponent({ editState: new EditorStateTransfer(mxEvent) });
 
             await userEvent.hover(getTile(container));
 
@@ -713,7 +987,7 @@ describe("EventTile", () => {
         });
 
         it("does not render the message context menu while editing", () => {
-            const { container } = getComponent({ editState: {} as EventTileProps["editState"] });
+            const { container } = getComponent({ editState: new EditorStateTransfer(mxEvent) });
 
             expect(container.querySelector(".mx_EventTile_line")).toBeNull();
             expect(screen.queryByTestId("mx_MessageContextMenu")).toBeNull();
