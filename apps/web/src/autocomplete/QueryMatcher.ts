@@ -8,7 +8,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
-import { at, uniq } from "lodash";
+import { at, uniq, uniqBy } from "lodash";
 import { removeHiddenChars } from "matrix-js-sdk/src/utils";
 
 import { type TimelineRenderingType } from "../contexts/RoomContext";
@@ -18,9 +18,21 @@ interface IOptions<T extends object> {
     keys: Array<Leaves<T>>;
     funcs?: Array<(o: T) => string | string[]>;
     shouldMatchWordsOnly?: boolean;
+    // whether to also match objects containing every word of the query, in any order, rather than only the whole
+    // query. Such matches come after those containing the whole query. Defaults to false
+    matchAllWords?: boolean;
     // whether to apply unhomoglyph and strip diacritics to fuzz up the search. Defaults to true
     fuzzy?: boolean;
     context?: TimelineRenderingType;
+}
+
+/**
+ * An object matched by {@link QueryMatcher.matchWithDetails}.
+ */
+export interface QueryMatcherResult<T> {
+    object: T;
+    /** True if the object contains the whole query, false if it only contains each of its words. */
+    matchedWholeQuery: boolean;
 }
 
 /**
@@ -28,7 +40,8 @@ interface IOptions<T extends object> {
  * in the search string. Returns matches in the order the query string appears
  * in the search key, earliest first, then in the order the search key appears
  * in the provided array of keys, then in the order the items appeared in the
- * source array.
+ * source array. With `matchAllWords`, objects containing every word of the
+ * query but not the whole query come after all of those.
  *
  * @param {Object[]} objects Initial list of objects. Equivalent to calling
  *     setObjects() after construction
@@ -39,18 +52,20 @@ interface IOptions<T extends object> {
  */
 export default class QueryMatcher<T extends object> {
     private _options: IOptions<T>;
-    private _items = new Map<string, { object: T; keyWeight: number }[]>();
+    // Keyed by the processed key value. `searchKey` is the text the query is matched against, prepared once here
+    // rather than on every call to match().
+    private _items = new Map<string, { searchKey: string; candidates: { object: T; keyWeight: number }[] }>();
 
     public constructor(objects: T[], options: IOptions<T> = { keys: [] }) {
         this._options = options;
 
-        this.setObjects(objects);
-
-        // By default, we remove any non-alphanumeric characters ([^A-Za-z0-9_]) from the
-        // query and the value being queried before matching
+        // By default, we remove any characters which are not letters, numbers or underscores from the
+        // query and the value being queried before matching. This must be set before setObjects() prepares the keys.
         if (this._options.shouldMatchWordsOnly === undefined) {
             this._options.shouldMatchWordsOnly = true;
         }
+
+        this.setObjects(objects);
     }
 
     public setObjects(objects: T[]): void {
@@ -78,9 +93,9 @@ export default class QueryMatcher<T extends object> {
                 if (!keyValue) continue; // skip falsy keyValues
                 const key = this.processQuery(keyValue);
                 if (!this._items.has(key)) {
-                    this._items.set(key, []);
+                    this._items.set(key, { searchKey: this.stripNonWordChars(key), candidates: [] });
                 }
-                this._items.get(key)!.push({
+                this._items.get(key)!.candidates.push({
                     keyWeight: Number(index),
                     object,
                 });
@@ -89,10 +104,18 @@ export default class QueryMatcher<T extends object> {
     }
 
     public match(query: string, limit = -1): T[] {
-        query = this.processQuery(query);
-        if (this._options.shouldMatchWordsOnly) {
-            query = query.replace(/[^\w]/g, "");
-        }
+        return this.matchWithDetails(query, limit).map((result) => result.object);
+    }
+
+    /**
+     * Like {@link match}, but also says how well each object matched.
+     */
+    public matchWithDetails(query: string, limit = -1): QueryMatcherResult<T>[] {
+        // Split into words before processing, as processing strips whitespace.
+        const words = this._options.matchAllWords
+            ? uniq(query.split(/\s+/).map((word) => this.stripNonWordChars(this.processQuery(word)))).filter(Boolean)
+            : [];
+        query = this.stripNonWordChars(this.processQuery(query));
         if (query.length === 0) {
             return [];
         }
@@ -100,24 +123,29 @@ export default class QueryMatcher<T extends object> {
             index: number;
             object: T;
             keyWeight: number;
+            matchedWholeQuery: boolean;
         }[] = [];
         // Iterate through the map & check each key.
         // ES6 Map iteration order is defined to be insertion order, so results
         // here will come out in the order they were put in.
-        for (const [key, candidates] of this._items.entries()) {
-            let resultKey = key;
-            if (this._options.shouldMatchWordsOnly) {
-                resultKey = resultKey.replace(/[^\w]/g, "");
+        for (const { searchKey, candidates } of this._items.values()) {
+            let index = searchKey.indexOf(query);
+            const matchedWholeQuery = index !== -1;
+            if (!matchedWholeQuery) {
+                // A single word is the whole query, which has already failed to match.
+                if (words.length < 2 || !words.every((word) => searchKey.includes(word))) continue;
+                index = Math.min(...words.map((word) => searchKey.indexOf(word)));
             }
-            const index = resultKey.indexOf(query);
-            if (index !== -1) {
-                matches.push(...candidates.map((candidate) => ({ index, ...candidate })));
-            }
+            matches.push(...candidates.map((candidate) => ({ index, matchedWholeQuery, ...candidate })));
         }
 
-        // Sort matches by where the query appeared in the search key, then by
-        // where the matched key appeared in the provided array of keys.
+        // Sort matches containing the whole query first, then by where the query
+        // appeared in the search key, then by where the matched key appeared in
+        // the provided array of keys.
         matches.sort((a, b) => {
+            if (a.matchedWholeQuery !== b.matchedWholeQuery) {
+                return a.matchedWholeQuery ? -1 : 1;
+            }
             if (a.index < b.index) {
                 return -1;
             } else if (a.index === b.index) {
@@ -131,11 +159,23 @@ export default class QueryMatcher<T extends object> {
             return 1;
         });
 
-        // Now map the keys to the result objects. Also remove any duplicates.
-        const dedupped = uniq(matches.map((match) => match.object));
+        // Now remove any duplicates, keeping each object's best match.
+        const dedupped = uniqBy(matches, (match) => match.object).map(({ object, matchedWholeQuery }) => ({
+            object,
+            matchedWholeQuery,
+        }));
         const maxLength = limit === -1 ? dedupped.length : limit;
 
         return dedupped.slice(0, maxLength);
+    }
+
+    /**
+     * Removes everything but letters, numbers and underscores when matching words only. Letters and numbers from
+     * every script are kept, so that names in non-Latin scripts can still be matched.
+     */
+    private stripNonWordChars(text: string): string {
+        if (!this._options.shouldMatchWordsOnly) return text;
+        return text.replace(/[^\p{L}\p{M}\p{N}_]/gu, "");
     }
 
     private processQuery(query: string): string {

@@ -10,9 +10,9 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { type Room, RoomType, type HierarchyRoom } from "matrix-js-sdk/src/matrix";
 import { KnownMembership } from "matrix-js-sdk/src/types";
 import { RoomHierarchy } from "matrix-js-sdk/src/room-hierarchy";
-import { normalize } from "matrix-js-sdk/src/utils";
 
 import { MatrixClientPeg } from "../MatrixClientPeg";
+import QueryMatcher from "../autocomplete/QueryMatcher";
 
 export const useSpaceResults = (space: Room | undefined, query: string): [HierarchyRoom[], boolean] => {
     const [rooms, setRooms] = useState<HierarchyRoom[]>([]);
@@ -42,20 +42,26 @@ export const useSpaceResults = (space: Room | undefined, query: string): [Hierar
         };
     }, [space, hierarchy]);
 
-    const results = useMemo(() => {
-        const trimmedQuery = query.trim();
-        const lcQuery = trimmedQuery.toLowerCase();
-        const normalizedQuery = normalize(trimmedQuery);
+    // Built when more rooms load rather than on every search, so that the names are only prepared once
+    const matcher = useMemo(
+        () =>
+            new QueryMatcher<HierarchyRoom>(rooms, {
+                keys: ["name", "canonical_alias"],
+                matchAllWords: true,
+            }),
+        [rooms],
+    );
 
+    const results = useMemo(() => {
         const cli = MatrixClientPeg.safeGet();
-        return rooms?.filter((r) => {
-            return (
-                r.room_type !== RoomType.Space &&
-                cli.getRoom(r.room_id)?.getMyMembership() !== KnownMembership.Join &&
-                (normalize(r.name || "").includes(normalizedQuery) || (r.canonical_alias || "").includes(lcQuery))
-            );
-        });
-    }, [rooms, query]);
+        // Rooms containing the whole query come first
+        const matches = query.trim() ? matcher.match(query) : rooms;
+        return matches.filter(
+            (room) =>
+                room.room_type !== RoomType.Space &&
+                cli.getRoom(room.room_id)?.getMyMembership() !== KnownMembership.Join,
+        );
+    }, [rooms, matcher, query]);
 
     return [results, hierarchy?.loading ?? false];
 };
