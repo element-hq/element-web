@@ -7,11 +7,10 @@
 
 import React from "react";
 import { render, screen, waitFor } from "@test-utils";
-import { composeStories } from "@storybook/react-vite";
 import { describe, it, expect, vi } from "vitest";
 import userEvent from "@testing-library/user-event";
 
-import * as stories from "./LeftResizablePanelView.stories";
+import { Default } from "./LeftResizablePanelView.stories";
 import { BaseViewModel } from "../../core/viewmodel";
 import {
     ResizableGroup,
@@ -24,8 +23,6 @@ import {
     type ResizerViewSnapshot,
     Separator,
 } from "..";
-
-const { Default } = composeStories(stories);
 
 class MockViewModel extends BaseViewModel<ResizerViewSnapshot, unknown> implements LeftResizablePanelViewActions {
     public constructor(snapshot: ResizerViewSnapshot) {
@@ -51,7 +48,7 @@ function renderPanel(initialSnapshot?: Partial<ResizerViewSnapshot>): MockViewMo
 
 describe("<LeftResizablePanelView />", () => {
     it("renders Default story", () => {
-        const { container } = render(<Default />);
+        const { container } = render(<Default.Component />);
         expect(container).toMatchSnapshot();
     });
 

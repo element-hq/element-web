@@ -42,23 +42,6 @@ export default defineProject({
         alias: [
             { find: "test-utils-rtl", replacement: resolve("./src/test/test-utils/vitest-matrix-react") },
             { find: "test-utils", replacement: resolve("./src/test/test-utils") },
-            // Stub out workers as they do not play well under test
-            {
-                find: /.*workers\/(.+)Factory/,
-                replacement: resolve("./__mocks__/workerFactoryMock.js"),
-            },
-            {
-                find: /.*waveWorker\.min\.js$/,
-                replacement: resolve("./__mocks__/empty.js"),
-            },
-            {
-                find: /.*decoderWorker\.min\.js$/,
-                replacement: resolve("./__mocks__/empty.js"),
-            },
-            {
-                find: /.*decoderWorker\.min\.wasm$/,
-                replacement: resolve("./__mocks__/empty.js"),
-            },
             // Stub this out as we lack AudioWorkletProcessor in the test env
             {
                 find: "./recorderWorkletFactory",
@@ -82,13 +65,29 @@ export default defineProject({
         globals: false,
         environment: "node",
         pool: "threads",
+        server: {
+            deps: {
+                // Vitest hands ES modules under node_modules to Node's own loader, which rejects directory
+                // imports like `matrix-js-sdk/lib/matrixrtc`. Processing the component through Vite instead
+                // resolves these imports to the directory's index file.
+                // TODO: We should be able to remove this once https://github.com/element-hq/element-call/blob/main/src/UrlConfiguration.ts#L20-L25 has been corrected.
+                inline: [/@element-hq\/element-call-component/],
+            },
+        },
         projects: [
             {
                 extends: true,
                 test: {
                     name: "unit",
                     include: ["src/**/*.test.{ts,tsx}"],
-                    setupFiles: ["src/test/setupJsdomPolyfills.ts", "src/test/setupTests.ts"],
+                    setupFiles: [
+                        // First, so that it is in place before anything else is loaded
+                        "src/test/setupProcessErrorHandlers.ts",
+                        "src/test/setupJsdomPolyfills.ts",
+                        // Before setupTests, so that its afterEach runs last: a failing afterEach skips the rest
+                        "src/test/setupLeakDetection.ts",
+                        "src/test/setupTests.ts",
+                    ],
                     environmentOptions: {
                         happyDOM: {
                             url: "http://localhost/",

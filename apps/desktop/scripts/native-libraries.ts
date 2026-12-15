@@ -7,7 +7,7 @@ Please see LICENSE in the repository root for full details.
 
 import * as fsp from "node:fs/promises";
 import path from "node:path";
-import { type AfterPackContext, Arch, type LinuxPackager, log } from "electron-builder";
+import { type AfterPackContext, Arch, LinuxPackager, log } from "electron-builder";
 
 import { defaultExec, type Exec } from "./exec.ts";
 
@@ -130,7 +130,8 @@ export async function assertNativeLibraries(
 
     let problems: string[];
     try {
-        const executable = path.join(context.appOutDir, (context.packager as LinuxPackager).executableName);
+        if (!(context.packager instanceof LinuxPackager)) throw new Error("Expected a Linux packager");
+        const executable = path.join(context.appOutDir, context.packager.executableName);
         const files = [...(await findNodeModules(context.appOutDir)), executable];
         problems = (await Promise.all(files.map((file) => checkBinary(file, context.arch, maxGlibc, exec)))).flat();
     } catch (e) {

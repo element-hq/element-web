@@ -5,8 +5,8 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../../.storybook/preview";
 import React, { type JSX } from "react";
-import { type StoryObj, type Meta } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 import { AttachmentIcon, ReactionIcon } from "@vector-im/compound-design-tokens/assets/web/icons";
 
@@ -27,7 +27,7 @@ const UploadButtonWrapperImpl = ({
 
 const UploadButtonWrapper = withViewDocs(UploadButtonWrapperImpl, UploadButton);
 
-const meta = {
+const meta = preview.meta({
     title: "Room/UploadButton",
     component: UploadButtonWrapper,
     tags: ["autodocs"],
@@ -47,14 +47,11 @@ const meta = {
             },
         ],
     },
-} satisfies Meta<typeof UploadButtonWrapper>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const WithOneOption: Story = {
+export const WithOneOption = meta.story({
     // No visible difference
     tags: ["skip-test"],
     args: {
@@ -66,9 +63,9 @@ export const WithOneOption: Story = {
             },
         ],
     },
-};
+});
 
-export const WithOpen: Story = {
+export const WithOpen = meta.story({
     args: {
         defaultOpen: true,
     },
@@ -90,4 +87,4 @@ export const WithOpen: Story = {
             },
         },
     },
-};
+});

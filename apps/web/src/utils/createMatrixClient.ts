@@ -20,7 +20,6 @@ import {
 import { VerificationMethod } from "matrix-js-sdk/src/types";
 import { logger } from "matrix-js-sdk/src/logger";
 
-import indexeddbWorkerFactory from "../workers/indexeddbWorkerFactory";
 import SettingsStore from "../settings/SettingsStore";
 import { crossSigningCallbacks } from "../SecurityManager";
 import IdentityAuthClient from "../IdentityAuthClient";
@@ -182,7 +181,14 @@ export function createMatrixClient(opts: ICreateClientOpts): MatrixClient {
             indexedDB: indexedDB,
             dbName: "riot-web-sync",
             localStorage,
-            workerFactory: indexeddbWorkerFactory,
+            workerFactory: () =>
+                new Worker(
+                    /* webpackChunkName: "indexeddb.worker" */ new URL(
+                        "../workers/indexeddb.worker.ts",
+                        import.meta.url,
+                    ),
+                    { type: "module" },
+                ),
         });
     } else if (localStorage) {
         storeOpts.store = new MemoryStore({ localStorage });

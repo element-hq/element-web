@@ -6,7 +6,7 @@
  */
 
 import { type Page } from "@playwright/test";
-import { closeReleaseAnnouncementIfExists, rejectToast } from "@element-hq/element-web-playwright-common";
+import { rejectToast } from "@element-hq/element-web-playwright-common";
 
 import type { AccountDataEvents, Visibility } from "matrix-js-sdk/src/matrix";
 import { expect, test } from "../../../element-web-test";
@@ -26,9 +26,6 @@ test.describe("Room list", () => {
         // The toasts are displayed above the search section
         await rejectToast(page, "Verify this device");
         await rejectToast(page, "Notifications");
-
-        // Close the release announcement about the new room list sections
-        await closeReleaseAnnouncementIfExists(page, "Introducing Sections");
 
         // focus the user menu to avoid to have hover decoration
         await page.getByRole("button", { name: "User menu" }).focus();
@@ -114,14 +111,14 @@ test.describe("Room list", () => {
             await roomItemMenu.click();
 
             // Default settings should be selected
-            await expect(page.getByRole("menuitem", { name: "Match default settings" })).toHaveAttribute(
-                "aria-selected",
+            await expect(page.getByRole("menuitemradio", { name: "Match default settings" })).toHaveAttribute(
+                "aria-checked",
                 "true",
             );
             await expect(page).toMatchScreenshot("room-list-item-open-notification-options.png");
 
             // It should make the room muted
-            await page.getByRole("menuitem", { name: "Mute room" }).click();
+            await page.getByRole("menuitemradio", { name: "Mute room" }).click();
 
             // Put focus on the room list
             await roomListView.getByRole("option", { name: "Open room room28" }).click();
@@ -142,7 +139,10 @@ test.describe("Room list", () => {
             await roomItemMenu.click();
 
             // The Mute room option should be selected
-            await expect(page.getByRole("menuitem", { name: "Mute room" })).toHaveAttribute("aria-selected", "true");
+            await expect(page.getByRole("menuitemradio", { name: "Mute room" })).toHaveAttribute(
+                "aria-checked",
+                "true",
+            );
             await expect(page).toMatchScreenshot("room-list-item-open-notification-options-selection.png");
         });
 
@@ -250,8 +250,8 @@ test.describe("Room list", () => {
                 // Open the menu
                 await page.keyboard.press("Enter");
                 // Wait for the menu to be open
-                await expect(page.getByRole("menuitem", { name: "Match default settings" })).toHaveAttribute(
-                    "aria-selected",
+                await expect(page.getByRole("menuitemradio", { name: "Match default settings" })).toHaveAttribute(
+                    "aria-checked",
                     "true",
                 );
 

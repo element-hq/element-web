@@ -11,6 +11,7 @@ import { ModuleConfig, CONFIG_KEY } from "./config";
 import { name as ModuleName } from "../package.json";
 import RoomPreviewBar from "./RoomPreviewBar.tsx";
 import AuthFooter from "./AuthFooter.tsx";
+import { GuestBadge } from "./GuestBadge.tsx";
 import style from "./style.css" with { type: "css" };
 
 const GUEST_INVISIBLE_COMPONENTS: UIComponent[] = [
@@ -23,10 +24,11 @@ const GUEST_INVISIBLE_COMPONENTS: UIComponent[] = [
     UIComponent.AddIntegrations,
     UIComponent.ReleaseAnnouncements,
     UIComponent.FilterContainer,
+    UIComponent.OnboardingToasts,
 ];
 
 class RestrictedGuestsModule implements Module {
-    public static readonly moduleApiVersion = "^2.6.0";
+    public static readonly moduleApiVersion = "^2.7.0";
 
     private config?: ModuleConfig;
 
@@ -66,6 +68,16 @@ class RestrictedGuestsModule implements Module {
             </RoomPreviewBar>
         ));
         this.api.customisations.registerShouldShowComponent(this.shouldShowComponent);
+
+        // Badge next to the name of the guests, in the timeline and in the member list
+        const guestServerName = this.config.guest_user_server_name;
+        if (guestServerName) {
+            this.api.customComponents.registerUserNameDecoration(({ userId }) =>
+                userId.startsWith(this.config!.guest_user_prefix) && userId.endsWith(`:${guestServerName}`) ? (
+                    <GuestBadge label={i18n.translate("guest_badge")} />
+                ) : null,
+            );
+        }
 
         // Login component customisations (for no guest support)
         this.api.customComponents.registerLoginComponent((props, OriginalComponent) => (

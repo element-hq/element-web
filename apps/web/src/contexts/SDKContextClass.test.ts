@@ -36,6 +36,18 @@ describe("SDKContextClass", () => {
         expect(() => sdkContext.userProfilesStore).toThrow("Unable to create UserProfilesStore without a client");
     });
 
+    it("onLoggedOut should forget the saved scroll positions", () => {
+        sdkContext.roomScrollStateStore.setScrollState("!room:example.org", {
+            focussedEvent: "$event",
+            pixelOffset: 0,
+        });
+        expect(sdkContext.roomScrollStateStore.getScrollState("!room:example.org")).toBeDefined();
+
+        sdkContext.onLoggedOut();
+
+        expect(sdkContext.roomScrollStateStore.getScrollState("!room:example.org")).toBeUndefined();
+    });
+
     describe("when SDKContext has a client", () => {
         beforeEach(() => {
             sdkContext._client = client;
