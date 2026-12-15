@@ -5,12 +5,12 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
-import { type Meta, type StoryObj } from "@storybook/react-vite";
+import preview from "../../../.storybook/preview";
 import { fn } from "storybook/test";
 
 import { EmojiPicker } from "./EmojiPicker";
 
-const meta = {
+const meta = preview.meta({
     title: "Core/EmojiPicker",
     component: EmojiPicker,
     tags: ["autodocs"],
@@ -23,35 +23,32 @@ const meta = {
         onFinished: fn(),
         onRecordRecent: fn(),
     },
-} satisfies Meta<typeof EmojiPicker>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const WithRecents: Story = {
+export const WithRecents = meta.story({
     args: {
         recentEmojis: ["👍", "🎉", "❤️", "🚀"],
     },
-};
+});
 
-export const WithSelected: Story = {
+export const WithSelected = meta.story({
     args: {
         selectedEmojis: new Set(["😀", "🙂"]),
     },
-};
+});
 
-export const DisabledEmoji: Story = {
+export const DisabledEmoji = meta.story({
     // Disable screenshot because it doesn't actually look any different
     tags: ["!snapshot"],
     args: {
         isEmojiDisabled: (unicode: string) => unicode === "😀",
     },
-};
+});
 
-export const HideQuickReactions: Story = {
+export const HideQuickReactions = meta.story({
     args: {
         showQuickReactions: false,
     },
-};
+});

@@ -5,9 +5,8 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../.storybook/preview";
 import React from "react";
-
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type FacePileViewSnapshot, FacePileView } from "./FacePileView";
 import { withViewDocs } from "../../../.storybook/withViewDocs";
 import profileLink1 from "../../../static/profile-pics/profile1.png";
@@ -37,20 +36,29 @@ export class MockMemberAvatarViewModel extends MockViewModel<MemberAvatarViewSna
     }
 }
 
-const meta = {
+const meta = preview.meta({
     title: "Core/FacePileView",
     component: FacePileViewWrapper,
     tags: ["autodocs"],
     args: {
         memberAvatarViewModels: [
-            new MockMemberAvatarViewModel({ id: "@bob:m.org", name: "Bob", url: profileLink1 }),
-            new MockMemberAvatarViewModel({ id: "@riley:m.org", name: "Riley", url: profileLink2 }),
-            new MockMemberAvatarViewModel({ id: "@andi:m.org", name: "Andi", url: profileLink3 }),
+            new MockMemberAvatarViewModel({
+                id: "@bob:m.org",
+                name: "Bob",
+                url: profileLink1,
+            }),
+            new MockMemberAvatarViewModel({
+                id: "@riley:m.org",
+                name: "Riley",
+                url: profileLink2,
+            }),
+            new MockMemberAvatarViewModel({
+                id: "@andi:m.org",
+                name: "Andi",
+                url: profileLink3,
+            }),
         ],
     },
-} satisfies Meta<typeof FacePileViewWrapper>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
+export const Default = meta.story();

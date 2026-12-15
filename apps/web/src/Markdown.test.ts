@@ -173,6 +173,12 @@ describe("Markdown parser test", () => {
             expect(md.toHTML()).toEqual(expectedResult);
         });
     });
+
+    it("decodes HTML entity references as the CommonMark spec requires", () => {
+        // Based on the spec's entity reference examples; a reference without a semicolon is left as text
+        const md = new Markdown("&nbsp; &amp; &copy; &AElig; &Dcaron; &frac34; &HilbertSpace; &ngE; &#x1F98A; &copy");
+        expect(md.toHTML()).toEqual("\u00a0 &amp; © Æ Ď ¾ ℋ ≧̸ 🦊 &amp;copy");
+    });
 });
 
 describe("Markdown soft breaks", () => {

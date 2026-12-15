@@ -5,7 +5,7 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
-import { type Meta, type StoryObj } from "@storybook/react-vite";
+import preview from "../../.storybook/preview";
 import React, { type JSX } from "react";
 import { fn } from "storybook/test";
 
@@ -36,7 +36,7 @@ const CustomThemesViewWrapperImpl = ({
 
 const CustomThemesViewWrapper = withViewDocs(CustomThemesViewWrapperImpl, CustomThemesView);
 
-const meta = {
+const meta = preview.meta({
     title: "Devtools/CustomThemesView",
     component: CustomThemesViewWrapper,
     tags: ["autodocs"],
@@ -50,60 +50,67 @@ const meta = {
         removeTheme: fn(),
         refreshTheme: fn(),
     },
-} satisfies Meta<typeof CustomThemesViewWrapper>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 /** A theme added before we started recording the URL it came from, so it cannot be refreshed. */
-const LEGACY_THEME = { name: "Alice theme", canRefresh: false, isRefreshing: false, error: null };
-const REFRESHABLE_THEME = { name: "Bob theme", canRefresh: true, isRefreshing: false, error: null };
+const LEGACY_THEME = {
+    name: "Alice theme",
+    canRefresh: false,
+    isRefreshing: false,
+    error: null,
+};
+const REFRESHABLE_THEME = {
+    name: "Bob theme",
+    canRefresh: true,
+    isRefreshing: false,
+    error: null,
+};
 
-export const Empty: Story = {};
+export const Empty = meta.story();
 
-export const WithThemes: Story = {
+export const WithThemes = meta.story({
     args: {
         themes: [LEGACY_THEME, REFRESHABLE_THEME],
     },
-};
+});
 
-export const Refreshing: Story = {
+export const Refreshing = meta.story({
     args: {
         themes: [{ ...REFRESHABLE_THEME, isRefreshing: true }],
     },
-};
+});
 
-export const RefreshFailed: Story = {
+export const RefreshFailed = meta.story({
     args: {
         themes: [{ ...REFRESHABLE_THEME, error: CustomThemeError.DownloadFailed }],
     },
-};
+});
 
-export const Downloading: Story = {
+export const Downloading = meta.story({
     args: {
         url: "https://example.org/theme.json",
         isDownloading: true,
     },
-};
+});
 
-export const InvalidSchema: Story = {
+export const InvalidSchema = meta.story({
     args: {
         url: "https://example.org/not-a-theme.json",
         error: CustomThemeError.InvalidSchema,
     },
-};
+});
 
-export const DownloadFailed: Story = {
+export const DownloadFailed = meta.story({
     args: {
         url: "https://example.org/missing.json",
         error: CustomThemeError.DownloadFailed,
     },
-};
+});
 
-export const AlreadyInstalled: Story = {
+export const AlreadyInstalled = meta.story({
     args: {
         themes: [LEGACY_THEME],
         url: "https://example.org/alice.json",
         error: CustomThemeError.AlreadyInstalled,
     },
-};
+});
