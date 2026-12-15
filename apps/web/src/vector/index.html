@@ -27,6 +27,8 @@
       // child-src: see worker-src / frame-src but for backwards compat
       // worker-src: blob for element call e2e worker
       // frame-src: for loading widgets which can be from anywhere
+      // form-actions are not used in Element Web so are completely disallowed.
+      // base-uri is set to 'none' as we dont use this feature either.
     %>
     <meta http-equiv="Content-Security-Policy" content="
         default-src 'none';
@@ -39,8 +41,9 @@
         child-src * blob: data:;
         worker-src 'self' blob: <%= csp_extra_source %>;
         frame-src * data:;
-        form-action 'self' <%= csp_extra_source %>;
+        form-action 'none';
         manifest-src 'self' <%= csp_extra_source %>;
+        base-uri 'none';
     ">
     <% for (var i=0; i < htmlWebpackPlugin.files.css.length; i++) {
         var file = htmlWebpackPlugin.files.css[i];
