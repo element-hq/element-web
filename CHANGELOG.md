@@ -1,3 +1,91 @@
+Changes in [1.12.37](https://github.com/element-hq/element-web/releases/tag/v1.12.37) (2026-12-15)
+==================================================================================================
+## 🦖 Deprecations
+
+* Remove MSC4362 (encrypted state events) ([#35286](https://github.com/element-hq/element-web/pull/35286)). Contributed by @Half-Shot.
+
+## ✨ Features
+
+* Redesign composer link preview ([#35696](https://github.com/element-hq/element-web/pull/35696)). Contributed by @ZacksBot.
+* Bump element call component to version 0.30.0 ([#36129](https://github.com/element-hq/element-web/pull/36129)). Contributed by @toger5.
+* Add EXIF sanitiser for WEBP \& WAV files ([#36070](https://github.com/element-hq/element-web/pull/36070)). Contributed by @t3chguy.
+* Add guest decoration to restricted guest users ([#36069](https://github.com/element-hq/element-web/pull/36069)). Contributed by @florianduros.
+* Open by default the chat panel in video room ([#36133](https://github.com/element-hq/element-web/pull/36133)). Contributed by @florianduros.
+* Include the .ogg extension in the body of voice messages ([#36000](https://github.com/element-hq/element-web/pull/36000)). Contributed by @lazerg.
+* Add "knock\_restricted" join rule support ([#35722](https://github.com/element-hq/element-web/pull/35722)). Contributed by @florianduros.
+* Include logs from Electron \& workers in rageshake reports ([#36041](https://github.com/element-hq/element-web/pull/36041)). Contributed by @t3chguy.
+* Format error message in `logErrorAndShowErrorDialog` ([#36125](https://github.com/element-hq/element-web/pull/36125)). Contributed by @richvdh.
+* Use fixed-width numbers for call durations ([#36101](https://github.com/element-hq/element-web/pull/36101)). Contributed by @robintown.
+* Add previous/next navigation to image Lightbox ([#35507](https://github.com/element-hq/element-web/pull/35507)). Contributed by @kcfancher.
+* Room list: change room name to primary color ([#36078](https://github.com/element-hq/element-web/pull/36078)). Contributed by @florianduros.
+* Include human readable strings for most known widget permissions  ([#36075](https://github.com/element-hq/element-web/pull/36075)). Contributed by @Half-Shot.
+* Add EXIF sanitisers for GIF \& bitmap files ([#36058](https://github.com/element-hq/element-web/pull/36058)). Contributed by @t3chguy.
+* Hide backup your chat and notification toast for restricted guest users ([#35579](https://github.com/element-hq/element-web/pull/35579)). Contributed by @florianduros.
+* Change user status on-a-call- icon to headphones ([#36035](https://github.com/element-hq/element-web/pull/36035)). Contributed by @dbkr.
+* Move and update the "Offline device" section in Settings (dehydrated device) ([#35964](https://github.com/element-hq/element-web/pull/35964)). Contributed by @andybalaam.
+* Stabilise "URL Preview Bundle (MSC4095)" labs feature. ([#35942](https://github.com/element-hq/element-web/pull/35942)). Contributed by @Half-Shot.
+* Enhance placeholder text for custom status field ([#36044](https://github.com/element-hq/element-web/pull/36044)). Contributed by @mxandreas.
+* Recovery key and identity reset copy polish ([#35957](https://github.com/element-hq/element-web/pull/35957)). Contributed by @mxandreas.
+* Honour safeStorage's shouldReEncrypt flag ([#35414](https://github.com/element-hq/element-web/pull/35414)). Contributed by @hughns.
+* Draw the keys in Settings > Keyboard in the app's font rather than monospace ([#35987](https://github.com/element-hq/element-web/pull/35987)). Contributed by @VityaSchel.
+* Animate inline custom emoticons ([#35871](https://github.com/element-hq/element-web/pull/35871)). Contributed by @stefanceriu.
+* Modules - Improvements to the settings API (custom settings, watchable setting values, ability to set settings) ([#34943](https://github.com/element-hq/element-web/pull/34943)). Contributed by @MidhunSureshR.
+* Add labs flag to sanitise uploaded media ([#35639](https://github.com/element-hq/element-web/pull/35639)). Contributed by @t3chguy.
+* Show the recovery key completion screen in the encryption settings ([#35931](https://github.com/element-hq/element-web/pull/35931)). Contributed by @mxandreas.
+* Allow widgets to receive m.rtc.encryption\_key to-device messages ([#35926](https://github.com/element-hq/element-web/pull/35926)). Contributed by @Johennes.
+* Disable DM creation for restricted guest user ([#35700](https://github.com/element-hq/element-web/pull/35700)). Contributed by @florianduros.
+* Add ban action to the knocking UI and update existing action labels ([#35746](https://github.com/element-hq/element-web/pull/35746)). Contributed by @florianduros.
+* Allow URL Previews to contain images without bundling them ([#35864](https://github.com/element-hq/element-web/pull/35864)). Contributed by @Half-Shot.
+* Hide search panel for restricted guest user ([#35697](https://github.com/element-hq/element-web/pull/35697)). Contributed by @florianduros.
+
+## 🐛 Bug Fixes
+
+* Center the options of the room visibility dropdown ([#35849](https://github.com/element-hq/element-web/pull/35849)). Contributed by @VityaSchel.
+* Fix the export dialog size limit field being taller than the other fields ([#35850](https://github.com/element-hq/element-web/pull/35850)). Contributed by @VityaSchel.
+* Draw an edited poll's "(edited)" in the secondary text color like an edited message's ([#35985](https://github.com/element-hq/element-web/pull/35985)). Contributed by @VityaSchel.
+* Space the credits in Help \& About like other subsections ([#35988](https://github.com/element-hq/element-web/pull/35988)). Contributed by @VityaSchel.
+* Fix missing translation for `IncompatibleController` reason msg ([#36164](https://github.com/element-hq/element-web/pull/36164)). Contributed by @toger5.
+* Fix editing queued messages ([#36168](https://github.com/element-hq/element-web/pull/36168)). Contributed by @t3chguy.
+* Fix view source decrypted event source inconsistency ([#36157](https://github.com/element-hq/element-web/pull/36157)). Contributed by @t3chguy.
+* Fix dialogs overlapping macos titlebar ([#36160](https://github.com/element-hq/element-web/pull/36160)). Contributed by @t3chguy.
+* Fix jump to bottom after opening a permalink ([#36159](https://github.com/element-hq/element-web/pull/36159)). Contributed by @t3chguy.
+* Fix sending location pins as replies ([#36156](https://github.com/element-hq/element-web/pull/36156)). Contributed by @t3chguy.
+* Fix edits sent with a slash command keeping the command in the fallba… ([#36152](https://github.com/element-hq/element-web/pull/36152)). Contributed by @raymondcarl.
+* Wait for Key storage section to appear before screenshotting Offline device section ([#36124](https://github.com/element-hq/element-web/pull/36124)). Contributed by @andybalaam.
+* Show muted text in the dark theme's gray instead of the light theme's blue-gray ([#35991](https://github.com/element-hq/element-web/pull/35991)). Contributed by @VityaSchel.
+* Keep read receipts inside the thread panel in the bubble layout ([#35835](https://github.com/element-hq/element-web/pull/35835)). Contributed by @VityaSchel.
+* Fix styling in E2eSetup component ([#36073](https://github.com/element-hq/element-web/pull/36073)). Contributed by @richvdh.
+* Manually scroll the Encryption tab in a test, hopefully addressing a flake ([#36055](https://github.com/element-hq/element-web/pull/36055)). Contributed by @andybalaam.
+* Fix small layout bugs in the widget card, toast, image viewer, search boxes and emoji picker ([#35846](https://github.com/element-hq/element-web/pull/35846)). Contributed by @VityaSchel.
+* Fix spacing and alignment of code blocks ([#35836](https://github.com/element-hq/element-web/pull/35836)). Contributed by @VityaSchel.
+* Fix previews sometimes appearing when "Enable previews" is off ([#36068](https://github.com/element-hq/element-web/pull/36068)). Contributed by @Half-Shot.
+* Fix thread summaries incorrectly left aligned ([#36066](https://github.com/element-hq/element-web/pull/36066)). Contributed by @langleyd.
+* Put the shield beside undecryptable messages in the bubble layout ([#35837](https://github.com/element-hq/element-web/pull/35837)). Contributed by @VityaSchel.
+* Show the reactions row once an edit's decrypted replacement is applied ([#35933](https://github.com/element-hq/element-web/pull/35933)). Contributed by @OolaaPleur.
+* Mount room list tooltips and hover menus only while hovered ([#34662](https://github.com/element-hq/element-web/pull/34662)). Contributed by @Sancus.
+* Request strict durability for the pickle key database to mitigate corruption on hard shutdown ([#36043](https://github.com/element-hq/element-web/pull/36043)). Contributed by @kaylendog.
+* Improve rageshake capture ([#36042](https://github.com/element-hq/element-web/pull/36042)). Contributed by @t3chguy.
+* Fix files sent in a thread reply not being sent as a reply ([#36029](https://github.com/element-hq/element-web/pull/36029)). Contributed by @lazerg.
+* Fix racy behaviour in spotlight dialog ([#36025](https://github.com/element-hq/element-web/pull/36025)). Contributed by @t3chguy.
+* Fix unencrypted notifications triggering twice ([#35963](https://github.com/element-hq/element-web/pull/35963)). Contributed by @t3chguy.
+* Change disabled danger buttons to Compound's disabled style ([#35990](https://github.com/element-hq/element-web/pull/35990)). Contributed by @VityaSchel.
+* Show an x between digits as an x, not ×, in usernames, IDs and room addresses ([#35996](https://github.com/element-hq/element-web/pull/35996)). Contributed by @VityaSchel.
+* Show why voice calls are disabled in the voice call button's tooltip ([#35984](https://github.com/element-hq/element-web/pull/35984)). Contributed by @VityaSchel.
+* Tell screen readers that the composer's emoji button opens a picker, and whether it's open ([#35993](https://github.com/element-hq/element-web/pull/35993)). Contributed by @VityaSchel.
+* Fix files sent in threads not showing up in Files card ([#35967](https://github.com/element-hq/element-web/pull/35967)). Contributed by @t3chguy.
+* Fix body being scrolled when dragging item out the bottom of the app ([#35969](https://github.com/element-hq/element-web/pull/35969)). Contributed by @t3chguy.
+* Re-check device verification state when a 4S operation completes  ([#35945](https://github.com/element-hq/element-web/pull/35945)). Contributed by @kaylendog.
+* Hide the select-all highlight in an empty composer ([#35822](https://github.com/element-hq/element-web/pull/35822)). Contributed by @OolaaPleur.
+* Fix invalid CSS in media preview icons ([#35966](https://github.com/element-hq/element-web/pull/35966)). Contributed by @t3chguy.
+* Fix escape keyboard handling in modals ([#35961](https://github.com/element-hq/element-web/pull/35961)). Contributed by @t3chguy.
+* Show "Your backup is now fully set up" after setting up recovery when removing the device ([#35928](https://github.com/element-hq/element-web/pull/35928)). Contributed by @mxandreas.
+* Stop docker builds resetting the develop linking ([#35925](https://github.com/element-hq/element-web/pull/35925)). Contributed by @Johennes.
+* Remove "X" close button from recovery key dialogs ([#35777](https://github.com/element-hq/element-web/pull/35777)). Contributed by @kaylendog.
+* Fix via servers in matrix.to and matrix: links ([#35876](https://github.com/element-hq/element-web/pull/35876)). Contributed by @hughns.
+* Leave query parameters out of user IDs parsed from matrix.to links ([#35873](https://github.com/element-hq/element-web/pull/35873)). Contributed by @hughns.
+* Fix missing gap before the "Learn more" button in the device settings ([#35894](https://github.com/element-hq/element-web/pull/35894)). Contributed by @ciefa.
+
+
 Changes in [1.12.36](https://github.com/element-hq/element-web/releases/tag/v1.12.36) (2026-11-24)
 ==================================================================================================
 ## 🦖 Deprecations
