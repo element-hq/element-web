@@ -41,9 +41,13 @@ export async function initializeElementCall(config: ConfigOptions = {}): Promise
 
 const NO_HOST: ElementCallHostBridge = {};
 
+/**
+ * A mocked version of the element call component. It tries to be as simple as
+ * possible to mock the lifecycle in of element-call in element web.
+ */
 const ElementCallMock = ({
     client,
-    roomId,
+    room,
     intent = UserIntent.JoinExistingCall,
     config,
     hostBridge = NO_HOST,
@@ -56,7 +60,7 @@ const ElementCallMock = ({
         () =>
             new ElementCallMockViewModel({
                 client,
-                roomId,
+                room,
                 intent,
                 config,
                 hostBridge,
@@ -93,4 +97,6 @@ const ElementCallMock = ({
  *
  * Not to be confused with the `ElementCall` widget model in `models/Call.ts`.
  */
-export const ElementCall = (props: ElementCallProps): JSX.Element => <ElementCallMock key={props.roomId} {...props} />;
+export const ElementCall = (props: ElementCallProps): JSX.Element => (
+    <ElementCallMock key={props.room.roomId} {...props} />
+);

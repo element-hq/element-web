@@ -65,13 +65,13 @@ jobs:
             - name: Download current version for its old bundles
               id: current_download
               if: steps.current_version.outputs.version != github.ref_name
-              uses: ./.github/actions/download-verify-element-tarball
+              uses: $/.github/actions/download-verify-element-tarball
               with:
                   tag: v${{ steps.current_version.outputs.version }}
                   out-file-path: _current_version
 
             - name: Download target version
-              uses: ./.github/actions/download-verify-element-tarball
+              uses: $/.github/actions/download-verify-element-tarball
               with:
                   tag: ${{ github.ref_name }}
                   out-file-path: _deploy

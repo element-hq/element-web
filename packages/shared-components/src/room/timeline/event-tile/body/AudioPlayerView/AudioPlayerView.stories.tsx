@@ -5,10 +5,9 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../../../../.storybook/preview";
 import React, { type JSX } from "react";
 import { fn } from "storybook/test";
-
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { AudioPlayerView, type AudioPlayerViewActions, type AudioPlayerViewSnapshot } from "./AudioPlayerView";
 import { useMockedViewModel } from "../../../../../core/viewmodel";
 import { withViewDocs } from "../../../../../../.storybook/withViewDocs";
@@ -29,7 +28,7 @@ const AudioPlayerViewWrapperImpl = ({
 };
 const AudioPlayerViewWrapper = withViewDocs(AudioPlayerViewWrapperImpl, AudioPlayerView);
 
-const meta = {
+const meta = preview.meta({
     title: "Timeline/Timeline Body/AudioPlayerView",
     component: AudioPlayerViewWrapper,
     tags: ["autodocs"],
@@ -51,27 +50,24 @@ const meta = {
         onKeyDown: fn(),
         onSeekbarChange: fn(),
     },
-} satisfies Meta<typeof AudioPlayerViewWrapper>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const NoMediaName: Story = {
+export const NoMediaName = meta.story({
     args: {
         mediaName: undefined,
     },
-};
+});
 
-export const NoSize: Story = {
+export const NoSize = meta.story({
     args: {
         sizeBytes: undefined,
     },
-};
+});
 
-export const HasError: Story = {
+export const HasError = meta.story({
     args: {
         error: true,
     },
-};
+});

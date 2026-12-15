@@ -301,6 +301,66 @@ for (const auth of ["mas", "legacy"] as const) {
                             await expect(page.getByRole("search")).not.toBeVisible();
                         },
                     );
+
+                    test(
+                        "should show a guest badge next to guests in the timeline and member list",
+                        { tag: ["@screenshot"] },
+                        async ({ page, config, guestHomeserver, homeserver, bot, user, testRoomId }) => {
+                            // The homeservers don't federate, so the guest has to be on the room's homeserver
+                            config["io.element.element-web-modules.restricted-guests"] = {
+                                guest_user_homeserver_url: guestHomeserver.baseUrl,
+                                guest_user_server_name: "localhost",
+                            };
+                            const guest = await homeserver.registerUser("guest-jim", "pAs5w0rD!", "Jim");
+                            const room = encodeURIComponent(testRoomId);
+                            for (const member of [guest, user]) {
+                                await homeserver.csApi.request("POST", `/v3/rooms/${room}/invite`, bot.accessToken, {
+                                    user_id: member.userId,
+                                });
+                                await homeserver.csApi.request("POST", `/v3/join/${room}`, member.accessToken, {});
+                            }
+                            await homeserver.csApi.request(
+                                "PUT",
+                                `/v3/rooms/${room}/send/m.room.message/guest-message`,
+                                guest.accessToken,
+                                { msgtype: "m.text", body: "Hello from a guest" },
+                            );
+
+                            await page.goto(`/#/room/${testRoomId}`);
+                            // Reload so the module picks up the config above
+                            await page.reload();
+                            const tile = page.getByRole("listitem").filter({ hasText: "Hello from a guest" });
+                            await expect(tile.getByText("Guest", { exact: true })).toBeVisible();
+                            await expect(tile).toMatchScreenshot("guest-badge-timeline.png", {
+                                // The timestamp changes on every run
+                                css: ".mx_MessageTimestamp { visibility: hidden; }",
+                            });
+
+                            await page.getByRole("button", { name: "Room info" }).first().click();
+                            const rightPanel = page.getByRole("complementary");
+                            await rightPanel.getByRole("menuitem", { name: "People" }).click();
+                            const guestTile = rightPanel.getByRole("option", { name: /Jim/ });
+                            await expect(guestTile.getByText("Guest", { exact: true })).toBeVisible();
+                            await expect(
+                                rightPanel.getByRole("option", { name: /Bot/ }).getByText("Guest"),
+                            ).toHaveCount(0);
+                            await expect(guestTile).toMatchScreenshot("guest-badge-member-list.png");
+
+                            // The IRC name column is too narrow for the badge, which shows on hover instead
+                            await page.evaluate(() =>
+                                // mxSettingsStore is exposed by Element Web but not typed in the module tests
+                                (
+                                    window as unknown as {
+                                        mxSettingsStore: { setValue(...args: unknown[]): Promise<void> };
+                                    }
+                                ).mxSettingsStore.setValue("layout", null, "device", "irc"),
+                            );
+                            await tile.getByText("Jim", { exact: true }).hover();
+                            await expect(tile).toMatchScreenshot("guest-badge-irc-hover.png", {
+                                css: ".mx_MessageTimestamp { visibility: hidden; }",
+                            });
+                        },
+                    );
                 } else {
                     test("should show the module login ux", { tag: ["@screenshot"] }, async ({ page }) => {
                         const button = page.getByRole("button", { name: "Join as guest", exact: true });

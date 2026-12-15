@@ -682,6 +682,7 @@ export const Commands = [
             dis.dispatch<ViewUserPayload>({
                 action: Action.ViewUser,
                 // XXX: We should be using a real member object and not assuming what the receiver wants.
+                // oxlint-disable-next-line typescript/no-unsafe-class-instance-assignment
                 member: member || ({ userId } as User),
             });
             return success();

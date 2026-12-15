@@ -19,6 +19,7 @@ import type {
     CustomLoginRenderFunction,
     CustomComposerPreviewRenderFunction,
     CustomComposerPreviewComponentProps,
+    CustomUserNameDecorationRenderFunction,
 } from "@element-hq/element-web-module-api";
 import type React from "react";
 import { getModuleMatrixEvent } from "./models/Event";
@@ -242,5 +243,30 @@ export class CustomComponentsApi implements ICustomComponentsApi {
             }
         }
         return null;
+    }
+
+    private userNameDecorationRenderer?: CustomUserNameDecorationRenderFunction;
+
+    /**
+     * Register a renderer for a decoration shown next to a user's name.
+     * @param renderer - the function that will render the decoration.
+     */
+    public registerUserNameDecoration(renderer: CustomUserNameDecorationRenderFunction): void {
+        this.userNameDecorationRenderer = renderer;
+    }
+
+    /**
+     * Render the decoration shown next to a user's name.
+     * @param userId - the Matrix ID of the user whose name is displayed.
+     * @returns The decoration if a renderer is registered and returns one. Otherwise null.
+     */
+    public renderUserNameDecoration(userId: string): React.JSX.Element | null {
+        try {
+            return this.userNameDecorationRenderer?.({ userId }) ?? null;
+        } catch (ex) {
+            // A failing module must not break the rendering of the user name.
+            logger.warn("User name decoration failed to render", ex);
+            return null;
+        }
     }
 }

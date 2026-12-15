@@ -7,7 +7,7 @@ Please see LICENSE files in the repository root for full details.
 */
 
 import Recorder from "opus-recorder/dist/recorder.min.js";
-import encoderPath from "opus-recorder/dist/encoderWorker.min.js";
+import encoderPath from "opus-recorder/dist/encoderWorker.min.js?url";
 import { SimpleObservable } from "matrix-widget-api";
 // oxlint-disable-next-line no-restricted-imports
 import EventEmitter from "events";
@@ -165,7 +165,7 @@ export class VoiceRecording extends EventEmitter implements IDestroyable {
             const { encoderApplication, bitrate } = recorderOptions;
 
             this.recorder = new Recorder({
-                encoderPath, // magic from webpack
+                encoderPath,
                 encoderSampleRate: SAMPLE_RATE,
                 encoderApplication: encoderApplication,
                 streamPages: true, // this speeds up the encoding process by using CPU over time

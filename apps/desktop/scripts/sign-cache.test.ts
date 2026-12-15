@@ -10,7 +10,7 @@ import { createHash } from "node:crypto";
 import * as fsp from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import type { CustomWindowsSignTaskConfiguration, WinPackager } from "app-builder-lib";
+import { type CustomWindowsSignTaskConfiguration, WindowsSignToolManager, type WinPackager } from "app-builder-lib";
 
 import type { Exec } from "./exec.ts";
 import { createCachedSign, getAuthenticodeSignature } from "./sign-cache.ts";
@@ -85,7 +85,8 @@ describe("createCachedSign", () => {
         doSign = vi.fn<(config: CustomWindowsSignTaskConfiguration) => Promise<void>>(async (config) => {
             await fsp.writeFile(config.path, SIGNED);
         });
-        packager = { signingManager: { value: Promise.resolve({ doSign }) } } as unknown as WinPackager;
+        const manager = Object.assign(Object.create(WindowsSignToolManager.prototype), { doSign });
+        packager = { signingManager: { value: Promise.resolve(manager) } } as unknown as WinPackager;
         exec = vi.fn<Exec>().mockResolvedValue(`Valid ${THUMBPRINT}\r\n`);
         fetchMock = vi.fn<typeof fetch>().mockResolvedValue(new Response(CACHED));
         vi.stubGlobal("fetch", fetchMock);

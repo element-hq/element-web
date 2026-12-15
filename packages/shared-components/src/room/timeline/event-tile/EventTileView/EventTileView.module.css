@@ -303,9 +303,10 @@
         overflow: visible;
     }
 
-    /* Interaction states. */
-    &:hover .line,
-    &:focus-within .line {
+    /* Hover and focus provide no background change when in selection mode. :where() keeps the specificity the same,
+       so the state backgrounds below still win, such as a highlighted message's. */
+    &:where(:not(.stateSelecting)):hover .line,
+    &:where(:not(.stateSelecting)):focus-within .line {
         background-color: var(--event-tile-state-hover-background);
     }
 
@@ -636,8 +637,9 @@
     }
 
     /* States. */
-    &:hover .line,
-    &:focus-within .line {
+    /* Background colour for focus and hover, not set when in selection mode. */
+    &:where(:not(.stateSelecting)):hover .line,
+    &:where(:not(.stateSelecting)):focus-within .line {
         background-color: var(--event-tile-state-hover-background);
     }
 
@@ -968,9 +970,15 @@
     &.stateOwnEvent .slotThreadInfo {
         margin-inline-start: auto;
         margin-inline-end: -11px;
+
+        /* A long reply preview stretches the slot to the full tile width, which
+           leaves the auto margin nothing to absorb, while the summary itself
+           stops at its maximum width. Keep it at the bubble edge in that case. */
+        justify-content: flex-end;
     }
 
-    &:hover::before,
+    /* Hover background; don't show when in selection mode. */
+    &:where(:not(.stateSelecting)):hover::before,
     &.stateSelected::before {
         background: var(--event-tile-bubble-hover-background);
     }
@@ -1212,6 +1220,9 @@
                 "reply reply" auto
                 "shield body" auto
                 / auto 1fr;
+            /* The reply row is empty unless the event quotes a reply, so the gap
+               below it belongs to the reply instead. */
+            row-gap: 0;
         }
 
         .slotPadlock {
@@ -1219,12 +1230,16 @@
             margin-block: auto;
         }
 
-        .slotBody {
+        /* The body and reply-chain slots are display: contents in this layout,
+           so their contents are the grid items. The body goes beside the
+           shield; without one, as in ThreadView, it keeps the first column. */
+        .slotPadlock ~ .slotBody > * {
             grid-area: body;
         }
 
-        .slotReplyChain {
+        .slotReplyChain > * {
             grid-area: reply;
+            margin-block-end: var(--event-tile-bubble-gap);
         }
 
         &.stateInfo .line {
@@ -1235,7 +1250,7 @@
                 / auto 1fr;
         }
 
-        &.stateInfo .slotBody {
+        &.stateInfo .slotPadlock ~ .slotBody > * {
             grid-area: source;
         }
     }
@@ -1253,8 +1268,13 @@
        regular room bubble margins would overflow the thread card because the
        thread shell is otherwise full-width. */
     &.layoutBubble {
+        --event-tile-thread-bubble-margin-inline-end: var(--event-tile-thread-margin-inline);
+
         width: auto;
-        margin-inline: var(--event-tile-thread-margin-inline);
+        margin-inline: var(--event-tile-thread-margin-inline) var(--event-tile-thread-bubble-margin-inline-end);
+        /* The receipts are positioned in the line, so they measure the row
+           with container units to find its end. */
+        container-type: inline-size;
 
         .line {
             /* Reserve the legacy body-to-receipt gap even though the receipt
@@ -1265,16 +1285,25 @@
                 flex: 0 0 0;
             }
 
+            /* The line is only as wide as its bubble, so place the receipts
+               from the row instead: 100% - 100cqi + the line's start margin
+               puts their end at the row's end, and the row's end margin moves
+               it on to the timeline's content edge. Every receipt then ends in
+               one column, however long the bubble is. */
             > .slotReceipt {
                 position: absolute;
                 z-index: 1;
                 inset-block-end: -3px;
-                inset-inline-end: -78px;
+                inset-inline-end: calc(
+                    100% - 100cqi + var(--event-tile-bubble-line-margin-inline-start) -
+                        var(--event-tile-thread-bubble-margin-inline-end)
+                );
             }
         }
 
         &::before {
-            inset-inline: calc(-1 * var(--event-tile-thread-margin-inline));
+            inset-inline: calc(-1 * var(--event-tile-thread-margin-inline))
+                calc(-1 * var(--event-tile-thread-bubble-margin-inline-end));
             z-index: auto;
         }
 
@@ -1283,8 +1312,21 @@
             position: relative;
         }
 
+        /* Your own bubbles keep the room's 60px end margin, which leaves room
+           for the receipts beside them. */
         &.stateOwnEvent {
+            --event-tile-thread-bubble-margin-inline-end: var(--event-tile-bubble-margin-inline-end);
+
             align-items: flex-end;
+        }
+
+        /* Your own lines end at the row's end, overhanging it by the line's
+           negative end margin, so their receipts reach the same content edge
+           from the line's end. */
+        &.stateOwnEvent .line > .slotReceipt {
+            inset-inline-end: calc(
+                -1 * var(--event-tile-thread-bubble-margin-inline-end) - var(--event-tile-bubble-line-margin-inline-end)
+            );
         }
     }
 
@@ -1420,8 +1462,8 @@
             padding-top: 0;
 
             /* The generic thread gutter follows the state-specific reset above.
-               Restore it for grouped timelines; bubble info events intentionally
-               retain the zero line padding. */
+               Restore it for grouped timelines; the bubble layout restores it
+               further down. */
             .line {
                 padding-inline-start: var(--event-tile-thread-spacing-inline-start);
             }
@@ -1449,9 +1491,28 @@
             margin-inline-start: calc(var(--event-tile-thread-spacing-inline-start) + 14px + 6px);
         }
 
+        /* ThreadView stacks the row in a column, so the room's alignment
+           would center the line across the row, or end it for your own
+           events. Start it at the row's start, which the text inset below
+           is measured from. */
         &.layoutBubble {
+            align-items: flex-start;
+
+            /* As in the group layout, the avatar sits 6px before the text. */
             .senderDetails .slotAvatar {
+                inset-inline-start: var(--event-tile-thread-spacing-inline-start);
+            }
+
+            /* The room's 77px offset puts the time outside the thread panel.
+               As in the group layout, it sits at the row's start instead. */
+            .slotTimestamp > * {
                 inset-inline-start: 0;
+            }
+
+            /* As in the group layout, the line starts with the thread gutter,
+               which holds the time and the avatar. */
+            .line {
+                padding-inline-start: var(--event-tile-thread-spacing-inline-start);
             }
 
             .line .slotBody {
@@ -1857,5 +1918,135 @@
     & + & {
         border-block-start: 1px solid var(--event-tile-file-separator-color);
         padding-block-start: var(--event-tile-file-separator-spacing);
+    }
+}
+
+/* Selection mode: the timeline is selecting messages for an action such as Forward. */
+.root.stateSelecting {
+    /* Compound's checkbox size. */
+    --event-tile-selection-checkbox-size: 20px;
+    --event-tile-selection-checkbox-gap: var(--cpd-space-4x);
+    /* The root stays hoverable, as it handles the click, but the add-reaction button can't be used while selecting.
+       Declared after `.root:hover`, so this wins. */
+    --event-tile-add-reaction-visibility: hidden;
+
+    /* The checkbox takes the avatar's place in the gutter. Hidden rather than removed, so the
+       tile keeps its height and the timeline doesn't move when selection starts or stops. */
+    .slotAvatar,
+    .slotTimestamp,
+    .slotPadlock,
+    .slotActionBar {
+        visibility: hidden;
+    }
+
+    /* The checkbox is positioned against the body. */
+    .slotBody {
+        position: relative;
+    }
+}
+
+.root.stateSelectable {
+    cursor: pointer;
+}
+
+.selectionCheckbox {
+    position: absolute;
+    /* The checkbox is to be positioned 16px from the start of the message. */
+    inset-inline-start: calc(
+        -1 * (var(--event-tile-selection-checkbox-size) + var(--event-tile-selection-checkbox-gap))
+    );
+    /* As tall as the body's first line, with the checkbox centred in it. */
+    inset-block-start: 0;
+    block-size: var(--event-tile-group-line-height);
+    display: flex;
+    align-items: center;
+}
+
+.selectionCheckboxCentered {
+    block-size: 100%;
+}
+
+/* Bubble layout. The body slot doesn't generate a box here, so the checkbox is positioned against the bubble. */
+.root.layoutBubble.stateSelecting {
+    --event-tile-selection-checkbox-gap: var(--cpd-space-3x);
+    /* This will let us measure the tile width so that we can position the checkboxes for our own messages. */
+    container-type: inline-size;
+
+    /* The checkbox needs to be positioned outside the tile (like bubbles already are) to get the correct layout.
+       Because the checkbox itself is inert (selection actually happens on the whole tile), this leads to clicking
+       on the checkbox doing nothing.
+       So we explicitly add pointer-events here to make them clickable. */
+    &.stateSelectable::before {
+        pointer-events: auto;
+    }
+
+    .selectionCheckbox:not(.selectionCheckboxCentered) {
+        /* Centred on the first line of text inside the bubble. */
+        inset-block-start: var(--event-tile-bubble-gutter);
+        block-size: var(--event-tile-bubble-line-height);
+    }
+
+    /* Some messages like emotes and locations render without a bubble. These are rendered without a padding,
+       so we don't need the inset to position these checkboxes. */
+    &.stateNoBubble .selectionCheckbox:not(.selectionCheckboxCentered) {
+        inset-block-start: 0;
+    }
+
+    /* For our own messages, the bubble is positioned at the right end of the timeline. The following rule calculates
+       the horizontal inset from the bubble's start such that the checkboxes line up in one column with those of other
+       users' bubbles (which are shown on the left side).
+
+       There probably is a grid layout that avoids this issue but it would require a significant rework of the bubble layout.
+       */
+    &.stateOwnEvent .selectionCheckbox {
+        /* 100cqi is the tile width */
+        inset-inline-start: calc(
+            100% - 100cqi + var(--event-tile-bubble-line-margin-inline-end) +
+                var(--event-tile-bubble-line-margin-inline-start) -
+                (var(--event-tile-selection-checkbox-size) + var(--event-tile-selection-checkbox-gap))
+        );
+    }
+}
+
+/* IRC layout. The body slot doesn't generate a box here, so the checkbox is positioned against the message column. */
+.root.layoutIrc.stateSelecting {
+    --event-tile-selection-checkbox-gap: var(--cpd-space-3x);
+
+    /* Unlike the modern and bubble layout, we want to show a background for selected tiles. */
+    &.stateSelectionSelected {
+        border-radius: 8px;
+        background-color: var(--event-tile-state-selected-background);
+    }
+
+    /* Unlike the modern and bubble layout, we want to show the avatar in the IRC layout. */
+    .slotAvatar {
+        visibility: visible;
+    }
+
+    /* How far the avatar column starts before the message column. */
+    --event-tile-selection-irc-avatar-offset: var(--event-tile-irc-info-offset);
+
+    /* Emotes have no name column. The avatar moves into its place instead, so the message column starts one avatar
+       and its padding later. */
+    &.stateEmote {
+        --event-tile-selection-irc-avatar-offset: calc(
+            var(--event-tile-irc-info-offset) + var(--event-tile-irc-icon-width) + var(--event-tile-irc-right-padding)
+        );
+    }
+
+    /* The checkbox should be 12px from the avatar for all selectable tiles in this layout */
+    .selectionCheckbox {
+        inset-inline-start: calc(
+            -1 *
+                (
+                    var(--event-tile-selection-irc-avatar-offset) + var(--event-tile-selection-checkbox-gap) +
+                        var(--event-tile-selection-checkbox-size)
+                )
+        );
+    }
+
+    .selectionCheckbox:not(.selectionCheckboxCentered) {
+        /* Show the checkbox in level with the sender name. */
+        block-size: var(--event-tile-irc-slot-height);
     }
 }
