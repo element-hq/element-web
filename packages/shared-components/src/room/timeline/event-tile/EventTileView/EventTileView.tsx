@@ -162,6 +162,8 @@ export function EventTileView({
                 [styles.shapeNotification]: root.shape === "Notification",
                 [styles.stateSelecting]: !!selection,
                 [styles.stateSelectable]: selection?.selectable,
+                // Not `stateSelected`, which is the existing state for a focused message.
+                [styles.stateSelectionSelected]: selection?.selected,
             })}
             aria-live={root.ariaLive}
             aria-atomic={true}
