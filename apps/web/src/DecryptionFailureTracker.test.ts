@@ -699,7 +699,6 @@ describe("DecryptionFailureTracker", function () {
 
         // change client params, and make sure the reports the right values
         client.getDomain.mockReturnValue("example.com");
-        vi.mocked(client.getCrypto()!.getVersion).mockReturnValue("Olm 0.0.0");
         // @ts-ignore access to private method
         await tracker.calculateClientProperties(client);
 
@@ -710,7 +709,7 @@ describe("DecryptionFailureTracker", function () {
         eventDecrypted(tracker, anotherFailure, now);
         tracker.checkFailures(Infinity);
         expect(propertiesByErrorCode[error3].isMatrixDotOrg).toBe(false);
-        expect(propertiesByErrorCode[error3].cryptoSDK).toEqual("Legacy");
+        expect(propertiesByErrorCode[error3].cryptoSDK).toEqual("Rust");
     });
 
     it("keeps the original timestamp after repeated decryption failures", async () => {
@@ -750,7 +749,6 @@ describe("DecryptionFailureTracker", function () {
 function mockClient(): MockedObject<MatrixClient> {
     const client = vi.mocked(stubClient());
     const mockCrypto = {
-        getVersion: vi.fn().mockReturnValue("Rust SDK 0.7.0 (61b175b), Vodozemac 0.5.1"),
         getUserVerificationStatus: vi.fn().mockResolvedValue(new UserVerificationStatus(false, false, false)),
     } as unknown as Mocked<CryptoApi>;
     client.getCrypto.mockReturnValue(mockCrypto);

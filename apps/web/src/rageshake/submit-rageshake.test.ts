@@ -560,13 +560,13 @@ describe("Rageshakes", () => {
         } as unknown as Mocked<ConsoleLogger>;
         mockConsoleLogger.flush.mockReturnValue("line 1\nline 2\n");
 
-        const prevLogger = global.mx_rage_logger;
-        global.mx_rage_logger = mockConsoleLogger;
+        const prevLogger = window.mx_rage_logger;
+        window.mx_rage_logger = mockConsoleLogger;
         try {
             const formData = await collectBugReport({ sendLogs: true });
             expect(formData.get("compressed-log")).toBeDefined();
         } finally {
-            global.mx_rage_logger = prevLogger;
+            window.mx_rage_logger = prevLogger;
         }
     });
 
@@ -578,8 +578,8 @@ describe("Rageshakes", () => {
             getExtraLogsForReport: vi.fn().mockResolvedValue([{ id: "electron-main", lines: "main line\n" }]),
         });
 
-        const prevLogger = global.mx_rage_logger;
-        global.mx_rage_logger = mockConsoleLogger;
+        const prevLogger = window.mx_rage_logger;
+        window.mx_rage_logger = mockConsoleLogger;
         try {
             const formData = await collectBugReport({ sendLogs: true }, false);
             const logs = formData.getAll("compressed-log") as Blob[];
@@ -588,7 +588,7 @@ describe("Rageshakes", () => {
                 "main line\n",
             ]);
         } finally {
-            global.mx_rage_logger = prevLogger;
+            window.mx_rage_logger = prevLogger;
         }
     });
 
@@ -600,8 +600,8 @@ describe("Rageshakes", () => {
         } as unknown as Mocked<ConsoleLogger>;
         mockConsoleLogger.flush.mockReturnValue("line 1\nline 2\n");
 
-        const prevLogger = global.mx_rage_logger;
-        global.mx_rage_logger = mockConsoleLogger;
+        const prevLogger = window.mx_rage_logger;
+        window.mx_rage_logger = mockConsoleLogger;
         const mockElement = {
             href: "",
             download: "",
@@ -615,7 +615,7 @@ describe("Rageshakes", () => {
         try {
             await downloadBugReport({ sendLogs: true });
         } finally {
-            global.mx_rage_logger = prevLogger;
+            window.mx_rage_logger = prevLogger;
         }
         expect(document.createElement).toHaveBeenCalledWith("a");
         expect(mockElement.href).toMatch(/^data:application\/octet-stream;base64,.+/);

@@ -6,7 +6,6 @@ Please see LICENSE in the repository root for full details.
 */
 
 import React from "react";
-import { composeStories } from "@storybook/react-vite";
 import { render, screen, waitFor } from "@test-utils";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
@@ -17,12 +16,10 @@ import {
     type MediaPreviewGroupEntry,
     type MediaPreviewGroupSnapshot,
 } from "./MediaPreviewGroupView";
-import * as stories from "./MediaPreviewGroupView.stories";
+import { AllTypes, SingleText, Collapsed, Expanded } from "./MediaPreviewGroupView.stories";
 import demoImage from "../../../../../static/wideImage.png";
 import demoVideo from "../../../../../static/videoPreviewDemo.webm?inline";
 import demoAudio from "../../../../../static/audioDemo.ogg";
-
-const { AllTypes, SingleText, Collapsed, Expanded } = composeStories(stories);
 
 const icon = { icon: <span data-testid="icon">icon</span>, color: "rgb(66, 0, 166)" };
 
@@ -146,13 +143,13 @@ describe("MediaPreviewGroupPreview", () => {
 
     describe("stories", () => {
         it("renders the single text story", () => {
-            const { container } = render(<SingleText />);
+            const { container } = render(<SingleText.Component />);
 
             expect(container).toMatchSnapshot();
         });
 
         it("renders every entry type", async () => {
-            const { container } = render(<AllTypes />);
+            const { container } = render(<AllTypes.Component />);
 
             await waitForImage(container);
             expect(screen.getByText("annual-report.pdf")).toBeInTheDocument();
@@ -162,13 +159,13 @@ describe("MediaPreviewGroupPreview", () => {
         });
 
         it("renders the collapsed story", () => {
-            render(<Collapsed />);
+            render(<Collapsed.Component />);
 
             expect(screen.getByRole("button", { name: "Show 3 other previews" })).toBeInTheDocument();
         });
 
         it("renders the expanded story", () => {
-            render(<Expanded />);
+            render(<Expanded.Component />);
 
             expect(screen.getByRole("button", { name: "Collapse" })).toBeInTheDocument();
         });

@@ -10,12 +10,9 @@ import { fireEvent, render, screen, waitFor } from "@test-utils";
 import userEvent from "@testing-library/user-event";
 // Use real browser input for interactions that depend on CSS :hover or :focus-visible.
 import { commands, userEvent as browserUser } from "vitest/browser";
-import { composeStories } from "@storybook/react-vite";
 import { describe, it, expect } from "vitest";
 
-import * as stories from "./RoomListItemView.stories";
-
-const {
+import {
     Default,
     Selected,
     Bold,
@@ -28,121 +25,121 @@ const {
     NoMessagePreview,
     WithHoverMenu,
     WithoutHoverMenu,
-} = composeStories(stories);
+} from "./RoomListItemView.stories";
 
 describe("<RoomListItemView />", () => {
     it("renders Default story", () => {
-        const { container } = render(<Default />);
+        const { container } = render(<Default.Component />);
         expect(container).toMatchSnapshot();
     });
 
     it("renders Selected story", () => {
-        const { container } = render(<Selected />);
+        const { container } = render(<Selected.Component />);
         expect(container).toMatchSnapshot();
     });
 
     it("renders Bold story", () => {
-        const { container } = render(<Bold />);
+        const { container } = render(<Bold.Component />);
         expect(container).toMatchSnapshot();
     });
 
     it("renders WithNotification story", () => {
-        const { container } = render(<WithNotification />);
+        const { container } = render(<WithNotification.Component />);
         expect(container).toMatchSnapshot();
     });
 
     it("renders WithMention story", () => {
-        const { container } = render(<WithMention />);
+        const { container } = render(<WithMention.Component />);
         expect(container).toMatchSnapshot();
     });
 
     it("renders WithVoiceCall story", () => {
-        const { container } = render(<WithVoiceCall />);
+        const { container } = render(<WithVoiceCall.Component />);
         expect(container).toMatchSnapshot();
     });
 
     it("renders WithVideoCall story", () => {
-        const { container } = render(<WithVideoCall />);
+        const { container } = render(<WithVideoCall.Component />);
         expect(container).toMatchSnapshot();
     });
 
     it("renders Invitation story", () => {
-        const { container } = render(<Invitation />);
+        const { container } = render(<Invitation.Component />);
         expect(container).toMatchSnapshot();
     });
 
     it("renders UnsentMessage story", () => {
-        const { container } = render(<UnsentMessage />);
+        const { container } = render(<UnsentMessage.Component />);
         expect(container).toMatchSnapshot();
     });
 
     it("renders NoMessagePreview story", () => {
-        const { container } = render(<NoMessagePreview />);
+        const { container } = render(<NoMessagePreview.Component />);
         expect(container).toMatchSnapshot();
     });
 
     it("renders WithHoverMenu story", () => {
-        const { container } = render(<WithHoverMenu />);
+        const { container } = render(<WithHoverMenu.Component />);
         expect(container).toMatchSnapshot();
     });
 
     it("should call onOpenRoom when clicked", async () => {
         const user = userEvent.setup();
-        render(<Default />);
+        render(<Default.Component />);
 
         await user.click(screen.getByRole("option"));
-        expect(Default.args.onOpenRoom).toHaveBeenCalled();
+        expect(Default.composed.args.onOpenRoom).toHaveBeenCalled();
     });
 
     it("should have aria-selected true when selected", () => {
-        render(<Selected />);
+        render(<Selected.Component />);
         expect(screen.getByRole("option")).toHaveAttribute("aria-selected", "true");
     });
 
     it("should have aria-selected false when not selected", () => {
-        render(<Default />);
+        render(<Default.Component />);
         expect(screen.getByRole("option")).toHaveAttribute("aria-selected", "false");
     });
 
     it("should have tabIndex -1 when not focused", () => {
-        render(<Default />);
+        render(<Default.Component />);
         expect(screen.getByRole("option")).toHaveAttribute("tabIndex", "-1");
     });
 
     it("should call onFocus when focused", () => {
-        render(<Default />);
+        render(<Default.Component />);
         screen.getByRole("option").focus();
-        expect(Default.args.onFocus).toHaveBeenCalled();
+        expect(Default.composed.args.onFocus).toHaveBeenCalled();
     });
 
     it("should display notification decoration when present", () => {
-        render(<WithNotification />);
+        render(<WithNotification.Component />);
         expect(screen.getByTestId("notification-decoration")).toBeInTheDocument();
     });
 
     it("should hide notification decoration when not present", () => {
-        render(<Default />);
+        render(<Default.Component />);
         expect(screen.queryByTestId("notification-decoration")).toBeNull();
     });
 
     const trigger = (name: string): HTMLElement | null => screen.queryByRole("button", { name });
 
     it("should show hover menu when showMoreOptionsMenu is true", async () => {
-        render(<WithHoverMenu />);
+        render(<WithHoverMenu.Component />);
 
         await browserUser.hover(screen.getByRole("option"));
         expect(trigger("More Options")).not.toBeNull();
     });
 
     it("should hide hover menu when showMoreOptionsMenu is false", async () => {
-        render(<WithoutHoverMenu />);
+        render(<WithoutHoverMenu.Component />);
 
         await browserUser.hover(screen.getByRole("option"));
         expect(trigger("More Options")).toBeNull();
     });
 
     it("should mount the hover menu only while the pointer is over the row", async () => {
-        render(<WithHoverMenu />);
+        render(<WithHoverMenu.Component />);
         const option = screen.getByRole("option");
         expect(trigger("More Options")).toBeNull();
 
@@ -156,7 +153,7 @@ describe("<RoomListItemView />", () => {
     it.each(["More Options", "Notification options"])(
         "should keep the hover menu mounted while the %s menu is open",
         async (name) => {
-            render(<WithHoverMenu showNotificationMenu={true} />);
+            render(<WithHoverMenu.Component showNotificationMenu={true} />);
             const option = screen.getByRole("option");
 
             await browserUser.hover(option);
@@ -178,7 +175,7 @@ describe("<RoomListItemView />", () => {
 
     it("reveals the hover menu on keyboard focus and clears it when focus leaves", async () => {
         // isFocused focuses the row via the keyboard on mount, so the hover menu is revealed.
-        const { container } = render(<WithHoverMenu isFocused={true} />);
+        const { container } = render(<WithHoverMenu.Component isFocused={true} />);
         const option = screen.getByRole("option");
         const moreButton = container.querySelector('[aria-label="More Options"]');
 
@@ -194,7 +191,7 @@ describe("<RoomListItemView />", () => {
     it("restores focus to the notification trigger after clicking the row and tabbing to it", async () => {
         render(
             <>
-                <WithHoverMenu showNotificationMenu={true} />
+                <WithHoverMenu.Component showNotificationMenu={true} />
                 <button type="button">Next control</button>
             </>,
         );

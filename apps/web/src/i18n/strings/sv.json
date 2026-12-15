@@ -1838,7 +1838,6 @@
     "powered_by_matrix": "Drivs av Matrix",
     "presence": {
         "away": "Borta",
-        "busy": "Upptagen",
         "idle": "Inaktiv",
         "idle_for": "Inaktiv i %(duration)s",
         "offline": "Offline",
@@ -1888,8 +1887,6 @@
         "count_of_successfully_restored_keys": "Återställde framgångsrikt %(sessionCount)s nycklar",
         "enter_key_description": "Få åtkomst till din säkra meddelandehistorik och konfigurera säkra meddelanden genom att ange din återställningsnyckel.",
         "enter_key_title": "Ange återställningsnyckeln",
-        "incorrect_security_phrase_dialog": "Säkerhetskopian kunde inte avkrypteras med den här säkerhetsfrasen: vänligen verifiera att du har angett rätt säkerhetsfras.",
-        "incorrect_security_phrase_title": "Felaktig säkerhetsfras",
         "key_backup_warning": "<b>Varning</b>: Du bör endast sätta upp nyckelsäkerhetskopiering från en betrodd dator.",
         "key_fetch_in_progress": "Hämtar nycklar från server …",
         "key_forgotten_text": "Om du har glömt din säkerhetsnyckel så kan du <button>ställa in nya återställningsalternativ</button>",
@@ -1899,8 +1896,6 @@
         "load_error_content": "Kunde inte ladda status för säkerhetskopia",
         "load_keys_progress": "%(completed)s av %(total)s nycklar återställda",
         "no_backup_error": "Ingen säkerhetskopia hittad!",
-        "recovery_key_mismatch_description": "Säkerhetskopian kunde inte dekrypteras med den här återställningsnyckeln: kontrollera att du har angett rätt återställningsnyckel.",
-        "recovery_key_mismatch_title": "Säkerhetsnyckeln matchade inte",
         "restore_failed_error": "Kunde inte återställa säkerhetskopia"
     },
     "right_panel": {
@@ -3163,7 +3158,6 @@
         "view": "Visar rum med den angivna adressen",
         "whois": "Visar information om en användare"
     },
-    "sliding_sync_legacy_no_longer_supported": "Äldre Sliding Sync stöds inte längre. Logga in igen för att aktivera den nya Sliding Sync-flaggan.",
     "space": {
         "add_existing_room_space": {
             "create": "Vill du lägga till ett nytt rum istället?",

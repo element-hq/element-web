@@ -5,10 +5,9 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../../../../.storybook/preview";
 import React, { type ReactNode } from "react";
 import { expect, userEvent, within } from "storybook/test";
-
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
     MessageTimestampView,
     type MessageTimestampViewActions,
@@ -32,7 +31,7 @@ const MessageTimestampWrapperImpl = ({
 };
 const MessageTimestampWrapper = withViewDocs(MessageTimestampWrapperImpl, MessageTimestampView);
 
-const meta = {
+const meta = preview.meta({
     title: "Timeline/Timeline Meta/MessageTimestampView",
     component: MessageTimestampWrapper,
     tags: ["autodocs"],
@@ -44,20 +43,17 @@ const meta = {
         className: "",
         href: "",
     },
-} satisfies Meta<typeof MessageTimestampWrapper>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await userEvent.hover(canvas.getByText("04:58"));
         await expect(within(canvasElement.ownerDocument.body).findByRole("tooltip")).resolves.toBeInTheDocument();
     },
-};
+});
 
-export const HasTsReceivedAt: Story = {
+export const HasTsReceivedAt = meta.story({
     args: {
         tsReceivedAt: "Thu, 17 Nov 2022, 4:58:33 pm",
     },
@@ -66,23 +62,23 @@ export const HasTsReceivedAt: Story = {
         await userEvent.hover(canvas.getByText("04:58"));
         await expect(within(canvasElement.ownerDocument.body).findByRole("tooltip")).resolves.toBeInTheDocument();
     },
-};
+});
 
-export const HasInhibitTooltip: Story = {
+export const HasInhibitTooltip = meta.story({
     args: {
         inhibitTooltip: true,
     },
-};
+});
 
-export const HasHref: Story = {
+export const HasHref = meta.story({
     args: {
         href: "~",
     },
-};
+});
 
-export const HasActions: Story = {
+export const HasActions = meta.story({
     args: {
         onClick: () => console.log("Clicked message timestamp"),
         onContextMenu: () => console.log("Context menu on message timestamp"),
     },
-};
+});

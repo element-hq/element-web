@@ -5,13 +5,13 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../../../../.storybook/preview";
 import React from "react";
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { DocumentIcon, ExpandIcon, DownloadIcon } from "@vector-im/compound-design-tokens/assets/web/icons";
 
 import { TextPreviewTile } from "./MediaPreviewTile";
 
-const meta = {
+const meta = preview.meta({
     title: "Room/Timeline/MediaPreviewGroupView/MediaPreviewTile/TextPreviewTile",
     component: TextPreviewTile,
     tags: ["autodocs"],
@@ -34,28 +34,24 @@ const meta = {
             url: "https://www.figma.com/design/sI9A2kV2K4xeiyqJsL7Ey3/Links-and-Files?node-id=728-8112",
         },
     },
-} satisfies Meta<typeof TextPreviewTile>;
+});
 
-export default meta;
+export const Default = meta.story();
 
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
-
-export const WithHeaderUrl: Story = {
+export const WithHeaderUrl = meta.story({
     args: {
         headerUrl: "https://example.com/annual-report.pdf",
     },
-};
+});
 
-export const NoButtons: Story = {
+export const NoButtons = meta.story({
     args: {
         buttons: [],
     },
-};
+});
 
-export const ClickableIcon: Story = {
+export const ClickableIcon = meta.story({
     args: {
         onClick: () => {},
     },
-};
+});
