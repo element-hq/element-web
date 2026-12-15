@@ -77,12 +77,12 @@ test.describe("Lazy Loading", () => {
     async function checkPaginatedDisplayNames(app: ElementAppPage, charlies: Bot[]) {
         await app.timeline.scrollToTop();
         for (const charly of charlies) {
-            await expect(
-                (await app.timeline.findEventTile(charly.credentials!.displayName!, charlyMsg1))!,
-            ).toBeAttached();
-            await expect(
-                (await app.timeline.findEventTile(charly.credentials!.displayName!, charlyMsg2))!,
-            ).toBeAttached();
+            for (const message of [charlyMsg1, charlyMsg2]) {
+                // The lookup reads the timeline once, so retry it until the paginated messages have rendered
+                await expect(async () => {
+                    expect(await app.timeline.findEventTile(charly.credentials!.displayName!, message)).toBeDefined();
+                }).toPass();
+            }
         }
     }
 
