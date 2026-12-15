@@ -7,7 +7,7 @@
 
 import { logger } from "matrix-js-sdk/src/logger";
 import React, { type JSX, useContext, useState } from "react";
-import { Button, HelpMessage, Separator } from "@vector-im/compound-web";
+import { Button, Separator } from "@vector-im/compound-web";
 import ComputerIcon from "@vector-im/compound-design-tokens/assets/web/icons/computer";
 
 import SettingsTab from "../SettingsTab";
@@ -31,6 +31,7 @@ import { SettingsHeader } from "../../SettingsHeader";
 import MatrixClientContext from "../../../../../contexts/MatrixClientContext";
 import { useAsyncMemo } from "../../../../../hooks/useAsyncMemo";
 import AccessibleButton from "../../../elements/AccessibleButton";
+import { ActivateOfflineDevicePanel } from "../../encryption/ActivateOfflineDevicePanel";
 
 /**
  * The state in the encryption settings tab.
@@ -45,6 +46,10 @@ import AccessibleButton from "../../../elements/AccessibleButton";
  *  - "reset_identity_forgot": The panel to show when the user is resetting their identity, in the case where they forgot their recovery key.
  *  - "reset_identity_sync_failed": The panel to show when the user us resetting their identity, in the case where recovery failed.
  *  - "reset_identity_cant_recover": The panel to show when the user is resetting their identity, in the case where they can't use recovery.
+ *  - "activate_offline_device": The panel to show when the server supports
+ *                               dehydrated devices but the user didn't have
+ *                               one, so they are creating one now ("activating
+ *                               the offline device").
  */
 export type State =
     | "main"
@@ -55,7 +60,8 @@ export type State =
     | "reset_identity_compromised"
     | "reset_identity_forgot"
     | "reset_identity_sync_failed"
-    | "reset_identity_cant_recover";
+    | "reset_identity_cant_recover"
+    | "activate_offline_device";
 
 interface Props {
     /**
@@ -172,6 +178,7 @@ export function EncryptionUserSettingsTab({
                                         dehydrationSupported={dehydrationSupported}
                                         dehydratedDeviceId={dehydratedDeviceId}
                                         hasRecoveryKey={hasRecoveryKey}
+                                        onActivate={() => setState("activate_offline_device")}
                                     />
                                     <Separator kind="section" />
                                 </>
@@ -220,6 +227,11 @@ export function EncryptionUserSettingsTab({
                     onCancelClick={() => setState("main")}
                     onReset={() => setState("main")}
                 />
+            );
+            break;
+        case "activate_offline_device":
+            content = (
+                <ActivateOfflineDevicePanel onFinish={() => setState("main")} onCancelClick={() => setState("main")} />
             );
             break;
     }
@@ -360,9 +372,19 @@ interface OfflineDeviceProps {
      * still waiting for the answer.
      */
     hasRecoveryKey: boolean | undefined;
+    /**
+     * Callback to call when the user clicks "Activate" to activate an offline
+     * device.
+     */
+    onActivate: () => void;
 }
 
-const OfflineDevice: React.FC<OfflineDeviceProps> = ({ dehydrationSupported, dehydratedDeviceId, hasRecoveryKey }) => {
+const OfflineDevice: React.FC<OfflineDeviceProps> = ({
+    dehydrationSupported,
+    dehydratedDeviceId,
+    hasRecoveryKey,
+    onActivate,
+}) => {
     let hasRecommendedTag;
     let annotation;
     let sectionBody;
@@ -395,7 +417,7 @@ const OfflineDevice: React.FC<OfflineDeviceProps> = ({ dehydrationSupported, deh
             annotation = undefined;
             sectionBody = (
                 <>
-                    <AccessibleButton onClick={() => alert(1)} kind="primary">
+                    <AccessibleButton onClick={onActivate} kind="primary">
                         {_t("settings|encryption|offline_device|activate")}
                     </AccessibleButton>
                     <div className="mx_SettingsSubsection_text">
