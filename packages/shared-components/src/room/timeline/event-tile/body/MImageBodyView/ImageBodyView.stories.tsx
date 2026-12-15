@@ -5,10 +5,9 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../../../../.storybook/preview";
 import React, { type ReactNode } from "react";
 import { expect, fn, userEvent, within } from "storybook/test";
-
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useMockedViewModel } from "../../../../../core/viewmodel/useMockedViewModel";
 import { withViewDocs } from "../../../../../../.storybook/withViewDocs";
 import {
@@ -61,7 +60,7 @@ const ImageBodyViewWrapperImpl = ({
 
 const ImageBodyViewWrapper = withViewDocs(ImageBodyViewWrapperImpl, ImageBodyView);
 
-const meta = {
+const meta = preview.meta({
     title: "Timeline/Timeline Body/ImageBodyView",
     component: ImageBodyViewWrapper,
     tags: ["autodocs"],
@@ -98,34 +97,31 @@ const meta = {
         className: undefined,
         children: <div>File body slot</div>,
     },
-} satisfies Meta<typeof ImageBodyViewWrapper>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const Hidden: Story = {
+export const Hidden = meta.story({
     args: {
         state: ImageBodyViewState.HIDDEN,
         linkUrl: undefined,
         tooltipLabel: undefined,
     },
-};
+});
 
-export const LoadingWithSpinner: Story = {
+export const LoadingWithSpinner = meta.story({
     args: {
         placeholder: ImageBodyViewPlaceholder.SPINNER,
     },
-};
+});
 
-export const LoadingWithBlurhash: Story = {
+export const LoadingWithBlurhash = meta.story({
     args: {
         placeholder: ImageBodyViewPlaceholder.BLURHASH,
     },
-};
+});
 
-export const AnimatedPreview: Story = {
+export const AnimatedPreview = meta.story({
     args: {
         src: animatedGifSrc,
         thumbnailSrc,
@@ -133,25 +129,26 @@ export const AnimatedPreview: Story = {
         showAnimatedContentOnHover: true,
         gifLabel: "GIF",
     },
-};
+});
 
-export const ErrorState: Story = {
+export const ErrorState = meta.story({
     args: {
         state: ImageBodyViewState.ERROR,
         linkUrl: undefined,
         children: undefined,
     },
-};
+});
 
-export const WithTooltip: Story = {
+export const WithTooltip = meta.story({
     args: {
         tooltipLabel: "Tooltip image name",
     },
-    play: async ({ canvasElement }) => {
+    // Typed explicitly: an inferred play context drags csstype into this export's declared type (TS2883)
+    play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
         const canvas = within(canvasElement);
         await userEvent.hover(canvas.getByRole("img", { name: "Element logo" }));
         await expect(
             within(canvasElement.ownerDocument.body).findByText("Tooltip image name"),
         ).resolves.toBeInTheDocument();
     },
-};
+});

@@ -24,6 +24,13 @@ export const ModuleConfig = z.object({
     guest_user_prefix: z._default(z.string().check(z.regex(/@[a-zA-Z-_1-9]+/)), "@guest-"),
 
     /**
+     * The server name of the guest homeserver, i.e. the server part of the guests' user IDs.
+     * Guests are shown with a badge only when this is set.
+     * @example `guest.example.org`
+     */
+    guest_user_server_name: z.optional(z.string()),
+
+    /**
      * If true, the user will be forwarded to the login page instead of to the SSO
      * login. This is only required if the home server has no SSO support.
      * @defaultValue `false`

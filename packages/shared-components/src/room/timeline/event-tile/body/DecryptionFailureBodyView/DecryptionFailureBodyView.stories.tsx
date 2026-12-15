@@ -5,9 +5,8 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../../../../.storybook/preview";
 import React, { type JSX } from "react";
-
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
     DecryptionFailureBodyView,
     DecryptionFailureReason,
@@ -28,7 +27,7 @@ const DecryptionFailureBodyViewWrapperImpl = ({
 };
 const DecryptionFailureBodyViewWrapper = withViewDocs(DecryptionFailureBodyViewWrapperImpl, DecryptionFailureBodyView);
 
-const meta = {
+const meta = preview.meta({
     title: "Timeline/Timeline Body/DecryptionFailureBodyView",
     component: DecryptionFailureBodyViewWrapper,
     tags: ["autodocs"],
@@ -45,39 +44,36 @@ const meta = {
         isLocalDeviceVerified: true,
         className: "extra_class",
     },
-} satisfies Meta<typeof DecryptionFailureBodyViewWrapper>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const HasErrorClassName: Story = {
+export const HasErrorClassName = meta.story({
     args: {
         decryptionFailureReason: DecryptionFailureReason.UNSIGNED_SENDER_DEVICE,
         className: undefined,
     },
-};
+});
 
-export const HasErrorBlockIcon: Story = {
+export const HasErrorBlockIcon = meta.story({
     args: {
         decryptionFailureReason: DecryptionFailureReason.SENDER_IDENTITY_PREVIOUSLY_VERIFIED,
         className: undefined,
     },
-};
+});
 
-export const HasBackupConfiguredVerifiedFalse: Story = {
+export const HasBackupConfiguredVerifiedFalse = meta.story({
     args: {
         decryptionFailureReason: DecryptionFailureReason.HISTORICAL_MESSAGE_BACKUP_UNCONFIGURED,
         isLocalDeviceVerified: false,
         className: undefined,
     },
-};
+});
 
-export const HasBackupConfiguredVerifiedTrue: Story = {
+export const HasBackupConfiguredVerifiedTrue = meta.story({
     args: {
         decryptionFailureReason: DecryptionFailureReason.HISTORICAL_MESSAGE_BACKUP_UNCONFIGURED,
         isLocalDeviceVerified: true,
         className: undefined,
     },
-};
+});

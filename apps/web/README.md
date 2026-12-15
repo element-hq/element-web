@@ -92,7 +92,7 @@ See the [configuration docs](../../docs/config.md) for more details.
 # Labs Features
 
 Some features of Element may be enabled by flags in the `Labs` section of the settings.
-Some of these features are described in [labs.md](https://github.com/element-hq/element-web/blob/develop/docs/labs.md).
+Some of these features are described in [labs.md](../../docs/labs.md).
 
 # Caching requirements
 
@@ -121,10 +121,4 @@ Please read through the following:
 # Extending Element Web with Modules
 
 Element Web supports a module system that allows you to extend or modify functionality at runtime. Modules are loaded dynamically and provide a safe, predictable API for customization.
-
-## What are modules?
-
-Modules are extensions that can add or modify Element Web's functionality. They are:
-
-- Built using the [`@element-hq/element-web-module-api`](https://github.com/element-hq/element-web/tree/develop/packages/module-api)
-- Loaded in EW via [config.json](../../docs/config.md#modules)
+See the [modules documentation](../../docs/modules.md) for more details.

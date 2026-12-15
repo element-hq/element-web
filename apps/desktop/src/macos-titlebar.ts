@@ -58,6 +58,14 @@ export function buildTitleBarCss(): string {
                 -webkit-user-select: none;
             }
 
+            /* Lay dialogs out below the band, as they are fixed to the window rather than inside the body.
+               Their backdrop is fixed to the whole window, so it still covers the band, which stays a
+               drag handle. The lightbox covers the band on purpose, see below. */
+            .mx_Dialog_wrapper:not(.mx_Dialog_lightbox) {
+                top: ${TITLE_BAR_HEIGHT_PX}px;
+                height: calc(100% - ${TITLE_BAR_HEIGHT_PX}px);
+            }
+
             /* Exclude floating menus and tooltips, which render in body-level portals */
             [data-radix-popper-content-wrapper] {
                 -webkit-app-region: no-drag;

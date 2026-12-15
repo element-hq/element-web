@@ -7,8 +7,9 @@ ARG PLAYWRIGHT_VERSION
 WORKDIR /work
 
 # fonts-dejavu is needed for the same RTL rendering as on CI
+# docker.io is only needed for docker-init, used as the entrypoint below
 RUN apt-get update && \
-    apt-get -y install docker.io fonts-dejavu && \
+    apt-get -y install --no-install-recommends docker.io fonts-dejavu && \
     apt-get purge -y --auto-remove && \
     rm -rf /var/lib/apt/lists/*
 

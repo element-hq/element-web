@@ -5,10 +5,9 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../../../../.storybook/preview";
 import React, { type JSX, type ReactNode } from "react";
 import { fn } from "storybook/test";
-
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ReactionsRowButtonView } from "../ReactionsRowButton";
 import { useMockedViewModel } from "../../../../../core/viewmodel";
 import { withViewDocs } from "../../../../../../.storybook/withViewDocs";
@@ -41,6 +40,7 @@ const MockReactionButton = ({ content, count, isSelected }: Readonly<MockReactio
         },
         {
             onClick: fn(),
+            setHoveredOrFocused: fn(),
         },
     );
 
@@ -64,7 +64,10 @@ const ReactionsRowViewWrapperImpl = ({
     children,
     className,
     ...snapshotProps
-}: WrapperProps & { children?: ReactNode; className?: string }): JSX.Element => {
+}: WrapperProps & {
+    children?: ReactNode;
+    className?: string;
+}): JSX.Element => {
     const vm = useMockedViewModel(snapshotProps, {
         onShowAllClick: onShowAllClick ?? fn(),
         onAddReactionClick: onAddReactionClick ?? fn(),
@@ -80,7 +83,7 @@ const ReactionsRowViewWrapperImpl = ({
 
 const ReactionsRowViewWrapper = withViewDocs(ReactionsRowViewWrapperImpl, ReactionsRowView);
 
-const meta = {
+const meta = preview.meta({
     title: "Timeline/Timeline Reaction/ReactionsRow",
     component: ReactionsRowViewWrapper,
     tags: ["autodocs"],
@@ -96,33 +99,30 @@ const meta = {
         addReactionButtonActive: false,
         addReactionButtonDisabled: false,
     },
-} satisfies Meta<typeof ReactionsRowViewWrapper>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const WithShowAllButton: Story = {
+export const WithShowAllButton = meta.story({
     args: {
         showAllButtonVisible: true,
     },
-};
+});
 
-export const AddReactionButtonActive: Story = {
+export const AddReactionButtonActive = meta.story({
     args: {
         addReactionButtonActive: true,
     },
-};
+});
 
-export const AddReactionButtonHiddenUntilHover: Story = {
+export const AddReactionButtonHiddenUntilHover = meta.story({
     args: {
         addReactionButtonVisible: false,
     },
-};
+});
 
-export const Hidden: Story = {
+export const Hidden = meta.story({
     args: {
         isVisible: false,
     },
-};
+});

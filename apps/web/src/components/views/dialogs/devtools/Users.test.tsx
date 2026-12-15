@@ -154,7 +154,8 @@ describe("<Users />", () => {
         screen.getByRole("button", { name: userId }).click();
 
         await waitFor(() => expect(screen.getByText(/Verification status:/)).toHaveTextContent(/Verified/));
-        await waitFor(() => expect(screen.getByRole("button", { name: "VERIFIED" })).toBeInTheDocument());
+        // The device buttons render before their icons, so wait for the icons: 1 for the user, 3 for the devices
+        await waitFor(() => expect(screen.getAllByTestId("e2e-icon")).toHaveLength(4));
 
         expect(asFragment()).toMatchSnapshot();
     });

@@ -5,13 +5,12 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../.storybook/preview";
 import React from "react";
 import { Markdown } from "@storybook/addon-docs/blocks";
-
-import type { Meta } from "@storybook/react-vite";
 import humanizeTimeDoc from "../../../typedoc/functions/humanizeTime.md?raw";
 
-const meta = {
+const meta = preview.meta({
     title: "Core/Humanize",
     parameters: {
         docs: {
@@ -24,11 +23,9 @@ const meta = {
         },
     },
     tags: ["autodocs", "skip-test"],
-} satisfies Meta;
-
-export default meta;
+});
 
 // Docs-only story - renders nothing but triggers autodocs
-export const Docs = {
-    render: () => null,
-};
+export const Docs = meta.story({
+    render: () => <></>,
+});

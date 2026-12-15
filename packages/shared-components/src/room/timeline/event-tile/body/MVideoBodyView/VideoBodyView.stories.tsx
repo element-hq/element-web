@@ -5,9 +5,8 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../../../../.storybook/preview";
 import React, { type ReactNode } from "react";
-
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import posterImage from "../../../../../../static/element.png";
 import {
     VideoBodyView,
@@ -43,7 +42,7 @@ const VideoBodyViewWrapperImpl = ({
 
 const VideoBodyViewWrapper = withViewDocs(VideoBodyViewWrapperImpl, VideoBodyView);
 
-const meta = {
+const meta = preview.meta({
     title: "Timeline/Timeline Body/VideoBodyView",
     component: VideoBodyViewWrapper,
     tags: ["autodocs"],
@@ -73,27 +72,24 @@ const meta = {
         className: undefined,
         children: <div>File body slot</div>,
     },
-} satisfies Meta<typeof VideoBodyViewWrapper>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Ready = meta.story();
 
-export const Ready: Story = {};
-
-export const Hidden: Story = {
+export const Hidden = meta.story({
     args: {
         state: VideoBodyViewState.HIDDEN,
     },
-};
+});
 
-export const Loading: Story = {
+export const Loading = meta.story({
     args: {
         state: VideoBodyViewState.LOADING,
     },
-};
+});
 
-export const ErrorState: Story = {
+export const ErrorState = meta.story({
     args: {
         state: VideoBodyViewState.ERROR,
     },
-};
+});
