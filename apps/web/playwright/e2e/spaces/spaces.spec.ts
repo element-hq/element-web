@@ -515,7 +515,7 @@ test.describe("Spaces", () => {
             },
         });
 
-        test("should disallow creating public rooms", { tag: "@screenshot" }, async ({ page, user, app }) => {
+        test("should disallow creating public rooms", async ({ page, user, app }) => {
             await rejectToast(page, "Verify this device");
             const menu = await openSpaceCreateMenu(page);
             await menu
