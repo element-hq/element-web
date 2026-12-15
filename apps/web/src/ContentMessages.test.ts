@@ -30,6 +30,7 @@ import { BlurhashEncoder } from "./BlurhashEncoder";
 import Modal from "./Modal";
 import ErrorDialog from "./components/views/dialogs/ErrorDialog";
 import UploadConfirmDialog from "./components/views/dialogs/UploadConfirmDialog";
+import UploadFailureDialog from "./components/views/dialogs/UploadFailureDialog";
 import { _t } from "./languageHandler";
 import { PosthogAnalytics } from "./PosthogAnalytics";
 import SettingsStore from "./settings/SettingsStore";
@@ -707,6 +708,69 @@ describe("sendContentListToRoom analytics", () => {
                 stage: "Confirmation",
             }),
         );
+        expect(contentMessages.sendContentToRoom).not.toHaveBeenCalled();
+    });
+});
+
+describe("sendContentListToRoom empty files", () => {
+    const roomId = "!roomId:server";
+    let client: MatrixClient;
+    let contentMessages: ContentMessages;
+
+    /** Answers the dialog about empty files with the given choice, and confirms every upload. */
+    function answerEmptyFilesDialog(shouldContinue: boolean): void {
+        vi.spyOn(Modal, "createDialog").mockImplementation((component: unknown) => {
+            if (component === UploadFailureDialog) return { finished: Promise.resolve([shouldContinue]) } as any;
+            if (component === UploadConfirmDialog) return { finished: Promise.resolve([true, false]) } as any;
+            return { finished: new Promise(() => {}), close: vi.fn() } as any;
+        });
+    }
+
+    beforeEach(() => {
+        client = createTestClient();
+        vi.mocked(client.getMediaConfig).mockResolvedValue({});
+        vi.mocked(doMaybeLocalRoomAction).mockImplementation(
+            <T>(roomId: string, fn: (actualRoomId: string) => Promise<T>) => fn(roomId),
+        );
+        contentMessages = new ContentMessages();
+        vi.spyOn(contentMessages, "sendContentToRoom").mockResolvedValue(undefined);
+        vi.spyOn(PosthogAnalytics.instance, "trackEvent").mockImplementation(() => {});
+    });
+
+    afterEach(() => {
+        vi.restoreAllMocks();
+    });
+
+    const empty = new File([], "empty.gif", { type: "image/gif" });
+    const full = new File(["content"], "full.txt", { type: "text/plain" });
+
+    it("does not upload an empty file", async () => {
+        answerEmptyFilesDialog(false);
+        await contentMessages.sendContentListToRoom([empty], roomId, undefined, undefined, client);
+
+        expect(Modal.createDialog).toHaveBeenCalledWith(
+            UploadFailureDialog,
+            expect.objectContaining({ reason: "empty", badFiles: [empty], totalFiles: 1 }),
+        );
+        expect(contentMessages.sendContentToRoom).not.toHaveBeenCalled();
+    });
+
+    it("uploads the other files if the user chooses to", async () => {
+        answerEmptyFilesDialog(true);
+        await contentMessages.sendContentListToRoom([empty, full], roomId, undefined, undefined, client);
+
+        expect(Modal.createDialog).toHaveBeenCalledWith(
+            UploadFailureDialog,
+            expect.objectContaining({ reason: "empty", badFiles: [empty], totalFiles: 2 }),
+        );
+        expect(contentMessages.sendContentToRoom).toHaveBeenCalledTimes(1);
+        expect(vi.mocked(contentMessages.sendContentToRoom).mock.calls[0][0]).toBe(full);
+    });
+
+    it("uploads nothing if the user cancels", async () => {
+        answerEmptyFilesDialog(false);
+        await contentMessages.sendContentListToRoom([empty, full], roomId, undefined, undefined, client);
+
         expect(contentMessages.sendContentToRoom).not.toHaveBeenCalled();
     });
 });

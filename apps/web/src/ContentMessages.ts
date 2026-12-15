@@ -460,6 +460,20 @@ export default class ContentMessages {
             }
         }
 
+        // An empty file has nothing to upload, and usually means it was not ready or could not be read.
+        const emptyFiles = files.filter((file) => file.size === 0);
+        if (emptyFiles.length > 0) {
+            const { finished } = Modal.createDialog(UploadFailureDialog, {
+                reason: "empty",
+                badFiles: emptyFiles,
+                totalFiles: files.length,
+                contentMessages: this,
+            });
+            const [shouldContinue] = await finished;
+            if (!shouldContinue) return;
+            files = files.filter((file) => file.size > 0);
+        }
+
         const tooBigFiles: File[] = [];
         const okFiles: File[] = [];
 

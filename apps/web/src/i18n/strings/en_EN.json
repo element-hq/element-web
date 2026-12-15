@@ -3841,8 +3841,11 @@
     "upload_failed_title": "Upload Failed",
     "upload_file": {
         "cancel_all_button": "Cancel All",
+        "error_file_empty": "This file is <b>empty</b>, so it can't be uploaded.",
         "error_file_too_large": "This file is <b>too large</b> to upload. The file size limit is %(limit)s but this file is %(sizeOfThisFile)s.",
+        "error_files_empty": "These files are <b>empty</b>, so they can't be uploaded.",
         "error_files_too_large": "These files are <b>too large</b> to upload. The file size limit is %(limit)s.",
+        "error_some_files_empty": "Some files are <b>empty</b>, so they can't be uploaded.",
         "error_some_files_too_large": "Some files are <b>too large</b> to be uploaded. The file size limit is %(limit)s.",
         "error_title": "Upload Error",
         "not_image": "The file you have chosen is not a valid image file.",
