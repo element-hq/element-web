@@ -119,11 +119,14 @@ export function ChangeRecoveryKeyBody({
                                         setupNewSecretStorage: true,
                                         createSecretStorageKey: async () => recoveryKey,
                                     });
+                                    // Reset dehydration before the key backup. The old dehydration key
+                                    // is lost with the old secret storage, so a failed backup reset
+                                    // must not leave a dehydrated device that nobody can decrypt.
+                                    await initialiseDehydrationIfEnabled(matrixClient, { createNewKey: true });
                                     // Reset the key backup if needed
                                     if (needsBackupReset) {
                                         await resetKeyBackupAndWait(crypto);
                                     }
-                                    await initialiseDehydrationIfEnabled(matrixClient, { createNewKey: true });
                                 });
                             });
 
