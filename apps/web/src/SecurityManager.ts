@@ -183,21 +183,18 @@ export async function withSecretStorageKeyCache<T>(func: () => Promise<T>): Prom
  * provided function.
  *
  * Bootstrapping secret storage may take one of these paths:
- * 1. (Only if `opts.forceReset` is set) create secret storage from a passphrase
- *    and store cross-signing keys in secret storage.
- * 2. Access existing secret storage by requesting passphrase and accessing
+ * 1. Access existing secret storage by requesting passphrase and accessing
  *    cross-signing keys as needed.
- * 3. All keys are loaded and there's nothing to do.
+ * 2. All keys are loaded and there's nothing to do.
  *
  * Additionally, the secret storage keys are cached during the scope of this function
  * to ensure the user is prompted only once for their secret storage
  * passphrase. The cache is then cleared once the provided function completes.
  *
- * Throws an error if secret storage is not set up (and `opts.forceReset` is not set)
+ * Throws an error if secret storage is not set up.
  *
  * @param {Function} [func] An operation to perform once secret storage has been
  * bootstrapped. Optional.
- * @param [opts] The options to use when accessing secret storage.
  */
 export async function accessSecretStorage(func = async (): Promise<void> => {}): Promise<void> {
     await withSecretStorageKeyCache(() => doAccessSecretStorage(func));
