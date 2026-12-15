@@ -5,10 +5,10 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../../../../.storybook/preview";
 import React, { type JSX, type ReactElement, type ReactNode } from "react";
 import { fn } from "storybook/test";
 
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useMockedViewModel } from "../../../../../core/viewmodel/useMockedViewModel";
 import { withViewDocs } from "../../../../../../.storybook/withViewDocs";
 import {
@@ -72,7 +72,7 @@ const TEXTUAL_BODY_VIEW_BODY_WRAPPER_KIND_OPTIONS = [
     TextualBodyViewBodyWrapperKind.LINK,
 ];
 
-const meta = {
+const meta = preview.meta({
     title: "Timeline/Timeline Body/TextualBody",
     component: TextualBodyViewWrapper,
     tags: ["autodocs"],
@@ -99,39 +99,35 @@ const meta = {
         pendingModerationText: "(Visible to you while moderation is pending)",
         emoteSenderName: "Alice",
     },
-} satisfies Meta<typeof TextualBodyViewWrapper>;
+});
+export const Default = meta.story();
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
-
-export const Notice: Story = {
+export const Notice = meta.story({
     args: {
         kind: TextualBodyViewKind.NOTICE,
         body: <div>This is a notice message.</div>,
     },
-};
+});
 
-export const CaptionWithPreview: Story = {
+export const CaptionWithPreview = meta.story({
     args: {
         kind: TextualBodyViewKind.CAPTION,
         body: <div>Caption for the uploaded image.</div>,
         urlPreviews: Preview,
     },
-};
+});
 
-export const Edited: Story = {
+export const Edited = meta.story({
     args: {
         showEditedMarker: true,
     },
-};
+});
 
 /**
  * An edited message whose code block is wider than the timeline, as when the right panel is open.
  * The text must wrap within the container and only the code block may scroll horizontally.
  */
-export const EditedWithWideCodeBlock: Story = {
+export const EditedWithWideCodeBlock = meta.story({
     args: {
         showEditedMarker: true,
         body: (
@@ -169,25 +165,25 @@ export const EditedWithWideCodeBlock: Story = {
             </div>
         ),
     ],
-};
+});
 
-export const PendingModeration: Story = {
+export const PendingModeration = meta.story({
     args: {
         showPendingModerationMarker: true,
     },
-};
+});
 
-export const HighlightLink: Story = {
+export const HighlightLink = meta.story({
     args: {
         bodyWrapper: TextualBodyViewBodyWrapperKind.LINK,
         bodyLinkHref: "https://example.org/#/room/!room:example.org/$event",
     },
-};
+});
 
-export const Emote: Story = {
+export const Emote = meta.story({
     args: {
         kind: TextualBodyViewKind.EMOTE,
         body: <span>waves enthusiastically</span>,
         showEditedMarker: true,
     },
-};
+});

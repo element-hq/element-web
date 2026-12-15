@@ -41,6 +41,8 @@ import SettingsStore from "../../../settings/SettingsStore";
 import { ReadPinsEventId } from "../right_panel/types";
 import { Action } from "../../../dispatcher/actions";
 import { ScopedRoomContextProvider } from "../../../contexts/ScopedRoomContext.tsx";
+import { MultiSelectContext, type MultiSelectContextValue } from "../../../contexts/MultiSelectContext";
+import { MultiSelectAction } from "../../../models/MultiSelect";
 
 vi.mock("../../../utils/strings", () => ({
     getSelectedText: vi.fn(),
@@ -238,6 +240,78 @@ describe("MessageContextMenu", () => {
             const eventContent = PollStartEvent.from("why?", ["42"], M_POLL_KIND_DISCLOSED);
             createMenuWithContent(eventContent);
             expect(document.querySelector('li[aria-label="Forward"]')).toBeFalsy();
+        });
+
+        describe("in a timeline that can select messages", () => {
+            let multiSelect: MultiSelectContextValue;
+
+            beforeEach(() => {
+                multiSelect = {
+                    instance: null,
+                    startSelection: vi.fn(),
+                };
+            });
+
+            const clickForward = (mxEvent: MatrixEvent, timelineRenderingType: TimelineRenderingType): void => {
+                createMenu(mxEvent, {}, { timelineRenderingType }, undefined, undefined, multiSelect);
+                fireEvent.click(screen.getByRole("menuitem", { name: "Forward" }));
+            };
+
+            it.each([TimelineRenderingType.Room, TimelineRenderingType.Thread])(
+                "starts selecting with the message in the %s timeline",
+                (timelineRenderingType) => {
+                    const mxEvent = new MatrixEvent({
+                        type: EventType.RoomMessage,
+                        content: createMessageEventContent("hello"),
+                    });
+
+                    clickForward(mxEvent, timelineRenderingType);
+
+                    expect(multiSelect.startSelection).toHaveBeenCalledWith(mxEvent, MultiSelectAction.Forward);
+                    expect(dispatcher.dispatch).not.toHaveBeenCalledWith(
+                        expect.objectContaining({ action: Action.OpenForwardDialog }),
+                    );
+                },
+            );
+
+            it("opens the forward dialog in search results", () => {
+                const mxEvent = new MatrixEvent({
+                    type: EventType.RoomMessage,
+                    content: createMessageEventContent("hello"),
+                });
+
+                clickForward(mxEvent, TimelineRenderingType.Search);
+
+                expect(multiSelect.startSelection).not.toHaveBeenCalled();
+                expect(dispatcher.dispatch).toHaveBeenCalledWith(
+                    expect.objectContaining({ action: Action.OpenForwardDialog, event: mxEvent }),
+                );
+            });
+
+            it("opens the forward dialog for a message that can't be selected", () => {
+                const sticker = new MatrixEvent({
+                    type: EventType.Sticker,
+                    content: { body: "sticker", url: "mxc://server/sticker", info: {} },
+                });
+
+                clickForward(sticker, TimelineRenderingType.Room);
+
+                expect(multiSelect.startSelection).not.toHaveBeenCalled();
+                expect(dispatcher.dispatch).toHaveBeenCalledWith(
+                    expect.objectContaining({ action: Action.OpenForwardDialog, event: sticker }),
+                );
+            });
+        });
+
+        it("opens the forward dialog outside a timeline that can select messages", () => {
+            const mxEvent = new MatrixEvent({ type: EventType.RoomMessage, content: createMessageEventContent("hi") });
+            createMenu(mxEvent, {}, { timelineRenderingType: TimelineRenderingType.Room });
+
+            fireEvent.click(screen.getByRole("menuitem", { name: "Forward" }));
+
+            expect(dispatcher.dispatch).toHaveBeenCalledWith(
+                expect.objectContaining({ action: Action.OpenForwardDialog, event: mxEvent }),
+            );
         });
 
         describe("forwarding beacons", () => {
@@ -753,6 +827,7 @@ function createMenu(
     context: Partial<RoomContextType> = {},
     beacons: Map<BeaconIdentifier, Beacon> = new Map(),
     room: Room = makeDefaultRoom(),
+    multiSelect: MultiSelectContextValue | null = null,
 ): RenderResult {
     const client = MatrixClientPeg.safeGet();
 
@@ -766,8 +841,10 @@ function createMenu(
     client.getRoom = vi.fn().mockReturnValue(room);
 
     return render(
-        <ScopedRoomContextProvider {...(context as RoomContextType)}>
-            <MessageContextMenu mxEvent={mxEvent} onFinished={vi.fn()} {...props} />
-        </ScopedRoomContextProvider>,
+        <MultiSelectContext.Provider value={multiSelect}>
+            <ScopedRoomContextProvider {...(context as RoomContextType)}>
+                <MessageContextMenu mxEvent={mxEvent} onFinished={vi.fn()} {...props} />
+            </ScopedRoomContextProvider>
+        </MultiSelectContext.Provider>,
     );
 }

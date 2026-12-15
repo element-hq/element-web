@@ -5,10 +5,9 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../../../../.storybook/preview";
 import React, { type JSX } from "react";
 import { fn } from "storybook/test";
-
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useMockedViewModel } from "../../../../../core/viewmodel";
 import { withViewDocs } from "../../../../../../.storybook/withViewDocs";
 import { MjolnirBodyView, type MjolnirBodyViewActions, type MjolnirBodyViewSnapshot } from "./MjolnirBodyView";
@@ -26,7 +25,7 @@ const MjolnirBodyViewWrapperImpl = ({ onAllow, className, ...snapshot }: Mjolnir
 
 const MjolnirBodyViewWrapper = withViewDocs(MjolnirBodyViewWrapperImpl, MjolnirBodyView);
 
-const meta = {
+const meta = preview.meta({
     title: "Timeline/Timeline Body/MjolnirBodyView",
     component: MjolnirBodyViewWrapper,
     tags: ["autodocs"],
@@ -34,9 +33,6 @@ const meta = {
         onAllow: fn(),
         className: "",
     },
-} satisfies Meta<typeof MjolnirBodyViewWrapper>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
+export const Default = meta.story();

@@ -6,7 +6,6 @@
  */
 
 import React from "react";
-import { composeStories } from "@storybook/react-vite";
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@test-utils";
 
@@ -16,19 +15,17 @@ import {
     type E2eMessageSharedIconViewModel,
     type E2eMessageSharedIconViewSnapshot,
 } from "./E2eMessageSharedIconView";
-import * as stories from "./E2eMessageSharedIcon.stories";
-
-const { Default, UnknownUser } = composeStories(stories);
+import { Default, UnknownUser } from "./E2eMessageSharedIcon.stories";
 
 describe("E2eMessageSharedIconView", () => {
     it("renders the default shared-message icon", () => {
-        const { container } = render(<Default />);
+        const { container } = render(<Default.Component />);
 
         expect(container).toMatchSnapshot();
     });
 
     it("renders an unknown user tooltip state", () => {
-        const { container } = render(<UnknownUser />);
+        const { container } = render(<UnknownUser.Component />);
 
         expect(container).toMatchSnapshot();
     });
@@ -45,7 +42,7 @@ describe("E2eMessageSharedIconView", () => {
     });
 
     it("uses the shared translation for the icon accessible name", () => {
-        render(<Default />);
+        render(<Default.Component />);
 
         expect(screen.getByTestId("e2e-padlock")).toHaveAccessibleName(
             "Bob (@bob:example.com) shared this message since you were not in the room when it was sent.",

@@ -169,12 +169,43 @@ test.describe("OIDC Native", { tag: ["@no-firefox", "@no-webkit"] }, () => {
             await expect(page.getByText("Continue to Element?")).toBeVisible();
             await page.getByRole("button", { name: "Continue" }).click();
 
-            // We should be being warned that we need to verify (but we can't)
-            // richvdh: Again, Element takes several seconds to load on a dev instance
-            await expect(page.getByText("Confirm your digital identity")).toBeVisible({ timeout: 10000 });
+            await test.step("cannot skip", async () => {
+                // We should be being warned that we need to verify (but we can't)
+                // richvdh: Again, Element takes several seconds to load on a dev instance
+                await expect(page.getByText("Confirm your digital identity")).toBeVisible({ timeout: 10000 });
 
-            // And there should be no way to close this prompt
-            await expect(page.getByRole("button", { name: "Skip verification for now" })).not.toBeVisible();
+                // And there should be no way to close this prompt
+                await expect(page.getByRole("button", { name: "Skip verification for now" })).not.toBeVisible();
+            });
+
+            // Regression test for https://github.com/element-hq/element-web/issues/35799
+            await test.step("cannot bypass by aborting an identity reset", async () => {
+                // Start an identity reset, then abandon it at the MAS approval prompt
+                await page.getByRole("button", { name: "Can't confirm?" }).click();
+                await page.getByRole("button", { name: "Continue" }).click();
+                await expect(page.getByText("Go to your account to reset your digital identity")).toBeVisible();
+                await page.getByRole("button", { name: "Close dialog" }).click();
+
+                // We are told the reset failed
+                await expect(page.getByText("Error when resetting encryption")).toBeVisible();
+                await page.getByRole("button", { name: "OK" }).click();
+
+                // Dismiss the reset dialog by clicking the background. It has no
+                // close button, and the background has no role to locate it by.
+                await page.locator(".mx_Dialog_background").click({ position: { x: 0, y: 0 } });
+                await expect(page.getByRole("button", { name: "Continue" })).not.toBeVisible();
+
+                // We should still be at the unskippable verify prompt
+                await expect(page.getByText("Confirm your digital identity")).toBeVisible();
+                await expect(page.getByRole("button", { name: "Skip verification for now" })).not.toBeVisible();
+
+                // The abandoned reset must not leave us holding a new identity, since
+                // that makes the device believe it is verified (and breaks crypto horribly).
+                const crossSigningKeyId = await page.evaluate(() =>
+                    window.mxMatrixClientPeg.get().getCrypto()!.getCrossSigningKeyId(),
+                );
+                expect(crossSigningKeyId).toBeNull();
+            });
         });
 
         test(
