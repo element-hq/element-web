@@ -7,6 +7,7 @@ Please see LICENSE files in the repository root for full details.
 import { getToast, rejectToast } from "@element-hq/element-web-playwright-common";
 
 import { test, expect } from "../../element-web-test";
+import { createRoom, logIntoElement } from "../crypto/utils";
 
 test.describe("Room Status Bar", () => {
     test.use({
@@ -130,6 +131,41 @@ test.describe("Room Status Bar", () => {
             await banner.getByRole("button", { name: "Retry all" }).click();
             await expect(banner).not.toBeVisible();
         });
+    });
+
+    test("should keep unsent messages in an encrypted room across a reload", async ({ page, app, credentials }) => {
+        // Log in through the UI, so the session has a pickle key, which the unsent messages are stored encrypted with
+        await logIntoElement(page, credentials);
+        await createRoom(page, "Encrypted room", true);
+        await page.route("**/_matrix/client/**/send**", async (route) => {
+            await route.fulfill({
+                status: 400,
+                contentType: "application/json",
+                body: JSON.stringify({ error: "Test fail", errcode: "M_UNKNOWN" }),
+            });
+        });
+
+        // The first message is encrypted for the room, then fails to send. The second is never encrypted for the room,
+        // as it is held up behind the first. Both must be kept across the reload, and readable after it.
+        const composer = app.getComposerField();
+        await composer.fill("First");
+        await composer.press("Enter");
+        const banner = page.getByRole("region", { name: "Room status bar" });
+        await expect(banner).toBeVisible();
+        await composer.fill("Second");
+        await composer.press("Enter");
+
+        await page.reload();
+        await expect(banner).toBeVisible();
+        const timeline = page.locator(".mx_RoomView_MessageList");
+        await expect(timeline.getByText("First", { exact: true })).toBeVisible();
+        await expect(timeline.getByText("Second", { exact: true })).toBeVisible();
+
+        await page.unroute("**/_matrix/client/**/send**");
+        await banner.getByRole("button", { name: "Retry all" }).click();
+        await expect(banner).not.toBeVisible();
+        await expect(timeline.getByRole("status", { name: "Sending your message…" })).toHaveCount(0);
+        await expect(timeline.locator(".mx_EventTile")).toContainText(["First", "Second"]);
     });
 
     test.describe("Local rooms", () => {
