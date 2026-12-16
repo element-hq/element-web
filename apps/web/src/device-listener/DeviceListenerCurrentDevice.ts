@@ -79,6 +79,13 @@ export class DeviceListenerCurrentDevice {
     private dismissedThisDeviceToast = false;
 
     /**
+     * Has the user dismissed any of the "enable dehydration" toasts? Deliberately kept apart
+     * from the above `dismissedThisDeviceToast` so dismissing it cannot dismiss the more
+     * critical key storage or verification toasts.
+     */
+    private dismissedDehydrationToast = false;
+
+    /**
      * Cache of the info about the current key backup on the server.
      */
     private keyBackupInfo: KeyBackupInfo | null = null;
@@ -156,6 +163,15 @@ export class DeviceListenerCurrentDevice {
         }
 
         this.dismissedThisDeviceToast = true;
+        this.deviceListener.recheck();
+    }
+
+    /**
+     * The user dismissed the "enable dehydration" toast, so we won't nag them
+     * again until they refresh or restart the app.
+     */
+    public dismissDehydrationSetup(): void {
+        this.dismissedDehydrationToast = true;
         this.deviceListener.recheck();
     }
 
