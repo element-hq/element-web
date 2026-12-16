@@ -139,11 +139,11 @@ this checkout.
 time. Add one thing at a time, and rerun 40 after each:
 
 1. e2e: run against the production build (previous section), if not done yet.
-2. Use the browser/project CI failed on (Firefox, WebKit, Dendrite, …) and run the whole spec file
+2. Use the browser/project CI failed on (Firefox, WebKit, …) and run the whole spec file
    rather than the one test, to catch ordering and leaked state.
 3. e2e: run the browser in Docker via `playwright-screenshots`, which is slower than the host browser.
-   Only the Chrome, Dendrite and Pinecone projects connect to it; Firefox and WebKit still run on
-   the host. Do not load the host CPU (no `yes` loops or similar): it slows the user's machine.
+   Only the Chrome project connects to it; Firefox and WebKit still run on the host.
+   Do not load the host CPU (no `yes` loops or similar): it slows the user's machine.
 
 4. Slow the app, temporarily in the test (Chromium only):
 

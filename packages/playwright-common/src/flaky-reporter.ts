@@ -81,9 +81,6 @@ class FlakyReporter implements Reporter {
     private flakes = new Map<string, Flake>();
 
     public onTestEnd(test: TestCase): void {
-        // Ignores flakes on Dendrite and Pinecone as they have their own flakes we do not track
-        if (["Dendrite", "Pinecone"].includes(test.parent.project()!.name)) return;
-
         if (test.outcome() === "flaky") {
             const failures: string[] = [];
 

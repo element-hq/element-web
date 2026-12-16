@@ -34,8 +34,6 @@ test.use({
     permissions: ["microphone", "camera"],
 });
 
-test.skip(({ homeserverType }) => homeserverType !== "synapse", "Needs Synapse's matrix_rtc configuration");
-
 /** Dismisses what a freshly logged-in Element Web shows before the room is usable. */
 async function settleNewSession(page: Page): Promise<void> {
     await rejectToast(page, "Verify this device");
