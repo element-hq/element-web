@@ -224,11 +224,12 @@ export function useRoomListAccessibilityPlugin(
                 if (!source) return;
                 const sourceName = getDragSourceName(source);
                 if (sourceName === undefined) return;
-                // A section dragged over a non-droppable area (favourites/low-priority or its own original slot) has no target and snaps back to where it started.
-                if (isSectionDragData(source.data) && !target) {
+                // With no target, a drop leaves the section or room where it started: a section dragged over a
+                // non-droppable area (favourites/low-priority or its own original slot), or a room dragged off every
+                // section. Say so, rather than leaving the last target announced when there no longer is one.
+                if (!target) {
                     return _t("room_list|a11y|drag_over_original", { source: sourceName });
                 }
-                if (!target) return;
                 const targetTitle = vm.getSectionHeaderViewModel(target.id as string).getSnapshot().title;
                 if (isSectionDragData(source.data) && isSectionDragData(target.data)) {
                     const droppedBefore = source.data.index > target.data.index;
@@ -244,12 +245,11 @@ export function useRoomListAccessibilityPlugin(
                 if (canceled) return _t("room_list|a11y|drag_cancelled");
                 const sourceName = getDragSourceName(source);
                 if (sourceName === undefined) return;
-                // A section dragged over a non-droppable area (favourites/low-priority or its own original slot) has no target and snaps back to where it started.
-                if (isSectionDragData(source.data) && !target) {
+                // With no target, the section or room stays where it started (see `dragover`)
+                if (!target) {
                     return _t("room_list|a11y|drag_end_original", { source: sourceName });
                 }
 
-                if (!target) return;
                 const targetTitle = vm.getSectionHeaderViewModel(target.id as string).getSnapshot().title;
                 if (isSectionDragData(source.data) && isSectionDragData(target.data)) {
                     const droppedBefore = source.data.index > target.data.index;
