@@ -28,7 +28,7 @@ catalog:
     serve: 14.2.8
     # Compound
     "@vector-im/compound-design-tokens": 11.3.0
-    "@vector-im/compound-web": "10.8.0"
+    "@vector-im/compound-web": "10.10.0"
     # i18n
     matrix-web-i18n: 3.6.0
     # emojibase
@@ -49,8 +49,8 @@ catalog:
     # nx
     nx: 24.1.1
     # oxc
-    oxfmt: 0.81.0
-    oxlint: 1.96.0
+    oxfmt: 0.82.0
+    oxlint: 1.97.0
     oxlint-tsgolint: 7.0.2009
 
 catalogs:
@@ -164,7 +164,7 @@ overrides:
     # packages since 12.24 (ERR_PNPM_LOCAL_SUBDEP_NOT_ALLOWED). The bindings are bundled in its tarball, so drop it.
     "@vector-im/matrix-wysiwyg>@vector-im/matrix-wysiwyg-wasm": "-"
 
-    "@types/node": 25.9.12
+    "@types/node": 25.9.13
     node-abi: 4.43.0
 
     # https://github.com/advisories/GHSA-6v5v-wf23-fmfq

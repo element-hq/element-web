@@ -132,7 +132,7 @@ test.describe("Widget Events", () => {
         await bot.inviteUser(roomNew, user.userId);
 
         // widget should receive 'm.room.topic' event after invite
-        await waitForRoom(page, app.client, roomId, (room) => {
+        await waitForRoom(app.client, roomId, (room) => {
             const events = room.getLiveTimeline().getEvents();
             return events.some(
                 (e) =>
@@ -141,6 +141,10 @@ test.describe("Widget Events", () => {
                     e.getContent().content.topic === "topic initial",
             );
         });
+
+        // Decline the invite first: re-inviting a user who still has a pending invite does not refresh the
+        // invite state (and so the topic) that is sent to them.
+        await app.client.evaluate((cli, roomId) => cli.leave(roomId), roomNew);
 
         // update the topic
         await bot.sendStateEvent(
@@ -155,7 +159,7 @@ test.describe("Widget Events", () => {
         await bot.inviteUser(roomNew, user.userId);
 
         // widget should receive updated 'm.room.topic' event after re-invite
-        await waitForRoom(page, app.client, roomId, (room) => {
+        await waitForRoom(app.client, roomId, (room) => {
             const events = room.getLiveTimeline().getEvents();
             return events.some(
                 (e) =>

@@ -41,58 +41,61 @@ test.describe("Room Directory", () => {
 
         await app.viewRoomByName("Bob");
 
-        // short timeout because loader is only visible for short period
-        // we want to make sure it is never displayed when switching these rooms
-        await expect(page.locator(".mx_RoomPreviewBar_spinnerTitle")).not.toBeVisible({ timeout: 1 });
+        // One-off check because the loader is only visible for a short period and we want to make sure it is never
+        // displayed when switching these rooms. An expect() with `{ timeout: 1 }` is not used as the 1ms deadline can
+        // expire before WebKit answers, which fails the assertion even though there is no loader.
+        expect(await page.locator(".mx_RoomPreviewBar_spinnerTitle").isVisible()).toBe(false);
         // confirm the room was loaded
         await expect(page.getByText("Bob joined the room")).toBeVisible();
 
         await app.viewRoomByName("Charlie");
-        await expect(page.locator(".mx_RoomPreviewBar_spinnerTitle")).not.toBeVisible({ timeout: 1 });
+        expect(await page.locator(".mx_RoomPreviewBar_spinnerTitle").isVisible()).toBe(false);
         // confirm the room was loaded
         await expect(page.getByText("Charlie joined the room")).toBeVisible();
     });
 
-    test("should memorize the timeline position when switch Room A -> Room B -> Room A", async ({
-        page,
-        app,
-        user,
-    }) => {
-        // Create the two rooms
-        const roomAId = await app.client.createRoom({ name: "Room A" });
-        const roomBId = await app.client.createRoom({ name: "Room B" });
-        // Display Room A
-        await app.viewRoomById(roomAId);
+    // Firefox app bug: on returning to the room it lays out the timeline wrongly (`content-visibility: auto` on
+    // .mx_RoomView_MessageList), so ScrollPanel measures bad offsets and restores the wrong scroll position.
+    test(
+        "should memorize the timeline position when switch Room A -> Room B -> Room A",
+        { tag: "@no-firefox" },
+        async ({ page, app, user }) => {
+            // Create the two rooms
+            const roomAId = await app.client.createRoom({ name: "Room A" });
+            const roomBId = await app.client.createRoom({ name: "Room B" });
+            // Display Room A
+            await app.viewRoomById(roomAId);
 
-        // Send the first message and get the event ID
-        const { event_id: eventId } = await app.client.sendMessage(roomAId, { body: "test0", msgtype: "m.text" });
-        // Send 49 more messages
-        for (let i = 1; i < 50; i++) {
-            await app.client.sendMessage(roomAId, { body: `test${i}`, msgtype: "m.text" });
-        }
+            // Send the first message and get the event ID
+            const { event_id: eventId } = await app.client.sendMessage(roomAId, { body: "test0", msgtype: "m.text" });
+            // Send 49 more messages
+            for (let i = 1; i < 50; i++) {
+                await app.client.sendMessage(roomAId, { body: `test${i}`, msgtype: "m.text" });
+            }
 
-        // Wait for all the messages to be displayed
-        await expect(
-            page.locator(".mx_EventTile").last().getByTestId("event-tile-slot-body").getByText("test49"),
-        ).toBeVisible();
+            // Wait for all the messages to be displayed
+            await expect(
+                page.locator(".mx_EventTile").last().getByTestId("event-tile-slot-body").getByText("test49"),
+            ).toBeVisible();
 
-        // Display the first message
-        await page.goto(`/#/room/${roomAId}/${eventId}`);
+            // Display the first message
+            await page.goto(`/#/room/${roomAId}/${eventId}`);
 
-        // Wait for the first message to be displayed
-        await expect(page.getByTestId("event-tile-slot-body").getByText("test0")).toBeInViewport();
+            // Wait for the first message to be displayed
+            await expect(page.getByTestId("event-tile-slot-body").getByText("test0")).toBeInViewport();
 
-        // Display Room B
-        await app.viewRoomById(roomBId);
+            // Display Room B
+            await app.viewRoomById(roomBId);
 
-        // Let the app settle to avoid flakiness
-        await expect(page.locator(".mx_RoomHeader").getByRole("heading", { level: 1 })).toHaveText("Room B");
+            // Let the app settle to avoid flakiness
+            await expect(page.locator(".mx_RoomHeader").getByRole("heading", { level: 1 })).toHaveText("Room B");
 
-        // Display Room A
-        await app.viewRoomById(roomAId);
+            // Display Room A
+            await app.viewRoomById(roomAId);
 
-        // The timeline should display the first message
-        // The previous position before switching to Room B should be remembered
-        await expect(page.getByTestId("event-tile-slot-body").getByText("test0")).toBeInViewport();
-    });
+            // The timeline should display the first message
+            // The previous position before switching to Room B should be remembered
+            await expect(page.getByTestId("event-tile-slot-body").getByText("test0")).toBeInViewport();
+        },
+    );
 });

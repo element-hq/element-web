@@ -7,6 +7,7 @@ Please see LICENSE files in the repository root for full details.
 
 import { type FrameLocator, type Page } from "@playwright/test";
 import {
+    dismissServiceWorkerToast,
     populateLocalStorageWithCredentials,
     rejectToast,
     routeConfigJson,
@@ -30,11 +31,7 @@ import { test, expect, hideReleaseAnnouncements } from "../../element-web-test";
 test.use({
     matrixRTC: true,
     displayName: "Alice",
-    // The Chrome project only asks for the microphone; the fake devices come from its launch args.
-    permissions: ["microphone", "camera"],
 });
-
-test.skip(({ homeserverType }) => homeserverType !== "synapse", "Needs Synapse's matrix_rtc configuration");
 
 /** Dismisses what a freshly logged-in Element Web shows before the room is usable. */
 async function settleNewSession(page: Page): Promise<void> {
@@ -102,10 +99,12 @@ for (const embedding of ["widget", "react"] as const) {
         const callScope = (page: Page): FrameLocator | Page =>
             embedding === "widget" ? page.frameLocator('iframe[title="Element Call"]') : page;
 
+        // In Firefox the call connects and both sides see each other, but the room view does not come back after
+        // Alice leaves the call, which is the last step. Not yet understood.
         test(
             "two users hold a call",
-            { tag: ["@no-firefox", "@no-webkit"] },
-            async ({ page, app, user, homeserver, browser, config }) => {
+            { tag: "@no-firefox" },
+            async ({ page, app, user, homeserver, browser, config }, testInfo) => {
                 // Two Element Web sessions plus a real media connection: well beyond the default budget
                 test.setTimeout(180_000);
                 await settleNewSession(page);
@@ -117,9 +116,12 @@ for (const embedding of ["widget", "react"] as const) {
                 const bob = await homeserver.registerUser(`bob-${embedding}`, "password", "Bob");
                 const bobContext = await browser.newContext({
                     baseURL: new URL(page.url()).origin,
-                    permissions: ["microphone", "camera"],
+                    // The project knows how its browser is given the microphone and camera (see playwright.config.ts)
+                    permissions: testInfo.project.use.permissions,
                 });
                 const bobPage = await bobContext.newPage();
+                // The `page` fixture does this for Alice
+                await dismissServiceWorkerToast(bobPage);
                 await routeConfigJson(bobContext, homeserver.baseUrl, hideReleaseAnnouncements(config));
                 await populateLocalStorageWithCredentials(bobPage, bob);
 

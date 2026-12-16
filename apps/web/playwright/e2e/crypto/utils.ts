@@ -210,7 +210,9 @@ export async function checkDeviceIsConnectedKeyBackup(
  * Fill in the login form in element with the given creds.
  */
 export async function logIntoElement(page: Page, credentials: Credentials) {
-    await page.goto("/#/login");
+    // WebKit reloads the page when asked to go to the URL it is already at, which Chrome and Firefox do not.
+    // `createBot` leaves the page here, and a reload would destroy the bot client living in the page.
+    if (new URL(page.url()).hash !== "#/login") await page.goto("/#/login");
 
     await page.getByRole("textbox", { name: "Username" }).fill(credentials.userId);
     await page.getByPlaceholder("Password").fill(credentials.password!);
