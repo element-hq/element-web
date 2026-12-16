@@ -48,6 +48,12 @@ export const RECOVERY_ACCOUNT_DATA_KEY = "io.element.recovery";
 const DEVICE_VERIFICATION_NAG_INTERVAL = 2 * 24 * 60 * 60 * 1000;
 
 /**
+ * Toasts that are offered to the user during the onboarding process. These can be disabled by
+ * Element Pro modules if a customer so desires. See {@link DeviceListenerCurrentDevice.setDeviceState}.
+ */
+const ONBOARDING_TOASTS: DeviceState[] = ["set_up_recovery"];
+
+/**
  * Handles all of DeviceListener's work that relates to the current device.
  */
 export class DeviceListenerCurrentDevice {
@@ -386,7 +392,10 @@ export class DeviceListenerCurrentDevice {
 
         this.deviceListener.currentDeviceChangedEmitter.onStateChanged(newState);
 
-        const hiddenByModule = newState === "set_up_recovery" && !shouldShowComponent(UIComponent.OnboardingToasts);
+        // Check if `newState` is associated with an onboarding toast, and ask the module API if we should hide it.
+        const hiddenByModule =
+            ONBOARDING_TOASTS.includes(newState) && !shouldShowComponent(UIComponent.OnboardingToasts);
+
         if (newState === "ok" || this.dismissedThisDeviceToast || hiddenByModule) {
             hideSetupEncryptionToast();
         } else if (!isSecretStorageBeingAccessed()) {
