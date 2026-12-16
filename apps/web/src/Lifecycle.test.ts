@@ -202,13 +202,13 @@ describe("Lifecycle", () => {
             const error = new Error("test error");
             vi.spyOn(StorageManager, "checkConsistency").mockRejectedValue(error);
 
-            await expect(
-                Lifecycle.loadSession({
-                    enableGuest: true,
-                    guestHsUrl: "https://guest.server",
-                    urlParams: { guest: { guest_user_id: "a", guest_access_token: "b" } },
-                }),
-            ).resolves.toBeFalsy();
+            // a stored session, so that loading gets as far as the consistency check
+            for (const key in localStorageSession) {
+                localStorage.setItem(key, localStorageSession[key]);
+            }
+            initIdbMock(idbStorageSession());
+
+            await expect(Lifecycle.loadSession()).resolves.toBeFalsy();
 
             expect(Modal.createDialog).toHaveBeenCalledWith(
                 SessionRestoreErrorDialog,
