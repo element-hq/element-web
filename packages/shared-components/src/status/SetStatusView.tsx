@@ -141,6 +141,22 @@ export function SetStatusView({ vm, initialCustomMode = false, variant = "listbo
         );
         const className = classNames(styles.setStatusTrigger, { [styles.disabledTrigger]: disabled });
 
+        if (variant === "menu") {
+            // The parent menu makes the trigger one of its items, passing the item props on to the
+            // element returned here. So it must be the Link itself, not a wrapper, otherwise clicks on the
+            // item never reach the Link's onClick. The menu also sets its role and tabIndex so those aren't necessary.
+            return (
+                <Link
+                    className={classNames(styles.setStatusContainer, className)}
+                    aria-label={_t("status|set_status|set_status_prompt")}
+                    aria-disabled={disabled}
+                    {...props}
+                >
+                    {content}
+                </Link>
+            );
+        }
+
         return (
             <div className={styles.setStatusContainer}>
                 <Link

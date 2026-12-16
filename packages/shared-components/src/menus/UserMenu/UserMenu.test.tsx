@@ -64,7 +64,7 @@ describe("UserMenu", () => {
 
     describe("set status", () => {
         // The user menu may not be visible on the first frame while it is positioned
-        const trigger = (): Promise<HTMLElement> => screen.findByRole("button", { name: "What's your status?" });
+        const trigger = (): Promise<HTMLElement> => screen.findByRole("menuitem", { name: "What's your status?" });
         const away = (): HTMLElement | null => screen.queryByRole("menuitem", { name: "🌴Away" });
 
         it("opens the status choices as a menu beside the user menu", async () => {

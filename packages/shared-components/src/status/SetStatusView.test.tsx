@@ -81,7 +81,7 @@ describe("SetStatusView", () => {
     });
 
     describe("menu variant", () => {
-        const trigger = (): HTMLElement => screen.getByRole("button", { name: "What's your status?" });
+        const trigger = (): HTMLElement => screen.getByRole("menuitem", { name: "What's your status?" });
 
         /** The menu variant must be rendered inside a Menu, so render it in an open one. */
         function renderInMenu(vm: SetStatusViewModel): void {
