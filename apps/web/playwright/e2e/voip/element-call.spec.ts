@@ -15,7 +15,6 @@ import { SettingLevel } from "../../../src/settings/SettingLevel";
 import { test, expect } from "../../element-web-test";
 import type { Credentials } from "../../plugins/homeserver";
 import { Bot } from "../../pages/bot";
-import { isDendrite } from "../../plugins/homeserver/dendrite";
 import { readSampleFile } from "../../sample-files";
 
 // Load a copy of our fake Element Call app, and the latest widget API.
@@ -1056,7 +1055,6 @@ test.describe("Element Call", () => {
     });
 
     test.describe("Widget leak bug reproduction", { tag: ["@no-firefox", "@no-webkit"] }, () => {
-        test.skip(isDendrite, "No need to test on other HS, this is a client bug reproduction");
         test.use({
             config: {
                 features: {
