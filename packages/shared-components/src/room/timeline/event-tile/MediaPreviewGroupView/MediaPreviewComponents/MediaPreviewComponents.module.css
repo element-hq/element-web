@@ -7,7 +7,10 @@
 }
 
 .leftGroup {
-    display: contents;
+    display: flex;
+    flex: 1 1 0;
+    gap: var(--cpd-space-3x);
+    min-width: min-content;
 }
 
 .header {
@@ -25,14 +28,12 @@
 
 .textContent {
     display: block;
-    grid-column: 2;
+    flex: 1 1 0;
     min-width: 0;
-    margin-inline-start: var(--cpd-space-1x);
+    width: 0;
 }
 
 .icon {
-    grid-column: 1;
-
     button {
         border: none;
         background: none;
@@ -67,7 +68,6 @@
     display: flex;
     gap: 12px;
     flex: 0 0 auto;
-    grid-column: 3;
 }
 
 .button {
