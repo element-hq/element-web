@@ -81,14 +81,14 @@
             "backend_changed": "Daten löschen und neu laden?",
             "backend_changed_detail": "Zugriff auf Schlüssel im Systemschlüsselbund nicht möglich, er scheint sich geändert zu haben.",
             "backend_changed_title": "Datenbank konnte nicht geladen werden",
-            "backend_no_encryption": "Dein System verfügt über einen unterstützten Keyring, aber die Verschlüsselung ist nicht verfügbar.",
-            "backend_no_encryption_detail": "Electron hat festgestellt, dass der Keyring von %(backend)s keine Verschlüsselung bietet. Wenn du den Keyring installiert hast, starte den Rechner bitte neu und versuche es erneut. Optional kann %(brand)s auch eine abgeschwächte Verschlüsselung nutzen.",
+            "backend_no_encryption": "Dein System verfügt über einen unterstützten Schlüsselbund, aber die Verschlüsselung ist nicht verfügbar.",
+            "backend_no_encryption_detail": "Electron hat festgestellt, dass dein Schlüsselbund %(backend)s keine Verschlüsselung bietet. Bitte stelle sicher, dass der Schlüsselbund installiert ist. Wenn er installiert ist, starte den Rechner bitte neu und versuche es erneut. Alternativ kannst du %(brand)s erlauben, eine schwächere Verschlüsselung zu verwenden.",
             "backend_no_encryption_title": "Keine Verschlüsselungsunterstützung",
-            "unsupported_keyring": "Der Keyring des Systems wird nicht unterstützt. Daher kann die Datenbank nicht geöffnet werden kann.",
-            "unsupported_keyring_detail": "Die Keyring-Erkennung von Electron hat kein unterstütztes Backend gefunden. Du kannst einmalig versuchen, eine manuelle Konfiguration von %(brand)s über die Kommandozeile vorzunehmen. Infos unter %(link)s.",
+            "unsupported_keyring": "Der Schlüsselbund deines Systems wird nicht unterstützt. Daher kann die Datenbank nicht geöffnet werden.",
+            "unsupported_keyring_detail": "Electron hat keinen unterstützten Schlüsselbund gefunden. Du kannst ihn manuell festlegen, indem du %(brand)s einmalig mit einem Kommandozeilenargument startest. Siehe %(link)s.",
             "unsupported_keyring_title": "System nicht unterstützt",
             "unsupported_keyring_use_basic_text": "Schwächere Verschlüsselung verwenden",
-            "unsupported_keyring_use_plaintext": "Verwende keine Verschlüsselung"
+            "unsupported_keyring_use_plaintext": "Keine Verschlüsselung verwenden"
         }
     },
     "view_menu": {
