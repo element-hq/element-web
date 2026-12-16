@@ -1571,6 +1571,7 @@
         "login_with_qr": "使用二维码登录",
         "mjolnir": "忽略人员的新方式",
         "msc3531_hide_messages_pending_moderation": "允许协管员隐藏等待审核的消息",
+        "multi_select_forward": "一次性选择并转发多条消息",
         "new_timeline": "改进的时间线滚动与导航",
         "not_available_on_desktop": "在 %(brand)s Desktop 中暂不可用。",
         "notification_settings": "新的通知设置",
@@ -4073,7 +4074,9 @@
             "send_text_messages_this_room": "以你的身份在此房间发送文本消息",
             "specific_room": "以上，但也包括 <Room />",
             "switch_room": "更改你正在查看的房间",
-            "switch_room_message_user": "更改正在查看的房间、消息或用户"
+            "switch_room_message_user": "更改正在查看的房间、消息或用户",
+            "upload_file": "上传文件到媒体仓库",
+            "user_directory_search": "搜索用户目录"
         },
         "close_to_view_right_panel": "关闭此小部件以在此面板查看",
         "context_menu": {
