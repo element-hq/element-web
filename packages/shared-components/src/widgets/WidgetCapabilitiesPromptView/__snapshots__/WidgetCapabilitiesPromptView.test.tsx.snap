@@ -6,7 +6,7 @@ exports[`WidgetCapabilitiesPromptView > Storybook snapshots > renders some capab
     style="width: 640px;"
   >
     <form
-      class="_root_1o4d9_17 WidgetCapabilitiesPromptView-module_form"
+      class="_root_1n5tw_17 WidgetCapabilitiesPromptView-module_form"
     >
       <p
         class="_typography_6v6n8_153 _font-body-sm-regular_6v6n8_31 WidgetCapabilitiesPromptView-module_intro"
@@ -18,10 +18,10 @@ exports[`WidgetCapabilitiesPromptView > Storybook snapshots > renders some capab
         style="--mx-flex-display: flex; --mx-flex-direction: column; --mx-flex-align: start; --mx-flex-justify: start; --mx-flex-gap: var(--cpd-space-4x); --mx-flex-wrap: nowrap;"
       >
         <div
-          class="_inline-field_1o4d9_33 WidgetCapabilitiesPromptView-module_fieldName"
+          class="_inline-field_1n5tw_33 WidgetCapabilitiesPromptView-module_fieldName"
         >
           <div
-            class="_inline-field-control_1o4d9_45"
+            class="_inline-field-control_1n5tw_45"
           >
             <div
               class="_container_153f2_10"
@@ -51,10 +51,10 @@ exports[`WidgetCapabilitiesPromptView > Storybook snapshots > renders some capab
             </div>
           </div>
           <div
-            class="_inline-field-body_1o4d9_39"
+            class="_inline-field-body_1n5tw_39"
           >
             <label
-              class="_label_1o4d9_60"
+              class="_label_1n5tw_60"
               for="react-use-id-1-capability-0"
             >
               See when the topic changes in this room
@@ -62,10 +62,10 @@ exports[`WidgetCapabilitiesPromptView > Storybook snapshots > renders some capab
           </div>
         </div>
         <div
-          class="_inline-field_1o4d9_33 WidgetCapabilitiesPromptView-module_fieldName"
+          class="_inline-field_1n5tw_33 WidgetCapabilitiesPromptView-module_fieldName"
         >
           <div
-            class="_inline-field-control_1o4d9_45"
+            class="_inline-field-control_1n5tw_45"
           >
             <div
               class="_container_153f2_10"
@@ -94,10 +94,10 @@ exports[`WidgetCapabilitiesPromptView > Storybook snapshots > renders some capab
             </div>
           </div>
           <div
-            class="_inline-field-body_1o4d9_39"
+            class="_inline-field-body_1n5tw_39"
           >
             <label
-              class="_label_1o4d9_60"
+              class="_label_1n5tw_60"
               for="react-use-id-1-capability-1"
             >
               Send 
@@ -109,10 +109,10 @@ exports[`WidgetCapabilitiesPromptView > Storybook snapshots > renders some capab
           </div>
         </div>
         <div
-          class="_inline-field_1o4d9_33 WidgetCapabilitiesPromptView-module_fieldName"
+          class="_inline-field_1n5tw_33 WidgetCapabilitiesPromptView-module_fieldName"
         >
           <div
-            class="_inline-field-control_1o4d9_45"
+            class="_inline-field-control_1n5tw_45"
           >
             <div
               class="_container_153f2_10"
@@ -143,10 +143,10 @@ exports[`WidgetCapabilitiesPromptView > Storybook snapshots > renders some capab
             </div>
           </div>
           <div
-            class="_inline-field-body_1o4d9_39"
+            class="_inline-field-body_1n5tw_39"
           >
             <label
-              class="_label_1o4d9_60"
+              class="_label_1n5tw_60"
               for="react-use-id-1-capability-2"
             >
               See 
@@ -156,7 +156,7 @@ exports[`WidgetCapabilitiesPromptView > Storybook snapshots > renders some capab
                events posted to this room
             </label>
             <span
-              class="_message_1o4d9_86 _help-message_1o4d9_92"
+              class="_message_1n5tw_86 _help-message_1n5tw_92"
               id="react-use-id-1-capability-2-description"
             >
               with state key 
@@ -167,10 +167,10 @@ exports[`WidgetCapabilitiesPromptView > Storybook snapshots > renders some capab
           </div>
         </div>
         <div
-          class="_inline-field_1o4d9_33 WidgetCapabilitiesPromptView-module_fieldName"
+          class="_inline-field_1n5tw_33 WidgetCapabilitiesPromptView-module_fieldName"
         >
           <div
-            class="_inline-field-control_1o4d9_45"
+            class="_inline-field-control_1n5tw_45"
           >
             <div
               class="_container_153f2_10"
@@ -199,10 +199,10 @@ exports[`WidgetCapabilitiesPromptView > Storybook snapshots > renders some capab
             </div>
           </div>
           <div
-            class="_inline-field-body_1o4d9_39"
+            class="_inline-field-body_1n5tw_39"
           >
             <label
-              class="_label_1o4d9_60"
+              class="_label_1n5tw_60"
               for="react-use-id-1-capability-3"
             >
               The above, but in any room you are joined or invited to as well
@@ -215,10 +215,10 @@ exports[`WidgetCapabilitiesPromptView > Storybook snapshots > renders some capab
         style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: center; --mx-flex-justify: space-between; --mx-flex-gap: var(--cpd-space-4x); --mx-flex-wrap: nowrap;"
       >
         <div
-          class="_inline-field_1o4d9_33 WidgetCapabilitiesPromptView-module_fieldName"
+          class="_inline-field_1n5tw_33 WidgetCapabilitiesPromptView-module_fieldName"
         >
           <div
-            class="_inline-field-control_1o4d9_45"
+            class="_inline-field-control_1n5tw_45"
           >
             <div
               class="_container_udcm8_10"
@@ -236,10 +236,10 @@ exports[`WidgetCapabilitiesPromptView > Storybook snapshots > renders some capab
             </div>
           </div>
           <div
-            class="_inline-field-body_1o4d9_39"
+            class="_inline-field-body_1n5tw_39"
           >
             <label
-              class="_label_1o4d9_60"
+              class="_label_1n5tw_60"
               for="react-use-id-2"
             >
               Remember my selection for this widget
@@ -283,7 +283,7 @@ exports[`WidgetCapabilitiesPromptView > Storybook snapshots > renders the defaul
     style="width: 640px;"
   >
     <form
-      class="_root_1o4d9_17 WidgetCapabilitiesPromptView-module_form"
+      class="_root_1n5tw_17 WidgetCapabilitiesPromptView-module_form"
     >
       <p
         class="_typography_6v6n8_153 _font-body-sm-regular_6v6n8_31 WidgetCapabilitiesPromptView-module_intro"
@@ -295,10 +295,10 @@ exports[`WidgetCapabilitiesPromptView > Storybook snapshots > renders the defaul
         style="--mx-flex-display: flex; --mx-flex-direction: column; --mx-flex-align: start; --mx-flex-justify: start; --mx-flex-gap: var(--cpd-space-4x); --mx-flex-wrap: nowrap;"
       >
         <div
-          class="_inline-field_1o4d9_33 WidgetCapabilitiesPromptView-module_fieldName"
+          class="_inline-field_1n5tw_33 WidgetCapabilitiesPromptView-module_fieldName"
         >
           <div
-            class="_inline-field-control_1o4d9_45"
+            class="_inline-field-control_1n5tw_45"
           >
             <div
               class="_container_153f2_10"
@@ -328,10 +328,10 @@ exports[`WidgetCapabilitiesPromptView > Storybook snapshots > renders the defaul
             </div>
           </div>
           <div
-            class="_inline-field-body_1o4d9_39"
+            class="_inline-field-body_1n5tw_39"
           >
             <label
-              class="_label_1o4d9_60"
+              class="_label_1n5tw_60"
               for="react-use-id-1-capability-0"
             >
               See when the topic changes in this room
@@ -339,10 +339,10 @@ exports[`WidgetCapabilitiesPromptView > Storybook snapshots > renders the defaul
           </div>
         </div>
         <div
-          class="_inline-field_1o4d9_33 WidgetCapabilitiesPromptView-module_fieldName"
+          class="_inline-field_1n5tw_33 WidgetCapabilitiesPromptView-module_fieldName"
         >
           <div
-            class="_inline-field-control_1o4d9_45"
+            class="_inline-field-control_1n5tw_45"
           >
             <div
               class="_container_153f2_10"
@@ -372,10 +372,10 @@ exports[`WidgetCapabilitiesPromptView > Storybook snapshots > renders the defaul
             </div>
           </div>
           <div
-            class="_inline-field-body_1o4d9_39"
+            class="_inline-field-body_1n5tw_39"
           >
             <label
-              class="_label_1o4d9_60"
+              class="_label_1n5tw_60"
               for="react-use-id-1-capability-1"
             >
               Send 
@@ -387,10 +387,10 @@ exports[`WidgetCapabilitiesPromptView > Storybook snapshots > renders the defaul
           </div>
         </div>
         <div
-          class="_inline-field_1o4d9_33 WidgetCapabilitiesPromptView-module_fieldName"
+          class="_inline-field_1n5tw_33 WidgetCapabilitiesPromptView-module_fieldName"
         >
           <div
-            class="_inline-field-control_1o4d9_45"
+            class="_inline-field-control_1n5tw_45"
           >
             <div
               class="_container_153f2_10"
@@ -421,10 +421,10 @@ exports[`WidgetCapabilitiesPromptView > Storybook snapshots > renders the defaul
             </div>
           </div>
           <div
-            class="_inline-field-body_1o4d9_39"
+            class="_inline-field-body_1n5tw_39"
           >
             <label
-              class="_label_1o4d9_60"
+              class="_label_1n5tw_60"
               for="react-use-id-1-capability-2"
             >
               See 
@@ -434,7 +434,7 @@ exports[`WidgetCapabilitiesPromptView > Storybook snapshots > renders the defaul
                events posted to this room
             </label>
             <span
-              class="_message_1o4d9_86 _help-message_1o4d9_92"
+              class="_message_1n5tw_86 _help-message_1n5tw_92"
               id="react-use-id-1-capability-2-description"
             >
               with state key 
@@ -445,10 +445,10 @@ exports[`WidgetCapabilitiesPromptView > Storybook snapshots > renders the defaul
           </div>
         </div>
         <div
-          class="_inline-field_1o4d9_33 WidgetCapabilitiesPromptView-module_fieldName"
+          class="_inline-field_1n5tw_33 WidgetCapabilitiesPromptView-module_fieldName"
         >
           <div
-            class="_inline-field-control_1o4d9_45"
+            class="_inline-field-control_1n5tw_45"
           >
             <div
               class="_container_153f2_10"
@@ -478,10 +478,10 @@ exports[`WidgetCapabilitiesPromptView > Storybook snapshots > renders the defaul
             </div>
           </div>
           <div
-            class="_inline-field-body_1o4d9_39"
+            class="_inline-field-body_1n5tw_39"
           >
             <label
-              class="_label_1o4d9_60"
+              class="_label_1n5tw_60"
               for="react-use-id-1-capability-3"
             >
               The above, but in any room you are joined or invited to as well
@@ -494,10 +494,10 @@ exports[`WidgetCapabilitiesPromptView > Storybook snapshots > renders the defaul
         style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: center; --mx-flex-justify: space-between; --mx-flex-gap: var(--cpd-space-4x); --mx-flex-wrap: nowrap;"
       >
         <div
-          class="_inline-field_1o4d9_33 WidgetCapabilitiesPromptView-module_fieldName"
+          class="_inline-field_1n5tw_33 WidgetCapabilitiesPromptView-module_fieldName"
         >
           <div
-            class="_inline-field-control_1o4d9_45"
+            class="_inline-field-control_1n5tw_45"
           >
             <div
               class="_container_udcm8_10"
@@ -515,10 +515,10 @@ exports[`WidgetCapabilitiesPromptView > Storybook snapshots > renders the defaul
             </div>
           </div>
           <div
-            class="_inline-field-body_1o4d9_39"
+            class="_inline-field-body_1n5tw_39"
           >
             <label
-              class="_label_1o4d9_60"
+              class="_label_1n5tw_60"
               for="react-use-id-2"
             >
               Remember my selection for this widget
@@ -562,7 +562,7 @@ exports[`WidgetCapabilitiesPromptView > Storybook snapshots > renders without re
     style="width: 640px;"
   >
     <form
-      class="_root_1o4d9_17 WidgetCapabilitiesPromptView-module_form"
+      class="_root_1n5tw_17 WidgetCapabilitiesPromptView-module_form"
     >
       <p
         class="_typography_6v6n8_153 _font-body-sm-regular_6v6n8_31 WidgetCapabilitiesPromptView-module_intro"
@@ -574,10 +574,10 @@ exports[`WidgetCapabilitiesPromptView > Storybook snapshots > renders without re
         style="--mx-flex-display: flex; --mx-flex-direction: column; --mx-flex-align: start; --mx-flex-justify: start; --mx-flex-gap: var(--cpd-space-4x); --mx-flex-wrap: nowrap;"
       >
         <div
-          class="_inline-field_1o4d9_33 WidgetCapabilitiesPromptView-module_fieldName"
+          class="_inline-field_1n5tw_33 WidgetCapabilitiesPromptView-module_fieldName"
         >
           <div
-            class="_inline-field-control_1o4d9_45"
+            class="_inline-field-control_1n5tw_45"
           >
             <div
               class="_container_153f2_10"
@@ -607,10 +607,10 @@ exports[`WidgetCapabilitiesPromptView > Storybook snapshots > renders without re
             </div>
           </div>
           <div
-            class="_inline-field-body_1o4d9_39"
+            class="_inline-field-body_1n5tw_39"
           >
             <label
-              class="_label_1o4d9_60"
+              class="_label_1n5tw_60"
               for="react-use-id-1-capability-0"
             >
               See when the topic changes in this room
@@ -618,10 +618,10 @@ exports[`WidgetCapabilitiesPromptView > Storybook snapshots > renders without re
           </div>
         </div>
         <div
-          class="_inline-field_1o4d9_33 WidgetCapabilitiesPromptView-module_fieldName"
+          class="_inline-field_1n5tw_33 WidgetCapabilitiesPromptView-module_fieldName"
         >
           <div
-            class="_inline-field-control_1o4d9_45"
+            class="_inline-field-control_1n5tw_45"
           >
             <div
               class="_container_153f2_10"
@@ -651,10 +651,10 @@ exports[`WidgetCapabilitiesPromptView > Storybook snapshots > renders without re
             </div>
           </div>
           <div
-            class="_inline-field-body_1o4d9_39"
+            class="_inline-field-body_1n5tw_39"
           >
             <label
-              class="_label_1o4d9_60"
+              class="_label_1n5tw_60"
               for="react-use-id-1-capability-1"
             >
               Send 
@@ -666,10 +666,10 @@ exports[`WidgetCapabilitiesPromptView > Storybook snapshots > renders without re
           </div>
         </div>
         <div
-          class="_inline-field_1o4d9_33 WidgetCapabilitiesPromptView-module_fieldName"
+          class="_inline-field_1n5tw_33 WidgetCapabilitiesPromptView-module_fieldName"
         >
           <div
-            class="_inline-field-control_1o4d9_45"
+            class="_inline-field-control_1n5tw_45"
           >
             <div
               class="_container_153f2_10"
@@ -700,10 +700,10 @@ exports[`WidgetCapabilitiesPromptView > Storybook snapshots > renders without re
             </div>
           </div>
           <div
-            class="_inline-field-body_1o4d9_39"
+            class="_inline-field-body_1n5tw_39"
           >
             <label
-              class="_label_1o4d9_60"
+              class="_label_1n5tw_60"
               for="react-use-id-1-capability-2"
             >
               See 
@@ -713,7 +713,7 @@ exports[`WidgetCapabilitiesPromptView > Storybook snapshots > renders without re
                events posted to this room
             </label>
             <span
-              class="_message_1o4d9_86 _help-message_1o4d9_92"
+              class="_message_1n5tw_86 _help-message_1n5tw_92"
               id="react-use-id-1-capability-2-description"
             >
               with state key 
@@ -724,10 +724,10 @@ exports[`WidgetCapabilitiesPromptView > Storybook snapshots > renders without re
           </div>
         </div>
         <div
-          class="_inline-field_1o4d9_33 WidgetCapabilitiesPromptView-module_fieldName"
+          class="_inline-field_1n5tw_33 WidgetCapabilitiesPromptView-module_fieldName"
         >
           <div
-            class="_inline-field-control_1o4d9_45"
+            class="_inline-field-control_1n5tw_45"
           >
             <div
               class="_container_153f2_10"
@@ -757,10 +757,10 @@ exports[`WidgetCapabilitiesPromptView > Storybook snapshots > renders without re
             </div>
           </div>
           <div
-            class="_inline-field-body_1o4d9_39"
+            class="_inline-field-body_1n5tw_39"
           >
             <label
-              class="_label_1o4d9_60"
+              class="_label_1n5tw_60"
               for="react-use-id-1-capability-3"
             >
               The above, but in any room you are joined or invited to as well
@@ -773,10 +773,10 @@ exports[`WidgetCapabilitiesPromptView > Storybook snapshots > renders without re
         style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: center; --mx-flex-justify: space-between; --mx-flex-gap: var(--cpd-space-4x); --mx-flex-wrap: nowrap;"
       >
         <div
-          class="_inline-field_1o4d9_33 WidgetCapabilitiesPromptView-module_fieldName"
+          class="_inline-field_1n5tw_33 WidgetCapabilitiesPromptView-module_fieldName"
         >
           <div
-            class="_inline-field-control_1o4d9_45"
+            class="_inline-field-control_1n5tw_45"
           >
             <div
               class="_container_udcm8_10"
@@ -793,10 +793,10 @@ exports[`WidgetCapabilitiesPromptView > Storybook snapshots > renders without re
             </div>
           </div>
           <div
-            class="_inline-field-body_1o4d9_39"
+            class="_inline-field-body_1n5tw_39"
           >
             <label
-              class="_label_1o4d9_60"
+              class="_label_1n5tw_60"
               for="react-use-id-2"
             >
               Remember my selection for this widget
