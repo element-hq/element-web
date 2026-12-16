@@ -34,4 +34,9 @@ export type DeviceState =
     /**
      * The user's identity needs resetting, due to missing keys.
      */
-    | "identity_needs_reset";
+    | "identity_needs_reset"
+    /**
+     * The server supports dehydrated devices and we have no dehydration key in
+     * secret storage.
+     */
+    | "enable_dehydration";
