@@ -12,17 +12,14 @@ import { fileURLToPath } from "node:url";
 import { test, expect } from "../../element-desktop-test.js";
 
 declare global {
-    // Each spec adds the parts of `window.electron` it uses
-    interface ElectronBridge {
-        x509: {
-            getUserCertificate(): Promise<
-                { ok: true; data: { certificate: { subject: string } } } | { ok: false; error: unknown }
-            >;
-        };
-    }
-
     interface Window {
-        electron: ElectronBridge;
+        electron: {
+            x509: {
+                getUserCertificate(): Promise<
+                    { ok: true; data: { certificate: { subject: string } } } | { ok: false; error: unknown }
+                >;
+            };
+        };
     }
 }
 
