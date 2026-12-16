@@ -351,6 +351,11 @@ test.describe("Editing", () => {
             sent.push({ content: response.request().postDataJSON(), eventId: (await response.json()).event_id });
         });
 
+        // Encrypting the message needs the room's member list, which the room starts loading when it opens. Wait
+        // for that before going offline: a member list request cut off by going offline can be left unanswered for
+        // good, and the message then stays "encrypting" instead of being sent once we are back online.
+        await app.client.evaluate((client, roomId) => client.getRoom(roomId)!.loadMembersIfNeeded(), roomId);
+
         // Send a message whilst offline, so it stays pending whilst the client retries
         await context.setOffline(true);
         await composer.fill("Helo world");
