@@ -168,7 +168,7 @@ overrides:
     # packages since 12.24 (ERR_PNPM_LOCAL_SUBDEP_NOT_ALLOWED). The bindings are bundled in its tarball, so drop it.
     "@vector-im/matrix-wysiwyg>@vector-im/matrix-wysiwyg-wasm": "-"
 
-    "@types/node": 25.9.12
+    "@types/node": 25.9.13
     node-abi: 4.43.0
 
     # https://github.com/advisories/GHSA-6v5v-wf23-fmfq
