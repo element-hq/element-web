@@ -275,7 +275,6 @@ overrides:
   node-abi: 4.43.0
   markdown-it: ^14.3.0
   vitepress>vite: 8.4.1
-  '@vitest/mocker@4 <4.1.12': ^4.1.12
   nx: 24.1.1
   '@arcmantle/vite-plugin-import-css-sheet>typescript': npm:@typescript/typescript6@6.0.2
 
@@ -293,7 +292,7 @@ patchedDependencies:
   postcss-mixins: 30fc882486b610a1c252340c87a99f1030c50e698a3c57c837eff7232e29d6d0
   react-blurhash: 58bc7f075478017ce27bcc252e8509876390db106246bd5b0a7446642cc4b505
   storybook-addon-vis@5: aea4f803a4039c8356a71acbd10663e29fc0169c8e001df11dce2b6bedce684a
-  vitest-plugin-vis@6: b9739f4d2fbd977d4322b9d01ff3cc7e9d408ad4072472c642bab373c451412c
+  vitest-plugin-vis@6: 6d1ae800771a2c3329e4ead4e0ff9cb3809abda7e2fd92613db7433f78b57796
 
 importers:
 
@@ -1384,23 +1383,23 @@ importers:
         specifier: 'catalog:'
         version: 1.66.0
       '@storybook/addon-a11y':
-        specifier: 11.0.2
-        version: 11.0.2(storybook@11.0.2)
+        specifier: 11.0.5
+        version: 11.0.5(storybook@11.0.5)
       '@storybook/addon-designs':
         specifier: 13.0.0
-        version: 13.0.0(@storybook/addon-docs@11.0.2)(@types/react@19.3.3)(react-dom@19.3.1)(react@19.3.1)(storybook@11.0.2)
+        version: 13.0.0(@storybook/addon-docs@11.0.5)(@types/react@19.3.3)(react-dom@19.3.1)(react@19.3.1)(storybook@11.0.5)
       '@storybook/addon-docs':
-        specifier: 11.0.2
-        version: 11.0.2(@types/react@19.3.3)(storybook@11.0.2)
+        specifier: 11.0.5
+        version: 11.0.5(@types/react@19.3.3)(storybook@11.0.5)
       '@storybook/addon-vitest':
-        specifier: 11.0.2
-        version: 11.0.2(@vitest/browser-playwright@5.1.2)(@vitest/browser@4.1.11)(react@19.3.1)(storybook@11.0.2)(vitest@5.1.2)
+        specifier: 11.0.5
+        version: 11.0.5(@vitest/browser-playwright@5.1.2)(@vitest/browser@5.1.2)(react@19.3.1)(storybook@11.0.5)(vitest@5.1.2)
       '@storybook/icons':
         specifier: ^2.0.0
         version: 2.2.0(react@19.3.1)
       '@storybook/react-vite':
-        specifier: 11.0.2
-        version: 11.0.2(@types/react-dom@19.3.0)(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(react-dom@19.3.1)(react@19.3.1)(storybook@11.0.2)(vite@8.4.1)
+        specifier: 11.0.5
+        version: 11.0.5(@types/react-dom@19.3.0)(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(react-dom@19.3.1)(react@19.3.1)(storybook@11.0.5)(vite@8.4.1)
       '@testing-library/dom':
         specifier: ^10.4.1
         version: 10.4.2
@@ -1447,11 +1446,11 @@ importers:
         specifier: workspace:*
         version: link:../shared-types
       storybook:
-        specifier: 11.0.2
-        version: 11.0.2(@types/react@19.3.3)(prettier@2.8.8)(react@19.3.1)
+        specifier: 11.0.5
+        version: 11.0.5(@types/react@19.3.3)(prettier@2.8.8)(react@19.3.1)
       storybook-addon-vis:
         specifier: ^5.0.0
-        version: 5.0.0(patch_hash=aea4f803a4039c8356a71acbd10663e29fc0169c8e001df11dce2b6bedce684a)(@storybook/addon-vitest@11.0.2)(@typescript/typescript6@6.0.2)(@vitest/browser-playwright@5.1.2)(@vitest/browser@4.1.11)(babel-plugin-macros@3.1.0)(react-dom@19.3.1)(react@19.3.1)(storybook@11.0.2)(vitest@5.1.2)
+        version: 5.1.0(patch_hash=aea4f803a4039c8356a71acbd10663e29fc0169c8e001df11dce2b6bedce684a)(@storybook/addon-vitest@11.0.5)(@typescript/typescript6@6.0.2)(@vitest/browser-playwright@5.1.2)(@vitest/browser@5.1.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.1)(react@19.3.1)(storybook@11.0.5)(vitest@5.1.2)
       typedoc:
         specifier: ^0.28.16
         version: 0.28.20(@typescript/typescript6@6.0.2)
@@ -2217,9 +2216,6 @@ packages:
 
   '@blazediff/core@1.10.0':
     resolution: {integrity: sha512-AOQff0zgR7cGsZL+4E7hVkmujoPUpm0J9xzWGWZj5wCjd3gmxESXAPfKyuzs93VdpQNFhHlBhfOjrcZ+XTERtQ==}
-
-  '@blazediff/core@1.9.1':
-    resolution: {integrity: sha512-ehg3jIkYKulZh+8om/O25vkvSsXXwC+skXmyA87FFx6A/45eqOkZsBltMw/TVteb0mloiGT8oGRTcjRAz66zaA==}
 
   '@braintree/sanitize-url@6.0.4':
     resolution: {integrity: sha512-s3jaWicZd0pkP0jf5ysyHUI/RE7MHos6qlToFcGWXVp+ykHOy77OUMrfbgJ9it2C5bow7OIQwYYaHjk9XlBQ2A==}
@@ -5737,10 +5733,10 @@ packages:
   '@standard-schema/spec@1.1.0':
     resolution: {integrity: sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w==}
 
-  '@storybook/addon-a11y@11.0.2':
-    resolution: {integrity: sha512-0Jk+HDYRmikMs3SpxR0zR+qhS7JwLFHnf1XjPyaPEbOt/C0wZ4uSNRtvLS/360xTYtBCtUKsOhTQfUh2gEsUTA==}
+  '@storybook/addon-a11y@11.0.5':
+    resolution: {integrity: sha512-8jO/Y4x1JMP+gEIFRFx+dus85Iq1Jf/bPrdK8YvO3a1Hk/bhDBd2fR8cQX78kG3KeHMKNdaWCSA5Mw8n4KaMqQ==}
     peerDependencies:
-      storybook: ^11.0.2
+      storybook: ^11.0.5
 
   '@storybook/addon-designs@13.0.0':
     resolution: {integrity: sha512-pAXOS66OEwM0U0eIFUtd1P0eNlXJ10jyuqOZh3YEyrK0CecTEMcD4BSlD/XUlDBFvv4isAo9ieg/Q2QooT4pug==}
@@ -5757,21 +5753,21 @@ packages:
       react-dom:
         optional: true
 
-  '@storybook/addon-docs@11.0.2':
-    resolution: {integrity: sha512-nnnMrGkfP9UdLhmo8dhqojI1A9Cdp+NNClB1BO7Q8ElGUCcr5wlBEqrGuNKVLqtsuN5YDgoBOptiPI+NH/+i0w==}
+  '@storybook/addon-docs@11.0.5':
+    resolution: {integrity: sha512-MANvB0OXJ2sqKGcdX9nDe9Q1rmjSrhg+iQAysaydPDSiKQrs0M0u6xS5hdwcgzBHZcmomlqy+EtrfC4riGKvZw==}
     peerDependencies:
       '@types/react': ^19.2.10
-      storybook: ^11.0.2
+      storybook: ^11.0.5
     peerDependenciesMeta:
       '@types/react':
         optional: true
 
-  '@storybook/addon-vitest@11.0.2':
-    resolution: {integrity: sha512-aTtDWeDFGYXbtCWDDX/beJl6O21lbkbKc3mokIgvKtEWTdMPdBPQ4DZhrf+b/QiI+o63EsUp+/NgMNGo3TE32g==}
+  '@storybook/addon-vitest@11.0.5':
+    resolution: {integrity: sha512-ANsStCmNJu7fNRXvRPWS/wefB/YWmBhW7/nH9+U5Q7XZZJXd/qDR+PauusMz8d/bJiGSbUEH91eiVAD4Mqv2lg==}
     peerDependencies:
       '@vitest/browser': ^4.0.0 || ^5.0.0
       '@vitest/browser-playwright': ^4.0.0 || ^5.0.0
-      storybook: ^11.0.2
+      storybook: ^11.0.5
       vitest: ^4.0.0 || ^5.0.0
     peerDependenciesMeta:
       '@vitest/browser':
@@ -5781,10 +5777,10 @@ packages:
       vitest:
         optional: true
 
-  '@storybook/builder-vite@11.0.2':
-    resolution: {integrity: sha512-uJBiXV8Jt+mmekGIWdpXQmlP9C0Fs6/bn5YMyOf6j0TBoQk/aHXD45RIXF+kr04iTJXFlzPOd+drcErQFvpSxA==}
+  '@storybook/builder-vite@11.0.5':
+    resolution: {integrity: sha512-ItSJsFVEwtuVYb/ZJqyIwjj/tkOZePYaQXS2aJ9E+dp+9MsYyGScXRz8UPg85AJrtxdhdpdgLrvMK6guBZCcLA==}
     peerDependencies:
-      storybook: ^11.0.2
+      storybook: ^11.0.5
       vite: ^6.3.0 || ^7.0.0 || ^8.0.0
 
   '@storybook/global@5.0.0':
@@ -5795,15 +5791,15 @@ packages:
     peerDependencies:
       react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
 
-  '@storybook/react-vite@11.0.2':
-    resolution: {integrity: sha512-HIPmIrR3TWWBZXSaR5mvj0eecTgZBGN3wIWjXmDgQKK5qElUKOfdhIHIDNj5FXE17KVIgw03tciEjIwmWY9B1g==}
+  '@storybook/react-vite@11.0.5':
+    resolution: {integrity: sha512-8wwJfFEXsTCf320G17ILjg0+T/AnQpnjzHNHNkfF6BZiNSAVX6DqWsVywuJnak/jzPMS+H3FHQmSDBIAFYR38A==}
     peerDependencies:
       '@joshwooding/vite-plugin-react-docgen-typescript': ^0.7.0
       react: ^18.0.0 || ^19.0.0
       react-docgen: ^8.0.2
       react-docgen-typescript: ^2.2.2
       react-dom: ^18.0.0 || ^19.0.0
-      storybook: ^11.0.2
+      storybook: ^11.0.5
       typescript: ^5.9.0 || ^6.0.0 || ^7.0.0
       vite: ^6.3.0 || ^7.0.0 || ^8.0.0
     peerDependenciesMeta:
@@ -5814,8 +5810,8 @@ packages:
       react-docgen-typescript:
         optional: true
 
-  '@storybook/react@11.0.2':
-    resolution: {integrity: sha512-0lwCZcY5vW6B0hr0d77/uAySkmj1GavntXa63OcL2ydnnMN6QsSh33doOMpwN/CdKXRZCb8FeD+h3AcbjnFurA==}
+  '@storybook/react@11.0.5':
+    resolution: {integrity: sha512-NgLdxWM1mtH8u+kZqsLiQYde4MQPdntd8lXywCTSMwuOJ6rOb144HInPNcLpMAQhsxj9HqHUxrqSojREOMISnw==}
     peerDependencies:
       '@types/react': ^19.2.10
       '@types/react-dom': ^19.2.3
@@ -5823,7 +5819,7 @@ packages:
       react-docgen: ^8.0.2
       react-docgen-typescript: ^2.2.2
       react-dom: ^18.0.0 || ^19.0.0
-      storybook: ^11.0.2
+      storybook: ^11.0.5
       typescript: ^5.9.0 || ^6.0.0 || ^7.0.0
     peerDependenciesMeta:
       '@types/react':
@@ -6554,11 +6550,6 @@ packages:
       playwright: '*'
       vitest: 5.1.2
 
-  '@vitest/browser@4.1.11':
-    resolution: {integrity: sha512-bwMovvAeuTFOK5kIFevw4VEf+1gVEICv4SYK4k3knJOxl6b1zEWud8mYKD73e1B0odAn174h1MofURy2TPWf3w==}
-    peerDependencies:
-      vitest: 4.1.11
-
   '@vitest/browser@5.1.2':
     resolution: {integrity: sha512-UvTlIB4osaz0vknd6wLEs8EOC2HVQ2XdzN8FFzXQTHfOpzEjWYMHtSYQpLstJkipMrr+XoqJyys44J9TgFNiXA==}
     peerDependencies:
@@ -6584,17 +6575,6 @@ packages:
     resolution: {integrity: sha512-Qba+8OpQQAbWrmq3u1olh6jqE/vyW4OYJe6TLrrTBpXhjJhbY7Os69wyVvMQmNA64KJhGd5nQ/c7l4io8tPCHQ==}
     engines: {node: '>=22'}
 
-  '@vitest/mocker@4.1.12':
-    resolution: {integrity: sha512-fKShNpKZzupWZuY0z7egydvL0sqW4INEZBEExMBMAa6izlENEVHwoXgdaTCaBZ5fwlr4xf2o1wXC83n9RpO+NA==}
-    peerDependencies:
-      msw: ^2.4.9
-      vite: ^6.0.0 || ^7.0.0 || ^8.0.0
-    peerDependenciesMeta:
-      msw:
-        optional: true
-      vite:
-        optional: true
-
   '@vitest/mocker@5.1.2':
     resolution: {integrity: sha512-UGc97wUIy0Ji2+9GxzHEJiOhiwkaukgE7VYcUNnjpX3sWnwQ8XogmNXX4WyOukxYgKb8Nh2XFa7KId0ZjpmVhQ==}
     peerDependencies:
@@ -6606,14 +6586,8 @@ packages:
       vite:
         optional: true
 
-  '@vitest/pretty-format@4.1.11':
-    resolution: {integrity: sha512-yiZzPbGTS9Sr/JpFl8zHrcIkAofNbFV6k21vIgQN/cY/oxZeXhJv5sc/MBJ5jFKWmWs+oJHw0UXLZjmf931+Vw==}
-
   '@vitest/pretty-format@5.1.2':
     resolution: {integrity: sha512-aaeiHM63x1qrqbna6ojDhSc4IVZ7oTLPlpeqkkt2YwHTMo/uM6FhcCJiCeW75yFgn9i6yrUcIdZSRFv0YjqxTg==}
-
-  '@vitest/spy@4.1.12':
-    resolution: {integrity: sha512-RGq9x4JNGNTZHEJxvN0oSiJjeSCExm0n2gZKKJZHY9cX5AVA6M7VJILBT3ZJ/tJ/0J9uWT7fETV9/btoi//vSg==}
 
   '@vitest/spy@5.1.2':
     resolution: {integrity: sha512-PQl0/3+p9GaY71+MHywN6oyHfLhVDD5kcbm7oNRldA2F0ExMU3S8RQdnpteJ9gFAdK5P6KCgE6LqCpUgy57KzA==}
@@ -6622,9 +6596,6 @@ packages:
     resolution: {integrity: sha512-BLWlcNBuk8vb8RyJYU3ccizWsCRjB5vcuIKMSLK46ClZOR0d1z6PyyfmJ6bJHgWdJSDHTUjCIncni0Tlp2bkhw==}
     peerDependencies:
       vitest: 5.1.2
-
-  '@vitest/utils@4.1.11':
-    resolution: {integrity: sha512-zTCVGpyFsGWBhllOyKlTw/vnr6D9qxsfSDyfbyZmTyjHw5N/VuvzHpHoQjm2ZJzn4RJgx5w4r7V0er69CmLgPQ==}
 
   '@vitest/utils@5.1.2':
     resolution: {integrity: sha512-SledZ6XVTrtJlEs3ecDbuFWddjmc4QFCs1biOOaLjZGn6EHRwZuTJxgRN8KjHEb6a79XRIEdH9BtbFFXVelQKQ==}
@@ -11443,17 +11414,17 @@ packages:
   std-env@4.3.0:
     resolution: {integrity: sha512-OtU/EgQ1kIm5KwqQpBC6ZEMXrZRui11w8zgfTWp8cdO9B8OaPsbA8bTHO2P+HNo1VlUTGMVBwPhydu6poeXiag==}
 
-  storybook-addon-vis@5.0.0:
-    resolution: {integrity: sha512-fDpY7OQ8wMQEdqYTgiaCdlOsnwKAHht18NM1JNTa0rYKnCzdQu2EEAS40v0uUQpJoeeAojApXuhKbJREcuJ2lQ==}
+  storybook-addon-vis@5.1.0:
+    resolution: {integrity: sha512-9rEkXZIzyrgVV6Eeq1PZhavBp/IQ+O/0/56FWz5MeeM1CxZAjzP+STNzJCYxLkxQ1BHjoUPxyXrfM4KUudC6vw==}
     hasBin: true
     peerDependencies:
       '@storybook/addon-vitest': ^11.0.0
-      '@vitest/browser': ^4
+      '@vitest/browser': ^4 || ^5
       storybook: ^11.0.0
-      vitest: ^4
+      vitest: ^4 || ^5
 
-  storybook@11.0.2:
-    resolution: {integrity: sha512-ds97oE8blz9HyWBpSxHe8e3jMMXKCbcOcYyypQ+pPno/jd1+iBaqIk7J9nc/NLtqPNO1XGvgFntBMIh5OJjcCQ==}
+  storybook@11.0.5:
+    resolution: {integrity: sha512-Qiz/9POV4OBDEPXPVE7KgRVKThXiqRZPiJ8JNyZgYqoTDb/kaNWB5xfviUUqG3E4UoIXuE+fsAgq5qutDdH0xw==}
     hasBin: true
     peerDependencies:
       '@types/react': ^19.2.10
@@ -11896,8 +11867,8 @@ packages:
     resolution: {integrity: sha512-faYHw0anBbc/kWF3zFTEnxSFOAGUX9GFbOBthvDdLsIlEoWOFOtS0zgCiQYwIskL9iGXZL3kAXD8OoZ4GmMATA==}
     engines: {node: '>= 18'}
 
-  type-plus@8.0.1:
-    resolution: {integrity: sha512-x1OtyTGuqmmnNu5+iL93KVsHLl6PMeRWUDN8yz+X4f86TuEcXSzX7EAdBK+3CFSp2jyVnQuzvof1Z/3Noc3Dig==}
+  type-plus@8.0.2:
+    resolution: {integrity: sha512-Y0Eys26vKdGKpBeq9oltixF+PSd1S4JQn55CrbM/Emp1TV4uOid/KuGGf/sB66N61JU1nTJgJMGwOGDBX1mIgg==}
     engines: {node: ^20.19.0 || >=22.12.0}
     peerDependencies:
       typescript: '>= 5.4.0'
@@ -12208,14 +12179,14 @@ packages:
     peerDependencies:
       vitest: ^3.0.0 || ^4.0.0 || ^5.0.0
 
-  vitest-plugin-vis@6.0.0:
-    resolution: {integrity: sha512-WzvJNL9KNENwT84JFE6+ZZZb89/xj8fgkpAYKGCbooGW7gWPJLFepjtcLAa9oM2uAzQXG+ChWi4AAW/tHgIFhQ==}
+  vitest-plugin-vis@6.1.0:
+    resolution: {integrity: sha512-dj4Itv8cS1zlMboSYzcLEf011sVyw8Wx6rXJ2KIXsKv3z6TqmhzXDs2N+knxhsf5WR8zUsIJh2o96n16XtRjWw==}
     hasBin: true
     peerDependencies:
-      '@vitest/browser': ^4
-      '@vitest/browser-playwright': ^4
-      '@vitest/browser-webdriverio': ^4
-      vitest: ^4
+      '@vitest/browser': ^4 || ^5
+      '@vitest/browser-playwright': ^4 || ^5
+      '@vitest/browser-webdriverio': ^4 || ^5
+      vitest: ^4 || ^5
     peerDependenciesMeta:
       '@vitest/browser-playwright':
         optional: true
@@ -14001,8 +13972,6 @@ snapshots:
   '@bcoe/v8-coverage@1.0.2': {}
 
   '@blazediff/core@1.10.0': {}
-
-  '@blazediff/core@1.9.1': {}
 
   '@braintree/sanitize-url@6.0.4':
     optional: true
@@ -17112,47 +17081,47 @@ snapshots:
 
   '@standard-schema/spec@1.1.0': {}
 
-  '@storybook/addon-a11y@11.0.2(storybook@11.0.2)':
+  '@storybook/addon-a11y@11.0.5(storybook@11.0.5)':
     dependencies:
       axe-core: 4.14.1
-      storybook: 11.0.2(@types/react@19.3.3)(prettier@2.8.8)(react@19.3.1)
+      storybook: 11.0.5(@types/react@19.3.3)(prettier@2.8.8)(react@19.3.1)
 
-  '@storybook/addon-designs@13.0.0(@storybook/addon-docs@11.0.2)(@types/react@19.3.3)(react-dom@19.3.1)(react@19.3.1)(storybook@11.0.2)':
+  '@storybook/addon-designs@13.0.0(@storybook/addon-docs@11.0.5)(@types/react@19.3.3)(react-dom@19.3.1)(react@19.3.1)(storybook@11.0.5)':
     dependencies:
       '@figspec/react': 2.0.1(@types/react@19.3.3)(react@19.3.1)
-      storybook: 11.0.2(@types/react@19.3.3)(prettier@2.8.8)(react@19.3.1)
+      storybook: 11.0.5(@types/react@19.3.3)(prettier@2.8.8)(react@19.3.1)
     optionalDependencies:
-      '@storybook/addon-docs': 11.0.2(@types/react@19.3.3)(storybook@11.0.2)
+      '@storybook/addon-docs': 11.0.5(@types/react@19.3.3)(storybook@11.0.5)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
     transitivePeerDependencies:
       - '@types/react'
 
-  '@storybook/addon-docs@11.0.2(@types/react@19.3.3)(storybook@11.0.2)':
+  '@storybook/addon-docs@11.0.5(@types/react@19.3.3)(storybook@11.0.5)':
     dependencies:
       '@mdx-js/react': 3.1.1(@types/react@19.3.3)(react@19.3.1)
       '@storybook/icons': 2.2.0(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
-      storybook: 11.0.2(@types/react@19.3.3)(prettier@2.8.8)(react@19.3.1)
+      storybook: 11.0.5(@types/react@19.3.3)(prettier@2.8.8)(react@19.3.1)
       unplugin: 2.3.11
     optionalDependencies:
       '@types/react': 19.3.3
 
-  '@storybook/addon-vitest@11.0.2(@vitest/browser-playwright@5.1.2)(@vitest/browser@4.1.11)(react@19.3.1)(storybook@11.0.2)(vitest@5.1.2)':
+  '@storybook/addon-vitest@11.0.5(@vitest/browser-playwright@5.1.2)(@vitest/browser@5.1.2)(react@19.3.1)(storybook@11.0.5)(vitest@5.1.2)':
     dependencies:
       '@storybook/icons': 2.2.0(react@19.3.1)
-      storybook: 11.0.2(@types/react@19.3.3)(prettier@2.8.8)(react@19.3.1)
+      storybook: 11.0.5(@types/react@19.3.3)(prettier@2.8.8)(react@19.3.1)
     optionalDependencies:
-      '@vitest/browser': 4.1.11(vite@8.4.1)(vitest@5.1.2)
+      '@vitest/browser': 5.1.2(vite@8.4.1)(vitest@5.1.2)
       '@vitest/browser-playwright': 5.1.2(playwright@1.66.0)(vite@8.4.1)(vitest@5.1.2)
       vitest: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@25.9.13)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jsdom@31.0.1)(vite@8.4.1)
     transitivePeerDependencies:
       - react
 
-  '@storybook/builder-vite@11.0.2(storybook@11.0.2)(vite@8.4.1)':
+  '@storybook/builder-vite@11.0.5(storybook@11.0.5)(vite@8.4.1)':
     dependencies:
-      storybook: 11.0.2(@types/react@19.3.3)(prettier@2.8.8)(react@19.3.1)
+      storybook: 11.0.5(@types/react@19.3.3)(prettier@2.8.8)(react@19.3.1)
       vite: 8.4.1(@types/node@25.9.13)(esbuild@0.28.1)(jiti@2.7.0)(sugarss@5.0.2)(terser@5.51.4)(yaml@2.9.1)
 
   '@storybook/global@5.0.0': {}
@@ -17161,24 +17130,24 @@ snapshots:
     dependencies:
       react: 19.3.1
 
-  '@storybook/react-vite@11.0.2(@types/react-dom@19.3.0)(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(react-dom@19.3.1)(react@19.3.1)(storybook@11.0.2)(vite@8.4.1)':
+  '@storybook/react-vite@11.0.5(@types/react-dom@19.3.0)(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(react-dom@19.3.1)(react@19.3.1)(storybook@11.0.5)(vite@8.4.1)':
     dependencies:
-      '@storybook/builder-vite': 11.0.2(storybook@11.0.2)(vite@8.4.1)
-      '@storybook/react': 11.0.2(@types/react-dom@19.3.0)(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(react-dom@19.3.1)(react@19.3.1)(storybook@11.0.2)
+      '@storybook/builder-vite': 11.0.5(storybook@11.0.5)(vite@8.4.1)
+      '@storybook/react': 11.0.5(@types/react-dom@19.3.0)(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(react-dom@19.3.1)(react@19.3.1)(storybook@11.0.5)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
-      storybook: 11.0.2(@types/react@19.3.3)(prettier@2.8.8)(react@19.3.1)
+      storybook: 11.0.5(@types/react@19.3.3)(prettier@2.8.8)(react@19.3.1)
       typescript: '@typescript/typescript6@6.0.2'
       vite: 8.4.1(@types/node@25.9.13)(esbuild@0.28.1)(jiti@2.7.0)(sugarss@5.0.2)(terser@5.51.4)(yaml@2.9.1)
     transitivePeerDependencies:
       - '@types/react'
       - '@types/react-dom'
 
-  '@storybook/react@11.0.2(@types/react-dom@19.3.0)(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(react-dom@19.3.1)(react@19.3.1)(storybook@11.0.2)':
+  '@storybook/react@11.0.5(@types/react-dom@19.3.0)(@types/react@19.3.3)(@typescript/typescript6@6.0.2)(react-dom@19.3.1)(react@19.3.1)(storybook@11.0.5)':
     dependencies:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
-      storybook: 11.0.2(@types/react@19.3.3)(prettier@2.8.8)(react@19.3.1)
+      storybook: 11.0.5(@types/react@19.3.3)(prettier@2.8.8)(react@19.3.1)
       typescript: '@typescript/typescript6@6.0.2'
     optionalDependencies:
       '@types/react': 19.3.3
@@ -17924,23 +17893,6 @@ snapshots:
       - utf-8-validate
       - vite
 
-  '@vitest/browser@4.1.11(vite@8.4.1)(vitest@5.1.2)':
-    dependencies:
-      '@blazediff/core': 1.9.1
-      '@vitest/mocker': 4.1.12(vite@8.4.1)
-      '@vitest/utils': 4.1.11
-      magic-string: 0.30.21
-      pngjs: 7.0.0
-      sirv: 3.0.2
-      tinyrainbow: 3.2.0
-      vitest: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@25.9.13)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jsdom@31.0.1)(vite@8.4.1)
-      ws: 8.23.0
-    transitivePeerDependencies:
-      - bufferutil
-      - msw
-      - utf-8-validate
-      - vite
-
   '@vitest/browser@5.1.2(vite@8.4.1)(vitest@5.1.2)':
     dependencies:
       '@blazediff/core': 1.10.0
@@ -17988,14 +17940,6 @@ snapshots:
     dependencies:
       '@vitest/istanbul-lib-coverage': 2.1.1
 
-  '@vitest/mocker@4.1.12(vite@8.4.1)':
-    dependencies:
-      '@vitest/spy': 4.1.12
-      estree-walker: 3.0.3
-      magic-string: 0.30.21
-    optionalDependencies:
-      vite: 8.4.1(@types/node@25.9.13)(esbuild@0.28.1)(jiti@2.7.0)(sugarss@5.0.2)(terser@5.51.4)(yaml@2.9.1)
-
   '@vitest/mocker@5.1.2(vite@8.4.1)':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
@@ -18005,15 +17949,9 @@ snapshots:
     optionalDependencies:
       vite: 8.4.1(@types/node@25.9.13)(esbuild@0.28.1)(jiti@2.7.0)(sugarss@5.0.2)(terser@5.51.4)(yaml@2.9.1)
 
-  '@vitest/pretty-format@4.1.11':
-    dependencies:
-      tinyrainbow: 3.2.0
-
   '@vitest/pretty-format@5.1.2':
     dependencies:
       tinyrainbow: 3.2.0
-
-  '@vitest/spy@4.1.12': {}
 
   '@vitest/spy@5.1.2': {}
 
@@ -18026,12 +17964,6 @@ snapshots:
       sirv: 3.0.2
       tinyrainbow: 3.2.0
       vitest: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@25.9.13)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jsdom@31.0.1)(vite@8.4.1)
-
-  '@vitest/utils@4.1.11':
-    dependencies:
-      '@vitest/pretty-format': 4.1.11
-      convert-source-map: 2.0.0
-      tinyrainbow: 3.2.0
 
   '@vitest/utils@5.1.2':
     dependencies:
@@ -23805,19 +23737,19 @@ snapshots:
 
   std-env@4.3.0: {}
 
-  storybook-addon-vis@5.0.0(patch_hash=aea4f803a4039c8356a71acbd10663e29fc0169c8e001df11dce2b6bedce684a)(@storybook/addon-vitest@11.0.2)(@typescript/typescript6@6.0.2)(@vitest/browser-playwright@5.1.2)(@vitest/browser@4.1.11)(babel-plugin-macros@3.1.0)(react-dom@19.3.1)(react@19.3.1)(storybook@11.0.2)(vitest@5.1.2):
+  storybook-addon-vis@5.1.0(patch_hash=aea4f803a4039c8356a71acbd10663e29fc0169c8e001df11dce2b6bedce684a)(@storybook/addon-vitest@11.0.5)(@typescript/typescript6@6.0.2)(@vitest/browser-playwright@5.1.2)(@vitest/browser@5.1.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.1)(react@19.3.1)(storybook@11.0.5)(vitest@5.1.2):
     dependencies:
       '@just-web/react-image-compare': 0.1.1(react-dom@19.3.1)(react@19.3.1)
-      '@storybook/addon-vitest': 11.0.2(@vitest/browser-playwright@5.1.2)(@vitest/browser@4.1.11)(react@19.3.1)(storybook@11.0.2)(vitest@5.1.2)
+      '@storybook/addon-vitest': 11.0.5(@vitest/browser-playwright@5.1.2)(@vitest/browser@5.1.2)(react@19.3.1)(storybook@11.0.5)(vitest@5.1.2)
       '@storybook/icons': 2.2.0(react@19.3.1)
-      '@vitest/browser': 4.1.11(vite@8.4.1)(vitest@5.1.2)
+      '@vitest/browser': 5.1.2(vite@8.4.1)(vitest@5.1.2)
       glob: 14.0.6
       is-ci: 4.1.0
       pathe: 2.0.3
-      storybook: 11.0.2(@types/react@19.3.3)(prettier@2.8.8)(react@19.3.1)
-      type-plus: 8.0.1(@typescript/typescript6@6.0.2)
+      storybook: 11.0.5(@types/react@19.3.3)(prettier@2.8.8)(react@19.3.1)
+      type-plus: 8.0.2(@typescript/typescript6@6.0.2)
       vitest: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@25.9.13)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jsdom@31.0.1)(vite@8.4.1)
-      vitest-plugin-vis: 6.0.0(patch_hash=b9739f4d2fbd977d4322b9d01ff3cc7e9d408ad4072472c642bab373c451412c)(@typescript/typescript6@6.0.2)(@vitest/browser-playwright@5.1.2)(@vitest/browser@4.1.11)(babel-plugin-macros@3.1.0)(vitest@5.1.2)
+      vitest-plugin-vis: 6.1.0(patch_hash=6d1ae800771a2c3329e4ead4e0ff9cb3809abda7e2fd92613db7433f78b57796)(@typescript/typescript6@6.0.2)(@vitest/browser-playwright@5.1.2)(@vitest/browser@5.1.2)(babel-plugin-macros@3.1.0)(vitest@5.1.2)
     transitivePeerDependencies:
       - '@vitest/browser-playwright'
       - '@vitest/browser-webdriverio'
@@ -23826,7 +23758,7 @@ snapshots:
       - react-dom
       - typescript
 
-  storybook@11.0.2(@types/react@19.3.3)(prettier@2.8.8)(react@19.3.1):
+  storybook@11.0.5(@types/react@19.3.3)(prettier@2.8.8)(react@19.3.1):
     dependencies:
       '@storybook/global': 5.0.0
       '@storybook/icons': 2.2.0(react@19.3.1)
@@ -24291,7 +24223,7 @@ snapshots:
       media-typer: 1.1.1
       mime-types: 3.0.2
 
-  type-plus@8.0.1(@typescript/typescript6@6.0.2):
+  type-plus@8.0.2(@typescript/typescript6@6.0.2):
     dependencies:
       unpartial: 1.0.8
     optionalDependencies:
@@ -24644,9 +24576,9 @@ snapshots:
       moo-color: 1.0.3
       vitest: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@25.9.13)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jsdom@31.0.1)(vite@8.4.1)
 
-  vitest-plugin-vis@6.0.0(patch_hash=b9739f4d2fbd977d4322b9d01ff3cc7e9d408ad4072472c642bab373c451412c)(@typescript/typescript6@6.0.2)(@vitest/browser-playwright@5.1.2)(@vitest/browser@4.1.11)(babel-plugin-macros@3.1.0)(vitest@5.1.2):
+  vitest-plugin-vis@6.1.0(patch_hash=6d1ae800771a2c3329e4ead4e0ff9cb3809abda7e2fd92613db7433f78b57796)(@typescript/typescript6@6.0.2)(@vitest/browser-playwright@5.1.2)(@vitest/browser@5.1.2)(babel-plugin-macros@3.1.0)(vitest@5.1.2):
     dependencies:
-      '@vitest/browser': 4.1.11(vite@8.4.1)(vitest@5.1.2)
+      '@vitest/browser': 5.1.2(vite@8.4.1)(vitest@5.1.2)
       '@vitest/expect': 5.1.2
       dedent: 1.7.2(babel-plugin-macros@3.1.0)
       glob: 14.0.6
@@ -24657,7 +24589,7 @@ snapshots:
       pngjs: 7.0.0
       rimraf: 6.1.4
       ssim.js: 3.5.0
-      type-plus: 8.0.1(@typescript/typescript6@6.0.2)
+      type-plus: 8.0.2(@typescript/typescript6@6.0.2)
       vitest: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@25.9.13)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jsdom@31.0.1)(vite@8.4.1)
     optionalDependencies:
       '@vitest/browser-playwright': 5.1.2(playwright@1.66.0)(vite@8.4.1)(vitest@5.1.2)
