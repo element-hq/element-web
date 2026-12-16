@@ -341,6 +341,9 @@ test("should render message list", { tag: "@screenshot" }, async ({ page }) => {
 - Allows running only screenshot tests via `test:playwright:screenshots`
 - Speeds up screenshot test runs and updates
 
+Only tag tests which take a screenshot. `toMatchScreenshot` fails in a test without the tag, and CI fails for a
+tagged test which passes without calling `toMatchScreenshot`, as it would be run for nothing on every update.
+
 ### Taking Screenshots
 
 Use the custom `toMatchScreenshot` assertion (not the native `toHaveScreenshot`):
