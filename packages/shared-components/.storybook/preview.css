@@ -10,6 +10,11 @@ Please see LICENSE files in the repository root for full details.
     --MediaPreview-width: 478px;
 }
 
+html,
+body {
+    block-size: 100%; /* Limit the body to the viewport's size. */
+}
+
 .docs-story {
     background: var(--cpd-color-bg-canvas-default);
 }

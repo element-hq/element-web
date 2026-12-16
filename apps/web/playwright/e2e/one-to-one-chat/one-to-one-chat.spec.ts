@@ -9,15 +9,12 @@ Please see LICENSE files in the repository root for full details.
 
 import { test as base, expect } from "../../element-web-test";
 import { type Credentials } from "../../plugins/homeserver";
-import { isDendrite } from "../../plugins/homeserver/dendrite";
 
 const test = base.extend<{
     user2: Credentials;
 }>({});
 
 test.describe("1:1 chat room", () => {
-    test.skip(isDendrite, "due to a Dendrite bug https://github.com/element-hq/dendrite/issues/3492");
-
     test.use({
         displayName: "Jeff",
         user2: async ({ homeserver }, use, testInfo) => {
@@ -31,15 +28,19 @@ test.describe("1:1 chat room", () => {
     });
 
     test("should open new 1:1 chat room after leaving the old one", async ({ page, app, user2 }) => {
+        await expect(page.locator(".mx_RoomHeader_heading").getByText(user2.displayName!)).toBeVisible();
+        const oldRoomId = await app.getCurrentRoomIdFromUrl();
+
         // leave 1:1 chat room
         await app.toggleRoomInfoPanel();
         await page.getByRole("menuitem", { name: "Leave room" }).click();
         await page.getByRole("button", { name: "Leave" }).click();
 
-        // wait till the room was left
-        await expect(
-            page.getByRole("group", { name: "Rooms" }).locator(".mx_RoomTile").getByText(user2.displayName!),
-        ).not.toBeVisible();
+        // Wait until the client has been told we left. The app reuses an existing chat for as long as the client
+        // thinks we are in it, and that only changes when the leave comes back from the server.
+        await expect
+            .poll(() => app.client.evaluate((cli, roomId) => cli.getRoom(roomId)?.getMyMembership(), oldRoomId))
+            .toBe("leave");
         // avoid race condition with routing: wait for the app to navigate away from the left room
         await expect(page).toHaveURL(/#\/home/);
 

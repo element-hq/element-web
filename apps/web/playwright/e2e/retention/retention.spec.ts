@@ -7,7 +7,6 @@
 
 import { rejectToastIfExists } from "@element-hq/element-web-playwright-common";
 
-import { isDendrite } from "../../plugins/homeserver/dendrite";
 import { test, expect } from "../../element-web-test";
 import { checkRetentionInRoom, ONE_MINUTE, openRoomWithRetention } from "./utils";
 import { SettingLevel } from "../../../src/settings/SettingLevel";
@@ -29,7 +28,6 @@ test.use({
 });
 
 test.describe("Retention", () => {
-    test.skip(isDendrite, "dendrite does not support retention");
     test.use({
         displayName: "Tom",
         botCreateOpts: {
@@ -60,7 +58,6 @@ test.describe("Retention", () => {
         });
         // When the bot joins the room=
         await bot.joinRoom(roomId);
-        await app.viewRoomByName("Test");
         await checkRetentionInRoom({ app, bot, page }, roomId);
     });
 

@@ -11,11 +11,8 @@ import type { Locator, Page } from "@playwright/test";
 import type { ElementAppPage } from "../../pages/ElementAppPage";
 import { test, expect } from "../../element-web-test";
 import { type Credentials } from "../../plugins/homeserver";
-import { isDendrite } from "../../plugins/homeserver/dendrite";
 
 test.describe("Lazy Loading", () => {
-    test.skip(isDendrite, "due to a Dendrite bug https://github.com/element-hq/dendrite/issues/3488");
-
     const charlies: Bot[] = [];
 
     test.use({
@@ -80,12 +77,12 @@ test.describe("Lazy Loading", () => {
     async function checkPaginatedDisplayNames(app: ElementAppPage, charlies: Bot[]) {
         await app.timeline.scrollToTop();
         for (const charly of charlies) {
-            await expect(
-                (await app.timeline.findEventTile(charly.credentials!.displayName!, charlyMsg1))!,
-            ).toBeAttached();
-            await expect(
-                (await app.timeline.findEventTile(charly.credentials!.displayName!, charlyMsg2))!,
-            ).toBeAttached();
+            for (const message of [charlyMsg1, charlyMsg2]) {
+                // The lookup reads the timeline once, so retry it until the paginated messages have rendered
+                await expect(async () => {
+                    expect(await app.timeline.findEventTile(charly.credentials!.displayName!, message)).toBeDefined();
+                }).toPass();
+            }
         }
     }
 
