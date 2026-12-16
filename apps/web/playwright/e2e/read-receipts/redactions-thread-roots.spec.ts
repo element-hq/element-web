@@ -181,6 +181,8 @@ test.describe("Read receipts", { tag: "@mergequeue" }, () => {
                 await util.openThread("Root");
                 await util.assertRead(room2);
                 await util.assertReadThread("Root");
+                // Leave the room, so that the reply below is not read as soon as it arrives
+                await util.goTo(room1);
                 await util.receiveMessages(room2, [msg.redactionOf("Root")]);
 
                 // When I reply to the old root
@@ -209,6 +211,8 @@ test.describe("Read receipts", { tag: "@mergequeue" }, () => {
                 await util.openThread("Root");
                 await util.assertRead(room2);
                 await util.assertReadThread("Root");
+                // Leave the room, so that the reply below is not read as soon as it arrives
+                await util.goTo(room1);
                 await util.receiveMessages(room2, [msg.redactionOf("Root")]);
                 await util.assertStillRead(room2);
                 await util.receiveMessages(room2, [msg.replyTo("Root", "Reply!")]);
