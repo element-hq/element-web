@@ -51,7 +51,7 @@ const DEVICE_VERIFICATION_NAG_INTERVAL = 2 * 24 * 60 * 60 * 1000;
  * Toasts that are offered to the user during the onboarding process. These can be disabled by
  * Element Pro modules if a customer so desires. See {@link DeviceListenerCurrentDevice.setDeviceState}.
  */
-const ONBOARDING_TOASTS: DeviceState[] = ["set_up_recovery"];
+const ONBOARDING_TOASTS: DeviceState[] = ["set_up_recovery", "enable_dehydration"];
 
 /**
  * Handles all of DeviceListener's work that relates to the current device.
