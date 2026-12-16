@@ -92,6 +92,36 @@ describe("Modal", () => {
             expect(onFinished).not.toHaveBeenCalled();
             expect(Modal.hasDialogs()).toBe(true);
         });
+
+        it("should pulse the dialog until the animation ends if blockBackgroundClick is set", async () => {
+            void createDialog(true);
+            await flushPromises();
+            const border = screen.getByRole("dialog").closest(".mx_Dialog_border")!;
+            expect(border).not.toHaveClass("mx_Dialog_borderPulse");
+
+            fireEvent.click(screen.getByTestId("dialog-background"));
+            expect(border).toHaveClass("mx_Dialog_borderPulse");
+
+            fireEvent.animationEnd(border);
+            expect(border).not.toHaveClass("mx_Dialog_borderPulse");
+        });
+
+        it("should pulse a static dialog if blockBackgroundClick is set", async () => {
+            void Modal.createDialog(
+                QuestionDialog,
+                { title: "Static dialog", description: "This is a test dialog", button: "Word" },
+                undefined,
+                false,
+                true,
+                { blockBackgroundClick: true },
+            );
+            await flushPromises();
+
+            fireEvent.click(screen.getByTestId("dialog-background"));
+
+            expect(screen.getByRole("dialog").closest(".mx_Dialog_border")).toHaveClass("mx_Dialog_borderPulse");
+            expect(Modal.hasDialogs()).toBe(true);
+        });
     });
 
     it("open modals should be closed on logout", async () => {

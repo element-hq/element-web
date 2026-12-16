@@ -336,6 +336,11 @@ summary {
         don't want the glass border. */
         display: contents;
     }
+
+    /* Added by Modal when a click on the background is blocked */
+    &.mx_Dialog_borderPulse {
+        animation: mx_Dialog_borderPulse_keyframes 260ms ease-in-out;
+    }
 }
 
 .mx_Dialog {
