@@ -202,20 +202,20 @@ exports[`SectionCreationView > Storybook snapshots > renders the creation state 
       Sections are only for you
     </span>
     <form
-      class="_root_1o4d9_17"
+      class="_root_1n5tw_17"
     >
       <div
-        class="_field_1o4d9_27"
+        class="_field_1n5tw_27"
       >
         <label
-          class="_label_1o4d9_60"
+          class="_label_1n5tw_60"
           for="radix-react-use-id-1"
         >
            
           Section name
         </label>
         <input
-          class="_control_d83jn_10"
+          class="_control_ursic_10"
           id="radix-react-use-id-1"
           name="sectionName"
           required=""
@@ -235,20 +235,20 @@ exports[`SectionCreationView > Storybook snapshots > renders the edition state 1
     style="--mx-flex-display: flex; --mx-flex-direction: column; --mx-flex-align: stretch; --mx-flex-justify: start; --mx-flex-gap: var(--cpd-space-6x); --mx-flex-wrap: nowrap;"
   >
     <form
-      class="_root_1o4d9_17"
+      class="_root_1n5tw_17"
     >
       <div
-        class="_field_1o4d9_27"
+        class="_field_1n5tw_27"
       >
         <label
-          class="_label_1o4d9_60"
+          class="_label_1n5tw_60"
           for="radix-react-use-id-1"
         >
            
           Section name
         </label>
         <input
-          class="_control_d83jn_10"
+          class="_control_ursic_10"
           id="radix-react-use-id-1"
           name="sectionName"
           required=""
