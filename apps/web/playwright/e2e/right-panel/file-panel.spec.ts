@@ -7,7 +7,6 @@ Please see LICENSE files in the repository root for full details.
 */
 import { test, expect } from "../../element-web-test";
 import { viewRoomSummaryByName } from "./utils";
-import { isDendrite } from "../../plugins/homeserver/dendrite";
 import { getSampleFilePath } from "../../sample-files";
 import type { ElementAppPage } from "../../pages/ElementAppPage";
 
@@ -189,8 +188,6 @@ test.describe("FilePanel", () => {
     });
 
     test.describe("download", () => {
-        test.skip(isDendrite, "due to a Dendrite sending Content-Disposition inline");
-
         test("should download an image via the link on the panel", async ({ page, app, context }) => {
             // Upload an image file
             await uploadFile(app, "riot.png");

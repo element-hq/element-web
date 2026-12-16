@@ -101,7 +101,7 @@ test.describe("EventTileView application coverage", () => {
     test(
         "keeps tile interaction states in the application DOM",
         { tag: "@screenshot" },
-        async ({ page, app, bot, user }, testInfo) => {
+        async ({ page, app, bot, user }) => {
             const roomId = await app.client.createRoom({ name: "EventTile interactions" });
             await app.client.inviteUser(roomId, bot.credentials!.userId);
             await bot.joinRoom(roomId);
@@ -158,13 +158,11 @@ test.describe("EventTileView application coverage", () => {
                     user_ids: [user.userId],
                 },
             });
-            if (!["Dendrite", "Pinecone"].includes(testInfo.project.name)) {
-                const highlightedTile = page.locator(`.mx_EventTile[data-event-id='${highlightedEvent.event_id}']`);
-                await expect(highlightedTile).toMatchScreenshot("event-tile-highlighted.png", {
-                    css: ".mx_MessageTimestamp { visibility: hidden; }",
-                    hideJumpToBottomButton: true,
-                });
-            }
+            const highlightedTile = page.locator(`.mx_EventTile[data-event-id='${highlightedEvent.event_id}']`);
+            await expect(highlightedTile).toMatchScreenshot("event-tile-highlighted.png", {
+                css: ".mx_MessageTimestamp { visibility: hidden; }",
+                hideJumpToBottomButton: true,
+            });
 
             await page.goto(`/#/room/${roomId}/${event.event_id}`);
             const selectedTile = page.locator(`.mx_EventTile[data-event-id='${event.event_id}']`);
@@ -198,12 +196,7 @@ test.describe("EventTileView application coverage", () => {
     test(
         "distinguishes matching and contextual search tiles and preserves result links",
         { tag: "@screenshot" },
-        async ({ page, app, bot }, testInfo) => {
-            test.skip(
-                ["Dendrite", "Pinecone"].includes(testInfo.project.name),
-                "The configured homeserver has server-side search disabled",
-            );
-
+        async ({ page, app, bot }) => {
             const roomId = await app.client.createRoom({
                 name: "EventTile search",
             });
@@ -257,12 +250,7 @@ test.describe("EventTileView application coverage", () => {
     test(
         "renders threaded search information and preserves the result link",
         { tag: "@screenshot" },
-        async ({ page, app, bot }, testInfo) => {
-            test.skip(
-                ["Dendrite", "Pinecone"].includes(testInfo.project.name),
-                "The configured homeserver has server-side search disabled",
-            );
-
+        async ({ page, app, bot }) => {
             const roomId = await app.client.createRoom({ name: "EventTile threaded search" });
             await app.client.inviteUser(roomId, bot.credentials!.userId);
             await bot.joinRoom(roomId);
@@ -305,12 +293,7 @@ test.describe("EventTileView application coverage", () => {
         test(
             "renders notification EventTiles as populated group-layout previews",
             { tag: "@screenshot" },
-            async ({ page, app, bot, user }, testInfo) => {
-                test.skip(
-                    ["Dendrite", "Pinecone"].includes(testInfo.project.name),
-                    "The configured homeserver does not populate the global notification timeline for this fixture",
-                );
-
+            async ({ page, app, bot, user }) => {
                 const sourceRoomId = await app.client.createRoom({
                     name: "Notification source",
                 });
