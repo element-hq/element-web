@@ -86,6 +86,8 @@ describe("UrlPreviewMediaGroupViewModel", () => {
                 headerUrl: TEXT_PREVIEW.link,
                 body: "A page without an image",
                 footer: "example.org",
+                // The link icon stands in for the missing image.
+                icon: expect.anything(),
             }),
         ]);
     });

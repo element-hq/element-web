@@ -6,6 +6,7 @@ Please see LICENSE in the repository root for full details.
 */
 
 import {
+    linkIcon,
     type MediaPreviewEntryButton,
     type MediaPreviewGroupCollapse,
     type MediaPreviewGroupEntry,
@@ -131,8 +132,10 @@ export class UrlPreviewMediaGroupViewModel extends MediaPreviewGroupViewModel {
                 imageSize: "logo",
             };
         } else {
+            // Neither an image nor a logo: show the link icon in their place.
             content = {
                 type: "text",
+                ...linkIcon(),
             };
         }
 

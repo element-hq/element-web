@@ -7,7 +7,7 @@
 
 import preview from "../../../../../.storybook/preview";
 import React from "react";
-import { DocumentIcon, ExpandIcon, DownloadIcon } from "@vector-im/compound-design-tokens/assets/web/icons";
+import { DocumentIcon, ExpandIcon, DownloadIcon, LinkIcon } from "@vector-im/compound-design-tokens/assets/web/icons";
 
 import {
     MediaPreviewGroupPreview,
@@ -92,6 +92,7 @@ const textLinkPreviewEntry: MediaPreviewGroupEntry = {
     id: "https://matrix.org/",
     type: "text",
     layout: "side",
+    icon: <LinkIcon />,
     header: "Matrix",
     headerUrl: "https://matrix.org/",
     body: "An open network for secure, decentralised communication",

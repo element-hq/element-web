@@ -37,7 +37,8 @@ export function MediaPreviewTile(props: MediaPreviewTileProps): JSX.Element {
         // The close button sits in the row with the other buttons, so they cannot overlap.
         return (
             <div className={classNames(styles.tile, styles.tileSide)}>
-                {props.children}
+                {/* Without media, the icon fills the media's box. */}
+                {props.children ?? (props.icon && <div className={styles.sideIcon}>{props.icon}</div>)}
                 <TextContent {...props} />
                 {(buttons || props.onDismiss) && (
                     <div className={styles.sideButtons}>

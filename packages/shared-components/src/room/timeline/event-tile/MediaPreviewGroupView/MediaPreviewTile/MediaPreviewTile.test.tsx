@@ -133,13 +133,14 @@ describe("MediaPreviewTile", () => {
             footer: "matrix.org",
         } as const;
 
-        it("renders the text content with its footer and without the icon", () => {
+        it("renders the icon in place of the media when there is none", () => {
             const { container } = render(<MediaPreviewTile {...sideProps} />);
 
             expect(screen.getByRole("link", { name: "Matrix" })).toHaveAttribute("href", "https://matrix.org/");
             expect(screen.getByText("An open network for secure, decentralised communication")).toBeInTheDocument();
             expect(screen.getByText("matrix.org")).toBeInTheDocument();
-            expect(screen.queryByTestId("icon")).not.toBeInTheDocument();
+            const tile = container.firstElementChild!;
+            expect(tile.children[0]).toContainElement(screen.getByTestId("icon"));
             expect(container).toMatchSnapshot();
         });
 
@@ -153,6 +154,7 @@ describe("MediaPreviewTile", () => {
             const tile = container.firstElementChild!;
             expect(tile.children[0]).toBe(screen.getByTestId("media"));
             expect(tile.children[1]).toContainElement(screen.getByText("Matrix"));
+            expect(screen.queryByTestId("icon")).not.toBeInTheDocument();
         });
 
         it("renders the buttons when there are any", async () => {

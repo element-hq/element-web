@@ -227,11 +227,20 @@ exports[`MediaPreviewTile > renders the icon and text content without any media 
 </div>
 `;
 
-exports[`MediaPreviewTile > side layout > renders the text content with its footer and without the icon 1`] = `
+exports[`MediaPreviewTile > side layout > renders the icon in place of the media when there is none 1`] = `
 <div>
   <div
     class="MediaPreviewTile-module_tile MediaPreviewTile-module_tileSide"
   >
+    <div
+      class="MediaPreviewTile-module_sideIcon"
+    >
+      <span
+        data-testid="icon"
+      >
+        icon
+      </span>
+    </div>
     <div
       class="MediaPreviewComponents-module_textContent MediaPreviewComponents-module_textContentSide"
     >
