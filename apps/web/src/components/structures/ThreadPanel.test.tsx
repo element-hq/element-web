@@ -84,7 +84,7 @@ describe("ThreadPanel", () => {
 
         it("sends an unthreaded read receipt when the Mark All Threads Read button is clicked", async () => {
             const mockClient = createTestClient();
-            const mockEvent = {} as MatrixEvent;
+            const mockEvent = { getId: () => "$lastEvent" } as MatrixEvent;
             const mockRoom = mkRoom(mockClient, "!roomId:example.org");
             mockRoom.getLastLiveEvent.mockReturnValue(mockEvent);
             const roomContextObject = {
@@ -101,6 +101,7 @@ describe("ThreadPanel", () => {
             await waitFor(() =>
                 expect(mockClient.sendReadReceipt).toHaveBeenCalledWith(mockEvent, expect.anything(), true),
             );
+            expect(mockClient.setRoomReadMarkers).toHaveBeenCalledWith("!roomId:example.org", "$lastEvent");
         });
 
         it("doesn't send a receipt if no room is in context", async () => {

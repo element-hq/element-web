@@ -27,7 +27,7 @@ const TOAST_KEY = "mobileguide";
 export const showToast = (): void => {
     if (!shouldShowComponent(UIComponent.OnboardingToasts)) return;
 
-    const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+    const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent);
     const isAndroid = /Android/.test(navigator.userAgent);
     const brand = SdkConfig.get().brand;
     if (!isIos && !isAndroid) {

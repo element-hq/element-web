@@ -12,7 +12,6 @@ import { type Page } from "playwright-core";
 
 import { test, expect } from "../../element-web-test";
 import { waitForRoom } from "../utils";
-import { isDendrite } from "../../plugins/homeserver/dendrite";
 import { type ElementAppPage } from "../../pages/ElementAppPage";
 
 /**
@@ -27,7 +26,6 @@ async function expandMembershipSummary(page: Page, summaryText: string): Promise
 }
 
 test.describe("Manage Knocks", () => {
-    test.skip(isDendrite, "Dendrite does not have support for knocking");
     test.use({
         displayName: "Alice",
         labsFlags: ["feature_ask_to_join"],

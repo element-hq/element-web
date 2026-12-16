@@ -7,7 +7,6 @@ Please see LICENSE files in the repository root for full details.
 */
 
 import { test, expect } from "../../element-web-test";
-import { isDendrite } from "../../plugins/homeserver/dendrite";
 import {
     autoJoin,
     createBot,
@@ -33,8 +32,6 @@ test.use({
 });
 
 test.describe("Dehydration", () => {
-    test.skip(isDendrite, "does not yet support dehydration v2");
-
     test("Verify device and reset creates dehydrated device", async ({ page, user, credentials, app }, workerInfo) => {
         // Verify the device by resetting the identity key, and then set up recovery (which will create SSSS, and dehydrated device)
 

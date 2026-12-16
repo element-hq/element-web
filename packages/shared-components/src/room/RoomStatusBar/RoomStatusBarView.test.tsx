@@ -7,26 +7,28 @@
 
 import React from "react";
 import { render } from "@test-utils";
-import { composeStories } from "@storybook/react-vite";
 import userEvent from "@testing-library/user-event";
 import { describe, it, vi, expect } from "vitest";
 
-import * as stories from "./RoomStatusBarView.stories.tsx";
-
-const { WithConnectionLost, WithConsentLink, WithResourceLimit, WithUnsentMessages, WithLocalRoomRetry } =
-    composeStories(stories);
+import {
+    WithConnectionLost,
+    WithConsentLink,
+    WithResourceLimit,
+    WithUnsentMessages,
+    WithLocalRoomRetry,
+} from "./RoomStatusBarView.stories.tsx";
 
 describe("RoomStatusBarView", () => {
     it("renders connection lost", () => {
-        const { container } = render(<WithConnectionLost />);
+        const { container } = render(<WithConnectionLost.Component />);
         expect(container).toMatchSnapshot();
     });
     it("renders resource limit error", () => {
-        const { container } = render(<WithResourceLimit />);
+        const { container } = render(<WithResourceLimit.Component />);
         expect(container).toMatchSnapshot();
     });
     it("renders consent link", () => {
-        const { container, getByRole } = render(<WithConsentLink />);
+        const { container, getByRole } = render(<WithConsentLink.Component />);
         expect(container).toMatchSnapshot();
 
         const button = getByRole("link");
@@ -34,13 +36,13 @@ describe("RoomStatusBarView", () => {
     });
     it("renders unsent messages", async () => {
         const { container } = render(
-            <WithUnsentMessages onDeleteAllClick={vi.fn()} onRetryRoomCreationClick={vi.fn()} />,
+            <WithUnsentMessages.Component onDeleteAllClick={vi.fn()} onRetryRoomCreationClick={vi.fn()} />,
         );
         expect(container).toMatchSnapshot();
     });
     it("renders unsent messages and deletes all", async () => {
         const onDeleteAllClick = vi.fn();
-        const { container, getByRole } = render(<WithUnsentMessages onDeleteAllClick={onDeleteAllClick} />);
+        const { container, getByRole } = render(<WithUnsentMessages.Component onDeleteAllClick={onDeleteAllClick} />);
         expect(container).toMatchSnapshot();
 
         const button = getByRole("button", { name: "Delete all" });
@@ -49,7 +51,7 @@ describe("RoomStatusBarView", () => {
     });
     it("renders unsent messages and resends all", async () => {
         const onResendAllClick = vi.fn();
-        const { container, getByRole } = render(<WithUnsentMessages onResendAllClick={onResendAllClick} />);
+        const { container, getByRole } = render(<WithUnsentMessages.Component onResendAllClick={onResendAllClick} />);
         expect(container).toMatchSnapshot();
 
         const button = getByRole("button", { name: "Retry all" });
@@ -59,7 +61,7 @@ describe("RoomStatusBarView", () => {
     it("renders local room error", async () => {
         const onRetryRoomCreationClick = vi.fn();
         const { container, getByRole } = render(
-            <WithLocalRoomRetry onRetryRoomCreationClick={onRetryRoomCreationClick} />,
+            <WithLocalRoomRetry.Component onRetryRoomCreationClick={onRetryRoomCreationClick} />,
         );
         expect(container).toMatchSnapshot();
 

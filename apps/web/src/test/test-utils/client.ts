@@ -74,7 +74,6 @@ export const getMockClientWithEventEmitter = (
         mock.getSyncState = vi.fn<MatrixClient["getSyncState"]>().mockReturnValue(SyncState.Syncing);
     }
 
-    // @ts-ignore simplified test stub
     mock.canSupport = new Map();
     Object.keys(Feature).forEach((feature) => {
         mock.canSupport.set(feature as Feature, ServerSupport.Stable);
@@ -190,6 +189,7 @@ export const mockClientMethodsCrypto = (): Partial<
     return {
         isKeyBackupKeyStored: vi.fn(),
         secretStorage: {
+            getKey: vi.fn().mockResolvedValue(null),
             hasKey: vi.fn(),
             isStored: vi.fn().mockResolvedValue(null),
             getDefaultKeyId: vi.fn().mockResolvedValue(null),

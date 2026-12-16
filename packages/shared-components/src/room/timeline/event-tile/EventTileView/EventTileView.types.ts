@@ -70,6 +70,16 @@ export interface EventTileViewLine {
     image?: boolean;
 }
 
+/** Selection state of a tile while its timeline is selecting messages. */
+export interface EventTileViewSelection {
+    /** Whether the message can be selected. A message that can't shows no checkbox and ignores clicks. */
+    selectable: boolean;
+    /** Whether the message is selected. */
+    selected: boolean;
+    /** Whether the checkbox is centred on the body (images, videos, maps) rather than on its first line. */
+    centered: boolean;
+}
+
 /** Complete root state consumed by EventTileView. */
 export interface EventTileViewRoot {
     /** Stable unique id for the component instance. */
@@ -88,6 +98,10 @@ export interface EventTileViewRoot {
     shape: EventTileRenderingMode;
     /** Conditional state classes and styling state. */
     state: EventTileViewRootState;
+    /**
+     * Set while the timeline is selecting messages. The tile then shows a checkbox if the message can be selected.
+     */
+    selection?: EventTileViewSelection;
 }
 
 /** Optional application CSS class overrides for shell-owned structural elements and slot boundaries. */
@@ -168,6 +182,8 @@ export interface EventTileViewHandlers {
     onPermalinkClick?: React.MouseEventHandler<HTMLAnchorElement>;
     /** Permalink context menu. */
     onPermalinkContextMenu?: React.MouseEventHandler<HTMLElement>;
+    /** Click on a message that can be selected, while the timeline is selecting. */
+    onToggleSelection?: () => void;
 }
 
 /** Props for the shared EventTile shell. */

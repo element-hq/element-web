@@ -1604,7 +1604,6 @@
     "powered_by_matrix": "Fornecido por Matrix",
     "presence": {
         "away": "Ausente",
-        "busy": "Ocupado",
         "idle": "Ocioso",
         "idle_for": "Inativo por%(duration)s",
         "offline": "Ausente",
@@ -1644,8 +1643,6 @@
         "count_of_successfully_restored_keys": "%(sessionCount)s Chaves restauradas com sucesso",
         "enter_key_description": "Acede ao teu histórico de mensagens seguras e configura o envio de mensagens seguras introduzindo a tua chave de recuperação.",
         "enter_key_title": "Introduzir a chave de recuperação",
-        "incorrect_security_phrase_dialog": "Não foi possível desencriptar a cópia de segurança com esta frase de segurança: verifica se introduziste a frase de segurança correcta.",
-        "incorrect_security_phrase_title": "Frase de segurança incorreta",
         "key_backup_warning": "<b>Aviso</b>: só deves configurar a cópia de segurança das chaves a partir de um computador de confiança.",
         "key_fetch_in_progress": "A obter chaves do servidor…",
         "key_forgotten_text": "Se te esqueceste da tua chave de recuperação, podes <button>configurar novas opções de recuperação</button>",
@@ -1655,8 +1652,6 @@
         "load_error_content": "Não foi possível carregar o estado da cópia de segurança",
         "load_keys_progress": "%(completed)s de %(total)s chaves restauradas",
         "no_backup_error": "Nenhuma cópia de segurança encontrada!",
-        "recovery_key_mismatch_description": "Não foi possível desencriptar a cópia de segurança com esta chave de recuperação: verifica se introduziste a chave de recuperação correta.",
-        "recovery_key_mismatch_title": "Chave de recuperação não coincide",
         "restore_failed_error": "Não foi possível restaurar a cópia de segurança"
     },
     "right_panel": {
@@ -2799,7 +2794,6 @@
         "view": "Visualiza a sala com o endereço indicado",
         "whois": "Apresenta informações sobre um utilizador"
     },
-    "sliding_sync_legacy_no_longer_supported": "A Sliding Sync Legacy não é mais suportada: faça logout e login novamente para ativar a nova opção de Sliding Sync",
     "space": {
         "add_existing_room_space": {
             "create": "Queres acrescentar uma nova sala em vez disso?",

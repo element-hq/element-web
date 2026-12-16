@@ -1457,7 +1457,6 @@
     "powered_by_matrix": "Moottorina Matrix",
     "presence": {
         "away": "Poissa",
-        "busy": "Varattu",
         "idle": "Toimeton",
         "idle_for": "Toimettomana %(duration)s",
         "offline": "Poissa verkosta",
@@ -1496,7 +1495,6 @@
         "count_of_decryption_failures": "%(failedCount)s istunnon purkaminen epäonnistui!",
         "count_of_successfully_restored_keys": "%(sessionCount)s avaimen palautus onnistui",
         "enter_key_title": "Anna palautusavain",
-        "incorrect_security_phrase_title": "Virheellinen turvalause",
         "key_backup_warning": "<b>Varoitus</b>: sinun pitäisi ottaa avainvarmuuskopio käyttöön vain luotetulla tietokoneella.",
         "key_fetch_in_progress": "Noudetaan avaimia palvelimelta…",
         "key_is_invalid": "Ei kelvollinen palautusavain",

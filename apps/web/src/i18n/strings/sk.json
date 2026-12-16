@@ -1741,7 +1741,6 @@
     "powered_by_matrix": "používa protokol Matrix",
     "presence": {
         "away": "Preč",
-        "busy": "Obsadený/zaneprázdnený",
         "idle": "Nečinný",
         "idle_for": "Nečinný %(duration)s",
         "offline": "Nedostupný",
@@ -1785,8 +1784,6 @@
         "count_of_successfully_restored_keys": "Úspešne obnovených %(sessionCount)s kľúčov",
         "enter_key_description": "Získajte prístup k histórii zabezpečených správ a nastavte bezpečné zasielanie správ zadaním kľúča na obnovenie.",
         "enter_key_title": "Zadajte kľúč na obnovenie",
-        "incorrect_security_phrase_dialog": "Zálohovanie nebolo možné dešifrovať pomocou tejto bezpečnostnej frázy: overte, či ste zadali správnu bezpečnostnú frázu.",
-        "incorrect_security_phrase_title": "Nesprávna bezpečnostná fráza",
         "key_backup_warning": "<b>Varovanie</b>: zálohovanie šifrovacích kľúčov by ste mali nastavovať na dôveryhodnom počítači.",
         "key_fetch_in_progress": "Získavanie kľúčov zo servera…",
         "key_forgotten_text": "Ak ste zabudli kľúč na obnovenie, môžete <button>nastaviť nové možnosti obnovenia</button>",
@@ -1796,8 +1793,6 @@
         "load_error_content": "Nie je možné načítať stav zálohy",
         "load_keys_progress": "%(completed)s z %(total)s obnovených kľúčov",
         "no_backup_error": "Nebola nájdená žiadna záloha!",
-        "recovery_key_mismatch_description": "Zálohovanie nebolo možné dešifrovať pomocou tohto kľúča na obnovenie: overte, či ste zadali správny kľúč na obnovenie.",
-        "recovery_key_mismatch_title": "Nezhoda kľúča na obnovenie",
         "restore_failed_error": "Nie je možné obnoviť zo zálohy"
     },
     "right_panel": {
@@ -3014,7 +3009,6 @@
         "view": "Zobrazí miestnosti s danou adresou",
         "whois": "Zobrazuje informácie o používateľovi"
     },
-    "sliding_sync_legacy_no_longer_supported": "Starší režim kĺzavej synchronizácie už nie je podporovaný: odhláste sa a znova sa prihláste, aby ste povolili nový príznak kĺzavej synchronizácie",
     "space": {
         "add_existing_room_space": {
             "create": "Chcete namiesto toho pridať novú miestnosť?",

@@ -1571,6 +1571,7 @@
         "login_with_qr": "使用二维码登录",
         "mjolnir": "忽略人员的新方式",
         "msc3531_hide_messages_pending_moderation": "允许协管员隐藏等待审核的消息",
+        "multi_select_forward": "一次性选择并转发多条消息",
         "new_timeline": "改进的时间线滚动与导航",
         "not_available_on_desktop": "在 %(brand)s Desktop 中暂不可用。",
         "notification_settings": "新的通知设置",
@@ -1830,7 +1831,6 @@
     "powered_by_matrix": "由 Matrix 提供底层支持",
     "presence": {
         "away": "离开",
-        "busy": "忙碌",
         "idle": "空闲",
         "idle_for": "已空闲 %(duration)s",
         "offline": "离线",
@@ -1880,8 +1880,6 @@
         "count_of_successfully_restored_keys": "成功恢复 %(sessionCount)s 个密钥",
         "enter_key_description": "访问你的安全消息历史记录并通过输入恢复密钥来设置安全消息传递。",
         "enter_key_title": "输入恢复密钥",
-        "incorrect_security_phrase_dialog": "无法使用此安全口令解密备份：请确认你输入的安全口令是否正确。",
-        "incorrect_security_phrase_title": "安全口令不正确",
         "key_backup_warning": "<b>警告</b>：你应仅从受信任的计算机设置密钥备份。",
         "key_fetch_in_progress": "从服务器获取密钥",
         "key_forgotten_text": "如果你忘记了恢复密钥，你可以<button>设置新的恢复选项</button>。",
@@ -1891,8 +1889,6 @@
         "load_error_content": "无法载入备份状态",
         "load_keys_progress": "已恢复 %(total)s 个密钥中的 %(completed)s 个",
         "no_backup_error": "未找到备份！",
-        "recovery_key_mismatch_description": "无法使用此恢复密钥解密备份：请确认输入了正确的恢复密钥。",
-        "recovery_key_mismatch_title": "恢复密钥不正确",
         "restore_failed_error": "无法恢复备份"
     },
     "right_panel": {
@@ -3147,7 +3143,6 @@
         "view": "通过指定的地址查看房间",
         "whois": "显示用户信息"
     },
-    "sliding_sync_legacy_no_longer_supported": "旧版滑动同步不再受支持：请重新登录以启用新的滑动同步标志",
     "space": {
         "add_existing_room_space": {
             "create": "想要添加新房间？",
@@ -4079,7 +4074,9 @@
             "send_text_messages_this_room": "以你的身份在此房间发送文本消息",
             "specific_room": "以上，但也包括 <Room />",
             "switch_room": "更改你正在查看的房间",
-            "switch_room_message_user": "更改正在查看的房间、消息或用户"
+            "switch_room_message_user": "更改正在查看的房间、消息或用户",
+            "upload_file": "上传文件到媒体仓库",
+            "user_directory_search": "搜索用户目录"
         },
         "close_to_view_right_panel": "关闭此小部件以在此面板查看",
         "context_menu": {

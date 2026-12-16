@@ -41,7 +41,7 @@ You can either:
 
 ### Element Web E2E Tests
 
-Our main Playwright tests run against a full Element Web instance with Synapse/Dendrite homeservers.
+Our main Playwright tests run against a full Element Web instance with a Synapse homeserver.
 
 **Run all E2E tests:**
 
@@ -80,15 +80,14 @@ See the [Shared Components README](../packages/shared-components/README.md#visua
 
 ### Projects
 
-By default, Playwright runs tests against all "Projects": Chrome, Firefox, "Safari" (Webkit), Dendrite and Picone.
-
-- Chrome, Firefox, Safari run against Synapse
-- Dendrite and Picone run against Chrome
+By default, Playwright runs tests against all "Projects": Chrome, Firefox and "Safari" (Webkit). All of them run
+against Synapse.
 
 Misc:
 
-- **Pull Request CI:** Tests run only against Chrome
-- **Merge Queue:** Tests run against all projects
+- **Pull Request CI:** Tests run only against Chrome, without the `@mergequeue` tests
+- **Merge Queue:** Tests run only against Chrome, including the `@mergequeue` tests
+- **Nightly, or a pull request with the `X-Run-All-Tests` label:** All tests run against all projects
 - Some tests are excluded from certain browsers due to incompatibilities (see [Test Tags](#test-tags))
 
 ## How the Tests Work
@@ -98,14 +97,14 @@ Misc:
 **Element Web tests** are located in the `playwright/` subdirectory:
 
 - `playwright/e2e/` - E2E test files
-- `playwright/testcontainers/` - Testcontainers for Synapse/Dendrite instances
+- `playwright/testcontainers/` - Testcontainers for Synapse and related services
 - `playwright/snapshots/` - Visual regression test screenshots
 - `playwright/pages/` - Page object models
 - `playwright/plugins/` - Custom Playwright plugins
 
 ### Homeserver Setup
 
-Homeservers (Synapse or Dendrite) are launched by Playwright workers and reused for all tests matching the worker configuration.
+A Synapse homeserver is launched by each Playwright worker and reused for all tests matching the worker configuration.
 
 **Configure Synapse options:**
 
@@ -160,7 +159,7 @@ Use the `homeserver` fixture to acquire a Homeserver instance:
 
 ```typescript
 test("should do something", async ({ homeserver }) => {
-    // homeserver is a ready-to-use Synapse/Dendrite instance
+    // homeserver is a ready-to-use Synapse instance
 });
 ```
 

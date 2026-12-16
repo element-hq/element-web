@@ -5,34 +5,36 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
-import { composeStories } from "@storybook/react-vite";
 import { describe, expect, it } from "vitest";
 import React from "react";
 import { render } from "@test-utils";
 
-import * as Stories from "./DmTombstoneCallTileView.stories";
-
-const { IncomingVideoDeclined, OutgoingVideoDeclined, VideoEnded, VoiceEnded } = composeStories(Stories);
+import {
+    IncomingVideoDeclined,
+    OutgoingVideoDeclined,
+    VideoEnded,
+    VoiceEnded,
+} from "./DmTombstoneCallTileView.stories";
 
 describe("DmTombstoneCallTileView", () => {
     describe("renders the tile", () => {
         it("IncomingVideoDeclined", () => {
-            const { container } = render(<IncomingVideoDeclined />);
+            const { container } = render(<IncomingVideoDeclined.Component />);
             expect(container).toMatchSnapshot();
         });
 
         it("OutgoingVideoDeclined", () => {
-            const { container } = render(<OutgoingVideoDeclined />);
+            const { container } = render(<OutgoingVideoDeclined.Component />);
             expect(container).toMatchSnapshot();
         });
 
         it("VideoEnded", () => {
-            const { container } = render(<VideoEnded />);
+            const { container } = render(<VideoEnded.Component />);
             expect(container).toMatchSnapshot();
         });
 
         it("VoiceEnded", () => {
-            const { container } = render(<VoiceEnded />);
+            const { container } = render(<VoiceEnded.Component />);
             expect(container).toMatchSnapshot();
         });
     });

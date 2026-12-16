@@ -5,9 +5,8 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
-import React, { useState, type JSX } from "react";
-
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "../../../.storybook/preview";
+import React, { useState, type ComponentProps, type JSX } from "react";
 import { withViewDocs } from "../../../.storybook/withViewDocs";
 import {
     checkInputableElement,
@@ -121,7 +120,10 @@ const getTargetNode = (
 function RovingButton({
     label,
     onActiveLabelChange,
-}: Readonly<{ label: string; onActiveLabelChange?: (label: string) => void }>): JSX.Element {
+}: Readonly<{
+    label: string;
+    onActiveLabelChange?: (label: string) => void;
+}>): JSX.Element {
     const [onFocus, isActive, ref] = useRovingTabIndex<HTMLButtonElement>();
 
     return (
@@ -201,7 +203,12 @@ function RovingTabIndexExample({
 }>): JSX.Element {
     const [activeLabel, setActiveLabel] = useState(labels[0]);
     const onKeyDown = (event: React.KeyboardEvent, state: IState, dispatch: React.Dispatch<IAction>): void => {
-        const target = getTargetNode(event, state, { handleHomeEnd, handleLeftRight, handleLoop, handleUpDown });
+        const target = getTargetNode(event, state, {
+            handleHomeEnd,
+            handleLeftRight,
+            handleLoop,
+            handleUpDown,
+        });
         if (!target) return;
 
         setActiveLabel(target.textContent ?? "");
@@ -256,12 +263,12 @@ function RovingTabIndexExample({
 
 const RovingTabIndexWrapper = withViewDocs(RovingTabIndexExample, RovingTabIndexProvider);
 
-const meta = {
+const meta = preview.meta({
     title: "Core/RovingTabIndex",
     component: RovingTabIndexWrapper,
     tags: ["autodocs", "skip-test"],
     args: {
-        labels: [],
+        labels: [] as string[],
         handleHomeEnd: true,
         handleLoop: true,
         handleLeftRight: true,
@@ -299,30 +306,26 @@ const meta = {
             },
         },
     },
-} satisfies Meta<typeof RovingTabIndexWrapper>;
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const HorizontalToolbar: Story = {
+export const HorizontalToolbar = meta.story({
     args: {
         labels: ["One", "Two", "Three", "Four"],
         handleHomeEnd: true,
         handleLeftRight: true,
     },
-};
+});
 
-export const LoopingToolbar: Story = {
+export const LoopingToolbar = meta.story({
     args: {
         labels: ["One", "Two", "Three", "Four"],
         handleHomeEnd: true,
         handleLeftRight: true,
         handleLoop: true,
     },
-};
+});
 
-export const VerticalToolbar: Story = {
+export const VerticalToolbar = meta.story({
     args: {
         labels: ["One", "Two", "Three", "Four"],
         handleHomeEnd: true,
@@ -330,9 +333,9 @@ export const VerticalToolbar: Story = {
         handleUpDown: true,
         orientation: "vertical",
     },
-};
+});
 
-export const WithInput: Story = {
+export const WithInput = meta.story({
     args: {
         labels: ["One", "Two", "Three", "Four"],
         handleHomeEnd: true,
@@ -340,22 +343,24 @@ export const WithInput: Story = {
         handleInputFields: false,
         withInput: true,
     },
-};
+});
 
-export const MultipleToolbars: StoryObj<typeof MultipleToolbarExample> = {
-    render: (args) => <MultipleToolbarExample {...args} />,
-    args: {
-        toolbars: [
-            {
-                label: "Formatting toolbar",
-                items: ["Bold", "Italic", "Underline"],
-            },
-            {
-                label: "Insert toolbar",
-                items: ["Link", "Image", "Table"],
-            },
-        ],
-        handleHomeEnd: true,
-        handleLeftRight: true,
-    },
-};
+export const MultipleToolbars = meta
+    .type<{ args: Pick<ComponentProps<typeof MultipleToolbarExample>, "toolbars"> }>()
+    .story({
+        render: (args) => <MultipleToolbarExample {...args} />,
+        args: {
+            toolbars: [
+                {
+                    label: "Formatting toolbar",
+                    items: ["Bold", "Italic", "Underline"],
+                },
+                {
+                    label: "Insert toolbar",
+                    items: ["Link", "Image", "Table"],
+                },
+            ],
+            handleHomeEnd: true,
+            handleLeftRight: true,
+        },
+    });
