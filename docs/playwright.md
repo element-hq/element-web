@@ -407,11 +407,20 @@ Test tags categorize tests for efficient subset execution.
 
 - **`@no-firefox`**: Tests unsupported in Firefox
     - Automatically skipped in Firefox project
-    - Common reason: Service worker required (disabled in Playwright Firefox for routing)
+    - Common reasons: no WebGL in headless Firefox, `.ogg` files being reported as video
+    - Write the reason in a comment above the test
 
 - **`@no-webkit`**: Tests unsupported in Webkit
     - Automatically skipped in Webkit project
-    - Common reasons: Service worker required, microphone functionality unavailable
+    - Common reason: the test needs both the service worker and a mocked request (see below)
+    - Write the reason in a comment above the test
+
+WebKit runs with service workers blocked, because Playwright cannot mock the requests of a page which a service worker
+controls there. A test which needs the service worker to load authenticated media, and mocks nothing, can turn it back
+on with `test.use({ serviceWorkers: "allow" })`.
+
+Without a service worker Element shows a "Failed to load service worker" toast. The `page` fixture dismisses it, but
+a page the test opens itself (for example with `createNewInstance`) needs `dismissServiceWorkerToast(page)`.
 
 ### Running All Tests in a PR
 

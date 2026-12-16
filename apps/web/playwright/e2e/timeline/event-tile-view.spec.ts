@@ -17,6 +17,9 @@ const IMAGE_FILE = readSampleFileSync("riot.png", null);
 const roomMessageList = (page: Page) => page.locator(".mx_RoomView_MessageList");
 
 test.describe("EventTileView application coverage", () => {
+    // These tests load authenticated media, which needs the service worker. WebKit runs without one unless a
+    // test asks for it (see playwright.config.ts).
+    test.use({ serviceWorkers: "allow" });
     test.use({
         displayName: "Alice",
         botCreateOpts: {
@@ -67,8 +70,7 @@ test.describe("EventTileView application coverage", () => {
 
     test(
         "renders image message with a caption in bubble layout",
-        // Firefox and WebKit block the service worker, so the authenticated image never loads there.
-        { tag: ["@screenshot", "@no-firefox", "@no-webkit"] },
+        { tag: "@screenshot" },
         async ({ page, app, bot }) => {
             const roomId = await app.client.createRoom({ name: "EventTile caption" });
             const upload = await app.client.uploadContent(IMAGE_FILE, { name: "image.png", type: "image/png" });

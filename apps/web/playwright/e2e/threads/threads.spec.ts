@@ -327,7 +327,7 @@ test.describe("Threads", () => {
             });
         });
 
-        test("can send voice messages", { tag: ["@no-firefox", "@no-webkit"] }, async ({ page, app, user }) => {
+        test("can send voice messages", async ({ page, app, user }) => {
             // Increase right-panel size, so that voice messages fit
             await page.evaluate(() => {
                 window.localStorage.setItem("mx_rhs_size", "700");
@@ -420,6 +420,7 @@ test.describe("Threads", () => {
         });
     });
 
+    // Firefox headless lacks WebGL support, which the map needs: https://bugzilla.mozilla.org/show_bug.cgi?id=1375585
     test(
         "should send location and reply to the location on ThreadView",
         { tag: ["@screenshot", "@no-firefox"] },
