@@ -6,16 +6,16 @@ exports[`<RoomListToast /> > renders ChatMoved story 1`] = `
     style="position: relative; width: 320px; height: 100px; background-color: grey;"
   >
     <div
-      class="_toast-container_1op7q_8 RoomListToast-module_toast"
+      class="_toast-container_6tpy4_8 RoomListToast-module_toast"
     >
       <div
-        class="_typography_6v6n8_153 _font-body-sm-medium_6v6n8_41 _content_1op7q_73"
+        class="_typography_6v6n8_153 _font-body-sm-medium_6v6n8_41 _content_6tpy4_73"
       >
         Chat moved
       </div>
       <button
         aria-labelledby="react-use-id-1"
-        class="_button_1op7q_28"
+        class="_button_6tpy4_28"
       >
         <svg
           aria-hidden="true"
@@ -41,16 +41,16 @@ exports[`<RoomListToast /> > renders SectionCreated story 1`] = `
     style="position: relative; width: 320px; height: 100px; background-color: grey;"
   >
     <div
-      class="_toast-container_1op7q_8 RoomListToast-module_toast"
+      class="_toast-container_6tpy4_8 RoomListToast-module_toast"
     >
       <div
-        class="_typography_6v6n8_153 _font-body-sm-medium_6v6n8_41 _content_1op7q_73"
+        class="_typography_6v6n8_153 _font-body-sm-medium_6v6n8_41 _content_6tpy4_73"
       >
         Section created
       </div>
       <button
         aria-labelledby="react-use-id-1"
-        class="_button_1op7q_28"
+        class="_button_6tpy4_28"
       >
         <svg
           aria-hidden="true"
@@ -76,15 +76,15 @@ exports[`<RoomListToast /> > renders UnreadActivity story 1`] = `
     style="position: relative; width: 320px; height: 100px; background-color: grey;"
   >
     <button
-      class="_toast-container_1op7q_8 _clickable_1op7q_46 RoomListToast-module_toast"
+      class="_toast-container_6tpy4_8 _clickable_6tpy4_46 RoomListToast-module_toast"
       type="button"
     >
       <div
-        class="_typography_6v6n8_153 _font-body-sm-medium_6v6n8_41 _content_1op7q_73"
+        class="_typography_6v6n8_153 _font-body-sm-medium_6v6n8_41 _content_6tpy4_73"
       >
         <svg
           aria-hidden="true"
-          class="_icon_1op7q_24"
+          class="_icon_6tpy4_24"
           fill="currentColor"
           height="20"
           viewBox="0 0 24 24"

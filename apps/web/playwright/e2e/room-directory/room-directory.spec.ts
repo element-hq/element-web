@@ -12,49 +12,44 @@ import type { Preset, Visibility } from "matrix-js-sdk/src/matrix";
 import { test, expect } from "../../element-web-test";
 
 test.describe("Room Directory", () => {
-    test.skip(({ homeserverType }) => homeserverType === "pinecone", "Pinecone's /publicRooms API takes forever");
     test.use({
         displayName: "Ray",
         botCreateOpts: { displayName: "Paul" },
     });
 
-    test(
-        "should allow admin to add alias & publish room to directory",
-        { tag: "@no-webkit" },
-        async ({ page, app, user, bot }) => {
-            const roomId = await app.client.createRoom({
-                name: "Gaming",
-                preset: "public_chat" as Preset,
-            });
+    test("should allow admin to add alias & publish room to directory", async ({ page, app, user, bot }) => {
+        const roomId = await app.client.createRoom({
+            name: "Gaming",
+            preset: "public_chat" as Preset,
+        });
 
-            await app.viewRoomByName("Gaming");
-            await app.settings.openRoomSettings();
+        await app.viewRoomByName("Gaming");
+        await app.settings.openRoomSettings();
 
-            // First add a local address `gaming`
-            const localAddresses = page.locator(".mx_SettingsFieldset", { hasText: "Local Addresses" });
-            await localAddresses.getByRole("textbox").fill("gaming");
-            await expect(page.getByText("This address is available to use")).toBeVisible();
-            await localAddresses.getByRole("button", { name: "Add" }).click();
-            await expect(localAddresses.getByText(`#gaming:${user.homeServer}`)).toHaveClass("mx_EditableItem_item");
+        // First add a local address `gaming`
+        const localAddresses = page.locator(".mx_SettingsFieldset", { hasText: "Local Addresses" });
+        await localAddresses.getByRole("textbox").fill("gaming");
+        await expect(page.getByText("This address is available to use")).toBeVisible();
+        await localAddresses.getByRole("button", { name: "Add" }).click();
+        await expect(localAddresses.getByText(`#gaming:${user.homeServer}`)).toHaveClass("mx_EditableItem_item");
 
-            // Publish into the public rooms directory
-            const publishedAddresses = page.locator(".mx_SettingsFieldset", { hasText: "Published Addresses" });
-            await expect(publishedAddresses.locator("#canonicalAlias")).toHaveValue(`#gaming:${user.homeServer}`);
-            const checkbox = publishedAddresses.getByRole("switch", {
-                name: `Publish this room to the public in ${user.homeServer}'s room directory?`,
-            });
-            // .click() rather than .check() as checking happens after publish
-            await checkbox.click();
-            await expect(checkbox).toBeChecked();
+        // Publish into the public rooms directory
+        const publishedAddresses = page.locator(".mx_SettingsFieldset", { hasText: "Published Addresses" });
+        await expect(publishedAddresses.locator("#canonicalAlias")).toHaveValue(`#gaming:${user.homeServer}`);
+        const checkbox = publishedAddresses.getByRole("switch", {
+            name: `Publish this room to the public in ${user.homeServer}'s room directory?`,
+        });
+        // .click() rather than .check() as checking happens after publish
+        await checkbox.click();
+        await expect(checkbox).toBeChecked();
 
-            await app.closeDialog();
+        await app.closeDialog();
 
-            const resp = await bot.publicRooms({});
-            expect(resp.total_room_count_estimate).toBeGreaterThanOrEqual(1);
-            expect(resp.chunk).toHaveLength(resp.total_room_count_estimate!);
-            expect(resp.chunk.find((r) => r.room_id === roomId)).toBeTruthy();
-        },
-    );
+        const resp = await bot.publicRooms({});
+        expect(resp.total_room_count_estimate).toBeGreaterThanOrEqual(1);
+        expect(resp.chunk).toHaveLength(resp.total_room_count_estimate!);
+        expect(resp.chunk.find((r) => r.room_id === roomId)).toBeTruthy();
+    });
 
     test(
         "should allow finding published rooms in directory",

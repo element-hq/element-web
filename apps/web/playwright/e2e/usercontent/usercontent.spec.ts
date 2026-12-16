@@ -13,12 +13,10 @@ import { type ElementAppPage } from "../../pages/ElementAppPage";
  * The usercontent pages run in sandboxed iframes with an opaque origin, away from the app: see docs/usercontent.md.
  */
 test.describe("Usercontent sandboxes", () => {
+    // These tests load authenticated media, which needs the service worker. WebKit runs without one unless a
+    // test asks for it (see playwright.config.ts).
+    test.use({ serviceWorkers: "allow" });
     test.describe("with an attachment in a room", () => {
-        // Firefox and WebKit block the service worker (see playwright.config.ts), so the attachment never loads there
-        test.skip(
-            ({ browserName }) => browserName !== "chromium",
-            "needs the service worker to load authenticated media",
-        );
         test.use({ displayName: "Alice" });
 
         /** Uploads a sample file and sends it to a new room as a file message, then opens the room. */

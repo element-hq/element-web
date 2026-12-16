@@ -5,7 +5,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
-import { createNewInstance, rejectToast } from "@element-hq/element-web-playwright-common";
+import { createNewInstance, dismissServiceWorkerToast, rejectToast } from "@element-hq/element-web-playwright-common";
 
 import { expect, hideReleaseAnnouncements, test } from "../../element-web-test";
 import { ElementAppPage } from "../../pages/ElementAppPage";
@@ -35,6 +35,8 @@ test.describe("History sharing", function () {
             // Register a second user, and open it in a second instance of the app
             const bobCredentials = await homeserver.registerUser(`user_${testInfo.testId}_bob`, "password", "Bob");
             const bobPage = await createNewInstance(browser, bobCredentials, hideReleaseAnnouncements({}), labsFlags);
+            // The `page` fixture does this for Alice; the extra instances have to ask for it
+            await dismissServiceWorkerToast(bobPage);
             const bobElementApp = new ElementAppPage(bobPage);
             await bobElementApp.client.bootstrapCrossSigning(bobCredentials);
             await bobElementApp.closeKeyStorageToast();
@@ -101,6 +103,7 @@ test.describe("History sharing", function () {
         // Register a second user, and open it in a second instance of the app
         const bobCredentials = await homeserver.registerUser(`user_${testInfo.testId}_bob`, "password", "Bob");
         const bobPage = await createNewInstance(browser, bobCredentials, hideReleaseAnnouncements({}), labsFlags);
+        await dismissServiceWorkerToast(bobPage);
         const bobElementApp = new ElementAppPage(bobPage);
         await bobElementApp.client.bootstrapCrossSigning(bobCredentials);
         await bobElementApp.closeKeyStorageToast();
@@ -117,6 +120,7 @@ test.describe("History sharing", function () {
             hideReleaseAnnouncements({}),
             labsFlags,
         );
+        await dismissServiceWorkerToast(charliePage);
         const charlieElementApp = new ElementAppPage(charliePage);
         await charlieElementApp.client.bootstrapCrossSigning(charlieCredentials);
         await charlieElementApp.closeKeyStorageToast();

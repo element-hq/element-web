@@ -165,7 +165,8 @@ test.describe("triple-click message selection", () => {
             return selection ? selection.toString().trim() : "";
         });
 
-        // Verify that the selected text exactly matches the message content
-        expect(selectedText).toBe(expectedText);
+        // Verify that the selected text matches the message content. The pills' avatar initials are made
+        // upper case with CSS, which Firefox does not apply to the selection's text, so ignore case.
+        expect(selectedText.toLowerCase()).toBe(expectedText.toLowerCase());
     });
 });
