@@ -519,6 +519,7 @@ export class DeviceListenerCurrentDevice {
             ev.getType().startsWith("m.secret_storage.") ||
             ev.getType().startsWith("m.cross_signing.") ||
             ev.getType() === "m.megolm_backup.v1" ||
+            ev.getType() === "org.matrix.msc3814" ||
             ev.getType() === ACCOUNT_DATA_KEY_M_KEY_BACKUP ||
             ev.getType() === ACCOUNT_DATA_KEY_M_KEY_BACKUP_DISABLED_UNSTABLE ||
             ev.getType() === RECOVERY_ACCOUNT_DATA_KEY
