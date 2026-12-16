@@ -60,7 +60,7 @@ test.describe("Knock Into Room", () => {
         ).toBeVisible();
 
         // bot waits for knock request from Alice
-        await waitForRoom(page, bot, room.roomId, (room) => {
+        await waitForRoom(bot, room.roomId, (room) => {
             const events = room.getLiveTimeline().getEvents();
             return events.some(
                 (e) =>
@@ -101,17 +101,17 @@ test.describe("Knock Into Room", () => {
         await roomPreviewBar.getByRole("button", { name: "Re-join" }).click();
         await expect(roomPreviewBar.getByRole("heading", { name: "Ask to join Cybersecurity?" })).toBeVisible();
         await roomPreviewBar.getByRole("button", { name: "Request to join" }).click();
+        // The knock must land before the invite, as the server refuses a knock from someone already invited
+        await expect(roomPreviewBar.getByRole("heading", { name: "Request to join sent" })).toBeVisible();
 
-        // bot waits for knock request from Alice
-        await waitForRoom(page, bot, room.roomId, (room) => {
-            const events = room.getLiveTimeline().getEvents();
-            return events.some(
-                (e) =>
-                    e.getType() === "m.room.member" &&
-                    e.getContent()?.membership === "knock" &&
-                    e.getContent()?.displayname === "Alice",
-            );
-        });
+        // bot waits for the new knock request from Alice: her first knock is still in the timeline, so check her
+        // current membership rather than looking for a knock event
+        await waitForRoom(
+            bot,
+            room.roomId,
+            (room, userId) => room.getMember(userId!)?.membership === "knock",
+            user.userId,
+        );
 
         // bot invites Alice
         await bot.inviteUser(room.roomId, user.userId);
@@ -149,7 +149,7 @@ test.describe("Knock Into Room", () => {
         ).toBeVisible();
 
         // bot waits for knock request from Alice
-        await waitForRoom(page, bot, room.roomId, (room) => {
+        await waitForRoom(bot, room.roomId, (room) => {
             const events = room.getLiveTimeline().getEvents();
             return events.some(
                 (e) =>
@@ -197,17 +197,17 @@ test.describe("Knock Into Room", () => {
         await roomPreviewBar.getByRole("button", { name: "Re-join" }).click();
         await expect(roomPreviewBar.getByRole("heading", { name: "Ask to join Cybersecurity?" })).toBeVisible();
         await roomPreviewBar.getByRole("button", { name: "Request to join" }).click();
+        // The knock must land before the invite, as the server refuses a knock from someone already invited
+        await expect(roomPreviewBar.getByRole("heading", { name: "Request to join sent" })).toBeVisible();
 
-        // bot waits for knock request from Alice
-        await waitForRoom(page, bot, room.roomId, (room) => {
-            const events = room.getLiveTimeline().getEvents();
-            return events.some(
-                (e) =>
-                    e.getType() === "m.room.member" &&
-                    e.getContent()?.membership === "knock" &&
-                    e.getContent()?.displayname === "Alice",
-            );
-        });
+        // bot waits for the new knock request from Alice: her first knock is still in the timeline, so check her
+        // current membership rather than looking for a knock event
+        await waitForRoom(
+            bot,
+            room.roomId,
+            (room, userId) => room.getMember(userId!)?.membership === "knock",
+            user.userId,
+        );
 
         // bot invites Alice
         await bot.inviteUser(room.roomId, user.userId);
@@ -310,7 +310,7 @@ test.describe("Knock Into Room", () => {
         ).toBeVisible();
 
         // bot waits for knock request from Alice
-        await waitForRoom(page, bot, room.roomId, (room) => {
+        await waitForRoom(bot, room.roomId, (room) => {
             const events = room.getLiveTimeline().getEvents();
             return events.some(
                 (e) =>

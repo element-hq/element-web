@@ -40,3 +40,17 @@ export const WithReason = meta.story({
         reason: "spam",
     },
 });
+
+/** The message takes the line height of the timeline layout around it, 18px in the bubble layout. */
+export const InBubbleLayout = meta.story({
+    args: {
+        reason: "spam, sent many times to every room of the space",
+    },
+    decorators: [
+        (Story) => (
+            <div style={{ lineHeight: "18px", width: "240px" }}>
+                <Story />
+            </div>
+        ),
+    ],
+});
