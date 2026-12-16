@@ -89,6 +89,11 @@ export class DeviceListenerCurrentDevice {
     private keyBackupFetchedAt: number | null = null;
 
     /**
+     * Whether or not the server supports dehydrated devices, cached locally.
+     */
+    private dehydrationSupported: boolean | null = null;
+
+    /**
      * What is the current state of the device: is its crypto OK?
      */
     private deviceState: DeviceState = "ok";
@@ -429,6 +434,27 @@ export class DeviceListenerCurrentDevice {
             ACCOUNT_DATA_KEY_M_KEY_BACKUP_DISABLED_UNSTABLE,
         );
         return !!keyBackupDisabledUnstable?.disabled;
+    }
+
+    /**
+     * Does the server support dehydrated devices? Use a cached answer if we
+     * have one.
+     */
+    private async isDehydrationSupported(crypto: CryptoApi, logSpan: LogSpan): Promise<boolean> {
+        // If we previously cached whether the server supports dehydrated
+        // devices (or not) already, we can return said result here.
+        if (this.dehydrationSupported !== null) {
+            return this.dehydrationSupported;
+        }
+        try {
+            // This can throw errors when network trouble happens, so wrap it
+            // in a try-catch and cache its result for later.
+            this.dehydrationSupported = await crypto.isDehydrationSupported();
+            return this.dehydrationSupported;
+        } catch (error) {
+            logSpan.warn("Unable to check for dehydration support", error);
+            return false;
+        }
     }
 
     /**
