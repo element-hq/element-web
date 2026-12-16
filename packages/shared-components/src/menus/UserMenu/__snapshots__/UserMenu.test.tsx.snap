@@ -311,6 +311,10 @@ exports[`UserMenu > renders a menu without an avatar 1`] = `
           >
             <div
               class="SetStatusView-module_setStatusContainer"
+              data-orientation="vertical"
+              data-radix-collection-item=""
+              role="menuitem"
+              tabindex="-1"
             >
               <a
                 aria-expanded="false"
@@ -684,6 +688,10 @@ exports[`UserMenu > renders an open menu 1`] = `
           >
             <div
               class="SetStatusView-module_setStatusContainer"
+              data-orientation="vertical"
+              data-radix-collection-item=""
+              role="menuitem"
+              tabindex="-1"
             >
               <a
                 aria-expanded="false"
