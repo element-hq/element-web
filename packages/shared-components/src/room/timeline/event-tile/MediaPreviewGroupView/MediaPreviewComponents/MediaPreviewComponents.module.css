@@ -1,22 +1,21 @@
-.header,
 .body {
-    -webkit-line-clamp: 1;
-    line-clamp: 1;
-    -webkit-box-orient: vertical;
     min-width: 0;
-    display: -webkit-box;
-    overflow: clip;
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .leftGroup {
-    display: flex;
-    gap: var(--cpd-space-3x);
-    flex-grow: 1;
-    min-width: 0;
+    display: contents;
 }
 
 .header {
     font-weight: 600;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .body {
@@ -25,11 +24,15 @@
 }
 
 .textContent {
-    display: inline-block;
+    display: block;
+    grid-column: 2;
     min-width: 0;
+    margin-inline-start: var(--cpd-space-1x);
 }
 
 .icon {
+    grid-column: 1;
+
     button {
         border: none;
         background: none;
@@ -63,12 +66,15 @@
 .buttonGroup {
     display: flex;
     gap: 12px;
+    flex: 0 0 auto;
+    grid-column: 3;
 }
 
 .button {
     background: none;
     border: none;
     cursor: pointer;
+    flex: 0 0 auto;
 
     svg {
         color: var(--cpd-color-icon-secondary);
