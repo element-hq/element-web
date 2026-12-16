@@ -4,7 +4,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only
 Please see LICENSE files in the repository root for full details.
 */
 
-import { useEffect, useRef, useState } from "react";
+import { lazy, useEffect, useRef, useState } from "react";
 import {
     EventType,
     type HistoryVisibility,
@@ -33,7 +33,6 @@ import { RightPanelPhases } from "../../../stores/right-panel/RightPanelStorePha
 import PosthogTrackers from "../../../PosthogTrackers";
 import { PollHistoryDialog } from "../../views/dialogs/PollHistoryDialog";
 import Modal from "../../../Modal";
-import ExportDialog from "../../views/dialogs/ExportDialog";
 import { ShareDialog } from "../../views/dialogs/ShareDialog";
 import { type RoomPermalinkCreator } from "../../../utils/permalinks/Permalinks";
 import { ReportRoomDialog } from "../../views/dialogs/ReportRoomDialog";
@@ -53,9 +52,11 @@ export interface RoomSummaryCardState {
      */
     userStatus: UserStatus | undefined;
     /**
-     * Whether the room is encrypted, used to display the correct badge and icon
+     * Whether the room is encrypted, used to display the correct badge and icon.
+     * Null while the encryption state is still being determined, in which case
+     * no badge is shown.
      */
-    isRoomEncrypted: boolean;
+    isRoomEncrypted: boolean | null;
     /**
      * The e2e status of the room, used to display the correct badge and icon
      */
@@ -172,7 +173,7 @@ export function useRoomSummaryCardViewModel(
 ): RoomSummaryCardState {
     const cli = useMatrixClientContext();
 
-    const isRoomEncrypted = useIsEncrypted(cli, room) ?? false;
+    const isRoomEncrypted = useIsEncrypted(cli, room);
     const roomContext = useScopedRoomContext("e2eStatus", "timelineRenderingType");
     const e2eStatus = roomContext.e2eStatus;
     const isVideoRoom = calcIsVideoRoom(room);
@@ -226,9 +227,13 @@ export function useRoomSummaryCardViewModel(
     };
 
     const onRoomExportClick = async (): Promise<void> => {
-        Modal.createDialog(ExportDialog, {
-            room,
-        });
+        // Lazy-loaded as the exporters pull in react-dom/server
+        Modal.createDialog(
+            lazy(() => import("../../views/dialogs/ExportDialog")),
+            {
+                room,
+            },
+        );
     };
 
     const onRoomPollHistoryClick = (): void => {

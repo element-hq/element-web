@@ -10,7 +10,7 @@
 import { vi, describe, it, expect, beforeEach, afterEach, type Mock } from "vitest";
 import { type MatrixClient, type Room } from "matrix-js-sdk/src/matrix";
 import { CallType } from "matrix-js-sdk/src/webrtc/call";
-import { createTestClient, mkRoom } from "test-utils";
+import { createTestClient, mkRoom, tearDownAfterTest } from "test-utils";
 
 import { RoomListSectionHeaderViewModel } from "./RoomListSectionHeaderViewModel";
 import { RoomNotificationState } from "../../stores/notifications/RoomNotificationState";
@@ -20,9 +20,9 @@ import { CallStore } from "../../stores/CallStore";
 import { type Call } from "../../models/Call";
 import SettingsStore from "../../settings/SettingsStore";
 import { SettingLevel } from "../../settings/SettingLevel";
-import RoomListStoreV3 from "../../stores/room-list-v3/RoomListStoreV3";
 import { DefaultTagID } from "../../stores/room-list-v3/skip-list/tag";
 import { CHATS_TAG, type SectionExpansionState } from "../../stores/room-list-v3/section";
+import { SDKContextClass } from "../../contexts/SDKContextClass.ts";
 
 describe("RoomListSectionHeaderViewModel", () => {
     let onToggleExpanded: Mock;
@@ -59,7 +59,9 @@ describe("RoomListSectionHeaderViewModel", () => {
             title: "Favourites",
             spaceId: "!space:server",
             onToggleExpanded,
+            roomListStore: SDKContextClass.instance.roomListStore,
         });
+        tearDownAfterTest(vm);
 
         const snapshot = vm.getSnapshot();
         expect(snapshot.id).toBe("m.favourite");
@@ -67,36 +69,40 @@ describe("RoomListSectionHeaderViewModel", () => {
         expect(snapshot.isExpanded).toBe(true);
     });
 
-    it("should toggle expanded state on click", () => {
+    it("should toggle expanded state on click", async () => {
         const vm = new RoomListSectionHeaderViewModel({
             tag: "m.favourite",
             title: "Favourites",
             spaceId: "!space:server",
             onToggleExpanded,
+            roomListStore: SDKContextClass.instance.roomListStore,
         });
+        tearDownAfterTest(vm);
         expect(vm.isExpanded).toBe(true);
 
-        vm.onClick();
+        await vm.onClick();
         expect(vm.isExpanded).toBe(false);
         expect(vm.getSnapshot().isExpanded).toBe(false);
         expect(onToggleExpanded).toHaveBeenCalledWith(false);
 
-        vm.onClick();
+        await vm.onClick();
         expect(vm.isExpanded).toBe(true);
         expect(vm.getSnapshot().isExpanded).toBe(true);
         expect(onToggleExpanded).toHaveBeenCalledWith(true);
     });
 
-    it("should track expanded state per space", () => {
+    it("should track expanded state per space", async () => {
         const vm = new RoomListSectionHeaderViewModel({
             tag: "m.favourite",
             title: "Favourites",
             spaceId: "!space:server",
             onToggleExpanded,
+            roomListStore: SDKContextClass.instance.roomListStore,
         });
+        tearDownAfterTest(vm);
 
         // Default space: collapse
-        vm.onClick();
+        await vm.onClick();
         expect(vm.isExpanded).toBe(false);
 
         // Switch to a different space: should default to expanded
@@ -104,9 +110,9 @@ describe("RoomListSectionHeaderViewModel", () => {
         expect(vm.isExpanded).toBe(true);
 
         // Collapse in the new space
-        vm.onClick();
+        await vm.onClick();
         expect(vm.isExpanded).toBe(false);
-        vm.onClick();
+        await vm.onClick();
         expect(vm.isExpanded).toBe(true);
 
         // Switch to the other space: should still be collapsed
@@ -121,7 +127,9 @@ describe("RoomListSectionHeaderViewModel", () => {
             title: "Invites",
             spaceId: "!space:server",
             onToggleExpanded,
+            roomListStore: SDKContextClass.instance.roomListStore,
         });
+        tearDownAfterTest(vm);
 
         expect(vm.getSnapshot().isExpanded).toBe(false);
     });
@@ -134,21 +142,25 @@ describe("RoomListSectionHeaderViewModel", () => {
             title: "Favourites",
             spaceId: "!space:server",
             onToggleExpanded,
+            roomListStore: SDKContextClass.instance.roomListStore,
         });
+        tearDownAfterTest(vm);
 
         expect(vm.getSnapshot().isExpanded).toBe(false);
     });
 
-    it("should persist the expanded state at the device level on click", () => {
+    it("should persist the expanded state at the device level on click", async () => {
         const setValue = vi.spyOn(SettingsStore, "setValue");
         const vm = new RoomListSectionHeaderViewModel({
             tag: "m.favourite",
             title: "Favourites",
             spaceId: "!space:server",
             onToggleExpanded,
+            roomListStore: SDKContextClass.instance.roomListStore,
         });
+        tearDownAfterTest(vm);
 
-        vm.onClick();
+        await vm.onClick();
 
         expect(setValue).toHaveBeenCalledWith("RoomList.SectionExpansionState", null, SettingLevel.DEVICE, {
             "!space:server": { "m.favourite": false },
@@ -163,7 +175,9 @@ describe("RoomListSectionHeaderViewModel", () => {
             title: "Favourites",
             spaceId: "!space:server",
             onToggleExpanded,
+            roomListStore: SDKContextClass.instance.roomListStore,
         });
+        tearDownAfterTest(vm);
 
         vm.isExpanded = false;
 
@@ -186,7 +200,9 @@ describe("RoomListSectionHeaderViewModel", () => {
                 title: "Section",
                 spaceId: "!space:server",
                 onToggleExpanded,
+                roomListStore: SDKContextClass.instance.roomListStore,
             });
+            tearDownAfterTest(vm);
             expect(vm.getSnapshot().displaySectionMenu).toBe(expected);
         });
     });
@@ -217,7 +233,9 @@ describe("RoomListSectionHeaderViewModel", () => {
                 title: "Section",
                 spaceId: "!space:server",
                 onToggleExpanded,
+                roomListStore: SDKContextClass.instance.roomListStore,
             });
+            tearDownAfterTest(vm);
             expect(vm.getSnapshot().canBeReordered).toBe(expected);
         });
     });
@@ -234,6 +252,7 @@ describe("RoomListSectionHeaderViewModel", () => {
                 title: "Section",
                 spaceId: "!space:server",
                 onToggleExpanded,
+                roomListStore: SDKContextClass.instance.roomListStore,
             });
         }
 
@@ -270,7 +289,9 @@ describe("RoomListSectionHeaderViewModel", () => {
                 title: "Old Title",
                 spaceId: "!space:server",
                 onToggleExpanded,
+                roomListStore: SDKContextClass.instance.roomListStore,
             });
+            tearDownAfterTest(vm);
             expect(vm.getSnapshot().title).toBe("Old Title");
 
             vi.spyOn(SettingsStore, "getValue").mockReturnValue({ [tag]: { tag, name: "New Title" } });
@@ -286,7 +307,9 @@ describe("RoomListSectionHeaderViewModel", () => {
                 title: "My Section",
                 spaceId: "!space:server",
                 onToggleExpanded,
+                roomListStore: SDKContextClass.instance.roomListStore,
             });
+            tearDownAfterTest(vm);
 
             vi.spyOn(SettingsStore, "getValue").mockReturnValue({});
             watchCallback();
@@ -300,7 +323,9 @@ describe("RoomListSectionHeaderViewModel", () => {
                 title: "Favourites",
                 spaceId: "!space:server",
                 onToggleExpanded,
+                roomListStore: SDKContextClass.instance.roomListStore,
             });
+            tearDownAfterTest(vm);
 
             watchCallback();
 
@@ -309,15 +334,19 @@ describe("RoomListSectionHeaderViewModel", () => {
     });
 
     describe("editSection", () => {
-        it("should delegate to RoomListStoreV3.instance.editSection", async () => {
-            const editSectionSpy = vi.spyOn(RoomListStoreV3.instance, "editSection").mockResolvedValue(undefined);
+        it("should delegate to roomListStore.editSection", async () => {
+            const editSectionSpy = vi
+                .spyOn(SDKContextClass.instance.roomListStore, "editSection")
+                .mockResolvedValue(undefined);
             const tag = "element.io.section.custom";
             const vm = new RoomListSectionHeaderViewModel({
                 tag,
                 title: "Section",
                 spaceId: "!space:server",
                 onToggleExpanded,
+                roomListStore: SDKContextClass.instance.roomListStore,
             });
+            tearDownAfterTest(vm);
 
             await vm.editSection();
             expect(editSectionSpy).toHaveBeenCalledWith(tag);
@@ -334,29 +363,37 @@ describe("RoomListSectionHeaderViewModel", () => {
             vi.spyOn(RoomNotificationStateStore.instance, "getRoomState").mockReturnValue(mockState);
         });
 
-        it("should delegate to RoomListStoreV3.instance.removeSection with isEmpty=true when no rooms", async () => {
-            const removeSectionSpy = vi.spyOn(RoomListStoreV3.instance, "removeSection").mockResolvedValue(undefined);
+        it("should delegate to roomListStore.removeSection with isEmpty=true when no rooms", async () => {
+            const removeSectionSpy = vi
+                .spyOn(SDKContextClass.instance.roomListStore, "removeSection")
+                .mockResolvedValue(undefined);
             const tag = "element.io.section.custom";
             const vm = new RoomListSectionHeaderViewModel({
                 tag,
                 title: "Section",
                 spaceId: "!space:server",
                 onToggleExpanded,
+                roomListStore: SDKContextClass.instance.roomListStore,
             });
+            tearDownAfterTest(vm);
 
             await vm.removeSection();
             expect(removeSectionSpy).toHaveBeenCalledWith(tag, true);
         });
 
-        it("should delegate to RoomListStoreV3.instance.removeSection with isEmpty=false when rooms exist", async () => {
-            const removeSectionSpy = vi.spyOn(RoomListStoreV3.instance, "removeSection").mockResolvedValue(undefined);
+        it("should delegate to roomListStore.removeSection with isEmpty=false when rooms exist", async () => {
+            const removeSectionSpy = vi
+                .spyOn(SDKContextClass.instance.roomListStore, "removeSection")
+                .mockResolvedValue(undefined);
             const tag = "element.io.section.custom";
             const vm = new RoomListSectionHeaderViewModel({
                 tag,
                 title: "Section",
                 spaceId: "!space:server",
                 onToggleExpanded,
+                roomListStore: SDKContextClass.instance.roomListStore,
             });
+            tearDownAfterTest(vm);
             vm.setRooms([mkRoom(matrixClient, "!room:server")]);
 
             await vm.removeSection();
@@ -371,7 +408,7 @@ describe("RoomListSectionHeaderViewModel", () => {
         beforeEach(() => {
             vi.useFakeTimers();
             room = mkRoom(matrixClient, "!room:server");
-            notificationState = new RoomNotificationState(room, false);
+            notificationState = tearDownAfterTest(new RoomNotificationState(room, false));
             vi.spyOn(RoomNotificationStateStore.instance, "getRoomState").mockReturnValue(notificationState);
         });
 
@@ -385,7 +422,9 @@ describe("RoomListSectionHeaderViewModel", () => {
                 title: "Favourites",
                 spaceId: "!space:server",
                 onToggleExpanded,
+                roomListStore: SDKContextClass.instance.roomListStore,
             });
+            tearDownAfterTest(vm);
             vm.setRooms([room]);
 
             expect(vm.getSnapshot().isUnread).toBe(false);
@@ -399,20 +438,24 @@ describe("RoomListSectionHeaderViewModel", () => {
                 title: "Favourites",
                 spaceId: "!space:server",
                 onToggleExpanded,
+                roomListStore: SDKContextClass.instance.roomListStore,
             });
+            tearDownAfterTest(vm);
             vm.setRooms([room]);
 
             expect(vm.getSnapshot().isUnread).toBe(true);
         });
 
-        it("should collapse the Invites section once its invitations are gone", () => {
+        it("should collapse the Invites section once its invitations are gone", async () => {
             const vm = new RoomListSectionHeaderViewModel({
                 tag: DefaultTagID.Invite,
                 title: "Invites",
                 spaceId: "!space:server",
                 onToggleExpanded,
+                roomListStore: SDKContextClass.instance.roomListStore,
             });
-            vm.onClick();
+            tearDownAfterTest(vm);
+            await vm.onClick();
             expect(vm.getSnapshot().isExpanded).toBe(true);
 
             // The last invitation was accepted or rejected
@@ -428,7 +471,9 @@ describe("RoomListSectionHeaderViewModel", () => {
                 title: "Favourites",
                 spaceId: "!space:server",
                 onToggleExpanded,
+                roomListStore: SDKContextClass.instance.roomListStore,
             });
+            tearDownAfterTest(vm);
 
             vm.setRooms([]);
 
@@ -438,7 +483,7 @@ describe("RoomListSectionHeaderViewModel", () => {
 
         it("should subscribe to new rooms and unsubscribe from removed rooms", () => {
             const room2 = mkRoom(matrixClient, "!room2:server");
-            const notificationState2 = new RoomNotificationState(room2, false);
+            const notificationState2 = tearDownAfterTest(new RoomNotificationState(room2, false));
 
             vi.spyOn(RoomNotificationStateStore.instance, "getRoomState")
                 .mockReturnValueOnce(notificationState)
@@ -453,7 +498,9 @@ describe("RoomListSectionHeaderViewModel", () => {
                 title: "Favourites",
                 spaceId: "!space:server",
                 onToggleExpanded,
+                roomListStore: SDKContextClass.instance.roomListStore,
             });
+            tearDownAfterTest(vm);
             vm.setRooms([room]);
 
             expect(notificationState.on).toHaveBeenCalledWith(NotificationStateEvents.Update, expect.any(Function));
@@ -474,7 +521,9 @@ describe("RoomListSectionHeaderViewModel", () => {
                 title: "Favourites",
                 spaceId: "!space:server",
                 onToggleExpanded,
+                roomListStore: SDKContextClass.instance.roomListStore,
             });
+            tearDownAfterTest(vm);
             vm.setRooms([room]);
 
             expect(vm.getSnapshot().isUnread).toBe(false);
@@ -493,7 +542,9 @@ describe("RoomListSectionHeaderViewModel", () => {
                     title: "Favourites",
                     spaceId: "!space:server",
                     onToggleExpanded,
+                    roomListStore: SDKContextClass.instance.roomListStore,
                 });
+                tearDownAfterTest(vm);
                 vm.setRooms([room]);
 
                 expect(vm.getSnapshot().notification).toEqual(
@@ -517,7 +568,9 @@ describe("RoomListSectionHeaderViewModel", () => {
                     title: "Favourites",
                     spaceId: "!space:server",
                     onToggleExpanded,
+                    roomListStore: SDKContextClass.instance.roomListStore,
                 });
+                tearDownAfterTest(vm);
                 vm.setRooms([room]);
 
                 // Bold, but no badge to display
@@ -532,7 +585,7 @@ describe("RoomListSectionHeaderViewModel", () => {
 
             it("should merge mentions, notifications and counts across rooms", () => {
                 const room2 = mkRoom(matrixClient, "!room2:server");
-                const notificationState2 = new RoomNotificationState(room2, false);
+                const notificationState2 = tearDownAfterTest(new RoomNotificationState(room2, false));
 
                 vi.spyOn(RoomNotificationStateStore.instance, "getRoomState")
                     .mockReturnValueOnce(notificationState)
@@ -551,7 +604,9 @@ describe("RoomListSectionHeaderViewModel", () => {
                     title: "Favourites",
                     spaceId: "!space:server",
                     onToggleExpanded,
+                    roomListStore: SDKContextClass.instance.roomListStore,
                 });
+                tearDownAfterTest(vm);
                 vm.setRooms([room, room2]);
 
                 expect(vm.getSnapshot().notification).toEqual(
@@ -574,7 +629,9 @@ describe("RoomListSectionHeaderViewModel", () => {
                     title: "Favourites",
                     spaceId: "!space:server",
                     onToggleExpanded,
+                    roomListStore: SDKContextClass.instance.roomListStore,
                 });
+                tearDownAfterTest(vm);
                 vm.setRooms([room]);
 
                 expect(vm.getSnapshot().notification).toEqual(
@@ -587,7 +644,7 @@ describe("RoomListSectionHeaderViewModel", () => {
 
             it("should report invitations as a count rather than an icon", () => {
                 const room2 = mkRoom(matrixClient, "!room2:server");
-                const notificationState2 = new RoomNotificationState(room2, false);
+                const notificationState2 = tearDownAfterTest(new RoomNotificationState(room2, false));
                 for (const state of [notificationState, notificationState2]) {
                     // An invitation reports neither a mention nor a notification
                     vi.spyOn(state, "invited", "get").mockReturnValue(true);
@@ -603,7 +660,9 @@ describe("RoomListSectionHeaderViewModel", () => {
                     title: "Invites",
                     spaceId: "!space:server",
                     onToggleExpanded,
+                    roomListStore: SDKContextClass.instance.roomListStore,
                 });
+                tearDownAfterTest(vm);
                 vm.setRooms([room, room2]);
 
                 expect(vm.getSnapshot().notification).toEqual(
@@ -620,7 +679,7 @@ describe("RoomListSectionHeaderViewModel", () => {
 
             it("should aggregate an active call, preferring video over voice", () => {
                 const room2 = mkRoom(matrixClient, "!room2:server");
-                const notificationState2 = new RoomNotificationState(room2, false);
+                const notificationState2 = tearDownAfterTest(new RoomNotificationState(room2, false));
 
                 vi.spyOn(RoomNotificationStateStore.instance, "getRoomState")
                     .mockReturnValueOnce(notificationState)
@@ -647,7 +706,9 @@ describe("RoomListSectionHeaderViewModel", () => {
                     title: "Favourites",
                     spaceId: "!space:server",
                     onToggleExpanded,
+                    roomListStore: SDKContextClass.instance.roomListStore,
                 });
+                tearDownAfterTest(vm);
                 vm.setRooms([room, room2]);
 
                 expect(vm.getSnapshot().notification).toEqual(
@@ -672,7 +733,9 @@ describe("RoomListSectionHeaderViewModel", () => {
                     title: "Favourites",
                     spaceId: "!space:server",
                     onToggleExpanded,
+                    roomListStore: SDKContextClass.instance.roomListStore,
                 });
+                tearDownAfterTest(vm);
                 vm.setRooms([room]);
 
                 expect(vm.getSnapshot().notification?.callType).toBeUndefined();
@@ -690,7 +753,9 @@ describe("RoomListSectionHeaderViewModel", () => {
                     title: "Favourites",
                     spaceId: "!space:server",
                     onToggleExpanded,
+                    roomListStore: SDKContextClass.instance.roomListStore,
                 });
+                tearDownAfterTest(vm);
                 vm.setRooms([room]);
 
                 expect(vm.getSnapshot().isUnread).toBe(true);
@@ -711,7 +776,9 @@ describe("RoomListSectionHeaderViewModel", () => {
                     title: "Favourites",
                     spaceId: "!space:server",
                     onToggleExpanded,
+                    roomListStore: SDKContextClass.instance.roomListStore,
                 });
+                tearDownAfterTest(vm);
                 vm.setRooms([room]);
 
                 expect(vm.getSnapshot().notification?.isMention).toBe(false);
@@ -732,7 +799,9 @@ describe("RoomListSectionHeaderViewModel", () => {
                 title: "Favourites",
                 spaceId: "!space:server",
                 onToggleExpanded,
+                roomListStore: SDKContextClass.instance.roomListStore,
             });
+            tearDownAfterTest(vm);
             vm.setRooms([room]);
 
             vm.dispose();

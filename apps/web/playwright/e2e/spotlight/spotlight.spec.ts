@@ -12,7 +12,6 @@ import { Filter } from "../../pages/Spotlight";
 import { Bot } from "../../pages/bot";
 import type { Locator, Page } from "@playwright/test";
 import type { ElementAppPage } from "../../pages/ElementAppPage";
-import { isDendrite } from "../../plugins/homeserver/dendrite";
 import { SettingLevel } from "../../../src/settings/SettingLevel";
 
 function roomHeaderName(page: Page): Locator {
@@ -23,7 +22,6 @@ async function startDM(app: ElementAppPage, page: Page, name: string): Promise<v
     const spotlight = await app.openSpotlight();
     await spotlight.filter(Filter.People);
     await spotlight.search(name);
-    await page.waitForTimeout(1000); // wait for the dialog code to settle
     await expect(spotlight.dialog.locator(".mx_Spinner")).not.toBeAttached();
     const result = spotlight.results;
     await expect(result).toHaveCount(1);
@@ -91,7 +89,6 @@ const test = base.extend<{
 });
 
 test.describe("Spotlight", () => {
-    test.skip(isDendrite, "due to a Dendrite bug https://github.com/element-hq/dendrite/issues/3488");
     test.use({
         displayName: "Jim",
     });
@@ -107,7 +104,6 @@ test.describe("Spotlight", () => {
 
     test("should be able to add and remove filters via keyboard", async ({ page, app }) => {
         const spotlight = await app.openSpotlight();
-        await page.waitForTimeout(1000); // wait for the dialog to settle, otherwise our keypresses might race with an update
 
         // initially, public spaces should be highlighted (because there are no other suggestions)
         await expect(spotlight.dialog.locator("#mx_SpotlightDialog_button_explorePublicSpaces")).toHaveAttribute(
@@ -120,7 +116,11 @@ test.describe("Spotlight", () => {
         await expect(spotlight.dialog.locator(".mx_SpotlightDialog_filter")).toHaveText("Public spaces");
         await spotlight.searchBox.press("Backspace");
         await expect(spotlight.dialog.locator(".mx_SpotlightDialog_filter")).not.toBeAttached();
-        await page.waitForTimeout(200); // Again, wait to settle so keypresses arrive correctly
+        // Wait for the default selection to return so the next keypress isn't lost to a re-render
+        await expect(spotlight.dialog.locator("#mx_SpotlightDialog_button_explorePublicSpaces")).toHaveAttribute(
+            "aria-selected",
+            "true",
+        );
 
         await spotlight.searchBox.press("ArrowDown");
         await expect(spotlight.dialog.locator("#mx_SpotlightDialog_button_explorePublicRooms")).toHaveAttribute(
@@ -135,7 +135,6 @@ test.describe("Spotlight", () => {
 
     test("should find joined rooms", async ({ page, app, room1 }) => {
         const spotlight = await app.openSpotlight();
-        await page.waitForTimeout(500); // wait for the dialog to settle
         await spotlight.search(room1.name);
         const resultLocator = spotlight.results;
         await expect(resultLocator).toHaveCount(1);
@@ -147,7 +146,6 @@ test.describe("Spotlight", () => {
 
     test("should find known public rooms", async ({ page, app, room1 }) => {
         const spotlight = await app.openSpotlight();
-        await page.waitForTimeout(500); // wait for the dialog to settle
         await spotlight.filter(Filter.PublicRooms);
         await spotlight.search(room1.name);
         const resultLocator = spotlight.results;
@@ -161,7 +159,6 @@ test.describe("Spotlight", () => {
 
     test("should find unknown public rooms", async ({ page, app, room2 }) => {
         const spotlight = await app.openSpotlight();
-        await page.waitForTimeout(500); // wait for the dialog to settle
         await spotlight.filter(Filter.PublicRooms);
         await spotlight.search(room2.name);
         const resultLocator = spotlight.results;
@@ -176,7 +173,6 @@ test.describe("Spotlight", () => {
 
     test("should find unknown public world readable rooms", async ({ page, app, room3 }) => {
         const spotlight = await app.openSpotlight();
-        await page.waitForTimeout(500); // wait for the dialog to settle
         await spotlight.filter(Filter.PublicRooms);
         await spotlight.search(room3.name);
         const resultLocator = spotlight.results;
@@ -189,32 +185,54 @@ test.describe("Spotlight", () => {
         await expect(roomHeaderName(page)).toHaveText(room3.name);
     });
 
-    // TODO: We currently can’t test finding rooms on other homeservers/other protocols
-    // We obviously don’t have federation or bridges in local e2e tests
-    test.skip("should find unknown public rooms on other homeservers", async ({ page, app, room3 }) => {
-        const spotlight = await app.openSpotlight();
-        await page.waitForTimeout(500); // wait for the dialog to settle
-        await spotlight.filter(Filter.PublicRooms);
-        await spotlight.search(room3.name);
-        await page.locator("[aria-haspopup=true][role=button]").click();
+    // The local e2e environment has no federation, so we stub the other server's room directory in the browser.
+    // This still exercises the client's real path: picking the server in the dropdown, querying
+    // /publicRooms?server=<other> and rendering the results.
+    test.describe("with other homeservers in the room directory", () => {
+        test.use({ config: { room_directory: { servers: ["matrix.org"] } } });
+        test("should find unknown public rooms on other homeservers", async ({ page, app, room3 }) => {
+            const otherServer = "matrix.org";
+            const remoteRoom = { roomId: "!remoteroom:matrix.org", name: room3.name };
+            const requestedServers: string[] = [];
+            await page.route(/\/_matrix\/client\/v3\/publicRooms\?/, async (route) => {
+                const server = new URL(route.request().url()).searchParams.get("server");
+                if (server !== otherServer) return route.fallback();
+                requestedServers.push(server);
+                await route.fulfill({
+                    json: {
+                        chunk: [
+                            {
+                                room_id: remoteRoom.roomId,
+                                name: remoteRoom.name,
+                                num_joined_members: 3,
+                                world_readable: false,
+                                guest_can_join: false,
+                            },
+                        ],
+                        total_room_count_estimate: 1,
+                    },
+                });
+            });
 
-        await page
-            .locator(".mx_GenericDropdownMenu_Option--header")
-            .filter({ hasText: "matrix.org" })
-            .locator("..")
-            .locator("[role=menuitemradio]")
-            .click();
-        await page.waitForTimeout(500); // wait for the dialog to settle
+            const spotlight = await app.openSpotlight();
+            await spotlight.filter(Filter.PublicRooms);
+            await spotlight.search(room3.name);
+            await spotlight.dialog.getByRole("button", { name: /^Show:/ }).click();
 
-        const resultLocator = spotlight.results;
-        await expect(resultLocator).toHaveCount(1);
-        await expect(resultLocator.first()).toContainText(room3.name);
-        await expect(resultLocator.first()).toContainText(room3.roomId);
+            // The menu is rendered outside the dialog. Each server offers a "Matrix" option: ours is the selected
+            // one, so the other server's is the one which is not.
+            await page.getByRole("menuitemradio", { name: "Matrix", checked: false }).click();
+
+            const resultLocator = spotlight.results;
+            await expect(resultLocator).toHaveCount(1);
+            await expect(resultLocator.first()).toContainText(remoteRoom.name);
+            await expect(resultLocator.first()).toContainText(remoteRoom.roomId);
+            expect(requestedServers.length).toBeGreaterThan(0);
+        });
     });
 
     test("should find known people", async ({ page, app, bot1 }) => {
         const spotlight = await app.openSpotlight();
-        await page.waitForTimeout(500); // wait for the dialog to settle
         await spotlight.filter(Filter.People);
         await spotlight.search(bot1.credentials!.displayName!);
         const resultLocator = spotlight.results;
@@ -233,7 +251,6 @@ test.describe("Spotlight", () => {
      */
     test("should find unknown people", async ({ page, app, bot2 }) => {
         const spotlight = await app.openSpotlight();
-        await page.waitForTimeout(500); // wait for the dialog to settle
         await spotlight.filter(Filter.People);
         await spotlight.search(bot2.credentials!.displayName!);
         const resultLocator = spotlight.results;
@@ -249,7 +266,6 @@ test.describe("Spotlight", () => {
 
         // Starting a DM with ByteBot (will be turned into a group dm later)
         let spotlight = await app.openSpotlight();
-        await page.waitForTimeout(500); // wait for the dialog to settle
         await spotlight.filter(Filter.People);
         await spotlight.search(bot2.credentials!.displayName!);
         let resultLocator = spotlight.results;
@@ -290,7 +306,6 @@ test.describe("Spotlight", () => {
         spotlight = await app.openSpotlight();
         await spotlight.filter(Filter.People);
         await spotlight.search(bot1.credentials!.userId);
-        await page.waitForTimeout(1000); // wait for the dialog to settle
         resultLocator = spotlight.results;
         await expect(resultLocator).toHaveCount(2);
         await expect(
@@ -303,7 +318,6 @@ test.describe("Spotlight", () => {
         spotlight = await app.openSpotlight();
         await spotlight.filter(Filter.People);
         await spotlight.search(bot2.credentials!.userId);
-        await page.waitForTimeout(1000); // wait for the dialog to settle
         resultLocator = spotlight.results;
         await expect(resultLocator).toHaveCount(2);
         await expect(
@@ -317,7 +331,6 @@ test.describe("Spotlight", () => {
     // Test against https://github.com/vector-im/element-web/issues/22851
     test("should show each person result only once", async ({ page, app, bot1 }) => {
         const spotlight = await app.openSpotlight();
-        await page.waitForTimeout(500); // wait for the dialog to settle
         await spotlight.filter(Filter.People);
 
         // 2 rounds of search to simulate the bug conditions. Specifically, the first search
@@ -328,7 +341,6 @@ test.describe("Spotlight", () => {
         for (let i = 0; i < 2; i++) {
             console.log("Iteration: " + i);
             await spotlight.search(bot1.credentials!.userId);
-            await page.waitForTimeout(1000); // wait for the dialog to settle
             const resultLocator = spotlight.results;
             await expect(resultLocator).toHaveCount(1);
             await expect(resultLocator.first()).toContainText(bot1.credentials!.userId);
@@ -337,10 +349,8 @@ test.describe("Spotlight", () => {
 
     test("should allow opening group chat dialog", async ({ page, app, bot2 }) => {
         const spotlight = await app.openSpotlight();
-        await page.waitForTimeout(500); // wait for the dialog to settle
         await spotlight.filter(Filter.People);
         await spotlight.search(bot2.credentials!.displayName!);
-        await page.waitForTimeout(3000); // wait for the dialog to settle
 
         const resultLocator = spotlight.results;
         await expect(resultLocator).toHaveCount(1);
@@ -362,10 +372,8 @@ test.describe("Spotlight", () => {
         await startDM(app, page, bot1.credentials!.displayName!);
         await page.goto("/#/home");
         const spotlight = await app.openSpotlight();
-        await page.waitForTimeout(500); // wait for the dialog to settle
         await spotlight.filter(Filter.People);
         await spotlight.search(bot1.credentials!.displayName!);
-        await page.waitForTimeout(3000); // wait for the dialog to settle
         await expect(spotlight.dialog.locator(".mx_Spinner")).not.toBeAttached();
         const resultLocator = spotlight.results;
         await expect(resultLocator).toHaveCount(1);
@@ -373,7 +381,6 @@ test.describe("Spotlight", () => {
 
     test("should be able to navigate results via keyboard", async ({ page, app }) => {
         const spotlight = await app.openSpotlight();
-        await page.waitForTimeout(500); // wait for the dialog to settle
         await spotlight.filter(Filter.People);
         await spotlight.search("b");
 
@@ -432,7 +439,11 @@ test.describe("Spotlight", () => {
                         ],
                     });
                     await bot2.createRoom({ name: `${room1.name} annex`, visibility: "public" as Visibility });
-                    await bot1.sendMessage(room1.roomId, `Hey ${user.displayName}`);
+                    await bot1.sendMessage(room1.roomId, {
+                        "msgtype": "m.text",
+                        "body": `Hey ${user.displayName}`,
+                        "m.mentions": { user_ids: [user.userId] },
+                    });
 
                     // room1 is already open (see room1 fixture); navigate away from it so it
                     // shows up in the "recently viewed" section (the current room is excluded from it).

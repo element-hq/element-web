@@ -26,7 +26,6 @@ import { type VoiceRecordingStore } from "../stores/VoiceRecordingStore";
 import type PerformanceMonitor from "../performance";
 import type UIStore from "../stores/UIStore";
 import { type SetupEncryptionStore } from "../stores/SetupEncryptionStore";
-import { type RoomScrollStateStore } from "../stores/RoomScrollStateStore";
 import { type ConsoleLogger, type IndexedDBLogStore } from "../rageshake/rageshake";
 import type ActiveWidgetStore from "../stores/ActiveWidgetStore";
 import type { CallStatusListener } from "../CallStatusListener";
@@ -36,7 +35,6 @@ import { type DeepReadonly } from "./common";
 import type MatrixChat from "../components/structures/MatrixChat";
 import { type InitialCryptoSetupStore } from "../stores/InitialCryptoSetupStore";
 import { type ModuleApiType } from "../modules/Api.ts";
-import type { RoomListStoreV3Class } from "../stores/room-list-v3/RoomListStoreV3.ts";
 import { type SDKContextClass } from "../contexts/SDKContextClass.ts";
 
 type ElectronChannel =
@@ -61,6 +59,12 @@ type ElectronChannel =
     | "showToast";
 
 declare global {
+    /**
+     * The oldest supported major version of each browser, keyed by lower-case browser name.
+     * Defined at build time from our browserslist query, see `getMinimumBrowserVersions` in supportedBrowsers.ts.
+     */
+    const __MINIMUM_BROWSER_VERSIONS__: Record<string, number>;
+
     // use `number` as the return type in all cases for globalThis.set{Interval,Timeout},
     // so we don't accidentally use the methods on NodeJS.Timeout - they only exist in a subset of environments.
     // The overload for clear{Interval,Timeout} is resolved as expected.
@@ -69,6 +73,11 @@ declare global {
     function setTimeout(handler: TimerHandler, timeout: number, ...args: any[]): number;
 
     interface Window {
+        // The rageshake logger and log store, set up by `rageshake.ts`. Unset until rageshake is initialised.
+        mx_rage_logger?: ConsoleLogger;
+        mx_rage_initPromise?: Promise<void>;
+        mx_rage_initStoragePromise?: Promise<void>;
+        mx_rage_store?: IndexedDBLogStore;
         mxSendRageshake: (text: string, withLogs?: boolean) => Promise<void>;
         matrixLogger: typeof logger;
         matrixChat?: MatrixChat;
@@ -78,19 +87,14 @@ declare global {
         mxMatrixClientPeg: IMatrixClientPeg;
         mxReactSdkConfig: DeepReadonly<IConfigOptions>;
 
-        // https://docs.microsoft.com/en-us/previous-versions/hh772328(v=vs.85)
-        // we only ever check for its existence, so we can ignore its actual type
-        MSStream?: unknown;
-
         mxContentMessages: ContentMessages;
         mxToastStore: ToastStore;
         mxDeviceListener: DeviceListener;
         mxCallStatusListener: CallStatusListener;
-        getRoomListStoreV3: () => RoomListStoreV3Class;
         mxPlatformPeg: PlatformPeg;
         mxIntegrationManagers: typeof IntegrationManagers;
         singletonModalManager: ModalManager;
-        mxSettingsStore: SettingsStore;
+        mxSettingsStore: typeof SettingsStore;
         mxUserActivity: UserActivity;
         mxModalWidgetStore: ModalWidgetStore;
         mxVoiceRecordingStore: VoiceRecordingStore;
@@ -100,7 +104,6 @@ declare global {
         mxUIStore: UIStore;
         mxSetupEncryptionStore?: SetupEncryptionStore;
         mxInitialCryptoStore?: InitialCryptoSetupStore;
-        mxRoomScrollStateStore?: RoomScrollStateStore;
         mxActiveWidgetStore?: ActiveWidgetStore;
         mxOnRecaptchaLoaded?: () => void;
         mxModuleLoader: ModuleLoader;
@@ -109,11 +112,6 @@ declare global {
 
         // electron-only
         electron?: Electron;
-        // opera-only
-        opera?: any;
-
-        // https://developer.mozilla.org/en-US/docs/Web/API/InstallTrigger
-        InstallTrigger: any;
     }
 
     interface Electron {
@@ -131,6 +129,8 @@ declare global {
         // Settings
         setSettingValue(settingName: string, value: any): Promise<void>;
         getSettingValue(settingName: string): Promise<any>;
+        // Logs
+        getMainProcessLogs(): Promise<string>;
         // X.509 hardware key IPC
         x509?: X509Api;
     }
@@ -192,9 +192,4 @@ declare global {
               ) => string;
               isReady: () => boolean;
           };
-
-    var mx_rage_logger: ConsoleLogger;
-    var mx_rage_initPromise: Promise<void>;
-    var mx_rage_initStoragePromise: Promise<void>;
-    var mx_rage_store: IndexedDBLogStore;
 }

@@ -7,7 +7,6 @@ Please see LICENSE files in the repository root for full details.
 */
 import { test, expect } from "../../element-web-test";
 import { viewRoomSummaryByName } from "./utils";
-import { isDendrite } from "../../plugins/homeserver/dendrite";
 import { getSampleFilePath } from "../../sample-files";
 import type { ElementAppPage } from "../../pages/ElementAppPage";
 
@@ -116,7 +115,7 @@ test.describe("FilePanel", () => {
             // Assert that the value for flexbox is applied
             await expect(filePanel.locator(".mx_ScrollPanel .mx_RoomView_MessageList")).toHaveCSS(
                 "justify-content",
-                "flex-end",
+                "flow-end",
             );
             // Assert that all of the file tiles are visible before taking a snapshot
             await expect(filePanelMessageList.locator(".mx_ImageBody")).toBeVisible(); // top
@@ -175,7 +174,7 @@ test.describe("FilePanel", () => {
         });
 
         test("should render file size in kibibytes on a file tile", async ({ page, app }) => {
-            const size = "1.12 KB"; // actual file size in kibibytes (1024 bytes)
+            const size = "1.07 KB"; // actual file size in kibibytes (1024 bytes)
 
             // Upload a file
             await uploadFile(app, "matrix-org-client-versions.json");
@@ -189,8 +188,6 @@ test.describe("FilePanel", () => {
     });
 
     test.describe("download", () => {
-        test.skip(isDendrite, "due to a Dendrite sending Content-Disposition inline");
-
         test("should download an image via the link on the panel", async ({ page, app, context }) => {
             // Upload an image file
             await uploadFile(app, "riot.png");

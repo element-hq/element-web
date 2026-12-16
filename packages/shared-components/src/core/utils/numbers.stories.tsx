@@ -5,17 +5,16 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../.storybook/preview";
 import React from "react";
 import { Markdown } from "@storybook/addon-docs/blocks";
-
-import type { Meta } from "@storybook/react-vite";
 import clampDoc from "../../../typedoc/functions/clamp.md?raw";
 import defaultNumberDoc from "../../../typedoc/functions/defaultNumber.md?raw";
 import percentageOfDoc from "../../../typedoc/functions/percentageOf.md?raw";
 import percentageWithinDoc from "../../../typedoc/functions/percentageWithin.md?raw";
 import sumDoc from "../../../typedoc/functions/sum.md?raw";
 
-const meta = {
+const meta = preview.meta({
     title: "Core/Numbers",
     parameters: {
         docs: {
@@ -51,11 +50,9 @@ const meta = {
         },
     },
     tags: ["autodocs", "skip-test"],
-} satisfies Meta;
-
-export default meta;
+});
 
 // Docs-only story - renders nothing but triggers autodocs
-export const Docs = {
-    render: () => null,
-};
+export const Docs = meta.story({
+    render: () => <></>,
+});

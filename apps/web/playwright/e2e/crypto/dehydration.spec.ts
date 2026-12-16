@@ -7,7 +7,6 @@ Please see LICENSE files in the repository root for full details.
 */
 
 import { test, expect } from "../../element-web-test";
-import { isDendrite } from "../../plugins/homeserver/dendrite";
 import {
     autoJoin,
     createBot,
@@ -33,8 +32,6 @@ test.use({
 });
 
 test.describe("Dehydration", () => {
-    test.skip(isDendrite, "does not yet support dehydration v2");
-
     test("Verify device and reset creates dehydrated device", async ({ page, user, credentials, app }, workerInfo) => {
         // Verify the device by resetting the identity key, and then set up recovery (which will create SSSS, and dehydrated device)
 
@@ -62,7 +59,7 @@ test.describe("Dehydration", () => {
         await expect(sessionsTab.getByText("Dehydrated device")).not.toBeVisible();
     });
 
-    test("'Get recovery key' creates dehydrated device", async ({ app, credentials, page }) => {
+    test("'Create recovery key' creates dehydrated device", async ({ app, credentials, page }) => {
         await logIntoElement(page, credentials);
         await enableKeyBackup(app);
         await expectDehydratedDeviceEnabled(app);
@@ -116,6 +113,11 @@ test.describe("Dehydration", () => {
         const settingsDialogLocator = await app.settings.openUserSettings("Encryption");
         await settingsDialogLocator.getByRole("button", { name: "Reset digital identity" }).click();
         await settingsDialogLocator.getByRole("button", { name: "Continue" }).click();
+
+        // Enter the password. The dehydrated device may only be dropped once
+        // the reset has been authorised.
+        await page.getByPlaceholder("Password").fill(credentials.password!);
+        await page.getByRole("button", { name: "Continue" }).click();
 
         await expectDehydratedDeviceDisabled(app);
     });

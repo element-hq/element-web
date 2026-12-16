@@ -11,7 +11,7 @@ import {
 } from "@element-hq/element-web-playwright-common/lib/testcontainers/index.js";
 
 const DOCKER_IMAGE =
-    "ghcr.io/element-hq/matrix-authentication-service:main@sha256:0d661ce67c64505c3004026c2a14fba79b37ed85e7034e75b3944de5a15c4262";
+    "ghcr.io/element-hq/matrix-authentication-service:main@sha256:a529c223a3c34271f6b7d7aca86b31008134a436bcc78f346d81ca3ca7c57da9";
 
 /**
  * MatrixAuthenticationServiceContainer which freezes the docker digest to

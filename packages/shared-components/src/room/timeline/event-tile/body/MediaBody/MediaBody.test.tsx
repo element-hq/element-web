@@ -5,18 +5,15 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
-import { composeStories } from "@storybook/react-vite";
 import { render } from "@test-utils";
 import React from "react";
 import { describe, it, expect } from "vitest";
 
-import * as stories from "./MediaBody.stories";
-
-const { Default } = composeStories(stories);
+import { Default } from "./MediaBody.stories";
 
 describe("MediaBody", () => {
     it("renders the media body", () => {
-        const { container } = render(<Default />);
+        const { container } = render(<Default.Component />);
         expect(container).toMatchSnapshot();
     });
 });

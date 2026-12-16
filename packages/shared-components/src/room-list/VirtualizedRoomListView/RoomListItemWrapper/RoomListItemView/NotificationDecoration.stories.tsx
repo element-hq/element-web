@@ -5,9 +5,9 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../../../.storybook/preview";
 import React from "react";
 
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { NotificationDecoration, type NotificationDecorationProps } from "./NotificationDecoration";
 
 const defaultProps: NotificationDecorationProps = {
@@ -22,13 +22,18 @@ const defaultProps: NotificationDecorationProps = {
     muted: false,
 };
 
-const meta = {
+const meta = preview.meta({
     title: "Room List/NotificationDecoration",
     component: NotificationDecoration,
     tags: ["autodocs"],
     decorators: [
         (Story) => (
-            <div style={{ padding: "16px", backgroundColor: "var(--cpd-color-bg-canvas-default)" }}>
+            <div
+                style={{
+                    padding: "16px",
+                    backgroundColor: "var(--cpd-color-bg-canvas-default)",
+                }}
+            >
                 <Story />
             </div>
         ),
@@ -40,87 +45,83 @@ const meta = {
             url: "https://www.figma.com/design/vlmt46QDdE4dgXDiyBJXqp/ER-33-Left-Panel?node-id=101-13062",
         },
     },
-} satisfies Meta<typeof NotificationDecoration>;
+});
+export const NoNotification = meta.story();
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const NoNotification: Story = {};
-
-export const UnsentMessage: Story = {
+export const UnsentMessage = meta.story({
     args: {
         hasAnyNotificationOrActivity: true,
         isUnsentMessage: true,
     },
-};
+});
 
-export const VideoCall: Story = {
+export const VideoCall = meta.story({
     args: {
         hasAnyNotificationOrActivity: true,
         callType: "video",
     },
-};
+});
 
-export const VoiceCall: Story = {
+export const VoiceCall = meta.story({
     args: {
         hasAnyNotificationOrActivity: true,
         callType: "voice",
     },
-};
+});
 
-export const Invited: Story = {
+export const Invited = meta.story({
     args: {
         hasAnyNotificationOrActivity: true,
         invited: true,
     },
-};
+});
 
-export const Mention: Story = {
+export const Mention = meta.story({
     args: {
         hasAnyNotificationOrActivity: true,
         isMention: true,
     },
-};
+});
 
-export const MentionWithCount: Story = {
+export const MentionWithCount = meta.story({
     args: {
         hasAnyNotificationOrActivity: true,
         isMention: true,
         count: 5,
     },
-};
+});
 
-export const NotificationWithCount: Story = {
+export const NotificationWithCount = meta.story({
     args: {
         hasAnyNotificationOrActivity: true,
         isNotification: true,
         count: 3,
     },
-};
+});
 
-export const ActivityIndicator: Story = {
+export const ActivityIndicator = meta.story({
     args: {
         hasAnyNotificationOrActivity: true,
         isActivityNotification: true,
     },
-};
+});
 
-export const Muted: Story = {
+export const Muted = meta.story({
     args: {
         muted: true,
     },
-};
+});
 
-export const MutedWithoutActivity: Story = {
+export const MutedWithoutActivity = meta.story({
     args: {
         hasAnyNotificationOrActivity: false,
         muted: true,
     },
-};
+});
 
-export const VideoCallWithoutActivity: Story = {
+export const VideoCallWithoutActivity = meta.story({
     args: {
         hasAnyNotificationOrActivity: false,
         callType: "video",
     },
-};
+});

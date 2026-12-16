@@ -8,8 +8,9 @@
 // @vitest-environment happy-dom
 
 import { describe, it, expect, vi, beforeEach, afterEach, type Mock } from "vitest";
+import { createElement, type ComponentType, Suspense } from "react";
 import { type MatrixClient, type Room } from "matrix-js-sdk/src/matrix";
-import { act, renderHook, waitFor } from "test-utils-rtl";
+import { act, render as renderComponent, renderHook, screen, waitFor } from "test-utils-rtl";
 import { mkStubRoom, stubClient, withClientContextRenderOptions } from "test-utils";
 
 import { useRoomSummaryCardViewModel } from "./RoomSummaryCardViewModel";
@@ -19,7 +20,6 @@ import RightPanelStore from "../../../stores/right-panel/RightPanelStore";
 import { RightPanelPhases } from "../../../stores/right-panel/RightPanelStorePhases";
 import Modal from "../../../Modal";
 import { ShareDialog } from "../../views/dialogs/ShareDialog";
-import ExportDialog from "../../views/dialogs/ExportDialog";
 import { PollHistoryDialog } from "../../views/dialogs/PollHistoryDialog";
 import { ReportRoomDialog } from "../../views/dialogs/ReportRoomDialog";
 import { inviteToRoom } from "../../../utils/room/inviteToRoom";
@@ -29,6 +29,10 @@ import * as getTagsForRoomUtils from "../../../utils/room/getTagsForRoom";
 
 vi.mock("../../../utils/room/inviteToRoom", () => ({
     inviteToRoom: vi.fn(),
+}));
+
+vi.mock("../../views/dialogs/ExportDialog", () => ({
+    default: () => "ExportDialog",
 }));
 
 describe("useRoomSummaryCardViewModel", () => {
@@ -64,7 +68,8 @@ describe("useRoomSummaryCardViewModel", () => {
         const { result } = render();
 
         expect(result.current.isDirectMessage).toBe(false);
-        expect(result.current.isRoomEncrypted).toBe(false);
+        // null while the async encryption check is pending, so no badge is shown
+        expect(result.current.isRoomEncrypted).toBeNull();
         expect(result.current.isVideoRoom).toBe(false);
         expect(result.current.isFavorite).toBe(false);
         expect(result.current.pinCount).toBe(0);
@@ -160,7 +165,15 @@ describe("useRoomSummaryCardViewModel", () => {
             await act(async () => {
                 await result.current.onRoomExportClick();
             });
-            expect(createDialogSpy).toHaveBeenCalledWith(ExportDialog, { room });
+            expect(createDialogSpy).toHaveBeenCalledWith(
+                expect.objectContaining({ $$typeof: Symbol.for("react.lazy") }),
+                { room },
+            );
+
+            // The lazy component loads the dialog when rendered
+            const LazyExportDialog: ComponentType = createDialogSpy.mock.calls[0][0];
+            renderComponent(createElement(Suspense, null, createElement(LazyExportDialog)));
+            await expect(screen.findByText("ExportDialog")).resolves.toBeInTheDocument();
         });
 
         it("should handle room poll history click", async () => {

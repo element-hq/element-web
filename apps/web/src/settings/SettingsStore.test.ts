@@ -37,7 +37,7 @@ const SETTING_NAME_WITH_CONFIG_OVERRIDE = "feature_msc3531_hide_messages_pending
 describe("SettingsStore", () => {
     let platformSettings: Record<string, any>;
 
-    beforeAll(() => {
+    beforeAll(async () => {
         vi.clearAllMocks();
         platformSettings = {};
         mockPlatformPeg({
@@ -52,9 +52,9 @@ describe("SettingsStore", () => {
             reload: vi.fn(),
         } as unknown as BasePlatform);
 
-        TEST_DATA.forEach((d) => {
-            SettingsStore.setValue(d.name, null, d.level, d.value);
-        });
+        for (const d of TEST_DATA) {
+            await SettingsStore.setValue(d.name, null, d.level, d.value);
+        }
     });
 
     beforeEach(() => {
@@ -170,6 +170,48 @@ describe("SettingsStore", () => {
         });
     });
 
+    describe("urlPreviewsEnabled", () => {
+        let client: MatrixClient;
+
+        beforeEach(() => {
+            client = stubClient();
+            MatrixClientBackedController.matrixClient = client;
+        });
+
+        afterEach(() => {
+            vi.restoreAllMocks();
+        });
+
+        it.each([
+            ["no capability is advertised", {}, undefined],
+            ["the stable capability is enabled", { "m.preview_url": { enabled: true } }, undefined],
+            ["the unstable capability is enabled", { "io.element.msc4452.preview_url": { enabled: true } }, undefined],
+            [
+                "the stable capability is disabled",
+                { "m.preview_url": { enabled: false } },
+                "Disabled by your account provider",
+            ],
+            [
+                "the unstable capability is disabled",
+                { "io.element.msc4452.preview_url": { enabled: false } },
+                "Disabled by your account provider",
+            ],
+            [
+                "the stable capability is enabled and the unstable capability is disabled",
+                { "m.preview_url": { enabled: true }, "io.element.msc4452.preview_url": { enabled: false } },
+                undefined,
+            ],
+            [
+                "the stable capability is disabled and the unstable capability is enabled",
+                { "m.preview_url": { enabled: false }, "io.element.msc4452.preview_url": { enabled: true } },
+                "Disabled by your account provider",
+            ],
+        ])("has the expected disabled message when %s", (_desc, caps, expected) => {
+            vi.mocked(client.getCachedCapabilities).mockReturnValue(caps);
+            expect(SettingsStore.disabledMessage("urlPreviewsEnabled")).toEqual(expected);
+        });
+    });
+
     describe("exportForRageshake", () => {
         it("should not export settings marked as non-exportable", async () => {
             await SettingsStore.setValue("userTimezone", null, SettingLevel.DEVICE, "Europe/London");
@@ -249,6 +291,54 @@ describe("SettingsStore", () => {
                 client.emit(ClientEvent.Sync, SyncState.Prepared, null);
                 expect(client.setAccountData).not.toHaveBeenCalled();
             });
+        });
+    });
+
+    describe("registerModuleSettings", () => {
+        it("should return the default value of a registered setting", () => {
+            SettingsStore.registerModuleSettings({
+                "module.test.withDefault": { default: true, supportedLevels: [SettingLevel.DEVICE] },
+            });
+            expect(SettingsStore.getValue("module.test.withDefault" as SettingKey)).toBe(true);
+            expect(SettingsStore.getValue("module.test.withDefault" as SettingKey, null, true)).toBeNull();
+        });
+
+        it.each(["language", "module.noSettingName", "module..emptyModuleName", "module.emptySettingName."])(
+            "should reject the badly formed name %s",
+            (settingName) => {
+                expect(() =>
+                    SettingsStore.registerModuleSettings({
+                        [settingName]: { default: "xx", supportedLevels: [SettingLevel.DEVICE] },
+                    }),
+                ).toThrow(`Module setting "${settingName}" must be named "module.<module name>.<setting name>"`);
+            },
+        );
+
+        it("should not register anything when a name is badly formed", () => {
+            expect(() =>
+                SettingsStore.registerModuleSettings({
+                    "module.test.valid": { default: "valid", supportedLevels: [SettingLevel.DEVICE] },
+                    "language": { default: "xx", supportedLevels: [SettingLevel.DEVICE] },
+                }),
+            ).toThrow();
+            expect(SettingsStore.getValue("language")).not.toBe("xx");
+            // The valid name wasn't registered either, so it can still be registered.
+            expect(() =>
+                SettingsStore.registerModuleSettings({
+                    "module.test.valid": { default: "valid", supportedLevels: [SettingLevel.DEVICE] },
+                }),
+            ).not.toThrow();
+        });
+
+        it("should reject settings that are already registered", () => {
+            SettingsStore.registerModuleSettings({
+                "module.test.duplicate": { default: 1, supportedLevels: [SettingLevel.DEVICE] },
+            });
+            expect(() =>
+                SettingsStore.registerModuleSettings({
+                    "module.test.duplicate": { default: 2, supportedLevels: [SettingLevel.DEVICE] },
+                }),
+            ).toThrow('Setting "module.test.duplicate" is already registered');
         });
     });
 });

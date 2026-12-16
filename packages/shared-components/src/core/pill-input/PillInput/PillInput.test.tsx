@@ -7,23 +7,20 @@
 
 import { render, screen } from "@test-utils";
 import React from "react";
-import { composeStories } from "@storybook/react-vite";
 import userEvent from "@testing-library/user-event";
 import { describe, it, vi, expect } from "vitest";
 
-import * as stories from "./PillInput.stories";
+import { Default, NoChild } from "./PillInput.stories";
 import { PillInput } from "./PillInput";
-
-const { Default, NoChild } = composeStories(stories);
 
 describe("PillInput", () => {
     it("renders the pill input", () => {
-        const { container } = render(<Default />);
+        const { container } = render(<Default.Component />);
         expect(container).toMatchSnapshot();
     });
 
     it("renders only the input without children", () => {
-        const { container } = render(<NoChild />);
+        const { container } = render(<NoChild.Component />);
         expect(container).toMatchSnapshot();
     });
 

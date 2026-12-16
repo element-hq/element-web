@@ -49,13 +49,13 @@ import {
 import { EventPreviewViewModel, type EventPreviewViewModelProps } from "./EventPreviewViewModel";
 import { getEventTileReplyChainState } from "./EventTileReplyChainState";
 import { getEventDisplayInfo } from "../../../../utils/EventRenderingUtils";
-import { haveRendererForEvent } from "../../../../events/EventTileFactory";
 import {
     ThreadListActionBarViewModel,
     type ThreadListActionBarViewModelProps,
 } from "../../ThreadListActionBarViewModel";
 import { EventTileActionBarViewModel, type EventTileActionBarViewModelProps } from "../../EventTileActionBarViewModel";
 import { ReactionsRowViewModel, type ReactionsRowViewModelProps } from "./reactions/ReactionsRowViewModel";
+import { type MultiSelect } from "../../../../models/MultiSelect";
 
 /** Event-level inputs for deriving the EventTile snapshot. */
 export interface EventTileEventInput {
@@ -133,8 +133,18 @@ export interface EventTileDisplayInput {
     isContextual?: boolean;
 }
 
+/** Selection state of a tile while its timeline is selecting events. */
+export interface EventTileMultiSelectState {
+    /** Whether the event can be selected for the current action. */
+    selectable: boolean;
+    /** Whether the event is selected. */
+    selected: boolean;
+}
+
 /** Event display inputs after renderer and event display information has been normalized. */
 export interface EventTileDerivedDisplayInput extends EventTileDisplayInput {
+    /** Selection state while the timeline is selecting events; undefined when it isn't. */
+    multiSelect?: EventTileMultiSelectState;
     isBubbleMessage: boolean;
     isLeftAlignedBubbleMessage: boolean;
     isAlignedBetweenBubbles: boolean;
@@ -232,6 +242,8 @@ export interface EventTileViewModelDependencies {
     showHiddenEvents: boolean;
     /** Whether the event is hidden by the current tile context. */
     hideEvent?: boolean;
+    /** The timeline's selection, if the timeline can select events. */
+    multiSelect?: MultiSelect;
 }
 
 /** Event-level state derived for the EventTile snapshot. */
@@ -387,20 +399,32 @@ export class EventTileViewModel extends BaseViewModel<EventTileViewModelRenderSt
     private eventPreviewViewModel?: EventPreviewViewModel;
     private actionBarViewModel?: EventTileActionBarViewModel;
     private reactionsRowViewModel?: ReactionsRowViewModel;
+    /** The live objects from the latest render, for actions that act on them. */
+    private dependencies: EventTileViewModelDependencies;
 
     public constructor(dependencies: EventTileViewModelDependencies, props: EventTileViewModelProps) {
         const normalizedProps = EventTileViewModel.normalizeDependencies(dependencies, props);
         const initialRenderState = EventTileViewModel.createRenderState(normalizedProps);
 
         super(normalizedProps, initialRenderState);
+        this.dependencies = dependencies;
     }
 
     /** Updates dependencies and root inputs together, emitting one consistent render state. */
     public setInputs(dependencies: EventTileViewModelDependencies, props: EventTileViewModelProps): void {
         const normalizedProps = EventTileViewModel.normalizeDependencies(dependencies, props);
+        this.dependencies = dependencies;
         this.props = normalizedProps;
         this.snapshot.set(EventTileViewModel.createRenderState(normalizedProps));
     }
+
+    /**
+     * Select the event if it isn't selected, otherwise deselect it.
+     * If this event is not selectable, nothing happens.
+     */
+    public toggleSelection = (): void => {
+        this.dependencies.multiSelect?.toggle(this.dependencies.mxEvent);
+    };
 
     public override dispose(): void {
         this.messageTimestampViewModel?.dispose();
@@ -547,7 +571,7 @@ export class EventTileViewModel extends BaseViewModel<EventTileViewModelRenderSt
         const replyChainState = getEventTileReplyChainState({
             mxEvent,
             // Replacement events have a fallback tile but must not show their own reply chain
-            hasRenderer: haveRendererForEvent(mxEvent, dependencies.matrixClient, dependencies.showHiddenEvents),
+            hasRenderer: displayInfo.hasRendererForReplyChain,
         });
 
         return {
@@ -572,12 +596,27 @@ export class EventTileViewModel extends BaseViewModel<EventTileViewModelRenderSt
             display: {
                 ...props.display,
                 ...displayInfo,
+                multiSelect: EventTileViewModel.getMultiSelectState(dependencies, props.event.forExport),
             },
             sender: {
                 ...props.sender,
                 senderId: mxEvent.getSender() ?? undefined,
                 isEmote: mxEvent.getContent().msgtype === MsgType.Emote,
+                hideSender: displayInfo.hideSender || props.sender.hideSender,
             },
+        };
+    }
+
+    /** Whether the event can be selected and is selected, while its timeline is selecting events. */
+    private static getMultiSelectState(
+        { multiSelect, mxEvent }: EventTileViewModelDependencies,
+        forExport: boolean | undefined,
+    ): EventTileMultiSelectState | undefined {
+        if (!multiSelect?.isActive || forExport) return undefined;
+        const eventId = mxEvent.getId();
+        return {
+            selectable: multiSelect.isSelectable(mxEvent),
+            selected: !!eventId && multiSelect.isSelected(eventId),
         };
     }
 
@@ -669,6 +708,11 @@ export class EventTileViewModel extends BaseViewModel<EventTileViewModelRenderSt
                 eventId: event.eventId,
                 shape: props.shape ?? EventTileViewModel.toEventTileViewShape(display.timelineRenderingType),
                 state: rootState,
+                selection: display.multiSelect && {
+                    ...display.multiSelect,
+                    // The checkbox rendered by the view is centered for media and location tiles.
+                    centered: display.isProbablyMedia || event.msgtype === MsgType.Location,
+                },
             },
             line: lineState,
             sender: {

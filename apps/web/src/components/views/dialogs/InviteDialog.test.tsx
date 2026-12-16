@@ -120,7 +120,7 @@ describe("InviteDialog", () => {
         "[Invite:Recents] Excluding @alice:example.org from recents",
     );
 
-    beforeEach(() => {
+    beforeEach(async () => {
         mockClient = getMockClientWithEventEmitter({
             getCrypto: vi.fn().mockReturnValue({
                 getUserVerificationStatus: vi
@@ -136,6 +136,7 @@ describe("InviteDialog", () => {
             getRooms: vi.fn(),
             getAccountData: vi.fn(),
             getPushActionsForEvent: vi.fn(),
+            baseUrl: "https://server",
             mxcUrlToHttp: vi.fn().mockReturnValue(""),
             isRoomEncrypted: vi.fn().mockReturnValue(false),
             getProfileInfo: vi.fn().mockImplementation(async (userId: string) => {
@@ -168,7 +169,7 @@ describe("InviteDialog", () => {
         vi.spyOn(MatrixClientPeg, "safeGet").mockReturnValue(mockClient);
 
         room = new Room(roomId, mockClient, mockClient.getSafeUserId());
-        room.addLiveEvents(
+        await room.addLiveEvents(
             [
                 mkMessage({
                     msg: "Hello",

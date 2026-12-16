@@ -20,7 +20,7 @@ import {
 } from "matrix-js-sdk/src/matrix";
 import { type ImageInfo } from "matrix-js-sdk/src/types";
 import encrypt, { type IEncryptedFile } from "matrix-encrypt-attachment";
-import { createTestClient, flushPromises, mkEvent } from "test-utils";
+import { createTestClient, mkEvent } from "test-utils";
 
 import ContentMessages, { UploadCanceledError, uploadFile } from "./ContentMessages";
 import { clearUploadedMediaCache, queryUploadedMediaCache } from "./utils/UploadedMediaCache";
@@ -31,6 +31,10 @@ import ErrorDialog from "./components/views/dialogs/ErrorDialog";
 import UploadConfirmDialog from "./components/views/dialogs/UploadConfirmDialog";
 import { _t } from "./languageHandler";
 import { PosthogAnalytics } from "./PosthogAnalytics";
+import SettingsStore from "./settings/SettingsStore";
+import { SettingLevel } from "./settings/SettingLevel";
+import { stripFileMetadata } from "./utils/media/stripFileMetadata";
+import { MetadataStripError } from "./utils/media/MetadataStripError";
 
 vi.mock("matrix-encrypt-attachment", () => ({ default: { encryptAttachment: vi.fn().mockResolvedValue({}) } }));
 
@@ -44,6 +48,12 @@ vi.mock("./BlurhashEncoder", () => ({
 
 vi.mock("./utils/local-room", () => ({
     doMaybeLocalRoomAction: vi.fn(),
+}));
+
+vi.mock("./utils/media/stripFileMetadata", async (importOriginal) => ({
+    ...(await importOriginal()),
+    // Most tests send placeholder files which are not valid media, so pass them through unchanged.
+    stripFileMetadata: vi.fn(async (file: File) => file),
 }));
 
 const createElement = document.createElement.bind(document);
@@ -276,7 +286,8 @@ describe("ContentMessages", () => {
 
             expect(upload.loaded).toBe(0);
             expect(upload.total).toBe(file.size);
-            await flushPromises();
+            // The file is read into memory before it is uploaded.
+            await vi.waitFor(() => expect(client.uploadContent).toHaveBeenCalled());
             const { progressHandler } = vi.mocked(client.uploadContent).mock.calls[0][1]!;
             progressHandler!({ loaded: 123, total: 1234 });
             expect(upload.loaded).toBe(123);
@@ -331,6 +342,79 @@ describe("ContentMessages", () => {
         });
     });
 
+    describe("sendContentToRoom metadata", () => {
+        const roomId = "!roomId:server";
+        const file = new File(["text with metadata"], "notes.txt", { type: "text/plain" });
+        const strippedFile = new File(["text"], "notes.txt", { type: "text/plain" });
+
+        // What is uploaded is an in-memory copy of the file, so compare its contents and name.
+        async function expectUploaded(expected: File): Promise<void> {
+            const [uploaded, opts] = vi.mocked(client.uploadContent).mock.calls[0];
+            await expect((uploaded as Blob).text()).resolves.toBe(await expected.text());
+            expect(opts).toEqual(expect.objectContaining({ name: expected.name }));
+        }
+
+        beforeEach(() => {
+            vi.mocked(doMaybeLocalRoomAction).mockImplementation(
+                <T>(roomId: string, fn: (actualRoomId: string) => Promise<T>) => fn(roomId),
+            );
+            vi.mocked(client.uploadContent).mockResolvedValue({ content_uri: "mxc://server/file" });
+        });
+
+        afterEach(async () => {
+            vi.restoreAllMocks();
+            vi.mocked(stripFileMetadata).mockReset();
+            await SettingsStore.setValue("feature_strip_upload_metadata", null, SettingLevel.DEVICE, null);
+        });
+
+        it("removes metadata before uploading when the labs feature is enabled", async () => {
+            await SettingsStore.setValue("feature_strip_upload_metadata", null, SettingLevel.DEVICE, true);
+            vi.mocked(stripFileMetadata).mockResolvedValue(strippedFile);
+
+            await contentMessages.sendContentToRoom(file, roomId, undefined, client, undefined);
+
+            expect(stripFileMetadata).toHaveBeenCalledWith(file);
+            await expectUploaded(strippedFile);
+            expect(client.sendMessage).toHaveBeenCalledWith(
+                roomId,
+                null,
+                expect.objectContaining({ info: expect.objectContaining({ size: strippedFile.size }) }),
+            );
+        });
+
+        it("uploads the original file when asked not to remove metadata", async () => {
+            await contentMessages.sendContentToRoom(file, roomId, undefined, client, undefined, undefined, false);
+
+            expect(stripFileMetadata).not.toHaveBeenCalled();
+            await expectUploaded(file);
+        });
+
+        it("does not remove metadata when the labs feature is disabled", async () => {
+            await contentMessages.sendContentToRoom(file, roomId, undefined, client, undefined);
+
+            expect(stripFileMetadata).not.toHaveBeenCalled();
+        });
+
+        it("does not send the file if its metadata can't be removed", async () => {
+            vi.mocked(stripFileMetadata).mockRejectedValue(new MetadataStripError("Not a JPEG"));
+            const dialogSpy = vi.spyOn(Modal, "createDialog");
+
+            await contentMessages.sendContentToRoom(file, roomId, undefined, client, undefined, undefined, true);
+
+            expect(client.uploadContent).not.toHaveBeenCalled();
+            expect(client.sendMessage).not.toHaveBeenCalled();
+            expect(dialogSpy).toHaveBeenCalledWith(
+                ErrorDialog,
+                expect.objectContaining({
+                    description: _t("upload_failed_metadata", {
+                        fileName: "notes.txt",
+                        option: _t("upload_file|strip_metadata"),
+                    }),
+                }),
+            );
+        });
+    });
+
     describe("getCurrentUploads", () => {
         const file1 = new File([], "file1");
         const file2 = new File([], "file2");
@@ -379,7 +463,8 @@ describe("ContentMessages", () => {
             vi.mocked(client.uploadContent).mockReturnValue(deferred.promise);
             const file1 = new File([], "file1");
             const prom = contentMessages.sendContentToRoom(file1, roomId, undefined, client, undefined);
-            await flushPromises();
+            // The file is read into memory before it is uploaded.
+            await vi.waitFor(() => expect(client.uploadContent).toHaveBeenCalled());
             const { abortController } = vi.mocked(client.uploadContent).mock.calls[0][1]!;
             expect(abortController!.signal.aborted).toBeFalsy();
             const [upload] = contentMessages.getCurrentUploads();
@@ -409,7 +494,10 @@ describe("uploadFile", () => {
         expect(res.url).toBe("mxc://server/file");
         expect(res.file).toBeFalsy();
         expect(encrypt.encryptAttachment).not.toHaveBeenCalled();
-        expect(client.uploadContent).toHaveBeenCalledWith(file, expect.objectContaining({ progressHandler }));
+        expect(client.uploadContent).toHaveBeenCalledWith(
+            expect.any(Blob),
+            expect.objectContaining({ progressHandler }),
+        );
     });
 
     it("should encrypt the file if the room is encrypted", async () => {
@@ -449,7 +537,35 @@ describe("uploadFile", () => {
 
         await uploadFile(client, "!roomId:server", file);
 
-        expect(queryUploadedMediaCache("mxc://server/plain")).toBe(file);
+        await expect(queryUploadedMediaCache("mxc://server/plain")!.text()).resolves.toBe("hello");
+    });
+
+    it("should upload and keep an in-memory copy of a file rather than the file on disk", async () => {
+        clearUploadedMediaCache();
+        vi.mocked(client.uploadContent).mockResolvedValue({ content_uri: "mxc://server/plain" });
+        const file = new File(["hello"], "image.png", { type: "image/png" });
+
+        await uploadFile(client, "!roomId:server", file);
+
+        const [uploaded, opts] = vi.mocked(client.uploadContent).mock.calls[0];
+        expect(uploaded).not.toBe(file);
+        expect(uploaded).toBeInstanceOf(Blob);
+        expect((uploaded as Blob).type).toBe("image/png");
+        await expect((uploaded as Blob).text()).resolves.toBe("hello");
+        expect(opts).toEqual(expect.objectContaining({ name: "image.png" }));
+        expect(queryUploadedMediaCache("mxc://server/plain")).toBe(uploaded);
+    });
+
+    it("should upload a file too big to cache as it is, without keeping it", async () => {
+        clearUploadedMediaCache();
+        vi.mocked(client.uploadContent).mockResolvedValue({ content_uri: "mxc://server/huge" });
+        const file = new File(["hello"], "huge.png", { type: "image/png" });
+        Object.defineProperty(file, "size", { value: 65 * 1024 * 1024 });
+
+        await uploadFile(client, "!roomId:server", file);
+
+        expect(client.uploadContent).toHaveBeenCalledWith(file, expect.anything());
+        expect(queryUploadedMediaCache("mxc://server/huge")).toBeUndefined();
     });
 
     it("should keep the plaintext of an encrypted upload rather than the ciphertext", async () => {
@@ -460,11 +576,14 @@ describe("uploadFile", () => {
             data: new ArrayBuffer(123),
             info: {} as IEncryptedFile,
         });
-        const file = new Blob(["hello"]);
+        const file = new Blob(["hello"], { type: "image/png" });
 
         await uploadFile(client, "!roomId:server", file);
 
-        expect(queryUploadedMediaCache("mxc://server/encrypted")).toBe(file);
+        const cached = queryUploadedMediaCache("mxc://server/encrypted")!;
+        expect(cached).not.toBe(file);
+        expect(cached.type).toBe("image/png");
+        await expect(cached.text()).resolves.toBe("hello");
     });
 
     it("should throw UploadCanceledError upon aborting the upload", async () => {
@@ -558,5 +677,71 @@ describe("sendContentListToRoom analytics", () => {
             }),
         );
         expect(contentMessages.sendContentToRoom).not.toHaveBeenCalled();
+    });
+});
+
+describe("sendContentListToRoom metadata choice", () => {
+    const roomId = "!roomId:server";
+    let client: MatrixClient;
+    let contentMessages: ContentMessages;
+
+    /** Answers each upload dialog in turn with the given results. */
+    function answerDialogs(...results: [boolean, boolean, boolean | undefined][]): void {
+        vi.spyOn(Modal, "createDialog").mockImplementation((component: unknown) => {
+            if (component === UploadConfirmDialog) {
+                return { finished: Promise.resolve(results.shift()) } as any;
+            }
+            return { finished: new Promise(() => {}), close: vi.fn() } as any;
+        });
+    }
+
+    function stripMetadataArguments(): unknown[] {
+        return vi.mocked(contentMessages.sendContentToRoom).mock.calls.map((call) => call[6]);
+    }
+
+    beforeEach(() => {
+        client = createTestClient();
+        vi.mocked(client.getMediaConfig).mockResolvedValue({});
+        vi.mocked(doMaybeLocalRoomAction).mockImplementation(
+            <T>(roomId: string, fn: (actualRoomId: string) => Promise<T>) => fn(roomId),
+        );
+        contentMessages = new ContentMessages();
+        vi.spyOn(contentMessages, "sendContentToRoom").mockResolvedValue(undefined);
+        vi.spyOn(PosthogAnalytics.instance, "trackEvent").mockImplementation(() => {});
+    });
+
+    afterEach(async () => {
+        vi.restoreAllMocks();
+        await SettingsStore.setValue("feature_strip_upload_metadata", null, SettingLevel.DEVICE, null);
+    });
+
+    const files = (): File[] => [
+        new File(["a"], "a.jpg", { type: "image/jpeg" }),
+        new File(["b"], "b.jpg", { type: "image/jpeg" }),
+    ];
+
+    it("passes the choice made for each file", async () => {
+        answerDialogs([true, false, false], [true, false, true]);
+        await contentMessages.sendContentListToRoom(files(), roomId, undefined, undefined, client);
+        expect(stripMetadataArguments()).toEqual([false, true]);
+    });
+
+    it("applies the last choice to files sent with Upload all", async () => {
+        answerDialogs([true, true, false]);
+        await contentMessages.sendContentListToRoom(files(), roomId, undefined, undefined, client);
+        expect(stripMetadataArguments()).toEqual([false, false]);
+    });
+
+    it("does not remove metadata when the dialog offers no choice and the labs feature is disabled", async () => {
+        answerDialogs([true, false, undefined], [true, false, undefined]);
+        await contentMessages.sendContentListToRoom(files(), roomId, undefined, undefined, client);
+        expect(stripMetadataArguments()).toEqual([false, false]);
+    });
+
+    it("removes metadata when the dialog offers no choice and the labs feature is enabled", async () => {
+        await SettingsStore.setValue("feature_strip_upload_metadata", null, SettingLevel.DEVICE, true);
+        answerDialogs([true, false, undefined], [true, false, undefined]);
+        await contentMessages.sendContentListToRoom(files(), roomId, undefined, undefined, client);
+        expect(stripMetadataArguments()).toEqual([true, true]);
     });
 });

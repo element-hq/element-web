@@ -5,14 +5,13 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
-import React, { memo, type JSX } from "react";
+import React, { memo, useCallback, useMemo, useState, type JSX } from "react";
 import { type Room } from "matrix-js-sdk/src/matrix";
 import PublicIcon from "@vector-im/compound-design-tokens/assets/web/icons/public";
 import VideoIcon from "@vector-im/compound-design-tokens/assets/web/icons/video-call-solid";
 import ArrowDownIcon from "@vector-im/compound-design-tokens/assets/web/icons/arrow-down";
 import OnlineOrUnavailableIcon from "@vector-im/compound-design-tokens/assets/web/icons/presence-solid-8x8";
 import OfflineIcon from "@vector-im/compound-design-tokens/assets/web/icons/presence-outline-8x8";
-import BusyIcon from "@vector-im/compound-design-tokens/assets/web/icons/presence-strikethrough-8x8";
 import classNames from "classnames";
 import { Tooltip } from "@vector-im/compound-web";
 import { Flex } from "@element-hq/web-shared-components";
@@ -37,6 +36,17 @@ export const DecoratedRoomAvatarView = memo(function DecoratedRoomAvatarView({
     room,
 }: DecoratedRoomAvatarViewProps): JSX.Element {
     const vm = useRoomAvatarViewModel(room);
+    // Mounted on demand because a room list holds hundreds of rows, and a mounted tooltip costs a
+    // subtree, a portal and a Floating-UI context each. The icons carry their own `aria-label`,
+    // so the accessible name survives unmounting.
+    const [pointerOver, setPointerOver] = useState(false);
+    const onMouseMove = useCallback(() => setPointerOver(true), []);
+    const onMouseLeave = useCallback(() => setPointerOver(false), []);
+    // Where the pointer cannot hover there is nothing to gate on, and Compound reveals the tooltip on
+    // a touch long press through a handler on its own anchor, so gating would leave the label
+    // unreachable.
+    const canHover = useMemo(() => window.matchMedia("(hover: hover)").matches, []);
+
     // No decoration, we just show the avatar
     if (!vm.badgeDecoration) return <RoomAvatar size="32px" room={room} />;
 
@@ -51,9 +61,15 @@ export const DecoratedRoomAvatarView = memo(function DecoratedRoomAvatarView({
             : "mx_RoomAvatarView_RoomAvatar_icon";
 
     return (
-        <Flex className="mx_RoomAvatarView">
+        <Flex
+            className="mx_RoomAvatarView"
+            // `mousemove` rather than `mouseenter`, which a list scrolling under a stationary cursor
+            // fires for every row it passes.
+            onMouseMove={onMouseMove}
+            onMouseLeave={onMouseLeave}
+        >
             <RoomAvatar className={classNames("mx_RoomAvatarView_RoomAvatar", maskClass)} size="32px" room={room} />
-            {label ? <Tooltip label={label}>{icon}</Tooltip> : icon}
+            {label && (pointerOver || !canHover) ? <Tooltip label={label}>{icon}</Tooltip> : icon}
         </Flex>
     );
 });
@@ -86,16 +102,6 @@ function getPresenceDecoration(presence: Presence): JSX.Element {
         case Presence.Offline:
             return (
                 <OfflineIcon
-                    width="8px"
-                    height="8px"
-                    className="mx_RoomAvatarView_PresenceDecoration"
-                    color="var(--cpd-color-icon-tertiary)"
-                    aria-label={getPresenceLabel(presence)}
-                />
-            );
-        case Presence.Busy:
-            return (
-                <BusyIcon
                     width="8px"
                     height="8px"
                     className="mx_RoomAvatarView_PresenceDecoration"
@@ -171,7 +177,5 @@ function getPresenceLabel(presence: Presence): string {
             return _t("presence|away");
         case Presence.Offline:
             return _t("presence|offline");
-        case Presence.Busy:
-            return _t("presence|busy");
     }
 }

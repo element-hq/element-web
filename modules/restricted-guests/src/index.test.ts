@@ -6,9 +6,11 @@ Please see LICENSE files in the repository root for full details.
 */
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { type Api } from "@element-hq/element-web-module-api";
+import { type Api, UIComponent } from "@element-hq/element-web-module-api";
 
 import RestrictedGuestsModule from "./index";
+import { CONFIG_KEY } from "./config";
+import Translations from "./translations.json";
 
 const makeApi = (config: unknown, profile: { isGuest?: boolean; userId?: string } = {}): Api => {
     return {
@@ -16,7 +18,9 @@ const makeApi = (config: unknown, profile: { isGuest?: boolean; userId?: string 
             get: vi.fn((key?: string) => (key ? config : {})),
         },
         i18n: {
-            register: vi.fn(),
+            registerLanguage: vi.fn(),
+            namespaced: vi.fn().mockReturnThis(),
+            translate: vi.fn((key: string) => key),
         },
         profile: {
             value: profile,
@@ -24,6 +28,7 @@ const makeApi = (config: unknown, profile: { isGuest?: boolean; userId?: string 
         customComponents: {
             registerRoomPreviewBar: vi.fn(),
             registerLoginComponent: vi.fn(),
+            registerUserNameDecoration: vi.fn(),
         },
         customisations: {
             registerShouldShowComponent: vi.fn(),
@@ -46,7 +51,37 @@ describe("RestrictedGuestsModule", () => {
             const module = new RestrictedGuestsModule(api);
             await module.load();
 
-            expect(api.i18n.register).not.toHaveBeenCalled();
+            expect(api.i18n.registerLanguage).not.toHaveBeenCalled();
+        });
+
+        it("should register translations under the module's config key", async () => {
+            const api = makeApi(VALID_CONFIG);
+
+            const module = new RestrictedGuestsModule(api);
+            await module.load();
+
+            expect(api.i18n.namespaced).toHaveBeenCalledWith(CONFIG_KEY);
+            expect(api.i18n.registerLanguage).toHaveBeenCalledWith("en", Translations.en);
+            expect(api.i18n.registerLanguage).toHaveBeenCalledWith("de_DE", Translations.de_DE);
+        });
+    });
+
+    describe("user name decoration", () => {
+        it("should render the guest badge only for guests of the guest homeserver", async () => {
+            const api = makeApi({ ...VALID_CONFIG, guest_user_server_name: "guest.local" });
+            await new RestrictedGuestsModule(api).load();
+
+            const renderDecoration = vi.mocked(api.customComponents.registerUserNameDecoration).mock.calls[0][0];
+            expect(renderDecoration({ userId: "@guest-jim:guest.local" })).not.toBeNull();
+            expect(renderDecoration({ userId: "@guest-jim:other.server" })).toBeNull();
+            expect(renderDecoration({ userId: "@alice:guest.local" })).toBeNull();
+        });
+
+        it("should not register the guest badge without a guest server name", async () => {
+            const api = makeApi(VALID_CONFIG);
+            await new RestrictedGuestsModule(api).load();
+
+            expect(api.customComponents.registerUserNameDecoration).not.toHaveBeenCalled();
         });
     });
 
@@ -55,14 +90,14 @@ describe("RestrictedGuestsModule", () => {
             const module = new RestrictedGuestsModule(makeApi(null, { isGuest: true }));
             await module.load();
 
-            expect(module.shouldShowComponent("UIComponent.exploreRooms")).toBe(true);
+            expect(module.shouldShowComponent(UIComponent.ExploreRooms)).toBe(true);
         });
 
         it("should show all components to regular users", async () => {
             const module = new RestrictedGuestsModule(makeApi(VALID_CONFIG, { userId: "@alice:server" }));
             await module.load();
 
-            expect(module.shouldShowComponent("UIComponent.exploreRooms")).toBe(true);
+            expect(module.shouldShowComponent(UIComponent.ExploreRooms)).toBe(true);
         });
 
         it.each([
@@ -72,8 +107,11 @@ describe("RestrictedGuestsModule", () => {
             const module = new RestrictedGuestsModule(makeApi(VALID_CONFIG, profile));
             await module.load();
 
-            expect(module.shouldShowComponent("UIComponent.exploreRooms")).toBe(false);
-            expect(module.shouldShowComponent("UIComponent.filterContainer")).toBe(true);
+            expect(module.shouldShowComponent(UIComponent.ExploreRooms)).toBe(false);
+            expect(module.shouldShowComponent(UIComponent.ReleaseAnnouncements)).toBe(false);
+            expect(module.shouldShowComponent(UIComponent.FilterContainer)).toBe(false);
+            expect(module.shouldShowComponent(UIComponent.CreateDM)).toBe(false);
+            expect(module.shouldShowComponent(UIComponent.OnboardingToasts)).toBe(false);
         });
     });
 });

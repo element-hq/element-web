@@ -244,6 +244,19 @@ exports[`<RoomSummaryCard /> > has button to edit topic 1`] = `
               class="_ui"
             />
           </div>
+          <svg
+            aria-hidden="true"
+            class="_nav-hint"
+            fill="currentColor"
+            height="24"
+            viewBox="8 0 8 24"
+            width="8"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M8.7 17.3a.95.95 0 0 1-.275-.7q0-.425.275-.7l3.9-3.9-3.9-3.9a.95.95 0 0 1-.275-.7q0-.425.275-.7a.95.95 0 0 1 .7-.275q.425 0 .7.275l4.6 4.6q.15.15.213.325.062.175.062.375t-.062.375a.9.9 0 0 1-.213.325l-4.6 4.6a.95.95 0 0 1-.7.275.95.95 0 0 1-.7-.275"
+            />
+          </svg>
         </button>
         <button
           class="_item _interactive"
@@ -396,6 +409,11 @@ exports[`<RoomSummaryCard /> > has button to edit topic 1`] = `
           >
             Pinned messages
           </span>
+          <span
+            class="_typography _font-body-sm-regular"
+          >
+            0
+          </span>
           <svg
             aria-hidden="true"
             class="_nav-hint"
@@ -409,11 +427,6 @@ exports[`<RoomSummaryCard /> > has button to edit topic 1`] = `
               d="M8.7 17.3a.95.95 0 0 1-.275-.7q0-.425.275-.7l3.9-3.9-3.9-3.9a.95.95 0 0 1-.275-.7q0-.425.275-.7a.95.95 0 0 1 .7-.275q.425 0 .7.275l4.6 4.6q.15.15.213.325.062.175.062.375t-.062.375a.9.9 0 0 1-.213.325l-4.6 4.6a.95.95 0 0 1-.7.275.95.95 0 0 1-.7-.275"
             />
           </svg>
-          <span
-            class="_typography _font-body-sm-regular"
-          >
-            0
-          </span>
         </button>
         <button
           class="_item _interactive"
@@ -941,6 +954,19 @@ exports[`<RoomSummaryCard /> > renders the room summary 1`] = `
               class="_ui"
             />
           </div>
+          <svg
+            aria-hidden="true"
+            class="_nav-hint"
+            fill="currentColor"
+            height="24"
+            viewBox="8 0 8 24"
+            width="8"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M8.7 17.3a.95.95 0 0 1-.275-.7q0-.425.275-.7l3.9-3.9-3.9-3.9a.95.95 0 0 1-.275-.7q0-.425.275-.7a.95.95 0 0 1 .7-.275q.425 0 .7.275l4.6 4.6q.15.15.213.325.062.175.062.375t-.062.375a.9.9 0 0 1-.213.325l-4.6 4.6a.95.95 0 0 1-.7.275.95.95 0 0 1-.7-.275"
+            />
+          </svg>
         </button>
         <button
           class="_item _interactive"
@@ -1093,6 +1119,11 @@ exports[`<RoomSummaryCard /> > renders the room summary 1`] = `
           >
             Pinned messages
           </span>
+          <span
+            class="_typography _font-body-sm-regular"
+          >
+            0
+          </span>
           <svg
             aria-hidden="true"
             class="_nav-hint"
@@ -1106,11 +1137,6 @@ exports[`<RoomSummaryCard /> > renders the room summary 1`] = `
               d="M8.7 17.3a.95.95 0 0 1-.275-.7q0-.425.275-.7l3.9-3.9-3.9-3.9a.95.95 0 0 1-.275-.7q0-.425.275-.7a.95.95 0 0 1 .7-.275q.425 0 .7.275l4.6 4.6q.15.15.213.325.062.175.062.375t-.062.375a.9.9 0 0 1-.213.325l-4.6 4.6a.95.95 0 0 1-.7.275.95.95 0 0 1-.7-.275"
             />
           </svg>
-          <span
-            class="_typography _font-body-sm-regular"
-          >
-            0
-          </span>
         </button>
         <button
           class="_item _interactive"
@@ -1680,6 +1706,19 @@ exports[`<RoomSummaryCard /> > renders the room topic in the summary 1`] = `
               class="_ui"
             />
           </div>
+          <svg
+            aria-hidden="true"
+            class="_nav-hint"
+            fill="currentColor"
+            height="24"
+            viewBox="8 0 8 24"
+            width="8"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M8.7 17.3a.95.95 0 0 1-.275-.7q0-.425.275-.7l3.9-3.9-3.9-3.9a.95.95 0 0 1-.275-.7q0-.425.275-.7a.95.95 0 0 1 .7-.275q.425 0 .7.275l4.6 4.6q.15.15.213.325.062.175.062.375t-.062.375a.9.9 0 0 1-.213.325l-4.6 4.6a.95.95 0 0 1-.7.275.95.95 0 0 1-.7-.275"
+            />
+          </svg>
         </button>
         <button
           class="_item _interactive"
@@ -1832,6 +1871,11 @@ exports[`<RoomSummaryCard /> > renders the room topic in the summary 1`] = `
           >
             Pinned messages
           </span>
+          <span
+            class="_typography _font-body-sm-regular"
+          >
+            0
+          </span>
           <svg
             aria-hidden="true"
             class="_nav-hint"
@@ -1845,11 +1889,6 @@ exports[`<RoomSummaryCard /> > renders the room topic in the summary 1`] = `
               d="M8.7 17.3a.95.95 0 0 1-.275-.7q0-.425.275-.7l3.9-3.9-3.9-3.9a.95.95 0 0 1-.275-.7q0-.425.275-.7a.95.95 0 0 1 .7-.275q.425 0 .7.275l4.6 4.6q.15.15.213.325.062.175.062.375t-.062.375a.9.9 0 0 1-.213.325l-4.6 4.6a.95.95 0 0 1-.7.275.95.95 0 0 1-.7-.275"
             />
           </svg>
-          <span
-            class="_typography _font-body-sm-regular"
-          >
-            0
-          </span>
         </button>
         <button
           class="_item _interactive"

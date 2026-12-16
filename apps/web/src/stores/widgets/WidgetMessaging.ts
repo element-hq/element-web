@@ -189,7 +189,7 @@ export class WidgetMessaging extends TypedEventEmitter<WidgetMessagingEvent, Wid
     private kind: WidgetKind;
     private readonly virtual: boolean;
     private readonly themeWatcher = new ThemeWatcher();
-    private readUpToMap: { [roomId: string]: string } = {}; // room ID to event ID
+    private readUpToMap: { [roomIdOrThread: string]: string } = {}; // room ID (or room ID/thread root ID) to event ID
     // This promise will be called and needs to resolve before the widget will actually become sticky.
     private stickyPromise?: () => Promise<void>;
     // Holds events that should be fed to the widget once they finish decrypting
@@ -481,8 +481,8 @@ export class WidgetMessaging extends TypedEventEmitter<WidgetMessagingEvent, Wid
     }
 
     /**
-     * Stops the widget messaging for if it is started. Skips stopping if it is an active
-     * widget.
+     * Stops the widget messaging if it is started. Skips stopping if it is a persistent
+     * widget whose iframe is still in the document.
      * @param opts
      */
     public stop(opts = { forceDestroy: false }): void {
@@ -497,7 +497,12 @@ export class WidgetMessaging extends TypedEventEmitter<WidgetMessagingEvent, Wid
             // at a page that is reasonably safe to use in the event the iframe
             // doesn't wink away.
             this.iframe.src = "about:blank";
-        } else if (ActiveWidgetStore.instance.getWidgetPersistence(this.widget.id, this.roomId ?? null)) {
+        } else if (
+            // Persistence keeps a widget running while its iframe is on the page. Once the iframe has been
+            // removed (as AppTile does when it replaces one) there is nothing left to keep running.
+            this.iframe.isConnected &&
+            ActiveWidgetStore.instance.getWidgetPersistence(this.widget.id, this.roomId ?? null)
+        ) {
             logger.log("Skipping destroy - persistent widget");
             return;
         }
@@ -571,10 +576,15 @@ export class WidgetMessaging extends TypedEventEmitter<WidgetMessagingEvent, Wid
         const room = this.client.getRoom(roomId);
         if (room === null) return false;
 
-        const upToEventId = this.readUpToMap[ev.getRoomId()!];
+        // A thread reply lives in its thread's timeline, not the room's, so it gets a marker of its own:
+        // searched for in the room's timeline it would never be found and be taken as already seen.
+        const thread = ev.threadRootId === undefined ? null : room.getThread(ev.threadRootId);
+        const markerKey = thread === null ? roomId : `${roomId}/${thread.id}`;
+
+        const upToEventId = this.readUpToMap[markerKey];
         if (!upToEventId) {
             // There's no marker yet; start it at this event
-            this.readUpToMap[roomId] = evId;
+            this.readUpToMap[markerKey] = evId;
             return true;
         }
 
@@ -583,7 +593,7 @@ export class WidgetMessaging extends TypedEventEmitter<WidgetMessagingEvent, Wid
 
         // Timelines are most recent last, so reverse the order and limit ourselves to 100 events
         // to avoid overusing the CPU.
-        const timeline = room.getLiveTimeline();
+        const timeline = thread?.liveTimeline ?? room.getLiveTimeline();
         const events = arrayFastClone(timeline.getEvents()).reverse().slice(0, 100);
 
         for (const timelineEvent of events) {
@@ -592,7 +602,7 @@ export class WidgetMessaging extends TypedEventEmitter<WidgetMessagingEvent, Wid
                 return false;
             } else if (timelineEvent.getId() === ev.getId()) {
                 // The event is after the marker; advance it
-                this.readUpToMap[roomId] = evId;
+                this.readUpToMap[markerKey] = evId;
                 return true;
             }
         }
