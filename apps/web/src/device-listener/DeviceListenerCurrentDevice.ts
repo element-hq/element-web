@@ -226,6 +226,11 @@ export class DeviceListenerCurrentDevice {
             return;
         }
 
+        failed = await this.failIfDehydrationNotEnabled(crypto, logSpan);
+        if (failed) {
+            return;
+        }
+
         // Everything is OK - no need to show a toast
         logSpan.info("No toast needed");
         this.setDeviceState("ok", logSpan);
@@ -378,6 +383,55 @@ export class DeviceListenerCurrentDevice {
             );
             return true;
         }
+    }
+
+    /**
+     * If the server supports dehydrated devices and we have no dehydration key in secret storage,
+     * or cannot find a dehydrated device linked to our account, show a toast and return true.
+     * Otherwise, return false.
+     */
+    private async failIfDehydrationNotEnabled(crypto: CryptoApi, logSpan: LogSpan): Promise<boolean> {
+        if (this.dismissedDehydrationToast) {
+            return false;
+        }
+
+        // Creating a dehydrated device needs a functional sercret storage.
+        const isSecretStorageReady = (await crypto.getSecretStorageStatus()).ready;
+        if (!isSecretStorageReady) {
+            return false;
+        }
+
+        // Ask the server if it supports device dehydration.
+        const isDehydrationSupported = await this.isDehydrationSupported(crypto, logSpan);
+        if (!isDehydrationSupported) {
+            return false;
+        }
+
+        // Ask the server if 4S contains the dehydration key - TODO: how serious is the homeserver
+        // lying about this?
+        const dehydrationKeyStored = await this.client.secretStorage.isStored("org.matrix.msc3814");
+
+        // Check if we actually have an existing dehydrated device - if not, the user should
+        // re-create it.
+        const allDevices = await crypto.getUserDeviceInfo([this.client.getSafeUserId()]);
+        const ourDevices = allDevices.get(this.client.getSafeUserId());
+        if (!ourDevices) {
+            logSpan.warn("No device list for our own user, skipping dehydration check");
+            return false;
+        }
+        const hasDehydratedDevice = Array.from(ourDevices.values()).find((device) => device.dehydrated) !== undefined;
+
+        // If we have *both* the dehydration key and a dehydrated device, we can consider
+        // dehydrated devices to be enabled.;
+        if (dehydrationKeyStored && hasDehydratedDevice) {
+            return false;
+        }
+
+        await this.failedCheck("enable_dehydration", logSpan, "info", "No dehydrated device", {
+            dehydrationKeyStored,
+            hasDehydratedDevice,
+        });
+        return true;
     }
 
     /**
