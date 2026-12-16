@@ -162,21 +162,27 @@ test.describe("Device verification", { tag: "@no-webkit" }, () => {
             // wait for the bot to see we have finished
             await verifier.evaluate((verifier) => verifier.verify());
 
-            // the bot uploads the signatures asynchronously, so wait for that to happen
-            await page.waitForTimeout(1000);
-
-            // our device should trust the bot device
-            await app.client.evaluate(async (cli, aliceBotCredentials) => {
-                const deviceStatus = await cli
-                    .getCrypto()!
-                    .getDeviceVerificationStatus(aliceBotCredentials!.userId, aliceBotCredentials!.deviceId);
-                if (!deviceStatus!.isVerified()) {
-                    throw new Error("Bot device was not verified after QR code verification");
-                }
-            }, aliceBotClient.credentials);
+            // the bot uploads the signatures asynchronously, so wait for our device to trust the bot device
+            await expect
+                .poll(() =>
+                    app.client.evaluate(async (cli, aliceBotCredentials) => {
+                        const deviceStatus = await cli
+                            .getCrypto()!
+                            .getDeviceVerificationStatus(aliceBotCredentials!.userId, aliceBotCredentials!.deviceId);
+                        return deviceStatus?.isVerified() ?? false;
+                    }, aliceBotClient.credentials),
+                )
+                .toBe(true);
 
             // Check that our device is now cross-signed
             await checkDeviceIsCrossSigned(app);
+
+            // The bot also sends us the backup key once verification is done, so wait for it to arrive
+            await expect
+                .poll(() =>
+                    app.client.evaluate(async (cli) => Boolean(await cli.getCrypto()!.getSessionBackupPrivateKey())),
+                )
+                .toBe(true);
 
             // Check that the current device is connected to key backup
             await checkDeviceIsConnectedKeyBackup(app, expectedBackupVersion, true);

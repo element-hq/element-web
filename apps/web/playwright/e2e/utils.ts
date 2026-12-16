@@ -63,6 +63,23 @@ export async function waitForRoom(
     );
 }
 
+/**
+ * Resolves when the given client has received the event.
+ * @param client Client instance that can be user or bot
+ * @param roomId the room the event was sent to
+ * @param eventId the event to wait for
+ */
+export async function waitForEvent(client: Client, roomId: string, eventId: string): Promise<void> {
+    await expect
+        .poll(() =>
+            client.evaluate((cli, { roomId, eventId }) => !!cli.getRoom(roomId)?.findEventById(eventId), {
+                roomId,
+                eventId,
+            }),
+        )
+        .toBe(true);
+}
+
 export async function selectHomeserver(page: Page, homeserverUrl: string) {
     await page.getByRole("button", { name: "Edit" }).click();
     await page.getByRole("textbox", { name: "Other account provider" }).fill(homeserverUrl);
