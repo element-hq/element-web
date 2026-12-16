@@ -244,7 +244,7 @@ export const WithStatusDropdownOpen = meta.story({
     },
     play: async ({ canvasElement }) => {
         const body = within(canvasElement.ownerDocument.body);
-        await userEvent.click(await body.findByRole("button", { name: "What's your status?" }));
-        await expect(body.findByRole("menu", { name: "What's your status?" })).resolves.toBeVisible();
+        await userEvent.click(await body.findByRole("menuitem", { name: "What's your status?" }));
+        await expect(body.findByRole("menuitem", { name: "What's your status?" })).resolves.toBeVisible();
     },
 });
