@@ -90,6 +90,25 @@ describe("UserMenu", () => {
             expect(screen.getByRole("menuitem", { name: "All settings" })).toBeVisible();
         });
 
+        it("can be reached with the arrow keys and used with the keyboard", async () => {
+            render(<WithStatusDropdownOpen.Component />);
+            const setStatus = WithStatusDropdownOpen.input.args.setStatusViewModel!.setStatus;
+            const button = await trigger();
+            button.closest<HTMLElement>("[role=menu]")!.focus();
+
+            // The status trigger is the first item in the user menu
+            await userEvent.keyboard("{ArrowDown}");
+            expect(button).toHaveFocus();
+
+            await userEvent.keyboard("{ArrowRight}");
+            await waitFor(() => expect(screen.getByRole("menuitem", { name: "💬In a meeting" })).toHaveFocus());
+
+            await userEvent.keyboard("{Enter}");
+
+            expect(setStatus).toHaveBeenCalledWith({ emoji: "💬", text: "In a meeting" });
+            expect(screen.getByRole("menuitem", { name: "All settings" })).toBeVisible();
+        });
+
         it("closes only the status menu on Escape", async () => {
             render(<WithStatusDropdownOpen.Component />);
             await userEvent.click(await trigger());

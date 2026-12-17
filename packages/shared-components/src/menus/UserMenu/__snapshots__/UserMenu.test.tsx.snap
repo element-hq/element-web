@@ -307,7 +307,7 @@ exports[`UserMenu > renders a menu without an avatar 1`] = `
           </span>
           <div
             aria-invalid="false"
-            class="_container_1dsjc_8"
+            class="SetStatusView-module_setStatusContainer _container_1dsjc_8"
           >
             <a
               aria-expanded="false"
@@ -678,7 +678,7 @@ exports[`UserMenu > renders an open menu 1`] = `
           </span>
           <div
             aria-invalid="false"
-            class="_container_1dsjc_8"
+            class="SetStatusView-module_setStatusContainer _container_1dsjc_8"
           >
             <a
               aria-expanded="false"
