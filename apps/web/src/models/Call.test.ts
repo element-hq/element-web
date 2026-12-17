@@ -1079,6 +1079,12 @@ describe("ElementCall", () => {
 
         afterEach(() => cleanUpCallAndWidget(call, widget));
 
+        it("starts with the microphone and camera off", () => {
+            const urlParams = new URLSearchParams(new URL(call.widget.url).hash.slice(1));
+            expect(urlParams.get("startAudioMuted")).toBe("true");
+            expect(urlParams.get("startVideoMuted")).toBe("true");
+        });
+
         it("doesn't end the call when the last participant leaves", async () => {
             await connect(call, widgetApi);
             const onDestroy = vi.fn();
@@ -1237,6 +1243,8 @@ describe("ElementCall with the React component embedding", () => {
                 background: "solid",
             });
             expect(config.returnToLobby).toBeUndefined();
+            expect(config.startAudioMuted).toBeUndefined();
+            expect(config.startVideoMuted).toBeUndefined();
         });
 
         it("decides the component's options once per call, until the call is closed", () => {
@@ -1265,7 +1273,12 @@ describe("ElementCall with the React component embedding", () => {
             call.widgetGenerationParameters = { skipLobby: true };
             const { intent, config } = call.getCallOptions();
             expect(intent).toBe(ElementCallIntent.JoinExisting);
-            expect(config).toMatchObject({ returnToLobby: true, skipLobby: false });
+            expect(config).toMatchObject({
+                returnToLobby: true,
+                skipLobby: false,
+                startAudioMuted: true,
+                startVideoMuted: true,
+            });
         });
 
         it("detects DMs and voice calls like the widget URL does", () => {
