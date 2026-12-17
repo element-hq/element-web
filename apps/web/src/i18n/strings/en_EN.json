@@ -2881,7 +2881,13 @@
             "tokenizer_mode_language": "Language-based",
             "tokenizer_mode_language_description": "Single language support based on your UI language. Only works with some languages (English, German, etc.).",
             "tokenizer_mode_ngram": "N-gram",
-            "tokenizer_mode_ngram_description": "Supports all languages including those without word boundaries. Works with mixed languages."
+            "tokenizer_mode_ngram_description": "Supports all languages including those without word boundaries. Works with mixed languages.",
+            "widget_media_permissions_allow": "Always allow",
+            "widget_media_permissions_ask": "Always ask",
+            "widget_media_permissions_block": "Never allow",
+            "widget_media_permissions_empty": "You haven't allowed or blocked any widgets from using your camera or microphone.",
+            "widget_media_permissions_reset": "Reset permissions",
+            "widget_media_permissions_section": "Widget permission"
         },
         "send_read_receipts": "Send read receipts",
         "send_read_receipts_unsupported": "Your server doesn't support disabling sending read receipts.",
@@ -4235,6 +4241,8 @@
             "upgrade_room_active_room": "Upgrade your active room",
             "upgrade_room_this_room": "Upgrade this room",
             "upload_file": "Upload files to the media repository",
+            "use_camera": "Use your camera",
+            "use_microphone": "Use your microphone",
             "user_directory_search": "Search the user directory",
             "vote_in_polls_active_room": "Vote in polls as you in your active room",
             "vote_in_polls_this_room": "Vote in polls as you in this room"
@@ -4254,6 +4262,10 @@
         "error_need_to_be_logged_in": "You need to be logged in.",
         "error_unable_start_audio_stream_description": "Unable to start audio streaming.",
         "error_unable_start_audio_stream_title": "Failed to start livestream",
+        "media_permissions_dialog": {
+            "description": "%(host)s would like to:",
+            "remember": "Remember my selection for this site"
+        },
         "modal_data_warning": "The data below is shared with %(widgetDomain)s",
         "modal_title_default": "Modal Widget",
         "no_name": "Unknown App",

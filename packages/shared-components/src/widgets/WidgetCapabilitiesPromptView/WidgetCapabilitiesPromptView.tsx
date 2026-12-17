@@ -41,6 +41,10 @@ export interface WidgetCapabilitiesPromptViewSnapshot {
     capabilities: WidgetCapabilitiesPromptCapability[];
     /** Whether to remember the user's choice for this widget. */
     rememberSelection: boolean;
+    /** Replaces the default text introducing the list of capabilities. */
+    intro?: TranslatedString;
+    /** Replaces the default label of the toggle to remember the user's choice. */
+    rememberLabel?: string;
 }
 
 /** User actions emitted by the widget capabilities prompt. */
@@ -78,7 +82,7 @@ interface WidgetCapabilitiesPromptViewProps {
  */
 export function WidgetCapabilitiesPromptView({ vm }: Readonly<WidgetCapabilitiesPromptViewProps>): JSX.Element {
     const { translate: _t } = useI18n();
-    const { capabilities, rememberSelection } = useViewModel(vm);
+    const { capabilities, rememberSelection, intro, rememberLabel } = useViewModel(vm);
     const idPrefix = useId();
 
     return (
@@ -90,7 +94,7 @@ export function WidgetCapabilitiesPromptView({ vm }: Readonly<WidgetCapabilities
             }}
         >
             <Text size="sm" className={styles.intro}>
-                {_t("widget|capabilities_dialog|content_starting_text")}
+                {intro ?? _t("widget|capabilities_dialog|content_starting_text")}
             </Text>
             <Flex direction="column" gap="var(--cpd-space-4x)">
                 {capabilities.map(({ id, label, description, approved }, index) => {
@@ -122,7 +126,7 @@ export function WidgetCapabilitiesPromptView({ vm }: Readonly<WidgetCapabilities
                     className={styles.fieldName}
                     checked={rememberSelection}
                     onChange={(e) => vm.setRememberSelection(e.target.checked)}
-                    label={_t("widget|capabilities_dialog|remember_selection")}
+                    label={rememberLabel ?? _t("widget|capabilities_dialog|remember_selection")}
                 />
                 <Flex gap="var(--cpd-space-4x)">
                     <Button type="button" kind="secondary" size="md" onClick={vm.declineAll}>

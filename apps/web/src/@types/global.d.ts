@@ -56,7 +56,9 @@ type ElectronChannel =
     | "userAccessToken"
     | "homeserverUrl"
     | "serverSupportedVersions"
-    | "showToast";
+    | "showToast"
+    | "widgetPermissionRequest"
+    | "widgetPermissionResponse";
 
 declare global {
     /**

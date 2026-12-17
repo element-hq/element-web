@@ -16,7 +16,7 @@ import {
     type WidgetCapabilitiesPromptResult,
     WidgetCapabilitiesPromptViewModel,
 } from "../../../viewmodels/widgets/WidgetCapabilitiesPromptViewModel";
-import type { CapabilityLimitedMatrixClient } from "../../../widgets/CapabilityText";
+import type { CapabilityLimitedMatrixClient, TranslatedCapabilityText } from "../../../widgets/CapabilityText";
 
 interface WidgetCapabilitiesPromptDialogProps {
     /**
@@ -33,6 +33,18 @@ interface WidgetCapabilitiesPromptDialogProps {
      */
     client: CapabilityLimitedMatrixClient;
     /**
+     * Replaces the default text introducing the list of capabilities.
+     */
+    description?: string;
+    /**
+     * Describes each capability, defaults to {@link CapabilityText.for}.
+     */
+    getCapabilityText?: (capability: Capability) => TranslatedCapabilityText;
+    /**
+     * Replaces the default label of the toggle to remember the user's choice.
+     */
+    rememberLabel?: string;
+    /**
      * Called with the user's answer, or with no result if the dialog was dismissed.
      */
     onFinished: (result?: WidgetCapabilitiesPromptResult) => void;
@@ -45,10 +57,22 @@ export function WidgetCapabilitiesPromptDialog({
     requestedCapabilities,
     widgetKind,
     client,
+    description,
+    getCapabilityText,
+    rememberLabel,
     onFinished,
 }: WidgetCapabilitiesPromptDialogProps): JSX.Element {
     const vm = useCreateAutoDisposedViewModel(
-        () => new WidgetCapabilitiesPromptViewModel({ requestedCapabilities, widgetKind, onFinished, client }),
+        () =>
+            new WidgetCapabilitiesPromptViewModel({
+                requestedCapabilities,
+                widgetKind,
+                onFinished,
+                client,
+                description,
+                getCapabilityText,
+                rememberLabel,
+            }),
     );
 
     return (
