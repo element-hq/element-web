@@ -658,6 +658,7 @@ describe("stripFileMetadata", () => {
 
         await expect(stripFileMetadata(file)).rejects.toBeInstanceOf(MetadataStripError);
     });
+
     it("wraps errors from reading past the end of a buffer in a MetadataStripError", async () => {
         // A box which claims a 64-bit size but is too short to hold it, so reading the size overruns the buffer.
         const file = new File([new Uint8Array([0, 0, 0, 1, 0x6d, 0x6f, 0x6f, 0x76, 0, 0, 0, 0])], "a.mp4", {
@@ -674,23 +675,24 @@ describe("canStripFileMetadata", () => {
         "image/apng",
         "image/webp",
         "image/gif",
-        "image/tiff",
-        "image/bmp",
         "image/heic",
         "image/avif",
         "image/jxl",
         "video/mp4",
         "video/quicktime",
-        "audio/mp4",
         "audio/mpeg",
         "audio/flac",
         "audio/wav",
+        "audio/mp4",
+        "image/tiff",
+        "image/bmp",
+        "image/svg+xml",
         "IMAGE/JPEG",
     ])("supports %s", (type) => {
         expect(canStripFileMetadata(type)).toBe(true);
     });
 
-    it.each(["text/plain", "application/pdf", "video/webm", "image/svg+xml", "image/x-icon", "", "constructor"])(
+    it.each(["text/plain", "application/pdf", "video/webm", "audio/ogg", "image/x-icon", "", "constructor"])(
         "does not support %s",
         (type) => {
             expect(canStripFileMetadata(type)).toBe(false);
