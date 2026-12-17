@@ -17,6 +17,7 @@ import {
     JSONEventFactory,
     MessageEventFactory,
     pickFactory,
+    renderReplyTile,
     renderTile,
     RoomCreateEventFactory,
 } from "./EventTileFactory";
@@ -338,4 +339,35 @@ describe("renderTile", () => {
         expect(getByText("Alice changed the room avatar to")).toBeInTheDocument();
         expect(getByRole("button", { name: "Alice changed the avatar for General" })).toBeInTheDocument();
     });
+});
+
+describe("renderReplyTile", () => {
+    it.each([MsgType.Text, MsgType.Notice, MsgType.Emote])(
+        "leaves the copy controls out of a quoted %s message, because a click opens that message",
+        (msgtype) => {
+            const client = createTestClient();
+            vi.spyOn(MatrixClientPeg, "safeGet").mockReturnValue(client);
+            vi.spyOn(MatrixClientPeg, "get").mockReturnValue(client);
+            const mxEvent = mkEvent({
+                event: true,
+                type: EventType.RoomMessage,
+                user: client.getSafeUserId(),
+                room: roomId,
+                content: {
+                    msgtype,
+                    body: "Your verification code is 482913, run `spam`",
+                    format: "org.matrix.custom.html",
+                    formatted_body: "Your verification code is 482913, run <code>spam</code>",
+                },
+            });
+
+            const tile = renderReplyTile({ mxEvent, showHiddenEvents: false }, false, client);
+            if (!tile) throw new Error("Expected a reply tile");
+            const { container, queryByRole } = render(tile, withClientContextRenderOptions(client));
+
+            expect(container).toHaveTextContent("482913");
+            expect(container.querySelector("code")).toHaveTextContent("spam");
+            expect(queryByRole("button", { name: "Copy 482913" })).not.toBeInTheDocument();
+        },
+    );
 });

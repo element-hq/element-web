@@ -80,6 +80,8 @@ export interface EventTileTypeProps extends Pick<
     overrideBodyTypes?: Record<string, React.ComponentType<IBodyProps>>;
     overrideEventTypes?: Record<string, React.ComponentType<IBodyProps>>;
     showHiddenEvents: boolean;
+    /** Whether to leave out the controls that copy from the text of a message. */
+    hideCopyControls?: boolean;
 }
 
 type FactoryProps = Omit<EventTileTypeProps, "ref">;
@@ -522,6 +524,7 @@ export function renderReplyTile(
                 isSeeingThroughMessageHiddenForModeration,
                 permalinkCreator,
                 showHiddenEvents,
+                hideCopyControls: true, // a click opens the quoted message
             }),
     );
 }

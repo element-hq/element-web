@@ -19,7 +19,7 @@ import {
 import { type UrlPreview } from "shared-types";
 
 import { type IBodyProps } from "./IBodyProps";
-import RoomContext from "../../../contexts/RoomContext";
+import RoomContext, { TimelineRenderingType } from "../../../contexts/RoomContext";
 import { useMatrixClientContext } from "../../../contexts/MatrixClientContext";
 import { useMediaVisible } from "../../../hooks/useMediaVisible";
 import { TextualBodyViewModel } from "../../../viewmodels/room/timeline/event-tile/body/TextualBodyViewModel";
@@ -39,6 +39,9 @@ import { EditMessageComposerWrapper } from "../rooms/EditMessageComposerWrapper"
 import { ModuleApi } from "../../../modules/Api";
 
 const logger = rootLogger.getChild("TextualBodyFactory");
+
+/** Timelines in which a click anywhere on a tile opens the message. */
+const CLICKABLE_TILE_TIMELINES = new Set([TimelineRenderingType.ThreadsList, TimelineRenderingType.Notification]);
 
 function getTextualBodyClassName(msgtype: MsgType | undefined): string {
     if (msgtype === MsgType.Notice) {
@@ -67,6 +70,15 @@ export function TextualBodyFactory(props: Readonly<IBodyProps>): JSX.Element {
     const contentRef = useRef<TextualBodyContentElement>(null);
 
     const e2eeBundledUrlPreviewsOnly = useSettingValue("urlPreviewsEnabled_e2ee_bundled_only");
+    const clickToCopyEnabled = useSettingValue("TextualBody.enableClickToCopy");
+    // Where a click on the text already does something else, or nothing, the text has no copy controls.
+    const canCopyFromText =
+        !props.inhibitInteraction &&
+        !props.forExport &&
+        !props.hideCopyControls &&
+        !props.highlightLink &&
+        !CLICKABLE_TILE_TIMELINES.has(roomContext.timelineRenderingType);
+    const renderCopyableCodes = canCopyFromText && clickToCopyEnabled;
     const urlPreviewKind: UrlPreviewKind =
         roomContext.isRoomEncrypted && e2eeBundledUrlPreviewsOnly ? "bundledonly" : "preferbundled";
 
@@ -97,6 +109,7 @@ export function TextualBodyFactory(props: Readonly<IBodyProps>): JSX.Element {
                 renderMentionPills: true,
                 renderCodeBlocks: true,
                 renderSpoilers: true,
+                renderCopyableCodes,
                 client: roomContext.room?.client ?? client ?? null,
             }),
     );
@@ -199,6 +212,10 @@ export function TextualBodyFactory(props: Readonly<IBodyProps>): JSX.Element {
     useEffect(() => {
         eventContentBodyVm.setHighlights(props.highlights);
     }, [props.highlights, eventContentBodyVm]);
+
+    useEffect(() => {
+        eventContentBodyVm.setRenderCopyableCodes(renderCopyableCodes);
+    }, [renderCopyableCodes, eventContentBodyVm]);
 
     useEffect(() => {
         const eventElement = contentRef.current;

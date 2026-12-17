@@ -8,7 +8,7 @@ Please see LICENSE files in the repository root for full details.
 
 // @vitest-environment happy-dom
 
-import React from "react";
+import React, { type ComponentProps } from "react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { fireEvent, render, type RenderResult } from "test-utils-rtl";
 import { type MatrixClient, type MatrixEvent, EventType, type Room, MsgType } from "matrix-js-sdk/src/matrix";
@@ -19,6 +19,7 @@ import { mkEvent, mkRoom, stubClient } from "test-utils";
 
 import SettingsStore from "../../../settings/SettingsStore";
 import MessageEvent from "./MessageEvent";
+import { type IBodyProps } from "./IBodyProps";
 import { RoomPermalinkCreator } from "../../../utils/permalinks/Permalinks";
 import MatrixClientContext from "../../../contexts/MatrixClientContext";
 import { Mjolnir } from "../../../mjolnir/Mjolnir";
@@ -35,7 +36,9 @@ vi.mock("./MBodyFactory", () => ({
 
 vi.mock("./TextualBodyFactory", () => ({
     __esModule: true,
-    TextualBodyFactory: () => <div data-testid="textual-body" />,
+    TextualBodyFactory: ({ hideCopyControls }: IBodyProps) => (
+        <div data-testid="textual-body" data-hide-copy-controls={hideCopyControls} />
+    ),
 }));
 
 vi.mock("./MImageReplyBody", () => ({
@@ -69,10 +72,10 @@ describe("MessageEvent", () => {
         unsigned: {},
     });
 
-    const renderMessageEvent = (): RenderResult => {
+    const renderMessageEvent = (props: Partial<ComponentProps<typeof MessageEvent>> = {}): RenderResult => {
         return render(
             <MatrixClientContext.Provider value={client}>
-                <MessageEvent mxEvent={event} permalinkCreator={new RoomPermalinkCreator(room)} />
+                <MessageEvent mxEvent={event} permalinkCreator={new RoomPermalinkCreator(room)} {...props} />
             </MatrixClientContext.Provider>,
         );
     };
@@ -205,6 +208,13 @@ describe("MessageEvent", () => {
             mockMedia();
             expect(result.getByTestId("image-body")).toBeVisible();
             expect(result.getByTestId("textual-body")).toBeVisible();
+        });
+
+        it("passes hideCopyControls on to the caption", () => {
+            event = createEvent("image/webp", "image.webp", MsgType.Image);
+            result = renderMessageEvent({ hideCopyControls: true });
+            mockMedia();
+            expect(result.getByTestId("textual-body")).toHaveAttribute("data-hide-copy-controls", "true");
         });
 
         it("should render a TextualBody and a FileBody for mismatched extension", () => {
