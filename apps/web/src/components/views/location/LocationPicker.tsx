@@ -243,7 +243,7 @@ class LocationPicker extends React.Component<ILocationPickerProps, IState> {
                             kind="primary"
                             className="mx_LocationPicker_submitButton"
                             disabled={!this.state.position}
-                            onClick={this.onOk}
+                            onClick={null}
                         >
                             {_t("location_sharing|share_button")}
                         </AccessibleButton>
