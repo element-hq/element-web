@@ -194,7 +194,9 @@ class LocationPicker extends React.Component<ILocationPickerProps, IState> {
         this.setState({ timeout });
     };
 
-    private onOk = (): void => {
+    private onOk = (ev: React.SubmitEvent<HTMLFormElement>): void => {
+        ev.preventDefault();
+
         const { timeout, position } = this.state;
 
         void this.props.onChoose(
