@@ -15,7 +15,6 @@ import { clamp, percentageOf, percentageWithin } from "@element-hq/web-shared-co
 
 import AppTile from "../elements/AppTile";
 import dis from "../../../dispatcher/dispatcher";
-import * as ScalarMessaging from "../../../ScalarMessaging";
 import WidgetUtils from "../../../utils/WidgetUtils";
 import WidgetEchoStore from "../../../stores/WidgetEchoStore";
 import type ResizeNotifier from "../../../utils/ResizeNotifier";
@@ -78,14 +77,12 @@ export default class AppsDrawer extends React.Component<IProps, IState> {
 
         this.context.resizeNotifier.on("isResizing", this.onIsResizing);
 
-        ScalarMessaging.startListening();
         this.context.widgetLayoutStore.on(WidgetLayoutStore.emissionForRoom(this.props.room), this.updateApps);
         this.dispatcherRef = dis.register(this.onAction);
     }
 
     public componentWillUnmount(): void {
         this.unmounted = true;
-        ScalarMessaging.stopListening();
         this.context.widgetLayoutStore.off(WidgetLayoutStore.emissionForRoom(this.props.room), this.updateApps);
         dis.unregister(this.dispatcherRef);
         if (this.resizeContainer) {

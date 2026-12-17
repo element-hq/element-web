@@ -1348,6 +1348,7 @@
         "error_connecting": "The integration manager is offline or it cannot reach your homeserver.",
         "error_connecting_heading": "Cannot connect to integration manager",
         "explainer": "Integration managers receive configuration data, and can modify widgets, send room invites, and set power levels on your behalf.",
+        "invite_dialog_title": "Invite %(userId)s to this room?",
         "manage_title": "Manage integrations",
         "toggle_label": "Enable the integration manager",
         "use_im": "Use an integration manager to manage bots, widgets, and sticker packs.",
@@ -2421,6 +2422,9 @@
     "room_summary_card_back_action_label": "Room info",
     "scalar": {
         "error_create": "Unable to create widget.",
+        "error_invalid_user_id": "Invalid user_id in request",
+        "error_invite_declined": "The invite was declined.",
+        "error_invite_pending": "Another invite is waiting to be confirmed.",
         "error_membership": "You are not in this room.",
         "error_missing_room_id": "Missing roomId.",
         "error_missing_room_id_request": "Missing room_id in request",
