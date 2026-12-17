@@ -30,14 +30,16 @@ test.describe("legacy crypto store", function () {
         },
     });
 
-    test("Should explain that a device with an unmigrated legacy crypto store is too old", async ({
-        context,
-        user,
-        page,
-    }) => {
-        await expect(page.getByRole("heading", { name: "This device cannot be used" })).toBeVisible({
-            timeout: 10000,
-        });
-        await expect(page.getByRole("button", { name: "Remove this device" })).toBeVisible();
-    });
+    // WebKit throws DataCloneError when load.js stores a CryptoKey in IndexedDB, so the seeding page never
+    // redirects to the app.
+    test(
+        "Should explain that a device with an unmigrated legacy crypto store is too old",
+        { tag: "@no-webkit" },
+        async ({ context, user, page }) => {
+            await expect(page.getByRole("heading", { name: "This device cannot be used" })).toBeVisible({
+                timeout: 10000,
+            });
+            await expect(page.getByRole("button", { name: "Remove this device" })).toBeVisible();
+        },
+    );
 });

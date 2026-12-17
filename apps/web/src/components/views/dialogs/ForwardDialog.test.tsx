@@ -157,6 +157,36 @@ describe("ForwardDialog", () => {
         expect(container.querySelectorAll(".mx_ForwardList_entry")).toHaveLength(2);
     });
 
+    it("selects the first room that matches the search each time the search changes", async () => {
+        const { container } = mountForwardDialog();
+        const searchInput = getByTestId(container, "searchbox-input");
+        const entries = (): NodeListOf<Element> => container.querySelectorAll(".mx_ForwardList_entry");
+        /** Wait for the entry at an index to be the only one selected. */
+        const expectSelected = async (index: number): Promise<void> => {
+            await waitFor(() => {
+                expect(container.querySelectorAll(".mx_ForwardList_entry_active")).toHaveLength(1);
+                expect(entries()[index]).toHaveClass("mx_ForwardList_entry_active");
+            });
+        };
+
+        // The search box passes on changes at most every 200ms, so wait for the rooms to update after each one.
+        await userEvent.type(searchInput, "b");
+        await waitFor(() => expect(entries()).toHaveLength(1));
+        await expectSelected(0);
+
+        // Every room matches again, and the first one is selected rather than the room that was.
+        await userEvent.clear(searchInput);
+        await waitFor(() => expect(entries()).toHaveLength(3));
+        await expectSelected(0);
+
+        // A new search also replaces a selection made with the keyboard.
+        await userEvent.keyboard("[ArrowDown]");
+        await expectSelected(1);
+        await userEvent.type(searchInput, "a");
+        await waitFor(() => expect(entries()).toHaveLength(2));
+        await expectSelected(0);
+    });
+
     it("should be navigable using arrow keys", async () => {
         const { container } = mountForwardDialog();
 

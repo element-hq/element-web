@@ -18,7 +18,6 @@ import {
     sendMessageInCurrentRoom,
     verifySession,
 } from "./utils";
-import { isDendrite } from "../../plugins/homeserver/dendrite";
 
 test.describe("Cryptography", function () {
     test.use({
@@ -30,8 +29,6 @@ test.describe("Cryptography", function () {
     });
 
     test.describe("decryption failure messages", () => {
-        test.skip(isDendrite, "Dendrite lacks support for MSC3967 so requires additional auth here");
-
         // This test logs in again and skips verification to check how undecryptable
         // history is shown, so opt out of the (now default) forced verification.
         test.use({
@@ -135,8 +132,6 @@ test.describe("Cryptography", function () {
         );
 
         test.describe("non-joined historical messages", () => {
-            test.skip(isDendrite, "does not yet support membership on events");
-
             test("should display undecryptable non-joined historical messages with a different message", async ({
                 homeserver,
                 page,

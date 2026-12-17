@@ -24,7 +24,7 @@ import {
 import { type Bot } from "../../pages/bot";
 import type { ElementAppPage } from "../../pages/ElementAppPage.ts";
 
-test.describe("Device verification", { tag: "@no-webkit" }, () => {
+test.describe("Device verification", () => {
     let aliceBotClient: Bot;
 
     /** The backup version that was set up by the bot client. */

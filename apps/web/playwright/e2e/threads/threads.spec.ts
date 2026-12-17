@@ -8,11 +8,9 @@ Please see LICENSE files in the repository root for full details.
 import { SettingLevel } from "../../../src/settings/SettingLevel";
 import { Layout } from "../../../src/settings/enums/Layout";
 import { test, expect } from "../../element-web-test";
-import { isDendrite } from "../../plugins/homeserver/dendrite";
 import { getSampleFilePath } from "../../sample-files";
 
 test.describe("Threads", () => {
-    test.skip(isDendrite, "due to a Dendrite bug https://github.com/element-hq/dendrite/issues/3489");
     test.use({
         displayName: "Tom",
         botCreateOpts: {
@@ -329,7 +327,7 @@ test.describe("Threads", () => {
             });
         });
 
-        test("can send voice messages", { tag: ["@no-firefox", "@no-webkit"] }, async ({ page, app, user }) => {
+        test("can send voice messages", async ({ page, app, user }) => {
             // Increase right-panel size, so that voice messages fit
             await page.evaluate(() => {
                 window.localStorage.setItem("mx_rhs_size", "700");
@@ -425,6 +423,7 @@ test.describe("Threads", () => {
         });
     });
 
+    // Firefox headless lacks WebGL support, which the map needs: https://bugzilla.mozilla.org/show_bug.cgi?id=1375585
     test(
         "should send location and reply to the location on ThreadView",
         { tag: ["@screenshot", "@no-firefox"] },

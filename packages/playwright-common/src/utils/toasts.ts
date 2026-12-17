@@ -8,6 +8,20 @@
 import { errors, expect, type Locator, type Page } from "@playwright/test";
 
 /**
+ * Dismiss the "Failed to load service worker" toast whenever it shows up on the page.
+ *
+ * Element shows this toast in a browser which blocks service workers, where it can cover another toast or
+ * whatever the test clicks next. The `page` fixture needs this, as does any other page the test opens.
+ *
+ * @public
+ * @param page - Playwright page we are working with.
+ */
+export async function dismissServiceWorkerToast(page: Page): Promise<void> {
+    const toast = page.locator(".mx_Toast_toast", { hasText: "Failed to load service worker" });
+    await page.addLocatorHandler(toast, () => toast.getByRole("button", { name: "OK" }).click());
+}
+
+/**
  * Assert that no toasts exist.
  *
  * @public

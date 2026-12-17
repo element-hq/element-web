@@ -97,6 +97,9 @@ const sendImage = async (
 };
 
 test.describe("Timeline", () => {
+    // These tests load authenticated media, which needs the service worker. WebKit runs without one unless a
+    // test asks for it (see playwright.config.ts).
+    test.use({ serviceWorkers: "allow" });
     test.use({
         displayName: OLD_NAME,
         room: async ({ app, user }, use) => {
@@ -108,7 +111,7 @@ test.describe("Timeline", () => {
     let oldAvatarUrl: string;
     let newAvatarUrl: string;
 
-    test.describe("useOnlyCurrentProfiles", { tag: ["@no-firefox", "@no-webkit"] }, () => {
+    test.describe("useOnlyCurrentProfiles", () => {
         test.beforeEach(async ({ app, user }) => {
             ({ content_uri: oldAvatarUrl } = await app.client.uploadContent(OLD_AVATAR, { type: "image/png" }));
             await app.client.setAvatarUrl(oldAvatarUrl);
@@ -871,7 +874,8 @@ test.describe("Timeline", () => {
             expect(await fontSize(message.locator(".mx_Emoji"))).not.toEqual(await fontSize(message));
         });
 
-        test("should render a code block quoted in a reply", async ({ page, app, room }) => {
+        // WebKit does not support `overflow-clip-margin`, which is what this checks
+        test("should render a code block quoted in a reply", { tag: "@no-webkit" }, async ({ page, app, room }) => {
             await page.goto(`/#/room/${room.roomId}`);
 
             const composer = app.getComposerField();
@@ -958,27 +962,23 @@ test.describe("Timeline", () => {
             await expect(quote).toHaveCSS("border-left-style", "none");
         });
 
-        test(
-            "should be able to hide an image",
-            { tag: "@screenshot" },
-            async ({ page, app, homeserver, room, context }) => {
-                await app.viewRoomById(room.roomId);
+        test("should be able to hide an image", async ({ page, app, homeserver, room, context }) => {
+            await app.viewRoomById(room.roomId);
 
-                const bot = new Bot(page, homeserver, {});
-                await bot.prepareClient();
-                await app.client.inviteUser(room.roomId, bot.credentials!.userId);
+            const bot = new Bot(page, homeserver, {});
+            await bot.prepareClient();
+            await app.client.inviteUser(room.roomId, bot.credentials!.userId);
 
-                await sendImage(bot, room.roomId, NEW_AVATAR);
-                await app.timeline.scrollToBottom();
-                const imgTile = page.locator(".mx_ImageBody").first();
-                await expect(imgTile).toBeVisible();
-                await imgTile.hover();
-                await page.getByRole("button", { name: "Hide" }).click();
+            await sendImage(bot, room.roomId, NEW_AVATAR);
+            await app.timeline.scrollToBottom();
+            const imgTile = page.locator(".mx_ImageBody").first();
+            await expect(imgTile).toBeVisible();
+            await imgTile.hover();
+            await page.getByRole("button", { name: "Hide" }).click();
 
-                // Check that the image is now hidden.
-                await expect(page.getByRole("button", { name: "Show image" })).toBeVisible();
-            },
-        );
+            // Check that the image is now hidden.
+            await expect(page.getByRole("button", { name: "Show image" })).toBeVisible();
+        });
 
         test("should be able to hide a video", async ({ page, app, homeserver, room, context }) => {
             await app.viewRoomById(room.roomId);
@@ -1034,7 +1034,7 @@ test.describe("Timeline", () => {
         });
     });
 
-    test.describe("message sending", { tag: ["@no-firefox", "@no-webkit"] }, () => {
+    test.describe("message sending", () => {
         const MESSAGE = "Hello world";
         const reply = "Reply";
         const viewRoomSendMessageAndSetupReply = async (page: Page, app: ElementAppPage, roomId: string) => {

@@ -11,6 +11,7 @@ import { logger } from "matrix-js-sdk/src/logger";
 import { type Room } from "matrix-js-sdk/src/matrix";
 
 import { getCallBehaviourWellKnown } from "../utils/WellKnownUtils";
+import { SDKContextClass } from "../contexts/SDKContextClass";
 import WidgetUtils from "../utils/WidgetUtils";
 import { type IStoredLayout, WidgetLayoutStore } from "../stores/widgets/WidgetLayoutStore";
 import WidgetEchoStore from "../stores/WidgetEchoStore";
@@ -78,7 +79,8 @@ export async function addManagedHybridWidget(room: Room): Promise<void> {
         return;
     }
 
-    // Add the widget
+    // Add the widget. It is one this client was configured to add, so the user need not be asked whether to load it.
+    SDKContextClass.instance.widgetPermissionStore.markCreatedLocally({ ...widgetContent, id: widgetId }, room.roomId);
     try {
         await WidgetUtils.setRoomWidgetContent(room.client, room.roomId, widgetId, {
             ...widgetContent,

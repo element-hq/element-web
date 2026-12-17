@@ -34,6 +34,7 @@ import SdkConfig from "./SdkConfig";
 import { buildAndEncodePickleKey, encryptPickleKey } from "./utils/tokens/pickling";
 import Favicon from "./favicon.ts";
 import { getVectorConfig } from "./vector/getconfig.ts";
+import type { WidgetMediaPermission, WidgetMediaPermissionDecisions } from "./widgets/WidgetMediaPermissions.ts";
 
 export const SSO_HOMESERVER_URL_KEY = "mx_sso_hs_url";
 export const SSO_ID_SERVER_URL_KEY = "mx_sso_is_url";
@@ -330,6 +331,34 @@ export default abstract class BasePlatform {
     public supportsJitsiScreensharing(): boolean {
         return true;
     }
+
+    /**
+     * Whether this platform asks before widgets use the camera or microphone, and lets the user manage the
+     * saved answers. In a browser the browser itself does this, so only Element Desktop supports it.
+     */
+    public supportsWidgetMediaPermissions(): boolean {
+        return false;
+    }
+
+    /**
+     * Get the user's saved camera/microphone answers for widgets, by origin.
+     * True means always allow, false never allow, and a missing entry means ask.
+     */
+    public async getWidgetMediaPermissions(): Promise<Record<string, WidgetMediaPermissionDecisions>> {
+        return {};
+    }
+
+    /**
+     * Change the user's saved camera/microphone answer for widgets from an origin.
+     * @param origin - the origin the answer applies to
+     * @param permission - the device the answer is for
+     * @param allowed - true to always allow, false to never allow, null to ask again
+     */
+    public async setWidgetMediaPermission(
+        origin: string,
+        permission: WidgetMediaPermission,
+        allowed: boolean | null,
+    ): Promise<void> {}
 
     public overrideBrowserShortcuts(): boolean {
         return false;
