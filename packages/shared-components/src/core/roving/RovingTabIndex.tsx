@@ -44,11 +44,11 @@ export interface IState {
     /**
      * The element that currently owns the active tab stop.
      */
-    activeNode?: HTMLElement;
+    readonly activeNode?: HTMLElement;
     /**
      * Registered elements in DOM order.
      */
-    nodes: HTMLElement[];
+    readonly nodes: readonly HTMLElement[];
 }
 
 /**
@@ -204,7 +204,7 @@ const nodeSorter = (a: HTMLElement, b: HTMLElement): number => {
     }
 };
 
-const getReplacementActiveNode = (nodes: HTMLElement[], removedIndex: number): HTMLElement | undefined => {
+const getReplacementActiveNode = (nodes: readonly HTMLElement[], removedIndex: number): HTMLElement | undefined => {
     if (removedIndex >= nodes.length) {
         return findPreviousSiblingElement(nodes, nodes.length - 1);
     }
@@ -216,7 +216,7 @@ const getReplacementActiveNode = (nodes: HTMLElement[], removedIndex: number): H
  * Picks the node to take over the tab stop from an active node that was removed, and returns focus to it if focus
  * was lost with the removed node.
  */
-const handleRemovedActiveNode = (nodes: HTMLElement[], removedIndex: number): HTMLElement | undefined => {
+const handleRemovedActiveNode = (nodes: readonly HTMLElement[], removedIndex: number): HTMLElement | undefined => {
     const replacement = getReplacementActiveNode(nodes, removedIndex);
 
     if (document.activeElement === document.body) {
@@ -283,7 +283,7 @@ export const reducer: Reducer<IState, Action> = (state: IState, action: Action) 
 };
 
 const findSiblingElementInRange = (
-    nodes: HTMLElement[],
+    nodes: readonly HTMLElement[],
     startIndex: number,
     endIndex: number,
     step: 1 | -1,
@@ -312,7 +312,7 @@ const findSiblingElementInRange = (
  * @returns The next visible sibling element, if one exists.
  */
 export const findNextSiblingElement = (
-    nodes: HTMLElement[],
+    nodes: readonly HTMLElement[],
     startIndex: number,
     loop = false,
 ): HTMLElement | undefined => {
@@ -334,7 +334,7 @@ export const findNextSiblingElement = (
  * @returns The previous visible sibling element, if one exists.
  */
 export const findPreviousSiblingElement = (
-    nodes: HTMLElement[],
+    nodes: readonly HTMLElement[],
     startIndex: number,
     loop = false,
 ): HTMLElement | undefined => {
@@ -380,7 +380,7 @@ interface StandardNavigationConfig {
 }
 
 const getAdjacentFocusNode = (
-    nodes: HTMLElement[],
+    nodes: readonly HTMLElement[],
     activeNode: HTMLElement | undefined,
     backwards: boolean,
     loop = false,
@@ -399,7 +399,7 @@ const getAdjacentFocusNode = (
 
 const getInputNavigationResult = (
     action: RovingAction | undefined,
-    nodes: HTMLElement[],
+    nodes: readonly HTMLElement[],
     activeNode: HTMLElement | undefined,
     shiftKey: boolean,
 ): NavigationResult => {
