@@ -22,6 +22,7 @@ import { UIComponent } from "../../../settings/UIFeature";
 import DMRoomMap from "../../../utils/DMRoomMap";
 import { type SpaceNotificationState } from "../../../stores/notifications/SpaceNotificationState";
 import SettingsStore from "../../../settings/SettingsStore";
+import { SettingLevel } from "../../../settings/SettingLevel";
 import UnwrappedSpacePanel from "./SpacePanel";
 import defaultDispatcher from "../../../dispatcher/dispatcher";
 import { Action } from "../../../dispatcher/actions";
@@ -213,5 +214,32 @@ describe("<SpacePanel />", () => {
             // Menu exists outside the component due to Portals, so select it manually.
             expect(baseElement.querySelector("div[aria-label='User menu']")).toBeInTheDocument();
         });
+    });
+
+    it("should restore the saved space panel collapse state", () => {
+        const originalGetValue = SettingsStore.getValue;
+        const spy = vi.spyOn(SettingsStore, "getValue").mockImplementation((setting) => {
+            return setting === "Spaces.isPanelCollapsed" ? false : originalGetValue(setting);
+        });
+
+        render(<SpacePanel />);
+
+        expect(screen.getByRole("navigation", { name: "Spaces" })).not.toHaveClass("collapsed");
+        spy.mockRestore();
+    });
+
+    it("should persist space panel collapse state changes", () => {
+        const spy = vi.spyOn(SettingsStore, "setValue").mockResolvedValue();
+        render(<SpacePanel />);
+
+        fireEvent.click(screen.getByRole("button", { name: "Expand" }));
+
+        expect(SettingsStore.setValue).toHaveBeenCalledWith(
+            "Spaces.isPanelCollapsed",
+            null,
+            SettingLevel.DEVICE,
+            false,
+        );
+        spy.mockRestore();
     });
 });
