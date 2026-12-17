@@ -37,6 +37,8 @@ export default defineProject({
     // Matches the DefinePlugin values in webpack.config.ts
     define: {
         __MINIMUM_BROWSER_VERSIONS__: JSON.stringify(getMinimumBrowserVersions()),
+        // The build's hash, which webpack provides
+        __webpack_hash__: JSON.stringify("webpack-hash"),
     },
     resolve: {
         alias: [
