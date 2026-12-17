@@ -64,10 +64,9 @@ pnpm start
 Wait a few seconds for the initial build to finish; you should see something like:
 
 ```
-[element-js] <s> [webpack.Progress] 100%
-[element-js]
-[element-js] ℹ ｢wdm｣:    1840 modules
-[element-js] ℹ ｢wdm｣: Compiled successfully.
+  VITE v8.4.1  ready in 916 ms
+
+  ➜  Local:   http://localhost:8080/
 ```
 
 Remember, the command will not terminate since it runs the web server
@@ -102,7 +101,7 @@ sudo sysctl -p
 
 ---
 
-When you make changes to `matrix-js-sdk` they should be automatically picked up by webpack and built.
+When you make changes to `matrix-js-sdk` they should be automatically picked up by Vite.
 
 If any of these steps error with, `file table overflow`, you are probably on a mac
 which has a very low limit on max open files. Run `ulimit -Sn 1024` and try again.
