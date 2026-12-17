@@ -79,6 +79,7 @@ describe("MultiSelect", () => {
             expect(multiSelect.currentAction).toBe(MultiSelectAction.Forward);
             expect(multiSelect.count).toBe(1);
             expect(multiSelect.isSelected(events[0].getId()!)).toBe(true);
+            expect(multiSelect.initialEventId).toBe(events[0].getId());
         });
 
         it("emits nothing when started", () => {
@@ -127,6 +128,7 @@ describe("MultiSelect", () => {
 
             expect(multiSelect.isActive).toBe(false);
             expect(multiSelect.count).toBe(0);
+            expect(multiSelect.initialEventId).toBeUndefined();
             expect(onStopped).toHaveBeenCalledTimes(1);
             expect(onUpdate).not.toHaveBeenCalled();
             expect(onWatcher).toHaveBeenCalledWith(false);
