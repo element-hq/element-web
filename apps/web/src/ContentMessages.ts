@@ -144,7 +144,9 @@ async function infoForImageFile(matrixClient: MatrixClient, roomId: string, imag
 
     const isAnimated = await isAnimatedPromise;
     if (isAnimated !== undefined) {
-        imageInfo["org.matrix.msc4230.is_animated"] = await isAnimatedPromise;
+        imageInfo.is_animated = isAnimated;
+        // Also send the unstable field from MSC4230 for clients which do not read the stable one yet
+        imageInfo["org.matrix.msc4230.is_animated"] = isAnimated;
     }
 
     // For lesser supported image types, always include the thumbnail even if it is larger
