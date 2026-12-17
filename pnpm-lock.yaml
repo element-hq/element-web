@@ -507,8 +507,8 @@ importers:
         specifier: ^7.12.5
         version: 7.29.16
       '@element-hq/element-call-component':
-        specifier: 0.30.1
-        version: 0.30.1(@vector-im/compound-design-tokens@11.3.0)(@vector-im/compound-web@10.8.0)(react-dom@19.3.1)(react@19.3.1)
+        specifier: 0.30.2
+        version: 0.30.2(@vector-im/compound-design-tokens@11.3.0)(@vector-im/compound-web@10.8.0)(react-dom@19.3.1)(react@19.3.1)
       '@element-hq/element-web-module-api':
         specifier: workspace:*
         version: link:../../packages/module-api
@@ -745,8 +745,8 @@ importers:
         specifier: ^7.12.7
         version: 7.29.16(@babel/core@7.29.16)(supports-color@10.2.2)
       '@element-hq/element-call-embedded':
-        specifier: 0.30.1
-        version: 0.30.1
+        specifier: 0.30.2
+        version: 0.30.2
       '@element-hq/element-web-playwright-common':
         specifier: workspace:*
         version: link:../../packages/playwright-common
@@ -2805,16 +2805,16 @@ packages:
     engines: {node: '>=14.14'}
     hasBin: true
 
-  '@element-hq/element-call-component@0.30.1':
-    resolution: {integrity: sha512-ppXsM1sOkfB2HaeNxd0r4idE8PcEr+SRZJS15WgcH3ElShxnaL92dAt+Xtc6OGHjtd/voK9lpwqRndfs7OGOJQ==}
+  '@element-hq/element-call-component@0.30.2':
+    resolution: {integrity: sha512-+Y7S3/qrHyWudbi8B9sf8G22Bhuq/xrnRVtUi1bnejtpRrt3+85jKd8FdIcmgLpo3IVrLKGu6W9RCaciixkqcg==}
     peerDependencies:
       '@vector-im/compound-design-tokens': ^11.0.0
       '@vector-im/compound-web': ^10.5.0
       react: ^19
       react-dom: ^19
 
-  '@element-hq/element-call-embedded@0.30.1':
-    resolution: {integrity: sha512-CBc8pgiic99csGrjCffIYFGud5wf9bBu8NI70dNJfrvvpH5wYqIhhLuSitGaLpZjvFebUuQIXOBvt0oO6z1RRQ==}
+  '@element-hq/element-call-embedded@0.30.2':
+    resolution: {integrity: sha512-jAkOtvWTe+PQzOdQ7kPS/k9XzmnmifhX8h9pw5CMljy7TUhEgHru+YSR5iH0vOjFPXlACTz6YuU3A3SjhnSTOA==}
 
   '@emnapi/core@1.11.0':
     resolution: {integrity: sha512-l9Oo58x0HOP5znGzVhYW9U3e5wVuA4LAZU2AGezTmkhO1CgQRFDhDg4nneHsu/t3WniXg9QrG2nIXL/ZS8ln8Q==}
@@ -15154,14 +15154,14 @@ snapshots:
       - supports-color
     optional: true
 
-  '@element-hq/element-call-component@0.30.1(@vector-im/compound-design-tokens@11.3.0)(@vector-im/compound-web@10.8.0)(react-dom@19.3.1)(react@19.3.1)':
+  '@element-hq/element-call-component@0.30.2(@vector-im/compound-design-tokens@11.3.0)(@vector-im/compound-web@10.8.0)(react-dom@19.3.1)(react@19.3.1)':
     dependencies:
       '@vector-im/compound-design-tokens': 11.3.0(@types/react@19.3.3)(react@19.3.1)
       '@vector-im/compound-web': 10.8.0(@fontsource/inconsolata@5.3.0)(@fontsource/inter@5.3.0)(@types/react-dom@19.3.0)(@types/react@19.3.3)(@vector-im/compound-design-tokens@11.3.0)(react-dom@19.3.1)(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  '@element-hq/element-call-embedded@0.30.1': {}
+  '@element-hq/element-call-embedded@0.30.2': {}
 
   '@emnapi/core@1.11.0':
     dependencies:
