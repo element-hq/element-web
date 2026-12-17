@@ -78,6 +78,11 @@ export interface EventTileViewSelection {
     selected: boolean;
     /** Whether the checkbox is centred on the body (images, videos, maps) rather than on its first line. */
     centered: boolean;
+    /**
+     * The tile's accessible name while selecting, such as "Alice: Hello". The content is inert while selecting, and
+     * browsers leave inert content out of accessible names, so the name has to be given as text.
+     */
+    label?: string;
 }
 
 /** Complete root state consumed by EventTileView. */
