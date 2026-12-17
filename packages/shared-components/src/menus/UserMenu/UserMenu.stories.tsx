@@ -7,7 +7,7 @@
 
 import preview from "../../../.storybook/preview";
 import React, { type JSX } from "react";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 
 import { UserMenuView, type UserMenuViewSnapshot, type UserMenuViewActions } from "./UserMenu";
 import avatarUrl from "../../../static/element.png";
@@ -244,7 +244,9 @@ export const WithStatusDropdownOpen = meta.story({
     },
     play: async ({ canvasElement }) => {
         const body = within(canvasElement.ownerDocument.body);
-        await userEvent.click(await body.findByRole("combobox", { name: "What's your status?" }));
-        await expect(body.findByRole("listbox")).resolves.toBeVisible();
+        await userEvent.click(await body.findByRole("menuitem", { name: "What's your status?" }));
+        const statusMenu = await body.findByRole("menu", { name: "What's your status?" });
+        // The menu fades in after it's positioned, so wait for it to become visible
+        await waitFor(() => expect(statusMenu).toBeVisible());
     },
 });
