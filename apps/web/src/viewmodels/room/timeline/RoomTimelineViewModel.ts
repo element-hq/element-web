@@ -76,6 +76,15 @@ function sendStateOf(event: MatrixEvent): EventSendState | undefined {
     }
 }
 
+/** An encrypted message still being decrypted. One that has failed to decrypt doesn't count. */
+function isDecrypting(event: MatrixEvent): boolean {
+    return (
+        event.getWireType() === EventType.RoomMessageEncrypted &&
+        !event.isDecryptionFailure() &&
+        event.getClearContent() === null
+    );
+}
+
 const PAGINATE_SIZE = 100;
 const INITIAL_SIZE = 100;
 
@@ -357,6 +366,12 @@ export class RoomTimelineViewModel
      * ({@link onMarkAllAsRead}).
      */
     private frozenMarkerEventId: string | null = null;
+
+    /**
+     * The frozen marker's `origin_server_ts` when the room does not have its event and it had
+     * to be fetched; see {@link getFrozenMarkerTs}. `ts` is unset until the fetch succeeds.
+     */
+    private fetchedMarkerTs: { eventId: string; ts?: number } | null = null;
 
     /**
      * Count of new live messages that arrived since the user last reached the
@@ -748,27 +763,38 @@ export class RoomTimelineViewModel
      * Called once per session by {@link load} after the initial window is loaded.
      *
      * The frozen value is what the UI consumes for the entire session:
-     *  - `null` when the marker is unset OR on the room's latest known event.
-     *    In that case the divider line is never rendered this session even if
-     *    new events arrive later (matches the iOS "nothing new since last
-     *    visit → no line" behaviour).
+     *  - `null` when the marker is unset or nothing unread comes after it (see
+     *    {@link hasUnreadAfter}). In that case the divider line is never rendered
+     *    this session even if new events arrive later (matches the iOS "nothing
+     *    new since last visit → no line" behaviour).
      *  - Otherwise the marker's event id, pinned at that position for the
      *    session regardless of subsequent sends, scrolls, or new events.
      */
     private freezeReadMarkerForSession(): void {
-        if (!this.readMarkerEventId) {
-            this.frozenMarkerEventId = null;
-            return;
-        }
-        const liveEvents = this.opts.room.getLiveTimeline().getEvents();
-        const lastLiveEventId = liveEvents[liveEvents.length - 1]?.getId();
-        if (lastLiveEventId && lastLiveEventId === this.readMarkerEventId) {
-            // Fully read on entry — no line, ever, this session.
-            this.frozenMarkerEventId = null;
-        } else {
-            this.frozenMarkerEventId = this.readMarkerEventId;
-        }
+        const marker = this.readMarkerEventId;
+        this.frozenMarkerEventId = marker && this.hasUnreadAfter(marker) ? marker : null;
         debug(`[TimelineVM] freezeReadMarkerForSession — frozen=${this.frozenMarkerEventId}`);
+    }
+
+    /**
+     * Whether someone else's message with a row of its own comes after `eventId`. Reactions,
+     * edits and our own messages don't count, so a marker followed only by those would draw
+     * the "New" line at the very bottom of the room.
+     */
+    private hasUnreadAfter(eventId: string): boolean {
+        const events = this.opts.room.getLiveTimeline().getEvents();
+        const index = events.findIndex((e) => e.getId() === eventId);
+        // Older than everything in the live timeline, so there is plenty after it.
+        if (index === -1) return true;
+        const showHiddenEvents = SettingsStore.getValue("showHiddenEventsInTimeline");
+        const myUserId = this.opts.client.getSafeUserId();
+        return events
+            .slice(index + 1)
+            .some(
+                (event) =>
+                    event.getSender() !== myUserId &&
+                    (isDecrypting(event) || this.computeInclusion(event, showHiddenEvents)),
+            );
     }
 
     private async load(target: LoadTarget): Promise<void> {
@@ -1127,16 +1153,13 @@ export class RoomTimelineViewModel
                 `[TimelineVM] onJumpToReadMarker — marker in window at index ${rmIdx}, scrolling now key=${readMarkerKey}`,
             );
             scrollNow({ targetKey: readMarkerKey, align: "center" });
-        } else if (this.frozenMarkerEventId && this.timelineWindow.canPaginate(Direction.Backward)) {
-            // Frozen marker is not in the current window — reload at it.
+        } else if (this.frozenMarkerEventId) {
+            // Frozen marker is not in the current window, on either side of it — reload at it.
             // pendingAnchor gets set inside load() and drives the post-load scroll.
             debug(`[TimelineVM] onJumpToReadMarker — marker not in window, reloading at ${this.frozenMarkerEventId}`);
             void this.load({ kind: "permalink", eventId: this.frozenMarkerEventId });
         } else {
-            logger.warn(
-                `[TimelineVM] onJumpToReadMarker — no action taken: marker not in window (rmIdx=${rmIdx}) ` +
-                    `and frozenMarkerEventId=${this.frozenMarkerEventId}, canPaginate(Backward)=${this.timelineWindow.canPaginate(Direction.Backward)}`,
-            );
+            logger.warn(`[TimelineVM] onJumpToReadMarker — no action taken: no read marker to jump to`);
         }
     };
 
@@ -1262,8 +1285,9 @@ export class RoomTimelineViewModel
     /**
      * Derive whether the "Jump to unread" bar should be shown and in which direction.
      * - `"above"` — marker is above the visible start (or above the loaded window).
-     * - `"below"` — marker is below the visible end (within the loaded window).
-     * - `false`   — marker is visible, not set, or unreachable.
+     * - `"below"` — marker is below the visible end (or below the loaded window).
+     * - `false`   — marker is visible, not set, unreachable, or outside the loaded window
+     *   on a side that is not known yet (see {@link getFrozenMarkerTs}).
      *
      * The marker row may have been stripped from `items` by the trailing-strip
      * Driven by `frozenMarkerEventId` (the session-pinned snapshot), not the
@@ -1283,18 +1307,48 @@ export class RoomTimelineViewModel
                 // items — likely a filtered event. Don't show a misleading button.
                 return false;
             }
-            // Marker is genuinely outside the loaded window. Direction depends on
-            // which side has unloaded events. If forward pagination is possible,
-            // the marker is newer than our window (e.g. the user has back-paginated
-            // past the live edge and the marker fell off via window trimming):
-            // "below". Otherwise the marker is older than our window: "above".
-            if (this.timelineWindow.canPaginate(Direction.Forward)) return "below";
-            if (this.timelineWindow.canPaginate(Direction.Backward)) return "above";
-            return false;
+            // Marker is genuinely outside the loaded window. When the window reaches one
+            // end of the room the marker can only be on the other side.
+            const canPaginateForward = this.timelineWindow.canPaginate(Direction.Forward);
+            const canPaginateBackward = this.timelineWindow.canPaginate(Direction.Backward);
+            if (!canPaginateForward) return canPaginateBackward ? "above" : false;
+            if (!canPaginateBackward) return "below";
+            // With unloaded events on both sides, guess from `origin_server_ts`, as
+            // TimelinePanel.getReadMarkerPosition does.
+            const markerTs = this.getFrozenMarkerTs();
+            if (markerTs === undefined || events.length === 0) return false;
+            return markerTs < events[0].getTs() ? "above" : "below";
         }
         if (rmIdx < this.visibleStartArrayIndex) return "above";
         if (rmIdx > this.visibleEndArrayIndex) return "below";
         return false;
+    }
+
+    /**
+     * The `origin_server_ts` of the frozen marker's event, or `undefined` while it is not known.
+     * The room only has the event if one of its timelines has loaded it. Otherwise it is fetched
+     * once, and `canJumpToReadMarker` is recomputed when it arrives.
+     */
+    private getFrozenMarkerTs(): number | undefined {
+        const eventId = this.frozenMarkerEventId;
+        if (!eventId) return undefined;
+        const event = this.opts.room.findEventById(eventId);
+        if (event) return event.getTs();
+
+        if (this.fetchedMarkerTs?.eventId !== eventId) {
+            const fetched: { eventId: string; ts?: number } = { eventId };
+            this.fetchedMarkerTs = fetched;
+            this.opts.client.fetchRoomEvent(this.opts.room.roomId, eventId).then(
+                ({ origin_server_ts: ts }) => {
+                    fetched.ts = ts;
+                    if (this.isDisposed) return;
+                    const canJumpToReadMarker = this.computeCanJumpToReadMarker(this.snapshot.current.items);
+                    this.mergeSnapshot({ canJumpToReadMarker }, "marker-ts-fetched");
+                },
+                (e) => logger.warn(`[TimelineVM] could not fetch the read marker's event ${eventId}`, e),
+            );
+        }
+        return this.fetchedMarkerTs.ts;
     }
 
     /**
@@ -1846,16 +1900,9 @@ export class RoomTimelineViewModel
         const eventId = event.getId();
         if (!eventId) return false;
 
-        // Encrypted and still decrypting — leave it out until we know what it is. Note the
-        // isDecryptionFailure check: one that has already failed is shown, not held back.
-        // onEventDecrypted brings in whatever resolves later.
-        if (
-            event.getWireType() === EventType.RoomMessageEncrypted &&
-            !event.isDecryptionFailure() &&
-            event.getClearContent() === null
-        ) {
-            return false;
-        }
+        // Still decrypting — leave it out until we know what it is. onEventDecrypted brings in
+        // whatever resolves later.
+        if (isDecrypting(event)) return false;
 
         return this.computeInclusion(event, showHiddenEvents);
     }
