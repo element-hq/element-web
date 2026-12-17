@@ -327,7 +327,7 @@ importers:
         version: 3.63.0
       eslint-plugin-element-call:
         specifier: github:element-hq/element-call#main&path:/eslint
-        version: https://codeload.github.com/element-hq/element-call/tar.gz/5538d81cce46d55faac8ba961560093c2cd5fc33#path:/eslint
+        version: https://codeload.github.com/element-hq/element-call/tar.gz/e45b73157771b314373158d7e1b607661391bf17#path:/eslint
       eslint-plugin-element-web:
         specifier: workspace:*
         version: link:packages/eslint-plugin-element-web
@@ -493,8 +493,8 @@ importers:
         specifier: ^7.12.5
         version: 7.29.16
       '@element-hq/element-call-component':
-        specifier: 0.30.1
-        version: 0.30.1(@vector-im/compound-design-tokens@11.3.0)(@vector-im/compound-web@10.10.0)(react-dom@19.3.1)(react@19.3.1)
+        specifier: 0.30.2
+        version: 0.30.2(@vector-im/compound-design-tokens@11.3.0)(@vector-im/compound-web@10.10.0)(react-dom@19.3.1)(react@19.3.1)
       '@element-hq/element-web-module-api':
         specifier: workspace:*
         version: link:../../packages/module-api
@@ -617,7 +617,7 @@ importers:
         version: 1.0.3
       matrix-js-sdk:
         specifier: github:matrix-org/matrix-js-sdk#develop
-        version: https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/e1bd5990e6c08f85461e2fd543a0d04be8af3578
+        version: https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/8f20839b804fcdc1af2ea71f40443f6d601e1ef3
       matrix-widget-api:
         specifier: ^1.20.0
         version: 1.20.0
@@ -2738,8 +2738,8 @@ packages:
     engines: {node: '>=14.14'}
     hasBin: true
 
-  '@element-hq/element-call-component@0.30.1':
-    resolution: {integrity: sha512-ppXsM1sOkfB2HaeNxd0r4idE8PcEr+SRZJS15WgcH3ElShxnaL92dAt+Xtc6OGHjtd/voK9lpwqRndfs7OGOJQ==}
+  '@element-hq/element-call-component@0.30.2':
+    resolution: {integrity: sha512-+Y7S3/qrHyWudbi8B9sf8G22Bhuq/xrnRVtUi1bnejtpRrt3+85jKd8FdIcmgLpo3IVrLKGu6W9RCaciixkqcg==}
     peerDependencies:
       '@vector-im/compound-design-tokens': ^11.0.0
       '@vector-im/compound-web': ^10.5.0
@@ -3406,8 +3406,8 @@ packages:
   '@matrix-org/emojibase-bindings@1.5.0':
     resolution: {integrity: sha512-+W9/ow2Z3iQa7ZOF698PBhwNcgGkn36B5Sr8VDPx8N8CH7+Uw+7TrtbtKPZVdgf4m/THmgmfX40jS5YDBsLaYg==}
 
-  '@matrix-org/matrix-sdk-crypto-wasm@19.3.0':
-    resolution: {integrity: sha512-IY/rEh4hjznCYxlD2W8imqZXjBl8vCIsHd0D9rpPtAzEdrAgMS79nFfXMEGBoHs9loxDADDGVDAau5J3+77g+Q==}
+  '@matrix-org/matrix-sdk-crypto-wasm@19.3.1':
+    resolution: {integrity: sha512-642AbUqe8QNccsorXyrylCKIRKQaN70KTEO8Gtgs787Y4ESu40bYNwld6JwTy/yHXEO/b1ErFbziz7naoJ5d3g==}
     engines: {node: '>= 18'}
 
   '@matrix-org/seshat-darwin-arm64@6.0.1':
@@ -8337,8 +8337,8 @@ packages:
     resolution: {integrity: sha512-/veY75JbMK4j1yjvuUxuVsiS/hr/4iHs9FTT6cgTexxdE0Ly/glccBAkloH/DofkjRbZU3bnoj38mOmhkZ0lHw==}
     engines: {node: '>=12'}
 
-  eslint-plugin-element-call@https://codeload.github.com/element-hq/element-call/tar.gz/5538d81cce46d55faac8ba961560093c2cd5fc33#path:/eslint:
-    resolution: {gitHosted: true, integrity: sha512-zBqi0xQ9TtGAv/AbQL5Px8FXgw0UKI5RIgnF2DV5Tc5QntvyIhTmLmoHS9rirIhOJ8gdEPzH+Gl9o/7R8GVqlQ==, path: /eslint, tarball: https://codeload.github.com/element-hq/element-call/tar.gz/5538d81cce46d55faac8ba961560093c2cd5fc33}
+  eslint-plugin-element-call@https://codeload.github.com/element-hq/element-call/tar.gz/e45b73157771b314373158d7e1b607661391bf17#path:/eslint:
+    resolution: {gitHosted: true, integrity: sha512-IqTKK6Cr/fAY7Dw0xAuVkorktF3KoDvqjDwjXyxlJkbl00bS4Fz6I0lmyZC6WcFM0y7D7BnjY7C+kuAcYxn5pw==, path: /eslint, tarball: https://codeload.github.com/element-hq/element-call/tar.gz/e45b73157771b314373158d7e1b607661391bf17}
     version: 0.0.0
 
   eslint-plugin-react-web-api@5.30.9:
@@ -9541,9 +9541,9 @@ packages:
   matrix-events-sdk@0.0.1:
     resolution: {integrity: sha512-1QEOsXO+bhyCroIe2/A5OwaxHvBm7EsSQ46DEDn8RBIfQwN5HWBpFvyWWR4QY0KHPPnnJdI99wgRiAl7Ad5qaA==}
 
-  matrix-js-sdk@https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/e1bd5990e6c08f85461e2fd543a0d04be8af3578:
-    resolution: {gitHosted: true, integrity: sha512-MxDRR8wtQjEfiEE7tWI11kyDu4GMlAkDmNChYLcDjgSn5828DaO/YFKiqgJQiBNIm9gxODVcGzZ/r5iVu+xEfw==, tarball: https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/e1bd5990e6c08f85461e2fd543a0d04be8af3578}
-    version: 45.3.0
+  matrix-js-sdk@https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/8f20839b804fcdc1af2ea71f40443f6d601e1ef3:
+    resolution: {gitHosted: true, integrity: sha512-rbMLKNC8AOKcnjp9xXTn2syWiFeV2tP+eyVANBP9bLSHzazpoGyF+vb4Jx1+Y4Rr/zjZsvLP4xDnD8oPCjc6/Q==, tarball: https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/8f20839b804fcdc1af2ea71f40443f6d601e1ef3}
+    version: 45.4.0
     engines: {node: '>=22.0.0'}
 
   matrix-web-i18n@3.6.0:
@@ -14570,7 +14570,7 @@ snapshots:
       - supports-color
     optional: true
 
-  '@element-hq/element-call-component@0.30.1(@vector-im/compound-design-tokens@11.3.0)(@vector-im/compound-web@10.10.0)(react-dom@19.3.1)(react@19.3.1)':
+  '@element-hq/element-call-component@0.30.2(@vector-im/compound-design-tokens@11.3.0)(@vector-im/compound-web@10.10.0)(react-dom@19.3.1)(react@19.3.1)':
     dependencies:
       '@vector-im/compound-design-tokens': 11.3.0(@types/react@19.3.3)(react@19.3.1)
       '@vector-im/compound-web': 10.10.0(@fontsource/inconsolata@5.3.0)(@fontsource/inter@5.3.0)(@types/react-dom@19.3.0)(@types/react@19.3.3)(@vector-im/compound-design-tokens@11.3.0)(react-dom@19.3.1)(react@19.3.1)
@@ -15237,7 +15237,7 @@ snapshots:
       emojibase: 17.0.0
       emojibase-data: 17.0.0(emojibase@17.0.0)
 
-  '@matrix-org/matrix-sdk-crypto-wasm@19.3.0': {}
+  '@matrix-org/matrix-sdk-crypto-wasm@19.3.1': {}
 
   '@matrix-org/seshat-darwin-arm64@6.0.1':
     optional: true
@@ -20030,7 +20030,7 @@ snapshots:
 
   escape-string-regexp@5.0.0: {}
 
-  eslint-plugin-element-call@https://codeload.github.com/element-hq/element-call/tar.gz/5538d81cce46d55faac8ba961560093c2cd5fc33#path:/eslint: {}
+  eslint-plugin-element-call@https://codeload.github.com/element-hq/element-call/tar.gz/e45b73157771b314373158d7e1b607661391bf17#path:/eslint: {}
 
   eslint-plugin-react-web-api@5.30.9(@typescript/typescript6@6.0.2)(eslint@10.12.0)(supports-color@7.2.0)(typescript@7.0.2):
     dependencies:
@@ -21440,10 +21440,10 @@ snapshots:
 
   matrix-events-sdk@0.0.1: {}
 
-  matrix-js-sdk@https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/e1bd5990e6c08f85461e2fd543a0d04be8af3578:
+  matrix-js-sdk@https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/8f20839b804fcdc1af2ea71f40443f6d601e1ef3:
     dependencies:
       '@babel/runtime': 8.0.7
-      '@matrix-org/matrix-sdk-crypto-wasm': 19.3.0
+      '@matrix-org/matrix-sdk-crypto-wasm': 19.3.1
       another-json: 0.2.0
       bs58: 6.0.0
       content-type: 3.1.1
