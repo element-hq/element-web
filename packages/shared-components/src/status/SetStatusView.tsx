@@ -166,6 +166,11 @@ export function SetStatusView({ vm, initialCustomMode = false, variant = "listbo
             </>
         );
         const className = classNames(styles.setStatusTrigger, { [styles.disabledTrigger]: disabled });
+        // Keep the dropdown's ref and add ours, so focus can return to the trigger when the status is cleared.
+        const ref = (element: HTMLAnchorElement | null): void => {
+            props.ref?.(element);
+            triggerRef(element);
+        };
 
         if (variant === "menu") {
             // The parent menu makes the trigger one of its items, passing the item props on to the
@@ -177,6 +182,7 @@ export function SetStatusView({ vm, initialCustomMode = false, variant = "listbo
                     aria-label={_t("status|set_status|set_status_prompt")}
                     aria-disabled={disabled}
                     {...props}
+                    ref={ref}
                 >
                     {content}
                 </Link>
@@ -190,10 +196,7 @@ export function SetStatusView({ vm, initialCustomMode = false, variant = "listbo
                 aria-label={_t("status|set_status|set_status_prompt")}
                 aria-disabled={disabled}
                 {...props}
-                ref={(element: HTMLAnchorElement | null) => {
-                    props.ref?.(element);
-                    triggerRef(element);
-                }}
+                ref={ref}
             >
                 {content}
             </Link>
