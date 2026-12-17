@@ -67,14 +67,6 @@ import { toWidgetDescriptor } from "../../modules/WidgetLifecycleApi";
 import { mediaFromMxc } from "../../customisations/Media";
 import SdkConfig from "../../SdkConfig.ts";
 
-function getRememberedCapabilitiesForWidget(widget: Widget): Capability[] {
-    return JSON.parse(localStorage.getItem(`widget_${widget.id}_approved_caps`) || "[]");
-}
-
-function setRememberedCapabilitiesForWidget(widget: Widget, caps: Capability[]): void {
-    localStorage.setItem(`widget_${widget.id}_approved_caps`, JSON.stringify(caps));
-}
-
 const normalizeTurnServer = ({ urls, username, credential }: IClientTurnServer): ITurnServer => ({
     uris: urls,
     username,
@@ -91,6 +83,8 @@ const normalizeTurnServer = ({ urls, username, credential }: IClientTurnServer):
 // Replace with matrix-rust-sdk?
 export class ElementWidgetDriver extends WidgetDriver {
     private allowedCapabilities: Set<Capability>;
+    // Whether the widget is one we control, so may always verify the user's identity
+    private autoApproveOpenId = false;
 
     // TODO: Refactor widgetKind into the Widget class
     public constructor(
@@ -240,13 +234,7 @@ export class ElementWidgetDriver extends WidgetDriver {
                 );
             }
 
-            // To always allow OIDC requests for element call, the widgetPermissionStore is used:
-            SDKContextClass.instance.widgetPermissionStore.setOIDCState(
-                forWidget,
-                forWidgetKind,
-                inRoomId,
-                OIDCState.Allowed,
-            );
+            this.autoApproveOpenId = true;
         }
     }
 
@@ -257,7 +245,13 @@ export class ElementWidgetDriver extends WidgetDriver {
         const diff = iterableDiff(requested, this.allowedCapabilities);
         const missing = new Set(diff.removed); // "removed" is "in A (requested) but not in B (allowed)"
         const allowedSoFar = new Set(this.allowedCapabilities);
-        getRememberedCapabilitiesForWidget(this.forWidget).forEach((cap) => {
+        const permissionStore = SDKContextClass.instance.widgetPermissionStore;
+        // The capabilities the user approved themselves, now or earlier. Only these are remembered: what the widget
+        // is given without asking, by Element or by a module, is worked out again each time.
+        const approvedByUser = new Set(
+            permissionStore.getRememberedCapabilities(this.forWidget, this.forWidgetKind, this.inRoomId),
+        );
+        approvedByUser.forEach((cap) => {
             allowedSoFar.add(cap);
             missing.delete(cap);
         });
@@ -283,7 +277,10 @@ export class ElementWidgetDriver extends WidgetDriver {
                     widgetKind: this.forWidgetKind,
                     client: MatrixClientPeg.safeGet(),
                 }).finished;
-                result?.approved?.forEach((cap) => allowedSoFar.add(cap));
+                result?.approved?.forEach((cap) => {
+                    allowedSoFar.add(cap);
+                    approvedByUser.add(cap);
+                });
                 rememberApproved = !!result?.remember;
             } catch (e) {
                 logger.error("Non-fatal error getting capabilities: ", e);
@@ -295,7 +292,12 @@ export class ElementWidgetDriver extends WidgetDriver {
         const allAllowed = new Set(iterableIntersection(allowedSoFar, requested));
 
         if (rememberApproved) {
-            setRememberedCapabilitiesForWidget(this.forWidget, Array.from(allAllowed));
+            permissionStore.setRememberedCapabilities(
+                this.forWidget,
+                this.forWidgetKind,
+                this.inRoomId,
+                Array.from(iterableIntersection(approvedByUser, requested)),
+            );
         }
 
         return allAllowed;
@@ -661,6 +663,13 @@ export class ElementWidgetDriver extends WidgetDriver {
     }
 
     public async askOpenID(observer: SimpleObservable<IOpenIDUpdate>): Promise<void> {
+        if (this.autoApproveOpenId) {
+            return observer.update({
+                state: OpenIDRequestState.Allowed,
+                token: await MatrixClientPeg.safeGet().getOpenIdToken(),
+            });
+        }
+
         // Try the new module API first, then fall back to legacy path
         const approved = await ModuleApi.instance.widgetLifecycle.preapproveIdentity(
             toWidgetDescriptor(this.forWidget, this.inRoomId),

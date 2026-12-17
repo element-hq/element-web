@@ -291,6 +291,7 @@ import dis from "./dispatcher/dispatcher";
 import WidgetUtils from "./utils/WidgetUtils";
 import { _t } from "./languageHandler";
 import { IntegrationManagers } from "./integrations/IntegrationManagers";
+import { Kind } from "./integrations/IntegrationManagerInstance";
 import { WidgetType } from "./widgets/WidgetType";
 import { objectClone } from "./utils/objects";
 import { EffectiveMembership, getEffectiveMembership } from "./utils/membership";
@@ -404,6 +405,23 @@ function kickUser(event: MessageEvent, roomId: string, userId: string): void {
         });
 }
 
+/**
+ * Whether a request comes from the integration manager set in this app's config.
+ *
+ * Only that manager is one the deployment chose. The homeserver can make the user's client use any other manager, by
+ * way of the user's account data or its well-known file.
+ */
+function isFromConfiguredManager(event: MessageEvent): boolean {
+    const configured = IntegrationManagers.sharedInstance()
+        .getOrderedManagers()
+        .find((manager) => manager.kind === Kind.Config);
+    try {
+        return !!configured && new URL(configured.uiUrl).origin === event.origin;
+    } catch {
+        return false;
+    }
+}
+
 function setWidget(event: MessageEvent, roomId: string | null): void {
     const client = MatrixClientPeg.safeGet();
     const widgetId = event.data.widget_id;
@@ -447,6 +465,15 @@ function setWidget(event: MessageEvent, roomId: string | null): void {
 
     // convert the widget type to a known widget type
     widgetType = WidgetType.fromString(widgetType);
+
+    // A widget the user adds using the integration manager this app is configured with is one they chose to add, so
+    // they need not be asked whether to load it. Widgets added by any other manager are asked about.
+    if (widgetUrl !== null && isFromConfiguredManager(event) && (userWidget || roomId)) {
+        SDKContextClass.instance.widgetPermissionStore.markCreatedLocally(
+            { id: widgetId, type: widgetType.preferred, url: widgetUrl, data: widgetData },
+            userWidget ? undefined : roomId!,
+        );
+    }
 
     if (userWidget) {
         WidgetUtils.setUserWidget(client, widgetId, widgetType, widgetUrl, widgetName, widgetData)
@@ -984,6 +1011,8 @@ export function stopListening(): void {
     listenerCount -= 1;
     if (listenerCount === 0) {
         window.removeEventListener("message", onMessage);
+        // Look the manager up again when next listening, in case it changes in the meantime
+        openManagerUrl = undefined;
     }
     if (listenerCount < 0) {
         // Make an error so we get a stack trace

@@ -149,6 +149,9 @@ test.describe("widget-toggles", () => {
             await page.getByRole("button", { name: "Show " + TEST_WIDGET_NAME }).click();
             await expect(page.getByRole("button", { name: "Hide " + TEST_WIDGET_NAME })).toBeVisible();
 
+            // The widget was not added using the app, so the user is asked before it loads.
+            // Other things on screen, such as toasts, have a button of the same name.
+            await page.locator(".mx_AppPermission").getByRole("button", { name: "Continue" }).click();
             await expect(page.locator('iframe[title="Name of the test widget"]')).toBeVisible();
         });
 
@@ -156,6 +159,9 @@ test.describe("widget-toggles", () => {
             const roomId = await makeRoomWithWidgetAndGoTo(homeserver, user, page);
             await moveWidgetToContainer(homeserver, user, roomId, "top");
 
+            // The widget was not added using the app, so the user is asked before it loads.
+            // Other things on screen, such as toasts, have a button of the same name.
+            await page.locator(".mx_AppPermission").getByRole("button", { name: "Continue" }).click();
             await expect(page.locator('iframe[title="Name of the test widget"]')).toBeVisible();
 
             await page.getByRole("button", { name: "Hide " + TEST_WIDGET_NAME }).click();
