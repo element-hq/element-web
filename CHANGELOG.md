@@ -1,3 +1,31 @@
+Changes in [1.12.38](https://github.com/element-hq/element-web/releases/tag/v1.12.38) (2026-12-17)
+==================================================================================================
+🚨 **SECURITY**
+
++ Fix for [GHSA-4crj-gcvp-hvww](https://github.com/element-hq/element-web/security/advisories/GHSA-4crj-gcvp-hvww) (Critical)
+
++ Fix for [GHSA-8fmh-74r3-896m](https://github.com/element-hq/element-web/security/advisories/GHSA-8fmh-74r3-896m) (High)
+
++ Fix for [GHSA-89q7-hxw8-r9wg](https://github.com/element-hq/element-web/security/advisories/GHSA-89q7-hxw8-r9wg) (Moderate)
+
++ Fix for [GHSA-p3h8-qrg2-7vv2](https://github.com/element-hq/element-web/security/advisories/GHSA-p3h8-qrg2-7vv2) (Moderate)
+
++ Fix for [GHSA-rfx9-27rr-8754](https://github.com/element-hq/element-web/security/advisories/GHSA-rfx9-27rr-8754) (Moderate)
+
++ Fix for [GHSA-j29r-r7hh-58p6](https://github.com/element-hq/element-web/security/advisories/GHSA-j29r-r7hh-58p6) (Moderate)
+
+Update matrix-js-sdk & element-call to pick up the update of @matrix-org/matrix-sdk-crypto-wasm to v19.3.1, which includes the following relevant changes:
+
++ MATRIXSEC-2026-1882 (Critical, [GHSA-f7mj-mq4w-h54w](https://github.com/matrix-org/matrix-rust-sdk/security/advisories/GHSA-f7mj-mq4w-h54w))
+
++ MATRIXSEC-2026-1897 (Critical, [GHSA-45gv-27rj-p9hg](https://github.com/matrix-org/matrix-rust-sdk/security/advisories/GHSA-45gv-27rj-p9hg))
+
++ MATRIXSEC-2026-1903 (Critical, [GHSA-847h-2gmw-xp5h](https://github.com/matrix-org/matrix-rust-sdk/security/advisories/GHSA-847h-2gmw-xp5h))
+
++ MATRIXSEC-2026-1894 (Critical, [GHSA-88h7-52fr-r3r8](https://github.com/matrix-org/matrix-rust-sdk/security/advisories/GHSA-88h7-52fr-r3r8))
+
++ [RUSTSEC-2026-0650](https://rustsec.org/advisories/RUSTSEC-2026-0650)
+
 Changes in [1.12.37](https://github.com/element-hq/element-web/releases/tag/v1.12.37) (2026-12-15)
 ==================================================================================================
 ## 🦖 Deprecations
