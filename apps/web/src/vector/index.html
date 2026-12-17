@@ -33,15 +33,21 @@
     ">
     <% for (var i=0; i < htmlWebpackPlugin.files.css.length; i++) {
         var file = htmlWebpackPlugin.files.css[i];
-        var match = file.match(/^bundles\/.*?\/theme-(.*)\.css$/);
-        if (match) {
-            var title = match[1].charAt(0).toUpperCase() + match[1].slice(1);
-        %>
-           <link rel="stylesheet" disabled="disabled" data-mx-theme="<%= title %>" title="<%= title %>" href="<%= file %>">
-        <% } else { %>
+        if (!/^bundles\/.*?\/theme-.*\.css$/.test(file)) { %>
            <link rel="stylesheet" href="<%= file %>">
         <% }
     } %>
+
+    <!-- The stylesheet of each theme, which theme.ts adds to the page when the theme is first used -->
+    <template id="mx_theme_stylesheets">
+    <% for (var i=0; i < htmlWebpackPlugin.files.css.length; i++) {
+        var file = htmlWebpackPlugin.files.css[i];
+        var match = file.match(/^bundles\/.*?\/theme-(.*)\.css$/);
+        if (match) { %>
+           <link rel="stylesheet" data-mx-theme="<%= match[1] %>" href="<%= file %>">
+        <% }
+    } %>
+    </template>
 
     <%
     // Preload the Inter fonts the welcome screen uses. Otherwise the browser only finds them once the
