@@ -8,7 +8,7 @@ exports[`<ChangeRecoveryKeyDialog /> > renders the body in a dialog 1`] = `
     tabindex="0"
   />
   <div
-    aria-label="Get recovery key"
+    aria-label="Set up recovery"
     class="mx_ChangeRecoveryKeyDialog mx_Dialog_fixedWidth"
     data-focus-lock-disabled="false"
     role="dialog"
@@ -45,7 +45,7 @@ exports[`<ChangeRecoveryKeyDialog /> > shows the confirmation screen when the ke
     tabindex="0"
   />
   <div
-    aria-label="Get recovery key"
+    aria-label="Set up recovery"
     class="mx_ChangeRecoveryKeyDialog mx_Dialog_fixedWidth"
     data-focus-lock-disabled="false"
     role="dialog"

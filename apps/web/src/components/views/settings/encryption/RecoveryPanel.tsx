@@ -70,10 +70,10 @@ export function RecoveryPanel({ onChangeRecoveryKeyClick, onCustomRecoveryKeyCli
         case "good":
             content = (
                 <>
-                    <Button size="sm" kind="secondary" Icon={KeyIcon} onClick={() => onChangeRecoveryKeyClick(false)}>
+                    <Button size="md" kind="secondary" Icon={KeyIcon} onClick={() => onChangeRecoveryKeyClick(false)}>
                         Generate new recovery key
                     </Button>
-                    <Button size="sm" kind="secondary" Icon={KeyIcon} onClick={() => onCustomRecoveryKeyClick()}>
+                    <Button size="md" kind="secondary" Icon={KeyIcon} onClick={() => onCustomRecoveryKeyClick()}>
                         Enter new custom recovery key
                     </Button>
                 </>

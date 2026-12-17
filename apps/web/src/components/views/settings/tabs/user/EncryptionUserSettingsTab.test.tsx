@@ -204,7 +204,7 @@ describe("<EncryptionUserSettingsTab />", () => {
         const user = userEvent.setup();
 
         const { asFragment } = renderComponent();
-        const button = await waitFor(() => screen.getByRole("button", { name: "Change recovery key" }));
+        const button = await waitFor(() => screen.getByRole("button", { name: "Generate new recovery key" }));
         await user.click(button);
         await waitFor(() => expect(screen.getByText("Change recovery key")).toBeInTheDocument());
         expect(asFragment()).toMatchSnapshot();
@@ -236,7 +236,7 @@ describe("<EncryptionUserSettingsTab />", () => {
 
         await expect(screen.findByRole("heading", { name: "Your backup is now fully set up" })).resolves.toBeVisible();
         expect(screen.getByText("Settings → Encryption → Backup", { exact: false })).toBeVisible();
-        expect(screen.getByRole("navigation")).toHaveTextContent("Get recovery key");
+        expect(screen.getByRole("navigation")).toHaveTextContent("Set up recovery");
 
         // Done goes back to the main panel
         await user.click(screen.getByRole("button", { name: "Done" }));

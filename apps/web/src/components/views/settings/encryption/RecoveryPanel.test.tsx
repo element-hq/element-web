@@ -26,7 +26,7 @@ describe("<RecoveryPanel />", () => {
 
     function renderRecoverPanel(onChangeRecoveryKeyClick = vi.fn()) {
         return render(
-            <RecoveryPanel onChangeRecoveryKeyClick={onChangeRecoveryKeyClick} />,
+            <RecoveryPanel onChangeRecoveryKeyClick={onChangeRecoveryKeyClick} onCustomRecoveryKeyClick={vi.fn()} />,
             withClientContextRenderOptions(matrixClient),
         );
     }
@@ -67,10 +67,10 @@ describe("<RecoveryPanel />", () => {
 
         const onChangeRecoveryKeyClick = vi.fn();
         const { asFragment } = renderRecoverPanel(onChangeRecoveryKeyClick);
-        await waitFor(() => screen.getByRole("button", { name: "Change recovery key" }));
+        await waitFor(() => screen.getByRole("button", { name: "Generate new recovery key" }));
         expect(asFragment()).toMatchSnapshot();
 
-        await user.click(screen.getByRole("button", { name: "Change recovery key" }));
+        await user.click(screen.getByRole("button", { name: "Generate new recovery key" }));
         expect(onChangeRecoveryKeyClick).toHaveBeenCalledWith(false);
     });
 });

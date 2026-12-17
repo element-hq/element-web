@@ -127,6 +127,8 @@ describe("UrlPreviewApi", () => {
             stateKey: undefined,
             type: "m.room.message",
             unsigned: {},
+            wireContent: { body: "https://example.org/page", msgtype: "m.text" },
+            isEncrypted: false,
         });
     });
 

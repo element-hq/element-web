@@ -956,7 +956,7 @@ exports[`<EncryptionUserSettingsTab /> > should display the set up recovery key 
               aria-current="page"
               class="_last-page"
             >
-              Get recovery key
+              Set up recovery
             </span>
           </li>
         </ol>

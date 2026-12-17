@@ -1669,6 +1669,8 @@ export class RoomView extends React.Component<IRoomProps, IRoomState> {
                     stateKey: ev.getStateKey(),
                     type: ev.getType(),
                     unsigned: ev.getUnsigned(),
+                    wireContent: ev.getWireContent(),
+                    isEncrypted: ev.isEncrypted(),
                 };
                 for (const cb of listeners) cb(moduleEvent);
                 this.forceUpdate();

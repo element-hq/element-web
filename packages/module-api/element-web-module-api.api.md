@@ -67,6 +67,9 @@ export interface Api extends DialogApiExtension, AccountAuthApiExtension, Profil
     readonly x509?: X509Api;
 }
 
+// @public
+export type AppSettingsSecurityCallback = () => React.ReactNode;
+
 // @alpha
 export interface BaseSettings<T extends SettingValueType = SettingValueType> {
     default: T;
@@ -104,9 +107,18 @@ export interface ClientApi {
     accountData: AccountDataApi;
     // @alpha
     readonly creationManagement: ClientCreationManagementApi;
+    downloadMxc: (mxcUrl: string) => Promise<string>;
+    getCapabilities(): Promise<Record<string, unknown>>;
     getRoom: (id: string) => Room | null;
+    // Warning: (ae-incompatible-release-tags) The symbol "registerEncryptedEventContentTransform" is marked as @public, but its signature references "EventContentTransformCallback" which is marked as @alpha
+    registerEncryptedEventContentTransform(transform: EventContentTransformCallback): UnregisterTransformCallback;
+    // Warning: (ae-incompatible-release-tags) The symbol "registerEventContentTransform" is marked as @public, but its signature references "EventContentTransformCallback" which is marked as @alpha
+    registerEventContentTransform(transform: EventContentTransformCallback): UnregisterTransformCallback;
+    sendStateEvent: (roomId: string, eventType: string, content: Record<string, unknown>, stateKey?: string) => Promise<void>;
     // @alpha
     readonly toDevice: ToDeviceApi;
+    uploadContent: (content: Blob | File, contentType?: string) => Promise<string>;
+    waitForClient(): Promise<void>;
     waitForClientStarted(): Promise<void>;
 }
 
@@ -167,6 +179,8 @@ export type Container = "top" | "right" | "center";
 export interface CustomComponentsApi {
     registerComposerPreview(filterFn: (composerText: string, roomId: string) => boolean, renderer: CustomComposerPreviewRenderFunction): void;
     registerLoginComponent(renderer: CustomLoginRenderFunction): void;
+    // (undocumented)
+    registerMessageComposerComponent(renderer: CustomMessageComposerRenderFunction): void;
     registerMessageRenderer(eventTypeOrFilter: string | ((mxEvent: MatrixEvent) => boolean), renderer: CustomMessageRenderFunction, hints?: CustomMessageRenderHints): void;
     registerRoomPreviewBar(renderer: CustomRoomPreviewBarRenderFunction): void;
     registerUserNameDecoration(renderer: CustomUserNameDecorationRenderFunction): void;
@@ -212,7 +226,18 @@ export type CustomLoginRenderFunction = ExtendablePropsRenderFunction<CustomLogi
 // @alpha
 export type CustomMessageComponentProps = {
     mxEvent: MatrixEvent;
+    isReplyTile?: boolean;
 };
+
+// @public (undocumented)
+export type CustomMessageComposerComponentProps = React.PropsWithChildren<{
+    roomId: string;
+}>;
+
+// Warning: (ae-incompatible-release-tags) The symbol "CustomMessageComposerRenderFunction" is marked as @public, but its signature references "ExtendablePropsRenderFunction" which is marked as @alpha
+//
+// @public (undocumented)
+export type CustomMessageComposerRenderFunction = ExtendablePropsRenderFunction<CustomMessageComposerComponentProps>;
 
 // @alpha
 export interface CustomMessageGrouping {
@@ -299,13 +324,19 @@ export interface DocumentPreviewFileInfo {
 export type DocumentPreviewOpener = (file: DocumentPreviewFile) => void;
 
 // @alpha
+export type EventContentTransformCallback = (roomId: string, content: Record<string, unknown>) => Record<string, unknown>;
+
+// @alpha
 export type ExtendablePropsRenderFunction<BaseProps> = <P extends BaseProps>(
 props: P,
 originalComponent: (props: P) => JSX.Element) => JSX.Element;
 
 // @alpha
 export interface ExtrasApi {
+    addAppSettingsSecurityCallback(cb: AppSettingsSecurityCallback): void;
+    addRoomBannerCallback(cb: RoomBannerCallback): void;
     addRoomHeaderButtonCallback(cb: RoomHeaderButtonsCallback): void;
+    addRoomSettingsSecurityCallback(cb: RoomSettingsSecurityCallback): void;
     getVisibleRoomBySpaceKey(spaceKey: string, cb: () => string[]): void;
     setCreditsAttribution(attributionId: string, render: () => JSX.Element): void;
     setSpacePanelItem(spaceKey: string, props: SpacePanelItemProps): void;
@@ -384,12 +415,14 @@ export type LocationRenderFunction = () => JSX.Element;
 export interface MatrixEvent {
     content: Record<string, unknown>;
     eventId: string;
+    isEncrypted: boolean;
     originServerTs: number;
     roomId: string;
     sender: string;
     stateKey?: string;
     type: string;
     unsigned: Record<string, unknown>;
+    wireContent?: Record<string, unknown>;
 }
 
 // @public
@@ -485,13 +518,21 @@ export interface RichVariables {
 
 // @public
 export interface Room {
+    // Warning: (ae-incompatible-release-tags) The symbol "findEventById" is marked as @public, but its signature references "MatrixEvent" which is marked as @alpha
+    findEventById(eventId: string): MatrixEvent | null;
     getLastActiveTimestamp: () => number;
+    // Warning: (ae-incompatible-release-tags) The symbol "getStateEvent" is marked as @public, but its signature references "MatrixEvent" which is marked as @alpha
+    getStateEvent: (eventType: string, stateKey?: string) => Watchable<MatrixEvent | null>;
     // @alpha
     getStateEvents(eventType: string): Watchable<RoomStateEvent[]>;
+    hasEncryptionStateEvent: () => boolean;
     id: string;
     isEncrypted: Watchable<boolean | undefined>;
     name: Watchable<string>;
 }
+
+// @alpha
+export type RoomBannerCallback = (roomId: string) => JSX.Element | undefined;
 
 // @alpha
 export type RoomHeaderButtonsCallback = (roomId: string) => JSX.Element | undefined;
@@ -501,6 +542,9 @@ export interface RoomListStoreApi {
     getRooms(): Watchable<Room[]>;
     waitForReady(): Promise<void>;
 }
+
+// @alpha
+export type RoomSettingsSecurityCallback = (roomId: string) => JSX.Element | undefined;
 
 // @alpha
 export interface RoomStateEvent {
@@ -518,6 +562,16 @@ export interface RoomViewProps {
     hideWidgets?: boolean;
 }
 
+// @public (undocumented)
+export interface Setting<T> {
+    // (undocumented)
+    info: {
+        default: T;
+    };
+    // (undocumented)
+    name: string;
+}
+
 // @alpha
 export type SettingName<K extends string> = K extends `module.${string}` ? K extends keyof ModuleSettingValues ? K : never : K;
 
@@ -530,6 +584,19 @@ export interface SettingsApi {
         [K in keyof ModuleSettingValues]: BaseSettings<ModuleSettingValues[K]>;
     }): void;
     setValue<K extends string>(settingName: SettingName<K>, roomId: string | null, level: Level, value: SettingValue<K>): Promise<void>;
+}
+
+// @public
+export enum SettingsLevel {
+    // (undocumented)
+    DEVICE = "device"
+}
+
+// @public
+export interface SettingsStoreApi {
+    getValue(settingName: string): Watchable<unknown>;
+    registerSettings(settings: Setting<unknown>[]): void;
+    setValue(settingName: string, level: SettingsLevel, value: unknown): Promise<void>;
 }
 
 // @alpha
@@ -556,6 +623,7 @@ export interface StorageHelperApi {
 // @public
 export interface StoresApi {
     roomListStore: RoomListStoreApi;
+    settingsStore: SettingsStoreApi;
 }
 
 // @public
@@ -597,6 +665,9 @@ export const enum UIComponent {
     ReleaseAnnouncements = "UIComponent.releaseAnnouncements",
     RoomOptionsMenu = "UIComponent.roomOptionsMenu"
 }
+
+// @public
+export type UnregisterTransformCallback = () => void;
 
 // @alpha
 export interface UrlPreviewApi {

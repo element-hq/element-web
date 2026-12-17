@@ -45,7 +45,7 @@ describe("<ChangeRecoveryKeyDialog />", () => {
     it("renders the body in a dialog", () => {
         const { asFragment } = renderComponent();
         expect(screen.getByText("ChangeRecoveryKeyBody userHasRecoveryKey=false")).toBeInTheDocument();
-        expect(screen.getByRole("dialog", { name: "Get recovery key" })).toBeInTheDocument();
+        expect(screen.getByRole("dialog", { name: "Set up recovery" })).toBeInTheDocument();
         expect(asFragment()).toMatchSnapshot();
     });
 

@@ -47,6 +47,8 @@ describe("getModuleMatrixEvent", () => {
             stateKey: undefined,
             type: "m.room.message",
             unsigned: { age: 5 },
+            wireContent: { msgtype: "m.text", body: "hello" },
+            isEncrypted: false,
         });
     });
 
