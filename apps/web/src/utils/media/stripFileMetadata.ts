@@ -8,6 +8,7 @@ Please see LICENSE files in the repository root for full details.
 import { stripBmpMetadata } from "./stripBmpMetadata";
 import { stripFlacMetadata } from "./stripFlacMetadata";
 import { stripGifMetadata } from "./stripGifMetadata";
+import { stripIsobmffMetadata } from "./stripIsobmffMetadata";
 import { stripJpegMetadata } from "./stripJpegMetadata";
 import { MetadataStripError } from "./MetadataStripError";
 import { stripMp3Metadata } from "./stripMp3Metadata";
@@ -18,16 +19,13 @@ import { stripWebpMetadata } from "./stripWebpMetadata";
 type StripImplementation = (file: File) => Promise<File>;
 
 /**
- * The stripper for each supported MIME type. Only image and audio types are listed: other files are sent
- * exactly as they are.
+ * The stripper for each supported MIME type. Only image, video and audio types are listed: other files are
+ * sent exactly as they are.
  * Known omissions:
  * + JPEG XL
- * + HEIC
- * + HEIF
- * + AVIF
  * + SVG
- * + Audio files other than MP3, FLAC and WAV
- * + Video files
+ * + Video files other than MP4, QuickTime and 3GP
+ * + Audio files other than M4A, MP3, FLAC and WAV
  */
 const STRIP_IMPLEMENTATIONS = new Map<string, StripImplementation>([
     ["image/jpeg", stripJpegMetadata],
@@ -38,6 +36,20 @@ const STRIP_IMPLEMENTATIONS = new Map<string, StripImplementation>([
     ["image/bmp", stripBmpMetadata],
     ["image/x-bmp", stripBmpMetadata],
     ["image/x-ms-bmp", stripBmpMetadata],
+    ["image/heic", stripIsobmffMetadata],
+    ["image/heic-sequence", stripIsobmffMetadata],
+    ["image/heif", stripIsobmffMetadata],
+    ["image/heif-sequence", stripIsobmffMetadata],
+    ["image/avif", stripIsobmffMetadata],
+    ["video/mp4", stripIsobmffMetadata],
+    ["video/quicktime", stripIsobmffMetadata],
+    ["video/x-m4v", stripIsobmffMetadata],
+    ["video/3gpp", stripIsobmffMetadata],
+    ["video/3gpp2", stripIsobmffMetadata],
+    ["audio/mp4", stripIsobmffMetadata],
+    ["audio/x-m4a", stripIsobmffMetadata],
+    ["audio/m4a", stripIsobmffMetadata],
+    ["audio/3gpp", stripIsobmffMetadata],
     ["audio/mpeg", stripMp3Metadata],
     ["audio/mp3", stripMp3Metadata],
     ["audio/flac", stripFlacMetadata],
@@ -59,7 +71,7 @@ export function canStripFileMetadata(mimeType: string): boolean {
 
 /**
  * Removes metadata which could identify the sender, such as location, device, timestamps and authorship,
- * from an image or audio file. The media itself is never re-encoded, and the orientation, colour and HDR
+ * from an image, video or audio file. The media itself is never re-encoded, and the orientation, colour and HDR
  * information needed to display an image correctly are kept.
  *
  * The format is chosen from `file.type`; files of other types are returned unchanged.

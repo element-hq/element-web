@@ -84,6 +84,7 @@ describe("stripFileMetadata in a browser", () => {
         ["photo.png", "image/png"],
         ["photo.webp", "image/webp"],
         ["animated.gif", "image/gif"],
+        ["photo.avif", "image/avif"],
     ])("still displays %s as before", async (name, type) => {
         const file = await fixture(name, type);
         const stripped = await stripFileMetadata(file);

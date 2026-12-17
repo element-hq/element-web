@@ -111,6 +111,14 @@ function riffChunks(bytes: Uint8Array): string[] {
     return chunks;
 }
 
+/** Reads the 32-bit creation time of the first box of the given type in an MP4. */
+function creationTime(bytes: Uint8Array, boxType: string): number {
+    const offset = Buffer.from(bytes).indexOf(boxType, 0, "latin1");
+    expect(offset).toBeGreaterThan(0);
+    expect(bytes[offset + 4]).toBe(0); // version 0
+    return dataView(bytes).getUint32(offset + 8);
+}
+
 describe("stripFileMetadata", () => {
     describe("JPEG", () => {
         it("removes Exif, XMP, IPTC and comments but keeps the orientation and colour space", async () => {
@@ -333,6 +341,76 @@ describe("stripFileMetadata", () => {
         });
     });
 
+    describe.each([
+        ["HEIC", "photo.heic", "image/heic"],
+        ["AVIF", "photo.avif", "image/avif"],
+    ])("%s", (_, name, type) => {
+        it("blanks the Exif and XMP items without moving anything", async () => {
+            const original = await bytesOf(fixture(name, type));
+            const stripped = await stripFileMetadata(fixture(name, type));
+            const bytes = await bytesOf(stripped);
+
+            expect(containsAscii(original, "LeakyMake")).toBe(true);
+            expect(bytes.length).toBe(original.length);
+            expect(containsAscii(bytes, "Leaky")).toBe(false);
+            expect(containsAscii(bytes, '<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF')).toBe(true);
+
+            await expect(stripFileMetadata(stripped)).resolves.toBe(stripped);
+        });
+    });
+
+    describe.each([
+        ["MP4", "video.mp4", "video/mp4", true],
+        ["QuickTime", "video.mov", "video/quicktime", true],
+        ["M4A", "audio.m4a", "audio/mp4", false],
+    ])("%s", (_, name, type, hasCreationTime) => {
+        it("removes user data and timestamps without moving anything", async () => {
+            const original = await bytesOf(fixture(name, type));
+            const stripped = await stripFileMetadata(fixture(name, type));
+            const bytes = await bytesOf(stripped);
+
+            expect(bytes.length).toBe(original.length);
+            expect(containsAscii(bytes, "Leaky")).toBe(false);
+            expect(containsAscii(bytes, "+51.5007")).toBe(false);
+            if (hasCreationTime) expect(creationTime(original, "mvhd")).not.toBe(0);
+            expect(creationTime(bytes, "mvhd")).toBe(0);
+            expect(creationTime(bytes, "tkhd")).toBe(0);
+            expect(creationTime(bytes, "mdhd")).toBe(0);
+
+            // The media data is untouched.
+            const mdat = Buffer.from(original).indexOf("mdat", 0, "latin1");
+            const mdatSize = dataView(original).getUint32(mdat - 4);
+            expect(bytes.subarray(mdat, mdat + mdatSize - 4)).toEqual(original.subarray(mdat, mdat + mdatSize - 4));
+
+            await expect(stripFileMetadata(stripped)).resolves.toBe(stripped);
+        });
+    });
+
+    describe("ISO base media", () => {
+        it("blanks a top-level XMP uuid box", async () => {
+            const xmpUuid = Buffer.from("be7acfcb97a942e89c71999491e3afac", "hex");
+            const payload = Buffer.from("<x:xmpmeta>LeakyXmp</x:xmpmeta>", "latin1");
+            const box = new Uint8Array(24 + payload.length);
+            dataView(box).setUint32(0, box.length);
+            box.set(Buffer.from("uuid", "latin1"), 4);
+            box.set(xmpUuid, 8);
+            box.set(payload, 24);
+            const original = await bytesOf(fixture("video.mp4", "video/mp4"));
+            const file = new File([original, box], "a.mp4", { type: "video/mp4" });
+
+            const bytes = await bytesOf(await stripFileMetadata(file));
+            expect(bytes.length).toBe(original.length + box.length);
+            expect(readAscii(bytes, original.length + 4, 4)).toBe("free");
+            expect(containsAscii(bytes, "Leaky")).toBe(false);
+        });
+
+        it("rejects a box which runs past the end of the file", async () => {
+            const bytes = await bytesOf(fixture("video.mp4", "video/mp4"));
+            const file = new File([bytes.subarray(0, bytes.length - 10)], "a.mp4", { type: "video/mp4" });
+            await expect(stripFileMetadata(file)).rejects.toBeInstanceOf(MetadataStripError);
+        });
+    });
+
     describe("MP3", () => {
         it("removes ID3v2 and ID3v1 tags", async () => {
             const stripped = await stripFileMetadata(fixture("audio.mp3", "audio/mpeg"));
@@ -468,6 +546,13 @@ describe("stripFileMetadata", () => {
 
         await expect(stripFileMetadata(file)).rejects.toBeInstanceOf(MetadataStripError);
     });
+    it("wraps errors from reading past the end of a buffer in a MetadataStripError", async () => {
+        // A box which claims a 64-bit size but is too short to hold it, so reading the size overruns the buffer.
+        const file = new File([new Uint8Array([0, 0, 0, 1, 0x6d, 0x6f, 0x6f, 0x76, 0, 0, 0, 0])], "a.mp4", {
+            type: "video/mp4",
+        });
+        await expect(stripFileMetadata(file)).rejects.toBeInstanceOf(MetadataStripError);
+    });
 });
 
 describe("canStripFileMetadata", () => {
@@ -478,6 +563,11 @@ describe("canStripFileMetadata", () => {
         "image/webp",
         "image/gif",
         "image/bmp",
+        "image/heic",
+        "image/avif",
+        "video/mp4",
+        "video/quicktime",
+        "audio/mp4",
         "audio/mpeg",
         "audio/flac",
         "audio/wav",
@@ -489,11 +579,9 @@ describe("canStripFileMetadata", () => {
     it.each([
         "text/plain",
         "application/pdf",
-        "video/mp4",
+        "video/webm",
         "image/svg+xml",
         "image/tiff",
-        "image/heic",
-        "image/avif",
         "image/jxl",
         "image/x-icon",
         "",
