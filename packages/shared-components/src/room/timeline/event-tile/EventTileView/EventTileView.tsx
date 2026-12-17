@@ -7,9 +7,11 @@
 
 import React, { type JSX } from "react";
 import classNames from "classnames";
+import { useMergeRefs } from "react-merge-refs";
 import { CheckboxInput } from "@vector-im/compound-web";
 
 import { useEventPresentation } from "../../EventPresentation";
+import { useRovingTabIndex } from "../../../../core/roving";
 import type { EventTileViewClassNames, EventTileViewProps, EventTileViewSlots } from "./EventTileView.types";
 import styles from "./EventTileView.module.css";
 
@@ -40,7 +42,17 @@ export function EventTileView({
 }: Readonly<EventTileViewProps>): JSX.Element {
     const Root = root.as ?? "li";
     const { layout, density } = useEventPresentation();
+
     const selection = root.selection;
+    // While selecting, the timeline's messages are one stop in the Tab order and arrow keys move between them. Tiles
+    // join the timeline's roving group only while selecting, so outside selection mode nothing changes.
+    const [onRovingFocus, isRovingActive, rovingRef] = useRovingTabIndex<HTMLElement>();
+    const isSelecting = !!selection;
+    const rootRef = useMergeRefs([refs?.root, isSelecting ? rovingRef : null]);
+    const onRootFocus = (ev: React.FocusEvent<HTMLElement>): void => {
+        if (isSelecting) onRovingFocus();
+        onFocus?.(ev);
+    };
 
     /**
      * Common attributes for every direct child of the root. Not applied to notification, file and thread-list shape.
@@ -129,7 +141,7 @@ export function EventTileView({
         rootTabIndex?: number,
     ): JSX.Element => (
         <Root
-            ref={refs?.root}
+            ref={rootRef}
             className={classNames(styles.root, classNameOverrides?.root, {
                 [styles.stateOwnEvent]: root.state.isOwnEvent,
                 [styles.hasReceiptSlot]: hasReceiptSlot,
@@ -167,13 +179,21 @@ export function EventTileView({
             })}
             aria-live={root.ariaLive}
             aria-atomic={true}
+            {...(selection && {
+                // An option in the timeline's list of messages. The content is inert while selecting, and browsers
+                // leave inert content out of the option's name, so the name is given as text.
+                "role": "option",
+                "aria-selected": selection.selected,
+                "aria-disabled": selection.selectable ? undefined : true,
+                "aria-label": selection.label,
+            })}
             data-scroll-tokens={root.scrollToken}
             data-event-id={root.eventId}
             data-testid="event-tile"
-            tabIndex={rootTabIndex}
+            tabIndex={selection ? (isRovingActive ? 0 : -1) : rootTabIndex}
             onMouseEnter={onMouseEnter}
             onMouseLeave={onMouseLeave}
-            onFocus={onFocus}
+            onFocus={onRootFocus}
             onBlur={onBlur}
             onClick={selection ? selectionClickHandler : rootClickHandler}
         >
