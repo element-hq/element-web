@@ -243,8 +243,13 @@ export const reducer: Reducer<IState, Action> = (state: IState, action: Action) 
 
             // Sadly due to the potential of DOM elements swapping order we can't do anything fancy like a binary insert
             const nodes = [...state.nodes, node].sort(nodeSorter);
-            // Our list of nodes was empty, set activeNode to this first item
-            return { ...state, activeNode: state.activeNode ?? node, nodes };
+            return {
+                ...state,
+                // If there's no activeNode, we weren't tracking any other registered nodes i.e this is the first node.
+                // So set it as the activeNode.
+                activeNode: state.activeNode ?? node,
+                nodes,
+            };
         }
 
         case RovingStateActionType.Unregister: {
