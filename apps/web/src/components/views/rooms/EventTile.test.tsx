@@ -8,7 +8,7 @@ Please see LICENSE files in the repository root for full details.
 
 // @vitest-environment happy-dom
 
-import React from "react";
+import React, { createRef } from "react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { act, fireEvent, render, screen, waitFor } from "test-utils-rtl";
 import userEvent from "@testing-library/user-event";
@@ -38,7 +38,7 @@ import { getByTestId } from "@testing-library/dom";
 import { filterConsole, flushPromises, getRoomContext, mkEvent, mkMessage, stubClient } from "test-utils";
 import { mkThread } from "test-utils/threads";
 
-import EventTile, { type EventTileProps } from "./EventTile";
+import EventTile, { type EventTileProps, type UnwrappedEventTile } from "./EventTile";
 import * as EventTileFactory from "../../../events/EventTileFactory";
 import MatrixClientContext from "../../../contexts/MatrixClientContext";
 import { type RoomContextType, TimelineRenderingType } from "../../../contexts/RoomContext";
@@ -1346,6 +1346,33 @@ describe("EventTile", () => {
 
             // there should be a warning shield
             expect(container.querySelectorAll('[data-testid="e2e-padlock"]')).toHaveLength(1);
+            expect(container.querySelector('[data-testid="e2e-padlock"]')).toHaveAccessibleName(
+                "Encrypted by a device not verified by its owner.",
+            );
+        });
+
+        it("shows a warning after the tile is unmounted and mounted again", async () => {
+            mxEvent = await mkEncryptedMatrixEvent({
+                plainContent: { msgtype: "m.text", body: "msg1" },
+                plainType: "m.room.message",
+                sender: "@alice:example.org",
+                roomId: room.roomId,
+            });
+            eventToEncryptionInfoMap.set(mxEvent.getId()!, {
+                shieldColour: EventShieldColour.RED,
+                shieldReason: EventShieldReason.UNSIGNED_DEVICE,
+            } as EventEncryptionInfo);
+
+            const ref = createRef<UnwrappedEventTile>();
+            const { container } = getComponent({ ref });
+
+            // Unmount and re-mount as React strict mode would
+            act(() => {
+                ref.current!.componentWillUnmount();
+                ref.current!.componentDidMount();
+            });
+            await flushPromises();
+
             expect(container.querySelector('[data-testid="e2e-padlock"]')).toHaveAccessibleName(
                 "Encrypted by a device not verified by its owner.",
             );
