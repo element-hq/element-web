@@ -76,6 +76,18 @@ describe("WidgetCapabilitiesPromptView", () => {
             expect(second).toHaveAccessibleDescription("with detail");
         });
 
+        it("shows the given intro and remember label in place of the defaults", () => {
+            render(
+                <WidgetCapabilitiesPromptView
+                    vm={new TestViewModel({ ...snapshot, intro: "Custom intro", rememberLabel: "Custom remember" })}
+                />,
+            );
+
+            expect(screen.getByText("Custom intro")).toBeInTheDocument();
+            expect(screen.queryByText("This widget would like to:")).not.toBeInTheDocument();
+            expect(screen.getByRole("switch", { name: "Custom remember" })).toBeInTheDocument();
+        });
+
         it("should call toggleCapability when a capability is clicked", async () => {
             const user = userEvent.setup();
             render(<WidgetCapabilitiesPromptView vm={new TestViewModel(snapshot)} />);

@@ -19,6 +19,7 @@ import { app, safeStorage, dialog, type SafeStorage, type Session } from "electr
 
 import { _t } from "./language-helper.js";
 import { getConfig } from "./config.js";
+import type { WidgetMediaDecisions } from "./media-permissions.js";
 import { mainProcessLog } from "./main-process-log.js";
 
 /**
@@ -100,6 +101,8 @@ interface StoreData {
     safeStorageBackendMigrate?: boolean;
     /** whether to open the app at login minimised, only valid when app.openAtLogin is true */
     openAtLoginMinimised: boolean;
+    /** the user's saved camera/microphone answers for widgets, by origin, see media-permissions.ts */
+    widgetMediaPermissions?: Record<string, WidgetMediaDecisions>;
 }
 
 /**
