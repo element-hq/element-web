@@ -70,4 +70,30 @@ describe("DocumentPreviewApi", () => {
         expect(() => openPreview({ blob: vi.fn() })).toThrow("No room is being viewed");
         expect(dispatch).not.toHaveBeenCalled();
     });
+
+    describe("openCustomView", () => {
+        it("opens the view in the document viewer", async () => {
+            vi.spyOn(SDKContextClass.instance.roomViewStore, "getRoomId").mockReturnValue("!room:example.org");
+            const dispatch = vi.spyOn(defaultDispatcher, "dispatch").mockImplementation(() => {});
+            const view = { title: "Editor", render: vi.fn() };
+            const api = new DocumentPreviewApi();
+            await api.moduleLoadPromise;
+
+            api.openCustomView(view);
+
+            expect(dispatch).toHaveBeenCalledWith({ action: Action.OpenDocumentViewer, custom: view });
+            // Rendered by the card, not when opening.
+            expect(view.render).not.toHaveBeenCalled();
+        });
+
+        it("throws if no room is being viewed", async () => {
+            vi.spyOn(SDKContextClass.instance.roomViewStore, "getRoomId").mockReturnValue(null);
+            const dispatch = vi.spyOn(defaultDispatcher, "dispatch").mockImplementation(() => {});
+            const api = new DocumentPreviewApi();
+            await api.moduleLoadPromise;
+
+            expect(() => api.openCustomView({ render: vi.fn() })).toThrow("No room is being viewed");
+            expect(dispatch).not.toHaveBeenCalled();
+        });
+    });
 });

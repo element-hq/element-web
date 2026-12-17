@@ -9,7 +9,7 @@ import { type ComponentType, lazy } from "react";
 import { type MatrixEvent } from "matrix-js-sdk/src/matrix";
 import { type FileContent, type MediaEventContent } from "matrix-js-sdk/src/types";
 
-import { type DocumentFile, type DocumentMedia } from "../@types/document-viewer";
+import { type DocumentCustomView, type DocumentFile, type DocumentMedia } from "../@types/document-viewer";
 import { _t } from "../languageHandler";
 import { MediaEventHelper } from "./MediaEventHelper";
 import { isPdfMimetype } from "./pdfViewer";
@@ -126,5 +126,13 @@ export function openDocumentViewerForFile(file: DocumentFile): void {
     defaultDispatcher.dispatch<OpenDocumentViewerPayload>({
         action: Action.OpenDocumentViewer,
         file,
+    });
+}
+
+/** Open a view a module renders in the right panel of the room currently being viewed. */
+export function openDocumentViewerForCustomView(custom: DocumentCustomView): void {
+    defaultDispatcher.dispatch<OpenDocumentViewerPayload>({
+        action: Action.OpenDocumentViewer,
+        custom,
     });
 }
