@@ -630,8 +630,8 @@ importers:
         specifier: ^1.0.3
         version: 1.0.3
       matrix-js-sdk:
-        specifier: 45.3.0
-        version: 45.3.0
+        specifier: 45.4.0
+        version: 45.4.0
       matrix-widget-api:
         specifier: ^1.20.0
         version: 1.20.0
@@ -3491,8 +3491,8 @@ packages:
   '@matrix-org/emojibase-bindings@1.5.0':
     resolution: {integrity: sha512-+W9/ow2Z3iQa7ZOF698PBhwNcgGkn36B5Sr8VDPx8N8CH7+Uw+7TrtbtKPZVdgf4m/THmgmfX40jS5YDBsLaYg==}
 
-  '@matrix-org/matrix-sdk-crypto-wasm@19.1.0':
-    resolution: {integrity: sha512-MVK6KQN/Mk19KFGJYL7kjvwlikl0dfjf7GSHrFttgSDQiRXOsVtqk4avzW8VggNZhLTR5JskGHh3t6zLbMmqMw==}
+  '@matrix-org/matrix-sdk-crypto-wasm@19.3.1':
+    resolution: {integrity: sha512-642AbUqe8QNccsorXyrylCKIRKQaN70KTEO8Gtgs787Y4ESu40bYNwld6JwTy/yHXEO/b1ErFbziz7naoJ5d3g==}
     engines: {node: '>= 18'}
 
   '@matrix-org/seshat-darwin-arm64@6.0.1':
@@ -9677,8 +9677,8 @@ packages:
   matrix-events-sdk@0.0.1:
     resolution: {integrity: sha512-1QEOsXO+bhyCroIe2/A5OwaxHvBm7EsSQ46DEDn8RBIfQwN5HWBpFvyWWR4QY0KHPPnnJdI99wgRiAl7Ad5qaA==}
 
-  matrix-js-sdk@45.3.0:
-    resolution: {integrity: sha512-a8soQwvMQ6qdmCvZhW5iSgNy3ELtCCkdNzm0B8JuwIalGQq0L9kUgDym2GX6JdH2qqnLHZUisgFCxkEOSF5kyA==}
+  matrix-js-sdk@45.4.0:
+    resolution: {integrity: sha512-gwOHtDC8jMfxj/aHxYXwMhEO8mY7gDsOYrQwf+z7872W6/rMwgHgvsNygA+oFqTkhrKe/8aJWJ49hshScht59w==}
     engines: {node: '>=22.0.0'}
 
   matrix-web-i18n@3.6.0:
@@ -15839,7 +15839,7 @@ snapshots:
       emojibase: 17.0.0
       emojibase-data: 17.0.0(emojibase@17.0.0)
 
-  '@matrix-org/matrix-sdk-crypto-wasm@19.1.0': {}
+  '@matrix-org/matrix-sdk-crypto-wasm@19.3.1': {}
 
   '@matrix-org/seshat-darwin-arm64@6.0.1':
     optional: true
@@ -22197,10 +22197,10 @@ snapshots:
 
   matrix-events-sdk@0.0.1: {}
 
-  matrix-js-sdk@45.3.0:
+  matrix-js-sdk@45.4.0:
     dependencies:
       '@babel/runtime': 8.0.7
-      '@matrix-org/matrix-sdk-crypto-wasm': 19.1.0
+      '@matrix-org/matrix-sdk-crypto-wasm': 19.3.1
       another-json: 0.2.0
       bs58: 6.0.0
       content-type: 3.1.1
