@@ -42,6 +42,7 @@ import { TimelineRenderingType, type RoomContextType } from "../../../contexts/R
 import { RoomUploadContextProvider } from "../../../viewmodels/room/RoomUploadViewModel.tsx";
 import { SDKContext } from "../../../contexts/SDKContext.ts";
 import { SDKContextClass } from "../../../contexts/SDKContextClass.ts";
+import { ModuleApi } from "../../../modules/Api";
 
 const openStickerPicker = async (): Promise<void> => {
     await userEvent.click(screen.getByLabelText("More options"));
@@ -160,6 +161,41 @@ describe("MessageComposer", () => {
 
             expect(screen.queryByLabelText("Send an unencrypted message…")).not.toBeInTheDocument();
             expect(screen.getByText("This room has been replaced and is no longer active.")).toBeInTheDocument();
+        });
+
+        describe("with a module message composer renderer", () => {
+            afterEach(() => {
+                // The renderer has no unregister API, so reset the private field between tests.
+                (ModuleApi.instance.customComponents as unknown as Record<string, unknown>)._messageComposerRenderer =
+                    undefined;
+            });
+
+            it("renders the module's wrapper around the original composer", () => {
+                ModuleApi.instance.customComponents.registerMessageComposerComponent((props, OriginalComponent) => (
+                    <div data-testid="module-composer-wrapper">
+                        <OriginalComponent {...props} />
+                    </div>
+                ));
+                wrapAndRender({ room });
+                expect(screen.getByTestId("module-composer-wrapper")).toContainElement(
+                    screen.getByLabelText("Send an unencrypted message…"),
+                );
+            });
+
+            it("does not remount the original composer when re-rendered", () => {
+                ModuleApi.instance.customComponents.registerMessageComposerComponent((props, OriginalComponent) => (
+                    <OriginalComponent {...props} />
+                ));
+                const { renderResult, getRawComponent } = wrapAndRender({ room });
+                const composer = screen.getByLabelText("Send an unencrypted message…");
+
+                // A new element forces MessageComposerWrapper to render again. If the original component
+                // changed identity, React would remount it (and an open reply would be restored from the
+                // draft the unmounting composer saves).
+                renderResult.rerender(getRawComponent({ room }));
+
+                expect(screen.getByLabelText("Send an unencrypted message…")).toBe(composer);
+            });
         });
 
         describe("when receiving a »reply_to_event«", () => {
@@ -486,5 +522,6 @@ function wrapAndRender(
         rawComponent: getRawComponent(props, roomContext, mockClient),
         renderResult: render(getRawComponent(props, roomContext, mockClient)),
         roomContext,
+        getRawComponent: (newProps = props) => getRawComponent(newProps, roomContext, mockClient),
     };
 }

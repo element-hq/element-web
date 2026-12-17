@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
-import React, { type JSX, createRef, type ReactNode, useEffect } from "react";
+import React, { type JSX, createRef, type ReactNode, useCallback, useEffect } from "react";
 import classNames from "classnames";
 import {
     type IEventRelation,
@@ -765,11 +765,19 @@ export default function MessageComposerWrapper(props: Omit<IProps, "mxClient" | 
         urlPreviewVm.updateUrlPreviewVisible(showUrlPreview);
     }, [urlPreviewVm, showUrlPreview]);
 
+    // Modules render this as a component (`<OriginalComponent {...props} />`), so it must keep the same
+    // identity across renders: a new function each render would remount the whole composer every time,
+    // and the unmounting composer would save the open reply as a draft that the new one then restores.
+    const OriginalComposer = useCallback(
+        (originalProps: Omit<IProps, "mxClient" | "urlPreviewVm">) => (
+            <MessageComposerWithMatrixClient {...originalProps} urlPreviewVm={urlPreviewVm} />
+        ),
+        [urlPreviewVm],
+    );
+
     const renderer = ModuleApi.instance.customComponents.messageComposerRenderer;
     if (renderer) {
-        return renderer({ ...props, roomId: props.room.roomId }, (props) => (
-            <MessageComposerWithMatrixClient {...props} urlPreviewVm={urlPreviewVm} />
-        ));
+        return renderer({ ...props, roomId: props.room.roomId }, OriginalComposer);
     }
 
     return <MessageComposerWithMatrixClient {...props} urlPreviewVm={urlPreviewVm} />;
