@@ -8,7 +8,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
-import React from "react";
+import React, { type JSX } from "react";
 import { type RoomMember } from "matrix-js-sdk/src/matrix";
 import { Tooltip } from "@vector-im/compound-web";
 import { HelpIcon } from "@vector-im/compound-design-tokens/assets/web/icons";
@@ -24,9 +24,12 @@ import AccessibleButton from "./AccessibleButton";
 import { parseUrl } from "../../../utils/UrlUtils";
 
 interface IProps {
+    /** The URL of the widget asking to load. */
     url: string;
-    creatorUserId: string;
-    roomId: string;
+    /** The user who added the widget, if known. Not set for account widgets. */
+    creatorUserId?: string;
+    /** The room the widget is in, if any. */
+    roomId?: string;
     onPermissionGranted: () => void;
     isRoomEncrypted?: boolean;
 }
@@ -51,7 +54,7 @@ export default class AppPermission extends React.Component<IProps, IState> {
         // The second step is to find the user's profile so we can show it on the prompt
         const room = MatrixClientPeg.safeGet().getRoom(this.props.roomId);
         let roomMember: RoomMember | null = null;
-        if (room) roomMember = room.getMember(this.props.creatorUserId);
+        if (room && this.props.creatorUserId) roomMember = room.getMember(this.props.creatorUserId);
 
         // Set all this into the initial state
         this.state = {
@@ -82,14 +85,27 @@ export default class AppPermission extends React.Component<IProps, IState> {
     public render(): React.ReactNode {
         const brand = SdkConfig.get().brand;
 
-        const displayName = this.state.roomMember ? this.state.roomMember.name : this.props.creatorUserId;
-        const userId = displayName === this.props.creatorUserId ? null : this.props.creatorUserId;
-
-        const avatar = this.state.roomMember ? (
-            <MemberAvatar member={this.state.roomMember} size="38px" />
-        ) : (
-            <BaseAvatar name={this.props.creatorUserId} size="38px" />
-        );
+        let addedBy: JSX.Element | undefined;
+        const creatorUserId = this.props.creatorUserId;
+        if (creatorUserId) {
+            const displayName = this.state.roomMember ? this.state.roomMember.name : creatorUserId;
+            const userId = displayName === creatorUserId ? null : creatorUserId;
+            const avatar = this.state.roomMember ? (
+                <MemberAvatar member={this.state.roomMember} size="38px" />
+            ) : (
+                <BaseAvatar name={creatorUserId} size="38px" />
+            );
+            addedBy = (
+                <>
+                    <div className="mx_AppPermission_content_bolder">{_t("widget|added_by")}</div>
+                    <div>
+                        {avatar}
+                        <Heading size="4">{displayName}</Heading>
+                        <div>{userId}</div>
+                    </div>
+                </>
+            );
+        }
 
         const warningTooltip = (
             <Tooltip
@@ -132,12 +148,7 @@ export default class AppPermission extends React.Component<IProps, IState> {
         return (
             <div className="mx_AppPermission">
                 <div className="mx_AppPermission_content">
-                    <div className="mx_AppPermission_content_bolder">{_t("widget|added_by")}</div>
-                    <div>
-                        {avatar}
-                        <Heading size="4">{displayName}</Heading>
-                        <div>{userId}</div>
-                    </div>
+                    {addedBy}
                     <div>{warning}</div>
                     <div>
                         {_t("widget|cookie_warning")}&nbsp;{encryptionWarning}

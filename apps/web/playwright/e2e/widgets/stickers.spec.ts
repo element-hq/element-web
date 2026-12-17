@@ -12,6 +12,7 @@ import { type ElementAppPage } from "../../pages/ElementAppPage";
 import { type Credentials } from "../../plugins/homeserver";
 import type { UserWidget } from "../../../src/utils/WidgetUtils-types.ts";
 import { readSampleFileSync } from "../../sample-files";
+import { allowWidgetToLoad } from "./utils";
 
 const STICKER_PICKER_WIDGET_ID = "fake-sticker-picker";
 const STICKER_PICKER_WIDGET_NAME = "Fake Stickers";
@@ -160,6 +161,8 @@ test.describe("Stickers", () => {
         await app.viewRoomByName(ROOM_NAME_1);
         await expect(page).toHaveURL(`/#/room/${room.roomId}`);
         await openStickerPicker(app);
+        // The sticker picker is asked about once, the first time it is opened on this device
+        await allowWidgetToLoad(page);
         await sendStickerFromPicker(page);
         await expectTimelineSticker(page, user.homeServer, room.roomId, contentUri);
 
@@ -187,6 +190,8 @@ test.describe("Stickers", () => {
         await app.viewRoomByName(ROOM_NAME_1);
         await expect(page).toHaveURL(`/#/room/${room.roomId}`);
         await openStickerPicker(app);
+        // The sticker picker is asked about once, the first time it is opened on this device
+        await allowWidgetToLoad(page);
         await sendStickerFromPicker(page);
         await expectTimelineSticker(page, user.homeServer, room.roomId, contentUri);
     });
@@ -202,6 +207,8 @@ test.describe("Stickers", () => {
         await app.viewRoomByName(ROOM_NAME_1);
         await expect(page).toHaveURL(`/#/room/${room.roomId}`);
         await openStickerPicker(app);
+        // The sticker picker is asked about once, the first time it is opened on this device
+        await allowWidgetToLoad(page);
         await sendStickerFromPicker(page);
         await expectFileTile(page, room.roomId, contentUri);
     });

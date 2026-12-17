@@ -18,7 +18,8 @@ import React, {
     type ReactNode,
 } from "react";
 import classNames from "classnames";
-import { type IWidget, MatrixCapabilities, type ClientWidgetApi } from "matrix-widget-api";
+import { isEqual } from "lodash";
+import { type IWidget, MatrixCapabilities, type ClientWidgetApi, WidgetKind } from "matrix-widget-api";
 import { type Room, RoomEvent } from "matrix-js-sdk/src/matrix";
 import { KnownMembership } from "matrix-js-sdk/src/types";
 import { logger } from "matrix-js-sdk/src/logger";
@@ -38,7 +39,6 @@ import AppWarning from "./AppWarning";
 import Spinner from "./Spinner";
 import dis from "../../../dispatcher/dispatcher";
 import ActiveWidgetStore from "../../../stores/ActiveWidgetStore";
-import SettingsStore from "../../../settings/SettingsStore";
 import { ContextMenuButton } from "../../structures/ContextMenu";
 import PersistedElement, { DEFAULT_PERSISTED_Z_INDEX, getPersistKey } from "./PersistedElement";
 import { WidgetType } from "../../../widgets/WidgetType";
@@ -52,8 +52,7 @@ import { type ActionPayload } from "../../../dispatcher/payloads";
 import { Action } from "../../../dispatcher/actions";
 import { ElementWidgetCapabilities } from "../../../stores/widgets/ElementWidgetCapabilities";
 import { WidgetMessagingStore } from "../../../stores/widgets/WidgetMessagingStore";
-import { ModuleApi } from "../../../modules/Api";
-import { toWidgetDescriptor } from "../../../modules/WidgetLifecycleApi";
+import { WidgetPermissionStoreEvent } from "../../../stores/widgets/WidgetPermissionStore";
 import { parseUrl } from "../../../utils/UrlUtils";
 import { RightPanelPhases } from "../../../stores/right-panel/RightPanelStorePhases.ts";
 import { WidgetContextMenu } from "../../../viewmodels/room/right-panel/WidgetContextMenuViewModel.tsx";
@@ -73,10 +72,23 @@ const sandboxFlags =
 const iframeFeatures =
     "microphone; camera; encrypted-media; autoplay; display-capture; clipboard-write; clipboard-read;";
 
+/**
+ * Gets the ID of the state event defining a room widget, if it has one.
+ */
+function getEventId(app: IWidget | IApp): string | undefined {
+    return isAppWidget(app) ? app.eventId : undefined;
+}
+
+/**
+ * Whether two definitions of a widget load the same URL. The widget's data is filled into its URL, so it counts too.
+ */
+function loadsSameUrl(a: IWidget, b: IWidget): boolean {
+    return a.url === b.url && a.type === b.type && isEqual(a.data, b.data);
+}
+
 interface IProps {
     app: IWidget | IApp;
-    // If room is not specified then it is an account level widget
-    // which bypasses permission prompts as it was added explicitly by that user
+    // The room the widget is shown in. Account level widgets may not have one.
     room?: Room;
     threadId?: string | null;
     // Specifying 'fullWidth' as true will render the app tile to fill the width of the app drawer container.
@@ -147,16 +159,19 @@ export default class AppTile extends React.Component<IProps, IState> {
         showLayoutButtons: true,
     };
 
-    private readonly widget: ElementWidget;
+    private widget: ElementWidget;
     private contextMenuButton = createRef<any>();
     private iframeParent: HTMLElement | null = null; // parent div of the iframe
-    private allowedWidgetsWatchRef?: string;
     private persistKey: string;
     private messaging?: WidgetMessaging;
     // The widget API whose events we are listening to, which the messaging hands us when it starts
     private listenedWidgetApi: ClientWidgetApi | null = null;
     private dispatcherRef?: string;
     private unmounted = false;
+    // Counts edits of the widget, to ignore permission checks made for a version that has since been edited
+    private widgetEdits = 0;
+    // The definition the widget was loaded from, if it was edited since and is still loaded, to unload once mounted
+    private staleDefinition?: IWidget;
 
     public constructor(props: IProps, context: ContextType<typeof SDKContext>) {
         super(props, context);
@@ -166,6 +181,20 @@ export default class AppTile extends React.Component<IProps, IState> {
 
         this.widget = new ElementWidget(props.app);
         this.messaging = WidgetMessagingStore.instance.getMessaging(this.widget, props.room?.roomId);
+        // The messaging outlives the tile, so it may have been made for the widget before it was edited
+        const storedDefinition = this.messaging?.widgetDefinition;
+        if (
+            storedDefinition &&
+            (!loadsSameUrl(storedDefinition, props.app) || getEventId(storedDefinition) !== getEventId(props.app))
+        ) {
+            if (this.messaging?.widgetApi || PersistedElement.isMounted(this.persistKey)) {
+                // It is still loaded, e.g. in picture-in-picture, so must be unloaded like any other edited widget
+                this.staleDefinition = storedDefinition;
+            } else {
+                WidgetMessagingStore.instance.stopMessaging(this.widget, props.room?.roomId);
+                this.messaging = undefined;
+            }
+        }
         if (this.messaging === undefined) {
             try {
                 this.messaging = new WidgetMessaging(this.widget, props);
@@ -190,55 +219,28 @@ export default class AppTile extends React.Component<IProps, IState> {
     };
 
     /**
-     * Synchronous permission check (fast path).
-     *
-     * Returns true when the widget can be loaded immediately, based on:
-     *  - local (Jitsi) widgets,
-     *  - account-level (user) widgets (no room),
-     *  - the **legacy** module API ({@link WidgetLifecycle.PreLoadRequest}),
-     *  - explicit user consent stored in the `allowedWidgets` setting,
-     *  - the current user being the widget creator.
+     * The kind of widget this tile is for: one of the user's own account widgets, or one of the room's.
+     */
+    private get kind(): WidgetKind {
+        return this.props.userWidget || !this.props.room ? WidgetKind.Account : WidgetKind.Room;
+    }
+
+    /**
+     * Whether the widget may load going only by what is known on this device, for the first render.
      */
     private hasPermissionToLoadSync = (props: IProps): boolean => {
-        if (this.usingLocalWidget()) return true;
-        if (!props.room) return true; // user widgets always have permissions
-
-        const currentlyAllowedWidgets = SettingsStore.getValue("allowedWidgets", props.room.roomId);
-        const allowed =
-            isAppWidget(props.app) &&
-            props.app.eventId !== undefined &&
-            (currentlyAllowedWidgets[props.app.eventId] ?? false);
-        return allowed || props.userId === props.creatorUserId;
+        return this.context.widgetPermissionStore.hasLoadPermission(
+            new ElementWidget(props.app),
+            this.kind,
+            props.room?.roomId,
+        );
     };
 
     /**
-     * Unified permission check that consults **both** the legacy (sync) and
-     * new (async) module APIs.
-     *
-     * 1. Runs the fast synchronous checks ({@link hasPermissionToLoadSync}).
-     *    If any approve, resolves `true` immediately.
-     * 2. Falls back to the new module API
-     *    ({@link ModuleApi.widgetLifecycle.preapprovePreload}) which may be
-     *    async (config look-ups, network calls, etc.).
-     * 3. Returns `false` only when **neither** API grants permission.
-     *
-     * Every call site that needs to know "can this widget load?" should go
-     * through this method so the two APIs are never accidentally divergent.
+     * Whether the widget may load, also asking the modules. Every check made after the first render should use this.
      */
-    private async resolvePermissionToLoad(props: IProps): Promise<boolean> {
-        // Phase 1 – synchronous checks (legacy module API, settings, creator)
-        if (this.hasPermissionToLoadSync(props)) return true;
-
-        // Phase 2 – async new module API
-        if (!props.room) return false; // only room widgets go through the async path
-        try {
-            const descriptor = toWidgetDescriptor(this.widget, props.room.roomId);
-            const approved = await ModuleApi.instance.widgetLifecycle.preapprovePreload(descriptor);
-            return approved === true;
-        } catch (err) {
-            logger.error("Module API preload approval check failed", err);
-            return false;
-        }
+    private async resolvePermissionToLoad(props: IProps, widget = this.widget): Promise<boolean> {
+        return this.context.widgetPermissionStore.resolveLoadPermission(widget, this.kind, props.room?.roomId);
     }
 
     private onUserLeftRoom(): void {
@@ -369,7 +371,9 @@ export default class AppTile extends React.Component<IProps, IState> {
 
         // The constructor used the sync-only fast path for initial state.
         // Now run the full check (sync + async) to catch any module API approvals.
-        if (this.state.hasPermissionToLoad && this.messaging) {
+        if (this.staleDefinition) {
+            void this.onWidgetEdited(!loadsSameUrl(this.staleDefinition, this.props.app));
+        } else if (this.state.hasPermissionToLoad && this.messaging) {
             // Sync check already approved — start immediately, no need to re-check.
             this.startWidget();
         } else {
@@ -386,7 +390,10 @@ export default class AppTile extends React.Component<IProps, IState> {
         if (this.props.room) {
             this.context.client?.on(RoomEvent.MyMembership, this.onMyMembership);
         }
-        this.allowedWidgetsWatchRef = SettingsStore.watchSetting("allowedWidgets", null, this.onAllowedWidgetsChange);
+        this.context.widgetPermissionStore.on(
+            WidgetPermissionStoreEvent.LoadPermissionChanged,
+            this.onAllowedWidgetsChange,
+        );
         // Widget action listeners
         this.dispatcherRef = dis.register(this.onAction);
     }
@@ -420,7 +427,10 @@ export default class AppTile extends React.Component<IProps, IState> {
             this.context.client?.off(RoomEvent.MyMembership, this.onMyMembership);
         }
 
-        SettingsStore.unwatchSetting(this.allowedWidgetsWatchRef);
+        this.context.widgetPermissionStore.off(
+            WidgetPermissionStoreEvent.LoadPermissionChanged,
+            this.onAllowedWidgetsChange,
+        );
         OwnProfileStore.instance.removeListener(UPDATE_EVENT, this.onUserReady);
 
         // The messaging can outlive this tile, e.g. while another container keeps the widget alive,
@@ -454,7 +464,10 @@ export default class AppTile extends React.Component<IProps, IState> {
         widgetApi.off("capabilitiesNotified", this.updateRequiresClient);
     };
 
-    private resetWidget(newProps: IProps): void {
+    /**
+     * Replaces the widget messaging with a new one for the current widget, without starting it.
+     */
+    private replaceMessaging(newProps: IProps): void {
         this.messaging?.stop();
         this.stopMessagingListeners();
 
@@ -463,16 +476,22 @@ export default class AppTile extends React.Component<IProps, IState> {
             this.messaging = new WidgetMessaging(this.widget, newProps);
             WidgetMessagingStore.instance.storeMessaging(this.widget, this.props.room?.roomId, this.messaging);
             this.setupMessagingListeners();
-            this.startWidget();
         } catch (e) {
             logger.error("Failed to construct widget", e);
             this.messaging = undefined;
         }
     }
 
+    private resetWidget(newProps: IProps): void {
+        this.replaceMessaging(newProps);
+        this.startWidget();
+    }
+
     private startWidget(): void {
-        void this.messaging?.prepare().then(() => {
-            if (this.unmounted) return;
+        const messaging = this.messaging;
+        void messaging?.prepare().then(() => {
+            // Ignore messaging which has since been replaced, as the iframe must wait for the current one
+            if (this.unmounted || this.messaging !== messaging) return;
             this.setState({ initialising: false });
         });
     }
@@ -526,12 +545,48 @@ export default class AppTile extends React.Component<IProps, IState> {
     };
 
     public componentDidUpdate(prevProps: IProps): void {
-        if (prevProps.app.url !== this.props.app.url) {
-            this.getNewState(this.props);
-            if (this.state.hasPermissionToLoad) {
-                this.resetWidget(this.props);
-            }
+        const urlChanged = !loadsSameUrl(prevProps.app, this.props.app);
+        if (urlChanged || getEventId(prevProps.app) !== getEventId(this.props.app)) {
+            void this.onWidgetEdited(urlChanged);
         }
+    }
+
+    /**
+     * Reloads the widget after its definition was edited, e.g. by a new state event for it.
+     *
+     * The edited widget must not inherit the permission given to its previous version, so permission is checked
+     * again before anything is loaded.
+     *
+     * @param urlChanged - whether the edit changed the URL the widget loads
+     */
+    private async onWidgetEdited(urlChanged: boolean): Promise<void> {
+        const widget = new ElementWidget(this.props.app);
+        const edit = ++this.widgetEdits;
+        const hasPermissionToLoad = await this.resolvePermissionToLoad(this.props, widget);
+        // Give up if the tile was unmounted or the widget edited again in the meantime
+        if (this.unmounted || edit !== this.widgetEdits) return;
+
+        this.widget = widget;
+        // A still approved widget loading the same URL can keep running
+        if (hasPermissionToLoad && !urlChanged) return;
+
+        this.unloadWidget();
+        this.setState({ ...this.getNewState(this.props), hasPermissionToLoad });
+        if (hasPermissionToLoad) this.startWidget();
+    }
+
+    /**
+     * Removes the widget's iframe, and gives it new messaging for the current widget without starting it.
+     */
+    private unloadWidget(): void {
+        // Stop the widget first: it is not stopped if persistent, and removing the iframe replaces the messaging
+        ActiveWidgetStore.instance.destroyPersistentWidget(
+            this.props.app.id,
+            isAppWidget(this.props.app) ? this.props.app.roomId : null,
+        );
+        this.messaging?.stop({ forceDestroy: true });
+        PersistedElement.destroyElement(this.persistKey);
+        this.replaceMessaging(this.props);
     }
 
     /**
@@ -552,6 +607,8 @@ export default class AppTile extends React.Component<IProps, IState> {
         );
 
         this.messaging?.stop({ forceDestroy: true });
+        // Stopping does not remove messaging that never started, which would outlive the widget's next edit
+        WidgetMessagingStore.instance.stopMessaging(this.widget, this.props.room?.roomId);
     }
 
     private onWidgetReady = (): void => {
@@ -594,23 +651,9 @@ export default class AppTile extends React.Component<IProps, IState> {
     };
 
     private grantWidgetPermission = (): void => {
-        const roomId = this.props.room?.roomId;
-        const eventId = isAppWidget(this.props.app) ? this.props.app.eventId : undefined;
-        logger.info("Granting permission for widget to load: " + eventId);
-        const current = SettingsStore.getValue("allowedWidgets", roomId);
-        if (eventId !== undefined) current[eventId] = true;
-        const level = SettingsStore.firstSupportedLevel("allowedWidgets")!;
-        SettingsStore.setValue("allowedWidgets", roomId ?? null, level, current)
-            .then(() => {
-                this.setState({ hasPermissionToLoad: true });
-
-                // Fetch a token for the integration manager, now that we're allowed to
-                this.startWidget();
-            })
-            .catch((err) => {
-                logger.error(err);
-                // We don't really need to do anything about this - the user will just hit the button again.
-            });
+        logger.info("Granting permission for widget to load: " + this.props.app.id);
+        // The tile hears about this from the store, and starts the widget
+        this.context.widgetPermissionStore.grantLoadPermission(this.widget, this.kind, this.props.room?.roomId);
     };
 
     private formatAppTileName(): string {
@@ -619,15 +662,6 @@ export default class AppTile extends React.Component<IProps, IState> {
             appTileName = this.props.app.name.trim();
         }
         return appTileName;
-    }
-
-    /**
-     * Whether we're using a local version of the widget rather than loading the
-     * actual widget URL
-     * @returns {bool} true If using a local version of the widget
-     */
-    private usingLocalWidget(): boolean {
-        return WidgetType.JITSI.matches(this.props.app.type);
     }
 
     private getTileTitle(): JSX.Element {
@@ -736,15 +770,17 @@ export default class AppTile extends React.Component<IProps, IState> {
                     <AppWarning errorMsg={_t("widget|error_loading")} />
                 </div>
             );
-        } else if (!this.state.hasPermissionToLoad && this.props.room && this.messaging) {
-            // only possible for room widgets, can assert this.props.room here
-            const isEncrypted = this.context.client?.isRoomEncrypted(this.props.room.roomId);
+        } else if (!this.state.hasPermissionToLoad && this.messaging) {
+            const roomId = this.props.room?.roomId;
+            const isEncrypted = !!roomId && this.context.client?.isRoomEncrypted(roomId);
             appTileBody = (
                 <div className={appTileBodyClass} style={appTileBodyStyles}>
                     <AppPermission
-                        roomId={this.props.room.roomId}
-                        creatorUserId={this.props.creatorUserId}
-                        url={this.messaging.embedUrl}
+                        roomId={roomId}
+                        // Who added one of the user's own widgets is not known, as it is not kept on this device
+                        creatorUserId={this.kind === WidgetKind.Account ? undefined : this.props.creatorUserId}
+                        // Describe the widget's current version, which the messaging may not be for yet
+                        url={this.context.widgetPermissionStore.getApprovalUrl(this.widget, this.kind, roomId)}
                         isRoomEncrypted={isEncrypted}
                         onPermissionGranted={this.grantWidgetPermission}
                     />

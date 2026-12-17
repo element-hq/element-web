@@ -6,6 +6,7 @@ Please see LICENSE files in the repository root for full details.
 */
 
 import { test, expect } from "../../element-web-test";
+import { allowWidgetToLoad } from "./utils";
 
 const PIP_ROOM_NAME = "PiP Room";
 const PIP_WIDGET_ID = "pip-widget";
@@ -79,6 +80,7 @@ test.describe("Widget PiP overlay", () => {
 
         // Make the widget persistent, then leave its room so that it moves into the PiP
         await app.viewRoomByName(PIP_ROOM_NAME);
+        await allowWidgetToLoad(page);
         await expect(page.locator(`iframe[title="${PIP_WIDGET_NAME}"]`)).toBeVisible();
         await page.evaluate(
             ({ widgetId, roomId }) => {
@@ -88,6 +90,7 @@ test.describe("Widget PiP overlay", () => {
         );
 
         await app.viewRoomByName(MAXIMISED_ROOM_NAME);
+        await allowWidgetToLoad(page);
         const maximisedWidget = page.locator(`iframe[title="${MAXIMISED_WIDGET_NAME}"]`);
         await expect(maximisedWidget).toBeVisible();
         const pip = page.getByTestId("widget-pip-container");
