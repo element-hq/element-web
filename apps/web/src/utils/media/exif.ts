@@ -16,6 +16,7 @@ export const TYPE_UNDEFINED = 7;
 export const ORIENTATION_TAG = 0x0112;
 export const YCBCR_POSITIONING_TAG = 0x0213;
 export const EXIF_IFD_TAG = 0x8769;
+export const GPS_IFD_TAG = 0x8825;
 export const EXIF_VERSION_TAG = 0x9000;
 export const COMPONENTS_CONFIGURATION_TAG = 0x9101;
 export const FLASHPIX_VERSION_TAG = 0xa000;
