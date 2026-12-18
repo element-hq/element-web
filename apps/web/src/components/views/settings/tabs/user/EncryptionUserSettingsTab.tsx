@@ -112,7 +112,12 @@ export function EncryptionUserSettingsTab({
             // Check if the user has a recovery key
             return Boolean(await matrixClient.secretStorage.getDefaultKeyId());
         },
-        [matrixClient],
+        [
+            matrixClient,
+            // The recovery_key_changed -> recovery_key_set_up transition creates the recovery key,
+            // so we should re-compute `hasRecovery` key on state transitions.
+            state,
+        ],
         undefined,
     );
 
