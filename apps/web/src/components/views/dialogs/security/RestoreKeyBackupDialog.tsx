@@ -92,9 +92,8 @@ export default class RestoreKeyBackupDialog extends React.PureComponent<IProps, 
 
     private onResetRecoveryClick = async (): Promise<void> => {
         this.props.onFinished(false);
-        // This dialog can appear before the logged-in view is shown, where the
-        // Encryption settings tab is unreachable. Open the recovery key flow as
-        // a dialog of its own.
+        // Rather than navigating to the settings tab, open the recovery key flow
+        // in its own dialog to keep the user in devtools.
         const userHasRecoveryKey = await MatrixClientPeg.safeGet().secretStorage.hasKey();
         Modal.createDialog(
             ChangeRecoveryKeyDialog,
