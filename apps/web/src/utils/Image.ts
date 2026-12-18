@@ -71,6 +71,8 @@ export async function blobIsAnimated(blob: Blob): Promise<boolean | undefined> {
         // https://developer.mozilla.org/en-US/docs/Web/API/ImageDecoder
         const data = await blob.arrayBuffer();
         const decoder = new ImageDecoder({ data, type: blob.type });
+        // A file which can't be decoded rejects this as well as `tracks.ready`, and nothing else handles it.
+        decoder.completed.catch(() => {});
         await decoder.tracks.ready;
         if ([...decoder.tracks].some((track) => track.animated)) {
             return true;
@@ -102,7 +104,10 @@ export async function blobIsAnimated(blob: Blob): Promise<boolean | undefined> {
         case "image/gif": {
             // Based on https://gist.github.com/zakirt/faa4a58cec5a7505b10e3686a226f285
             // More info at http://www.matthewflickinger.com/lab/whatsinagif/bits_and_bytes.asp
-            const dv = new DataView(await blob.arrayBuffer(), 10);
+            const buffer = await blob.arrayBuffer();
+            // The flags below are the 11th byte, so a shorter file is not a GIF we can read.
+            if (buffer.byteLength <= 10) return undefined;
+            const dv = new DataView(buffer, 10);
 
             const globalColorTable = dv.getUint8(0);
             let globalColorTableSize = 0;
@@ -115,6 +120,8 @@ export async function blobIsAnimated(blob: Blob): Promise<boolean | undefined> {
 
             // move on to the Graphics Control Extension
             const offset = 3 + globalColorTableSize;
+            // A truncated file may end before the extension.
+            if (dv.byteLength < offset + 6) return undefined;
 
             const extensionIntroducer = dv.getUint8(offset);
             const graphicsControlLabel = dv.getUint8(offset + 1);
