@@ -58,7 +58,8 @@ export class ElementAppPage {
     public async openCreateRoomDialog(roomKindname: "New room" | "New video room" = "New room"): Promise<Locator> {
         await this.page
             .getByRole("navigation", { name: "Room list" })
-            .getByRole("button", { name: "New conversation" })
+            .getByLabel("Room options")
+            .getByRole("button", { name: "New" })
             .click();
         await this.page.getByRole("menuitem", { name: roomKindname }).click();
         return this.page.locator(".mx_CreateRoomDialog");
@@ -160,7 +161,11 @@ export class ElementAppPage {
     }
 
     public async viewRoomById(roomId: string): Promise<void> {
-        await this.page.goto(`/#/room/${roomId}`);
+        const hash = `#/room/${roomId}`;
+        // WebKit reloads the page when asked to go to the URL it is already at, which Chrome and Firefox do not.
+        // A reload restarts the app, and destroys any bot client living in the page.
+        if (new URL(this.page.url()).hash === hash) return;
+        await this.page.goto(`/${hash}`);
     }
 
     /**
@@ -270,6 +275,8 @@ export class ElementAppPage {
         const buffer = await readFile(samplePath);
         const name = path.basename(samplePath);
         const composer = this.getComposerField(location === "thread");
+        // The rich text editor isn't editable until it has loaded, and only handles pastes from then on
+        await expect(composer).toHaveAttribute("contenteditable", "true");
 
         await composer.evaluate(
             async (element, [buffer, name, type]) => {
@@ -278,13 +285,10 @@ export class ElementAppPage {
                     type,
                 });
                 clipboardData.items.add(file);
-                element.dispatchEvent(
-                    new ClipboardEvent("paste", {
-                        clipboardData,
-                        bubbles: true,
-                        cancelable: true,
-                    }),
-                );
+                // Firefox empties a DataTransfer passed to the constructor, so attach it afterwards
+                const event = new ClipboardEvent("paste", { bubbles: true, cancelable: true });
+                Object.defineProperty(event, "clipboardData", { value: clipboardData });
+                element.dispatchEvent(event);
             },
             [buffer.toString("base64"), name, type],
         );
@@ -388,7 +392,7 @@ export class ElementAppPage {
 
         if (options?.confirmUnknownUser) {
             await expect(
-                dialogLocator.getByRole("heading", { name: "Invite new contacts to this room?" }),
+                dialogLocator.getByRole("heading", { name: "Invite new contacts to this chat?" }),
             ).toBeVisible();
             await dialogLocator.getByRole("button", { name: "Invite" }).click();
         }

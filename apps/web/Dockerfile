@@ -1,11 +1,11 @@
-# syntax=docker.io/docker/dockerfile:1.27-labs@sha256:ae9cc40df4eb5b6adcac0a49bdd8e43b6d29d81087fefae2ceb6fe248aab24c8
+# syntax=docker.io/docker/dockerfile:1.29-labs@sha256:36366b12c1dffb228bb25e9feffb73707b93388f084f4927d2b7686dba29e76a
 # Context must be the root of the monorepo
 
 # PNPM source
-FROM --platform=$BUILDPLATFORM ghcr.io/pnpm/pnpm:12.0.0@sha256:bce5ae25ef95edd79e696d7fa8489b80561ef660100fd35bd0286d0f90db3dcc AS pnpm
+FROM --platform=$BUILDPLATFORM ghcr.io/pnpm/pnpm:12.28.0@sha256:197e2c8e9860be69d4ce0f7dd1bc856673f1fa5419da3df474049daf2d74d024 AS pnpm
 
 # Builder
-FROM --platform=$BUILDPLATFORM node:24-bullseye@sha256:25f3016fcdae6b5d65bd9bcb4064b7e4198ec8d49493fa40d73f9b463d04fb15 AS builder
+FROM --platform=$BUILDPLATFORM node:26-trixie@sha256:f7efbd697621b9f37c18767f5e02f116b2301818fb967b56ee7c049fa5d64be4 AS builder
 
 COPY --from=pnpm /opt/pnpm /opt/pnpm
 RUN ln -s /opt/pnpm/pnpm /usr/local/bin/pnpm
@@ -23,14 +23,16 @@ RUN pnpm install --frozen-lockfile
 RUN --mount=type=bind,source=.git,target=/src/.git /src/scripts/docker-link-repos.sh
 
 # Build
-COPY --link --exclude=.git --exclude=apps/web/docker . /src
+# Don't re-copy package.json and pnpm-lock.yaml here. The link step above may have changed these
+# and resetting them would cause the build step below to reinstall the non-linked versions.
+COPY --link --exclude=.git --exclude=apps/web/docker --exclude=pnpm-lock.yaml --exclude=apps/web/package.json . /src
 RUN --mount=type=bind,source=.git,target=/src/.git /src/scripts/docker-package.sh
 
 # Copy the config now so that we don't create another layer in the app image
 RUN cp /src/apps/web/config.sample.json /src/apps/web/webapp/config.json
 
 # App
-FROM nginxinc/nginx-unprivileged:alpine-slim@sha256:c94666682d7ecbfa0a1767fbe882cd1d82509333d15716c765f42bbef0d3809f AS element_web
+FROM nginx/nginx-unprivileged:alpine-slim@sha256:9e566993fed30927f10e31dfceb22912b5390f1d8b475f7a804ae38d9fdeb69c AS element_web
 
 # Need root user to install packages & manipulate the usr directory
 USER root
@@ -58,27 +60,27 @@ HEALTHCHECK --start-period=5s CMD wget -q --spider http://localhost:$ELEMENT_WEB
 
 # Modules are consumed as prebuilt release artifacts rather than built from source.
 # Each module is pinned to a version and the sha256 of its release archive.
-FROM --platform=$BUILDPLATFORM alpine:3.24@sha256:28bd5fe8b56d1bd048e5babf5b10710ebe0bae67db86916198a6eec434943f8b AS modules
+FROM --platform=$BUILDPLATFORM alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc AS modules
 
-ARG MODULE_BANNER_VERSION=v2.1.0
-ADD --checksum=sha256:c8498112c460af25f8733c57058251b657495a24300b59f4a36d17b7521246c1 \
+ARG MODULE_BANNER_VERSION=v2.2.0
+ADD --checksum=sha256:f46c5ac232385a13a99bd8d016e9f9b65544692294ec4e7b6e135b34e200426e \
     https://github.com/element-hq/element-web/releases/download/module%2Fbanner%2F${MODULE_BANNER_VERSION}/banner-${MODULE_BANNER_VERSION}.zip \
-    /tmp/modules/banner.zip
+    /tmp/modules/banner-${MODULE_BANNER_VERSION}.zip
 
 ARG MODULE_RESTRICTED_GUESTS_VERSION=v1.1.0
 ADD --checksum=sha256:7669d230bc4a72a9cc76e85c66b88b9b7d209c732484116fbcfd111fa49ce512 \
     https://github.com/element-hq/element-web/releases/download/module%2Frestricted-guests%2F${MODULE_RESTRICTED_GUESTS_VERSION}/restricted-guests-${MODULE_RESTRICTED_GUESTS_VERSION}.zip \
-    /tmp/modules/restricted-guests.zip
+    /tmp/modules/restricted-guests-${MODULE_RESTRICTED_GUESTS_VERSION}.zip
 
 ARG MODULE_WIDGET_LIFECYCLE_VERSION=v1.1.0
 ADD --checksum=sha256:2363fdd6bd67e08ac4ca777d11c942559409482c41021e39ff51d5567cc7b76f \
     https://github.com/element-hq/element-web/releases/download/module%2Fwidget-lifecycle%2F${MODULE_WIDGET_LIFECYCLE_VERSION}/widget-lifecycle-${MODULE_WIDGET_LIFECYCLE_VERSION}.zip \
-    /tmp/modules/widget-lifecycle.zip
+    /tmp/modules/widget-lifecycle-${MODULE_WIDGET_LIFECYCLE_VERSION}.zip
 
 ARG MODULE_WIDGET_TOGGLES_VERSION=v1.1.0
 ADD --checksum=sha256:04155cf6885f41643fdecd61559de326d14d5ddf9143ee02041ba1216cbf263d \
     https://github.com/element-hq/element-web/releases/download/module%2Fwidget-toggles%2F${MODULE_WIDGET_TOGGLES_VERSION}/widget-toggles-${MODULE_WIDGET_TOGGLES_VERSION}.zip \
-    /tmp/modules/widget-toggles.zip
+    /tmp/modules/widget-toggles-${MODULE_WIDGET_TOGGLES_VERSION}.zip
 
 # Unpack the modules
 RUN apk add --no-cache unzip && \

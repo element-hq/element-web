@@ -5,10 +5,11 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "../../../../../../.storybook/preview";
+import React from "react";
 import { PinnedMessageBadge } from "./PinnedMessageBadge";
 
-const meta = {
+const meta = preview.meta({
     title: "Timeline/Timeline Event/PinnedMessageBadge",
     component: PinnedMessageBadge,
     args: {
@@ -16,10 +17,18 @@ const meta = {
         "tabIndex": 0,
     },
     tags: ["autodocs"],
-} satisfies Meta<typeof PinnedMessageBadge>;
+});
 
-export default meta;
+export const Default = meta.story();
 
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
+/** The event footer is a flex row, so the reactions next to the badge squeeze it when space is short. */
+export const InNarrowFooter = meta.story({
+    decorators: [
+        (Story) => (
+            <div style={{ display: "flex", alignItems: "center", width: "120px" }}>
+                <Story />
+                <span>Reactions that take up the rest of the footer</span>
+            </div>
+        ),
+    ],
+});

@@ -9,10 +9,8 @@ Please see LICENSE files in the repository root for full details.
 /* See readme.md for tips on writing these tests. */
 
 import { many, test } from ".";
-import { isDendrite } from "../../plugins/homeserver/dendrite";
 
 test.describe("Read receipts", { tag: "@mergequeue" }, () => {
-    test.skip(isDendrite, "due to Dendrite bug https://github.com/element-hq/dendrite/issues/2970");
     test.slow();
 
     test.describe("Ignored events", () => {
@@ -105,12 +103,7 @@ test.describe("Read receipts", { tag: "@mergequeue" }, () => {
             await util.assertMessageNotLoaded("Msg0010");
 
             // And we page up, loading in old messages
-            await util.pageUp();
-            await page.waitForTimeout(200);
-            await util.pageUp();
-            await page.waitForTimeout(200);
-            await util.pageUp();
-            await util.assertMessageLoaded("Msg0010");
+            await util.pageUpUntilMessageLoaded("Msg0010");
 
             // Then the room remains read
             await util.assertStillRead(room2);

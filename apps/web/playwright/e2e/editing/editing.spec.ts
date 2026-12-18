@@ -12,7 +12,6 @@ import type { EventType, IContent, ISendEventResponse, MsgType, Visibility } fro
 import { expect, test } from "../../element-web-test";
 import { type ElementAppPage } from "../../pages/ElementAppPage";
 import { SettingLevel } from "../../../src/settings/SettingLevel";
-import { isDendrite } from "../../plugins/homeserver/dendrite";
 
 async function sendEvent(app: ElementAppPage, roomId: string): Promise<ISendEventResponse> {
     return app.client.sendEvent(roomId, null, "m.room.message" as EventType, {
@@ -32,8 +31,6 @@ function mkPadding(n: number): IContent {
 }
 
 test.describe("Editing", () => {
-    test.skip(isDendrite, "due to a Dendrite bug https://github.com/element-hq/dendrite/issues/3488");
-
     // Edit "Message"
     const editLastMessage = async (page: Page, edit: string) => {
         const eventTile = page.locator(".mx_RoomView_MessageList .mx_EventTile").last();
@@ -50,7 +47,7 @@ test.describe("Editing", () => {
         const eventTile = page.locator(".mx_EventTile", { hasText: edited });
         await expect(eventTile).toBeVisible();
         // Click to display the message edit history dialog
-        await eventTile.getByRole("button", { name: /Edited at .*? Click to view edits\./ }).click();
+        await eventTile.getByRole("button", { name: /Edited at .*? Select to view edit history\./ }).click();
     };
 
     const clickButtonViewSource = async (locator: Locator) => {
@@ -89,7 +86,9 @@ test.describe("Editing", () => {
             await editLastMessage(page, "Massage");
 
             // Assert that the edit label is visible
-            await expect(page.getByRole("button", { name: /Edited at .*? Click to view edits\./ })).toBeVisible();
+            await expect(
+                page.getByRole("button", { name: /Edited at .*? Select to view edit history\./ }),
+            ).toBeVisible();
 
             await clickEditedMessage(page, "Massage");
 
@@ -215,7 +214,7 @@ test.describe("Editing", () => {
         await editLastMessage(page, "Massage");
 
         // Assert that the edit label is visible
-        await expect(page.getByRole("button", { name: /Edited at .*? Click to view edits\./ })).toBeVisible();
+        await expect(page.getByRole("button", { name: /Edited at .*? Select to view edit history\./ })).toBeVisible();
 
         await clickEditedMessage(page, "Massage");
 
@@ -327,6 +326,59 @@ test.describe("Editing", () => {
         await expect(editComposer).toContainText("Message 👍");
     });
 
+    test("should edit a message which is still being sent, referring to its remote id", async ({
+        page,
+        context,
+        user,
+        app,
+    }) => {
+        // An encrypted room, as the edit used to be encrypted with the message's local id before the message was sent
+        const roomId = await app.client.createRoom({
+            name: "Encrypted room",
+            initial_state: [
+                { type: "m.room.encryption", state_key: "", content: { algorithm: "m.megolm.v1.aes-sha2" } },
+            ],
+        });
+        await page.goto(`#/room/${roomId}`);
+        const composer = app.getComposerField();
+        await expect(composer).toBeVisible();
+
+        // Record the wire content of each event the server accepts, and the id it gives it. The content of an
+        // encrypted edit is ciphertext, but its relation stays in the clear.
+        const sent: { content: IContent; eventId: string }[] = [];
+        page.on("response", async (response) => {
+            if (!response.url().includes("/send/") || !response.ok()) return;
+            sent.push({ content: response.request().postDataJSON(), eventId: (await response.json()).event_id });
+        });
+
+        // Send a message whilst offline, so it stays pending whilst the client retries
+        await context.setOffline(true);
+        await composer.fill("Helo world");
+        await composer.press("Enter");
+        const tile = page.locator(".mx_RoomView_MessageList .mx_EventTile").last();
+        await expect(tile).toContainText("Helo world");
+
+        // Fix the typo, using the up arrow to edit the message we just sent
+        await composer.press("ArrowUp");
+        const editComposer = page.getByRole("textbox", { name: "Edit message" });
+        await editComposer.fill("Hello world");
+        await editComposer.press("Enter");
+        await expect(tile).toContainText("Hello world");
+
+        await context.setOffline(false);
+
+        // The message is sent, then the edit, which refers to the message's remote id rather than its local one
+        await expect.poll(() => sent.length, { timeout: 30000 }).toBe(2);
+        const [message, edit] = sent;
+        expect(edit.content.algorithm).toBe("m.megolm.v1.aes-sha2");
+        expect(edit.content["m.relates_to"]).toEqual({ rel_type: "m.replace", event_id: message.eventId });
+
+        // The message is shown once, edited
+        await expect(tile).toHaveAttribute("data-event-id", message.eventId);
+        await expect(tile).toContainText("Hello world");
+        await expect(tile.getByRole("button", { name: /Edited at .*? Select to view edit history/ })).toBeVisible();
+    });
+
     test("should correctly display events which are edited, where we lack the edit event", async ({
         page,
         user,
@@ -344,8 +396,7 @@ test.describe("Editing", () => {
         // paginating in the event itself. Hence, we create a bot user which creates the room and populates it before
         // we join.
 
-        // "bob" now creates the room, and sends a load of events in it. Note that all of this happens via calls on
-        // the js-sdk rather than Cypress commands, so uses regular async/await.
+        // "bob" now creates the room, and sends a load of events in it via calls on the js-sdk.
         const testRoomId = await bob.createRoom({ name: "TestRoom", visibility: "public" as Visibility });
 
         const { event_id: originalEventId } = await bob.sendMessage(testRoomId, {
@@ -378,7 +429,7 @@ test.describe("Editing", () => {
             await bob.sendMessage(testRoomId, mkPadding(i++));
         }
 
-        // now have the cypress user join the room, jump to the original event, and wait for the event to be visible
+        // now have the test user join the room, jump to the original event, and wait for the event to be visible
         await app.client.joinRoom(testRoomId);
         // joinRoom is a bare API call, so wait for the join to arrive over sync before the client can
         // know the room (getRoom() below is null until then). Do not open the room in the UI to achieve
@@ -403,6 +454,8 @@ test.describe("Editing", () => {
                 .getByTestId("event-tile-slot-body")
                 .locator(".mx_MTextBody [data-textual-body-annotation-wrapper] > :first-child"),
         ).toHaveText("Edited body");
-        await expect(messageTile.getByRole("button", { name: /Edited at .*? Click to view edits\./ })).toBeVisible();
+        await expect(
+            messageTile.getByRole("button", { name: /Edited at .*? Select to view edit history/ }),
+        ).toBeVisible();
     });
 });

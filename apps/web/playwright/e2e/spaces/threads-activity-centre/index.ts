@@ -8,12 +8,13 @@ Please see LICENSE files in the repository root for full details.
 
 import { type JSHandle, type Locator, type Page } from "@playwright/test";
 
-import type { MatrixEvent, IContent, Room, Preset } from "matrix-js-sdk/src/matrix";
+import type { MatrixEvent, IContent, Room, Preset, ISendEventResponse } from "matrix-js-sdk/src/matrix";
 import { test as base, expect } from "../../../element-web-test";
 import { type Bot } from "../../../pages/bot";
 import { type Client } from "../../../pages/client";
 import { type ElementAppPage } from "../../../pages/ElementAppPage";
 import { type Credentials } from "../../../plugins/homeserver";
+import { waitForEvent } from "../../utils";
 
 type RoomRef = { name: string; roomId: string };
 
@@ -186,19 +187,17 @@ export class Helpers {
         expect(room).toBeTruthy();
 
         for (const message of messages) {
+            let response: ISendEventResponse | undefined;
             if (typeof message === "string") {
-                await cli.sendMessage(roomId, { body: message, msgtype: "m.text" });
+                response = await cli.sendMessage(roomId, { body: message, msgtype: "m.text" });
             } else if (message instanceof MessageContentSpec) {
-                await cli.sendMessage(roomId, await message.getContent(room));
+                response = await cli.sendMessage(roomId, await message.getContent(room));
             }
-            // TODO: without this wait, some tests that send lots of messages flake
-            // from time to time. I (andyb) have done some investigation, but it
-            // needs more work to figure out. The messages do arrive over sync, but
-            // they never appear in the timeline, and they never fire a
-            // Room.timeline event. I think this only happens with events that refer
-            // to other events (e.g. replies), so it might be caused by the
-            // referring event arriving before the referred-to event.
-            await this.page.waitForTimeout(100);
+            if (!response) continue;
+            // Wait for the event to reach the app's timeline before sending the next one. Without this, some
+            // tests that send lots of messages flake: events that refer to other events (e.g. replies) can be
+            // lost if they arrive before the event they refer to has been processed.
+            await waitForEvent(this.app.client, roomId, response.event_id);
         }
     }
 
@@ -265,11 +264,18 @@ export class Helpers {
     }
 
     /**
-     * Click on a room in the Threads Activity Centre
-     * @param name - room name
+     * Click on a thread row in the Threads Activity Centre
+     * @param name - room or thread name
      */
-    clickRoomInTac(name: string) {
+    clickThreadInTac(name: string) {
         return this.getTacPanel().getByRole("menuitem", { name }).click();
+    }
+
+    /**
+     * Switch to the "Other threads" tab in the TAC
+     */
+    switchToOtherThreadsTab() {
+        return this.getTacPanel().getByRole("tab", { name: "Other threads" }).click();
     }
 
     /**
@@ -278,7 +284,7 @@ export class Helpers {
     async assertNoTacIndicator() {
         // Assert by checking neither of the known indicators are visible first. This will wait
         // if it takes a little time to disappear, but the screenshot comparison won't.
-        await expect(this.getTacButton().locator("[data-indicator='success']")).not.toBeVisible();
+        await expect(this.getTacButton().locator("[data-indicator='accent']")).not.toBeVisible();
         await expect(this.getTacButton().locator("[data-indicator='critical']")).not.toBeVisible();
         await expect(this.getTacButton()).toMatchScreenshot("tac-no-indicator.png");
     }
@@ -287,7 +293,7 @@ export class Helpers {
      * Assert that the threads activity centre button has a notification indicator
      */
     assertNotificationTac() {
-        return expect(this.getTacButton().locator("[data-indicator='success']")).toBeVisible();
+        return expect(this.getTacButton().locator("[data-indicator='accent']")).toBeVisible();
     }
 
     /**
@@ -298,10 +304,10 @@ export class Helpers {
     }
 
     /**
-     * Assert that the threads activity centre panel has the expected rooms
+     * Assert that the threads activity centre panel has the expected thread rows
      * @param content - the expected rooms and their notification levels
      */
-    async assertRoomsInTac(content: Array<{ room: string; notificationLevel: "highlight" | "notification" }>) {
+    async assertThreadsInTac(content: Array<{ room: string; notificationLevel: "highlight" | "notification" }>) {
         // Ensure that we have the right number of rooms
         await expect(this.getTacPanel().getByRole("menuitem")).toHaveCount(content.length);
 
@@ -311,7 +317,7 @@ export class Helpers {
             const roomLocator = roomsLocator.nth(index);
             // Ensure that the room name are correct
             await expect(roomLocator).toHaveText(new RegExp(room));
-            // There is no accessibility marker for the StatelessNotificationBadge
+            // The notification decoration exposes no per-level marker, so the row wrapper carries one
             await expect(roomLocator.locator(`[data-notification-level="${notificationLevel}"]`)).toBeVisible();
         }
     }
@@ -367,6 +373,16 @@ export class Helpers {
      */
     expandSpacePanel() {
         return this.page.getByRole("navigation", { name: "Spaces" }).getByRole("button", { name: "Expand" }).click();
+    }
+
+    /**
+     * Go back from a thread to the thread list in the right panel.
+     *
+     * Clicking a row in the TAC opens the thread itself on top of the thread list, so the
+     * card's back button is the way to reach the list.
+     */
+    clickBackToThreadList() {
+        return this.page.getByRole("complementary").getByRole("button", { name: "Threads" }).click();
     }
 
     /**

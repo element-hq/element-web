@@ -73,7 +73,8 @@ export default class ModalWidgetDialog extends React.PureComponent<IProps, IStat
     }
 
     public componentDidMount(): void {
-        const driver = new ElementWidgetDriver(this.widget, WidgetKind.Modal, false);
+        // The room is given so that what the user approves for the widget is only remembered for that room
+        const driver = new ElementWidgetDriver(this.widget, WidgetKind.Modal, false, this.props.widgetRoomId);
         const messaging = new ClientWidgetApi(this.widget, this.appFrame.current!, driver);
         this.setState({ messaging });
     }
@@ -84,6 +85,10 @@ export default class ModalWidgetDialog extends React.PureComponent<IProps, IStat
         if (!this.state.messaging) return;
         this.state.messaging.off("ready", this.onReady);
         this.state.messaging.off(`action:${WidgetApiFromWidgetAction.CloseModalWidget}`, this.onWidgetClose);
+        this.state.messaging.off(
+            `action:${WidgetApiFromWidgetAction.SetModalButtonEnabled}`,
+            this.onButtonEnableToggle,
+        );
         this.state.messaging.stop();
     }
 

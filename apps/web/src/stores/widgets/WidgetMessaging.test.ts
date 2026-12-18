@@ -30,6 +30,7 @@ import {
     RoomStateEvent,
     type RoomState,
     type Room,
+    type Thread,
 } from "matrix-js-sdk/src/matrix";
 import {
     ClientWidgetApi,
@@ -47,6 +48,7 @@ import { stubClient, mkRoom, mkEvent } from "test-utils";
 
 import { MatrixClientPeg } from "../../MatrixClientPeg";
 import { ElementWidget, WidgetMessaging } from "./WidgetMessaging";
+import { WidgetPermissionStore } from "./WidgetPermissionStore";
 import ActiveWidgetStore from "../ActiveWidgetStore";
 import SettingsStore from "../../settings/SettingsStore";
 import defaultDispatcher from "../../dispatcher/dispatcher";
@@ -75,6 +77,8 @@ vi.mock("matrix-widget-api", async () => {
                 setViewedRoomId: vi.fn(),
                 hasCapability: vi.fn(),
                 updateTheme: vi.fn(),
+                stop: vi.fn(),
+                removeAllListeners: vi.fn(),
             };
         }),
     };
@@ -125,6 +129,37 @@ describe("WidgetMessaging", () => {
 
     afterEach(() => {
         widget.stop();
+    });
+
+    it("should only treat a call widget without an event ID as made by this client when it was", () => {
+        const startCallWidget = (madeByClient: boolean): Set<string> => {
+            const app: IApp = {
+                id: `call-${madeByClient}`,
+                creatorUserId: "@alice:example.org",
+                type: WidgetType.CALL.preferred,
+                url: "https://call.example.org",
+                roomId: "!1:example.org",
+            };
+            if (madeByClient) WidgetPermissionStore.trustDefinition(app);
+            const callMessaging = new WidgetMessaging(new ElementWidget(app), {
+                app,
+                room: mkRoom(client, "!1:example.org"),
+                userId: "@alice:example.org",
+                creatorUserId: "@alice:example.org",
+                waitForIframeLoad: true,
+                userWidget: false,
+            });
+            callMessaging.start(null as unknown as HTMLIFrameElement);
+            const driver = last(vi.mocked(ClientWidgetApi).mock.calls)![2];
+            callMessaging.stop();
+            // @ts-expect-error private field, read to tell which capabilities were given without asking
+            return driver.allowedCapabilities;
+        };
+
+        const timeline = "org.matrix.msc2762.timeline:!1:example.org";
+        expect(startCallWidget(true).has(timeline)).toBe(true);
+        // A widget from the room whose event ID the homeserver left out gets nothing without asking
+        expect(startCallWidget(false).has(timeline)).toBe(false);
     });
 
     it("should replace parameters in widget url template", () => {
@@ -330,6 +365,38 @@ describe("WidgetMessaging", () => {
             expect(messaging.feedEvent).toHaveBeenCalledWith(event.getEffectiveEvent());
         });
 
+        it("feeds thread replies to the widget", () => {
+            const reply = mkEvent({
+                event: true,
+                id: "$event-idReply",
+                type: "m.room.message",
+                user: "@alice:example.org",
+                content: {
+                    "body": "in the thread",
+                    "m.relates_to": { event_id: "$event-id1", rel_type: "m.thread" },
+                },
+                room: "!1:example.org",
+            });
+            const room = client.getRoom("!1:example.org")!;
+            vi.mocked(room.findEventById).mockImplementation((id) => (id === "$event-id1" ? event1 : undefined));
+            room.getThread = vi.fn((id: string) =>
+                id === "$event-id1"
+                    ? ({ id, liveTimeline: { getEvents: (): MatrixEvent[] => [reply] } } as unknown as Thread)
+                    : null,
+            );
+
+            // The room's timeline has moved on past the root, but the reply is in the thread's timeline
+            client.emit(ClientEvent.Event, event2);
+            expect(messaging.feedEvent).toHaveBeenLastCalledWith(event2.getEffectiveEvent());
+            client.emit(ClientEvent.Event, reply);
+            expect(messaging.feedEvent).toHaveBeenCalledTimes(2);
+            expect(messaging.feedEvent).toHaveBeenLastCalledWith(reply.getEffectiveEvent());
+
+            // ...and only once
+            client.emit(ClientEvent.Event, reply);
+            expect(messaging.feedEvent).toHaveBeenCalledTimes(2);
+        });
+
         it("feeds incoming event that is not in timeline but relates to unknown parent to the widget", async () => {
             const event = mkEvent({
                 event: true,
@@ -357,6 +424,59 @@ describe("WidgetMessaging", () => {
             expect(messaging.feedEvent).toHaveBeenCalledTimes(2);
             expect(messaging.feedEvent).toHaveBeenLastCalledWith(event.getEffectiveEvent());
         });
+    });
+});
+
+describe.each([
+    { kind: "room widget", inRoom: true },
+    // Persistence of an account widget is keyed by no room
+    { kind: "account widget", inRoom: false },
+])("WidgetMessaging for a persistent $kind", ({ inRoom }) => {
+    const app: IApp = {
+        id: "persistent",
+        creatorUserId: "@alice:example.org",
+        type: "example",
+        url: "https://example.org",
+        roomId: "!1:example.org",
+    };
+    const persistenceRoomId = inRoom ? app.roomId : null;
+    let widget: WidgetMessaging;
+    let iframe: HTMLIFrameElement;
+
+    beforeEach(() => {
+        stubClient();
+        const client = MatrixClientPeg.safeGet();
+        widget = new WidgetMessaging(new ElementWidget(app), {
+            app,
+            room: inRoom ? mkRoom(client, app.roomId) : undefined,
+            userId: "@alice:example.org",
+            creatorUserId: "@alice:example.org",
+            waitForIframeLoad: true,
+            userWidget: false,
+        });
+        iframe = document.createElement("iframe");
+        document.body.appendChild(iframe);
+        widget.start(iframe);
+        ActiveWidgetStore.instance.setWidgetPersistence(app.id, persistenceRoomId, true);
+    });
+
+    afterEach(() => {
+        ActiveWidgetStore.instance.setWidgetPersistence(app.id, persistenceRoomId, false);
+        widget.stop();
+        iframe.remove();
+    });
+
+    it("keeps running when stopped while its iframe is in the document", () => {
+        widget.stop();
+        expect(widget.widgetApi).not.toBeNull();
+    });
+
+    it("stops once its iframe has been removed from the document", () => {
+        const widgetApi = widget.widgetApi!;
+        iframe.remove();
+        widget.stop();
+        expect(widget.widgetApi).toBeNull();
+        expect(widgetApi.stop).toHaveBeenCalled();
     });
 });
 
@@ -543,13 +663,13 @@ describe("WidgetMessaging action handling", () => {
         });
 
         it("handles an open modal request", () => {
-            const ev = createTransportEvent<IModalWidgetOpenRequest>({ type: "foo", url: "bar" });
+            const ev = createTransportEvent<IModalWidgetOpenRequest>({ type: "foo", url: "https://modal.example/" });
             actionFns[`action:${WidgetApiFromWidgetAction.OpenModalWidget}`](ev);
             expect(messaging.transport.reply).toHaveBeenCalledWith(ev.detail, {});
         });
 
         it("responds with an error if a modal is already open", () => {
-            const ev = createTransportEvent<IModalWidgetOpenRequest>({ type: "foo", url: "bar" });
+            const ev = createTransportEvent<IModalWidgetOpenRequest>({ type: "foo", url: "https://modal.example/" });
             actionFns[`action:${WidgetApiFromWidgetAction.OpenModalWidget}`](ev);
             expect(messaging.transport.reply).toHaveBeenCalledWith(ev.detail, {});
             vi.mocked(messaging.transport.reply).mockReset();

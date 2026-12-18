@@ -24,7 +24,7 @@ import {
 import { type Bot } from "../../pages/bot";
 import type { ElementAppPage } from "../../pages/ElementAppPage.ts";
 
-test.describe("Device verification", { tag: "@no-webkit" }, () => {
+test.describe("Device verification", () => {
     let aliceBotClient: Bot;
 
     /** The backup version that was set up by the bot client. */
@@ -162,21 +162,27 @@ test.describe("Device verification", { tag: "@no-webkit" }, () => {
             // wait for the bot to see we have finished
             await verifier.evaluate((verifier) => verifier.verify());
 
-            // the bot uploads the signatures asynchronously, so wait for that to happen
-            await page.waitForTimeout(1000);
-
-            // our device should trust the bot device
-            await app.client.evaluate(async (cli, aliceBotCredentials) => {
-                const deviceStatus = await cli
-                    .getCrypto()!
-                    .getDeviceVerificationStatus(aliceBotCredentials!.userId, aliceBotCredentials!.deviceId);
-                if (!deviceStatus!.isVerified()) {
-                    throw new Error("Bot device was not verified after QR code verification");
-                }
-            }, aliceBotClient.credentials);
+            // the bot uploads the signatures asynchronously, so wait for our device to trust the bot device
+            await expect
+                .poll(() =>
+                    app.client.evaluate(async (cli, aliceBotCredentials) => {
+                        const deviceStatus = await cli
+                            .getCrypto()!
+                            .getDeviceVerificationStatus(aliceBotCredentials!.userId, aliceBotCredentials!.deviceId);
+                        return deviceStatus?.isVerified() ?? false;
+                    }, aliceBotClient.credentials),
+                )
+                .toBe(true);
 
             // Check that our device is now cross-signed
             await checkDeviceIsCrossSigned(app);
+
+            // The bot also sends us the backup key once verification is done, so wait for it to arrive
+            await expect
+                .poll(() =>
+                    app.client.evaluate(async (cli) => Boolean(await cli.getCrypto()!.getSessionBackupPrivateKey())),
+                )
+                .toBe(true);
 
             // Check that the current device is connected to key backup
             await checkDeviceIsConnectedKeyBackup(app, expectedBackupVersion, true);
@@ -199,44 +205,107 @@ test.describe("Device verification", { tag: "@no-webkit" }, () => {
         await enterRecoveryKeyAndCheckVerified(page, app, recoveryKey);
     });
 
-    test("Verify device with Recovery Key from settings", async ({ page, app, credentials }) => {
-        const recoveryKey = (await aliceBotClient.getRecoveryKey()).encodedPrivateKey!;
+    test.describe("With force_verification off", () => {
+        // These tests skip verification at login so it can verify from settings instead,
+        // so opt out of the (now default) forced verification.
+        test.use({ config: { force_verification: false } });
 
-        await logIntoElement(page, credentials);
+        test("Verify device with Recovery Key from settings", async ({ page, app, credentials }) => {
+            const recoveryKey = (await aliceBotClient.getRecoveryKey()).encodedPrivateKey!;
 
-        /* Dismiss "Verify this device" */
-        const authPage = page.locator(".mx_AuthPage");
-        await authPage.getByRole("button", { name: "Skip verification for now" }).click();
-        await authPage.getByRole("button", { name: "I'll verify later" }).click();
-        await page.waitForSelector(".mx_MatrixChat");
+            await logIntoElement(page, credentials);
 
-        const settings = await app.settings.openUserSettings("Encryption");
-        await settings.getByRole("button", { name: "Verify this device" }).click();
-        await enterRecoveryKeyAndCheckVerified(page, app, recoveryKey);
-    });
+            /* Dismiss "Verify this device" */
+            const authPage = page.locator(".mx_AuthPage");
+            await authPage.getByRole("button", { name: "Skip verification for now" }).click();
+            await authPage.getByRole("button", { name: "I'll verify later" }).click();
+            await page.waitForSelector(".mx_MatrixChat");
 
-    test("After cancelling verify with another device, I can try again #29882", async ({ page, app, credentials }) => {
-        // Regression test for https://github.com/element-hq/element-web/issues/29882
+            const settings = await app.settings.openUserSettings("Encryption");
+            await settings.getByRole("button", { name: "Verify this device" }).click();
+            await enterRecoveryKeyAndCheckVerified(page, app, recoveryKey);
+        });
 
-        // Log in without verifying
-        await logIntoElement(page, credentials);
-        const authPage = page.locator(".mx_AuthPage");
-        await authPage.getByRole("button", { name: "Skip verification for now" }).click();
-        await authPage.getByRole("button", { name: "I'll verify later" }).click();
-        await page.waitForSelector(".mx_MatrixChat");
+        test("After cancelling verify with another device, I can try again #29882", async ({
+            page,
+            app,
+            credentials,
+        }) => {
+            // Regression test for https://github.com/element-hq/element-web/issues/29882
 
-        // Start to verify with "Use another device" but cancel
-        const settings = await app.settings.openUserSettings("Encryption");
-        await settings.getByRole("button", { name: "Verify this device" }).click();
-        await page.getByRole("button", { name: "Use another device" }).click();
-        await page.locator("#mx_Dialog_Container").getByRole("button", { name: "Close dialog" }).click();
+            // Log in without verifying
+            await logIntoElement(page, credentials);
+            const authPage = page.locator(".mx_AuthPage");
+            await authPage.getByRole("button", { name: "Skip verification for now" }).click();
+            await authPage.getByRole("button", { name: "I'll verify later" }).click();
+            await page.waitForSelector(".mx_MatrixChat");
 
-        // Start again
-        await settings.getByRole("button", { name: "Verify this device" }).click();
+            // Start to verify with "Use another device" but cancel
+            const settings = await app.settings.openUserSettings("Encryption");
+            await settings.getByRole("button", { name: "Verify this device" }).click();
+            await page.getByRole("button", { name: "Use another device" }).click();
+            await page.locator("#mx_Dialog_Container").getByRole("button", { name: "Close dialog" }).click();
 
-        // We should be offered to use another device again.
-        // (In the bug, we were immediately told that verification has been cancelled.)
-        await expect(page.getByRole("button", { name: "Use another device" })).toBeVisible();
+            // Start again
+            await settings.getByRole("button", { name: "Verify this device" }).click();
+
+            // We should be offered to use another device again.
+            // (In the bug, we were immediately told that verification has been cancelled.)
+            await expect(page.getByRole("button", { name: "Use another device" })).toBeVisible();
+        });
+
+        test("Handle incoming verification request with SAS", async ({ page, credentials, homeserver, app }) => {
+            /* Log in but don't verify the device */
+            await logIntoElement(page, credentials);
+            const authPage = page.locator(".mx_AuthPage");
+            await authPage.getByRole("button", { name: "Skip verification for now" }).click();
+            await authPage.getByRole("button", { name: "I'll verify later" }).click();
+
+            await page.waitForSelector(".mx_MatrixChat");
+            const elementDeviceId = await page.evaluate(() => window.mxMatrixClientPeg.get().getDeviceId()!);
+
+            /* Create an encrypted room so the "Verify this device" toast appears */
+            await app.client.createRoom({
+                initial_state: [
+                    {
+                        type: "m.room.encryption",
+                        state_key: "",
+                        content: { algorithm: "m.megolm.v1.aes-sha2" },
+                    },
+                ],
+            });
+
+            /* Now initiate a verification request from the *bot* device. */
+            const botVerificationRequest = await aliceBotClient.evaluateHandle(
+                async (client, { userId, deviceId }) => {
+                    return client.getCrypto()!.requestDeviceVerification(userId, deviceId);
+                },
+                { userId: credentials.userId, deviceId: elementDeviceId },
+            );
+
+            /* Check the toast for the incoming request */
+            const toast = await getToast(page, "Verification requested");
+            // it should contain the device ID of the requesting device
+            await expect(toast.getByText(`${aliceBotClient.credentials!.deviceId} from `)).toBeVisible();
+            // Accept
+            await toast.getByRole("button", { name: "Start verification" }).click();
+
+            /* Click 'Start' to start SAS verification */
+            await page.getByRole("button", { name: "Start" }).click();
+
+            /* on the bot side, wait for the verifier to exist ... */
+            const verifier = await awaitVerifier(botVerificationRequest);
+            // ... confirm ...
+            void botVerificationRequest.evaluate((verificationRequest) => verificationRequest.verifier!.verify());
+            // ... and then check the emoji match
+            await doTwoWaySasVerification(page, verifier);
+
+            /* And we're all done! */
+            const infoDialog = page.locator(".mx_InfoDialog");
+            await infoDialog.getByRole("button", { name: "They match" }).click();
+            await expect(infoDialog.getByText("Device verified")).toBeVisible();
+            await infoDialog.getByRole("button", { name: "Got it" }).click();
+        });
     });
 
     /** Helper for the three tests above which verify by recovery key */
@@ -268,59 +337,6 @@ test.describe("Device verification", { tag: "@no-webkit" }, () => {
         // The backup decryption key should be in cache also, as we got it directly from the 4S
         await checkDeviceIsConnectedKeyBackup(app, expectedBackupVersion, true);
     }
-
-    test("Handle incoming verification request with SAS", async ({ page, credentials, homeserver, app }) => {
-        /* Log in but don't verify the device */
-        await logIntoElement(page, credentials);
-        const authPage = page.locator(".mx_AuthPage");
-        await authPage.getByRole("button", { name: "Skip verification for now" }).click();
-        await authPage.getByRole("button", { name: "I'll verify later" }).click();
-
-        await page.waitForSelector(".mx_MatrixChat");
-        const elementDeviceId = await page.evaluate(() => window.mxMatrixClientPeg.get().getDeviceId()!);
-
-        /* Create an encrypted room so the "Verify this device" toast appears */
-        await app.client.createRoom({
-            initial_state: [
-                {
-                    type: "m.room.encryption",
-                    state_key: "",
-                    content: { algorithm: "m.megolm.v1.aes-sha2" },
-                },
-            ],
-        });
-
-        /* Now initiate a verification request from the *bot* device. */
-        const botVerificationRequest = await aliceBotClient.evaluateHandle(
-            async (client, { userId, deviceId }) => {
-                return client.getCrypto()!.requestDeviceVerification(userId, deviceId);
-            },
-            { userId: credentials.userId, deviceId: elementDeviceId },
-        );
-
-        /* Check the toast for the incoming request */
-        const toast = await getToast(page, "Verification requested");
-        // it should contain the device ID of the requesting device
-        await expect(toast.getByText(`${aliceBotClient.credentials!.deviceId} from `)).toBeVisible();
-        // Accept
-        await toast.getByRole("button", { name: "Start verification" }).click();
-
-        /* Click 'Start' to start SAS verification */
-        await page.getByRole("button", { name: "Start" }).click();
-
-        /* on the bot side, wait for the verifier to exist ... */
-        const verifier = await awaitVerifier(botVerificationRequest);
-        // ... confirm ...
-        void botVerificationRequest.evaluate((verificationRequest) => verificationRequest.verifier!.verify());
-        // ... and then check the emoji match
-        await doTwoWaySasVerification(page, verifier);
-
-        /* And we're all done! */
-        const infoDialog = page.locator(".mx_InfoDialog");
-        await infoDialog.getByRole("button", { name: "They match" }).click();
-        await expect(infoDialog.getByText("Device verified")).toBeVisible();
-        await infoDialog.getByRole("button", { name: "Got it" }).click();
-    });
 });
 
 /** Extract the qrcode out of an on-screen html element */

@@ -91,36 +91,41 @@ export async function createRoomFromLocalRoom(client: MatrixClient, localRoom: L
     );
 }
 
-// This is the interface that is expected by various components in the Invite Dialog and RoomInvite.
-// It is a bit awkward because it also matches the RoomMember class from the js-sdk with some extra support
-// for 3PIDs/email addresses.
-export abstract class Member {
+/**
+ * A user or 3PID, as expected by various components in the Invite Dialog and RoomInvite.
+ * The js-sdk's RoomMember also satisfies this.
+ */
+export interface Member {
     /**
      * The display name of this Member. For users this should be their profile's display
      * name or user ID if none set. For 3PIDs this should be the 3PID address (email).
      */
-    public abstract get name(): string;
+    readonly name: string;
 
     /**
      * The ID of this Member. For users this should be their user ID. For 3PIDs this should
      * be the 3PID address (email).
      */
-    public abstract get userId(): string;
+    readonly userId: string;
+
+    /**
+     * Whether this Member is an email address. Only set by 3PIDs.
+     */
+    readonly isEmail?: boolean;
 
     /**
      * Gets the MXC URL of this Member's avatar. For users this should be their profile's
      * avatar MXC URL or null if none set. For 3PIDs this should always be undefined.
      */
-    public abstract getMxcAvatarUrl(): string | undefined;
+    getMxcAvatarUrl(): string | undefined;
 }
 
-export class DirectoryMember extends Member {
+export class DirectoryMember implements Member {
     private readonly _userId: string;
     private readonly displayName?: string;
     private readonly avatarUrl?: string;
 
     public constructor(userDirResult: { user_id: string; display_name?: string; avatar_url?: string }) {
-        super();
         this._userId = userDirResult.user_id;
         this.displayName = userDirResult.display_name;
         this.avatarUrl = userDirResult.avatar_url;
@@ -140,17 +145,13 @@ export class DirectoryMember extends Member {
     }
 }
 
-export class ThreepidMember extends Member {
+export class ThreepidMember implements Member {
     private readonly id: string;
 
     public constructor(id: string) {
-        super();
         this.id = id;
     }
 
-    // This is a getter that would be falsy on all other implementations. Until we have
-    // better type support in the react-sdk we can use this trick to determine the kind
-    // of 3PID we're dealing with, if any.
     public get isEmail(): boolean {
         return this.id.includes("@");
     }

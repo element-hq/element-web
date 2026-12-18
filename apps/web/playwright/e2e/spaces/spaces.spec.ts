@@ -12,7 +12,6 @@ import type { Locator, Page } from "@playwright/test";
 import { test, expect } from "../../element-web-test";
 import type { Preset, ICreateRoomOpts } from "matrix-js-sdk/src/matrix";
 import { type ElementAppPage } from "../../pages/ElementAppPage";
-import { isDendrite } from "../../plugins/homeserver/dendrite";
 import { UIFeature } from "../../../src/settings/UIFeature";
 import { getSampleFilePath } from "../../sample-files";
 
@@ -60,51 +59,44 @@ function spaceChildInitialState(
 }
 
 test.describe("Spaces", () => {
-    test.skip(isDendrite, "due to a Dendrite bug https://github.com/element-hq/dendrite/issues/3488");
     test.use({
         displayName: "Sue",
         botCreateOpts: { displayName: "BotBob" },
     });
 
-    test(
-        "should allow user to create public space",
-        { tag: ["@screenshot", "@no-webkit"] },
-        async ({ page, app, user }) => {
-            await rejectToast(page, "Verify this device");
-            const contextMenu = await openSpaceCreateMenu(page);
-            await expect(contextMenu).toMatchScreenshot("space-create-menu.png");
+    test("should allow user to create public space", { tag: "@screenshot" }, async ({ page, app, user }) => {
+        await rejectToast(page, "Verify this device");
+        const contextMenu = await openSpaceCreateMenu(page);
+        await expect(contextMenu).toMatchScreenshot("space-create-menu.png");
 
-            await contextMenu.getByRole("button", { name: /Public/ }).click();
+        await contextMenu.getByRole("button", { name: /Public/ }).click();
 
-            await contextMenu
-                .locator('.mx_SpaceBasicSettings_avatarContainer input[type="file"]')
-                .setInputFiles(getSampleFilePath("riot.png"));
-            await contextMenu.getByRole("textbox", { name: "Name" }).fill("Let's have a Riot");
-            await expect(contextMenu.getByRole("textbox", { name: "Address" })).toHaveValue("lets-have-a-riot");
-            await contextMenu
-                .getByRole("textbox", { name: "Description" })
-                .fill("This is a space to reminisce Riot.im!");
-            await contextMenu.getByRole("button", { name: "Create" }).click();
+        await contextMenu
+            .locator('.mx_SpaceBasicSettings_avatarContainer input[type="file"]')
+            .setInputFiles(getSampleFilePath("riot.png"));
+        await contextMenu.getByRole("textbox", { name: "Name" }).fill("Let's have a Riot");
+        await expect(contextMenu.getByRole("textbox", { name: "Address" })).toHaveValue("lets-have-a-riot");
+        await contextMenu.getByRole("textbox", { name: "Description" }).fill("This is a space to reminisce Riot.im!");
+        await contextMenu.getByRole("button", { name: "Create" }).click();
 
-            // Create the default General & Random rooms, as well as a custom "Jokes" room
-            await expect(page.getByPlaceholder("General")).toBeVisible();
-            await expect(page.getByPlaceholder("Random")).toBeVisible();
-            await page.getByPlaceholder("Support").fill("Jokes");
-            await page.getByRole("button", { name: "Continue" }).click();
+        // Create the default General & Random rooms, as well as a custom "Jokes" room
+        await expect(page.getByPlaceholder("General")).toBeVisible();
+        await expect(page.getByPlaceholder("Random")).toBeVisible();
+        await page.getByPlaceholder("Support").fill("Jokes");
+        await page.getByRole("button", { name: "Continue" }).click();
 
-            // Copy matrix.to link
-            await page.getByRole("button", { name: "Share invite link" }).click();
-            expect(await app.getClipboard()).toEqual(`https://matrix.to/#/#lets-have-a-riot:${user.homeServer}`);
+        // Copy matrix.to link
+        await page.getByRole("button", { name: "Share invite link" }).click();
+        expect(await app.getClipboard()).toEqual(`https://matrix.to/#/#lets-have-a-riot:${user.homeServer}`);
 
-            // Go to space home
-            await page.getByRole("button", { name: "Go to my first room" }).click();
+        // Go to space home
+        await page.getByRole("button", { name: "Go to my first room" }).click();
 
-            // Assert rooms exist in the room list
-            await expect(page.getByRole("option", { name: "General" })).toBeVisible();
-            await expect(page.getByRole("option", { name: "Random" })).toBeVisible();
-            await expect(page.getByRole("option", { name: "Jokes" })).toBeVisible();
-        },
-    );
+        // Assert rooms exist in the room list
+        await expect(page.getByRole("option", { name: "General" })).toBeVisible();
+        await expect(page.getByRole("option", { name: "Random" })).toBeVisible();
+        await expect(page.getByRole("option", { name: "Jokes" })).toBeVisible();
+    });
 
     test("should allow user to create private space", { tag: "@screenshot" }, async ({ page, app, user }) => {
         await rejectToast(page, "Verify this device");
@@ -220,10 +212,14 @@ test.describe("Spaces", () => {
             await expect(
                 page.locator(".mx_SpaceHierarchy_list").getByRole("treeitem", { name: "Sample Room" }),
             ).toBeVisible();
+
+            await page.getByRole("main").getByRole("button", { name: "Add" }).click();
+            await page.getByRole("menuitem", { name: "Add space" }).click();
+            await expect(page.locator(".mx_CreateSubspaceDialog")).toMatchScreenshot("add-subspace-dialog.png");
         },
     );
 
-    test("should allow user to invite another to a space", { tag: "@no-webkit" }, async ({ page, app, user, bot }) => {
+    test("should allow user to invite another to a space", async ({ page, app, user, bot }) => {
         await app.client.createSpace({
             visibility: "public" as any,
             room_alias_name: "space",
@@ -286,7 +282,11 @@ test.describe("Spaces", () => {
             await bot.joinRoom(roomId);
 
             for (let i = 0; i < 10; i++) {
-                await bot.sendMessage(roomId, `${user.displayName} unread message ${i}`);
+                await bot.sendMessage(roomId, {
+                    "msgtype": "m.text",
+                    "body": `${user.displayName} unread message ${i}`,
+                    "m.mentions": { user_ids: [user.userId] },
+                });
             }
 
             const badge = spaceButton.locator(".mx_SpacePanel_notificationBadge");
@@ -485,6 +485,19 @@ test.describe("Spaces", () => {
         });
     });
 
+    test("should render the new room intro in a space", { tag: "@screenshot" }, async ({ page, app, user }) => {
+        const roomId = await app.client.createRoom({ name: "Test Room" });
+        await app.client.createRoom(spaceCreateOptions(user.homeServer, "Test Space", [roomId]));
+
+        await app.viewSpaceByName("Test Space");
+        await app.viewRoomById(roomId);
+
+        const intro = page
+            .getByRole("listitem")
+            .filter({ has: page.getByRole("heading", { name: "Test Room", level: 2 }) });
+        await expect(intro).toMatchScreenshot("new-room-intro.png");
+    });
+
     test.describe("Should hide public spaces option if not allowed", () => {
         test.use({
             config: {
@@ -494,7 +507,7 @@ test.describe("Spaces", () => {
             },
         });
 
-        test("should disallow creating public rooms", { tag: "@screenshot" }, async ({ page, user, app }) => {
+        test("should disallow creating public rooms", async ({ page, user, app }) => {
             await rejectToast(page, "Verify this device");
             const menu = await openSpaceCreateMenu(page);
             await menu

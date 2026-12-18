@@ -8,7 +8,7 @@ Please see LICENSE files in the repository root for full details.
 import { SynapseContainer as BaseSynapseContainer } from "@element-hq/element-web-playwright-common/lib/testcontainers/index.js";
 
 const DOCKER_IMAGE =
-    "ghcr.io/element-hq/synapse:develop@sha256:7006b6aaa6285355e45d7639139b337fe76ccaf24d0791bb31c1ac4e2bce53fb";
+    "ghcr.io/element-hq/synapse:develop@sha256:b670b051549902603f6b34fad347442da2c0cd2d6882f980aff5bd74a166638e";
 
 /**
  * SynapseContainer which freezes the docker digest to stabilise tests,
@@ -17,5 +17,10 @@ const DOCKER_IMAGE =
 export class SynapseContainer extends BaseSynapseContainer {
     public constructor() {
         super(DOCKER_IMAGE);
+        // Synapse advertises the `m.preview_url` capability based on `url_preview_enabled`, and the client hides
+        // URL previews when it is disabled. Tests mock the preview responses, so block every IP range to ensure
+        // Synapse never fetches a real URL.
+        this.withConfigField("url_preview_enabled", true);
+        this.withConfigField("url_preview_ip_range_blacklist", ["0.0.0.0/0", "::/0"]);
     }
 }

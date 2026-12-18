@@ -39,6 +39,12 @@ import { BreadcrumbsStore } from "../../stores/BreadcrumbsStore";
 import { UPDATE_EVENT } from "../../stores/AsyncStore";
 import { avatarUrlForRoom, getInitialLetter } from "../../Avatar";
 import DesktopCapturerSourcePicker from "../../components/views/elements/DesktopCapturerSourcePicker";
+import {
+    promptForWidgetMediaPermissions,
+    type WidgetMediaPermission,
+    type WidgetMediaPermissionDecisions,
+    type WidgetMediaPermissionRequest,
+} from "../../widgets/WidgetMediaPermissions";
 import { MatrixClientPeg } from "../../MatrixClientPeg";
 import { SeshatIndexManager } from "./SeshatIndexManager";
 import { IPCManager } from "./IPCManager";
@@ -106,6 +112,9 @@ export default class ElectronPlatform extends BasePlatform {
             throw new Error("Cannot instantiate ElectronPlatform, window.electron is not set");
         }
         this.electron = window.electron;
+
+        // The IPC bridge has no way to remove listeners: they last as long as the window, as the platform does
+        /* oxlint-disable element-web/no-leaked-emitter-listener */
 
         /*
             IPC Call `check_updates` returns:
@@ -185,6 +194,13 @@ export default class ElectronPlatform extends BasePlatform {
             await this.ipc.call("callDisplayMediaCallback", source ?? { id: "", name: "", thumbnailURL: "" });
         });
 
+        // `widgetPermissionRequest` is sent by the main process when a widget tries to use the camera or
+        // microphone and the user has not answered for that origin yet. A reply is sent on `widgetPermissionResponse`.
+        this.electron.on("widgetPermissionRequest", async (ev, request: WidgetMediaPermissionRequest) => {
+            const result = await promptForWidgetMediaPermissions(request);
+            this.electron.send("widgetPermissionResponse", request.id, result);
+        });
+
         this.electron.on("showToast", async (ev, { title, description, priority = 40 }) => {
             await this.clientStartedPromiseWithResolvers.promise;
 
@@ -205,6 +221,8 @@ export default class ElectronPlatform extends BasePlatform {
                 priority,
             });
         });
+
+        /* oxlint-enable element-web/no-leaked-emitter-listener */
 
         BreadcrumbsStore.instance.on(UPDATE_EVENT, this.onBreadcrumbsUpdate);
 
@@ -238,6 +256,11 @@ export default class ElectronPlatform extends BasePlatform {
     public async getConfig(): Promise<IConfigOptions | undefined> {
         await this.initialised;
         return this.config;
+    }
+
+    public destroy(): void {
+        super.destroy();
+        BreadcrumbsStore.instance.off(UPDATE_EVENT, this.onBreadcrumbsUpdate);
     }
 
     private onBreadcrumbsUpdate = (): void => {
@@ -451,8 +474,29 @@ export default class ElectronPlatform extends BasePlatform {
         return this.ipc.call("getDesktopCapturerSources", options);
     }
 
+    public async getExtraLogsForReport(): Promise<{ id: string; lines: string }[]> {
+        const lines = await this.electron.getMainProcessLogs();
+        return lines ? [{ id: "electron-main", lines }] : [];
+    }
+
     public supportsDesktopCapturer(): boolean {
         return true;
+    }
+
+    public supportsWidgetMediaPermissions(): boolean {
+        return true;
+    }
+
+    public async getWidgetMediaPermissions(): Promise<Record<string, WidgetMediaPermissionDecisions>> {
+        return this.ipc.call("getWidgetMediaPermissions");
+    }
+
+    public async setWidgetMediaPermission(
+        origin: string,
+        permission: WidgetMediaPermission,
+        allowed: boolean | null,
+    ): Promise<void> {
+        await this.ipc.call("setWidgetMediaPermission", origin, permission, allowed);
     }
 
     public supportsJitsiScreensharing(): boolean {
@@ -494,13 +538,7 @@ export default class ElectronPlatform extends BasePlatform {
     }
 
     public async getPickleKey(userId: string, deviceId: string): Promise<string | null> {
-        try {
-            return await this.ipc.call("getPickleKey", userId, deviceId);
-        } catch {
-            // if we can't connect to the password storage, assume there's no
-            // pickle key
-            return null;
-        }
+        return (await this.ipc.call("getPickleKey", userId, deviceId)) ?? null;
     }
 
     public async createPickleKey(userId: string, deviceId: string): Promise<string | null> {

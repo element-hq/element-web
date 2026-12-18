@@ -8,10 +8,10 @@
 // @vitest-environment happy-dom
 
 import React from "react";
-import { MatrixWidgetType } from "matrix-widget-api";
+import { MatrixWidgetType, WidgetKind } from "matrix-widget-api";
 import { type MatrixClient, Room } from "matrix-js-sdk/src/matrix";
 import { vi, describe, it, expect, beforeEach, afterEach } from "vitest";
-import { stubClient } from "test-utils";
+import { stubClient, tearDownAfterTest } from "test-utils";
 
 import { WidgetContextMenuViewModel, type WidgetContextMenuViewModelProps } from "./WidgetContextMenuViewModel";
 import WidgetUtils from "../../../utils/WidgetUtils";
@@ -20,10 +20,9 @@ import { WidgetLayoutStore } from "../../../stores/widgets/WidgetLayoutStore";
 import * as livestream from "../../../Livestream";
 import Modal from "../../../Modal";
 import SettingsStore from "../../../settings/SettingsStore";
-import { SettingLevel } from "../../../settings/SettingLevel";
-import * as widgetStore from "../../../stores/WidgetStore";
 import { WidgetMessagingStore } from "../../../stores/widgets/WidgetMessagingStore";
-import { type WidgetMessaging } from "../../../stores/widgets/WidgetMessaging";
+import { ElementWidget, type WidgetMessaging } from "../../../stores/widgets/WidgetMessaging";
+import { SDKContextClass } from "../../../contexts/SDKContextClass";
 
 describe("WidgetContextMenuViewModel", () => {
     const widgetId = "w1";
@@ -58,6 +57,7 @@ describe("WidgetContextMenuViewModel", () => {
     };
 
     beforeEach(() => {
+        localStorage.clear();
         vi.spyOn(WidgetUtils, "canUserModifyWidgets").mockReturnValue(true);
         vi.spyOn(WidgetUtils, "isManagedByManager").mockReturnValue(true);
         vi.spyOn(WidgetUtils, "editWidget").mockReturnValue();
@@ -78,7 +78,7 @@ describe("WidgetContextMenuViewModel", () => {
     });
 
     it("should return the snapshot", () => {
-        const vm = new WidgetContextMenuViewModel(defaultProps);
+        const vm = tearDownAfterTest(new WidgetContextMenuViewModel(defaultProps));
         expect(vm.getSnapshot()).toMatchObject({
             showStreamAudioStreamButton: false, // because widget type is custom and not jitsi
             showEditButton: true, // because default mock return true on canUserModifyWidgets and isManagedByManager
@@ -98,7 +98,7 @@ describe("WidgetContextMenuViewModel", () => {
             room: new Room(roomId, client, userId),
             onEditClick: undefined,
         };
-        const vm = new WidgetContextMenuViewModel(props);
+        const vm = tearDownAfterTest(new WidgetContextMenuViewModel(props));
         vm.onEditClick();
         expect(WidgetUtils.editWidget).toHaveBeenCalled();
         expect(props.onFinished).toHaveBeenCalled();
@@ -109,7 +109,7 @@ describe("WidgetContextMenuViewModel", () => {
             ...defaultProps,
             room: new Room(roomId, client, userId),
         };
-        const vm = new WidgetContextMenuViewModel(props);
+        const vm = tearDownAfterTest(new WidgetContextMenuViewModel(props));
         vm.onEditClick();
 
         expect(props.onEditClick).toHaveBeenCalled();
@@ -122,7 +122,7 @@ describe("WidgetContextMenuViewModel", () => {
             room: undefined,
             onEditClick: undefined,
         };
-        const vm = new WidgetContextMenuViewModel(props);
+        const vm = tearDownAfterTest(new WidgetContextMenuViewModel(props));
         vm.onEditClick();
 
         expect(WidgetUtils.editWidget).not.toHaveBeenCalled();
@@ -135,7 +135,7 @@ describe("WidgetContextMenuViewModel", () => {
             ...defaultProps,
             room: new Room(roomId, client, userId),
         };
-        const vm = new WidgetContextMenuViewModel(props);
+        const vm = tearDownAfterTest(new WidgetContextMenuViewModel(props));
         vm.onMoveButton(1);
 
         expect(WidgetLayoutStore.instance.moveWithinContainer).toHaveBeenCalledWith(props.room, "top", props.app, 1);
@@ -147,7 +147,7 @@ describe("WidgetContextMenuViewModel", () => {
             ...defaultProps,
             room: undefined,
         };
-        const vm = new WidgetContextMenuViewModel(props);
+        const vm = tearDownAfterTest(new WidgetContextMenuViewModel(props));
 
         expect(() => vm.onMoveButton(1)).toThrow();
     });
@@ -159,8 +159,8 @@ describe("WidgetContextMenuViewModel", () => {
             ...defaultProps,
             room: new Room(roomId, client, userId),
         };
-        const vm = new WidgetContextMenuViewModel(props);
-        vm.onStreamAudioClick();
+        const vm = tearDownAfterTest(new WidgetContextMenuViewModel(props));
+        await vm.onStreamAudioClick();
         await expect(livestream.startJitsiAudioLivestream).toHaveBeenCalled();
         expect(props.onFinished).toHaveBeenCalled();
     });
@@ -180,7 +180,7 @@ describe("WidgetContextMenuViewModel", () => {
             ...defaultProps,
             room: new Room(roomId, client, userId),
         };
-        const vm = new WidgetContextMenuViewModel(props);
+        const vm = tearDownAfterTest(new WidgetContextMenuViewModel(props));
         await vm.onStreamAudioClick();
         expect(Modal.createDialog).toHaveBeenCalled();
     });
@@ -192,7 +192,7 @@ describe("WidgetContextMenuViewModel", () => {
             ...defaultProps,
             room: new Room(roomId, client, userId),
         };
-        const vm = new WidgetContextMenuViewModel(props);
+        const vm = tearDownAfterTest(new WidgetContextMenuViewModel(props));
         await vm.onStreamAudioClick();
         // nothing happened
         expect(props.onFinished).toHaveBeenCalled();
@@ -202,7 +202,7 @@ describe("WidgetContextMenuViewModel", () => {
         const props = {
             ...defaultProps,
         };
-        const vm = new WidgetContextMenuViewModel(props);
+        const vm = tearDownAfterTest(new WidgetContextMenuViewModel(props));
         vm.onDeleteClick();
         expect(props.onDeleteClick).toHaveBeenCalled();
         expect(props.onFinished).toHaveBeenCalled();
@@ -219,7 +219,7 @@ describe("WidgetContextMenuViewModel", () => {
             room: new Room(roomId, client, userId),
             onDeleteClick: undefined,
         };
-        const vm = new WidgetContextMenuViewModel(props);
+        const vm = tearDownAfterTest(new WidgetContextMenuViewModel(props));
 
         vm.onDeleteClick();
 
@@ -233,59 +233,41 @@ describe("WidgetContextMenuViewModel", () => {
             room: undefined,
             onDeleteClick: undefined,
         };
-        const vm = new WidgetContextMenuViewModel(props);
+        const vm = tearDownAfterTest(new WidgetContextMenuViewModel(props));
 
         vm.onDeleteClick();
 
         expect(props.onFinished).toHaveBeenCalled();
     });
 
-    it("should set new level for allowedwidget when onrevoke button is clicked", () => {
-        const current = { [eventId]: true };
-        vi.spyOn(SettingsStore, "getValue").mockReturnValue(current);
-        vi.spyOn(SettingsStore, "firstSupportedLevel").mockReturnValue(SettingLevel.DEFAULT);
-        vi.spyOn(SettingsStore, "setValue").mockResolvedValue();
-        vi.spyOn(widgetStore, "isAppWidget").mockReturnValue(true);
-        const props = {
-            ...defaultProps,
-            room: new Room(roomId, client, userId),
-        };
-        const vm = new WidgetContextMenuViewModel(props);
+    it("should only offer to revoke a permission to load which is remembered on this device", () => {
+        const store = SDKContextClass.instance.widgetPermissionStore;
+        const widget = new ElementWidget(app);
+        const props = { ...defaultProps, userWidget: false, room: new Room(roomId, client, userId) };
 
-        vm.onRevokeClick();
+        // Having added the widget, going by its event, is not a permission the user gave
+        const forged = { ...props, app: { ...app, creatorUserId: client.getSafeUserId() } };
+        expect(tearDownAfterTest(new WidgetContextMenuViewModel(forged)).getSnapshot().showRevokeButton).toBe(false);
 
-        expect(SettingsStore.setValue).toHaveBeenCalledWith(
-            "allowedWidgets",
-            props.roomId,
-            SettingLevel.DEFAULT,
-            current,
-        );
-
-        const current2 = { [eventId]: false };
-        vi.spyOn(SettingsStore, "getValue").mockReturnValue(current2);
-        vi.spyOn(SettingsStore, "firstSupportedLevel").mockReturnValue(SettingLevel.DEFAULT);
-        vi.spyOn(SettingsStore, "setValue").mockResolvedValue();
-        vi.spyOn(widgetStore, "isAppWidget").mockReturnValue(false);
-
-        vm.onRevokeClick();
-
-        expect(SettingsStore.setValue).toHaveBeenCalledWith(
-            "allowedWidgets",
-            props.roomId,
-            SettingLevel.DEFAULT,
-            current2,
-        );
+        store.grantLoadPermission(widget, WidgetKind.Room, roomId);
+        expect(tearDownAfterTest(new WidgetContextMenuViewModel(props)).getSnapshot().showRevokeButton).toBe(true);
     });
 
-    it("should throw an error when first supported level is not set", () => {
-        vi.spyOn(SettingsStore, "firstSupportedLevel").mockReturnValue(null);
-        const props = {
-            ...defaultProps,
-            room: undefined,
-            onDeleteClick: undefined,
-        };
-        const vm = new WidgetContextMenuViewModel(props);
+    it("should forget the permission to load when the revoke button is clicked", () => {
+        const store = SDKContextClass.instance.widgetPermissionStore;
+        const widget = new ElementWidget(app);
+        store.grantLoadPermission(widget, WidgetKind.Room, roomId);
+        const setValue = vi.spyOn(SettingsStore, "setValue");
+        const setRoomAccountData = vi.spyOn(client, "setRoomAccountData");
+        const props = { ...defaultProps, room: new Room(roomId, client, userId) };
+        const vm = tearDownAfterTest(new WidgetContextMenuViewModel(props));
 
-        expect(() => vm.onRevokeClick()).toThrow();
+        vm.onRevokeClick();
+
+        expect(store.hasLoadPermission(widget, WidgetKind.Room, roomId)).toBe(false);
+        expect(props.onFinished).toHaveBeenCalled();
+        // Nothing about the permission is given to the homeserver
+        expect(setValue).not.toHaveBeenCalled();
+        expect(setRoomAccountData).not.toHaveBeenCalled();
     });
 });

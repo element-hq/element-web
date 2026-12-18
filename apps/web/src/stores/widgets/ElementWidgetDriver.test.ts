@@ -8,7 +8,7 @@ Please see LICENSE files in the repository root for full details.
 
 // @vitest-environment happy-dom
 
-import { vi, describe, it, expect, beforeEach, type Mock, type MockedObject } from "vitest";
+import { vi, describe, it, expect, beforeEach, afterEach, type Mock, type MockedObject } from "vitest";
 import fetchMock from "@fetch-mock/vitest";
 import {
     type MatrixClient,
@@ -30,6 +30,7 @@ import {
     SimpleObservable,
     OpenIDRequestState,
     type IOpenIDUpdate,
+    MatrixCapabilities,
 } from "matrix-widget-api";
 import { mkEvent, stubClient } from "test-utils";
 
@@ -39,7 +40,6 @@ import { ElementWidgetDriver } from "./ElementWidgetDriver";
 import { ModuleApi } from "../../modules/Api";
 import dis from "../../dispatcher/dispatcher";
 import Modal from "../../Modal";
-import SettingsStore from "../../settings/SettingsStore";
 import { WidgetType } from "../../widgets/WidgetType";
 import SdkConfig from "../../SdkConfig";
 
@@ -91,6 +91,8 @@ describe("ElementWidgetDriver", () => {
             "m.always_on_screen",
             "town.robin.msc3846.turn_servers",
             "org.matrix.msc4515.rtc_transports",
+            "org.matrix.msc4533.rtc_livekit_get_token",
+            "org.matrix.msc4533.rtc_livekit_delegate_delayed_leave",
             "org.matrix.msc2762.timeline:!1:example.org",
             "org.matrix.msc2762.send.event:org.matrix.msc4075.call.notify",
             "org.matrix.msc2762.send.event:org.matrix.msc4075.rtc.notification",
@@ -105,6 +107,7 @@ describe("ElementWidgetDriver", () => {
             "org.matrix.msc2762.receive.state_event:m.room.create",
             "org.matrix.msc2762.receive.state_event:m.room.name",
             "org.matrix.msc2762.receive.state_event:m.room.member",
+            "org.matrix.msc2762.receive.state_event:io.element.functional_members",
             "org.matrix.msc2762.receive.state_event:org.matrix.msc3401.call",
             "org.matrix.msc2762.send.state_event:org.matrix.msc3401.call.member#@alice:example.org",
             "org.matrix.msc2762.receive.state_event:org.matrix.msc3401.call.member",
@@ -153,6 +156,30 @@ describe("ElementWidgetDriver", () => {
         expect(approvedCapabilities).toEqual(requestedCapabilities);
     });
 
+    it("auto-approves OpenID requests of virtual Element Call widgets", async () => {
+        const driver = new ElementWidgetDriver(
+            new Widget({
+                id: "group_call",
+                creatorUserId: "@alice:example.org",
+                type: WidgetType.CALL.preferred,
+                url: "https://call.element.io",
+            }),
+            WidgetKind.Room,
+            true,
+            "!1:example.org",
+        );
+
+        const listener = vi.fn();
+        const observer = new SimpleObservable<IOpenIDUpdate>();
+        observer.onUpdate(listener);
+        await driver.askOpenID(observer);
+
+        expect(listener).toHaveBeenCalledWith({
+            state: OpenIDRequestState.Allowed,
+            token: await client.getOpenIdToken(),
+        });
+    });
+
     it("approves capabilities via new widget lifecycle API", async () => {
         const driver = mkDefaultDriver();
 
@@ -162,6 +189,145 @@ describe("ElementWidgetDriver", () => {
 
         const approvedCapabilities = await driver.validateCapabilities(requestedCapabilities);
         expect(approvedCapabilities).toEqual(requestedCapabilities);
+    });
+
+    describe("remembered capabilities", () => {
+        const requestedCapabilities = new Set(["org.matrix.msc2762.timeline:*"]);
+
+        const mkDriver = (url: string, roomId: string, data?: Record<string, string>): WidgetDriver =>
+            new ElementWidgetDriver(
+                new Widget({ id: "shared_id", creatorUserId: "@bob:example.org", type: "example", url, data }),
+                WidgetKind.Room,
+                false,
+                roomId,
+            );
+
+        // How the user answers the capabilities prompt
+        let promptAnswer: { approved: Set<string>; remember: boolean };
+        const answerPrompt = (approved: Set<string>, remember: boolean): void => {
+            promptAnswer = { approved, remember };
+        };
+
+        beforeEach(async () => {
+            localStorage.clear();
+            // Earlier tests have modules pre-approve capabilities, which would skip the prompt
+            vi.spyOn(ModuleApi.instance.widgetLifecycle, "preapproveCapabilities").mockResolvedValue(undefined);
+            vi.mocked(Modal.createDialog)
+                .mockClear()
+                .mockImplementation(
+                    () =>
+                        ({
+                            finished: Promise.resolve([
+                                { approved: [...promptAnswer.approved], remember: promptAnswer.remember },
+                            ]),
+                            close: vi.fn(),
+                        }) as unknown as ReturnType<typeof Modal.createDialog>,
+                );
+
+            // The victim approves and remembers the capabilities of a trusted widget
+            answerPrompt(requestedCapabilities, true);
+            await mkDriver("https://trusted.example/widget", "!victim:example.org").validateCapabilities(
+                requestedCapabilities,
+            );
+            expect(Modal.createDialog).toHaveBeenCalledTimes(1);
+            vi.mocked(Modal.createDialog).mockClear();
+        });
+
+        afterEach(() => {
+            vi.mocked(Modal.createDialog).mockImplementation(() => {
+                throw new Error("Should not have to create a dialog");
+            });
+        });
+
+        it("are restored for the same widget in the same room", async () => {
+            const approved = await mkDriver(
+                "https://trusted.example/widget",
+                "!victim:example.org",
+            ).validateCapabilities(requestedCapabilities);
+
+            expect(Modal.createDialog).not.toHaveBeenCalled();
+            expect(approved).toEqual(requestedCapabilities);
+        });
+
+        it("are not inherited by a replacement widget with the same ID in the same room", async () => {
+            // A room moderator replaces the widget's state event, keeping its state key
+            answerPrompt(new Set(), false);
+            const approved = await mkDriver(
+                "https://attacker.example/widget",
+                "!victim:example.org",
+            ).validateCapabilities(requestedCapabilities);
+
+            expect(Modal.createDialog).toHaveBeenCalled();
+            expect(approved).toEqual(new Set());
+        });
+
+        it("are not inherited by a replacement widget whose data points it at another site", async () => {
+            // The URL template is unchanged, but the data filled into it is not
+            const template = "https://$domain/widget";
+            answerPrompt(requestedCapabilities, true);
+            await mkDriver(template, "!victim:example.org", { domain: "trusted.example" }).validateCapabilities(
+                requestedCapabilities,
+            );
+            vi.mocked(Modal.createDialog).mockClear();
+
+            answerPrompt(new Set(), false);
+            const approved = await mkDriver(template, "!victim:example.org", {
+                domain: "attacker.example",
+            }).validateCapabilities(requestedCapabilities);
+
+            expect(Modal.createDialog).toHaveBeenCalled();
+            expect(approved).toEqual(new Set());
+        });
+
+        it("do not include what a module approved", async () => {
+            const moduleCapability = "org.matrix.msc2931.navigate";
+            const userCapability = "org.matrix.msc2762.receive.event:m.room.message";
+            const requested = new Set([moduleCapability, userCapability]);
+            const preapprove = vi
+                .spyOn(ModuleApi.instance.widgetLifecycle, "preapproveCapabilities")
+                .mockResolvedValue(new Set([moduleCapability]));
+
+            // The user is only asked about what the module did not approve, and has it remembered
+            answerPrompt(new Set([userCapability]), true);
+            const driver = (): WidgetDriver => mkDriver("https://other.example/widget", "!victim:example.org");
+            await expect(driver().validateCapabilities(requested)).resolves.toEqual(requested);
+            expect(Modal.createDialog).toHaveBeenCalledTimes(1);
+            vi.mocked(Modal.createDialog).mockClear();
+
+            // The module no longer approves of the widget, so the user is asked about what it used to approve
+            preapprove.mockResolvedValue(undefined);
+            answerPrompt(new Set(), false);
+            await expect(driver().validateCapabilities(requested)).resolves.toEqual(new Set([userCapability]));
+            expect(Modal.createDialog).toHaveBeenCalledWith(
+                expect.anything(),
+                expect.objectContaining({ requestedCapabilities: new Set([moduleCapability]) }),
+            );
+        });
+
+        it("do not include what the widget is given without asking", async () => {
+            const userCapability = "org.matrix.msc2762.receive.event:m.room.message";
+            answerPrompt(new Set([userCapability]), true);
+            await mkDriver("https://other.example/widget", "!victim:example.org").validateCapabilities(
+                new Set([MatrixCapabilities.Screenshots, userCapability]),
+            );
+
+            const stored = Object.keys(localStorage)
+                .filter((key) => key.includes("other.example"))
+                .map((key) => JSON.parse(localStorage.getItem(key)!));
+            expect(stored).toEqual([{ approved: [userCapability] }]);
+        });
+
+        it("are not inherited by a widget with the same ID in another room", async () => {
+            // The attacker adds a widget with the same state key to a room they control
+            answerPrompt(new Set(), false);
+            const approved = await mkDriver(
+                "https://attacker.example/widget",
+                "!attacker:example.org",
+            ).validateCapabilities(requestedCapabilities);
+
+            expect(Modal.createDialog).toHaveBeenCalled();
+            expect(approved).toEqual(new Set());
+        });
     });
 
     it("approves identity via new widget lifecycle API", async () => {
@@ -210,6 +376,46 @@ describe("ElementWidgetDriver", () => {
                     { deviceId: "bobDesktop", payload: { hello: "bob" }, userId: "@bob:example.org" },
                 ],
             });
+        });
+
+        it("sends encrypted messages to every device for a wildcard", async () => {
+            const encryptToDeviceMessages = vi
+                .fn()
+                .mockImplementation((eventType, recipients: { userId: string; deviceId: string }[], content) => ({
+                    eventType: "m.room.encrypted",
+                    batch: recipients.map(({ userId, deviceId }) => ({
+                        userId,
+                        deviceId,
+                        payload: { eventType, content },
+                    })),
+                }));
+            const crypto = MatrixClientPeg.safeGet().getCrypto()!;
+            crypto.encryptToDeviceMessages = encryptToDeviceMessages;
+            crypto.getUserDeviceInfo = vi.fn().mockResolvedValue(
+                new Map([
+                    [
+                        "@alice:example.org",
+                        new Map([
+                            ["aliceMobile", {}],
+                            ["aliceDesktop", {}],
+                        ]),
+                    ],
+                ]),
+            );
+
+            await driver.sendToDevice("org.example.foo", true, {
+                "@alice:example.org": { "*": { hello: "alice" } },
+            });
+
+            expect(crypto.getUserDeviceInfo).toHaveBeenCalledWith(["@alice:example.org"], true);
+            expect(encryptToDeviceMessages).toHaveBeenCalledWith(
+                "org.example.foo",
+                [
+                    { deviceId: "aliceMobile", userId: "@alice:example.org" },
+                    { deviceId: "aliceDesktop", userId: "@alice:example.org" },
+                ],
+                { hello: "alice" },
+            );
         });
 
         it("sends encrypted messages", async () => {
@@ -422,6 +628,64 @@ describe("ElementWidgetDriver", () => {
         });
     });
 
+    describe("getRtcLivekitToken", () => {
+        let driver: WidgetDriver;
+        const request = {
+            server_name: "example.org",
+            url: "wss://livekit.example.org",
+            room_id: "!1:example.org",
+            slot_id: "m.call",
+            member_id: "member-id",
+        };
+
+        beforeEach(() => {
+            driver = mkDefaultDriver();
+        });
+
+        it("gets a LiveKit token from the homeserver", async () => {
+            client.getLivekitToken.mockResolvedValue({ jwt: "the-jwt" });
+
+            await expect(driver.getRtcLivekitToken(request)).resolves.toEqual({ jwt: "the-jwt" });
+            expect(client.getLivekitToken).toHaveBeenCalledWith(request);
+        });
+
+        it("propagates errors from the homeserver", async () => {
+            const error = new MatrixError({ errcode: "M_FORBIDDEN", error: "Not in room" }, 403);
+            client.getLivekitToken.mockRejectedValue(error);
+
+            await expect(driver.getRtcLivekitToken(request)).rejects.toBe(error);
+        });
+    });
+
+    describe("delegateRtcLivekitDelayedLeave", () => {
+        let driver: WidgetDriver;
+        const request = {
+            url: "wss://livekit.example.org",
+            room_id: "!1:example.org",
+            slot_id: "m.call",
+            member_id: "member-id",
+            delay_id: "delay-id",
+        };
+
+        beforeEach(() => {
+            driver = mkDefaultDriver();
+        });
+
+        it("delegates the delayed leave event to the homeserver", async () => {
+            client.delegateDelayedLeave.mockResolvedValue({});
+
+            await expect(driver.delegateRtcLivekitDelayedLeave(request)).resolves.toEqual({});
+            expect(client.delegateDelayedLeave).toHaveBeenCalledWith(request);
+        });
+
+        it("propagates errors from the homeserver", async () => {
+            const error = new MatrixError({ errcode: "M_UNRECOGNIZED", error: "Unrecognized request" }, 404);
+            client.delegateDelayedLeave.mockRejectedValue(error);
+
+            await expect(driver.delegateRtcLivekitDelayedLeave(request)).rejects.toBe(error);
+        });
+    });
+
     describe("readEventRelations", () => {
         let driver: WidgetDriver;
 
@@ -554,7 +818,7 @@ describe("ElementWidgetDriver", () => {
 
             expect(client._unstable_sendDelayedEvent).toHaveBeenCalledWith(
                 roomId,
-                { delay: 2000 },
+                2000,
                 null,
                 EventType.RoomMessage,
                 {},
@@ -573,7 +837,7 @@ describe("ElementWidgetDriver", () => {
 
             expect(client._unstable_sendDelayedStateEvent).toHaveBeenCalledWith(
                 roomId,
-                { delay: 2000 },
+                2000,
                 EventType.RoomTopic,
                 {},
                 "",
@@ -709,38 +973,11 @@ describe("ElementWidgetDriver", () => {
             expect(client._unstable_sendStickyDelayedEvent).toHaveBeenCalledWith(
                 roomId,
                 2000,
-                { delay: 1000 },
+                1000,
                 null,
                 EventType.RoomMessage,
                 {},
             );
-        });
-    });
-
-    describe("If the feature_dynamic_room_predecessors feature is not enabled", () => {
-        beforeEach(() => {
-            vi.spyOn(SettingsStore, "getValue").mockReturnValue(false);
-        });
-
-        it("passes the flag through to getVisibleRooms", () => {
-            const driver = mkDefaultDriver();
-            driver.getKnownRooms();
-            expect(client.getVisibleRooms).toHaveBeenCalledWith(false);
-        });
-    });
-
-    describe("If the feature_dynamic_room_predecessors is enabled", () => {
-        beforeEach(() => {
-            // Turn on feature_dynamic_room_predecessors setting
-            vi.spyOn(SettingsStore, "getValue").mockImplementation(
-                (settingName) => settingName === "feature_dynamic_room_predecessors",
-            );
-        });
-
-        it("passes the flag through to getVisibleRooms", () => {
-            const driver = mkDefaultDriver();
-            driver.getKnownRooms();
-            expect(client.getVisibleRooms).toHaveBeenCalledWith(true);
         });
     });
 

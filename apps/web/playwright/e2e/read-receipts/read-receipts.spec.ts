@@ -12,10 +12,8 @@ import { expect } from "../../element-web-test";
 import { type ElementAppPage } from "../../pages/ElementAppPage";
 import { type Bot } from "../../pages/bot";
 import { test } from ".";
-import { isDendrite } from "../../plugins/homeserver/dendrite";
 
 test.describe("Read receipts", { tag: "@mergequeue" }, () => {
-    test.skip(isDendrite, "due to Dendrite bug https://github.com/element-hq/dendrite/issues/2970");
     test.use({
         displayName: "Mae",
         botCreateOpts: { displayName: "Other User" },
@@ -310,7 +308,7 @@ test.describe("Read receipts", { tag: "@mergequeue" }, () => {
             new RegExp(`http://localhost:\\d+/_matrix/client/v3/rooms/${uriEncodedOtherRoomId}/read_markers`),
         );
 
-        await page.getByRole("button", { name: "Jump to first unread message." }).click();
+        await page.getByRole("button", { name: "Scroll to first unread message." }).click();
 
         const readMarkersRequest = await readMarkersRequestPromise;
         // since this is not pixel perfect,

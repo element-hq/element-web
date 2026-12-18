@@ -3,6 +3,7 @@
         "seek_bar_label": "音频定位栏"
     },
     "action": {
+        "approve": "批准",
         "back": "返回",
         "cancel": "取消",
         "click": "选择",
@@ -20,12 +21,16 @@
         "new_room": "新房间",
         "new_section": "新区域",
         "new_video_room": "新视频房间",
+        "next": "下一页",
+        "no": "否",
         "open_menu": "打开菜单",
         "pause": "暂停",
         "pin": "置顶",
         "play": "播放",
+        "previous": "上一页",
         "react": "反应",
         "remove": "移除",
+        "remove_this_device": "移除此设备",
         "reply": "回复",
         "reply_in_thread": "在消息列中回复",
         "retry": "重试",
@@ -33,26 +38,31 @@
         "search": "搜索",
         "start_chat": "开始聊天",
         "unpin": "取消置顶",
-        "view_source": "查看源代码"
+        "view_source": "查看源代码",
+        "yes": "是"
     },
     "common": {
         "attachment": "附件",
         "encryption_enabled": "加密已启用",
         "loading": "正在载入…",
         "options": "选项",
-        "preferences": "偏好",
-        "state_encryption_enabled": "实验性的状态加密已启用"
+        "preferences": "偏好"
     },
     "composer": {
         "url_preview": {
             "clear_all": "全部清除",
             "collapse": "折叠 URL 预览",
-            "failed": "预览获取失败",
+            "expand": "展开 URL 预览",
+            "failed": "暂无预览内容",
             "loading": "正在获取预览…",
             "n_links": {
                 "other": "%(count)s 个链接"
             },
-            "remove": "移除 URL 预览"
+            "remove": "移除预览",
+            "show_fewer": "显示较少预览",
+            "show_n_more": {
+                "other": "显示其余 %(count)s 个预览"
+            }
         }
     },
     "devtools": {
@@ -70,6 +80,10 @@
         },
         "toggle_event": "事件源码"
     },
+    "document_viewer": {
+        "error_load": "无法加载此文件。",
+        "loading": "正在加载文档…"
+    },
     "emoji": {
         "categories": "类别",
         "category_activities": "节假日",
@@ -86,6 +100,26 @@
     "emoji_picker": {
         "cancel_search_label": "取消搜索",
         "emoji_picker": "Emoji 选择器"
+    },
+    "encryption": {
+        "delete_key_storage": {
+            "description": "如果移除所有设备，你将丢失加密聊天历史，并且需要重置数字身份。",
+            "error": "删除密钥存储失败。请重试。"
+        }
+    },
+    "error": {
+        "legacy_crypto_unsupported": {
+            "actions": "请先降级到 <b>%(version)s</b> 或移除此设备。",
+            "description": "%(brand)s 是从过旧的版本更新而来，因此无法将加密存储迁移到新格式。",
+            "title": "此设备无法使用"
+        }
+    },
+    "integration_manager": {
+        "invite_and_share_history": "邀请并共享历史",
+        "invite_description": "集成管理器想要邀请 %(userId)s 到 <b>%(roomName)s</b>。",
+        "invite_history_warning_description": "它或许可以邀请其他账户加入房间，这些账户也可以阅读消息。",
+        "invite_history_warning_encrypted": "%(userId)s 可能在加入房间之前就能读取房间内的加密消息。",
+        "invite_history_warning_unencrypted": "%(userId)s 可能在加入房间之前就能读取房间内的消息。"
     },
     "left_panel": {
         "open_dial_pad": "打开拨号盘",
@@ -109,10 +143,11 @@
         "mute_room": "静默房间"
     },
     "pdf_viewer": {
-        "error_load": "无法加载 PDF。",
-        "loading": "正在加载 PDF…",
         "page_label": "第 %(page)s 页，共 %(total)s 页",
-        "page_number": "页码"
+        "page_number": "页码",
+        "zoom": "缩放",
+        "zoom_in": "放大",
+        "zoom_out": "缩小"
     },
     "release_announcement": {
         "room_list_section_close": "确定",
@@ -126,7 +161,7 @@
         "history_visibility_badge": {
             "private": "新成员不能看到历史",
             "shared": "新成员可以看到历史",
-            "world_readable": "任何人都可以看到历史"
+            "world_readable": "任何人都能查看历史"
         },
         "jump_read_marker": "滚动到首条未读消息。",
         "jump_to_bottom_button": "滚动到最近的消息",
@@ -136,6 +171,7 @@
         "knock_sent": "已发送加入申请",
         "pinned_message_badge": "已被置顶的消息",
         "status_bar": {
+            "contact_account_provider": "联系账户提供者",
             "delete_all": "全部删除",
             "exceeded_resource_limit_description": "要继续使用此服务请联系账户提供者。",
             "exceeded_resource_limit_title": "你的消息未能发送，因为此服务已超过资源限制。",
@@ -182,13 +218,14 @@
         "empty": {
             "no_chats": "暂无聊天",
             "no_chats_description": "首先向人们发送消息或创建房间。",
+            "no_chats_description_no_dm": "请先创建一个房间。",
             "no_chats_description_no_room_rights": "开始向某人发送消息",
             "no_invites": "你没有任何未读邀请",
             "no_mentions": "你没有任何未读提及",
             "no_people": "你尚未与任何人私聊",
-            "no_people_description": "你可以取消选择筛选条件，以便查看其它聊天记录",
+            "no_people_description": "你可以取消选择筛选条件，以便查看其他聊天记录",
             "no_rooms": "尚未处于任何房间",
-            "no_rooms_description": "你可以取消选择筛选条件，以便查看其它聊天记录",
+            "no_rooms_description": "你可以取消选择筛选条件，以便查看其他聊天记录",
             "no_unread": "恭喜！你没有任何未读消息",
             "show_activity": "查看所有活动",
             "show_chats": "显示所有聊天"
@@ -253,6 +290,7 @@
             "be_right_back": "马上回来",
             "choose_emoji": "选择 Emoji",
             "custom": "自定义…",
+            "custom_status_placeholder": "状态（必填）",
             "focus_time": "专注时间",
             "in_a_meeting": "正在开会",
             "on_the_road": "在路上",
@@ -332,7 +370,7 @@
             "error_invalid": "无效文件"
         },
         "m.room.avatar": {
-            "changed_img": "%(senderDisplayName)s 已将聊天头像更改为 <img/>",
+            "changed_img": "%(senderDisplayName)s 已将房间头像更改为 <img/>",
             "removed": "%(senderDisplayName)s 已移除房间头像。"
         },
         "m.room.encryption": {
@@ -342,7 +380,6 @@
             "enabled_dm": "此处的消息是端到端加密的。点选其个人资料中的头像以验证 %(displayName)s。",
             "enabled_local": "此聊天中的消息将被端到端加密。",
             "parameters_changed": "某些加密参数已被更改。",
-            "state_enabled": "此房间内的消息与状态事件已被端到端加密。当人员加入时，你可以点选其头像以验证其身份。",
             "unsupported": "该房间使用的加密方式不受支持。"
         },
         "mab": {
@@ -378,12 +415,35 @@
         "open_security": "安全与隐私",
         "open_settings": "所有设置"
     },
+    "voip": {
+        "element_call_mock": {
+            "config_label": "有效配置",
+            "configuration": "配置",
+            "in_call": "通话中",
+            "in_lobby": "位于大厅",
+            "log_label": "HostBridge 日志",
+            "mute_audio": "静音",
+            "mute_video": "静默视频",
+            "no_participants": "无人参与此通话",
+            "participants": "参与者",
+            "status": "%(roomId)s · 意图 %(intent)s · %(state)s · 主题 %(theme)s · 语言 %(language)s",
+            "title": "Element Call（模拟）",
+            "unknown_room": "未知房间 %(roomId)s",
+            "unmute_audio": "取消静音",
+            "unmute_video": "取消静默视频"
+        }
+    },
     "widget": {
+        "capabilities_dialog": {
+            "content_starting_text": "此小部件期望：",
+            "decline_all_permission": "全部拒绝",
+            "remember_selection": "记住我对此小部件的选择"
+        },
         "context_menu": {
             "move_left": "向左移动",
             "move_right": "向右移动",
             "remove": "为所有人移除",
-            "revoke": "撤消权限",
+            "revoke": "撤销权限",
             "screenshot": "拍摄照片",
             "start_audio_stream": "开始音频串流"
         }

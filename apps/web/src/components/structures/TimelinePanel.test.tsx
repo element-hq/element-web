@@ -42,6 +42,7 @@ import {
     mkMembership,
     mkRoom,
     stubClient,
+    TestSDKContext,
 } from "test-utils";
 import { mkThread } from "test-utils/threads";
 import { createMessageEventContent } from "test-utils/events";
@@ -54,7 +55,6 @@ import defaultDispatcher from "../../dispatcher/dispatcher";
 import { Action } from "../../dispatcher/actions";
 import { SettingLevel } from "../../settings/SettingLevel";
 import MatrixClientBackedController from "../../settings/controllers/MatrixClientBackedController";
-import { SDKContextClass } from "../../contexts/SDKContextClass";
 import type Timer from "../../utils/Timer";
 
 // ScrollPanel calls this, but jsdom doesn't mock it for us
@@ -164,7 +164,7 @@ const setupPagination = (
 
 describe("TimelinePanel", () => {
     let client: Mocked<MatrixClient>;
-    let sdkContext: SDKContextClass;
+    let sdkContext: TestSDKContext;
     let userId: string;
 
     filterConsole("checkForPreJoinUISI: showing all messages, skipping check");
@@ -172,7 +172,7 @@ describe("TimelinePanel", () => {
     beforeEach(() => {
         client = vi.mocked(stubClient());
         userId = client.getSafeUserId();
-        sdkContext = new SDKContextClass();
+        sdkContext = new TestSDKContext();
     });
 
     describe("read receipts and markers", () => {
@@ -305,7 +305,7 @@ describe("TimelinePanel", () => {
                     // Ensure this setting is supported, otherwise it will use the default value.
                     client.isVersionSupported.mockImplementation(async (v) => v === "v1.4");
                     MatrixClientBackedController.matrixClient = client;
-                    SettingsStore.setValue("sendReadReceipts", null, SettingLevel.DEVICE, false);
+                    await SettingsStore.setValue("sendReadReceipts", null, SettingLevel.DEVICE, false);
                 });
 
                 afterEach(() => {
@@ -487,7 +487,7 @@ describe("TimelinePanel", () => {
             // ScrollPanel has no chance of working in jsdom, so we've no choice
             // but to do some shady stuff to trigger the fill callback by hand
             const scrollPanel = mountSpy.mock.contexts[0] as ScrollPanel;
-            scrollPanel.props.onFillRequest!(true);
+            await scrollPanel.props.onFillRequest!(true);
 
             await waitFor(() => expectEvents(container, [events[0], events[1]]));
         });
@@ -616,6 +616,68 @@ describe("TimelinePanel", () => {
             client.emit(RoomEvent.Timeline, event, room, false, false, data);
 
             expect(paginateSpy).toHaveBeenCalledWith(EventTimeline.FORWARDS, 1, false);
+        });
+
+        it("takes in live events that arrive before the message panel has mounted", async () => {
+            const [client, room, events] = setupTestData();
+            const [timeline, timelineSet] = mkTimeline(room, events);
+            // Only the live timeline is known, so the window loads on a later tick rather than during mount
+            timelineSet.getTimelineForEvent = (eventId?: string | null) => (eventId ? timeline : null);
+            const props = { ...getProps(room, events), timelineSet };
+
+            const { container } = render(
+                <TimelinePanel {...props} />,
+                clientAndSDKContextRenderOptions(client, sdkContext),
+            );
+
+            const [liveEvent] = mockEvents(room, 3).slice(2);
+            await act(async () => {
+                // Let the timeline window load, but not the render that mounts the message panel: that is held
+                // back until this act() ends, so no flushPromises() here, as it would end an act() of its own
+                await Promise.resolve();
+                expect(container.querySelector(".mx_MessagePanel")).toBeNull();
+                timeline.addEvent(liveEvent, { toStartOfTimeline: false, addToState: true });
+                client.emit(RoomEvent.Timeline, liveEvent, room, false, false, { timeline, liveEvent: true });
+            });
+
+            await waitFor(() => expectEvents(container, [...events, liveEvent]));
+        });
+    });
+
+    describe("onRoomTimelineReset", () => {
+        afterEach(() => {
+            vi.restoreAllMocks();
+        });
+
+        it("reloads for a timeline reset that arrives before the message panel has mounted", async () => {
+            const [client, room, events] = setupTestData();
+            const [timeline, timelineSet] = mkTimeline(room, events);
+            // Only the live timeline is known, so the window loads on a later tick rather than during mount
+            timelineSet.getTimelineForEvent = (eventId?: string | null) => (eventId ? timeline : null);
+            const props = { ...getProps(room, events), timelineSet };
+            const loadSpy = vi.spyOn(TimelineWindow.prototype, "load");
+            let timelinePanel: TimelinePanel | null = null;
+
+            const { container } = render(
+                <TimelinePanel
+                    {...props}
+                    ref={(ref) => {
+                        timelinePanel = ref;
+                    }}
+                />,
+                clientAndSDKContextRenderOptions(client, sdkContext),
+            );
+            expect(loadSpy).toHaveBeenCalledTimes(1);
+
+            await act(async () => {
+                // Let the timeline window load, but not the render that mounts the message panel
+                await Promise.resolve();
+                expect(container.querySelector(".mx_MessagePanel")).toBeNull();
+                expect(timelinePanel!.canResetTimeline()).toBe(true);
+                client.emit(RoomEvent.TimelineReset, room, timelineSet, false);
+            });
+
+            expect(loadSpy).toHaveBeenCalledTimes(2);
         });
     });
 

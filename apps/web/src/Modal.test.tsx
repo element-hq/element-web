@@ -60,13 +60,13 @@ describe("Modal", () => {
         const modal1OnFinished = vi.fn();
         const modal2OnFinished = vi.fn();
 
-        Modal.createDialog(QuestionDialog, {
+        void Modal.createDialog(QuestionDialog, {
             title: "Test dialog 1",
             description: "This is a test dialog",
             button: "Word",
         }).finished.then(modal1OnFinished);
 
-        Modal.createDialog(QuestionDialog, {
+        void Modal.createDialog(QuestionDialog, {
             title: "Test dialog 2",
             description: "This is a test dialog",
             button: "Word",
@@ -78,5 +78,15 @@ describe("Modal", () => {
 
         expect(modal1OnFinished).toHaveBeenCalled();
         expect(modal2OnFinished).toHaveBeenCalled();
+    });
+
+    it("closing the static modal should settle the modals open on top of it as dismissed", async () => {
+        const staticDialog = Modal.createDialog(QuestionDialog, { title: "Static dialog" }, undefined, false, true);
+        const onTop = Modal.createDialog(QuestionDialog, { title: "Dialog on top" });
+
+        staticDialog.close(true);
+
+        await expect(onTop.finished).resolves.toEqual([]);
+        expect(Modal.hasDialogs()).toBe(false);
     });
 });

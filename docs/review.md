@@ -114,7 +114,6 @@ files in a PR, a [preview site](./pr-previews.md) that includes your changes
 will be added automatically so that anyone who's interested can try them out
 easily.
 
-Before starting work on a feature, it's best to ensure your plan aligns well
-with our vision for Element. Please chat with the team in
-[#element-dev:matrix.org](https://matrix.to/#/#element-dev:matrix.org) before
-you start so we can ensure it's something we'd be willing to merge.
+Before starting work on a feature, make sure it has an accepted feature request
+in element-meta: an issue labelled `X-Accepting-PRs` or `X-Accepting-PoC-PRs`.
+See [Feature requests](https://github.com/element-hq/element-meta/blob/develop/docs/process/feature-requests.md).

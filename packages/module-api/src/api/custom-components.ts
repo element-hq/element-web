@@ -35,6 +35,23 @@ export type OriginalMessageComponentProps = {
 };
 
 /**
+ * Controls how a custom message is grouped in the timeline.
+ * @alpha Subject to change.
+ */
+export interface CustomMessageGrouping {
+    /**
+     * Adjacent events from the same renderer are summarized together when their keys match.
+     * When omitted, all adjacent events from that renderer share a key.
+     */
+    getKey?: (mxEvent: MatrixEvent) => string;
+    /**
+     * Returns the collapsed summary for the visible events in this group.
+     * This function must be synchronous.
+     */
+    getSummary: (events: readonly MatrixEvent[]) => string;
+}
+
+/**
  * Hints to specify to Element when rendering events.
  * @alpha Subject to change.
  */
@@ -52,6 +69,21 @@ export type CustomMessageRenderHints = {
      * If this function is not supplied, media downloads are allowed.
      */
     allowDownloadingMedia?: (mxEvent: MatrixEvent) => Promise<boolean>;
+    /**
+     * Should the event be formatted as an informational message.
+     * Default is false.
+     */
+    renderAsInfoMessage?: boolean;
+    /**
+     * Should the sender's profile be rendered for this event.
+     * Default is true.
+     */
+    renderSenderProfile?: boolean;
+    /**
+     * Custom summary text for grouped messages. The summary is combined with
+     * descriptions of other events in the group.
+     */
+    renderGroupSummary?: CustomMessageGrouping;
 };
 
 /**
@@ -191,6 +223,24 @@ export type CustomComposerPreviewComponentProps = {
 export type CustomComposerPreviewRenderFunction = ExtendablePropsRenderFunction<CustomComposerPreviewComponentProps>;
 
 /**
+ * Properties for a user name decoration.
+ * @alpha Subject to change.
+ */
+export type CustomUserNameDecorationProps = {
+    /**
+     * The Matrix ID of the user whose name is displayed.
+     */
+    userId: string;
+};
+
+/**
+ * Function used to render a decoration next to a user's name.
+ * Return null to render nothing.
+ * @alpha Subject to change.
+ */
+export type CustomUserNameDecorationRenderFunction = (props: CustomUserNameDecorationProps) => JSX.Element | null;
+
+/**
  * API for inserting custom components into Element.
  * @alpha Subject to change.
  */
@@ -282,4 +332,19 @@ export interface CustomComponentsApi {
         filterFn: (composerText: string, roomId: string) => boolean,
         renderer: CustomComposerPreviewRenderFunction,
     ): void;
+
+    /**
+     * Register a renderer for a decoration shown next to a user's name, in the timeline and in the member list.
+     *
+     * The render function should return a rendered component, or null to render nothing.
+     *
+     * @param renderer - The render function for the decoration.
+     * @example
+     * ```
+     *  customComponents.registerUserNameDecoration(({ userId }) => {
+     *      return userId.startsWith("@bot-") ? <YourBotBadge /> : null;
+     *  });
+     * ```
+     */
+    registerUserNameDecoration(renderer: CustomUserNameDecorationRenderFunction): void;
 }

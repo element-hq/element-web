@@ -3,6 +3,7 @@
         "seek_bar_label": "Förloppsfält för ljud"
     },
     "action": {
+        "approve": "Godkänn",
         "back": "Tillbaka",
         "cancel": "Avbryt",
         "click": "Välj",
@@ -18,14 +19,18 @@
         "invite": "Bjud in",
         "new_conversation": "Ny",
         "new_room": "Nytt rum",
-        "new_section": "Nytt avsnitt",
+        "new_section": "Ny sektion",
         "new_video_room": "Nytt videorum",
+        "next": "Nästa",
+        "no": "Nej",
         "open_menu": "Öppna meny",
         "pause": "Pausa",
         "pin": "Fäst",
         "play": "Spela",
+        "previous": "Föregående",
         "react": "Reagera",
         "remove": "Ta bort",
+        "remove_this_device": "Ta bort den här enheten",
         "reply": "Svara",
         "reply_in_thread": "Svara i tråd",
         "retry": "Försök igen",
@@ -33,27 +38,33 @@
         "search": "Sök",
         "start_chat": "Starta chatt",
         "unpin": "Avfäst",
-        "view_source": "Visa källkod"
+        "view_source": "Visa källkod",
+        "yes": "Ja"
     },
     "common": {
         "attachment": "Bilaga",
         "encryption_enabled": "Kryptering aktiverad",
         "loading": "Laddar ...",
         "options": "Alternativ",
-        "preferences": "Inställningar",
-        "state_encryption_enabled": "Experimentell kryptering aktiverad"
+        "preferences": "Inställningar"
     },
     "composer": {
         "url_preview": {
             "clear_all": "Rensa allt",
             "collapse": "Minimera länkförhandsvisningar",
-            "failed": "Det gick inte att hämta förhandsvisningen",
+            "expand": "Visa URL-förhandsvisningar",
+            "failed": "Ingen förhandsgranskning tillgänglig",
             "loading": "Läser in förhandsgranskning…",
             "n_links": {
                 "one": "%(count)s länk",
                 "other": "%(count)s länkar"
             },
-            "remove": "Ta bort förhandsgranskning av länk"
+            "remove": "Ta bort förhandsgranskning",
+            "show_fewer": "Visa färre förhandsvisningar",
+            "show_n_more": {
+                "one": "Visa %(count)s annan förhandsvisning",
+                "other": "Visa %(count)s andra förhandsvisningar"
+            }
         }
     },
     "devtools": {
@@ -71,6 +82,10 @@
         },
         "toggle_event": "Händelsekälla"
     },
+    "document_viewer": {
+        "error_load": "Det går inte att ladda den här filen.",
+        "loading": "Läser in dokument..."
+    },
     "emoji": {
         "categories": "Kategorier",
         "category_activities": "Aktiviteter",
@@ -87,6 +102,26 @@
     "emoji_picker": {
         "cancel_search_label": "Avbryt sökningen",
         "emoji_picker": "Emojiväljare"
+    },
+    "encryption": {
+        "delete_key_storage": {
+            "description": "Du kommer att förlora din krypterade chatthistorik och behöva återställa din digitala identitet om du tar bort alla dina enheter.",
+            "error": "Det gick inte att radera nyckelförvaringen. Försök igen."
+        }
+    },
+    "error": {
+        "legacy_crypto_unsupported": {
+            "actions": "Nedgradera antingen till <b>%(version)s</b> först eller ta bort den här enheten.",
+            "description": "%(brand)s uppdaterades från en gammal version och kan inte migrera ditt krypteringsarkiv till ett nytt format.",
+            "title": "Den här enheten kan inte användas"
+        }
+    },
+    "integration_manager": {
+        "invite_and_share_history": "Bjud in och dela historik",
+        "invite_description": "Integrationsansvarig vill bjuda in %(userId)s till <b>%(roomName)s</b>.",
+        "invite_history_warning_description": "Den kan eventuellt bjuda in konton till rummet som också kan läsa meddelanden.",
+        "invite_history_warning_encrypted": "%(userId)s kan eventuellt läsa rummets krypterade meddelanden innan det gick med.",
+        "invite_history_warning_unencrypted": "%(userId)s kan eventuellt läsa rummets meddelanden innan den gick med."
     },
     "keyboard": {
         "shift": "Skift"
@@ -113,14 +148,15 @@
         "mute_room": "Tysta rum"
     },
     "pdf_viewer": {
-        "error_load": "Det gick inte att ladda PDF-filen.",
-        "loading": "Laddar PDF…",
         "page_label": "Sida %(page)s av %(total)s",
-        "page_number": "Sidnummer"
+        "page_number": "Sidnummer",
+        "zoom": "Zooma",
+        "zoom_in": "Zooma in",
+        "zoom_out": "Zooma ut"
     },
     "release_announcement": {
         "room_list_section_close": "OK",
-        "room_list_section_description": "Gruppera dina chattar i olika avsnitt för att hålla ordning på konversationerna och göra det enkelt att hitta rätt.",
+        "room_list_section_description": "Gruppera dina chattar i olika sektioner för att hålla ordning på konversationerna och göra det enkelt att hitta rätt.",
         "room_list_section_title": "Presentation Sektioner"
     },
     "room": {
@@ -140,6 +176,7 @@
         "knock_sent": "Begäran om att gå med har skickats",
         "pinned_message_badge": "Fäst meddelande",
         "status_bar": {
+            "contact_account_provider": "Kontakta kontoleverantören",
             "delete_all": "Radera alla",
             "exceeded_resource_limit_description": "Kontakta din kontoleverantör för att fortsätta använda tjänsten.",
             "exceeded_resource_limit_title": "Ditt meddelande skickades inte eftersom tjänsten har överskridit en resursgräns.",
@@ -188,6 +225,7 @@
         "empty": {
             "no_chats": "Inga chattar än",
             "no_chats_description": "Kom igång genom att skicka meddelanden till någon eller genom att skapa ett rum",
+            "no_chats_description_no_dm": "Börja med att skapa ett rum",
             "no_chats_description_no_room_rights": "Kom igång genom att skicka meddelanden till någon.",
             "no_invites": "Du har inga olästa inbjudningar",
             "no_mentions": "Du har inga olästa omnämnanden",
@@ -259,6 +297,7 @@
             "be_right_back": "Jag är strax tillbaka",
             "choose_emoji": "Välj emoji",
             "custom": "Anpassad…",
+            "custom_status_placeholder": "Status (obligatoriskt)",
             "focus_time": "Fokustid",
             "in_a_meeting": "I ett möte",
             "on_the_road": "På resande fot",
@@ -339,7 +378,7 @@
             "error_invalid": "Ogiltig fil"
         },
         "m.room.avatar": {
-            "changed_img": "%(senderDisplayName)s ändrade chattikonen till <img/>",
+            "changed_img": "%(senderDisplayName)s ändrade rummets avatar till <img/>",
             "removed": "%(senderDisplayName)s tog bort rumsikonen."
         },
         "m.room.encryption": {
@@ -349,7 +388,6 @@
             "enabled_dm": "Meddelanden här är totalsträckskrypterade. Verifiera %(displayName)s i deras profil — klicka på deras profilbild.",
             "enabled_local": "Meddelanden i den här chatten kommer att vara totalsträckskrypterade.",
             "parameters_changed": "Vissa krypteringsinställningar har ändrats.",
-            "state_enabled": "Meddelanden och statushändelser i det här rummet är totalsträckskrypterade. När personer går med kan du verifiera dem i deras profil, välj bara deras profilbild.",
             "unsupported": "Krypteringen som används av det här rummet stöds inte."
         },
         "mab": {
@@ -385,7 +423,32 @@
         "open_security": "Säkerhet & sekretess",
         "open_settings": "Alla inställningar"
     },
+    "voip": {
+        "element_call_mock": {
+            "config_label": "Effektiv konfiguration",
+            "configuration": "Konfiguration",
+            "host_bridge_facts": "supportsReactions: %(supportsReactions)s · allowJoinUnmutedViaIntent: %(allowJoinUnmutedViaIntent)s · close: %(close)s",
+            "in_call": "i samtal",
+            "in_lobby": "i lobbyn",
+            "initialized_with": "initialiseraElementCall: %(value)s",
+            "log_label": "Loggar för HostBridge",
+            "mute_audio": "Stäng av ljudet",
+            "mute_video": "Stäng av video",
+            "no_participants": "Det är ingen som deltar i detta samtal",
+            "participants": "Deltagare",
+            "status": "%(roomId)s · avsikt %(intent)s · %(state)s · tema %(theme)s · språk %(language)s",
+            "title": "Element Call (mock)",
+            "unknown_room": "Okänt rum %(roomId)s",
+            "unmute_audio": "Aktivera ljud",
+            "unmute_video": "Aktivera videon"
+        }
+    },
     "widget": {
+        "capabilities_dialog": {
+            "content_starting_text": "Den här widgeten vill:",
+            "decline_all_permission": "Neka alla",
+            "remember_selection": "Kom ihåg mitt val för den här widgeten"
+        },
         "context_menu": {
             "move_left": "Flytta till vänster",
             "move_right": "Flytta till höger",

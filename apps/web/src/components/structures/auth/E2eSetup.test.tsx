@@ -16,7 +16,7 @@ import { InitialCryptoSetupStore } from "../../../stores/InitialCryptoSetupStore
 
 afterEach(() => vi.restoreAllMocks());
 
-describe("LeftPanel", () => {
+describe("E2eSetup", () => {
     it("should call `onCancelled` when the user clicks the cancel button", () => {
         const mockInitialCryptoSetupStore = {
             getStatus: vi.fn(),

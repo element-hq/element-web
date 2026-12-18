@@ -49,36 +49,6 @@ Please see LICENSE files in the repository root for full details.
     margin-inline-start: 0;
 }
 
-.mx_SettingsTab_section {
-    $end-gutter: 80px;
-
-    margin-bottom: var(--cpd-space-6x);
-
-    .mx_SettingsFlag {
-        margin-inline-end: $end-gutter;
-        margin-bottom: 10px;
-
-        .mx_SettingsFlag_label {
-            vertical-align: middle;
-            display: inline-block;
-            max-width: calc(100% - $font-48px); /* Force word wrap instead of colliding with the switch */
-            box-sizing: border-box;
-        }
-
-        .mx_ToggleSwitch {
-            float: inline-end;
-        }
-    }
-
-    > p {
-        margin-inline-end: $end-gutter;
-    }
-
-    &.mx_SettingsTab_subsectionText .mx_SettingsFlag {
-        margin-inline-end: 0 !important;
-    }
-}
-
 .mx_SettingsTab_sections {
     display: grid;
     grid-template-columns: 1fr;

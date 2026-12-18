@@ -5,23 +5,20 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
-import { composeStories } from "@storybook/react-vite";
 import { render } from "@test-utils";
 import React from "react";
 import { describe, expect, it } from "vitest";
 
-import * as stories from "./RoomAvatarEventView.stories.tsx";
-
-const { Changed, Removed } = composeStories(stories);
+import { Changed, Removed } from "./RoomAvatarEventView.stories.tsx";
 
 describe("RoomAvatarEventView", () => {
     it("renders a changed room avatar event", () => {
-        const { container } = render(<Changed />);
+        const { container } = render(<Changed.Component />);
         expect(container).toMatchSnapshot();
     });
 
     it("renders a removed room avatar event", () => {
-        const { container } = render(<Removed />);
+        const { container } = render(<Removed.Component />);
         expect(container).toMatchSnapshot();
     });
 });

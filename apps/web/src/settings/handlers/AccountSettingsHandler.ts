@@ -18,9 +18,7 @@ import { MEDIA_PREVIEW_ACCOUNT_DATA_TYPE } from "../../@types/media_preview";
 import { type SettingKey, type Settings } from "../Settings.tsx";
 import { mergeEmojiData, type RecentEmojiData, translateLegacyEmojiData } from "../../emojipicker/recent.ts";
 
-const BREADCRUMBS_LEGACY_EVENT_TYPE = "im.vector.riot.breadcrumb_rooms";
 const BREADCRUMBS_EVENT_TYPE = "im.vector.setting.breadcrumbs";
-const BREADCRUMBS_EVENT_TYPES = [BREADCRUMBS_LEGACY_EVENT_TYPE, BREADCRUMBS_EVENT_TYPE];
 const LEGACY_RECENT_EMOJI_EVENT_TYPE = "io.element.recent_emoji";
 const RECENT_EMOJI_EVENT_TYPE = "m.recent_emoji";
 const INTEG_PROVISIONING_EVENT_TYPE = "im.vector.setting.integration_provisioning";
@@ -63,8 +61,9 @@ export default class AccountSettingsHandler extends MatrixClientBackedSettingsHa
                 const val = event.getContent()[settingName];
                 this.watchers.notifyUpdate(settingName, null, SettingLevel.ACCOUNT, val);
             }
-        } else if (BREADCRUMBS_EVENT_TYPES.includes(event.getType())) {
-            this.notifyBreadcrumbsUpdate(event);
+        } else if (event.getType() === BREADCRUMBS_EVENT_TYPE) {
+            const val = event.getContent()["recent_rooms"];
+            this.watchers.notifyUpdate("breadcrumb_rooms", null, SettingLevel.ACCOUNT, val || []);
         } else if (event.getType() === INTEG_PROVISIONING_EVENT_TYPE) {
             const val = event.getContent()["enabled"];
             this.watchers.notifyUpdate("integrationProvisioning", null, SettingLevel.ACCOUNT, val);
@@ -88,18 +87,7 @@ export default class AccountSettingsHandler extends MatrixClientBackedSettingsHa
 
         // Special case for breadcrumbs
         if (settingName === "breadcrumb_rooms") {
-            let content = this.getSettings(BREADCRUMBS_EVENT_TYPE);
-            if (!content?.["recent_rooms"]) {
-                const legacyContent = this.getSettings(BREADCRUMBS_LEGACY_EVENT_TYPE);
-
-                if (legacyContent) {
-                    content = {
-                        recent_rooms: legacyContent["rooms"],
-                    };
-                }
-            }
-
-            return content?.["recent_rooms"] ?? [];
+            return this.getSettings(BREADCRUMBS_EVENT_TYPE)?.["recent_rooms"] ?? [];
         }
 
         // Special case recent emoji
@@ -152,17 +140,8 @@ export default class AccountSettingsHandler extends MatrixClientBackedSettingsHa
         eventType: K,
         field: F,
         value: AccountDataEvents[K][F],
-        legacyEventType?: keyof AccountDataEvents,
     ): Promise<void> {
-        let content = this.getSettings(eventType);
-        if (legacyEventType && !content?.[field]) {
-            content = this.getSettings(legacyEventType) as AccountDataEvents[K];
-        }
-
-        if (!content) {
-            content = {} as AccountDataEvents[K];
-        }
-
+        const content = this.getSettings(eventType) ?? ({} as AccountDataEvents[K]);
         content[field] = value;
 
         // Attach a deferred *before* setting the account data to ensure we catch any requests
@@ -197,7 +176,6 @@ export default class AccountSettingsHandler extends MatrixClientBackedSettingsHa
                     BREADCRUMBS_EVENT_TYPE,
                     "recent_rooms",
                     <Settings["breadcrumb_rooms"]["default"]>newValue,
-                    BREADCRUMBS_LEGACY_EVENT_TYPE,
                 );
 
             // Special case recent emoji
@@ -251,21 +229,6 @@ export default class AccountSettingsHandler extends MatrixClientBackedSettingsHa
         const content = event?.getContent<AccountDataEvents[E]>();
         if (!content) return null;
         return objectClone(content); // clone to prevent mutation
-    }
-
-    private notifyBreadcrumbsUpdate(event: MatrixEvent): void {
-        let val = [];
-        if (event.getType() === BREADCRUMBS_LEGACY_EVENT_TYPE) {
-            // This seems fishy - try and get the event for the new rooms
-            const newType = this.getSettings(BREADCRUMBS_EVENT_TYPE);
-            if (newType) val = newType["recent_rooms"];
-            else val = event.getContent()["rooms"];
-        } else if (event.getType() === BREADCRUMBS_EVENT_TYPE) {
-            val = event.getContent()["recent_rooms"];
-        } else {
-            return; // for sanity, not because we expect to be here.
-        }
-        this.watchers.notifyUpdate("breadcrumb_rooms", null, SettingLevel.ACCOUNT, val || []);
     }
 
     private getRecentEmoji(): RecentEmojiData {

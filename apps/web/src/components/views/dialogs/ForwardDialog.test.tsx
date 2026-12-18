@@ -9,7 +9,7 @@ Please see LICENSE files in the repository root for full details.
 // @vitest-environment happy-dom
 
 import React from "react";
-import { describe, it, expect, beforeEach, afterAll, vi } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, afterAll, vi } from "vitest";
 import {
     MatrixEvent,
     EventType,
@@ -38,7 +38,7 @@ import ForwardDialog from "./ForwardDialog";
 import DMRoomMap from "../../../utils/DMRoomMap";
 import { RoomPermalinkCreator } from "../../../utils/permalinks/Permalinks";
 import { TILE_SERVER_WK_KEY } from "../../../utils/WellKnownUtils";
-import SettingsStore from "../../../settings/SettingsStore";
+import { RoomNotificationStateStore } from "../../../stores/notifications/RoomNotificationStateStore";
 
 vi.mock("maplibre-gl");
 
@@ -83,6 +83,7 @@ describe("ForwardDialog", () => {
         getRoom: vi.fn(),
         getAccountData: vi.fn().mockReturnValue(accountDataEvent),
         getPushActionsForEvent: vi.fn(),
+        baseUrl: "https://server",
         mxcUrlToHttp: vi.fn().mockReturnValue(""),
         getProfileInfo: vi.fn().mockResolvedValue({
             displayname: "Alice",
@@ -127,6 +128,10 @@ describe("ForwardDialog", () => {
         mockClient.sendEvent.mockReset();
     });
 
+    afterEach(() => {
+        RoomNotificationStateStore.instance.clearRoomStates();
+    });
+
     afterAll(() => {
         vi.spyOn(MatrixClientPeg, "get").mockRestore();
     });
@@ -150,6 +155,36 @@ describe("ForwardDialog", () => {
         await userEvent.type(searchInput, "a");
 
         expect(container.querySelectorAll(".mx_ForwardList_entry")).toHaveLength(2);
+    });
+
+    it("selects the first room that matches the search each time the search changes", async () => {
+        const { container } = mountForwardDialog();
+        const searchInput = getByTestId(container, "searchbox-input");
+        const entries = (): NodeListOf<Element> => container.querySelectorAll(".mx_ForwardList_entry");
+        /** Wait for the entry at an index to be the only one selected. */
+        const expectSelected = async (index: number): Promise<void> => {
+            await waitFor(() => {
+                expect(container.querySelectorAll(".mx_ForwardList_entry_active")).toHaveLength(1);
+                expect(entries()[index]).toHaveClass("mx_ForwardList_entry_active");
+            });
+        };
+
+        // The search box passes on changes at most every 200ms, so wait for the rooms to update after each one.
+        await userEvent.type(searchInput, "b");
+        await waitFor(() => expect(entries()).toHaveLength(1));
+        await expectSelected(0);
+
+        // Every room matches again, and the first one is selected rather than the room that was.
+        await userEvent.clear(searchInput);
+        await waitFor(() => expect(entries()).toHaveLength(3));
+        await expectSelected(0);
+
+        // A new search also replaces a selection made with the keyboard.
+        await userEvent.keyboard("[ArrowDown]");
+        await expectSelected(1);
+        await userEvent.type(searchInput, "a");
+        await waitFor(() => expect(entries()).toHaveLength(2));
+        await expectSelected(0);
     });
 
     it("should be navigable using arrow keys", async () => {
@@ -441,33 +476,6 @@ describe("ForwardDialog", () => {
             };
 
             expect(mockClient.sendEvent).toHaveBeenCalledWith(roomId, pinDropLocationEvent.getType(), expectedContent);
-        });
-    });
-
-    describe("If the feature_dynamic_room_predecessors is not enabled", () => {
-        beforeEach(() => {
-            vi.spyOn(SettingsStore, "getValue").mockReturnValue(false);
-        });
-
-        it("Passes through the dynamic predecessor setting", async () => {
-            mockClient.getVisibleRooms.mockClear();
-            mountForwardDialog();
-            expect(mockClient.getVisibleRooms).toHaveBeenCalledWith(false);
-        });
-    });
-
-    describe("If the feature_dynamic_room_predecessors is enabled", () => {
-        beforeEach(() => {
-            // Turn on feature_dynamic_room_predecessors setting
-            vi.spyOn(SettingsStore, "getValue").mockImplementation(
-                (settingName) => settingName === "feature_dynamic_room_predecessors",
-            );
-        });
-
-        it("Passes through the dynamic predecessor setting", async () => {
-            mockClient.getVisibleRooms.mockClear();
-            mountForwardDialog();
-            expect(mockClient.getVisibleRooms).toHaveBeenCalledWith(true);
         });
     });
 });

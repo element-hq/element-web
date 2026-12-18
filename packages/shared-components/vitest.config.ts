@@ -6,11 +6,11 @@ Please see LICENSE files in the repository root for full details.
 */
 
 import { defineConfig } from "vitest/config";
+import type { BrowserCommand } from "vitest/node";
 import { fileURLToPath } from "node:url";
 import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
 import { storybookVis } from "storybook-addon-vis/vitest-plugin";
 import { playwright, type PlaywrightProviderOptions } from "@vitest/browser-playwright";
-import { nodePolyfills } from "vite-plugin-node-polyfills";
 import react from "@vitejs/plugin-react";
 import path from "node:path";
 
@@ -33,6 +33,15 @@ const commonLaunchOptions = {
 };
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+/**
+ * Move the real pointer to the bottom-right corner of the page, outside the test iframe,
+ * so that nothing a test renders is hovered unless the test hovers it itself.
+ */
+const parkPointer: BrowserCommand = async ({ page }) => {
+    const size = page.viewportSize();
+    if (size) await page.mouse.move(size.width - 1, size.height - 1);
+};
 
 export default defineConfig({
     test: {
@@ -89,13 +98,15 @@ export default defineConfig({
                         instances: [{ browser: "chromium" }],
                         viewport,
                     },
+                    // Storybook's Vitest addon turns off the browser API's write and exec operations unless
+                    // they are set here. vis needs write to save screenshots, and the CDP pointer reset in
+                    // vitest.setup.ts needs both.
+                    api: { allowWrite: true, allowExec: true },
                     setupFiles: [".storybook/vitest.setup.ts"],
                 },
             },
             {
                 extends: true,
-                // as any is workaround for https://github.com/davidmyersdev/vite-plugin-node-polyfills/issues/150
-                plugins: [nodePolyfills({ include: ["util"], globals: { global: false } }) as any],
                 test: {
                     name: "unit",
                     browser: {
@@ -108,6 +119,7 @@ export default defineConfig({
                             launchOptions: commonLaunchOptions,
                         }),
                         instances: [{ browser: "chromium" }],
+                        commands: { parkPointer },
                     },
                     setupFiles: ["src/test/setupTests.ts"],
                 },
@@ -122,8 +134,6 @@ export default defineConfig({
     },
     optimizeDeps: {
         include: [
-            "vite-plugin-node-polyfills/shims/buffer",
-            "vite-plugin-node-polyfills/shims/process",
             "@vector-im/compound-design-tokens/assets/web/icons",
             "storybook/preview-api",
             // The room-list view pulls in a heavy dnd-kit + react-virtuoso graph. If these are left to
@@ -143,4 +153,7 @@ export default defineConfig({
         },
     },
     plugins: [react()],
+    // @matrix-org/emojibase-bindings reads process.env.MAX_EMOJI_VERSION when it loads,
+    // and there is no `process` in the browser. Leave it unset, as it is for the web app.
+    define: { "process.env.MAX_EMOJI_VERSION": "undefined" },
 });
