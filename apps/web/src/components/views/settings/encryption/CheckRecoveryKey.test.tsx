@@ -15,19 +15,22 @@ import { deriveRecoveryKeyFromPassphrase, encodeRecoveryKey } from "matrix-js-sd
 import userEvent from "@testing-library/user-event";
 import { createTestClient, withClientContextRenderOptions } from "test-utils";
 
-import { CheckRecoveryKey } from "./CheckRecoveryKey";
+import { CheckRecoveryKey, validateCurrentRecoveryKey } from "./CheckRecoveryKey";
 import Modal from "../../../../Modal";
 import ErrorDialog from "../../dialogs/ErrorDialog";
 
 describe("<CheckRecoveryKey />", () => {
-    const recoveryKey = encodeRecoveryKey(new Uint8Array(32))!;
+    const decodedRecoveryKey = new Uint8Array(32);
+    const recoveryKey = encodeRecoveryKey(decodedRecoveryKey)!;
     const keyCheck = { iv: "iv", mac: "mac" };
+    const keyId = "keyId";
+
     let matrixClient: MatrixClient;
 
     beforeEach(() => {
         matrixClient = createTestClient();
         Object.assign(matrixClient.secretStorage, {
-            getKey: vi.fn().mockResolvedValue(["keyId", keyCheck]),
+            getKey: vi.fn().mockResolvedValue([keyId, keyCheck]),
             checkKey: vi.fn().mockResolvedValue(true),
         });
     });
@@ -183,5 +186,91 @@ describe("<CheckRecoveryKey />", () => {
 
         await userEvent.click(screen.getByRole("button", { name: "Go back" }));
         expect(onCancelClick).toHaveBeenCalled();
+    });
+
+    describe("validateCurrentRecoveryKey", () => {
+        it("should return null if the supplied input is not a well-formed recovery key", async () => {
+            // Given we always say "yes" when asked to check a key
+
+            // When we ask about this key with an invalid format
+            const answer = await validateCurrentRecoveryKey(matrixClient, "notakey");
+
+            // Then we didn't even get to ask checkKey - it is not well-formed,
+            // so the answer is null
+            expect(answer).toBeNull();
+        });
+
+        it("should return null if the supplied input does not match the passphrase", async () => {
+            // Given we are expecting a passphrase
+            const passphrase = { algorithm: "m.pbkdf2", salt: "salt", iterations: 1, bits: 128 };
+            vi.mocked(matrixClient.secretStorage.getKey).mockResolvedValue([
+                "keyId",
+                { ...keyCheck, passphrase },
+            ] as any);
+
+            // And we answer "no" when asked to check a key
+            vi.mocked(matrixClient.secretStorage.checkKey).mockResolvedValue(false);
+
+            // When we ask to validate a passphrase
+            const answer = await validateCurrentRecoveryKey(matrixClient, "my passphrase");
+
+            // Then, even though we constructed a well-formed key from the
+            // passphrase, we return null because checkKey failed.
+            expect(answer).toBeNull();
+        });
+
+        it("should return info if the supplied input is the existing recovery key", async () => {
+            // Given we always say yes when asked to check a key
+
+            // When we provide a well-formed key
+            const answer = await validateCurrentRecoveryKey(matrixClient, recoveryKey);
+
+            // Then we return the key information
+            expect(answer).not.toBeNull();
+            expect(answer![0]).toEqual(keyId);
+            expect(answer![1]).toEqual(keyCheck);
+            expect(answer![2]).toEqual(decodedRecoveryKey);
+        });
+
+        it("should return info if the supplied input is the existing passphrase", async () => {
+            // Given we are expecting a passphrase, and checkKey is hard-coded
+            // to say "yes"
+            const passphrase = { algorithm: "m.pbkdf2", salt: "salt", iterations: 1, bits: 128 };
+            const passphraseKeyCheck = { ...keyCheck, passphrase };
+            vi.mocked(matrixClient.secretStorage.getKey).mockResolvedValue(["keyId", passphraseKeyCheck] as any);
+
+            // When we ask about a passphrase
+            const answer = await validateCurrentRecoveryKey(matrixClient, "my passphrase");
+
+            // Then we get back the information about the key
+            expect(answer).not.toBeNull();
+            expect(answer![0]).toEqual(keyId);
+            expect(answer![1]).toEqual(passphraseKeyCheck);
+
+            // And the returned key is the transformed passphrase, not our
+            // normal had-coded recoveryKey
+            expect(answer![2]).toHaveLength(32);
+            expect(answer![2]).not.toEqual(decodedRecoveryKey);
+        });
+
+        it("should return info if the supplied input is a key, even when we expect a passphrase", async () => {
+            // Given we are expecting a passphrase, and checkKey is hard-coded
+            // to say "yes"
+            const passphrase = { algorithm: "m.pbkdf2", salt: "salt", iterations: 1, bits: 128 };
+            const passphraseKeyCheck = { ...keyCheck, passphrase };
+            vi.mocked(matrixClient.secretStorage.getKey).mockResolvedValue(["keyId", passphraseKeyCheck] as any);
+
+            // When we ask about a key (not a passphrase)
+            const answer = await validateCurrentRecoveryKey(matrixClient, recoveryKey);
+
+            // Then we get back the information about the key
+            expect(answer).not.toBeNull();
+            expect(answer![0]).toEqual(keyId);
+            expect(answer![1]).toEqual(passphraseKeyCheck);
+
+            // And the returned key is indeed the expected recovery key. We did
+            // not treat it like a passphrase and transform it.
+            expect(answer![2]).toEqual(decodedRecoveryKey);
+        });
     });
 });
