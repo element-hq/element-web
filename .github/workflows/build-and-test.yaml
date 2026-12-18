@@ -137,8 +137,6 @@ jobs:
                     - Chrome
                     - Firefox
                     - WebKit
-                    - Dendrite
-                    - Pinecone
                 runAllTests:
                     - ${{ github.event_name == 'schedule' || contains(github.event.pull_request.labels.*.name, 'X-Run-All-Tests') }}
                 # Skip the Firefox & Safari runs unless this was a cron trigger or PR has X-Run-All-Tests label
@@ -147,10 +145,6 @@ jobs:
                       project: Firefox
                     - runAllTests: false
                       project: WebKit
-                    - runAllTests: false
-                      project: Dendrite
-                    - runAllTests: false
-                      project: Pinecone
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
               with:
@@ -176,6 +170,15 @@ jobs:
               with:
                   needs-webkit: ${{ matrix.project == 'WebKit' }}
                   write-cache: ${{ github.event_name != 'pull_request' && github.event_name != 'merge_group' }}
+
+            # The runner has no audio output, and without one Firefox never starts an AudioContext, which
+            # recording a voice message waits for. Give it an output which discards the sound.
+            - name: Start a dummy audio output
+              if: matrix.project == 'Firefox'
+              run: |
+                  sudo apt-get update
+                  sudo apt-get install -y --no-install-recommends pulseaudio
+                  pulseaudio --start --exit-idle-time=-1 --load=module-null-sink
 
             # We skip tests tagged with @mergequeue when running on PRs, but run them in MQ and everywhere else
             - name: Run Playwright tests

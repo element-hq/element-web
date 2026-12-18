@@ -190,3 +190,6 @@ Keep comments short and relevant.
 ## Pull requests
 
 - Don't open PR. This should be done by the human, not the agent.
+- A feature or enhancement needs an accepted feature request in element-meta (labelled `X-Accepting-PRs` or
+  `X-Accepting-PoC-PRs`) before any code is written. Link it with `Part of element-hq/element-meta#N`, not `Fixes`.
+  See [Feature requests](https://github.com/element-hq/element-meta/blob/develop/docs/process/feature-requests.md).

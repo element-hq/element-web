@@ -43,6 +43,7 @@ import { _t, AppLocalization } from "./language-helper.js";
 import { setDisplayMediaCallback } from "./displayMediaCallback.js";
 import { setupMacosTitleBar } from "./macos-titlebar.js";
 import { setupMediaAuth } from "./media-auth.js";
+import { setupMediaPermissions } from "./media-permissions.js";
 import { handleWindowClose, revealMainWindow } from "./window-close.js";
 import { applyLegacyDisplayMode, takeLegacyWindowState } from "./legacy-window-state.js";
 import { type RendererRecovery, setupRendererRecovery } from "./renderer-recovery.js";
@@ -242,6 +243,9 @@ app.on("ready", async () => {
 
         callback({
             path: absTarget,
+            // Stop widgets putting Element's own pages in an iframe, where they would run with Element's
+            // permissions, such as using the camera without asking. See media-permissions.ts.
+            headers: { "Content-Security-Policy": "frame-ancestors 'self'" },
         });
     });
 
@@ -301,6 +305,7 @@ app.on("ready", async () => {
 
     global.mainWindow.setContentProtection(store.get("enableContentProtection"));
     if (legacyWindowState) applyLegacyDisplayMode(global.mainWindow, legacyWindowState);
+    setupMediaPermissions(global.mainWindow);
 
     try {
         console.debug("Ensuring storage is ready");

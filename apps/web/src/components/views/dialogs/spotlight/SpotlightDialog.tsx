@@ -537,25 +537,21 @@ const SpotlightDialog: React.FC<IProps> = ({ initialText = "", initialFilter = n
     useEffect(() => {
         userMovedSelection.current = false;
     }, [trimmedQuery, filter]);
+
+    // When the query changes, the results also change.
+    // Focus the first option when this happens.
+    const firstOption = rovingContext.state.nodes[0];
+    const { dispatch: rovingDispatch } = rovingContext;
     useEffect(() => {
-        const timeout = setTimeout(() => {
-            if (userMovedSelection.current) return;
-            const node = rovingContext.state.nodes[0];
-            if (node) {
-                rovingContext.dispatch({
-                    type: RovingStateActionType.SetFocus,
-                    payload: { node },
-                });
-                node?.scrollIntoView?.({
-                    block: "nearest",
-                });
-            }
+        if (userMovedSelection.current || !firstOption) return;
+        rovingDispatch({
+            type: RovingStateActionType.SetFocus,
+            payload: { node: firstOption },
         });
-        return () => clearTimeout(timeout);
-        // we intentionally ignore changes to the rovingContext for the purpose of this hook
-        // we only want to reset the focus whenever the results or filters change
-        // oxlint-disable-next-line react-hooks/exhaustive-deps
-    }, [results, filter]);
+        firstOption.scrollIntoView?.({
+            block: "nearest",
+        });
+    }, [results, filter, firstOption, rovingDispatch]);
 
     const viewRoom = (
         room: {

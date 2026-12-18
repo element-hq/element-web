@@ -1348,6 +1348,7 @@
         "error_connecting": "Integrationshanteraren är offline eller kan inte nå din hemserver.",
         "error_connecting_heading": "Kan inte ansluta till integrationshanteraren",
         "explainer": "Integrationshanterare får konfigurationsdata och kan ändra widgetar, skicka rumsinbjudningar och ställa in behörighetsnivåer å dina vägnar.",
+        "invite_dialog_title": "Bjud in %(userId)s till det här rummet?",
         "manage_title": "Hantera integrationer",
         "toggle_label": "Aktivera integrationshanteraren",
         "use_im": "Använd en integrationshanterare för att hantera bottar, widgets och dekalpaket.",
@@ -1578,6 +1579,7 @@
         "login_with_qr": "Logga in med QR-kod",
         "mjolnir": "Nya sätt att ignorera personer",
         "msc3531_hide_messages_pending_moderation": "Låt moderatorer dölja meddelanden i väntan på moderering.",
+        "multi_select_forward": "Välj och vidarebefordra flera meddelanden samtidigt",
         "new_timeline": "Förbättrad bläddring och navigering i tidslinjen",
         "not_available_on_desktop": "Inte tillgängligt i %(brand)s Desktop ännu.",
         "notification_settings": "Nya aviseringsinställningar",
@@ -2415,6 +2417,9 @@
     "room_summary_card_back_action_label": "Rumsinformation",
     "scalar": {
         "error_create": "Kunde inte skapa widgeten.",
+        "error_invalid_user_id": "Ogiltigt användar-id i begäran",
+        "error_invite_declined": "Inbjudan avslogs.",
+        "error_invite_pending": "En ytterligare inbjudan väntar på att bekräftas.",
         "error_membership": "Du är inte i det här rummet.",
         "error_missing_room_id": "Rums-ID saknas.",
         "error_missing_room_id_request": "Room_id saknas i förfrågan",
@@ -2879,7 +2884,13 @@
             "tokenizer_mode_language": "Språkbaserat",
             "tokenizer_mode_language_description": "Stöd för ett enda språk baserat på språket i användargränssnittet. Fungerar endast med vissa språk (engelska, tyska osv.).",
             "tokenizer_mode_ngram": "N-gram",
-            "tokenizer_mode_ngram_description": "Stöder alla språk, även språk utan tydliga ordgränser. Fungerar med blandade språk."
+            "tokenizer_mode_ngram_description": "Stöder alla språk, även språk utan tydliga ordgränser. Fungerar med blandade språk.",
+            "widget_media_permissions_allow": "Tillåt alltid",
+            "widget_media_permissions_ask": "Fråga alltid",
+            "widget_media_permissions_block": "Tillåt aldrig",
+            "widget_media_permissions_empty": "Du har inte tillåtit eller blockerat några widgetar från att använda din kamera eller mikrofon.",
+            "widget_media_permissions_reset": "Återställ rättigheter",
+            "widget_media_permissions_section": "Behörighet för widget"
         },
         "send_read_receipts": "Skicka läskvitton",
         "send_read_receipts_unsupported": "Din server stöder inte inaktivering av läskvitton.",
@@ -4233,6 +4244,8 @@
             "upgrade_room_active_room": "Uppgradera ditt aktiva rum",
             "upgrade_room_this_room": "Förbättra det här rummet",
             "upload_file": "Ladda upp filer till mediebiblioteket",
+            "use_camera": "Använd kameran",
+            "use_microphone": "Använd din mikrofon",
             "user_directory_search": "Sök i användarkatalogen",
             "vote_in_polls_active_room": "Rösta i omröstningar som dig i ditt aktiva rum",
             "vote_in_polls_this_room": "Rösta i omröstningarna som dig här i rummet"
@@ -4252,6 +4265,10 @@
         "error_need_to_be_logged_in": "Du måste vara inloggad.",
         "error_unable_start_audio_stream_description": "Kunde inte starta ljudströmning.",
         "error_unable_start_audio_stream_title": "Misslyckades att starta livestream",
+        "media_permissions_dialog": {
+            "description": "%(host)s vill:",
+            "remember": "Kom ihåg mitt val för den här webbplatsen"
+        },
         "modal_data_warning": "Informationen nedan delas med %(widgetDomain)s",
         "modal_title_default": "Dialogruta",
         "no_name": "Okänd app",

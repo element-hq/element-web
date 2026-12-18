@@ -410,12 +410,12 @@ describe("ImageBodyViewModel", () => {
                 content: {
                     file: { url: "mxc://server/encrypted-image" },
                     info: {
-                        "w": 320,
-                        "h": 240,
-                        "size": 48_000,
-                        "mimetype": "image/gif",
-                        "thumbnail_info": { mimetype: "image/jpeg" },
-                        "org.matrix.msc4230.is_animated": true,
+                        w: 320,
+                        h: 240,
+                        size: 48_000,
+                        mimetype: "image/gif",
+                        thumbnail_info: { mimetype: "image/jpeg" },
+                        is_animated: true,
                     },
                 },
             }),

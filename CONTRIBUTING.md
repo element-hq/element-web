@@ -5,8 +5,13 @@ Everyone is welcome to contribute code to Element Web, provided that they are wi
 If you're contributing, or thinking about contributing, please come & chat to
 us in our development room, [#element-dev](https://matrix.to/#/#element-dev:matrix.org).
 This is the best place to ask questions about the code, how to work on the project
-or whether a change is likely to be accepted. Enhancement requests won't be
-merged without an issue where it's been decided to add that feature to the product.
+or whether a change is likely to be accepted. A feature or enhancement PR won't be
+merged without an accepted feature request in element-meta: see
+[Adding a new feature or enhancement](#adding-a-new-feature-or-enhancement).
+
+This page has the details for this codebase. The rules that apply to contributions to all Element
+projects, including the AI policy, are in element-meta's
+[CONTRIBUTING.md](https://github.com/element-hq/element-meta/blob/develop/CONTRIBUTING.md).
 
 ## How to contribute
 
@@ -29,6 +34,8 @@ Your PR description needs to include these things:
 - A references to the bug(s) fixed by the change (in GitHub's `Fixes` notation).
   It's the issue's job to describe why a change is necessary: the issue template
   gives detail on what to include. All but trivial PRs require a linked issue.
+  For a feature or enhancement, link the element-meta issue with
+  `Part of element-hq/element-meta#N` instead.
 - A description of what is changing from the user's point of view so it's easy for
   onlookers and reviewers to onboard and context switch. This information is
   also helpful when we come back to look at this in 6 months and ask "why did
@@ -69,12 +76,9 @@ Before making your contribution, please consider the following:
 
 - One product can’t do everything well. Element is focusing on private end-to-end encrypted messaging and voice - this can either be for consumers (e.g. friends and family) or for professional teams and organizations. Public forums and other types of chats without E2EE remain supported but are not the primary use case in case UX compromises need to be made.
 - There are 3 platforms - Web/Desktop, [Android](https://github.com/element-hq/element-x-android) and [iOS](https://github.com/element-hq/element-x-ios). These platforms need to have feature parity and design consistency. For some features, supporting all platforms is a must have, in some cases exceptions can be made to have it on one platform only.
-- To make sure your idea fits both from a design/solution and use case perspective, please open a new issue (or find an existing issue) in [element-meta](https://github.com/element-hq/element-meta/issues) repository describing the use case and how you plan to tackle it. Do not just describe what feature is missing, explain why the users need it with a couple of real life examples from the field.
-    - In case of an existing issue, please comment that you're planning to contribute. If you create a new issue, please specify that in the issue. In such a case we will try to review the issue ASAP and provide you with initial feedback so you can be confident if and at which conditions your contributions will be accepted.
+- Feature requests for all the Element apps are filed in [element-meta](https://github.com/element-hq/element-meta/issues/new?template=enhancement.yml), not in this repository. Wait for the issue to get the `X-Accepting-PRs` or `X-Accepting-PoC-PRs` label before opening a PR, and link it with `Part of element-hq/element-meta#N`.
 
-Once we know that you want to contribute and have confirmed that the new feature is overall aligned with the product direction, the designers of the core team will help you with the designs and any other type of guidance when it comes to the user experience. We will try to unblock you as quickly as we can, but it may not be instant. Having a clear understanding of the use case and the impact of the feature will help us with the prioritization and faster responses.
-
-Only once all of the above is met should you open a PR with your proposed changes.
+See [Feature requests](https://github.com/element-hq/element-meta/blob/develop/docs/process/feature-requests.md) for the whole process.
 
 ### Changelogs
 

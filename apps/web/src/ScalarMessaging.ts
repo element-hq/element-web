@@ -10,7 +10,9 @@ Please see LICENSE files in the repository root for full details.
 // TODO: Generify the name of this and all components within - it's not just for scalar.
 
 /*
-Listens for incoming postMessage requests from the integrations UI URL. The following API is exposed:
+Listens for incoming postMessage requests from the integration manager's iframe, while the integration manager is open.
+Requests from any other frame or origin, or about any other room, are ignored.
+The following API is exposed:
 {
     action: "invite" | "membership_state" | "bot_options" | "set_bot_options" | etc... ,
     room_id: $ROOM_ID,
@@ -287,14 +289,19 @@ import { KnownMembership } from "matrix-js-sdk/src/types";
 import { logger } from "matrix-js-sdk/src/logger";
 
 import { MatrixClientPeg } from "./MatrixClientPeg";
+import Modal from "./Modal";
+import { IntegrationManagerInviteDialog } from "./components/views/dialogs/IntegrationManagerInviteDialog";
 import dis from "./dispatcher/dispatcher";
 import WidgetUtils from "./utils/WidgetUtils";
 import { _t } from "./languageHandler";
 import { IntegrationManagers } from "./integrations/IntegrationManagers";
+import { Kind } from "./integrations/IntegrationManagerInstance";
 import { WidgetType } from "./widgets/WidgetType";
 import { objectClone } from "./utils/objects";
 import { EffectiveMembership, getEffectiveMembership } from "./utils/membership";
 import { SDKContextClass } from "./contexts/SDKContextClass";
+import { inviteSharesHistory } from "./utils/room/inviteSharesHistory";
+import { isValidUserId } from "./UserAddress";
 
 enum Action {
     CloseScalar = "close_scalar",
@@ -338,7 +345,22 @@ function sendError(event: MessageEvent, msg: string, nestedError?: Error): void 
     event.source.postMessage(data, event.origin);
 }
 
-function inviteUser(event: MessageEvent, roomId: string, userId: string): void {
+/**
+ * Checks that the user ID in a request is a well-formed Matrix user ID, replying with an error if it is not.
+ * The integration manager may be hostile, so this stops it from showing the user a misleading ID, such as one
+ * with bidirectional override characters.
+ */
+function checkUserId(event: MessageEvent, userId: unknown): userId is string {
+    if (isValidUserId(userId)) return true;
+    sendError(event, _t("scalar|error_invalid_user_id"));
+    return false;
+}
+
+// Whether the user is being asked to confirm an invite, during which further invites are refused
+let invitePending = false;
+
+async function inviteUser(event: MessageEvent, roomId: string, userId: string): Promise<void> {
+    if (!checkUserId(event, userId)) return;
     logger.log(`Received request to invite ${userId} into room ${roomId}`);
     const client = MatrixClientPeg.get();
     if (!client) {
@@ -346,30 +368,65 @@ function inviteUser(event: MessageEvent, roomId: string, userId: string): void {
         return;
     }
     const room = client.getRoom(roomId);
-    if (room) {
-        // if they are already invited or joined we can resolve immediately.
-        const member = room.getMember(userId);
-        if (
-            member &&
-            ([KnownMembership.Join, KnownMembership.Invite] as Array<string | undefined>).includes(member.membership)
-        ) {
-            sendResponse(event, {
-                success: true,
-            });
-            return;
-        }
+    if (!room) {
+        sendError(event, _t("scalar|error_room_unknown"));
+        return;
     }
 
-    client.invite(roomId, userId).then(
-        function () {
-            sendResponse(event, {
-                success: true,
-            });
-        },
-        function (err) {
-            sendError(event, _t("widget|error_need_invite_permission"), err);
-        },
-    );
+    // if they are already invited or joined we can resolve immediately.
+    const member = room.getMember(userId);
+    if (
+        member &&
+        ([KnownMembership.Join, KnownMembership.Invite] as Array<string | undefined>).includes(member.membership)
+    ) {
+        sendResponse(event, {
+            success: true,
+        });
+        return;
+    }
+
+    // Inviting can share the room's encrypted history with the invitee, and the integration manager may not be one
+    // the user chose, so the user confirms every invite. Only one is asked about at a time, so that a manager
+    // cannot bury the user in prompts.
+    if (invitePending) {
+        sendError(event, _t("scalar|error_invite_pending"));
+        return;
+    }
+    invitePending = true;
+    let confirmed = false;
+    let invited: Promise<unknown> | undefined;
+    try {
+        while (!confirmed) {
+            const { finished } = Modal.createDialog(IntegrationManagerInviteDialog, { client, room, userId });
+            const [answer, warnedSharesHistory] = await finished;
+            if (!answer) break;
+
+            // The homeserver can change the room's history visibility while the dialog is open, and the SDK decides
+            // whether to share history as `invite()` starts. So check, with no await before `invite()`, that the user
+            // was warned if history will be shared, and otherwise ask again, now with the warning.
+            if (!warnedSharesHistory && inviteSharesHistory(client.getRoom(roomId))) {
+                logger.warn(`History of ${roomId} became shared while confirming an invite; asking again`);
+                continue;
+            }
+            confirmed = true;
+            invited = client.invite(roomId, userId);
+        }
+    } finally {
+        invitePending = false;
+    }
+    if (!confirmed) {
+        sendError(event, _t("scalar|error_invite_declined"));
+        return;
+    }
+
+    try {
+        await invited;
+        sendResponse(event, {
+            success: true,
+        });
+    } catch (err) {
+        sendError(event, _t("widget|error_need_invite_permission"), err as Error);
+    }
 }
 
 function kickUser(event: MessageEvent, roomId: string, userId: string): void {
@@ -402,6 +459,23 @@ function kickUser(event: MessageEvent, roomId: string, userId: string): void {
         .catch((err) => {
             sendError(event, _t("widget|error_need_kick_permission"), err);
         });
+}
+
+/**
+ * Whether a request comes from the integration manager set in this app's config.
+ *
+ * Only that manager is one the deployment chose. The homeserver can make the user's client use any other manager, by
+ * way of the user's account data or its well-known file.
+ */
+function isFromConfiguredManager(event: MessageEvent): boolean {
+    const configured = IntegrationManagers.sharedInstance()
+        .getOrderedManagers()
+        .find((manager) => manager.kind === Kind.Config);
+    try {
+        return !!configured && new URL(configured.uiUrl).origin === event.origin;
+    } catch {
+        return false;
+    }
 }
 
 function setWidget(event: MessageEvent, roomId: string | null): void {
@@ -447,6 +521,15 @@ function setWidget(event: MessageEvent, roomId: string | null): void {
 
     // convert the widget type to a known widget type
     widgetType = WidgetType.fromString(widgetType);
+
+    // A widget the user adds using the integration manager this app is configured with is one they chose to add, so
+    // they need not be asked whether to load it. Widgets added by any other manager are asked about.
+    if (widgetUrl !== null && isFromConfiguredManager(event) && (userWidget || roomId)) {
+        SDKContextClass.instance.widgetPermissionStore.markCreatedLocally(
+            { id: widgetId, type: widgetType.preferred, url: widgetUrl, data: widgetData },
+            userWidget ? undefined : roomId!,
+        );
+    }
 
     if (userWidget) {
         WidgetUtils.setUserWidget(client, widgetId, widgetType, widgetUrl, widgetName, widgetData)
@@ -842,29 +925,16 @@ async function readEvents(
 }
 
 const onMessage = function (event: MessageEvent): void {
-    // Check that the integrations UI URL starts with the origin of the event
-    // This means the URL could contain a path (like /develop) and still be used
-    // to validate event origins, which do not specify paths.
-    // (See https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage)
-    let configUrl: URL | undefined;
-    try {
-        if (!openManagerUrl) openManagerUrl = IntegrationManagers.sharedInstance().getPrimaryManager()?.uiUrl;
-        configUrl = new URL(openManagerUrl!);
-    } catch {
-        // No integrations UI URL, ignore silently.
-        return;
-    }
-    let eventOriginUrl: URL;
-    try {
-        eventOriginUrl = new URL(event.origin);
-    } catch {
-        return;
-    }
+    // Only the integration manager's own iframe may make requests. Checking its origin alone is not enough: any
+    // other frame from the same origin, such as a widget or a frame nested in one, would also pass.
+    const manager = openManager;
     // TODO -- Scalar postMessage API should be namespaced with event.data.api field
     // Fix following "if" statement to respond only to specific API messages.
     if (
-        configUrl.origin !== eventOriginUrl.origin ||
-        !event.data.action ||
+        !manager ||
+        event.source !== manager.window ||
+        event.origin !== manager.origin ||
+        !event.data?.action ||
         event.data.api // Ignore messages with specific API set
     ) {
         // don't log this - debugging APIs and browser add-ons like to spam
@@ -898,7 +968,8 @@ const onMessage = function (event: MessageEvent): void {
         }
     }
 
-    if (roomId !== SDKContextClass.instance.roomViewStore.getRoomId()) {
+    // The integration manager may only act on the room it was opened for
+    if (roomId !== manager.roomId) {
         sendError(event, _t("scalar|error_room_not_visible", { roomId: roomId }));
         return;
     }
@@ -945,7 +1016,7 @@ const onMessage = function (event: MessageEvent): void {
             getMembershipState(event, roomId, userId);
             break;
         case Action.invite:
-            inviteUser(event, roomId, userId);
+            void inviteUser(event, roomId, userId);
             break;
         case Action.Kick:
             kickUser(event, roomId, userId);
@@ -965,24 +1036,41 @@ const onMessage = function (event: MessageEvent): void {
     }
 };
 
-let listenerCount = 0;
-let openManagerUrl: string | undefined;
-
-export function startListening(): void {
-    if (listenerCount === 0) {
-        window.addEventListener("message", onMessage, false);
-    }
-    listenerCount += 1;
+/**
+ * The integration manager iframe which may make requests, and what it was opened for.
+ */
+export interface IntegrationManagerFrame {
+    /**
+     * The window of the integration manager's iframe.
+     */
+    window: Window;
+    /**
+     * The origin of the URL the integration manager was loaded from.
+     */
+    origin: string;
+    /**
+     * The room the integration manager was opened for.
+     */
+    roomId: string;
 }
 
-export function stopListening(): void {
-    listenerCount -= 1;
-    if (listenerCount === 0) {
-        window.removeEventListener("message", onMessage);
+let openManager: IntegrationManagerFrame | undefined;
+
+/**
+ * Starts handling requests from an integration manager's iframe, in place of any other.
+ */
+export function startListening(manager: IntegrationManagerFrame): void {
+    if (!openManager) {
+        window.addEventListener("message", onMessage, false);
     }
-    if (listenerCount < 0) {
-        // Make an error so we get a stack trace
-        const e = new Error("ScalarMessaging: mismatched startListening / stopListening detected. Negative count");
-        logger.error(e);
-    }
+    openManager = manager;
+}
+
+/**
+ * Stops handling requests from an integration manager's iframe. Does nothing if another took its place since.
+ */
+export function stopListening(managerWindow: Window): void {
+    if (openManager?.window !== managerWindow) return;
+    window.removeEventListener("message", onMessage, false);
+    openManager = undefined;
 }

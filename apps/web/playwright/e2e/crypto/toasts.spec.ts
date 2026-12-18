@@ -232,10 +232,10 @@ test.describe("'Set up recovery' toast", () => {
 
         // When we click the dialog background
         await page.getByTestId("dialog-background").click({ position: { x: 10, y: 10 } });
-        await page.waitForTimeout(500);
 
-        // Then the dialog is still shown
-        await expect(dialog.getByText("Save your recovery key somewhere safe")).toBeVisible();
+        // Then the dialog is still there, and we can move on to its next step
+        await dialog.getByRole("button", { name: "Continue" }).click();
+        await expect(dialog.getByText("Enter your recovery key to confirm")).toBeVisible();
 
         // And the Cancel button still closes it
         await dialog.getByRole("button", { name: "Cancel" }).click();
