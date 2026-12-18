@@ -157,6 +157,12 @@ export function TextualBodyFactory(props: Readonly<IBodyProps>): JSX.Element {
                 collapse,
                 mxEvent: props.mxEvent,
                 moduleUrlPreviewApi: ModuleApi.instance.urlPreviews,
+                // Closing a preview hides just that one, and the choice sticks across reloads.
+                onHidePreview: (link) => {
+                    void urlPreviewVm.onHideClick(link).catch((error) => {
+                        logger.warn("UrlPreviewViewModel failed to hide preview", error);
+                    });
+                },
             }),
     );
 

@@ -55,15 +55,19 @@ const buttonLabels = (entries: MediaPreviewGroupEntry[]): string[][] =>
 
 describe("UrlPreviewMediaGroupViewModel", () => {
     let api: UrlPreviewApi;
+    let onHidePreview: (link: string) => void;
 
     const createVm = (
         previews: UrlPreview[],
         collapse?: ConstructorParameters<typeof UrlPreviewMediaGroupViewModel>[0]["collapse"],
     ): UrlPreviewMediaGroupViewModel =>
-        tearDownAfterTest(new UrlPreviewMediaGroupViewModel({ previews, collapse, moduleUrlPreviewApi: api }));
+        tearDownAfterTest(
+            new UrlPreviewMediaGroupViewModel({ previews, collapse, moduleUrlPreviewApi: api, onHidePreview }),
+        );
 
     beforeEach(() => {
         api = new UrlPreviewApi();
+        onHidePreview = vi.fn();
     });
 
     afterEach(() => {
@@ -77,17 +81,40 @@ describe("UrlPreviewMediaGroupViewModel", () => {
             expect.objectContaining({
                 id: TEXT_PREVIEW.link,
                 type: "text",
+                layout: "side",
                 header: "Text page",
                 headerUrl: TEXT_PREVIEW.link,
                 body: "A page without an image",
+                footer: "example.org",
+                // The link icon stands in for the missing image.
+                icon: expect.anything(),
             }),
         ]);
     });
 
-    it.each([undefined, "", "   "])("falls back to the site name when the description is %j", (description) => {
+    it.each([undefined, "", "   "])("leaves the body empty when the description is %j", (description) => {
         const vm = createVm([{ ...TEXT_PREVIEW, description }]);
 
-        expect(vm.getSnapshot().entries[0].body).toBe("example.org");
+        expect(vm.getSnapshot().entries[0].body).toBe("");
+    });
+
+    it("shows the link's host without www as the footer", () => {
+        const vm = createVm([{ ...TEXT_PREVIEW, link: "https://www.GitHub.com/element-hq" }]);
+
+        expect(vm.getSnapshot().entries[0].footer).toBe("github.com");
+    });
+
+    it("shows the site logo when there is no image", () => {
+        const vm = createVm([{ ...TEXT_PREVIEW, siteIcon: "https://example.org/logo.png" }]);
+
+        expect(vm.getSnapshot().entries[0]).toEqual(
+            expect.objectContaining({
+                type: "image",
+                image: "https://example.org/logo.png",
+                imageAlt: "example.org",
+                imageSize: "logo",
+            }),
+        );
     });
 
     it("shows the thumbnail and opens the full image in the lightbox", () => {
@@ -100,6 +127,7 @@ describe("UrlPreviewMediaGroupViewModel", () => {
                 type: "image",
                 image: "https://example.org/thumb.png",
                 imageAlt: "Image page",
+                imageSize: "thumbnail",
             }),
         );
         if (entry.type !== "image") throw new Error("Expected an image entry");
@@ -127,13 +155,12 @@ describe("UrlPreviewMediaGroupViewModel", () => {
         expect(vm.getSnapshot().entries[0]).toEqual(expect.objectContaining({ image: "https://example.org/full.png" }));
     });
 
-    it("opens the previewed link in a new tab", () => {
-        const open = vi.spyOn(window, "open").mockReturnValue(null);
+    it("hides a preview when it is closed", () => {
         const vm = createVm([TEXT_PREVIEW]);
 
-        vm.getSnapshot().entries[0].buttons![0].onClick();
+        vm.getSnapshot().entries[0].onDismiss!();
 
-        expect(open).toHaveBeenCalledWith(TEXT_PREVIEW.link, "_blank", "noreferrer");
+        expect(onHidePreview).toHaveBeenCalledWith(TEXT_PREVIEW.link);
     });
 
     it("exposes the collapse settings", () => {
@@ -152,10 +179,10 @@ describe("UrlPreviewMediaGroupViewModel", () => {
 
         const vm = createVm([TEXT_PREVIEW]);
 
-        expect(buttonLabels(vm.getSnapshot().entries)).toEqual([["Open link"]]);
+        expect(buttonLabels(vm.getSnapshot().entries)).toEqual([[]]);
     });
 
-    it("appends module buttons after the built-in button", async () => {
+    it("adds module buttons to the previews they are for", async () => {
         const moduleButton = mkButton("Module button");
         api.registerPreviewExtensionsHandler("test", async (preview) =>
             preview.link === IMAGE_PREVIEW.link ? { buttons: [moduleButton] } : null,
@@ -163,10 +190,8 @@ describe("UrlPreviewMediaGroupViewModel", () => {
 
         const vm = createVm([TEXT_PREVIEW, IMAGE_PREVIEW]);
 
-        await vi.waitFor(() =>
-            expect(buttonLabels(vm.getSnapshot().entries)).toEqual([["Open link"], ["Open link", "Module button"]]),
-        );
-        expect(vm.getSnapshot().entries[1].buttons![1]).toEqual({ ...moduleButton, id: "test:0" });
+        await vi.waitFor(() => expect(buttonLabels(vm.getSnapshot().entries)).toEqual([[], ["Module button"]]));
+        expect(vm.getSnapshot().entries[1].buttons![0]).toEqual({ ...moduleButton, id: "test:0" });
     });
 
     it("passes the event to the module API", async () => {
@@ -179,6 +204,7 @@ describe("UrlPreviewMediaGroupViewModel", () => {
                 previews: [TEXT_PREVIEW],
                 mxEvent: firstEvent,
                 moduleUrlPreviewApi: api,
+                onHidePreview,
             }),
         );
         expect(getExtensions).toHaveBeenLastCalledWith(TEXT_PREVIEW, firstEvent);
@@ -213,19 +239,23 @@ describe("UrlPreviewMediaGroupViewModel", () => {
 
         // The newer request finishes first, then the stale one.
         pending[1]({ buttons: [mkButton("New")] });
-        await vi.waitFor(() => expect(buttonLabels(vm.getSnapshot().entries)).toEqual([["Open link", "New"]]));
+        await vi.waitFor(() => expect(buttonLabels(vm.getSnapshot().entries)).toEqual([["New"]]));
         pending[0]({ buttons: [mkButton("Stale")] });
         await new Promise((resolve) => setTimeout(resolve));
 
         expect(vm.getSnapshot().entries).toHaveLength(1);
         expect(vm.getSnapshot().entries[0].id).toBe(IMAGE_PREVIEW.link);
-        expect(buttonLabels(vm.getSnapshot().entries)).toEqual([["Open link", "New"]]);
+        expect(buttonLabels(vm.getSnapshot().entries)).toEqual([["New"]]);
     });
 
     it("does not update after being disposed", async () => {
         let resolve!: (extensions: UrlPreviewExtensions) => void;
         api.registerPreviewExtensionsHandler("test", () => new Promise((r) => (resolve = r)));
-        const vm = new UrlPreviewMediaGroupViewModel({ previews: [TEXT_PREVIEW], moduleUrlPreviewApi: api });
+        const vm = new UrlPreviewMediaGroupViewModel({
+            previews: [TEXT_PREVIEW],
+            moduleUrlPreviewApi: api,
+            onHidePreview,
+        });
         const before = vm.getSnapshot();
         await vi.waitFor(() => expect(resolve).toBeDefined());
 
