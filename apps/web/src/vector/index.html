@@ -31,14 +31,11 @@
         form-action 'self';
         manifest-src 'self';
     ">
-    <% for (var i=0; i < htmlWebpackPlugin.files.css.length; i++) {
+    <%
+    // Not the themes' stylesheets, which theme.ts adds to the page when the theme is first used
+    for (var i=0; i < htmlWebpackPlugin.files.css.length; i++) {
         var file = htmlWebpackPlugin.files.css[i];
-        var match = file.match(/^bundles\/.*?\/theme-(.*)\.css$/);
-        if (match) {
-            var title = match[1].charAt(0).toUpperCase() + match[1].slice(1);
-        %>
-           <link rel="stylesheet" disabled="disabled" data-mx-theme="<%= title %>" title="<%= title %>" href="<%= file %>">
-        <% } else { %>
+        if (!/^bundles\/.*?\/theme-.*\.css$/.test(file)) { %>
            <link rel="stylesheet" href="<%= file %>">
         <% }
     } %>
