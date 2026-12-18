@@ -118,6 +118,9 @@ describe("<ActivateOfflineDevicePanelBody />", () => {
 
     it("displays success screen after activating the device", async () => {
         const client = createTestClient();
+        client.getCrypto()!.isDehydrationSupported = vi.fn().mockResolvedValue(true);
+        client.getCrypto()!.startDehydration = vi.fn().mockResolvedValue(undefined);
+
         const component = renderComponent(client);
         const user = userEvent.setup();
         const input = component.getByTitle("Enter recovery key");
@@ -132,6 +135,7 @@ describe("<ActivateOfflineDevicePanelBody />", () => {
         );
 
         expect(component.getByRole("button", { name: "Done" })).toBeVisible();
+        expect(client.getCrypto()!.startDehydration).toHaveBeenCalledWith({ createNewKey: true, rehydrate: false });
     });
 
     it("opens an error dialog if activating the device fails", async () => {
