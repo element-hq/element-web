@@ -31,6 +31,12 @@ Please see LICENSE files in the repository root for full details.
     margin-right: var(--cpd-space-2x);
     border: 2px solid $location-live-color;
     border-radius: 50%;
+
+    /* Compound sizes the photo to the whole avatar, so fit it inside the ring */
+    > img {
+        inline-size: 100%;
+        block-size: 100%;
+    }
 }
 
 .mx_BeaconListItem_info {

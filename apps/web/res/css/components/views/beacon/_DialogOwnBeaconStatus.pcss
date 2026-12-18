@@ -40,6 +40,12 @@ Please see LICENSE files in the repository root for full details.
     border: 2px solid $location-live-color;
     border-radius: 50%;
     margin: var(--cpd-space-2x) 0 var(--cpd-space-2x) 0;
+
+    /* Compound sizes the photo to the whole avatar, so fit it inside the ring */
+    > img {
+        inline-size: 100%;
+        block-size: 100%;
+    }
 }
 
 .mx_DialogOwnBeaconStatus_status {
