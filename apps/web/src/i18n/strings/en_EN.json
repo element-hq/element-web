@@ -986,12 +986,6 @@
             "heading": "One of the following may be compromised:",
             "title": "Your messages are not secure"
         },
-        "new_recovery_method_detected": {
-            "description_1": "A new Security Phrase and key for Secure Messages have been detected.",
-            "description_2": "This device is encrypting history using the new recovery method.",
-            "title": "New Recovery Method",
-            "warning": "If you didn't set the new recovery method, an attacker may be trying to access your account. Change your account password and set a new recovery method immediately in Settings."
-        },
         "pinned_identity_changed": "%(displayName)s's (<b>%(userId)s</b>) digital identity was reset. <a>Learn more</a>",
         "pinned_identity_changed_no_displayname": "<b>%(userId)s</b>'s digital identity was reset. <a>Learn more</a>",
         "recovery_key_description": "Your chats are automatically backed up with end-to-end encryption. To restore this backup and retain your digital identity when you lose access to all your devices, you will need your recovery key.",
@@ -1002,7 +996,6 @@
             "warning": "If you didn't remove the recovery method, an attacker may be trying to access your account. Change your account password and set a new recovery method immediately in Settings."
         },
         "set_up_recovery": "Back up your chats",
-        "set_up_toast_title": "Set up Secure Backup",
         "turn_on_key_storage": "Turn on key storage",
         "turn_on_key_storage_description": "This will allow you to view your chat history on any new devices and is required for backup of chats and digital identity.",
         "unable_to_setup_keys_error": "Unable to set up keys",
@@ -2695,34 +2688,6 @@
             "default_label": "Allow users to invite you to rooms"
         },
         "jump_to_bottom_on_send": "Jump to the bottom of the timeline when you send a message",
-        "key_backup": {
-            "setup_secure_backup": {
-                "backup_setup_success_description": "Your keys are now being backed up from this device.",
-                "backup_setup_success_title": "Secure Backup successful",
-                "cancel_warning": "If you cancel now, you may lose encrypted messages & data if you lose access to your logins.",
-                "confirm_security_phrase": "Confirm your Security Phrase",
-                "description": "Safeguard against losing access to encrypted messages & data by backing up encryption keys on your server.",
-                "download_or_copy": "%(downloadButton)s or %(copyButton)s",
-                "enter_phrase_description": "Enter a Security Phrase only you know, as it's used to safeguard your data. To be secure, you shouldn't re-use your account password.",
-                "enter_phrase_title": "Enter a Security Phrase",
-                "enter_phrase_to_confirm": "Enter your Security Phrase a second time to confirm it.",
-                "generate_security_key_description": "We'll generate a Recovery Key for you to store somewhere safe, like a password manager or a safe.",
-                "generate_security_key_title": "Generate a Recovery Key",
-                "pass_phrase_match_failed": "That doesn't match.",
-                "pass_phrase_match_success": "That matches!",
-                "phrase_strong_enough": "Great! This Security Phrase looks strong enough.",
-                "secret_storage_query_failure": "Unable to check key storage status",
-                "security_key_safety_reminder": "Store your Recovery Key somewhere safe, like a password manager or a safe, as it's used to safeguard your encrypted data.",
-                "set_phrase_again": "Go back to set it again.",
-                "settings_reminder": "You can also set up Secure Backup & manage your keys in Settings.",
-                "title_confirm_phrase": "Confirm Security Phrase",
-                "title_save_key": "Save your Recovery Key",
-                "title_set_phrase": "Set a Security Phrase",
-                "unable_to_setup": "Unable to set up key storage",
-                "use_different_passphrase": "Use a different passphrase?",
-                "use_phrase_only_you_know": "Use a secret phrase only you know, and optionally save a Recovery Key to use for backup."
-            }
-        },
         "key_export_import": {
             "confirm_passphrase": "Confirm passphrase",
             "enter_passphrase": "Enter passphrase",

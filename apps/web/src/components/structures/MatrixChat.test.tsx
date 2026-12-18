@@ -94,11 +94,6 @@ vi.mock("../../customisations/helpers/UIComponents", async (importOriginal) => {
 vi.mock("../../settings/watchers/ThemeWatcher");
 vi.mock("../../theme");
 
-vi.mock("../../async-components/views/dialogs/security/NewRecoveryMethodDialog", () => ({
-    __test: true,
-    __esModule: true,
-    default: () => <span>mocked dialog</span>,
-}));
 vi.mock("../../async-components/views/dialogs/security/RecoveryMethodRemovedDialog", () => ({
     __test: true,
     __esModule: true,
@@ -2130,7 +2125,7 @@ describe("<MatrixChat />", () => {
     });
 
     describe("when key backup failed", () => {
-        it("should show the new recovery method dialog", async () => {
+        it("should not show a dialog when a new backup is in place", async () => {
             const spy = vi.spyOn(Modal, "createDialog");
             vi.spyOn(mockClient.getCrypto()!, "getActiveSessionBackupVersion").mockResolvedValue("version");
 
@@ -2140,13 +2135,9 @@ describe("<MatrixChat />", () => {
             });
             await flushPromises();
             mockClient.emit(CryptoEvent.KeyBackupFailed, "error code");
-            await waitFor(() =>
-                expect(spy).toHaveBeenCalledWith(
-                    expect.objectContaining({
-                        _payload: expect.objectContaining({ _result: expect.objectContaining({ __test: true }) }),
-                    }),
-                ),
-            );
+            await flushPromises();
+
+            expect(spy).not.toHaveBeenCalled();
         });
 
         it("should show the recovery method removed dialog", async () => {
