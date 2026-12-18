@@ -125,6 +125,8 @@ See [`docs/playwright.md`](./docs/playwright.md) for how to run the end-to-end t
 1. **Pull requests must only be filed against the `develop` branch.**
 2. Try to keep your pull requests concise. Split them up if necessary.
 3. Ensure that you provide a description that explains the fix/feature and its intent.
+4. If the change is user-facing, add a version plan for the release notes. See
+   [Release notes](./CONTRIBUTING.md#release-notes).
 
 ## Adding new code
 

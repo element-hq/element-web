@@ -42,6 +42,7 @@ export default {
             ],
         },
         "packages/module-api": {},
+        "packages/release-tools": {},
         "apps/web": {
             entry: [
                 "src/workers/*.worker.ts!",
