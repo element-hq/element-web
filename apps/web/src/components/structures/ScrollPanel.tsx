@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
-import React, { createRef, type CSSProperties, type ReactNode } from "react";
+import React, { createRef, type CSSProperties, type HTMLAttributes, type ReactNode } from "react";
 import { logger } from "matrix-js-sdk/src/logger";
 import { AutoHideScrollbar } from "@element-hq/web-shared-components";
 
@@ -93,6 +93,12 @@ interface IProps {
     /* onScroll: a callback which is called whenever any scroll happens.
      */
     onScroll?(event: Event): void;
+
+    /**
+     * Extra attributes for the list of items, such as a role and a key handler while the timeline is selecting
+     * messages. They override the list's own attributes.
+     */
+    extraAttributes?: HTMLAttributes<HTMLOListElement>;
 }
 
 /* This component implements an intelligent scrolling list.
@@ -946,7 +952,12 @@ export default class ScrollPanel extends React.Component<IProps> {
             >
                 {this.props.fixedChildren}
                 <div className="mx_RoomView_messageListWrapper">
-                    <ol ref={this.itemlist} className="mx_RoomView_MessageList" aria-live="polite">
+                    <ol
+                        ref={this.itemlist}
+                        className="mx_RoomView_MessageList"
+                        aria-live="polite"
+                        {...this.props.extraAttributes}
+                    >
                         {this.props.children}
                     </ol>
                 </div>

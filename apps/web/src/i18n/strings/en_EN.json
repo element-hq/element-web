@@ -3572,6 +3572,11 @@
             "updated_rule_servers": "%(senderName)s updated the rule banning servers matching %(glob)s for %(reason)s",
             "updated_rule_users": "%(senderName)s updated the rule banning users matching %(glob)s for %(reason)s"
         },
+        "multi_select": {
+            "list_labels": {
+                "forward": "Select messages to forward"
+            }
+        },
         "no_permission_messages_before_invite": "You don't have permission to view messages from before you were invited.",
         "no_permission_messages_before_join": "You don't have permission to view messages from before you joined.",
         "pending_moderation": "Message pending moderation",

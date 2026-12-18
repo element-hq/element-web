@@ -28,6 +28,7 @@ import defaultDispatcher from "../../dispatcher/dispatcher";
 import type LegacyCallEventGrouper from "./LegacyCallEventGrouper";
 import WhoIsTypingTile from "../views/rooms/WhoIsTypingTile";
 import ScrollPanel, { type IScrollState } from "./ScrollPanel";
+import { MultiSelectKeyboardNavigation } from "./MultiSelectKeyboardNavigation";
 import ErrorBoundary from "../views/elements/ErrorBoundary";
 import Spinner from "../views/elements/Spinner";
 import { type RoomPermalinkCreator } from "../../utils/permalinks/Permalinks";
@@ -943,8 +944,8 @@ export default class MessagePanel extends React.Component<IProps, IState> {
     }
 
     public render(): React.ReactNode {
-        let topSpinner;
-        let bottomSpinner;
+        let topSpinner: JSX.Element | undefined;
+        let bottomSpinner: JSX.Element | undefined;
         if (this.props.backPaginating) {
             topSpinner = (
                 <li key="_topSpinner">
@@ -962,7 +963,7 @@ export default class MessagePanel extends React.Component<IProps, IState> {
 
         const style = this.props.hidden ? { display: "none" } : {};
 
-        let whoIsTyping;
+        let whoIsTyping: JSX.Element | undefined;
         if (
             this.props.room &&
             this.state.showTypingNotifications &&
@@ -991,21 +992,26 @@ export default class MessagePanel extends React.Component<IProps, IState> {
 
         return (
             <ErrorBoundary>
-                <ScrollPanel
-                    ref={this.scrollPanel}
-                    className={classes}
-                    onScroll={this.props.onScroll}
-                    onFillRequest={this.props.onFillRequest}
-                    onUnfillRequest={this.props.onUnfillRequest}
-                    style={style}
-                    stickyBottom={this.props.stickyBottom}
-                    fixedChildren={ircResizer}
-                >
-                    {topSpinner}
-                    {this.getEventTiles()}
-                    {whoIsTyping}
-                    {bottomSpinner}
-                </ScrollPanel>
+                <MultiSelectKeyboardNavigation events={this.props.events}>
+                    {(extraAttributes) => (
+                        <ScrollPanel
+                            ref={this.scrollPanel}
+                            className={classes}
+                            onScroll={this.props.onScroll}
+                            onFillRequest={this.props.onFillRequest}
+                            onUnfillRequest={this.props.onUnfillRequest}
+                            style={style}
+                            stickyBottom={this.props.stickyBottom}
+                            fixedChildren={ircResizer}
+                            extraAttributes={extraAttributes}
+                        >
+                            {topSpinner}
+                            {this.getEventTiles()}
+                            {whoIsTyping}
+                            {bottomSpinner}
+                        </ScrollPanel>
+                    )}
+                </MultiSelectKeyboardNavigation>
             </ErrorBoundary>
         );
     }

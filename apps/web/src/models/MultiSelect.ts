@@ -141,6 +141,11 @@ export class MultiSelect extends TypedEventEmitter<MultiSelectEvent, MultiSelect
         return this.options?.action ?? null;
     }
 
+    /** The ID of the event the selection started from, or undefined when not selecting. */
+    public get initialEventId(): string | undefined {
+        return this.options?.initialEvent.getId();
+    }
+
     /** How many events are selected. */
     public get count(): number {
         return this.selection.size;

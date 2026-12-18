@@ -9,7 +9,7 @@ import React, { createRef } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 
-import { fireEvent, render, screen } from "@test-utils";
+import { act, fireEvent, render, screen } from "@test-utils";
 import type { EventLayout } from "../../EventPresentation";
 import {
     EventTileView,
@@ -20,6 +20,7 @@ import {
 } from "./index";
 import styles from "./EventTileView.module.css";
 import { MockViewModel } from "../../../../core/viewmodel";
+import { RovingTabIndexProvider } from "../../../../core/roving";
 import { ReactionsRowView, type ReactionsRowViewSnapshot } from "../reactions/ReactionsRow";
 import reactionStyles from "../reactions/ReactionsRow/ReactionsRow.module.css";
 
@@ -845,6 +846,119 @@ describe("EventTileView selection", () => {
         fireEvent.click(container.firstElementChild!);
 
         expect(onToggleSelection).not.toHaveBeenCalled();
+    });
+
+    it("isn't an option while the timeline isn't selecting", () => {
+        render(<EventTileView {...createProps()} />);
+        const tile = screen.getByTestId("event-tile");
+
+        expect(tile).not.toHaveAttribute("role");
+        expect(tile).not.toHaveAttribute("aria-selected");
+    });
+
+    it("is an option that tells assistive technology whether it is selected", () => {
+        const { rerender } = render(<EventTileView {...selecting({ selected: false })} />);
+        const tile = screen.getByRole("option");
+        expect(tile).toHaveAttribute("aria-selected", "false");
+        expect(tile).not.toHaveAttribute("aria-disabled");
+
+        rerender(<EventTileView {...selecting({ selected: true })} />);
+        expect(tile).toHaveAttribute("aria-selected", "true");
+    });
+
+    it("is a disabled option when its message can't be selected", () => {
+        render(<EventTileView {...selecting({ selectable: false })} />);
+
+        expect(screen.getByRole("option")).toHaveAttribute("aria-disabled", "true");
+    });
+
+    it("is named by its label, as browsers leave its inert content out of the name", () => {
+        const props = selecting({ label: "Alice: Hello" });
+        render(<EventTileView {...props} slots={{ ...props.slots, sender: <span>Alice</span> }} />);
+
+        expect(screen.getByRole("option")).toHaveAccessibleName("Alice: Hello");
+    });
+
+    it("keeps passing its root element to the application's ref", () => {
+        const ref = createRef<HTMLElement>();
+        const notSelecting = selecting();
+        const { rerender } = render(
+            <EventTileView
+                {...notSelecting}
+                root={{ ...notSelecting.root, selection: undefined }}
+                refs={{ root: ref }}
+            />,
+        );
+        const tile = screen.getByTestId("event-tile");
+        expect(ref.current).toBe(tile);
+
+        rerender(<EventTileView {...selecting()} refs={{ root: ref }} />);
+        expect(ref.current).toBe(tile);
+    });
+
+    describe("in a roving group", () => {
+        /** Two tiles, "a" and "b", in a roving group like the timeline's. */
+        const tiles = (isSelecting: boolean): React.JSX.Element => (
+            <RovingTabIndexProvider handleUpDown>
+                {({ onKeyDownHandler }) => (
+                    <ul onKeyDown={onKeyDownHandler}>
+                        {["a", "b"].map((id) => {
+                            const props = selecting();
+                            const selection = isSelecting ? props.root.selection : undefined;
+                            return (
+                                <EventTileView
+                                    key={id}
+                                    {...props}
+                                    root={{ ...props.root, id, eventId: id, selection }}
+                                />
+                            );
+                        })}
+                    </ul>
+                )}
+            </RovingTabIndexProvider>
+        );
+        const tile = (id: string): HTMLElement =>
+            screen.getAllByTestId("event-tile").find((el) => el.dataset.eventId === id)!;
+
+        it("makes the messages one stop in the Tab order while selecting", () => {
+            render(tiles(true));
+
+            expect(tile("a")).toHaveAttribute("tabindex", "0");
+            expect(tile("b")).toHaveAttribute("tabindex", "-1");
+        });
+
+        it("makes a focused message the Tab stop", () => {
+            render(tiles(true));
+
+            act(() => tile("b").focus());
+
+            expect(tile("a")).toHaveAttribute("tabindex", "-1");
+            expect(tile("b")).toHaveAttribute("tabindex", "0");
+        });
+
+        it("moves focus between messages with the arrow keys", () => {
+            render(tiles(true));
+            act(() => tile("a").focus());
+
+            fireEvent.keyDown(tile("a"), { key: "ArrowDown" });
+
+            expect(tile("b")).toHaveFocus();
+        });
+
+        it("joins the group only while selecting", () => {
+            const { rerender } = render(tiles(false));
+            // The Room shape's own tab index: focusable from script, not in the Tab order.
+            expect(tile("a")).toHaveAttribute("tabindex", "-1");
+
+            rerender(tiles(true));
+            expect(tile("a")).toHaveAttribute("tabindex", "0");
+
+            rerender(tiles(false));
+            expect(tile("a")).toHaveAttribute("tabindex", "-1");
+            act(() => tile("a").focus());
+            fireEvent.keyDown(tile("a"), { key: "ArrowDown" });
+            expect(tile("a")).toHaveFocus();
+        });
     });
 });
 

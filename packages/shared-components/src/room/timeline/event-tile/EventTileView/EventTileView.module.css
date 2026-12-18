@@ -1926,6 +1926,8 @@
     /* Compound's checkbox size. */
     --event-tile-selection-checkbox-size: 20px;
     --event-tile-selection-checkbox-gap: var(--cpd-space-4x);
+    /* The corners of the focus outline. */
+    --event-tile-selection-border-radius: 15px;
     /* The root stays hoverable, as it handles the click, but the add-reaction button can't be used while selecting.
        Declared after `.root:hover`, so this wins. */
     --event-tile-add-reaction-visibility: hidden;
@@ -1942,6 +1944,26 @@
     /* The checkbox is positioned against the body. */
     .slotBody {
         position: relative;
+    }
+
+    &:focus-visible {
+        outline-style: none;
+    }
+
+    /* Keyboard focus on a message, drawn as an outline so it looks different from the selected mark. Inset, so the
+       timeline's scroll area doesn't clip it.
+       This is rendered on a separate layer because certain events like static locations render on a layer above the
+       focus outline. This led to the map clipping parts of the outline.
+       */
+    &:focus-visible::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: var(--event-tile-selection-border-radius);
+        outline: var(--cpd-border-width-2) auto;
+        outline-color: inherit;
+        outline-offset: calc(-1 * var(--cpd-border-width-2));
+        pointer-events: none;
     }
 }
 
@@ -1969,6 +1991,7 @@
 /* Bubble layout. The body slot doesn't generate a box here, so the checkbox is positioned against the bubble. */
 .root.layoutBubble.stateSelecting {
     --event-tile-selection-checkbox-gap: var(--cpd-space-3x);
+    --event-tile-selection-border-radius: 12px;
     /* This will let us measure the tile width so that we can position the checkboxes for our own messages. */
     container-type: inline-size;
 
@@ -2011,10 +2034,11 @@
 /* IRC layout. The body slot doesn't generate a box here, so the checkbox is positioned against the message column. */
 .root.layoutIrc.stateSelecting {
     --event-tile-selection-checkbox-gap: var(--cpd-space-3x);
+    --event-tile-selection-border-radius: 8px;
 
     /* Unlike the modern and bubble layout, we want to show a background for selected tiles. */
     &.stateSelectionSelected {
-        border-radius: 8px;
+        border-radius: var(--event-tile-selection-border-radius);
         background-color: var(--event-tile-state-selected-background);
     }
 
