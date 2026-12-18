@@ -15,6 +15,9 @@ import { type MatrixClient } from "matrix-js-sdk/src/matrix";
 import { createTestClient, withClientContextRenderOptions } from "test-utils";
 
 import { ActivateOfflineDevicePanelBody } from "./ActivateOfflineDevicePanelBody";
+import Modal from "../../../../Modal";
+import ErrorDialog from "../../dialogs/ErrorDialog";
+import { ErrorText } from "../../elements/ErrorText";
 
 const mockCheckRecoveryKey = vi.hoisted(() => {
     return { validateCurrentRecoveryKey: vi.fn() };
@@ -23,6 +26,8 @@ const mockCheckRecoveryKey = vi.hoisted(() => {
 vi.mock("./CheckRecoveryKey", () => mockCheckRecoveryKey);
 
 afterEach(() => {
+    // Close all dialogs so they don't persist across tests.
+    Modal.forceCloseAllModals();
     vi.restoreAllMocks();
 });
 
@@ -33,6 +38,18 @@ describe("<ActivateOfflineDevicePanelBody />", () => {
             withClientContextRenderOptions(client),
         );
     }
+
+    it("can be cancelled", async () => {
+        const client = createTestClient();
+        const onCancelClick = vi.fn();
+        const user = userEvent.setup();
+        const component = renderComponent(client, vi.fn(), onCancelClick);
+        const input = component.getByRole("button", { name: "Cancel" });
+
+        await user.click(input);
+
+        expect(onCancelClick).toHaveBeenCalledOnce();
+    });
 
     it("asks the user for their recovery key", async () => {
         const client = createTestClient();
@@ -78,6 +95,27 @@ describe("<ActivateOfflineDevicePanelBody />", () => {
         );
     });
 
+    it("opens an error dialog if crypto is not set up when the user inputs the recovery key", async () => {
+        vi.spyOn(Modal, "createDialog");
+
+        const client = createTestClient();
+        client.getCrypto = vi.fn().mockReturnValue(undefined);
+        const onFinish = vi.fn();
+        const component = renderComponent(client, onFinish, vi.fn());
+        const user = userEvent.setup();
+        const input = component.getByTitle("Enter recovery key");
+
+        mockCheckRecoveryKey.validateCurrentRecoveryKey.mockResolvedValue(["a", "b", "x"]);
+        await user.type(input, "correct recovery key");
+        await user.click(component.getByRole("button", { name: "Activate offline device" }));
+
+        await waitFor(() => expect(onFinish).toHaveBeenCalledOnce());
+        expect(Modal.createDialog).toHaveBeenCalledWith(ErrorDialog, {
+            title: "Unable to activate offline device: encryption is not set up.",
+            description: <ErrorText>null</ErrorText>,
+        });
+    });
+
     it("displays success screen after activating the device", async () => {
         const client = createTestClient();
         const component = renderComponent(client);
@@ -94,5 +132,30 @@ describe("<ActivateOfflineDevicePanelBody />", () => {
         );
 
         expect(component.getByRole("button", { name: "Done" })).toBeVisible();
+    });
+
+    it("opens an error dialog if activating the device fails", async () => {
+        vi.spyOn(Modal, "createDialog");
+
+        const client = createTestClient();
+        client.getCrypto()!.isDehydrationSupported = vi.fn().mockResolvedValue(true);
+        client.getCrypto()!.startDehydration = vi.fn().mockRejectedValue(new Error("horrible error"));
+
+        const onFinish = vi.fn();
+        const component = renderComponent(client, onFinish);
+        const user = userEvent.setup();
+        const input = component.getByTitle("Enter recovery key");
+
+        mockCheckRecoveryKey.validateCurrentRecoveryKey.mockResolvedValue(["a", "b", "x"]);
+        await user.type(input, "correct recovery key");
+
+        component.getByRole("button", { name: "Activate offline device" }).click();
+
+        await waitFor(() => expect(onFinish).toHaveBeenCalledOnce());
+
+        expect(Modal.createDialog).toHaveBeenCalledWith(ErrorDialog, {
+            title: "Failed to set up secret storage",
+            description: <ErrorText>Error: horrible error</ErrorText>,
+        });
     });
 });
