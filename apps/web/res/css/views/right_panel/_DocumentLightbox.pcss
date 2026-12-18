@@ -1,0 +1,72 @@
+/*
+Copyright 2026 Element Creations Ltd.
+
+SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
+Please see LICENSE in the repository root for full details.
+*/
+
+/* Laid out like _ImageView.pcss. */
+.mx_DocumentLightbox {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+}
+
+.mx_DocumentLightbox_panel {
+    /* The lightbox dialog disables pointer events. */
+    pointer-events: initial;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--cpd-space-4x);
+    height: 68px;
+    padding: 0 var(--cpd-space-4x) 0 var(--cpd-space-8x);
+    box-sizing: border-box;
+}
+
+.mx_DocumentLightbox_title {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font: var(--cpd-font-body-md-semibold);
+    color: $lightbox-fg-color;
+}
+
+/* Matches the image lightbox's close button. */
+.mx_DocumentLightbox_close {
+    flex-shrink: 0;
+    padding: var(--cpd-space-1x);
+    width: 24px;
+    height: 24px;
+    border-radius: 100%;
+    background: #21262c; /* same on all themes */
+
+    svg {
+        display: block;
+        width: inherit;
+        height: inherit;
+        color: $icon-button-color;
+    }
+}
+
+.mx_DocumentLightbox_content {
+    pointer-events: initial;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    justify-content: center;
+    padding: 0 var(--cpd-space-8x) var(--cpd-space-8x);
+}
+
+/* Keeps Markdown lines readable on wide screens. */
+.mx_DocumentLightbox_document {
+    width: 100%;
+    max-width: 1200px;
+    height: 100%;
+    overflow: hidden;
+    border-radius: var(--cpd-space-2x);
+}
