@@ -8,7 +8,6 @@ Please see LICENSE files in the repository root for full details.
 
 import { type Request, type Response } from "./workers/playback.worker";
 import { WorkerManager } from "./WorkerManager";
-import playbackWorkerFactory from "./workers/playbackWorkerFactory";
 
 export class PlaybackEncoder {
     private static internalInstance = new PlaybackEncoder();
@@ -17,7 +16,11 @@ export class PlaybackEncoder {
         return PlaybackEncoder.internalInstance;
     }
 
-    private readonly worker = new WorkerManager<Request, Response>(playbackWorkerFactory());
+    private readonly worker = new WorkerManager<Request, Response>(
+        new Worker(/* webpackChunkName: "playback.worker" */ new URL("./workers/playback.worker.ts", import.meta.url), {
+            type: "module",
+        }),
+    );
 
     public getPlaybackWaveform(input: Float32Array): Promise<number[]> {
         return this.worker.call({ data: Array.from(input) }).then((resp) => resp.waveform);

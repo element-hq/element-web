@@ -8,7 +8,6 @@ Please see LICENSE files in the repository root for full details.
 
 import { test, expect } from "../../element-web-test";
 import { emailHomeserver } from "../../plugins/homeserver/synapse/emailHomeserver.ts";
-import { isDendrite } from "../../plugins/homeserver/dendrite";
 
 test.use(emailHomeserver);
 test.use({
@@ -25,8 +24,6 @@ test.use({
 });
 
 test.describe("Email Registration", async () => {
-    test.skip(isDendrite, "not yet wired up");
-
     test.beforeEach(async ({ homeserver, page }) => {
         await page.goto("/#/register");
     });

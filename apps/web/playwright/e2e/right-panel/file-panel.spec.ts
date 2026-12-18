@@ -7,7 +7,6 @@ Please see LICENSE files in the repository root for full details.
 */
 import { test, expect } from "../../element-web-test";
 import { viewRoomSummaryByName } from "./utils";
-import { isDendrite } from "../../plugins/homeserver/dendrite";
 import { getSampleFilePath } from "../../sample-files";
 import type { ElementAppPage } from "../../pages/ElementAppPage";
 
@@ -25,6 +24,9 @@ async function uploadFile(app: ElementAppPage, sampleFile: string) {
 }
 
 test.describe("FilePanel", () => {
+    // These tests load authenticated media, which needs the service worker. WebKit runs without one unless a
+    // test asks for it (see playwright.config.ts).
+    test.use({ serviceWorkers: "allow" });
     test.use({
         displayName: NAME,
     });
@@ -38,7 +40,7 @@ test.describe("FilePanel", () => {
         await expect(page.locator(".mx_FilePanel")).toBeVisible();
     });
 
-    test.describe("render", { tag: ["@no-firefox", "@no-webkit"] }, () => {
+    test.describe("render", () => {
         test("should render empty state", { tag: "@screenshot" }, async ({ page }) => {
             // Wait until the information about the empty state is rendered
             await expect(page.locator(".mx_EmptyState")).toBeVisible();
@@ -47,7 +49,9 @@ test.describe("FilePanel", () => {
             await expect(page.locator(".mx_RightPanel")).toMatchScreenshot("empty.png");
         });
 
-        test("should list tiles on the panel", { tag: "@screenshot" }, async ({ page, app }) => {
+        // Firefox reports .ogg files as video rather than audio, so Element does not show the audio player for them:
+        // https://github.com/element-hq/element-web/issues/7370
+        test("should list tiles on the panel", { tag: ["@screenshot", "@no-firefox"] }, async ({ page, app }) => {
             // Upload multiple files
             await uploadFile(app, "riot.png"); // Image
             await uploadFile(app, "1sec.ogg"); // Audio
@@ -114,9 +118,10 @@ test.describe("FilePanel", () => {
 
             // In case the panel is scrollable on the resized viewport
             // Assert that the value for flexbox is applied
+            // WebKit reports the value as "flex-end"
             await expect(filePanel.locator(".mx_ScrollPanel .mx_RoomView_MessageList")).toHaveCSS(
                 "justify-content",
-                "flow-end",
+                /^(flow|flex)-end$/,
             );
             // Assert that all of the file tiles are visible before taking a snapshot
             await expect(filePanelMessageList.locator(".mx_ImageBody")).toBeVisible(); // top
@@ -143,39 +148,45 @@ test.describe("FilePanel", () => {
             });
         });
 
-        test("should render the audio player and play the audio file on the panel", async ({ page, app }) => {
-            // Upload an image file
-            await uploadFile(app, "1sec.ogg");
+        // Firefox reports .ogg files as video rather than audio, so Element does not show the audio player for them:
+        // https://github.com/element-hq/element-web/issues/7370
+        test(
+            "should render the audio player and play the audio file on the panel",
+            { tag: "@no-firefox" },
+            async ({ page, app }) => {
+                // Upload an image file
+                await uploadFile(app, "1sec.ogg");
 
-            const audioBody = page.getByTestId("right-panel").getByRole("region", { name: "Audio player" });
+                const audioBody = page.getByTestId("right-panel").getByRole("region", { name: "Audio player" });
 
-            // Assert that the audio player is rendered
-            // Assert that the audio file information is rendered;
-            await expect(audioBody.getByText("1sec.ogg")).toBeVisible(); // extension
-            await expect(audioBody.getByRole("time")).toHaveText("00:01"); // duration
-            await expect(audioBody.getByText("(3.56 KB)")).toBeVisible(); // actual size;
+                // Assert that the audio player is rendered
+                // Assert that the audio file information is rendered;
+                await expect(audioBody.getByText("1sec.ogg")).toBeVisible(); // extension
+                await expect(audioBody.getByRole("time")).toHaveText("00:01"); // duration
+                await expect(audioBody.getByText("(3.56 KB)")).toBeVisible(); // actual size;
 
-            // Assert that the duration counter is 00:01 before clicking the play button
-            await expect(audioBody.getByRole("time")).toHaveText("00:01");
+                // Assert that the duration counter is 00:01 before clicking the play button
+                await expect(audioBody.getByRole("time")).toHaveText("00:01");
 
-            // Assert that the counter is zero before clicking the play button
-            await expect(audioBody.getByRole("timer")).toHaveText("00:00");
+                // Assert that the counter is zero before clicking the play button
+                await expect(audioBody.getByRole("timer")).toHaveText("00:00");
 
-            // Click the play button
-            await audioBody.getByRole("button", { name: "Play" }).click();
+                // Click the play button
+                await audioBody.getByRole("button", { name: "Play" }).click();
 
-            // Assert that the pause button is rendered
-            await expect(audioBody.getByRole("button", { name: "Pause" })).toBeVisible();
+                // Assert that the pause button is rendered
+                await expect(audioBody.getByRole("button", { name: "Pause" })).toBeVisible();
 
-            // Assert that the timer is reset when the audio file finished playing
-            await expect(audioBody.getByRole("timer")).toHaveText("00:00");
+                // Assert that the timer is reset when the audio file finished playing
+                await expect(audioBody.getByRole("timer")).toHaveText("00:00");
 
-            // Assert that the play button is rendered
-            await expect(audioBody.getByRole("button", { name: "Play" })).toBeVisible();
-        });
+                // Assert that the play button is rendered
+                await expect(audioBody.getByRole("button", { name: "Play" })).toBeVisible();
+            },
+        );
 
         test("should render file size in kibibytes on a file tile", async ({ page, app }) => {
-            const size = "1.12 KB"; // actual file size in kibibytes (1024 bytes)
+            const size = "1.07 KB"; // actual file size in kibibytes (1024 bytes)
 
             // Upload a file
             await uploadFile(app, "matrix-org-client-versions.json");
@@ -189,8 +200,6 @@ test.describe("FilePanel", () => {
     });
 
     test.describe("download", () => {
-        test.skip(isDendrite, "due to a Dendrite sending Content-Disposition inline");
-
         test("should download an image via the link on the panel", async ({ page, app, context }) => {
             // Upload an image file
             await uploadFile(app, "riot.png");

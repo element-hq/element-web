@@ -421,6 +421,60 @@ describe("Unread", () => {
             vi.spyOn(room, "isSpaceRoom").mockReturnValue(true);
             expect(doesRoomHaveUnreadMessages(room, false)).toBe(false);
         });
+
+        describe("when only unimportant events are loaded and the receipt's event is not", () => {
+            beforeEach(async () => {
+                // Display name changes don't make a room unread
+                const memberEvents = [1000, 2000, 3000].map((ts) =>
+                    mkEvent({
+                        event: true,
+                        type: EventType.RoomMember,
+                        user: aliceId,
+                        skey: aliceId,
+                        room: roomId,
+                        ts,
+                        content: { membership: "join", displayname: `Alice ${ts}` },
+                    }),
+                );
+                await room.addLiveEvents(memberEvents, { addToState: true });
+            });
+
+            const addReceiptForUnloadedEvent = (receiptType: ReceiptType, ts: number, threadId?: string): void => {
+                room.addReceipt(
+                    new MatrixEvent({
+                        type: "m.receipt",
+                        room_id: roomId,
+                        content: {
+                            "$unloaded:server.org": {
+                                [receiptType]: {
+                                    [myId]: { ts, ...(threadId ? { thread_id: threadId } : {}) },
+                                },
+                            },
+                        },
+                    }),
+                );
+            };
+
+            it("returns false if the receipt is newer than the earliest loaded event", () => {
+                addReceiptForUnloadedEvent(ReceiptType.Read, 1500);
+                expect(doesRoomHaveUnreadMessages(room, false)).toBe(false);
+            });
+
+            it("returns false if the private receipt is newer than the earliest loaded event", () => {
+                addReceiptForUnloadedEvent(ReceiptType.ReadPrivate, 1500);
+                expect(doesRoomHaveUnreadMessages(room, false)).toBe(false);
+            });
+
+            it("returns true if the receipt is older than the earliest loaded event", () => {
+                addReceiptForUnloadedEvent(ReceiptType.Read, 500);
+                expect(doesRoomHaveUnreadMessages(room, false)).toBe(true);
+            });
+
+            it("returns true if the only newer receipt is for a thread", () => {
+                addReceiptForUnloadedEvent(ReceiptType.Read, 1500, "$threadroot:server.org");
+                expect(doesRoomHaveUnreadMessages(room, false)).toBe(true);
+            });
+        });
     });
 
     describe("doesRoomOrThreadHaveUnreadMessages()", () => {

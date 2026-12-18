@@ -537,25 +537,21 @@ const SpotlightDialog: React.FC<IProps> = ({ initialText = "", initialFilter = n
     useEffect(() => {
         userMovedSelection.current = false;
     }, [trimmedQuery, filter]);
+
+    // When the query changes, the results also change.
+    // Focus the first option when this happens.
+    const firstOption = rovingContext.state.nodes[0];
+    const { dispatch: rovingDispatch } = rovingContext;
     useEffect(() => {
-        const timeout = setTimeout(() => {
-            if (userMovedSelection.current) return;
-            const node = rovingContext.state.nodes[0];
-            if (node) {
-                rovingContext.dispatch({
-                    type: RovingStateActionType.SetFocus,
-                    payload: { node },
-                });
-                node?.scrollIntoView?.({
-                    block: "nearest",
-                });
-            }
+        if (userMovedSelection.current || !firstOption) return;
+        rovingDispatch({
+            type: RovingStateActionType.SetFocus,
+            payload: { node: firstOption },
         });
-        return () => clearTimeout(timeout);
-        // we intentionally ignore changes to the rovingContext for the purpose of this hook
-        // we only want to reset the focus whenever the results or filters change
-        // oxlint-disable-next-line react-hooks/exhaustive-deps
-    }, [results, filter]);
+        firstOption.scrollIntoView?.({
+            block: "nearest",
+        });
+    }, [results, filter, firstOption, rovingDispatch]);
 
     const viewRoom = (
         room: {
@@ -1154,20 +1150,23 @@ const SpotlightDialog: React.FC<IProps> = ({ initialText = "", initialFilter = n
             );
         }
 
+        const recentlyViewedRooms = BreadcrumbsStore.instance.rooms.filter(
+            (r) => r.roomId !== SDKContextClass.instance.roomViewStore.getRoomId(),
+        );
+
         content = (
             <>
-                <div
-                    className="mx_SpotlightDialog_section mx_SpotlightDialog_recentlyViewed"
-                    role="group"
-                    aria-labelledby="mx_SpotlightDialog_section_recentlyViewed"
-                >
-                    <h4 id="mx_SpotlightDialog_section_recentlyViewed">
-                        {_t("spotlight_dialog|recently_viewed_section_title")}
-                    </h4>
-                    <div>
-                        {BreadcrumbsStore.instance.rooms
-                            .filter((r) => r.roomId !== SDKContextClass.instance.roomViewStore.getRoomId())
-                            .map((room) => (
+                {recentlyViewedRooms.length > 0 && (
+                    <div
+                        className="mx_SpotlightDialog_section mx_SpotlightDialog_recentlyViewed"
+                        role="group"
+                        aria-labelledby="mx_SpotlightDialog_section_recentlyViewed"
+                    >
+                        <h4 id="mx_SpotlightDialog_section_recentlyViewed">
+                            {_t("spotlight_dialog|recently_viewed_section_title")}
+                        </h4>
+                        <div>
+                            {recentlyViewedRooms.map((room) => (
                                 <TooltipOption
                                     id={`mx_SpotlightDialog_button_recentlyViewed_${room.roomId}`}
                                     title={room.name}
@@ -1180,8 +1179,9 @@ const SpotlightDialog: React.FC<IProps> = ({ initialText = "", initialFilter = n
                                     {room.name}
                                 </TooltipOption>
                             ))}
+                        </div>
                     </div>
-                </div>
+                )}
 
                 {recentSearchesSection}
                 {otherSearchesSection}

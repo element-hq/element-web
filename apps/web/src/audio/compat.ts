@@ -6,10 +6,9 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
-// @ts-ignore - we know that this is not a module. We're looking for a path.
-import decoderWasmPath from "opus-recorder/dist/decoderWorker.min.wasm";
-import wavEncoderPath from "opus-recorder/dist/waveWorker.min.js";
-import decoderPath from "opus-recorder/dist/decoderWorker.min.js";
+import decoderWasmPath from "opus-recorder/dist/decoderWorker.min.wasm?url";
+import wavEncoderPath from "opus-recorder/dist/waveWorker.min.js?url";
+import decoderPath from "opus-recorder/dist/decoderWorker.min.js?url";
 import { logger } from "matrix-js-sdk/src/logger";
 
 import { SAMPLE_RATE } from "./VoiceRecording";

@@ -20,7 +20,6 @@
         "add": "Add",
         "add_existing_room": "Add existing room",
         "apply": "Apply",
-        "approve": "Approve",
         "ask_to_join": "Ask to join",
         "back": "Back",
         "call": "Call",
@@ -1349,6 +1348,7 @@
         "error_connecting": "The integration manager is offline or it cannot reach your homeserver.",
         "error_connecting_heading": "Cannot connect to integration manager",
         "explainer": "Integration managers receive configuration data, and can modify widgets, send room invites, and set power levels on your behalf.",
+        "invite_dialog_title": "Invite %(userId)s to this room?",
         "manage_title": "Manage integrations",
         "toggle_label": "Enable the integration manager",
         "use_im": "Use an integration manager to manage bots, widgets, and sticker packs.",
@@ -1579,6 +1579,7 @@
         "login_with_qr": "Log in with QR code",
         "mjolnir": "New ways to ignore people",
         "msc3531_hide_messages_pending_moderation": "Let moderators hide messages pending moderation.",
+        "multi_select_forward": "Select and forward several messages at once",
         "new_timeline": "Improved timeline scrolling and navigation",
         "not_available_on_desktop": "Not available in %(brand)s Desktop yet.",
         "notification_settings": "New Notification Settings",
@@ -1839,7 +1840,6 @@
     "powered_by_matrix": "Powered by Matrix",
     "presence": {
         "away": "Away",
-        "busy": "Busy",
         "idle": "Idle",
         "idle_for": "Idle for %(duration)s",
         "offline": "Offline",
@@ -1889,8 +1889,6 @@
         "count_of_successfully_restored_keys": "Successfully restored %(sessionCount)s keys",
         "enter_key_description": "Access your secure message history and set up secure messaging by entering your Recovery Key.",
         "enter_key_title": "Enter Recovery Key",
-        "incorrect_security_phrase_dialog": "Backup could not be decrypted with this Security Phrase: please verify that you entered the correct Security Phrase.",
-        "incorrect_security_phrase_title": "Incorrect Security Phrase",
         "key_backup_warning": "<b>Warning</b>: you should only set up key backup from a trusted computer.",
         "key_fetch_in_progress": "Fetching keys from server…",
         "key_forgotten_text": "If you've forgotten your Recovery Key you can <button>set up new recovery options</button>",
@@ -1900,8 +1898,6 @@
         "load_error_content": "Unable to load backup status",
         "load_keys_progress": "%(completed)s of %(total)s keys restored",
         "no_backup_error": "No backup found!",
-        "recovery_key_mismatch_description": "Backup could not be decrypted with this Recovery Key: please verify that you entered the correct Recovery Key.",
-        "recovery_key_mismatch_title": "Recovery Key mismatch",
         "restore_failed_error": "Unable to restore backup"
     },
     "right_panel": {
@@ -2422,6 +2418,9 @@
     "room_summary_card_back_action_label": "Room info",
     "scalar": {
         "error_create": "Unable to create widget.",
+        "error_invalid_user_id": "Invalid user_id in request",
+        "error_invite_declined": "The invite was declined.",
+        "error_invite_pending": "Another invite is waiting to be confirmed.",
         "error_membership": "You are not in this room.",
         "error_missing_room_id": "Missing roomId.",
         "error_missing_room_id_request": "Missing room_id in request",
@@ -2886,7 +2885,13 @@
             "tokenizer_mode_language": "Language-based",
             "tokenizer_mode_language_description": "Single language support based on your UI language. Only works with some languages (English, German, etc.).",
             "tokenizer_mode_ngram": "N-gram",
-            "tokenizer_mode_ngram_description": "Supports all languages including those without word boundaries. Works with mixed languages."
+            "tokenizer_mode_ngram_description": "Supports all languages including those without word boundaries. Works with mixed languages.",
+            "widget_media_permissions_allow": "Always allow",
+            "widget_media_permissions_ask": "Always ask",
+            "widget_media_permissions_block": "Never allow",
+            "widget_media_permissions_empty": "You haven't allowed or blocked any widgets from using your camera or microphone.",
+            "widget_media_permissions_reset": "Reset permissions",
+            "widget_media_permissions_section": "Widget permission"
         },
         "send_read_receipts": "Send read receipts",
         "send_read_receipts_unsupported": "Your server doesn't support disabling sending read receipts.",
@@ -3165,7 +3170,6 @@
         "view": "Views room with given address",
         "whois": "Displays information about a user"
     },
-    "sliding_sync_legacy_no_longer_supported": "Legacy Sliding Sync is no longer supported. Please sign in again to enable the new Sliding Sync flag.",
     "space": {
         "add_existing_room_space": {
             "create": "Want to add a new room instead?",
@@ -4065,9 +4069,6 @@
     "widget": {
         "added_by": "Widget added by",
         "capabilities_dialog": {
-            "content_starting_text": "This widget would like to:",
-            "decline_all_permission": "Decline All",
-            "remember_Selection": "Remember my selection for this widget",
             "title": "Approve widget permissions"
         },
         "capability": {
@@ -4244,6 +4245,8 @@
             "upgrade_room_active_room": "Upgrade your active room",
             "upgrade_room_this_room": "Upgrade this room",
             "upload_file": "Upload files to the media repository",
+            "use_camera": "Use your camera",
+            "use_microphone": "Use your microphone",
             "user_directory_search": "Search the user directory",
             "vote_in_polls_active_room": "Vote in polls as you in your active room",
             "vote_in_polls_this_room": "Vote in polls as you in this room"
@@ -4263,6 +4266,10 @@
         "error_need_to_be_logged_in": "You need to be logged in.",
         "error_unable_start_audio_stream_description": "Unable to start audio streaming.",
         "error_unable_start_audio_stream_title": "Failed to start livestream",
+        "media_permissions_dialog": {
+            "description": "%(host)s would like to:",
+            "remember": "Remember my selection for this site"
+        },
         "modal_data_warning": "The data below is shared with %(widgetDomain)s",
         "modal_title_default": "Modal Widget",
         "no_name": "Unknown App",

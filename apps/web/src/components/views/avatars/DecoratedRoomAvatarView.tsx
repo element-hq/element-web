@@ -12,7 +12,6 @@ import VideoIcon from "@vector-im/compound-design-tokens/assets/web/icons/video-
 import ArrowDownIcon from "@vector-im/compound-design-tokens/assets/web/icons/arrow-down";
 import OnlineOrUnavailableIcon from "@vector-im/compound-design-tokens/assets/web/icons/presence-solid-8x8";
 import OfflineIcon from "@vector-im/compound-design-tokens/assets/web/icons/presence-outline-8x8";
-import BusyIcon from "@vector-im/compound-design-tokens/assets/web/icons/presence-strikethrough-8x8";
 import classNames from "classnames";
 import { Tooltip } from "@vector-im/compound-web";
 import { Flex } from "@element-hq/web-shared-components";
@@ -110,16 +109,6 @@ function getPresenceDecoration(presence: Presence): JSX.Element {
                     aria-label={getPresenceLabel(presence)}
                 />
             );
-        case Presence.Busy:
-            return (
-                <BusyIcon
-                    width="8px"
-                    height="8px"
-                    className="mx_RoomAvatarView_PresenceDecoration"
-                    color="var(--cpd-color-icon-tertiary)"
-                    aria-label={getPresenceLabel(presence)}
-                />
-            );
     }
 }
 
@@ -188,7 +177,5 @@ function getPresenceLabel(presence: Presence): string {
             return _t("presence|away");
         case Presence.Offline:
             return _t("presence|offline");
-        case Presence.Busy:
-            return _t("presence|busy");
     }
 }

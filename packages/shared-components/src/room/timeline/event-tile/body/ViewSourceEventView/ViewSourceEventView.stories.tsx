@@ -7,10 +7,9 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
+import preview from "../../../../../../.storybook/preview";
 import React, { type JSX } from "react";
 import { fn } from "storybook/test";
-
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useMockedViewModel } from "../../../../../core/viewmodel";
 import { withViewDocs } from "../../../../../../.storybook/withViewDocs";
 import {
@@ -51,7 +50,7 @@ const ViewSourceEventViewWrapperImpl = ({
 
 const ViewSourceEventViewWrapper = withViewDocs(ViewSourceEventViewWrapperImpl, ViewSourceEventView);
 
-const meta = {
+const meta = preview.meta({
     title: "Timeline/Timeline Event/ViewSourceEventView",
     component: ViewSourceEventViewWrapper,
     tags: ["autodocs"],
@@ -63,15 +62,12 @@ const meta = {
         className: "",
         expandedClassName: "",
     },
-} satisfies Meta<typeof ViewSourceEventViewWrapper>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const Expanded: Story = {
+export const Expanded = meta.story({
     args: {
         expanded: true,
     },
-};
+});

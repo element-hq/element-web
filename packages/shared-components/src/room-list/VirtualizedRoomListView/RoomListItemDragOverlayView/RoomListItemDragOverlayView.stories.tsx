@@ -5,9 +5,9 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../../.storybook/preview";
 import React, { type JSX } from "react";
 
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
     type Room,
     type RoomListItemViewActions,
@@ -59,7 +59,7 @@ const RoomListItemDragOverlayWrapperImpl = ({
 };
 const RoomListItemDragOverlayWrapper = withViewDocs(RoomListItemDragOverlayWrapperImpl, RoomListItemDragOverlayView);
 
-const meta = {
+const meta = preview.meta({
     title: "Room List/RoomListItemDragOverlayView",
     component: RoomListItemDragOverlayWrapper,
     tags: ["autodocs"],
@@ -75,9 +75,5 @@ const meta = {
         ...mockedActions,
         renderAvatar,
     },
-} satisfies Meta<typeof RoomListItemDragOverlayWrapper>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
+});
+export const Default = meta.story();

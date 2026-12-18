@@ -3,6 +3,7 @@
         "seek_bar_label": "Audio seek bar"
     },
     "action": {
+        "approve": "Approve",
         "back": "Back",
         "cancel": "Cancel",
         "click": "Select",
@@ -51,13 +52,19 @@
         "url_preview": {
             "clear_all": "Clear all",
             "collapse": "Collapse URL previews",
-            "failed": "Failed to fetch preview",
+            "expand": "Expand URL previews",
+            "failed": "No preview available",
             "loading": "Fetching preview…",
             "n_links": {
                 "one": "%(count)s link",
                 "other": "%(count)s links"
             },
-            "remove": "Remove URL preview"
+            "remove": "Remove preview",
+            "show_fewer": "Show fewer previews",
+            "show_n_more": {
+                "one": "Show %(count)s other preview",
+                "other": "Show %(count)s other previews"
+            }
         }
     },
     "devtools": {
@@ -108,6 +115,13 @@
             "description": "%(brand)s was updated from a very old version and cannot migrate your encryption store to a new format.",
             "title": "This device cannot be used"
         }
+    },
+    "integration_manager": {
+        "invite_and_share_history": "Invite and share history",
+        "invite_description": "Integration manager wants to invite %(userId)s to <b>%(roomName)s</b>.",
+        "invite_history_warning_description": "It may be able to invite accounts to the room that can also read messages.",
+        "invite_history_warning_encrypted": "%(userId)s may be able to read the room’s encrypted messages before it joined.",
+        "invite_history_warning_unencrypted": "%(userId)s may be able to read the room’s messages before it joined."
     },
     "keyboard": {
         "shift": "Shift"
@@ -430,6 +444,11 @@
         }
     },
     "widget": {
+        "capabilities_dialog": {
+            "content_starting_text": "This widget would like to:",
+            "decline_all_permission": "Decline All",
+            "remember_selection": "Remember my selection for this widget"
+        },
         "context_menu": {
             "move_left": "Move left",
             "move_right": "Move right",

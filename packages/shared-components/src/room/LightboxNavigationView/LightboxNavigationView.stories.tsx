@@ -5,10 +5,9 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../.storybook/preview";
 import React, { type JSX } from "react";
 import { fn } from "storybook/test";
-
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
     LightboxNavigationView,
     type LightboxNavigationViewActions,
@@ -27,7 +26,12 @@ const LightboxNavigationViewWrapperImpl = ({
     const vm = useMockedViewModel(rest, { goToPrevious, goToNext });
     return (
         // The lightbox shows the image on a dark backdrop
-        <div style={{ background: "rgba(0, 0, 0, 0.9)", padding: "var(--cpd-space-4x) 0" }}>
+        <div
+            style={{
+                background: "rgba(0, 0, 0, 0.9)",
+                padding: "var(--cpd-space-4x) 0",
+            }}
+        >
             <LightboxNavigationView vm={vm}>
                 <div
                     style={{
@@ -45,7 +49,7 @@ const LightboxNavigationViewWrapperImpl = ({
 };
 const LightboxNavigationViewWrapper = withViewDocs(LightboxNavigationViewWrapperImpl, LightboxNavigationView);
 
-const meta = {
+const meta = preview.meta({
     title: "Room/LightboxNavigationView",
     component: LightboxNavigationViewWrapper,
     tags: ["autodocs"],
@@ -56,30 +60,27 @@ const meta = {
         goToPrevious: fn(),
         goToNext: fn(),
     },
-} satisfies Meta<typeof LightboxNavigationViewWrapper>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 /**
  * An image with both older and newer images around it: both buttons are shown.
  */
-export const Default: Story = {};
+export const Default = meta.story();
 
 /**
  * The oldest image: only the "Next" button is shown. The empty gutter keeps the image centred.
  */
-export const FirstImage: Story = {
+export const FirstImage = meta.story({
     args: {
         canGoToPrevious: false,
     },
-};
+});
 
 /**
  * Older history is being fetched to find the previous image: the buttons are disabled meanwhile.
  */
-export const Navigating: Story = {
+export const Navigating = meta.story({
     args: {
         isNavigating: true,
     },
-};
+});

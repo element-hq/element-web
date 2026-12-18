@@ -239,6 +239,20 @@ describe("EventUtils", () => {
             it.each<TestCase>(editableCases)("returns true for %s", (_description, event) => {
                 expect(canEditContent(mockClient, event)).toBe(true);
             });
+
+            it.each<[EventStatus | null, boolean]>([
+                [null, true],
+                [EventStatus.ENCRYPTING, true],
+                [EventStatus.QUEUED, true],
+                [EventStatus.SENDING, true],
+                [EventStatus.SENT, true],
+                [EventStatus.NOT_SENT, false],
+                [EventStatus.CANCELLED, false],
+            ])("for an event with send status %s returns %s", (status, expected) => {
+                const event = new MatrixEvent({ ...niceTextMessage.event });
+                event.status = status;
+                expect(canEditContent(mockClient, event)).toBe(expected);
+            });
         });
         describe("canEditOwnContent()", () => {
             it.each<TestCase>(uneditableCases)("returns false for %s", (_description, event) => {

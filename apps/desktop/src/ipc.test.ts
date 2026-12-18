@@ -11,7 +11,10 @@ import { desktopCapturer, nativeImage, TouchBar } from "electron";
 import { getConfig } from "./config.js";
 import { consumeDisplayMediaCallback } from "./displayMediaCallback.js";
 import { clearData } from "./store.js";
+import { setWidgetMediaPermission } from "./media-permissions.js";
 import { mainProcessLog } from "./main-process-log.js";
+
+const ORIGIN = "https://widget.example.org";
 
 const { ipcHandlers, mockStore, send, randomArray, defaultSession } = vi.hoisted(() => ({
     ipcHandlers: {} as Record<string, (...args: unknown[]) => unknown>,
@@ -69,6 +72,10 @@ vi.mock("./displayMediaCallback.js", () => ({
     consumeDisplayMediaCallback: vi.fn(),
 }));
 vi.mock("./config.js");
+vi.mock("./media-permissions.js", () => ({
+    getWidgetMediaPermissions: vi.fn(() => ({ "https://widget.example.org": { camera: true } })),
+    setWidgetMediaPermission: vi.fn(),
+}));
 
 await import("./ipc.js");
 
@@ -361,5 +368,44 @@ describe("ipcCall: spellchecker", () => {
         await callIpc("getAvailableSpellCheckLanguages", 22, []);
 
         expect(send).toHaveBeenCalledWith("ipcReply", { id: 22, reply: ["en-GB", "en-US"], error: undefined });
+    });
+});
+
+describe("ipc widget media permissions", () => {
+    beforeEach(() => {
+        (global as unknown as { mainWindow: unknown }).mainWindow = { webContents: { send } };
+        send.mockClear();
+        vi.mocked(setWidgetMediaPermission).mockClear();
+    });
+
+    it("returns the saved widget media permissions", async () => {
+        await callIpc("getWidgetMediaPermissions", 30, []);
+
+        expect(send).toHaveBeenCalledWith("ipcReply", {
+            id: 30,
+            reply: { [ORIGIN]: { camera: true } },
+            error: undefined,
+        });
+    });
+
+    it.each([
+        [true, true],
+        [false, false],
+        [null, undefined],
+    ])("sets a widget media permission to %s", async (value, expected) => {
+        await callIpc("setWidgetMediaPermission", 31, [ORIGIN, "camera", value]);
+
+        expect(setWidgetMediaPermission).toHaveBeenCalledWith(ORIGIN, "camera", expected);
+        expect(send).toHaveBeenCalledWith("ipcReply", { id: 31, reply: null, error: undefined });
+    });
+
+    it.each([
+        ["an invalid value", [ORIGIN, "camera", "yes"]],
+        ["an origin which is not a string", [{ origin: ORIGIN }, "camera", true]],
+    ])("rejects %s", async (_, args) => {
+        await callIpc("setWidgetMediaPermission", 32, args);
+
+        expect(setWidgetMediaPermission).not.toHaveBeenCalled();
+        expect(send).toHaveBeenCalledWith("ipcReply", { id: 32, reply: undefined, error: "Invalid arguments" });
     });
 });
