@@ -21,3 +21,22 @@ const meta = preview.meta({
 });
 
 export const Default = meta.story();
+
+/** The emoji button keeps its hovered look while its picker is open. */
+export const EmojiPickerOpen = meta.story({
+    parameters: {
+        a11y: {
+            config: {
+                rules: [
+                    // The picker's category tabs aren't valid children of the menu it opens in
+                    { id: "aria-required-children", enabled: false },
+                    // The open picker hides the form behind it
+                    { id: "aria-hidden-focus", enabled: false },
+                ],
+            },
+        },
+    },
+    play: async ({ canvas, userEvent }) => {
+        await userEvent.click(canvas.getByRole("button", { name: "Choose Emoji" }));
+    },
+});
