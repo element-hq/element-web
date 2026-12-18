@@ -1,22 +1,24 @@
-.header,
 .body {
-    -webkit-line-clamp: 1;
-    line-clamp: 1;
-    -webkit-box-orient: vertical;
     min-width: 0;
-    display: -webkit-box;
-    overflow: clip;
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .leftGroup {
     display: flex;
+    flex: 1 1 0;
     gap: var(--cpd-space-3x);
-    flex-grow: 1;
-    min-width: 0;
+    min-width: min-content;
 }
 
 .header {
     font-weight: 600;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .body {
@@ -25,8 +27,10 @@
 }
 
 .textContent {
-    display: inline-block;
+    display: block;
+    flex: 1 1 0;
     min-width: 0;
+    width: 0;
 }
 
 .icon {
@@ -64,13 +68,14 @@
 
 .buttonGroup {
     display: flex;
-    gap: 12px;
+    flex: 0 0 auto;
 }
 
 .button {
     background: none;
     border: none;
     cursor: pointer;
+    flex: 0 0 auto;
 
     svg {
         color: var(--cpd-color-icon-secondary);

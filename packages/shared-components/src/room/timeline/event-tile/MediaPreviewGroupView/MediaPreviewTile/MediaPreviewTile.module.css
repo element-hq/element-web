@@ -3,11 +3,13 @@
     border-radius: 14px;
 
     max-width: 100%;
+    min-width: min-content;
     overflow: clip;
     background: var(--cpd-color-bg-subtle-secondary);
 
     .below {
         display: flex;
+        flex-wrap: nowrap;
         margin: var(--cpd-space-3x);
         gap: var(--cpd-space-2x);
     }
