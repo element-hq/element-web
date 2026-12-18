@@ -5,16 +5,18 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
-import React, { type JSX } from "react";
+import React, { useContext, type JSX } from "react";
 import { InlineSpinner } from "@vector-im/compound-web";
 
-import { useMatrixClientContext } from "../../../../contexts/MatrixClientContext";
+import MatrixClientContext, { useMatrixClientContext } from "../../../../contexts/MatrixClientContext";
 import BaseTool from "./BaseTool";
 import { useAsyncMemo } from "../../../../hooks/useAsyncMemo";
 import { _t } from "../../../../languageHandler";
 import Modal from "../../../../Modal";
 import { ManualDeviceKeyVerificationDialog } from "../ManualDeviceKeyVerificationDialog";
 import RestoreKeyBackupDialog from "../../dialogs/security/RestoreKeyBackupDialog";
+import { useDehydrationSupported } from "../../settings/useDehydrationSupported";
+import { useOwnDevices } from "../../settings/devices/useOwnDevices";
 
 interface KeyBackupProps {
     /**
@@ -35,6 +37,7 @@ export function Crypto({ onBack }: KeyBackupProps): JSX.Element {
                     <KeyStorage />
                     <CrossSigning />
                     <Session />
+                    <OfflineDevice />
 
                     <button
                         type="button"
@@ -326,6 +329,74 @@ function Session(): JSX.Element {
                 <tr>
                     <th scope="row">{_t("devtools|crypto|session_fingerprint")}</th>
                     <td>{sessionData.fingerprint}</td>
+                </tr>
+            </tbody>
+        </table>
+    );
+}
+
+/**
+ * A component that displays information about the user's dehydrated (offline) device.
+ */
+function OfflineDevice(): JSX.Element {
+    const matrixClient = useContext(MatrixClientContext);
+
+    const dehydrationSupported = useDehydrationSupported(matrixClient);
+    const { dehydratedDeviceId } = useOwnDevices(matrixClient);
+
+    const data = useAsyncMemo(async () => {
+        return {
+            isDeydrationKeyIn4S: await matrixClient.secretStorage.isStored("org.matrix.msc3814"),
+            isDehydrationKeyCached: await matrixClient.getCrypto()!.isDehydrationKeyCached(),
+            nextScheduledDehydration: matrixClient.getCrypto()?.getNextScheduledDehydration(),
+        };
+    }, [matrixClient]);
+
+    // Show a spinner while loading
+    if (data === undefined) {
+        return <InlineSpinner aria-label={_t("common|loading")} />;
+    }
+
+    return (
+        <table aria-label={_t("devtools|crypto|offline_device")}>
+            <thead>
+                <tr>
+                    <th colSpan={2}>{_t("devtools|crypto|offline_device")}</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <th scope="row">{_t("devtools|crypto|offline_device_status")}</th>
+                    <td>
+                        {dehydrationSupported
+                            ? _t("devtools|crypto|offline_device_status_server_enabled")
+                            : _t("devtools|crypto|offline_device_status_server_disabled")}
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row">{_t("devtools|crypto|offline_device_id")}</th>
+                    <td>{dehydratedDeviceId ?? _t("devtools|crypto|offline_device_id_none")}</td>
+                </tr>
+                <tr>
+                    <th scope="row">{_t("devtools|crypto|offline_device_dehydration_key")}</th>
+                    <td>
+                        {`${
+                            data.isDehydrationKeyCached
+                                ? _t("devtools|crypto|offline_device_dehydration_key_cached_locally")
+                                : _t("devtools|crypto|not_found_locally")
+                        }, ${
+                            data.isDeydrationKeyIn4S
+                                ? _t("devtools|crypto|offline_device_dehydration_key_cached_remotely")
+                                : _t("devtools|crypto|not_found_remotely")
+                        }`}
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row">{_t("devtools|crypto|offline_device_next_scheduled_dehydration")}</th>
+                    <td>
+                        {data.nextScheduledDehydration?.toLocaleString() ??
+                            _t("devtools|crypto|offline_device_next_scheduled_dehydration_none")}
+                    </td>
                 </tr>
             </tbody>
         </table>
