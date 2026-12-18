@@ -7,6 +7,7 @@
 
 import { decode } from "blurhash";
 import { type RefObject } from "react";
+import { flushSync } from "react-dom";
 import { logger } from "matrix-js-sdk/src/logger";
 import { type MatrixEvent } from "matrix-js-sdk/src/matrix";
 import { type MediaEventContent, type VideoInfo } from "matrix-js-sdk/src/types";
@@ -520,7 +521,8 @@ export class VideoBodyViewModel
                 decryptedBlob,
                 fetchingData: false,
             };
-            this.updateSnapshotFromState();
+            // play() acts on the source the element has now, so the new one must be rendered first.
+            flushSync(() => this.updateSnapshotFromState());
             void this.props.videoRef.current?.play();
         } catch (error) {
             if (
