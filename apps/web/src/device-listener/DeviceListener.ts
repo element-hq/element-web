@@ -154,6 +154,13 @@ export class DeviceListener {
     }
 
     /**
+     * See {@link DeviceListenerCurrentDevice.dismissDehydrationSetup}.
+     */
+    public dismissDehydrationSetup(): void {
+        this.currentDevice?.dismissDehydrationSetup();
+    }
+
+    /**
      * Set the account data indicate that the user has chosen to disable key
      * backup.
      */
