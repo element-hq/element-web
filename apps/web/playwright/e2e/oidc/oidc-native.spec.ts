@@ -11,13 +11,13 @@ import { type Browser, type Page } from "@playwright/test";
 import { type StartedHomeserverContainer } from "@element-hq/element-web-playwright-common/lib/testcontainers/HomeserverContainer";
 import { routeConfigJson } from "@element-hq/element-web-playwright-common";
 
-import { test, expect } from "../../element-web-test.ts";
+import { test, expect, hideReleaseAnnouncements } from "../../element-web-test.ts";
 import { logInAccountMas, registerAccountMas } from ".";
 import { ElementAppPage } from "../../pages/ElementAppPage.ts";
 import { masHomeserver } from "../../plugins/homeserver/synapse/masHomeserver.ts";
 
 test.use(masHomeserver);
-test.describe("OIDC Native", { tag: ["@no-firefox", "@no-webkit"] }, () => {
+test.describe("OIDC Native", () => {
     test.slow(); // trace recording takes a while here
 
     test("can register the oauth2 client and an account", async ({
@@ -106,7 +106,7 @@ test.describe("OIDC Native", { tag: ["@no-firefox", "@no-webkit"] }, () => {
         },
     );
 
-    test("can log in to an existing MAS account", { tag: "@screenshot" }, async ({ page, mailpitClient }, testInfo) => {
+    test("can log in to an existing MAS account", async ({ page, mailpitClient }, testInfo) => {
         // Register an account with MAS
         await page.goto("/#/login");
         await page.getByRole("button", { name: "Continue" }).click();
@@ -119,8 +119,6 @@ test.describe("OIDC Native", { tag: ["@no-firefox", "@no-webkit"] }, () => {
         await page.getByRole("button", { name: "User menu" }).click();
         await expect(page.getByText(userId, { exact: true })).toBeVisible();
 
-        // Allow the outstanding requests queue to settle before logging out
-        await page.waitForTimeout(2000);
         await page.getByRole("menu", { name: "User menu" }).getByRole("menuitem", { name: "All settings" }).click();
         await page.getByRole("button", { name: "Remove this device" }).click();
         await page.getByRole("button", { name: "Remove this device anyway" }).click();
@@ -143,7 +141,7 @@ test.describe("OIDC Native", { tag: ["@no-firefox", "@no-webkit"] }, () => {
             },
         });
 
-        test("verify dialog cannot be dismissed", { tag: "@screenshot" }, async ({ page, mailpitClient }, testInfo) => {
+        test("verify dialog cannot be dismissed", async ({ page, mailpitClient }, testInfo) => {
             // Register an account with MAS
             await page.goto("/#/login");
             await page.getByRole("button", { name: "Continue" }).click();
@@ -156,7 +154,6 @@ test.describe("OIDC Native", { tag: ["@no-firefox", "@no-webkit"] }, () => {
             // Log out
             await page.getByRole("button", { name: "User menu" }).click();
             await expect(page.getByText(userId, { exact: true })).toBeVisible();
-            await page.waitForTimeout(2000);
             await page.getByRole("menu", { name: "User menu" }).getByRole("menuitem", { name: "All settings" }).click();
             await page.getByRole("button", { name: "Remove this device" }).click();
             await page.getByRole("button", { name: "Remove this device anyway" }).click();
@@ -169,77 +166,106 @@ test.describe("OIDC Native", { tag: ["@no-firefox", "@no-webkit"] }, () => {
             await expect(page.getByText("Continue to Element?")).toBeVisible();
             await page.getByRole("button", { name: "Continue" }).click();
 
-            // We should be being warned that we need to verify (but we can't)
-            // richvdh: Again, Element takes several seconds to load on a dev instance
-            await expect(page.getByText("Confirm your digital identity")).toBeVisible({ timeout: 10000 });
+            await test.step("cannot skip", async () => {
+                // We should be being warned that we need to verify (but we can't)
+                // richvdh: Again, Element takes several seconds to load on a dev instance
+                await expect(page.getByText("Confirm your digital identity")).toBeVisible({ timeout: 10000 });
 
-            // And there should be no way to close this prompt
-            await expect(page.getByRole("button", { name: "Skip verification for now" })).not.toBeVisible();
-        });
-
-        test(
-            "continues to show verification prompt after cancelling device verification",
-            { tag: "@screenshot" },
-            async ({ browser, config, homeserver, page, mailpitClient }, testInfo) => {
-                // Register an account with MAS
-                await page.goto("/#/login");
-                await page.getByRole("button", { name: "Continue" }).click();
-
-                const userId = `alice_${testInfo.testId}`;
-                const password = "Pa$sW0rD!";
-                await registerAccountMas(page, mailpitClient, userId, `${userId}@email.com`, password);
-                await expect(page.getByText("Welcome")).toBeVisible();
-
-                // Log in an additional account, and verify it.
-                //
-                // This means that when we log out and in again, we are offered
-                // to verify using another device.
-                const otherContext = await newContext(browser, config, homeserver);
-                const otherDevicePage = await otherContext.newPage();
-                await otherDevicePage.goto("/#/login");
-                await otherDevicePage.getByRole("button", { name: "Continue" }).click();
-                await logInAccountMas(otherDevicePage, userId, password);
-                await verifyUsingOtherDevice(otherDevicePage, page);
-                await otherDevicePage.close();
-
-                // Log out
-                await page.getByRole("button", { name: "User menu" }).click();
-                await expect(page.getByText(userId, { exact: true })).toBeVisible();
-                await page.waitForTimeout(2000);
-                await page
-                    .getByRole("menu", { name: "User menu" })
-                    .getByRole("menuitem", { name: "All settings" })
-                    .click();
-                await page.getByRole("button", { name: "Remove this device" }).click();
-                // Since we have another device, it only shows a normal logout
-                // confirmation dialog, rather than prompting the user to set up
-                // recovery. Use the test ID to find this button to avoid
-                // ambiguity between the dialog button and the one in Settings.
-                await page.getByTestId("dialog-primary-button").click();
-
-                await expect(page).toHaveURL(/\/#\/welcome$/);
-
-                // Log in again
-                await page.goto("/#/login");
-                await page.getByRole("button", { name: "Continue" }).click();
-                await expect(page.getByText("Continue to Element?")).toBeVisible();
-                await page.getByRole("button", { name: "Continue" }).click();
-
-                // We should be in, and not able to dismiss the verify dialog
-                await expect(page.getByText("Confirm your digital identity")).toBeVisible();
+                // And there should be no way to close this prompt
                 await expect(page.getByRole("button", { name: "Skip verification for now" })).not.toBeVisible();
+            });
 
-                // When we start verifying with another device
-                await page.getByRole("button", { name: "Use another device" }).click();
-
-                // And then cancel it
+            // Regression test for https://github.com/element-hq/element-web/issues/35799
+            await test.step("cannot bypass by aborting an identity reset", async () => {
+                // Start an identity reset, then abandon it at the MAS approval prompt
+                await page.getByRole("button", { name: "Can't confirm?" }).click();
+                await page.getByRole("button", { name: "Continue" }).click();
+                await expect(page.getByText("Go to your account to reset your digital identity")).toBeVisible();
                 await page.getByRole("button", { name: "Close dialog" }).click();
 
-                // Then we should still be at the unskippable verify prompt
+                // We are told the reset failed
+                await expect(page.getByText("Error when resetting encryption")).toBeVisible();
+                await page.getByRole("button", { name: "OK" }).click();
+
+                // Dismiss the reset dialog by clicking the background. It has no
+                // close button, and the background has no role to locate it by.
+                await page.locator(".mx_Dialog_background").click({ position: { x: 0, y: 0 } });
+                await expect(page.getByRole("button", { name: "Continue" })).not.toBeVisible();
+
+                // We should still be at the unskippable verify prompt
                 await expect(page.getByText("Confirm your digital identity")).toBeVisible();
                 await expect(page.getByRole("button", { name: "Skip verification for now" })).not.toBeVisible();
-            },
-        );
+
+                // The abandoned reset must not leave us holding a new identity, since
+                // that makes the device believe it is verified (and breaks crypto horribly).
+                const crossSigningKeyId = await page.evaluate(() =>
+                    window.mxMatrixClientPeg.get().getCrypto()!.getCrossSigningKeyId(),
+                );
+                expect(crossSigningKeyId).toBeNull();
+            });
+        });
+
+        test("continues to show verification prompt after cancelling device verification", async ({
+            browser,
+            config,
+            homeserver,
+            page,
+            mailpitClient,
+        }, testInfo) => {
+            // Register an account with MAS
+            await page.goto("/#/login");
+            await page.getByRole("button", { name: "Continue" }).click();
+
+            const userId = `alice_${testInfo.testId}`;
+            const password = "Pa$sW0rD!";
+            await registerAccountMas(page, mailpitClient, userId, `${userId}@email.com`, password);
+            await expect(page.getByText("Welcome")).toBeVisible();
+
+            // Log in an additional account, and verify it.
+            //
+            // This means that when we log out and in again, we are offered
+            // to verify using another device.
+            const otherContext = await newContext(browser, config, homeserver);
+            const otherDevicePage = await otherContext.newPage();
+            await otherDevicePage.goto("/#/login");
+            await otherDevicePage.getByRole("button", { name: "Continue" }).click();
+            await logInAccountMas(otherDevicePage, userId, password);
+            await verifyUsingOtherDevice(otherDevicePage, page);
+            await otherDevicePage.close();
+
+            // Log out
+            await page.getByRole("button", { name: "User menu" }).click();
+            await expect(page.getByText(userId, { exact: true })).toBeVisible();
+            await page.getByRole("menu", { name: "User menu" }).getByRole("menuitem", { name: "All settings" }).click();
+            await page.getByRole("button", { name: "Remove this device" }).click();
+            // Since we have another device, it only shows a normal logout
+            // confirmation dialog, rather than prompting the user to set up
+            // recovery. Use the test ID to find this button to avoid
+            // ambiguity between the dialog button and the one in Settings.
+            await page.getByTestId("dialog-primary-button").click();
+
+            await expect(page).toHaveURL(/\/#\/welcome$/);
+
+            // Log in again
+            await page.goto("/#/login");
+            await page.getByRole("button", { name: "Continue" }).click();
+            await expect(page.getByText("Continue to Element?")).toBeVisible();
+            await page.getByRole("button", { name: "Continue" }).click();
+
+            // We should be in, and not able to dismiss the verify dialog
+            await expect(page.getByText("Confirm your digital identity")).toBeVisible();
+            await expect(page.getByRole("button", { name: "Skip verification for now" })).not.toBeVisible();
+
+            // When we start verifying with another device
+            await page.getByRole("button", { name: "Use another device" }).click();
+
+            // And then cancel it
+            await page.getByRole("button", { name: "Close dialog" }).click();
+
+            // Then we should still be at the unskippable verify prompt
+            await expect(page.getByText("Confirm your digital identity")).toBeVisible();
+            await expect(page.getByRole("button", { name: "Skip verification for now" })).not.toBeVisible();
+        });
     });
 });
 
@@ -262,6 +288,6 @@ async function verifyUsingOtherDevice(deviceToVerifyPage: Page, alreadyVerifiedD
  */
 async function newContext(browser: Browser, config: Partial<Partial<Config>>, homeserver: StartedHomeserverContainer) {
     const otherContext = await browser.newContext();
-    await routeConfigJson(otherContext, homeserver.baseUrl, config);
+    await routeConfigJson(otherContext, homeserver.baseUrl, hideReleaseAnnouncements(config));
     return otherContext;
 }

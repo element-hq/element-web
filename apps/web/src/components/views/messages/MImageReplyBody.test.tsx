@@ -242,11 +242,8 @@ describe("<MImageReplyBody />", () => {
         expect(Modal.createDialog).toHaveBeenCalledWith(
             expect.any(Function),
             expect.objectContaining({
-                src: "https://server/full.png",
-                name: "demo image",
-                width: 320,
-                height: 240,
-                fileSize: 48_000,
+                initialSrc: "https://server/full.png",
+                initialEvent: expect.any(Object),
                 thumbnailInfo: {
                     width: 100,
                     height: 80,
@@ -317,8 +314,7 @@ describe("<MImageReplyBody />", () => {
         expect(Modal.createDialog).toHaveBeenCalledWith(
             expect.any(Function),
             expect.objectContaining({
-                src: "blob:safe-thumbnail",
-                name: "unsafe image",
+                initialSrc: "blob:safe-thumbnail",
             }),
             "mx_Dialog_lightbox",
             undefined,
@@ -503,9 +499,9 @@ describe("<MImageReplyBody />", () => {
                         file: { url: "mxc://server/encrypted-image" },
                         url: undefined,
                         info: {
-                            "mimetype": "image/gif",
-                            "thumbnail_info": { mimetype: "image/gif" },
-                            "org.matrix.msc4230.is_animated": true,
+                            mimetype: "image/gif",
+                            thumbnail_info: { mimetype: "image/gif" },
+                            is_animated: true,
                         },
                     },
                 }),

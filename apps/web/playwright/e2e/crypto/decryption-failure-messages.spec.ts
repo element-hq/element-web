@@ -8,7 +8,7 @@ Please see LICENSE files in the repository root for full details.
 
 import { rejectToastIfExists, rejectToast } from "@element-hq/element-web-playwright-common";
 
-import type { Preset, RoomMemberEvent, RoomStateEvent } from "matrix-js-sdk/src/matrix";
+import type { Method, Preset, RoomMemberEvent, RoomStateEvent } from "matrix-js-sdk/src/matrix";
 import { expect, test } from "../../element-web-test";
 import {
     createRoom,
@@ -18,7 +18,6 @@ import {
     sendMessageInCurrentRoom,
     verifySession,
 } from "./utils";
-import { isDendrite } from "../../plugins/homeserver/dendrite";
 
 test.describe("Cryptography", function () {
     test.use({
@@ -30,8 +29,6 @@ test.describe("Cryptography", function () {
     });
 
     test.describe("decryption failure messages", () => {
-        test.skip(isDendrite, "Dendrite lacks support for MSC3967 so requires additional auth here");
-
         // This test logs in again and skips verification to check how undecryptable
         // history is shown, so opt out of the (now default) forced verification.
         test.use({
@@ -73,8 +70,21 @@ test.describe("Cryptography", function () {
                 await sendMessageInCurrentRoom(page, "test2 test2");
 
                 // Workaround for https://github.com/element-hq/element-web/issues/27267. It can take up to 10 seconds for
-                // the key to be backed up.
-                await page.waitForTimeout(10000);
+                // the key to be backed up, so wait until the server reports a key in the backup. This asks the
+                // server directly because the crypto API only returns the backup info it cached earlier.
+                await expect
+                    .poll(
+                        () =>
+                            app.client.evaluate(async (cli) => {
+                                const info = await cli.http.authedRequest<{ count: number }>(
+                                    "GET" as Method,
+                                    "/room_keys/version",
+                                );
+                                return info.count;
+                            }),
+                        { timeout: 30000 },
+                    )
+                    .toBeGreaterThan(0);
 
                 // Finally, log out again, and back in, skipping verification for now, and see what we see.
                 await logOutOfElement(page);
@@ -122,8 +132,6 @@ test.describe("Cryptography", function () {
         );
 
         test.describe("non-joined historical messages", () => {
-            test.skip(isDendrite, "does not yet support membership on events");
-
             test("should display undecryptable non-joined historical messages with a different message", async ({
                 homeserver,
                 page,

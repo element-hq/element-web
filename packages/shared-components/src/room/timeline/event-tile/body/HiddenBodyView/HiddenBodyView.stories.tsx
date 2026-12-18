@@ -5,9 +5,8 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../../../../.storybook/preview";
 import React, { type JSX } from "react";
-
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useMockedViewModel } from "../../../../../core/viewmodel";
 import { withViewDocs } from "../../../../../../.storybook/withViewDocs";
 import { HiddenBodyView, type HiddenBodyViewSnapshot } from "./HiddenBodyView";
@@ -25,22 +24,33 @@ const HiddenBodyViewWrapperImpl = ({
 
 const HiddenBodyViewWrapper = withViewDocs(HiddenBodyViewWrapperImpl, HiddenBodyView);
 
-const meta = {
+const meta = preview.meta({
     title: "Timeline/Timeline Body/HiddenBodyView",
     component: HiddenBodyViewWrapper,
     tags: ["autodocs"],
     args: {
         reason: undefined,
     },
-} satisfies Meta<typeof HiddenBodyViewWrapper>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const WithReason: Story = {
+export const WithReason = meta.story({
     args: {
         reason: "spam",
     },
-};
+});
+
+/** The message takes the line height of the timeline layout around it, 18px in the bubble layout. */
+export const InBubbleLayout = meta.story({
+    args: {
+        reason: "spam, sent many times to every room of the space",
+    },
+    decorators: [
+        (Story) => (
+            <div style={{ lineHeight: "18px", width: "240px" }}>
+                <Story />
+            </div>
+        ),
+    ],
+});

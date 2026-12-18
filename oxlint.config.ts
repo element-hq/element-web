@@ -32,6 +32,17 @@ const defaultRestrictedGlobals = [
     },
 ];
 
+/**
+ * Libraries whose default export bundles every function, so importing it defeats tree-shaking.
+ * Restricting `default` also catches `import * as`, `export *` and `export { default }` from them.
+ * Spread into every `no-restricted-imports` config, as an override replaces the list rather than merging with it.
+ */
+const treeShakingRestrictedImportPaths = ["lodash", "lodash-es"].map((name) => ({
+    name,
+    importNames: ["default"],
+    message: `This pulls in all of ${name}. Use named imports, e.g. \`import { debounce } from "${name}"\`.`,
+}));
+
 export default defineConfig({
     $schema: "./node_modules/oxlint/configuration_schema.json",
     plugins: [
@@ -69,17 +80,14 @@ export default defineConfig({
         "**/node_modules",
         "**/coverage",
         "apps/web/src/vector/modernizr.cjs",
-        // Legacy skinning file that some people might still have
-        "apps/web/src/component-index.js",
         // Auto-generated files
-        "apps/web/src/modules.ts",
         "apps/web/src/modules.js",
         // Test result files
         "**/test-results",
         "**/html-report",
         // Shared components generated files
         "/packages/shared-components/dist/",
-        "/packages/shared-components/src/i18n/i18nKeys.d.ts",
+        "/packages/shared-components/src/i18nKeys.d.ts",
         "/packages/shared-components/typedoc/",
     ],
     settings: {
@@ -102,14 +110,28 @@ export default defineConfig({
         },
         "jsx-a11y": {
             components: {
-                Button: "button",
-                IconButton: "button",
-                AccessibleButton: "button",
-                RovingAccessibleButton: "button",
-                ContextMenuButton: "button",
-                ContextMenuTooltipButton: "button",
+                "Button": "button",
+                "IconButton": "button",
+                "AccessibleButton": "button",
+                "RovingAccessibleButton": "button",
+                "ContextMenuButton": "button",
+                "ContextMenuTooltipButton": "button",
+                "MenuItem": "button",
+                "MenuItemCheckbox": "button",
+                "MenuItemRadio": "button",
+                "Flex": "div",
+                "Box": "button",
+                "Form.Root": "form",
+                "Dropdown": "input",
+                "Field": "input",
+                "PillInput": "input",
+                "StyledRadioButton": "input",
+                "RadioMenuItem": "input",
+                "StyledCheckbox": "input",
+                "Checkbox": "input",
+                "SeekBar": "input",
             },
-            // polymorphicPropName: "as", // Would be good to enable in the future
+            polymorphicPropName: "as",
         },
         "react": {
             componentWrapperFunctions: ["withMatrixClientHOC"],
@@ -179,6 +201,7 @@ export default defineConfig({
         "unicorn/no-instanceof-array": "error",
         "no-restricted-globals": ["error", ...defaultRestrictedGlobals],
         "no-restricted-properties": ["error", ...defaultRestrictedProperties],
+        "no-restricted-imports": ["error", { paths: treeShakingRestrictedImportPaths }],
         "import/no-duplicates": ["error"],
 
         "element-call/copyright-header": [
@@ -348,24 +371,13 @@ export default defineConfig({
                                 name: "@testing-library/react",
                                 message: "Please use @test-utils instead",
                             },
+                            ...treeShakingRestrictedImportPaths,
                         ],
                     },
                 ],
 
                 // This would be good to apply globally in the future
-                "react/forbid-elements": [
-                    "error",
-                    {
-                        forbid: [
-                            { element: "h1", message: "Use Compound <Heading> instead" },
-                            { element: "h2", message: "Use Compound <Heading> instead" },
-                            { element: "h3", message: "Use Compound <Heading> instead" },
-                            { element: "h4", message: "Use Compound <Heading> instead" },
-                            { element: "h5", message: "Use Compound <Heading> instead" },
-                            { element: "h6", message: "Use Compound <Heading> instead" },
-                        ],
-                    },
-                ],
+                "element-web/no-raw-heading": "error",
             },
         },
         {
@@ -461,6 +473,7 @@ export default defineConfig({
                                 allowTypeImports: true,
                                 message: "Please use the logger from matrix-js-sdk/src/logger instead.",
                             },
+                            ...treeShakingRestrictedImportPaths,
                         ],
                         patterns: [
                             {
@@ -554,8 +567,10 @@ export default defineConfig({
         {
             files: [
                 "{packages,apps,modules}/*/src/**/*.{test,stories}.{ts,tsx}",
+                "{packages,apps,modules}/*/scripts/**/*.test.ts",
                 "{packages,apps,modules}/*/src/{tests,test}/**/*.{ts,tsx}",
                 "{packages,apps,modules}/*/src/**/__mocks__/*.{ts,tsx}",
+                "{packages,apps,modules}/*/src/**/*-{mock,mocks}.{ts,tsx}",
                 "{packages,apps,modules}/*/{test,playwright,e2e}/**/*",
                 "{packages,apps,modules}/*/playwright.config.ts",
                 "{packages,apps,modules}/*/.storybook/**/*",
@@ -609,12 +624,14 @@ export default defineConfig({
 
                 "react/jsx-no-constructed-context-values": "off",
                 "react/no-array-index-key": "off",
-                "react/forbid-elements": "off",
+                "element-web/no-raw-heading": "off",
                 "typescript/no-extraneous-class": "off",
                 "no-new": "off",
                 "react/iframe-missing-sandbox": "off",
                 "promise/no-promise-in-callback": "off",
                 "react/globals": "off",
+                // Tests stand in partial object literals for class instances
+                "typescript/no-unsafe-class-instance-assignment": "off",
 
                 // This would be good to enable in the future
                 "typescript/await-thenable": "off",
@@ -640,6 +657,7 @@ export default defineConfig({
                 "storybook/use-storybook-testing-library": "error",
                 "storybook/no-uninstalled-addons": "error",
                 "jsx-filename-extension": ["error", { allow: "always", extensions: ["tsx"] }],
+                "jsx-a11y/no-noninteractive-tabindex": "off",
             },
         },
         {
@@ -652,14 +670,7 @@ export default defineConfig({
             },
         },
         {
-            files: ["apps/web/test/**/*-test.*"],
-            rules: {
-                // Jest is still CommonJS
-                "unicorn/prefer-module": "off",
-            },
-        },
-        {
-            files: ["apps/web/src/**/*.test.{ts,tsx}", "apps/web/test/**/*-test.{ts,tsx}"],
+            files: ["apps/web/src/**/*.test.{ts,tsx}"],
             rules: {
                 // Stores and view models register on long-lived singletons, so any a test leaves behind
                 // stay reachable, and keep reacting, for the rest of the test file.

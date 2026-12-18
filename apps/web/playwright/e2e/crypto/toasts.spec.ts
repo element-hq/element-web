@@ -221,6 +221,26 @@ test.describe("'Set up recovery' toast", () => {
         await expect(page.locator(".mx_Toast_toast", { hasText: "Back up your chats" })).not.toBeVisible();
         await checkDeviceIsConnectedKeyBackup(app, "1", true);
     });
+
+    test("should not close the recovery setup dialog when clicking the background", async ({ page }) => {
+        // Given the recovery setup dialog is shown
+        const toast = await getToast(page, "Back up your chats");
+        await toast.getByRole("button", { name: "Create recovery key" }).click();
+
+        const dialog = page.getByRole("dialog", { name: "Get recovery key" });
+        await expect(dialog.getByText("Save your recovery key somewhere safe")).toBeVisible();
+
+        // When we click the dialog background
+        await page.getByTestId("dialog-background").click({ position: { x: 10, y: 10 } });
+
+        // Then the dialog is still there, and we can move on to its next step
+        await dialog.getByRole("button", { name: "Continue" }).click();
+        await expect(dialog.getByText("Enter your recovery key to confirm")).toBeVisible();
+
+        // And the Cancel button still closes it
+        await dialog.getByRole("button", { name: "Cancel" }).click();
+        await expect(dialog).not.toBeVisible();
+    });
 });
 
 test.describe("Verify this device toast", () => {

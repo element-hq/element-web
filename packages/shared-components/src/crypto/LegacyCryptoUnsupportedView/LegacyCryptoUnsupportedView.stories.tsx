@@ -5,10 +5,10 @@
  * Please see LICENSE in the repository root for full details.
  */
 
+import preview from "../../../.storybook/preview";
 import React, { type JSX } from "react";
 import { fn } from "storybook/test";
 
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
     LegacyCryptoUnsupportedView,
     type LegacyCryptoUnsupportedViewActions,
@@ -28,7 +28,7 @@ const LegacyCryptoUnsupportedViewWrapper = withViewDocs(
     LegacyCryptoUnsupportedView,
 );
 
-const meta = {
+const meta = preview.meta({
     title: "Crypto/LegacyCryptoUnsupportedView",
     component: LegacyCryptoUnsupportedViewWrapper,
     tags: ["autodocs"],
@@ -48,9 +48,5 @@ const meta = {
             </div>
         ),
     ],
-} satisfies Meta<typeof LegacyCryptoUnsupportedViewWrapper>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
+});
+export const Default = meta.story();

@@ -70,7 +70,7 @@ import { MatrixClientPeg } from "../../MatrixClientPeg";
 import DMRoomMap from "../../utils/DMRoomMap";
 import { ReleaseAnnouncementStore } from "../../stores/ReleaseAnnouncementStore";
 import { DRAFT_LAST_CLEANUP_KEY } from "../../DraftCleaner";
-import { UIFeature } from "../../settings/UIFeature";
+import { UIComponent, UIFeature } from "../../settings/UIFeature";
 import AutoDiscoveryUtils from "../../utils/AutoDiscoveryUtils";
 import { type ValidatedServerConfig } from "../../utils/ValidatedServerConfig";
 import Modal from "../../Modal.tsx";
@@ -81,6 +81,13 @@ import UserSettingsDialog from "../../components/views/dialogs/UserSettingsDialo
 import { SDKContextClass } from "../../contexts/SDKContextClass";
 import { type QrLoginCredentials } from "../../components/views/auth/LoginWithQR.tsx";
 import { storeAuthContext } from "../../utils/oauth/persistOAuthSettings.ts";
+import { shouldShowComponent } from "../../customisations/helpers/UIComponents";
+import CreateRoomDialog from "../views/dialogs/CreateRoomDialog.tsx";
+
+vi.mock("../../customisations/helpers/UIComponents", async (importOriginal) => {
+    const original = await importOriginal<typeof import("../../customisations/helpers/UIComponents")>();
+    return { shouldShowComponent: vi.fn(original.shouldShowComponent) };
+});
 
 // Stub out ThemeWatcher as the necessary bits for themes are done in element-web's index.html and thus are lacking here,
 // plus JSDOM's implementation of CSSStyleDeclaration has a bunch of differences to real browsers which cause issues.
@@ -150,7 +157,6 @@ describe("<MatrixChat />", () => {
             // indexedDB, so in some ways this is just a more realistic simulation of the real world 😇
             await sleep(1);
 
-            // @ts-ignore
             this.getSyncState.mockReturnValue(SyncState.Prepared);
             // @ts-ignore
             this.emit(ClientEvent.Sync, SyncState.Prepared, null);
@@ -213,6 +219,7 @@ describe("<MatrixChat />", () => {
             getKeyBackupInfo: vi.fn().mockResolvedValue(null),
         }),
         secretStorage: {
+            getKey: vi.fn().mockResolvedValue(null),
             isStored: vi.fn().mockReturnValue(null),
         },
         matrixRTC: createStubMatrixRTC(),
@@ -823,6 +830,22 @@ describe("<MatrixChat />", () => {
             await expect(screen.findByLabelText("User menu")).resolves.toBeVisible();
 
             await expect(screen.findByRole("heading", { level: 1, name: "Welcome Ernie" })).resolves.toBeVisible();
+            expect(screen.getByText("Send a Direct Message")).toBeVisible();
+        });
+
+        it("should not allow starting a chat when DM creation is hidden", async () => {
+            vi.mocked(shouldShowComponent).mockImplementation((component) => component !== UIComponent.CreateDM);
+            getComponent();
+
+            await expect(screen.findByRole("heading", { level: 1, name: "Welcome Ernie" })).resolves.toBeVisible();
+            expect(screen.queryByText("Send a Direct Message")).not.toBeInTheDocument();
+
+            // The action is ignored too, it can be fired from the #/dm URL
+            const createDialogSpy = vi.spyOn(Modal, "createDialog");
+            defaultDispatcher.dispatch({ action: Action.CreateChat }, true);
+            expect(createDialogSpy).not.toHaveBeenCalled();
+
+            vi.mocked(shouldShowComponent).mockReset();
         });
 
         describe("clean up drafts", () => {
@@ -935,6 +958,53 @@ describe("<MatrixChat />", () => {
                                 room: room,
                             });
                         });
+                    });
+                });
+
+                describe("create_room", () => {
+                    beforeEach(async () => {
+                        await clearAllModals();
+                        await getComponentAndWaitForReady();
+                    });
+
+                    const mockCreateRoomDialog = () =>
+                        vi
+                            .spyOn(Modal, "createDialog")
+                            .mockReturnValue({ finished: Promise.resolve([false, undefined]) } as any);
+
+                    it("should pass the parent space to the create room dialog", async () => {
+                        const createDialog = mockCreateRoomDialog();
+
+                        defaultDispatcher.dispatch({
+                            action: Action.CreateRoom,
+                            public: true,
+                            defaultName: "Test room",
+                            parent_space: spaceRoom,
+                        });
+
+                        await waitFor(() =>
+                            expect(createDialog).toHaveBeenCalledWith(CreateRoomDialog, {
+                                type: undefined,
+                                defaultPublic: true,
+                                defaultName: "Test room",
+                                parentSpace: spaceRoom,
+                            }),
+                        );
+                    });
+
+                    it("should open the create room dialog without a parent space", async () => {
+                        const createDialog = mockCreateRoomDialog();
+
+                        defaultDispatcher.dispatch({ action: Action.CreateRoom });
+
+                        await waitFor(() =>
+                            expect(createDialog).toHaveBeenCalledWith(CreateRoomDialog, {
+                                type: undefined,
+                                defaultPublic: false,
+                                defaultName: undefined,
+                                parentSpace: undefined,
+                            }),
+                        );
                     });
                 });
 

@@ -9,7 +9,7 @@ Please see LICENSE files in the repository root for full details.
 // @vitest-environment happy-dom
 
 import React from "react";
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
     ConnectionError,
     type IProtocol,
@@ -21,7 +21,7 @@ import {
 } from "matrix-js-sdk/src/matrix";
 import { KnownMembership } from "matrix-js-sdk/src/types";
 import { sanitizeHtml } from "@element-hq/element-web-shared-utils";
-import { fireEvent, render, screen, waitFor } from "test-utils-rtl";
+import { act, fireEvent, render, screen, waitFor } from "test-utils-rtl";
 import { flushPromisesWithFakeTimers, mkRoom, stubClient } from "test-utils";
 
 import SpotlightDialog from "./SpotlightDialog";
@@ -37,13 +37,20 @@ import SdkConfig from "../../../../SdkConfig";
 import { Action } from "../../../../dispatcher/actions";
 import { MetaSpace } from "../../../../stores/spaces";
 import { SDKContextClass } from "../../../../contexts/SDKContextClass";
+import { shouldShowComponent } from "../../../../customisations/helpers/UIComponents";
+import { UIComponent } from "../../../../settings/UIFeature";
+import { BreadcrumbsStore } from "../../../../stores/BreadcrumbsStore";
 
 vi.useFakeTimers({ shouldAdvanceTime: true });
 
 vi.mock("../../../../utils/Feedback");
 
+vi.mock("../../../../customisations/helpers/UIComponents", async (importOriginal) => {
+    const original = await importOriginal<typeof import("../../../../customisations/helpers/UIComponents")>();
+    return { shouldShowComponent: vi.fn(original.shouldShowComponent) };
+});
+
 vi.mock("../../../../utils/direct-messages", async () => ({
-    // @ts-ignore
     ...(await vi.importActual("../../../../utils/direct-messages")),
     startDmOnFirstMessage: vi.fn(),
 }));
@@ -252,7 +259,7 @@ describe("Spotlight Dialog", () => {
         });
 
         it("with people filter", async () => {
-            render(
+            const { unmount } = render(
                 <SpotlightDialog
                     initialFilter={Filter.People}
                     initialText={testPerson.display_name}
@@ -273,6 +280,14 @@ describe("Spotlight Dialog", () => {
                 expect(options.length).toBeGreaterThanOrEqual(1);
                 expect(options[0]!.innerHTML).toContain(testPerson.display_name);
             });
+            expect(screen.getByText("Start a group chat")).toBeInTheDocument();
+
+            // The group chat option is not offered when DM creation is hidden
+            unmount();
+            vi.mocked(shouldShowComponent).mockImplementation((component) => component !== UIComponent.CreateDM);
+            render(<SpotlightDialog initialFilter={Filter.People} onFinished={() => null} />);
+            expect(screen.queryByText("Start a group chat")).not.toBeInTheDocument();
+            vi.mocked(shouldShowComponent).mockReset();
         });
     });
 
@@ -340,6 +355,57 @@ describe("Spotlight Dialog", () => {
             filterChip = document.querySelector("div.mx_SpotlightDialog_filter")!;
             expect(filterChip).not.toBeInTheDocument();
         });
+
+        it("keeps the keyboard selection when a public room search finishes after its filter was cleared", async () => {
+            const search = Promise.withResolvers<Awaited<ReturnType<MatrixClient["publicRooms"]>>>();
+            vi.mocked(mockedClient.publicRooms).mockReturnValue(search.promise);
+            render(<SpotlightDialog initialFilter={Filter.PublicSpaces} onFinished={() => null} />);
+            // start the debounced search, which is left running
+            vi.advanceTimersByTime(200);
+            await flushPromisesWithFakeTimers();
+            expect(mockedClient.publicRooms).toHaveBeenCalled();
+
+            const input = document.querySelector(".mx_SpotlightDialog_searchBox input")!;
+            fireEvent.keyDown(input, { key: "Backspace" });
+            vi.advanceTimersByTime(200);
+            await flushPromisesWithFakeTimers();
+            const firstOption = input.getAttribute("aria-activedescendant");
+            fireEvent.keyDown(input, { key: "ArrowDown" });
+            const selectedOption = input.getAttribute("aria-activedescendant");
+            expect(selectedOption).not.toBe(firstOption);
+
+            await act(async () => {
+                search.resolve({ chunk: [testPublicRoom], total_room_count_estimate: 1 });
+                await flushPromisesWithFakeTimers();
+            });
+            // let any change of selection that the results cause happen
+            await act(async () => {
+                vi.advanceTimersByTime(200);
+            });
+
+            expect(input).toHaveAttribute("aria-activedescendant", selectedOption);
+        });
+
+        it("keeps a keyboard selection made straight after the filter was cleared", async () => {
+            render(<SpotlightDialog initialFilter={Filter.PublicSpaces} onFinished={() => null} />);
+            vi.advanceTimersByTime(200);
+            await flushPromisesWithFakeTimers();
+
+            const input = document.querySelector(".mx_SpotlightDialog_searchBox input")!;
+            fireEvent.keyDown(input, { key: "Backspace" });
+            // move the selection before the dialog has run its deferred reset of the selection
+            const firstOption = input.getAttribute("aria-activedescendant");
+            fireEvent.keyDown(input, { key: "ArrowDown" });
+            const selectedOption = input.getAttribute("aria-activedescendant");
+            expect(selectedOption).not.toBe(firstOption);
+
+            await act(async () => {
+                vi.advanceTimersByTime(200);
+            });
+
+            expect(input).toHaveAttribute("aria-activedescendant", selectedOption);
+        });
+
         it("with people filter", async () => {
             render(
                 <SpotlightDialog
@@ -695,6 +761,37 @@ describe("Spotlight Dialog", () => {
                 initialText: "search term",
             }),
         );
+    });
+
+    describe("recently viewed rooms", () => {
+        beforeEach(() => {
+            vi.spyOn(SDKContextClass.instance.roomViewStore, "getRoomId").mockReturnValue(testRoom.roomId);
+        });
+
+        afterEach(() => {
+            vi.restoreAllMocks();
+        });
+
+        it("should leave out the section when the only recently viewed room is the open one", async () => {
+            vi.spyOn(BreadcrumbsStore.instance, "rooms", "get").mockReturnValue([testRoom]);
+            render(<SpotlightDialog onFinished={() => null} />);
+            vi.advanceTimersByTime(200);
+            await flushPromisesWithFakeTimers();
+
+            expect(screen.queryByRole("group", { name: "Recently viewed" })).not.toBeInTheDocument();
+        });
+
+        it("should list the recently viewed rooms other than the open one", async () => {
+            vi.spyOn(BreadcrumbsStore.instance, "rooms", "get").mockReturnValue([testRoom, testDM]);
+            render(<SpotlightDialog onFinished={() => null} />);
+            vi.advanceTimersByTime(200);
+            await flushPromisesWithFakeTimers();
+
+            const tile = (room: Room): HTMLElement | null =>
+                document.getElementById(`mx_SpotlightDialog_button_recentlyViewed_${room.roomId}`);
+            expect(screen.getByRole("group", { name: "Recently viewed" })).toContainElement(tile(testDM));
+            expect(tile(testRoom)).toBeNull();
+        });
     });
 
     describe("keyboard prompt filter and query checks", () => {

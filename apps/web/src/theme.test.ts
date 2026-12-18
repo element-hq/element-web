@@ -117,11 +117,22 @@ describe("theme", () => {
             expect(darkTheme.disabled).toBe(true);
         });
 
-        it("should reject promise if polling maximum value is reached", async () => {
+        it("should keep waiting for a stylesheet which is slow to load", async () => {
             vi.useFakeTimers();
-            const prom = setTheme("light");
-            vi.advanceTimersByTime(200 * 10);
-            await expect(prom).rejects.toBeUndefined();
+            const onSettled = vi.fn();
+            const prom = setTheme("light").then(onSettled, onSettled);
+
+            // Still loading after a minute: neither switched nor given up
+            await vi.advanceTimersByTimeAsync(60 * 1000);
+            expect(onSettled).not.toHaveBeenCalled();
+
+            // The stylesheet finishes loading
+            vi.spyOn(document, "styleSheets", "get").mockReturnValue([lightTheme] as any);
+            await vi.advanceTimersByTimeAsync(200);
+            await prom;
+
+            expect(lightTheme.disabled).toBe(false);
+            expect(darkTheme.disabled).toBe(true);
         });
 
         it("applies a custom Compound theme", async () => {
@@ -142,6 +153,36 @@ describe("theme", () => {
             });
             expect(spy).toHaveBeenCalled();
             expect(spy.mock.calls[0][0].textContent).toMatchSnapshot();
+            spy.mockRestore();
+        });
+
+        it("does not give custom theme style sheets a title", async () => {
+            vi.spyOn(SettingsStore, "getValue").mockReturnValue([
+                {
+                    name: "blue",
+                    fonts: {
+                        faces: [
+                            {
+                                "font-family": "Blue",
+                                "src": [{ url: "https://example.org/blue.woff2", format: "woff2" }],
+                            },
+                        ],
+                    },
+                    compound: {
+                        "--cpd-color-text-action-accent": "var(--cpd-color-blue-900)",
+                    },
+                },
+            ] as any);
+
+            const spy = vi.spyOn(document.head, "appendChild").mockImplementation(() => undefined as any);
+            await new Promise((resolve) => {
+                void setTheme("custom-blue").then(resolve);
+                lightCustomTheme.onload!({} as Event);
+            });
+            expect(spy).toHaveBeenCalledTimes(2);
+            for (const [style] of spy.mock.calls) {
+                expect((style as HTMLStyleElement).hasAttribute("title")).toBe(false);
+            }
             spy.mockRestore();
         });
 
@@ -231,7 +272,7 @@ describe("theme", () => {
         beforeEach(() => {
             // Reset document state
             document.body.style.cssText = "";
-            document.head.querySelectorAll("style[title^='custom-theme-']").forEach((el) => el.remove());
+            document.head.querySelectorAll("style[data-mx-custom-theme]").forEach((el) => el.remove());
         });
 
         it("should not remove font family custom properties", async () => {

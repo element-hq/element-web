@@ -8,11 +8,9 @@ Please see LICENSE files in the repository root for full details.
 import { SettingLevel } from "../../../src/settings/SettingLevel";
 import { Layout } from "../../../src/settings/enums/Layout";
 import { test, expect } from "../../element-web-test";
-import { isDendrite } from "../../plugins/homeserver/dendrite";
 import { getSampleFilePath } from "../../sample-files";
 
 test.describe("Threads", () => {
-    test.skip(isDendrite, "due to a Dendrite bug https://github.com/element-hq/dendrite/issues/3489");
     test.use({
         displayName: "Tom",
         botCreateOpts: {
@@ -106,13 +104,8 @@ test.describe("Threads", () => {
         await app.settings.setValue("layout", null, SettingLevel.DEVICE, Layout.Bubble);
 
         locator = page.locator(".mx_ThreadView .mx_EventTile").last();
-        // TODO: remove this after fixing the issue of ReadReceiptGroup being hidden on the bubble layout
-        // See: https://github.com/vector-im/element-web/issues/23569
-        await expect(locator.locator(".mx_ReadReceiptGroup .mx_BaseAvatar")).toBeAttached();
-        // Make sure the avatar inside ReadReceiptGroup is visible on bubble layout
-        // TODO: enable this after fixing the issue of ReadReceiptGroup being hidden on the bubble layout
-        // See: https://github.com/vector-im/element-web/issues/23569
-        // expect(locator.locator(".mx_ReadReceiptGroup .mx_BaseAvatar")).toBeVisible();
+        // toBeVisible ignores clipping, so check that the thread panel does not clip the receipt on bubble layout
+        await expect(locator.locator(".mx_ReadReceiptGroup .mx_BaseAvatar")).toBeInViewport();
 
         // Re-enable the group layout
         await app.settings.setValue("layout", null, SettingLevel.DEVICE, Layout.Group);
@@ -173,10 +166,8 @@ test.describe("Threads", () => {
         // Make sure the CSS style for spacing is applied to the hidden event on bubble layout
         locator = page.locator(".mx_ThreadView .mx_GenericEventListSummary .mx_EventTile").last();
         await expect(locator.getByTestId("event-tile-slot-body"))
-            // 76px: ThreadViewGroupSpacingStart + 14px + 6px
-            // 14px: avatar width
-            // See: _EventTile.pcss
-            .toHaveCSS("margin-inline-start", "76px");
+            // 20px: 14px avatar width + 6px gap
+            .toHaveCSS("margin-inline-start", "20px");
         await expect(locator.locator(".mx_EventTile_line"))
             // Make sure the margin is NOT applied to mx_EventTile_line
             .toHaveCSS("margin-inline-start", "0px");
@@ -336,7 +327,7 @@ test.describe("Threads", () => {
             });
         });
 
-        test("can send voice messages", { tag: ["@no-firefox", "@no-webkit"] }, async ({ page, app, user }) => {
+        test("can send voice messages", async ({ page, app, user }) => {
             // Increase right-panel size, so that voice messages fit
             await page.evaluate(() => {
                 window.localStorage.setItem("mx_rhs_size", "700");
@@ -357,7 +348,10 @@ test.describe("Threads", () => {
             await expect(page.locator(".mx_ThreadView_timelinePanelWrapper")).toHaveCount(1);
 
             await (await app.openMessageComposerOptions(true)).getByRole("menuitem", { name: "Voice Message" }).click();
-            await page.waitForTimeout(3000);
+            // Record for at least a second before sending
+            await expect(
+                page.locator(".mx_ThreadView .mx_VoiceRecordComposerTile_recording").getByRole("time"),
+            ).toHaveText(/^00:(?!00)\d{2}$/);
             await app.getComposer(true).getByRole("button", { name: "Send voice message" }).click();
             await expect(page.locator(".mx_ThreadView .mx_MVoiceMessageBody")).toHaveCount(1);
         });
@@ -429,6 +423,7 @@ test.describe("Threads", () => {
         });
     });
 
+    // Firefox headless lacks WebGL support, which the map needs: https://bugzilla.mozilla.org/show_bug.cgi?id=1375585
     test(
         "should send location and reply to the location on ThreadView",
         { tag: ["@screenshot", "@no-firefox"] },

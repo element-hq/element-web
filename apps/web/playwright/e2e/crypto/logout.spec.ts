@@ -8,10 +8,8 @@ Please see LICENSE files in the repository root for full details.
 
 import { test, expect } from "../../element-web-test";
 import { createRoom, enableKeyBackup, logIntoElement, sendMessageInCurrentRoom } from "./utils";
-import { isDendrite } from "../../plugins/homeserver/dendrite";
 
 test.describe("Logout tests", () => {
-    test.skip(isDendrite, "Dendrite lacks support for MSC3967 so requires additional auth here");
     test.beforeEach(async ({ page, homeserver, credentials }) => {
         await logIntoElement(page, credentials);
     });
@@ -77,16 +75,37 @@ test.describe("Logout tests", () => {
         await page.getByRole("button", { name: "Remove this device", exact: true }).click();
 
         const dialog = page.getByRole("dialog", { name: "Remove this device" });
-        await dialog.getByRole("button", { name: "Get recovery key" }).click();
+        await dialog.getByRole("button", { name: "Create recovery key" }).click();
 
         const recoveryKey = await dialog.getByTestId("recoveryKey").innerText();
         await dialog.getByRole("button", { name: "Continue" }).click();
         await dialog.getByRole("textbox").fill(recoveryKey);
         await dialog.getByRole("button", { name: "Finish set up" }).click();
-        await expect(dialog.getByRole("heading", { name: "Your new recovery key is now active" })).toBeVisible();
+        await expect(dialog.getByRole("heading", { name: "Your backup is now fully set up" })).toBeVisible();
 
         await dialog.getByRole("button", { name: "Continue to remove this device" }).click();
         await expect(page.getByRole("heading", { name: "Be in your element" })).toBeVisible();
+    });
+
+    test("Logout dialog is not closed by clicking the background", async ({ page, app }) => {
+        const locator = await app.settings.openUserMenu();
+        await locator.getByRole("menuitem", { name: "All settings", exact: true }).click();
+        await page.getByRole("button", { name: "Remove this device", exact: true }).click();
+
+        const dialog = page.getByRole("dialog", { name: "Remove this device" });
+        await dialog.getByRole("button", { name: "Create recovery key" }).click();
+        await expect(dialog.getByText("Save your recovery key somewhere safe")).toBeVisible();
+
+        // Clicking the dialog background must not dismiss the dialog
+        // (the static background belongs to the settings dialog behind it)
+        await page
+            .locator("#mx_Dialog_Container")
+            .getByTestId("dialog-background")
+            .click({ position: { x: 10, y: 10 } });
+
+        // The dialog is still there: its Cancel button works and returns to the start screen
+        await dialog.getByRole("button", { name: "Cancel" }).click();
+        await expect(dialog.getByRole("button", { name: "Create recovery key" })).toBeVisible();
     });
 
     test("Check the recovery key without leaving the logout dialog", async ({ page, app }) => {

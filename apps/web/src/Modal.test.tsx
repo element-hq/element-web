@@ -79,4 +79,14 @@ describe("Modal", () => {
         expect(modal1OnFinished).toHaveBeenCalled();
         expect(modal2OnFinished).toHaveBeenCalled();
     });
+
+    it("closing the static modal should settle the modals open on top of it as dismissed", async () => {
+        const staticDialog = Modal.createDialog(QuestionDialog, { title: "Static dialog" }, undefined, false, true);
+        const onTop = Modal.createDialog(QuestionDialog, { title: "Dialog on top" });
+
+        staticDialog.close(true);
+
+        await expect(onTop.finished).resolves.toEqual([]);
+        expect(Modal.hasDialogs()).toBe(false);
+    });
 });

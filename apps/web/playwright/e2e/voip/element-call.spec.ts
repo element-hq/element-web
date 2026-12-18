@@ -8,18 +8,13 @@ Please see LICENSE files in the repository root for full details.
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { type Locator, type Page } from "@playwright/test";
-import {
-    closeReleaseAnnouncementIfExists,
-    rejectToast,
-    rejectToastIfExists,
-} from "@element-hq/element-web-playwright-common";
+import { rejectToast, rejectToastIfExists } from "@element-hq/element-web-playwright-common";
 
 import type { EventType, Preset } from "matrix-js-sdk/src/matrix";
 import { SettingLevel } from "../../../src/settings/SettingLevel";
 import { test, expect } from "../../element-web-test";
 import type { Credentials } from "../../plugins/homeserver";
 import { Bot } from "../../pages/bot";
-import { isDendrite } from "../../plugins/homeserver/dendrite";
 import { readSampleFile } from "../../sample-files";
 
 // Load a copy of our fake Element Call app, and the latest widget API.
@@ -130,6 +125,7 @@ test.describe("Element Call", () => {
         await page.route(/\/widget.html.+/, async (route) => {
             await route.fulfill({
                 status: 200,
+                contentType: "text/html",
                 // Do enough to
                 body: (await fakeCallClient).replace("widgetCodeHere", await widgetApi),
             });
@@ -145,8 +141,6 @@ test.describe("Element Call", () => {
 
         await rejectToast(page, "Verify this device");
         await rejectToast(page, "Notifications");
-        // Close the release announcement about the new room list sections
-        await closeReleaseAnnouncementIfExists(page, "Introducing Sections");
     });
 
     test.describe("Group Chat", () => {
@@ -574,6 +568,7 @@ test.describe("Element Call", () => {
                 config: {
                     features: {
                         feature_element_call_react: embedding === "react",
+                        feature_element_call_document_pip: embedding === "react",
                     },
                 },
             });
@@ -602,8 +597,15 @@ test.describe("Element Call", () => {
                     await expect(page.locator("iframe")).toHaveCount(0);
                     // What the real component does when the user joins: tell the host, and ask to stay on screen
                     await reactCall(page).getByRole("button", { name: "notifyJoined" }).click();
-                    await reactCall(page).getByRole("button", { name: "setAlwaysOnScreen(true)" }).click();
+                    // Joining re-renders the mock (its status, participant list and buttons) once the membership
+                    // is sent. Let that settle first: a click landing mid-render is lost, and without
+                    // setAlwaysOnScreen the call is torn down rather than moved into PiP on leaving the room.
                     await expect(reactCall(page).getByText(/in call/)).toBeVisible();
+                    await expect(reactCall(page).getByText(/– you$/)).toBeVisible();
+                    await reactCall(page).getByRole("button", { name: "setAlwaysOnScreen(true)" }).click();
+                    await expect(
+                        reactCall(page).getByRole("button", { name: "setAlwaysOnScreen(false)" }),
+                    ).toBeVisible();
                 }
 
                 // Wait for Element Web to pickup the RTC session and update the room list entry.
@@ -674,6 +676,12 @@ test.describe("Element Call", () => {
                 "should show the header buttons for taking the call out of the room view",
                 { tag: "@screenshot" },
                 async ({ page, user, room, app }) => {
+                    // The React embedding's header button opens the browser's picture-in-picture window
+                    test.skip(
+                        embedding === "react" && !(await page.evaluate(() => "documentPictureInPicture" in window)),
+                        "This browser has no Document Picture-in-Picture API",
+                    );
+
                     await app.viewRoomById(room.roomId);
                     await expect(page.getByText("Bob and one other were invited and joined")).toBeVisible();
                     const header = page.locator(".mx_RoomHeader");
@@ -918,7 +926,7 @@ test.describe("Element Call", () => {
         });
     });
 
-    test.describe("Document Picture-in-Picture (React component)", { tag: ["@no-firefox", "@no-webkit"] }, () => {
+    test.describe("Document Picture-in-Picture (React component)", () => {
         test.use({
             room: async ({ app, bot }, use) => {
                 const roomId = await app.client.createRoom({
@@ -930,6 +938,7 @@ test.describe("Element Call", () => {
             config: {
                 features: {
                     feature_element_call_react: true,
+                    feature_element_call_document_pip: true,
                 },
             },
         });
@@ -994,65 +1003,72 @@ test.describe("Element Call", () => {
             await expect(mock.getByRole("list", { name: "HostBridge log" })).toContainText("→ setAlwaysOnScreen(true)");
         });
 
-        test("keeps a call that was just joined in the browser window", async ({ page, user, room, app }) => {
-            // This test can only work if the browser supports it.
-            // Only the most recent versions of FF and chrome support this api.
-            test.skip(
-                !(await page.evaluate(() => "documentPictureInPicture" in window)),
-                "This browser has no Document Picture-in-Picture API",
-            );
-            const mock = page.getByRole("region", { name: "Element Call (mock)" });
+        // Playwright cannot close a Firefox context while its Picture-in-Picture window is open: it fails with
+        // a protocol error ("can't access property _maybeDontRestoreTabs") once the test itself has passed.
+        test(
+            "keeps a call that was just joined in the browser window",
+            { tag: "@no-firefox" },
+            async ({ page, user, room, app }) => {
+                // This test can only work if the browser supports it.
+                // Only the most recent versions of FF and chrome support this api.
+                test.skip(
+                    !(await page.evaluate(() => "documentPictureInPicture" in window)),
+                    "This browser has no Document Picture-in-Picture API",
+                );
+                const mock = page.getByRole("region", { name: "Element Call (mock)" });
 
-            // Element Web treats the element call component as joined based on the target state.
-            // (clicking join button -> treat the call as joined)
-            // But the RTCSession joined state only appears after the event has been synced:
-            //  - EC loads
-            //  - EC initialisez
-            //  - EC send membership event
-            //  - hs syncs memberhsip event
-            //
-            // On a first call, while the component is still being downloaded, there is a high chance, the user can open the window in
-            // that gap. (first download can take >2-3s)
-            // This has resulted in a broken expecience. This regression test reproduces this condition
-            // by holding back sync responses to construct: open pip while in this "gap".
-            let releaseSync!: () => void;
-            const syncHeld = new Promise<void>((resolve) => (releaseSync = resolve));
-            let holdSync = false;
-            await page.route(/\/_matrix\/client\/v3\/sync\b/, async (route) => {
-                const response = await route.fetch({ timeout: 0 });
-                if (holdSync) await syncHeld;
-                await route.fulfill({ response });
-            });
+                // Element Web treats the element call component as joined based on the target state.
+                // (clicking join button -> treat the call as joined)
+                // But the RTCSession joined state only appears after the event has been synced:
+                //  - EC loads
+                //  - EC initialisez
+                //  - EC send membership event
+                //  - hs syncs memberhsip event
+                //
+                // On a first call, while the component is still being downloaded, there is a high chance, the user can open the window in
+                // that gap. (first download can take >2-3s)
+                // This has resulted in a broken expecience. This regression test reproduces this condition
+                // by holding back sync responses to construct: open pip while in this "gap".
+                let releaseSync!: () => void;
+                const syncHeld = new Promise<void>((resolve) => (releaseSync = resolve));
+                let holdSync = false;
+                await page.route(/\/_matrix\/client\/v3\/sync\b/, async (route) => {
+                    const response = await route.fetch({ timeout: 0 });
+                    if (holdSync) await syncHeld;
+                    await route.fulfill({ response });
+                });
 
-            await app.viewRoomById(room.roomId);
-            await page.getByRole("button", { name: "Video call" }).click();
-            await page.getByRole("menuitem", { name: "Element Call" }).click();
-            await expect(mock).toBeVisible();
+                await app.viewRoomById(room.roomId);
+                await page.getByRole("button", { name: "Video call" }).click();
+                await page.getByRole("menuitem", { name: "Element Call" }).click();
+                await expect(mock).toBeVisible();
 
-            holdSync = true;
-            await mock.getByRole("button", { name: "notifyJoined" }).click();
-            await mock.getByRole("button", { name: "setAlwaysOnScreen(true)" }).click();
-            await page.getByTestId("document-pip-button").click();
+                holdSync = true;
+                await mock.getByRole("button", { name: "notifyJoined" }).click();
+                await mock.getByRole("button", { name: "setAlwaysOnScreen(true)" }).click();
+                await page.getByTestId("document-pip-button").click();
 
-            // The call is in the window, and the room shows the timeline rather than a lobby
-            await expect.poll(() => page.evaluate(() => window.documentPictureInPicture!.window !== null)).toBe(true);
-            await expect(mock).toHaveCount(0);
-            await expect(page.getByRole("button", { name: "Bring call back into this window" })).toBeVisible();
-            await expect(page.getByRole("button", { name: "Close lobby" })).toHaveCount(0);
+                // The call is in the window, and the room shows the timeline rather than a lobby
+                await expect
+                    .poll(() => page.evaluate(() => window.documentPictureInPicture!.window !== null))
+                    .toBe(true);
+                await expect(mock).toHaveCount(0);
+                await expect(page.getByRole("button", { name: "Bring call back into this window" })).toBeVisible();
+                await expect(page.getByRole("button", { name: "Close lobby" })).toHaveCount(0);
 
-            // ...and stays there once the membership arrives
-            releaseSync();
-            await expect(page.getByRole("button", { name: "Bring call back into this window" })).toBeVisible();
-            await expect(page.getByRole("button", { name: "Close lobby" })).toHaveCount(0);
-            expect(await page.evaluate(() => window.documentPictureInPicture!.window !== null)).toBe(true);
+                // ...and stays there once the membership arrives
+                releaseSync();
+                await expect(page.getByRole("button", { name: "Bring call back into this window" })).toBeVisible();
+                await expect(page.getByRole("button", { name: "Close lobby" })).toHaveCount(0);
+                expect(await page.evaluate(() => window.documentPictureInPicture!.window !== null)).toBe(true);
 
-            // Sync long-polls still waiting on the server would otherwise fail once the test ends
-            await page.unrouteAll({ behavior: "ignoreErrors" });
-        });
+                // Sync long-polls still waiting on the server would otherwise fail once the test ends
+                await page.unrouteAll({ behavior: "ignoreErrors" });
+            },
+        );
     });
 
-    test.describe("Widget leak bug reproduction", { tag: ["@no-firefox", "@no-webkit"] }, () => {
-        test.skip(isDendrite, "No need to test on other HS, this is a client bug reproduction");
+    test.describe("Widget leak bug reproduction", () => {
         test.use({
             config: {
                 features: {
@@ -1090,6 +1106,7 @@ test.describe("Element Call", () => {
             await page.route(/\/widget-with-send.html.+/, async (route) => {
                 await route.fulfill({
                     status: 200,
+                    contentType: "text/html",
                     // Do enough to
                     body: (await fakeCallClientSend).replace("widgetCodeHere", await widgetApi),
                 });
@@ -1107,7 +1124,7 @@ test.describe("Element Call", () => {
 
             await expect(page.getByRole("heading", { name: "Approve widget permissions" })).toBeVisible();
             // approve
-            await page.getByTestId("dialog-primary-button").click();
+            await page.getByRole("dialog").getByRole("button", { name: "Approve" }).click();
 
             // Switch back and forth a few times to trigger the bug.
 
@@ -1115,9 +1132,6 @@ test.describe("Element Call", () => {
             await app.viewRoomByName("VideoRoom");
             await app.viewRoomByName("OtherRoom");
             await app.viewRoomByName("VideoRoom");
-
-            // For this test we want to display the chat area alongside the widget
-            await page.getByRole("button", { name: "Chat" }).click();
             // Wait for the right panel to show the timeline.
             await expect(
                 page.locator(".mx_RightPanel .mx_TimelineCard").getByText("Alice created and configured the room."),

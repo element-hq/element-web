@@ -31,7 +31,9 @@ import {
     MatrixEvent,
     SyncState,
     type AccountDataEvents,
+    EventTimelineSet,
 } from "matrix-js-sdk/src/matrix";
+import { ReEmitter } from "matrix-js-sdk/src/ReEmitter";
 import { KnownMembership } from "matrix-js-sdk/src/types";
 import { CallMembership, type SessionMembershipData, type MatrixRTCSession } from "matrix-js-sdk/src/matrixrtc";
 import { randomUUID } from "node:crypto";
@@ -64,6 +66,8 @@ import { type ThreadPayload } from "./dispatcher/payloads/ThreadPayload";
 import { Action } from "./dispatcher/actions";
 import { addReplyToMessageContent } from "./utils/Reply";
 import type * as audioCompat from "./audio/compat";
+import { shouldShowComponent } from "./customisations/helpers/UIComponents";
+import { UIComponent } from "./settings/UIFeature";
 
 vi.mock("./utils/notifications", async () => ({
     ...(await vi.importActual<typeof notificationsUtils>("./utils/notifications")),
@@ -74,6 +78,8 @@ vi.mock("./audio/compat", async () => ({
     ...(await vi.importActual<typeof audioCompat>("./audio/compat")),
     createAudioContext: vi.fn(),
 }));
+
+vi.mock("./customisations/helpers/UIComponents", () => ({ shouldShowComponent: vi.fn() }));
 
 const settingsStoreGetValue = SettingsStore.getValue;
 
@@ -151,6 +157,7 @@ describe("Notifier", () => {
             decryptEventIfNeeded: vi.fn(),
             getRoom: vi.fn(),
             getPushActionsForEvent: vi.fn(),
+            getNotifTimelineSet: vi.fn().mockReturnValue(null),
             // Mock required because TextForEvent now evaluates supportsVoip for RTCNotification to trigger OS popups.
             // The true/false value is arbitrary here, as this test only verifies the in-app toast creation, not the OS text output.
             supportsVoip: vi.fn().mockReturnValue(true),
@@ -297,6 +304,24 @@ describe("Notifier", () => {
             emitLiveEvent(event);
 
             expect(MockPlatform.displayNotification).toHaveBeenCalledWith(testRoom.name, "hey", null, testRoom, event);
+        });
+
+        it("creates a single notification for a highlight also added to the notification timeline set", () => {
+            // Set up the notification timeline set as the client and sync loop do
+            const notifTimelineSet = new EventTimelineSet(undefined, { timelineSupport: true, pendingEvents: false });
+            mockClient.getNotifTimelineSet.mockReturnValue(notifTimelineSet);
+            new ReEmitter(mockClient).reEmit(notifTimelineSet, [RoomEvent.Timeline]);
+            mockClient.getPushActionsForEvent.mockReturnValue({
+                notify: true,
+                tweaks: { highlight: true, sound: true },
+            });
+
+            mockClient!.emit(ClientEvent.Sync, SyncState.Syncing, null);
+            emitLiveEvent(event);
+            notifTimelineSet.addLiveEvent(event, { addToState: true });
+
+            expect(MockPlatform.displayNotification).toHaveBeenCalledTimes(1);
+            expect(MockPlatform.loudNotification).toHaveBeenCalledTimes(1);
         });
 
         it("closes a desktop notification when room is marked read", () => {
@@ -1013,6 +1038,30 @@ describe("Notifier", () => {
         it("should show a pop-up for an audio message", () => {
             notifier.evaluateEvent(mkAudioEvent());
             expect(notifier.displayPopupNotification).toHaveBeenCalledTimes(1);
+        });
+    });
+
+    describe("shouldShowPrompt", () => {
+        beforeEach(() => {
+            localStorage.removeItem("notifications_hidden");
+            vi.spyOn(notifier, "isEnabled").mockReturnValue(false);
+            vi.spyOn(mockClient.pushProcessor, "getPushRuleById").mockReturnValue({
+                rule_id: ".m.rule.master",
+                default: true,
+                enabled: false,
+                actions: [],
+            });
+            vi.mocked(shouldShowComponent).mockReturnValue(true);
+        });
+
+        it("should show the prompt when notifications are disabled", () => {
+            expect(notifier.shouldShowPrompt()).toBe(true);
+        });
+
+        it("should not show the prompt when a module hides the notifications toast", () => {
+            vi.mocked(shouldShowComponent).mockReturnValue(false);
+            expect(notifier.shouldShowPrompt()).toBe(false);
+            expect(shouldShowComponent).toHaveBeenCalledWith(UIComponent.OnboardingToasts);
         });
     });
 

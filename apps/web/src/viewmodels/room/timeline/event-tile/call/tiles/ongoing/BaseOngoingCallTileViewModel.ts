@@ -63,6 +63,8 @@ function getCallOrThrow(store: CallStore, roomId: string): ElementCall {
     if (!call) {
         throw new Error(`No call in room ${roomId}`);
     }
+    // Calls with an event tile are always Element calls
+    // oxlint-disable-next-line typescript/no-unsafe-class-instance-assignment
     return call as ElementCall;
 }
 
