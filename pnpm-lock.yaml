@@ -327,7 +327,7 @@ importers:
         version: 3.63.0
       eslint-plugin-element-call:
         specifier: github:element-hq/element-call#main&path:/eslint
-        version: https://codeload.github.com/element-hq/element-call/tar.gz/e45b73157771b314373158d7e1b607661391bf17#path:/eslint
+        version: https://codeload.github.com/element-hq/element-call/tar.gz/082907e5fccbc3753f5b52492e5b24e0836704df#path:/eslint
       eslint-plugin-element-web:
         specifier: workspace:*
         version: link:packages/eslint-plugin-element-web
@@ -441,8 +441,8 @@ importers:
         specifier: ^6.0.0
         version: 6.0.0
       electron:
-        specifier: 45.6.1
-        version: 45.6.1(supports-color@8.1.1)
+        specifier: 45.7.0
+        version: 45.7.0(supports-color@8.1.1)
       electron-builder:
         specifier: 26.18.0
         version: 26.18.0(electron-builder-squirrel-windows@26.18.0)(supports-color@8.1.1)
@@ -8199,8 +8199,8 @@ packages:
     resolution: {integrity: sha512-bO3y10YikuUwUuDUQRM4KfwNkKhnpVO7IPdbsrejwN9/AABJzzTQ4GeHwyzNSrVO+tEH3/Np255a3sVZpZDjvg==}
     engines: {node: '>=8.0.0'}
 
-  electron@45.6.1:
-    resolution: {integrity: sha512-HgOQLBBGC7adDbgrU/d75XczdR/MFledQootE+nLeXieizOCKaY32LmSb5yzz8MD7R4ILv8FF4ygkl8YmXk8Lw==}
+  electron@45.7.0:
+    resolution: {integrity: sha512-NLIUxheb2Q0rw7f046PrNmL/ZcS16PVq3baFNS2qBkfnvB6W2KQc6vYxaUlbmWHHlQI7zagLGajCxzaXRwCxxw==}
     engines: {node: '>= 22.12.0'}
     hasBin: true
 
@@ -8337,8 +8337,8 @@ packages:
     resolution: {integrity: sha512-/veY75JbMK4j1yjvuUxuVsiS/hr/4iHs9FTT6cgTexxdE0Ly/glccBAkloH/DofkjRbZU3bnoj38mOmhkZ0lHw==}
     engines: {node: '>=12'}
 
-  eslint-plugin-element-call@https://codeload.github.com/element-hq/element-call/tar.gz/e45b73157771b314373158d7e1b607661391bf17#path:/eslint:
-    resolution: {gitHosted: true, integrity: sha512-IqTKK6Cr/fAY7Dw0xAuVkorktF3KoDvqjDwjXyxlJkbl00bS4Fz6I0lmyZC6WcFM0y7D7BnjY7C+kuAcYxn5pw==, path: /eslint, tarball: https://codeload.github.com/element-hq/element-call/tar.gz/e45b73157771b314373158d7e1b607661391bf17}
+  eslint-plugin-element-call@https://codeload.github.com/element-hq/element-call/tar.gz/082907e5fccbc3753f5b52492e5b24e0836704df#path:/eslint:
+    resolution: {gitHosted: true, integrity: sha512-3yb3yQ4077B0hDtX8i2ybiQNzG9pCe5avRrTp8s0fXfhRgXF2jfYZ+IfAuGOn6RY9EIeeFWP7UZcwghZLJc9dw==, path: /eslint, tarball: https://codeload.github.com/element-hq/element-call/tar.gz/082907e5fccbc3753f5b52492e5b24e0836704df}
     version: 0.0.0
 
   eslint-plugin-react-web-api@5.30.9:
@@ -19904,7 +19904,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  electron@45.6.1(supports-color@8.1.1):
+  electron@45.7.0(supports-color@8.1.1):
     dependencies:
       '@electron-internal/extract-zip': 1.0.5
       '@electron/get': 5.1.0(supports-color@8.1.1)
@@ -20030,7 +20030,7 @@ snapshots:
 
   escape-string-regexp@5.0.0: {}
 
-  eslint-plugin-element-call@https://codeload.github.com/element-hq/element-call/tar.gz/e45b73157771b314373158d7e1b607661391bf17#path:/eslint: {}
+  eslint-plugin-element-call@https://codeload.github.com/element-hq/element-call/tar.gz/082907e5fccbc3753f5b52492e5b24e0836704df#path:/eslint: {}
 
   eslint-plugin-react-web-api@5.30.9(@typescript/typescript6@6.0.2)(eslint@10.12.0)(supports-color@7.2.0)(typescript@7.0.2):
     dependencies:
