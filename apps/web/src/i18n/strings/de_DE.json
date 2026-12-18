@@ -1578,6 +1578,7 @@
         "login_with_qr": "Mit QR-Code anmelden",
         "mjolnir": "Neue Methoden, Personen zu ignorieren",
         "msc3531_hide_messages_pending_moderation": "Ermöglicht Moderatoren, Nachrichten auszublenden, die auf Moderation warten.",
+        "multi_select_forward": "Mehrere Nachrichten auf einmal auswählen und weiterleiten",
         "new_timeline": "Verbessertes Scrollen und Navigieren im Verlauf",
         "not_available_on_desktop": "Noch nicht in %(brand)s Desktop verfügbar.",
         "notification_settings": "Neue Benachrichtigungseinstellungen",
@@ -2031,7 +2032,7 @@
             },
             "room_is_public": "Dieser Chat ist öffentlich",
             "shared_history_tooltip": "Neue Mitglieder sehen den Nachrichtenverlauf",
-            "world_readable_history_tooltip": "Jeder kann den Nachrichtenverlauf sehen"
+            "world_readable_history_tooltip": "Alle können den Nachrichtenverlauf sehen"
         },
         "header_avatar_open_settings_label": "Chateinstellungen öffnen",
         "header_face_pile_tooltip": "Personen",

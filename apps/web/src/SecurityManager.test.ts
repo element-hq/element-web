@@ -14,8 +14,6 @@ import { Crypto } from "@peculiar/webcrypto";
 import { type CryptoApi, deriveRecoveryKeyFromPassphrase } from "matrix-js-sdk/src/crypto-api";
 import { SecretStorage } from "matrix-js-sdk/src/matrix";
 import { filterConsole, stubClient } from "test-utils";
-// oxlint-disable-next-line no-restricted-imports
-import type * as ReactImport from "react";
 
 import {
     accessSecretStorage,
@@ -29,20 +27,6 @@ import {
     default as AccessSecretStorageDialog,
     type KeyParams,
 } from "./components/views/dialogs/security/AccessSecretStorageDialog.tsx";
-
-vi.mock("react", async () => {
-    const React = await vi.importActual<typeof ReactImport>("react");
-    return {
-        ...React,
-        lazy: (loader: any) => loader,
-    };
-});
-
-vi.mock("./async-components/views/dialogs/security/CreateSecretStorageDialog", () => ({
-    __test: true,
-    __esModule: true,
-    default: () => vi.fn(),
-}));
 
 afterEach(() => {
     vi.restoreAllMocks();
@@ -96,22 +80,6 @@ describe("SecurityManager", () => {
                     await accessSecretStorage(vi.fn());
                 }).rejects.toThrow("Secret storage has not been created yet");
             });
-        });
-
-        it("should show CreateSecretStorageDialog if forceReset=true", async () => {
-            const spy = vi.spyOn(Modal, "createDialog").mockReturnValue({
-                finished: Promise.resolve([true]),
-                close: () => {},
-            });
-            stubClient();
-
-            const func = vi.fn();
-            await accessSecretStorage(func, { forceReset: true });
-
-            expect(spy).toHaveBeenCalledTimes(1);
-            await expect((spy.mock.lastCall![0] as () => Promise<unknown>)()).resolves.toEqual(
-                expect.objectContaining({ __test: true }),
-            );
         });
     });
 

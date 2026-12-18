@@ -17,6 +17,9 @@ const SVG_FILE = Buffer.from(
 );
 
 test.describe("Lightbox navigation", () => {
+    // These tests load authenticated media, which needs the service worker. WebKit runs without one unless a
+    // test asks for it (see playwright.config.ts).
+    test.use({ serviceWorkers: "allow" });
     test.use({
         displayName: "Alan",
         botCreateOpts: { displayName: "Bob", autoAcceptInvites: true },

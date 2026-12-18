@@ -171,6 +171,15 @@ jobs:
                   needs-webkit: ${{ matrix.project == 'WebKit' }}
                   write-cache: ${{ github.event_name != 'pull_request' && github.event_name != 'merge_group' }}
 
+            # The runner has no audio output, and without one Firefox never starts an AudioContext, which
+            # recording a voice message waits for. Give it an output which discards the sound.
+            - name: Start a dummy audio output
+              if: matrix.project == 'Firefox'
+              run: |
+                  sudo apt-get update
+                  sudo apt-get install -y --no-install-recommends pulseaudio
+                  pulseaudio --start --exit-idle-time=-1 --load=module-null-sink
+
             # We skip tests tagged with @mergequeue when running on PRs, but run them in MQ and everywhere else
             - name: Run Playwright tests
               working-directory: apps/web

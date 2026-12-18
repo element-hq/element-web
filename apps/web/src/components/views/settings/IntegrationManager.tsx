@@ -7,6 +7,7 @@ Please see LICENSE files in the repository root for full details.
 */
 
 import React from "react";
+import { logger } from "matrix-js-sdk/src/logger";
 
 import { _t } from "../../../languageHandler";
 import dis from "../../../dispatcher/dispatcher";
@@ -15,6 +16,7 @@ import Spinner from "../elements/Spinner";
 import { getKeyBindingsManager } from "../../../KeyBindingsManager";
 import { KeyBindingAction } from "../../../accessibility/KeyboardShortcuts";
 import Heading from "../typography/Heading";
+import * as ScalarMessaging from "../../../ScalarMessaging";
 
 interface IProps {
     // false to display an error saying that we couldn't connect to the integration manager
@@ -26,6 +28,9 @@ interface IProps {
     // The source URL to load
     url?: string;
 
+    // The room the integration manager is opened for, the only room it may make requests about
+    roomId?: string;
+
     // callback when the manager is dismissed
     onFinished: () => void;
 }
@@ -36,6 +41,8 @@ interface IState {
 
 export default class IntegrationManager extends React.Component<IProps, IState> {
     private dispatcherRef?: string;
+    // The window of the integration manager's iframe, while its requests are being handled
+    private managerWindow?: Window;
 
     public static defaultProps: Partial<IProps> = {
         connected: true,
@@ -73,6 +80,30 @@ export default class IntegrationManager extends React.Component<IProps, IState> 
         }
     };
 
+    /**
+     * Handles changes to the integration manager's iframe ref, ensuring that `ScalarMessaging` listens
+     * to the correct window and origin.
+     */
+    private onIframeRef = (iframe: HTMLIFrameElement | null): void => {
+        if (this.managerWindow) {
+            ScalarMessaging.stopListening(this.managerWindow);
+            this.managerWindow = undefined;
+        }
+
+        const managerWindow = iframe?.contentWindow;
+        if (!managerWindow || !this.props.url || !this.props.roomId) return;
+        let origin: string;
+        try {
+            origin = new URL(this.props.url).origin;
+        } catch (e) {
+            // Not a URL the iframe could have loaded
+            logger.warn("Not handling requests from the integration manager as its URL is invalid", e);
+            return;
+        }
+        ScalarMessaging.startListening({ window: managerWindow, origin, roomId: this.props.roomId });
+        this.managerWindow = managerWindow;
+    };
+
     private onError = (): void => {
         this.setState({ errored: true });
     };
@@ -96,7 +127,14 @@ export default class IntegrationManager extends React.Component<IProps, IState> 
             );
         }
 
-        // oxlint-disable-next-line react/iframe-missing-sandbox
-        return <iframe title={_t("common|integration_manager")} src={this.props.url} onError={this.onError} />;
+        return (
+            // oxlint-disable-next-line react/iframe-missing-sandbox
+            <iframe
+                ref={this.onIframeRef}
+                title={_t("common|integration_manager")}
+                src={this.props.url}
+                onError={this.onError}
+            />
+        );
     }
 }

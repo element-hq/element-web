@@ -171,7 +171,44 @@ describe("RovingTabIndex", () => {
         expectTabIndexes(container.querySelectorAll("button"), [-1, -1, 0]);
     });
 
+    it("works in strict mode, which runs the reducer twice", () => {
+        const { container } = render(
+            <React.StrictMode>
+                <RovingTabIndexProvider>
+                    {() => (
+                        <>
+                            {button1}
+                            {button2}
+                            {button3}
+                        </>
+                    )}
+                </RovingTabIndexProvider>
+            </React.StrictMode>,
+        );
+
+        act(() => container.querySelectorAll("button")[2].focus());
+        expectTabIndexes(container.querySelectorAll("button"), [-1, -1, 0]);
+    });
+
     describe("reducer functions as expected", () => {
+        it("doesn't change the state it is given", () => {
+            const node1 = createButtonElement("Button 1");
+            const node2 = createButtonElement("Button 2");
+            document.body.append(node1, node2);
+            const nodes = [node1];
+            const state: IState = { activeNode: node1, nodes };
+
+            reducer(state, { type: RovingStateActionType.Register, payload: { node: node2 } });
+            reducer(state, { type: RovingStateActionType.SetFocus, payload: { node: node2 } });
+            reducer(state, { type: RovingStateActionType.Unregister, payload: { node: node1 } });
+            reducer(state, { type: RovingStateActionType.Update });
+
+            expect(state).toStrictEqual({ activeNode: node1, nodes: [node1] });
+            expect(state.nodes).toBe(nodes);
+            node1.remove();
+            node2.remove();
+        });
+
         it("SetFocus works as expected", () => {
             const node1 = createButtonElement("Button 1");
             const node2 = createButtonElement("Button 2");

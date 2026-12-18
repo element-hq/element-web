@@ -408,23 +408,17 @@ export async function setTheme(theme?: string): Promise<void> {
                 return;
             }
 
-            let counter = 0;
-
             // In case of theme toggling (white => black => white)
-            // Chrome doesn't fire the `load` event when the white theme is selected the second times
+            // Chrome doesn't fire the `load` event when the white theme is selected the second time
+            //
+            // Keep checking for as long as the stylesheet is loading: `onerror` reports a failed load. Giving up
+            // after a fixed time made a slow load, such as a cold start or a slow connection, fail the app start.
             const intervalId = window.setInterval(() => {
                 if (isStyleSheetLoaded()) {
                     clearInterval(intervalId);
                     styleSheet.onload = null;
                     styleSheet.onerror = null;
                     switchTheme();
-                }
-
-                // Avoid to be stuck in an endless loop if there is an issue in the stylesheet loading
-                counter++;
-                if (counter === 10) {
-                    clearInterval(intervalId);
-                    reject();
                 }
             }, 200);
 

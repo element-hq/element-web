@@ -83,50 +83,51 @@ test.describe("Roles & Permissions room settings tab", () => {
         },
     );
 
-    test(
-        "should disallow changing from public to private if the user cannot alter history",
-        { tag: "@screenshot" },
-        async ({ page, app, user, bot }) => {
-            await page.setViewportSize({ width: 1024, height: 1400 });
+    test("should disallow changing from public to private if the user cannot alter history", async ({
+        page,
+        app,
+        user,
+        bot,
+    }) => {
+        await page.setViewportSize({ width: 1024, height: 1400 });
 
-            const settingsGroupAccess = page.getByRole("group", { name: "Access" });
-            const settingsGroupHistory = page.getByRole("group", { name: "Who can read history?" });
+        const settingsGroupAccess = page.getByRole("group", { name: "Access" });
+        const settingsGroupHistory = page.getByRole("group", { name: "Who can read history?" });
 
-            await settingsGroupAccess.getByText("Anyone", { exact: true }).click();
-            await settingsGroupHistory.getByText("Anyone").click();
+        await settingsGroupAccess.getByText("Anyone", { exact: true }).click();
+        await settingsGroupHistory.getByText("Anyone").click();
 
-            // De-op ourselves
-            await app.settings.switchTab("Roles & Permissions");
+        // De-op ourselves
+        await app.settings.switchTab("Roles & Permissions");
 
-            // Wait for the permissions list to be visible
-            await expect(settings.getByRole("heading", { name: "Permissions" })).toBeVisible();
+        // Wait for the permissions list to be visible
+        await expect(settings.getByRole("heading", { name: "Permissions" })).toBeVisible();
 
-            const ourComboBox = settings.getByRole("combobox", { name: user.userId });
-            await ourComboBox.selectOption("Custom level");
-            const ourPl = settings.getByRole("spinbutton", { name: user.userId });
-            await ourPl.fill("50");
-            await page.keyboard.press("Tab"); // Shows a warning on
+        const ourComboBox = settings.getByRole("combobox", { name: user.userId });
+        await ourComboBox.selectOption("Custom level");
+        const ourPl = settings.getByRole("spinbutton", { name: user.userId });
+        await ourPl.fill("50");
+        await page.keyboard.press("Tab"); // Shows a warning on
 
-            // Accept the de-op
-            await page.getByRole("button", { name: "Continue" }).click();
-            await settings.getByRole("button", { name: "Apply", disabled: false }).click();
+        // Accept the de-op
+        await page.getByRole("button", { name: "Continue" }).click();
+        await settings.getByRole("button", { name: "Apply", disabled: false }).click();
 
-            // Close and await power level
-            await app.settings.closeDialog();
-            const timeline = page.getByTestId("timeline");
-            await timeline.getByRole("button", { name: "expand" }).click();
-            await expect(
-                timeline.getByText("Alice changed the power level of Alice from Admin to Moderator."),
-            ).toBeInViewport();
+        // Close and await power level
+        await app.settings.closeDialog();
+        const timeline = page.getByTestId("timeline");
+        await timeline.getByRole("button", { name: "expand" }).click();
+        await expect(
+            timeline.getByText("Alice changed the power level of Alice from Admin to Moderator."),
+        ).toBeInViewport();
 
-            settings = await app.settings.openRoomSettings("Security & Privacy");
+        settings = await app.settings.openRoomSettings("Security & Privacy");
 
-            await settingsGroupAccess.getByText("Invite only").click();
-            // Element should have automatically set the room to "sharing" history visibility
-            const errorDialog = page.getByRole("heading", { name: "Cannot make room private" });
-            await expect(errorDialog).toBeVisible();
-            errorDialog.getByLabel("OK");
-            await expect(settingsGroupHistory.getByText("Anyone")).toBeChecked();
-        },
-    );
+        await settingsGroupAccess.getByText("Invite only").click();
+        // Element should have automatically set the room to "sharing" history visibility
+        const errorDialog = page.getByRole("heading", { name: "Cannot make room private" });
+        await expect(errorDialog).toBeVisible();
+        errorDialog.getByLabel("OK");
+        await expect(settingsGroupHistory.getByText("Anyone")).toBeChecked();
+    });
 });

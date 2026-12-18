@@ -21,7 +21,7 @@ const baseURL = process.env["BASE_URL"] ?? "http://localhost:8080";
 const chromeProject: Project<PlaywrightTestOptions, WorkerOptions & PlaywrightWorkerOptions>["use"] = {
     ...devices["Desktop Chrome"],
     channel: "chromium",
-    permissions: ["clipboard-write", "clipboard-read", "microphone"],
+    permissions: ["clipboard-write", "clipboard-read", "microphone", "camera"],
     launchOptions: {
         args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", "--mute-audio"],
     },
@@ -45,14 +45,15 @@ export default defineConfig<{}, WorkerOptions>({
             name: "Firefox",
             use: {
                 ...devices["Desktop Firefox"],
+                // Playwright cannot grant Firefox the microphone or camera as `permissions` (it fails the whole
+                // context with "Unknown permission"), so allow them, and use fake devices, through preferences.
                 launchOptions: {
                     firefoxUserPrefs: {
                         "permissions.default.microphone": 1,
+                        "permissions.default.camera": 1,
+                        "media.navigator.streams.fake": true,
                     },
                 },
-                // This is needed to work around an issue between Playwright routes, Firefox, and Service workers
-                // https://github.com/microsoft/playwright/issues/33561#issuecomment-2471642120
-                serviceWorkers: "block",
             },
             ignoreSnapshots: true,
         },
@@ -60,7 +61,12 @@ export default defineConfig<{}, WorkerOptions>({
             name: "WebKit",
             use: {
                 ...devices["Desktop Safari"],
-                // Seemingly WebKit has the same issue as Firefox in Playwright routes not working
+                permissions: ["clipboard-read", "microphone", "camera"],
+                // In WebKit, Playwright cannot see the requests of a page which a service worker controls: neither
+                // `page.route` nor `context.route` is called for them (checked with Playwright 1.66). That breaks
+                // every mocked request, and `config.json` after a reload, so service workers stay blocked here.
+                // A test which needs the service worker for authenticated media, and mocks nothing, can opt back
+                // in with `test.use({ serviceWorkers: "allow" })`.
                 // https://playwright.dev/docs/network#missing-network-events-and-service-workers
                 serviceWorkers: "block",
             },
