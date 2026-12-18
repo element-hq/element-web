@@ -97,7 +97,32 @@ test.describe("Encryption tab with dehydration enabled", () => {
                     mask: [content.getByTestId("deviceId"), content.getByTestId("sessionKey")],
                 });
 
-                // TODO: click Activate and go through the process to activate by entering recovery key
+                // Click Activate
+                await content2.getByRole("button", { name: "Activate", exact: true }).click();
+
+                // Type in the recovery key and click Activate
+                await expect(content2.getByRole("heading", { name: "Enter your recovery key" })).toBeVisible();
+
+                await expect(dialog).toMatchScreenshot("offline-device-activate-enter.png", {
+                    mask: [content.getByTestId("deviceId"), content.getByTestId("sessionKey")],
+                });
+
+                const input = content2.getByTitle("Enter recovery key");
+                input.fill(recoveryKey.encodedPrivateKey!);
+                await content2.getByRole("button", { name: "Activate offline device" }).click();
+
+                // We should see the success screen
+                await expect(content2.getByRole("heading", { name: "Your offline device is activated" })).toBeVisible();
+
+                await expect(dialog).toMatchScreenshot("offline-device-activated.png", {
+                    mask: [content.getByTestId("deviceId"), content.getByTestId("sessionKey")],
+                });
+
+                // Close the dialog
+                await content2.getByRole("button", { name: "Done" }).click();
+
+                // There should no longer be an activate button under "Offline device"
+                await expect(content2.getByRole("button", { name: "Activate", exact: true })).not.toBeAttached();
             },
         );
     });
