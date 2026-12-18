@@ -142,16 +142,6 @@ describe("<MatrixChat />", () => {
         ...mockClientMethodsServer(),
         getVersions: vi.fn().mockResolvedValue({ versions: SERVER_SUPPORTED_MATRIX_VERSIONS }),
         startClient: async function () {
-            // This `sleep` is a horrible hack, for which I am sorry.
-            //
-            // MatrixChat uses its `view` state as the tracker for the current state of its state machine. However,
-            // React state does not update immediately, with the result that if the client starts too quickly after the
-            // "OnLoggedIn" action, the state machine will be confused and the view will not be correctly updated.
-            //
-            // In practice it takes a little time for the client to start up (it has to read a load of stuff from
-            // indexedDB, so in some ways this is just a more realistic simulation of the real world 😇
-            await sleep(1);
-
             this.getSyncState.mockReturnValue(SyncState.Prepared);
             // @ts-ignore
             this.emit(ClientEvent.Sync, SyncState.Prepared, null);
