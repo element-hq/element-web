@@ -60,6 +60,19 @@ Please see LICENSE files in the repository root for full details.
     }
 }
 
+/* Pulses a dialog when a click on its background is ignored */
+@keyframes mx_Dialog_borderPulse_keyframes {
+    0% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.03);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
 @media (prefers-reduced-motion) {
     @keyframes mx--anim-pulse {
         /* Override all keyframes in reduced-motion */
@@ -70,6 +83,10 @@ Please see LICENSE files in the repository root for full details.
     }
 
     @keyframes mx_ImageView_panel_keyframes {
+        /* Override all keyframes in reduced-motion */
+    }
+
+    @keyframes mx_Dialog_borderPulse_keyframes {
         /* Override all keyframes in reduced-motion */
     }
 

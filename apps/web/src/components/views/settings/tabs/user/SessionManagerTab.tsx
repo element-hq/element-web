@@ -78,11 +78,8 @@ const useSignOut = (
             false, // isPriority
             true, // isStatic
             {
-                onBeforeClose: async (reason) => {
-                    // Inhibit closure due to clicking in the background.
-                    // Recovery key steps must be cancelled via their own buttons (element-meta#3413)
-                    return reason !== "backgroundClick";
-                },
+                // Recovery key steps must be cancelled via their own buttons (element-meta#3413)
+                blockBackgroundClick: true,
             },
         );
     };
