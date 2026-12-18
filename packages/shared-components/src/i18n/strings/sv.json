@@ -116,6 +116,13 @@
             "title": "Den här enheten kan inte användas"
         }
     },
+    "integration_manager": {
+        "invite_and_share_history": "Bjud in och dela historik",
+        "invite_description": "Integrationsansvarig vill bjuda in %(userId)s till <b>%(roomName)s</b>.",
+        "invite_history_warning_description": "Den kan eventuellt bjuda in konton till rummet som också kan läsa meddelanden.",
+        "invite_history_warning_encrypted": "%(userId)s kan eventuellt läsa rummets krypterade meddelanden innan det gick med.",
+        "invite_history_warning_unencrypted": "%(userId)s kan eventuellt läsa rummets meddelanden innan den gick med."
+    },
     "keyboard": {
         "shift": "Skift"
     },

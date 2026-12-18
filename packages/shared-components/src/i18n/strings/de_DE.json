@@ -159,7 +159,7 @@
         "history_visibility_badge": {
             "private": "Neue Mitglieder sehen keinen historischen Nachrichtenverlauf",
             "shared": "Neue Mitglieder sehen den Nachrichtenverlauf",
-            "world_readable": "Jeder kann den Nachrichtenverlauf sehen"
+            "world_readable": "Alle können den Nachrichtenverlauf sehen"
         },
         "jump_read_marker": "Zur ersten ungelesenen Nachricht springen.",
         "jump_to_bottom_button": "Zu den neuesten Nachrichten springen",
