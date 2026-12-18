@@ -34,10 +34,12 @@
             display: flex;
             align-items: center;
 
+            /* The label widens the box Compound places the dot in, so pin the dot where it sits on the collapsed
+               button, over the icon's notch: the 24px icon - the 8px dot + its 2px overhang */
             &::before {
                 inline-size: 8px;
                 block-size: 8px;
-                left: 17px;
+                left: 18px;
             }
         }
 

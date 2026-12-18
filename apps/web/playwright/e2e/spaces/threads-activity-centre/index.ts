@@ -236,9 +236,8 @@ export class Helpers {
 
     /**
      * Get the threads activity centre button
-     * @private
      */
-    private getTacButton(): Locator {
+    getTacButton(): Locator {
         return this.page.getByRole("navigation", { name: "Spaces" }).getByLabel("Threads");
     }
 
