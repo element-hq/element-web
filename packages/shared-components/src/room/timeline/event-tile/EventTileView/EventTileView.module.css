@@ -1945,26 +1945,6 @@
     .slotBody {
         position: relative;
     }
-
-    &:focus-visible {
-        outline-style: none;
-    }
-
-    /* Keyboard focus on a message, drawn as an outline so it looks different from the selected mark. Inset, so the
-       timeline's scroll area doesn't clip it.
-       This is rendered on a separate layer because certain events like static locations render on a layer above the
-       focus outline. This led to the map clipping parts of the outline.
-       */
-    &:focus-visible::after {
-        content: "";
-        position: absolute;
-        inset: 0;
-        border-radius: var(--event-tile-selection-border-radius);
-        outline: var(--cpd-border-width-2) auto;
-        outline-color: inherit;
-        outline-offset: calc(-1 * var(--cpd-border-width-2));
-        pointer-events: none;
-    }
 }
 
 .root.stateSelectable {
@@ -2072,5 +2052,51 @@
     .selectionCheckbox:not(.selectionCheckboxCentered) {
         /* Show the checkbox in level with the sender name. */
         block-size: var(--event-tile-irc-slot-height);
+    }
+}
+
+/* Special styling is necessary to get the focus outline rendered correctly when in selection mode. */
+.root.stateSelecting {
+    &:focus-visible {
+        outline-style: none;
+    }
+
+    /* By default, some events, such as static locations, render on a layer above the focus outline, so the location's
+       map would clip parts of it. So we render the outline on a separate layer. */
+    &:focus-visible::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: var(--event-tile-selection-border-radius);
+        outline: var(--cpd-border-width-2) auto;
+        outline-color: inherit;
+        outline-offset: calc(-1 * var(--cpd-border-width-2));
+        pointer-events: none;
+    }
+}
+
+/* The above style works for the modern and IRC layouts, but the bubble layout needs its own inset so that the focus
+   outline covers the whole bubble (so that the outline isn't clipped). This is because the bubbles are offset
+   to the left and right of the tile container. */
+.root.layoutBubble.stateSelecting {
+    /* The tile's own box leaves out the checkbox and the bubble's overhang, so the ring is pushed out to go around the
+       whole row, as the hover background does. Above and below, it only fills the gap to the next message (2px between
+       messages from the same sender), so it never covers a neighbouring bubble. */
+    --event-tile-selection-focus-outset-block-start: calc(var(--event-tile-bubble-gutter) / 2);
+    --event-tile-selection-focus-outset-block-end: 2px;
+
+    &.stateContinuation {
+        --event-tile-selection-focus-outset-block-start: 2px;
+    }
+
+    &.stateLastInSection {
+        --event-tile-selection-focus-outset-block-end: calc(var(--event-tile-bubble-gutter) / 2);
+    }
+
+    &:focus-visible::after {
+        inset-block: calc(-1 * var(--event-tile-selection-focus-outset-block-start))
+            calc(-1 * var(--event-tile-selection-focus-outset-block-end));
+        inset-inline: calc(-1 * var(--event-tile-bubble-margin-inline-start))
+            calc(-1 * var(--event-tile-bubble-margin-inline-end));
     }
 }
