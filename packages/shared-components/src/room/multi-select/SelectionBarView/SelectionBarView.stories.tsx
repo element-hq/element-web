@@ -13,10 +13,23 @@ import { SelectionBarView, type SelectionBarViewActions, type SelectionBarViewSn
 import { useMockedViewModel } from "../../../core/viewmodel";
 import { withViewDocs } from "../../../../.storybook/withViewDocs";
 
-type SelectionBarProps = SelectionBarViewSnapshot & SelectionBarViewActions;
+type SelectionBarProps = Omit<SelectionBarViewSnapshot, "timedToastViewModel"> &
+    SelectionBarViewActions & {
+        /** Whether the limit toast is showing. */
+        isLimitToastVisible: boolean;
+    };
 
-const SelectionBarViewWrapperImpl = ({ onCancelClick, onForwardClick, ...rest }: SelectionBarProps): JSX.Element => {
-    const vm = useMockedViewModel(rest, { onCancelClick, onForwardClick });
+const SelectionBarViewWrapperImpl = ({
+    onCancelClick,
+    onForwardClick,
+    isLimitToastVisible,
+    ...rest
+}: SelectionBarProps): JSX.Element => {
+    const timedToastViewModel = useMockedViewModel(
+        { message: "Maximum messages selected", isActive: isLimitToastVisible },
+        {},
+    );
+    const vm = useMockedViewModel({ ...rest, timedToastViewModel }, { onCancelClick, onForwardClick });
     return <SelectionBarView vm={vm} />;
 };
 const SelectionBarViewWrapper = withViewDocs(SelectionBarViewWrapperImpl, SelectionBarView);
@@ -27,6 +40,7 @@ const meta = preview.meta({
     tags: ["autodocs"],
     args: {
         count: 4,
+        isLimitToastVisible: false,
         onCancelClick: fn(),
         onForwardClick: fn(),
     },
@@ -68,6 +82,28 @@ export const Narrow = meta.story({
         design: {
             type: "figma",
             url: "https://www.figma.com/design/yOgsviyHVkMjA3lEZZlTwh/Multi-select-and-Forward?node-id=516-69283",
+        },
+    },
+});
+
+/** The user tried to select more messages than allowed. The toast floats above the bar, over the timeline. */
+export const LimitReached = meta.story({
+    args: {
+        count: 10,
+        isLimitToastVisible: true,
+    },
+    decorators: [
+        (Story) => (
+            // Room above the bar for the toast.
+            <div style={{ paddingTop: "80px" }}>
+                <Story />
+            </div>
+        ),
+    ],
+    parameters: {
+        design: {
+            type: "figma",
+            url: "https://www.figma.com/design/yOgsviyHVkMjA3lEZZlTwh/Multi-select-and-Forward?node-id=78-42238",
         },
     },
 });
