@@ -14,6 +14,7 @@
         "download": "Download",
         "edit": "Edit",
         "explore_rooms": "Explore rooms",
+        "forward": "Forward",
         "go": "Go",
         "hide": "Hide",
         "invite": "Invite",
@@ -402,6 +403,12 @@
         "message_timestamp_sent_at": "Sent at: %(dateTime)s",
         "mjolnir": {
             "message_hidden": "You have ignored this user, so their message is hidden. <a>Show anyway.</a>"
+        },
+        "multi_select": {
+            "n_selected": {
+                "one": "%(count)s <suffix>selected</suffix>",
+                "other": "%(count)s <suffix>selected</suffix>"
+            }
         },
         "pending_moderation": "Message pending moderation",
         "pending_moderation_reason": "Message pending moderation: %(reason)s",
