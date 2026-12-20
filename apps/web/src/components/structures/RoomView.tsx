@@ -135,6 +135,7 @@ import { onView3pidInvite } from "../../stores/right-panel/action-handlers";
 import RoomSearchAuxPanel from "../views/rooms/RoomSearchAuxPanel";
 import { PinnedMessageBanner } from "../views/rooms/PinnedMessageBanner";
 import { MultiSelectContextProvider } from "./MultiSelectContextProvider";
+import { SelectionBarOrComposer } from "../views/rooms/SelectionBarOrComposer";
 import { ScopedRoomContextProvider, useScopedRoomContext } from "../../contexts/ScopedRoomContext";
 import { DeclineAndBlockInviteDialog } from "../views/dialogs/DeclineAndBlockInviteDialog";
 import { type FocusMessageSearchPayload } from "../../dispatcher/payloads/FocusMessageSearchPayload.ts";
@@ -2728,7 +2729,7 @@ export class RoomView extends React.Component<IRoomProps, IRoomState> {
                             </main>
                             {statusBarArea}
                             {previewBar}
-                            {messageComposer}
+                            <SelectionBarOrComposer>{messageComposer}</SelectionBarOrComposer>
                         </MultiSelectContextProvider>
                     </RoomUploadContextProvider>
                 );

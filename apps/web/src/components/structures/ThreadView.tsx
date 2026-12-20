@@ -27,6 +27,7 @@ import { type RoomPermalinkCreator } from "../../utils/permalinks/Permalinks";
 import { Layout } from "../../settings/enums/Layout";
 import TimelinePanel from "./TimelinePanel";
 import { MultiSelectContextProvider } from "./MultiSelectContextProvider";
+import { SelectionBarOrComposer } from "../views/rooms/SelectionBarOrComposer";
 import dis from "../../dispatcher/dispatcher";
 import { type ActionPayload } from "../../dispatcher/payloads";
 import { Action } from "../../dispatcher/actions";
@@ -450,15 +451,17 @@ export default class ThreadView extends React.Component<IProps, IState> {
                             )}
 
                             {this.state.thread?.timelineSet && (
-                                <MessageComposer
-                                    room={this.props.room}
-                                    resizeNotifier={this.props.resizeNotifier}
-                                    relation={threadRelation}
-                                    replyToEvent={this.state.replyToEvent}
-                                    permalinkCreator={this.props.permalinkCreator}
-                                    e2eStatus={this.props.e2eStatus}
-                                    compact={true}
-                                />
+                                <SelectionBarOrComposer>
+                                    <MessageComposer
+                                        room={this.props.room}
+                                        resizeNotifier={this.props.resizeNotifier}
+                                        relation={threadRelation}
+                                        replyToEvent={this.state.replyToEvent}
+                                        permalinkCreator={this.props.permalinkCreator}
+                                        e2eStatus={this.props.e2eStatus}
+                                        compact={true}
+                                    />
+                                </SelectionBarOrComposer>
                             )}
                         </MultiSelectContextProvider>
                     </BaseCard>

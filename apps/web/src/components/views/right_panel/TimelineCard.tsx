@@ -42,6 +42,7 @@ import { ScopedRoomContextProvider } from "../../../contexts/ScopedRoomContext.t
 import { RoomUploadContextProvider } from "../../../viewmodels/room/RoomUploadViewModel.tsx";
 import { EventPresentationContextProvider } from "../../../utils/EventPresentationContextProvider";
 import { MultiSelectContextProvider } from "../../structures/MultiSelectContextProvider";
+import { SelectionBarOrComposer } from "../rooms/SelectionBarOrComposer";
 
 interface IProps {
     room: Room;
@@ -255,15 +256,17 @@ export default class TimelineCard extends React.Component<IProps, IState> {
                             {isUploading && <UploadBar room={this.props.room} relation={this.props.composerRelation} />}
 
                             {showComposer && (
-                                <MessageComposer
-                                    room={this.props.room}
-                                    relation={this.props.composerRelation}
-                                    resizeNotifier={this.props.resizeNotifier}
-                                    replyToEvent={this.state.replyToEvent}
-                                    permalinkCreator={this.props.permalinkCreator}
-                                    e2eStatus={this.props.e2eStatus}
-                                    compact={true}
-                                />
+                                <SelectionBarOrComposer>
+                                    <MessageComposer
+                                        room={this.props.room}
+                                        relation={this.props.composerRelation}
+                                        resizeNotifier={this.props.resizeNotifier}
+                                        replyToEvent={this.state.replyToEvent}
+                                        permalinkCreator={this.props.permalinkCreator}
+                                        e2eStatus={this.props.e2eStatus}
+                                        compact={true}
+                                    />
+                                </SelectionBarOrComposer>
                             )}
                         </MultiSelectContextProvider>
                     </RoomUploadContextProvider>
