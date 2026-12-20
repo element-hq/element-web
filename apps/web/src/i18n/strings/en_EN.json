@@ -3573,6 +3573,7 @@
             "updated_rule_users": "%(senderName)s updated the rule banning users matching %(glob)s for %(reason)s"
         },
         "multi_select": {
+            "limit_reached": "Maximum messages selected",
             "list_labels": {
                 "forward": "Select messages to forward"
             }
