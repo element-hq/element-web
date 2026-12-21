@@ -12,15 +12,16 @@ import { useCall, useConnectionState } from "../useCall";
 import { ConnectionState, ElementCall } from "../../models/Call";
 import { useSettingValue } from "../useSettings";
 import { useEventEmitterState } from "../useEventEmitter";
-import { DocumentPipStore, DocumentPipStoreEvent } from "../../stores/DocumentPipStore";
+import { DocumentPipStoreEvent } from "../../stores/DocumentPipStore";
 import { type LocalRoom } from "../../models/LocalRoom";
 import { SDKContext } from "../../contexts/SDKContext";
+import PlatformPeg from "../../PlatformPeg";
 
 /**
  * Whether, and how, the room's call can be shown in a browser Document Picture-in-Picture window.
  *
  * Available only with `feature_element_call_document_pip`, for a connected call rendered by the Element Call
- * React component (the `feature_element_call_react` transport), in a browser that has the API.
+ * React component (the `feature_element_call_react` transport), on a platform that can open the window.
  */
 export const useDocumentPip = (
     room: Room | LocalRoom,
@@ -41,8 +42,8 @@ export const useDocumentPip = (
 
     const elementCall = call instanceof ElementCall ? call : null;
     const active = elementCall !== null && shownCall === elementCall;
-    const available =
-        DocumentPipStore.isSupported && documentPipEnabled && usingReactComponent && connected && elementCall !== null;
+    const supported = PlatformPeg.get()?.supportsPipWindow() ?? false;
+    const available = supported && documentPipEnabled && usingReactComponent && connected && elementCall !== null;
 
     const toggle = useCallback((): void => {
         if (elementCall === null) return;
