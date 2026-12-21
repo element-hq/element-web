@@ -327,7 +327,7 @@ importers:
         version: 3.63.0
       eslint-plugin-element-call:
         specifier: github:element-hq/element-call#main&path:/eslint
-        version: https://codeload.github.com/element-hq/element-call/tar.gz/082907e5fccbc3753f5b52492e5b24e0836704df#path:/eslint
+        version: https://codeload.github.com/element-hq/element-call/tar.gz/655275e3be6d8a4dedf41cf12bc822e36cf26a93#path:/eslint
       eslint-plugin-element-web:
         specifier: workspace:*
         version: link:packages/eslint-plugin-element-web
@@ -441,8 +441,8 @@ importers:
         specifier: ^6.0.0
         version: 6.0.0
       electron:
-        specifier: 45.7.0
-        version: 45.7.0(supports-color@8.1.1)
+        specifier: 45.8.2
+        version: 45.8.2(supports-color@8.1.1)
       electron-builder:
         specifier: 26.18.0
         version: 26.18.0(electron-builder-squirrel-windows@26.18.0)(supports-color@8.1.1)
@@ -617,7 +617,7 @@ importers:
         version: 1.0.3
       matrix-js-sdk:
         specifier: github:matrix-org/matrix-js-sdk#develop
-        version: https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/8f20839b804fcdc1af2ea71f40443f6d601e1ef3
+        version: https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/dc96b8814c2216a54b7937447ffc43d11446acbe
       matrix-widget-api:
         specifier: ^1.20.0
         version: 1.20.0
@@ -8159,8 +8159,8 @@ packages:
     resolution: {integrity: sha512-bO3y10YikuUwUuDUQRM4KfwNkKhnpVO7IPdbsrejwN9/AABJzzTQ4GeHwyzNSrVO+tEH3/Np255a3sVZpZDjvg==}
     engines: {node: '>=8.0.0'}
 
-  electron@45.7.0:
-    resolution: {integrity: sha512-NLIUxheb2Q0rw7f046PrNmL/ZcS16PVq3baFNS2qBkfnvB6W2KQc6vYxaUlbmWHHlQI7zagLGajCxzaXRwCxxw==}
+  electron@45.8.2:
+    resolution: {integrity: sha512-m8Nk0X0bvjDBzMiFaOAW55ZuL/Bd8E76RpWfKCLDnQSNck+pVjAVybLfSAd5ju6boPpZsetOKpTs/7/RND9mTQ==}
     engines: {node: '>= 22.12.0'}
     hasBin: true
 
@@ -8297,8 +8297,8 @@ packages:
     resolution: {integrity: sha512-/veY75JbMK4j1yjvuUxuVsiS/hr/4iHs9FTT6cgTexxdE0Ly/glccBAkloH/DofkjRbZU3bnoj38mOmhkZ0lHw==}
     engines: {node: '>=12'}
 
-  eslint-plugin-element-call@https://codeload.github.com/element-hq/element-call/tar.gz/082907e5fccbc3753f5b52492e5b24e0836704df#path:/eslint:
-    resolution: {gitHosted: true, integrity: sha512-3yb3yQ4077B0hDtX8i2ybiQNzG9pCe5avRrTp8s0fXfhRgXF2jfYZ+IfAuGOn6RY9EIeeFWP7UZcwghZLJc9dw==, path: /eslint, tarball: https://codeload.github.com/element-hq/element-call/tar.gz/082907e5fccbc3753f5b52492e5b24e0836704df}
+  eslint-plugin-element-call@https://codeload.github.com/element-hq/element-call/tar.gz/655275e3be6d8a4dedf41cf12bc822e36cf26a93#path:/eslint:
+    resolution: {gitHosted: true, integrity: sha512-z4NsDvW3tH69dv6nnPO2xRzzjzLbE1ctyrnm9jnaiEUSN5gIJoNvJuU4nSPWuDUdwj6oMiI79FriAS8nH7ZB7A==, path: /eslint, tarball: https://codeload.github.com/element-hq/element-call/tar.gz/655275e3be6d8a4dedf41cf12bc822e36cf26a93}
     version: 0.0.0
 
   eslint-plugin-react-web-api@5.30.9:
@@ -9474,8 +9474,8 @@ packages:
   matrix-events-sdk@0.0.1:
     resolution: {integrity: sha512-1QEOsXO+bhyCroIe2/A5OwaxHvBm7EsSQ46DEDn8RBIfQwN5HWBpFvyWWR4QY0KHPPnnJdI99wgRiAl7Ad5qaA==}
 
-  matrix-js-sdk@https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/8f20839b804fcdc1af2ea71f40443f6d601e1ef3:
-    resolution: {gitHosted: true, integrity: sha512-rbMLKNC8AOKcnjp9xXTn2syWiFeV2tP+eyVANBP9bLSHzazpoGyF+vb4Jx1+Y4Rr/zjZsvLP4xDnD8oPCjc6/Q==, tarball: https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/8f20839b804fcdc1af2ea71f40443f6d601e1ef3}
+  matrix-js-sdk@https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/dc96b8814c2216a54b7937447ffc43d11446acbe:
+    resolution: {gitHosted: true, integrity: sha512-jhlGd+4DNmjkuojkbXiwdG4DrgW4hoKmGSttCJQYLhvgK0YHro6dbrCbRGAY1QEqLUAUIEJGH9zG1UxB4aR2zQ==, tarball: https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/dc96b8814c2216a54b7937447ffc43d11446acbe}
     version: 45.4.0
     engines: {node: '>=22.0.0'}
 
@@ -19760,7 +19760,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  electron@45.7.0(supports-color@8.1.1):
+  electron@45.8.2(supports-color@8.1.1):
     dependencies:
       '@electron-internal/extract-zip': 1.0.5
       '@electron/get': 5.1.0(supports-color@8.1.1)
@@ -19886,7 +19886,7 @@ snapshots:
 
   escape-string-regexp@5.0.0: {}
 
-  eslint-plugin-element-call@https://codeload.github.com/element-hq/element-call/tar.gz/082907e5fccbc3753f5b52492e5b24e0836704df#path:/eslint: {}
+  eslint-plugin-element-call@https://codeload.github.com/element-hq/element-call/tar.gz/655275e3be6d8a4dedf41cf12bc822e36cf26a93#path:/eslint: {}
 
   eslint-plugin-react-web-api@5.30.9(@typescript/typescript6@6.0.2)(eslint@10.12.0)(supports-color@7.2.0)(typescript@7.0.2):
     dependencies:
@@ -21266,7 +21266,7 @@ snapshots:
 
   matrix-events-sdk@0.0.1: {}
 
-  matrix-js-sdk@https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/8f20839b804fcdc1af2ea71f40443f6d601e1ef3:
+  matrix-js-sdk@https://codeload.github.com/matrix-org/matrix-js-sdk/tar.gz/dc96b8814c2216a54b7937447ffc43d11446acbe:
     dependencies:
       '@babel/runtime': 8.0.7
       '@matrix-org/matrix-sdk-crypto-wasm': 19.3.1
