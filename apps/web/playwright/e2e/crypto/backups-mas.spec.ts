@@ -99,17 +99,13 @@ test.describe("Key backup reset from elsewhere", () => {
         await page.getByRole("button", { name: "Send message" }).click();
 
         await page.getByRole("textbox", { name: "Send a message…" }).fill("Message with broken key backup");
-        // The key upload starts after a random delay, which can be so short that the "New Recovery Method" dialog
-        // opens while the message is still sending. The dialog hides the timeline from role locators, so wait for
-        // the send request itself rather than for the status shown on the message.
-        const messageSent = page.waitForResponse(
-            (response) => response.url().includes("/send/m.room.encrypted/") && response.ok(),
-        );
         await page.getByRole("button", { name: "Send message" }).click();
-        await messageSent;
 
         // Should be the message we sent plus the room creation event
         await expect(page.locator(".mx_EventTile")).toHaveCount(2);
+        await expect(
+            page.locator(".mx_RoomView_MessageList > .mx_EventTile").last().getByRole("status"),
+        ).toHaveAccessibleName("Your message was sent");
 
         // Wait for it to try uploading the key
         await page.clock.fastForward(20000);
