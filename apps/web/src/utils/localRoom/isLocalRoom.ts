@@ -10,6 +10,8 @@ import { type Room } from "matrix-js-sdk/src/matrix";
 
 import { LocalRoom, LOCAL_ROOM_ID_PREFIX } from "../../models/LocalRoom";
 
+export function isLocalRoom(room?: Room | null): room is LocalRoom;
+export function isLocalRoom(roomOrID?: Room | string | null): boolean;
 export function isLocalRoom(roomOrID?: Room | string | null): boolean {
     if (typeof roomOrID === "string") {
         return roomOrID.startsWith(LOCAL_ROOM_ID_PREFIX);

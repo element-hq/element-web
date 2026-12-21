@@ -8,7 +8,6 @@ Please see LICENSE files in the repository root for full details.
 */
 
 import React, { type ChangeEvent } from "react";
-import { MatrixClient, MatrixError } from "matrix-js-sdk/src/matrix";
 import { decodeRecoveryKey, type KeyBackupInfo, type KeyBackupRestoreResult } from "matrix-js-sdk/src/crypto-api";
 import { logger } from "matrix-js-sdk/src/logger";
 
@@ -19,11 +18,8 @@ import Spinner from "../../elements/Spinner";
 import DialogButtons from "../../elements/DialogButtons";
 import AccessibleButton from "../../elements/AccessibleButton";
 import BaseDialog from "../BaseDialog";
-
-enum RestoreType {
-    RecoveryKey = "recovery_key",
-    SecretStorage = "secret_storage",
-}
+import Modal from "../../../../Modal";
+import { ChangeRecoveryKeyDialog } from "./ChangeRecoveryKeyDialog";
 
 enum ProgressState {
     PreFetch = "prefetch",
@@ -46,7 +42,6 @@ interface IState {
     recoveryKey: string;
     recoverInfo: KeyBackupRestoreResult | null;
     recoveryKeyValid: boolean;
-    restoreType: RestoreType | null;
     progress: {
         stage: ProgressState | string;
         total?: number;
@@ -73,7 +68,6 @@ export default class RestoreKeyBackupDialog extends React.PureComponent<IProps, 
             recoveryKey: "",
             recoverInfo: null,
             recoveryKeyValid: false,
-            restoreType: null,
             progress: { stage: ProgressState.PreFetch },
         };
     }
@@ -96,9 +90,18 @@ export default class RestoreKeyBackupDialog extends React.PureComponent<IProps, 
         });
     };
 
-    private onResetRecoveryClick = (): void => {
+    private onResetRecoveryClick = async (): Promise<void> => {
         this.props.onFinished(false);
-        void accessSecretStorage(async (): Promise<void> => {}, { forceReset: true });
+        // Rather than navigating to the settings tab, open the recovery key flow
+        // in its own dialog to keep the user in devtools.
+        const userHasRecoveryKey = await MatrixClientPeg.safeGet().secretStorage.hasKey();
+        Modal.createDialog(
+            ChangeRecoveryKeyDialog,
+            { userHasRecoveryKey },
+            undefined,
+            /* priority = */ false,
+            /* static = */ true,
+        );
     };
 
     /**
@@ -129,7 +132,6 @@ export default class RestoreKeyBackupDialog extends React.PureComponent<IProps, 
         this.setState({
             loading: true,
             restoreError: null,
-            restoreType: RestoreType.RecoveryKey,
         });
         try {
             await crypto.storeSessionBackupPrivateKey(
@@ -163,7 +165,6 @@ export default class RestoreKeyBackupDialog extends React.PureComponent<IProps, 
 
         this.setState({
             restoreError: null,
-            restoreType: RestoreType.SecretStorage,
         });
         try {
             let recoverInfo: KeyBackupRestoreResult | null = null;
@@ -274,29 +275,8 @@ export default class RestoreKeyBackupDialog extends React.PureComponent<IProps, 
             title = _t("common|error");
             content = _t("restore_key_backup_dialog|load_error_content");
         } else if (this.state.restoreError) {
-            if (
-                this.state.restoreError instanceof MatrixError &&
-                this.state.restoreError.errcode === MatrixClient.RESTORE_BACKUP_ERROR_BAD_KEY
-            ) {
-                if (this.state.restoreType === RestoreType.RecoveryKey) {
-                    title = _t("restore_key_backup_dialog|recovery_key_mismatch_title");
-                    content = (
-                        <div>
-                            <p>{_t("restore_key_backup_dialog|recovery_key_mismatch_description")}</p>
-                        </div>
-                    );
-                } else {
-                    title = _t("restore_key_backup_dialog|incorrect_security_phrase_title");
-                    content = (
-                        <div>
-                            <p>{_t("restore_key_backup_dialog|incorrect_security_phrase_dialog")}</p>
-                        </div>
-                    );
-                }
-            } else {
-                title = _t("common|error");
-                content = _t("restore_key_backup_dialog|restore_failed_error");
-            }
+            title = _t("common|error");
+            content = _t("restore_key_backup_dialog|restore_failed_error");
         } else if (this.state.backupInfo === null) {
             title = _t("common|error");
             content = _t("restore_key_backup_dialog|no_backup_error");

@@ -17,7 +17,6 @@
         "add": "Shtojeni",
         "add_existing_room": "Shtoni dhomë ekzistuese",
         "apply": "Aplikoje",
-        "approve": "Miratojeni",
         "back": "Mbrapsht",
         "call": "Thirrje",
         "cancel": "Anuloje",
@@ -457,7 +456,6 @@
         "room_name": "Emër dhome",
         "rooms": "Dhoma",
         "saving": "Po ruhet…",
-        "secure_backup": "Kopjeruajtje e Sigurt",
         "select_all": "Përzgjidhi krejt",
         "server": "Shërbyes",
         "settings": "Rregullime",
@@ -742,19 +740,12 @@
             "heading": "Një nga sa vijon mund të jetë komprometuar:",
             "title": "Mesazhet tuaj s’janë të sigurt"
         },
-        "new_recovery_method_detected": {
-            "description_1": "Janë pikasur një Frazë e re Sigurie dhe kyç i ri për Mesazhe të Sigurt.",
-            "description_2": "Ky sesion e fshehtëzon historikun duke përdorur metodë të re rimarrjesh.",
-            "title": "Metodë e Re Rimarrjesh",
-            "warning": "Nëse metodën e re të rimarrjeve s’e keni caktuar ju, dikush mund të jetë duke u rrekur të hyjë në llogarinë tuaj. Ndryshoni menjëherë fjalëkalimin e llogarisë tuaj, te Rregullimet, dhe caktoni një metodë të re rimarrjesh."
-        },
         "recovery_method_removed": {
             "description_1": "Ky sesion ka pikasur se Fraza e Sigurisë dhe kyçi juaj për Mesazhe të Sigurt janë hequr.",
             "description_2": "Nëse këtë e keni bërë pa dashje, mund të ujdisni Mesazhe të Sigurt në këtë sesion, gjë që do të sjellë rifshehtëzimin e historikut të mesazheve të sesionit me një metodë të re rimarrjesh.",
             "title": "U hoq Metodë Rimarrje",
             "warning": "Nëse metodën e re të rimarrjeve s’e keni hequr ju, dikush mund të jetë duke u rrekur të hyjë në llogarinë tuaj. Ndryshoni menjëherë fjalëkalimin e llogarisë tuaj, te Rregullimet, dhe caktoni një metodë të re rimarrjesh."
         },
-        "set_up_toast_title": "Ujdisni Kopjeruajtje të Sigurt",
         "unable_to_setup_keys_error": "S’arrihet të ujdisen kyçe",
         "verification": {
             "accepting": "Po pranohet…",
@@ -1384,7 +1375,6 @@
     "powered_by_matrix": "Bazuar në Matrix",
     "presence": {
         "away": "I larguar",
-        "busy": "I zënë",
         "idle": "I plogësht",
         "idle_for": "I plogësht për %(duration)s",
         "offline": "Jo në linjë",
@@ -1421,8 +1411,6 @@
         "count_of_successfully_restored_keys": "U rikthyen me sukses %(sessionCount)s kyçe",
         "enter_key_description": "Hyni te historiku i mesazheve tuaj të siguruar dhe rregulloni shkëmbim mesazhesh të sigurt duke dhënë Kyçin tuaj të Sigurisë.",
         "enter_key_title": "Jepni Kyç Sigurie",
-        "incorrect_security_phrase_dialog": "Kopjeruajtja s’u shfshehtëzua dot me këtë Frazë Sigurie: ju lutemi, verifikoni se keni dhënë Frazën e saktë të Sigurisë.",
-        "incorrect_security_phrase_title": "Frazë e Pasaktë Sigurie",
         "key_backup_warning": "<b>Kujdes</b>: duhet të ujdisni kopjeruajtje kyçesh vetëm nga një kompjuter i besuar.",
         "key_fetch_in_progress": "Po sillen kyçet prej shërbyesi…",
         "key_forgotten_text": "Nëse keni harruar Kyçin tuaj të Sigurisë, mund të <button>ujdisni mundësi të reja rimarrjeje</button>",
@@ -1432,8 +1420,6 @@
         "load_error_content": "S’arrihet të ngarkohet gjendje kopjeruajtjeje",
         "load_keys_progress": "U rikthyen %(completed)s nga %(total)s kyçe",
         "no_backup_error": "S’u gjet kopjeruajtje!",
-        "recovery_key_mismatch_description": "Kopjeruajtja s’mund të shfshehtëzohej me Kyçin e Sigurisë: ju lutemi, verifikoni se keni dhënë Kyçin e saktë të Sigurisë.",
-        "recovery_key_mismatch_title": "Mospërputhje Kyçesh Sigurie",
         "restore_failed_error": "S’arrihet të rikthehet kopjeruajtje"
     },
     "right_panel": {
@@ -1999,34 +1985,6 @@
         "inline_url_previews_default": "Aktivizo, si parazgjedhje, paraparje URL-sh brendazi",
         "insert_trailing_colon_mentions": "Fut dy pika pas përmendjesh përdoruesi, në fillim të një mesazhi",
         "jump_to_bottom_on_send": "Kalo te fundi i rrjedhës kohore, kur dërgoni një mesazh",
-        "key_backup": {
-            "setup_secure_backup": {
-                "backup_setup_success_description": "Kyçet tuaj tani po kopjeruhen nga kjo pajisje.",
-                "backup_setup_success_title": "Kopjeruajtje e Sigurt e susksesshme",
-                "cancel_warning": "Nëse e anuloni tani, mund të humbni mesazhe & të dhëna të fshehtëzuara, nëse humbni hyrjen te kredencialet tuaja të hyrjeve.",
-                "confirm_security_phrase": "Ripohoni Frazën tuaj të Sigurisë",
-                "description": "Mbrohuni kundër humbjes së hyrjes në mesazhe & të dhëna të fshehtëzuara duke kopjeruajtur kyçe fshehtëzimi në shërbyesin tuaj.",
-                "download_or_copy": "%(downloadButton)s ose %(copyButton)s",
-                "enter_phrase_description": "Jepni një Frazë Sigurie që e dini vetëm ju, ngaqë përdoret për të mbrojtur të dhënat tuaja. Që të jeni të sigurt, s’duhet të ripërdorni fjalëkalimin e llogarisë tuaj.",
-                "enter_phrase_title": "Jepni një Frazë Sigurie",
-                "enter_phrase_to_confirm": "Jepni Frazën tuaj të Sigurisë edhe një herë, për ta ripohuar.",
-                "generate_security_key_description": "Do të prodhojmë për ju një Kyç Sigurie që ta depozitoni diku në një vend të parrezik, bie fjala, në një përgjegjës fjalëkalimesh, ose në një kasafortë.",
-                "generate_security_key_title": "Prodhoni një Kyç Sigurie",
-                "pass_phrase_match_failed": "S’përputhen.",
-                "pass_phrase_match_success": "U përputhën!",
-                "phrase_strong_enough": "Bukur! Kjo Frazë Sigurie duket goxha e fuqishme.",
-                "secret_storage_query_failure": "S’u arrit të merret gjendje depozite të fshehtë",
-                "security_key_safety_reminder": "Depozitojeni Kyçin tuaj të Sigurisë diku të parrezik, bie fjala në një përgjegjës fjalëkalimesh, ose në një kasafortë, ngaqë përdoret për të mbrojtur të dhënat tuaja të fshehtëzuara.",
-                "set_phrase_again": "Shkoni mbrapsht që ta ricaktoni.",
-                "settings_reminder": "Mundeni edhe të ujdisni Kopjeruajtje të Sigurt & administroni kyçet tuaj që nga Rregullimet.",
-                "title_confirm_phrase": "Ripohoni Frazë Sigurie",
-                "title_save_key": "Ruani Kyçin tuaj të Sigurisë",
-                "title_set_phrase": "Caktoni një Frazë Sigurie",
-                "unable_to_setup": "S’u arrit të ujdiset depozitë e fshehtë",
-                "use_different_passphrase": "Të përdoret një frazëkalim tjetër?",
-                "use_phrase_only_you_know": "Jepni një frazë të fshehtë që e dini vetëm ju, dhe, në daçi, ruani një Kyç Sigurie për ta përdorur për kopjeruajtje."
-            }
-        },
         "key_export_import": {
             "confirm_passphrase": "Ripohoni frazëkalimin",
             "enter_passphrase": "Jepni frazëkalimin",
@@ -3076,9 +3034,6 @@
     "widget": {
         "added_by": "Widget i shtuar nga",
         "capabilities_dialog": {
-            "content_starting_text": "Ky widget do të donte të:",
-            "decline_all_permission": "Hidhi Krejt Poshtë",
-            "remember_Selection": "Mbaje mend përzgjedhjen time për këtë widget",
             "title": "Miratoni leje widget-i"
         },
         "capability": {
@@ -3102,8 +3057,6 @@
             "see_avatar_change_this_room": "Shihni kur ndryshon avatari në këtë dhomë",
             "see_event_type_sent_active_room": "Shihni akte <b>%(eventType)s</b> postuar në dhomën tuaj aktive",
             "see_event_type_sent_this_room": "Shihni akte <b>%(eventType)s</b> postuar në këtë dhomë",
-            "see_images_sent_active_room": "Shihni figura postuar te dhoma juaj aktive",
-            "see_images_sent_this_room": "Shihni figura postuar në këtë dhomë",
             "see_messages_sent_active_room": "Shihni mesazhe të postuar në dhomën tuaj aktive",
             "see_messages_sent_this_room": "Shihni mesazhe të postuar në këtë dhomë",
             "see_msgtype_sent_active_room": "Shihni mesazhe <b>%(msgtype)s</b> postuar në dhomën tuaj aktive",
@@ -3112,24 +3065,16 @@
             "see_name_change_this_room": "Shihni kur ndryshohet emri në këtë dhomë",
             "see_sent_emotes_active_room": "Shihni emotikonë postuar në dhomën tuaj aktive",
             "see_sent_emotes_this_room": "Shihni emotikone postuar në këtë dhomë",
-            "see_sent_files_active_room": "Shihni kartela të përgjithshme postuar në dhomën tuaj aktive",
-            "see_sent_files_this_room": "Shihni kartela të përgjithshme postuar në këtë dhomë",
             "see_sticker_posted_active_room": "Shihni kur dikush poston një ngjitës në dhomën tuaj aktive",
             "see_sticker_posted_this_room": "Shihni kur postohet një ngjitës në këtë dhomë",
             "see_text_messages_sent_active_room": "Shihni mesazhe tekst postuar në dhomën tuaj aktive",
             "see_text_messages_sent_this_room": "Shihni mesazhe tekst postuar në këtë dhomë",
             "see_topic_change_active_room": "Shihni kur ndryshon tema në dhomën tuaj aktive",
             "see_topic_change_this_room": "Shihni kur ndryshohet tema në këtë dhomë",
-            "see_videos_sent_active_room": "Shihni video të postuara në dhomën tuaj aktive",
-            "see_videos_sent_this_room": "Shihni video të postuara në këtë dhomë",
             "send_emotes_active_room": "Dërgoni emotikone si ju në këtë dhomë",
             "send_emotes_this_room": "Dërgoni emotikone si ju në këtë dhomë",
             "send_event_type_active_room": "Shihni akte <b>%(eventType)s</b> si ju në këtë dhomë",
             "send_event_type_this_room": "Dërgoni akte <b>%(eventType)s</b> në këtë dhomë si ju",
-            "send_files_active_room": "Dërgoni kartela të përgjithshme si ju në dhomën tuaj aktive",
-            "send_files_this_room": "Dërgoni kartela të përgjithshme si ju në këtë dhomë",
-            "send_images_active_room": "Dërgoni figura si ju në dhomën tuaj aktive",
-            "send_images_this_room": "Dërgoni figura si ju, në këtë dhomë",
             "send_messages_active_room": "Dërgoni mesazhe si ju në dhomën tuaj aktive",
             "send_messages_this_room": "Dërgoni mesazhi si ju në këtë dhomë",
             "send_msgtype_active_room": "Dërgoni mesazhe <b>%(msgtype)s</b> si ju në dhomën tuaj aktive",
@@ -3140,8 +3085,6 @@
             "send_stickers_this_room_as_you": "Dërgoni ngjitës në këtë dhomë si ju",
             "send_text_messages_active_room": "Dërgoni mesazhe tekst si ju në dhomën tuaj aktive",
             "send_text_messages_this_room": "Dërgoni mesazhe tekst si ju në këtë dhomë",
-            "send_videos_active_room": "Dërgoni video si ju në dhomën tuaj aktive",
-            "send_videos_this_room": "Dërgoni video si ju në këtë dhomë",
             "specific_room": "Atë më sipër, por edhe te <Room />",
             "switch_room": "Ndryshoni cilën dhomë shihni",
             "switch_room_message_user": "Ndryshoni cilën dhomë, mesazh ose përdorues po shihni"

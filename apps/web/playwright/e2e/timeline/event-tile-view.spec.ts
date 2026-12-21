@@ -17,6 +17,9 @@ const IMAGE_FILE = readSampleFileSync("riot.png", null);
 const roomMessageList = (page: Page) => page.locator(".mx_RoomView_MessageList");
 
 test.describe("EventTileView application coverage", () => {
+    // These tests load authenticated media, which needs the service worker. WebKit runs without one unless a
+    // test asks for it (see playwright.config.ts).
+    test.use({ serviceWorkers: "allow" });
     test.use({
         displayName: "Alice",
         botCreateOpts: {
@@ -84,6 +87,11 @@ test.describe("EventTileView application coverage", () => {
 
             const tile = page.locator(`.mx_RoomView_MessageList .mx_EventTile[data-event-id='${event.event_id}']`);
             await expect(tile.locator(".mx_EventTile_caption")).toBeVisible();
+            // The caption renders before the image loads; the tile then grows and the timeline re-scrolls,
+            // which can leave the tile off by a pixel. Wait for the image, then pin the timeline to the bottom.
+            await expect(tile.locator("img.mx_ImageBody_image")).toHaveJSProperty("complete", true);
+            await expect(tile.getByRole("progressbar")).toHaveCount(0);
+            await app.timeline.scrollToBottom();
 
             await expect(tile).toMatchScreenshot("event-tile-bubble-image-caption.png", {
                 mask: [tile.locator(".mx_MessageTimestamp")],
@@ -95,7 +103,7 @@ test.describe("EventTileView application coverage", () => {
     test(
         "keeps tile interaction states in the application DOM",
         { tag: "@screenshot" },
-        async ({ page, app, bot, user }, testInfo) => {
+        async ({ page, app, bot, user }) => {
             const roomId = await app.client.createRoom({ name: "EventTile interactions" });
             await app.client.inviteUser(roomId, bot.credentials!.userId);
             await bot.joinRoom(roomId);
@@ -152,13 +160,11 @@ test.describe("EventTileView application coverage", () => {
                     user_ids: [user.userId],
                 },
             });
-            if (!["Dendrite", "Pinecone"].includes(testInfo.project.name)) {
-                const highlightedTile = page.locator(`.mx_EventTile[data-event-id='${highlightedEvent.event_id}']`);
-                await expect(highlightedTile).toMatchScreenshot("event-tile-highlighted.png", {
-                    css: ".mx_MessageTimestamp { visibility: hidden; }",
-                    hideJumpToBottomButton: true,
-                });
-            }
+            const highlightedTile = page.locator(`.mx_EventTile[data-event-id='${highlightedEvent.event_id}']`);
+            await expect(highlightedTile).toMatchScreenshot("event-tile-highlighted.png", {
+                css: ".mx_MessageTimestamp { visibility: hidden; }",
+                hideJumpToBottomButton: true,
+            });
 
             await page.goto(`/#/room/${roomId}/${event.event_id}`);
             const selectedTile = page.locator(`.mx_EventTile[data-event-id='${event.event_id}']`);
@@ -192,12 +198,7 @@ test.describe("EventTileView application coverage", () => {
     test(
         "distinguishes matching and contextual search tiles and preserves result links",
         { tag: "@screenshot" },
-        async ({ page, app, bot }, testInfo) => {
-            test.skip(
-                ["Dendrite", "Pinecone"].includes(testInfo.project.name),
-                "The configured homeserver has server-side search disabled",
-            );
-
+        async ({ page, app, bot }) => {
             const roomId = await app.client.createRoom({
                 name: "EventTile search",
             });
@@ -251,12 +252,7 @@ test.describe("EventTileView application coverage", () => {
     test(
         "renders threaded search information and preserves the result link",
         { tag: "@screenshot" },
-        async ({ page, app, bot }, testInfo) => {
-            test.skip(
-                ["Dendrite", "Pinecone"].includes(testInfo.project.name),
-                "The configured homeserver has server-side search disabled",
-            );
-
+        async ({ page, app, bot }) => {
             const roomId = await app.client.createRoom({ name: "EventTile threaded search" });
             await app.client.inviteUser(roomId, bot.credentials!.userId);
             await bot.joinRoom(roomId);
@@ -299,12 +295,7 @@ test.describe("EventTileView application coverage", () => {
         test(
             "renders notification EventTiles as populated group-layout previews",
             { tag: "@screenshot" },
-            async ({ page, app, bot, user }, testInfo) => {
-                test.skip(
-                    ["Dendrite", "Pinecone"].includes(testInfo.project.name),
-                    "The configured homeserver does not populate the global notification timeline for this fixture",
-                );
-
+            async ({ page, app, bot, user }) => {
                 const sourceRoomId = await app.client.createRoom({
                     name: "Notification source",
                 });

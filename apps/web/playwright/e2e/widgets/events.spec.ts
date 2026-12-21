@@ -10,6 +10,7 @@ Please see LICENSE files in the repository root for full details.
 
 import { test } from "../../element-web-test";
 import { waitForRoom } from "../utils";
+import { allowWidgetToLoad } from "./utils";
 
 const DEMO_WIDGET_ID = "demo-widget-id";
 const DEMO_WIDGET_NAME = "Demo Widget";
@@ -111,6 +112,7 @@ test.describe("Widget Events", () => {
 
         // open the room
         await app.viewRoomByName(ROOM_NAME);
+        await allowWidgetToLoad(page);
 
         // approve capabilities
         await page.locator(".mx_WidgetCapabilitiesPromptDialog").getByRole("button", { name: "Approve" }).click();
@@ -132,7 +134,7 @@ test.describe("Widget Events", () => {
         await bot.inviteUser(roomNew, user.userId);
 
         // widget should receive 'm.room.topic' event after invite
-        await waitForRoom(page, app.client, roomId, (room) => {
+        await waitForRoom(app.client, roomId, (room) => {
             const events = room.getLiveTimeline().getEvents();
             return events.some(
                 (e) =>
@@ -141,6 +143,10 @@ test.describe("Widget Events", () => {
                     e.getContent().content.topic === "topic initial",
             );
         });
+
+        // Decline the invite first: re-inviting a user who still has a pending invite does not refresh the
+        // invite state (and so the topic) that is sent to them.
+        await app.client.evaluate((cli, roomId) => cli.leave(roomId), roomNew);
 
         // update the topic
         await bot.sendStateEvent(
@@ -155,7 +161,7 @@ test.describe("Widget Events", () => {
         await bot.inviteUser(roomNew, user.userId);
 
         // widget should receive updated 'm.room.topic' event after re-invite
-        await waitForRoom(page, app.client, roomId, (room) => {
+        await waitForRoom(app.client, roomId, (room) => {
             const events = room.getLiveTimeline().getEvents();
             return events.some(
                 (e) =>

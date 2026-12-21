@@ -414,6 +414,33 @@ describe("RoomListAccessibilityPlugin", () => {
             expect(message).toBe("Work returned to its original position");
         });
 
+        const roomSource = (id: string): A11yData["operation"]["source"] =>
+            ({ id, data: { type: "room", isDm: false } }) as A11yData["operation"]["source"];
+
+        it("announces the room is no longer over a section when it loses its target", () => {
+            const { dragover } = getAnnouncements(createMockVm());
+
+            // Over a section first, then over nothing: the live region must not keep naming the section
+            expect(
+                dragover!({
+                    operation: { source: roomSource("!room:server"), target: sectionTarget("work", 1) },
+                    canceled: false,
+                }),
+            ).toBe("My Room is over Work");
+            expect(
+                dragover!({ operation: { source: roomSource("!room:server"), target: null }, canceled: false }),
+            ).toBe("My Room will return to its original position");
+        });
+
+        it("announces a room returned to its original position when dropped with no target", () => {
+            const { dragend } = getAnnouncements(createMockVm());
+            const message = dragend!({
+                operation: { source: roomSource("!room:server"), target: null },
+                canceled: false,
+            });
+            expect(message).toBe("My Room returned to its original position");
+        });
+
         it("still announces the before/after target when a section is dragged over another section", () => {
             const { dragover, dragend } = getAnnouncements(createMockVm());
             // Source index 2 dropped onto target index 1 → dropped before the target.

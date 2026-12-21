@@ -351,7 +351,7 @@ describe("EventTileActionBarViewModel", () => {
         expect(SettingsStore.unwatchSetting).toHaveBeenCalledWith("showMediaEventIds:global");
     });
 
-    it("routes resend and cancel actions to the actionable failed event variant", () => {
+    it("cancels the event variants which have not been sent", () => {
         const mxEvent = createMessageEvent();
         const localRedactionEvent = createMessageEvent({ event_id: "$redaction" });
         const replacingEvent = createMessageEvent({ event_id: "$replacement" });
@@ -364,11 +364,62 @@ describe("EventTileActionBarViewModel", () => {
 
         const vm = createVm({ mxEvent });
 
-        vm.onResendClick(null);
         vm.onCancelClick(null);
 
-        expect(Resend.resend).toHaveBeenCalledWith(client, localRedactionEvent);
-        expect(Resend.removeFromQueue).toHaveBeenCalledWith(client, replacingEvent);
+        expect(vi.mocked(Resend.removeFromQueue).mock.calls).toEqual([[client, replacingEvent]]);
+    });
+
+    it("cancels a failed event and its failed edit", () => {
+        vi.mocked(canCancel).mockImplementation((status) =>
+            [EventStatus.QUEUED, EventStatus.NOT_SENT, EventStatus.ENCRYPTING].includes(status!),
+        );
+        const mxEvent = createMessageEvent();
+        const replacingEvent = createMessageEvent({ event_id: "$replacement" });
+
+        mxEvent.setStatus(EventStatus.NOT_SENT);
+        replacingEvent.setStatus(EventStatus.NOT_SENT);
+        vi.spyOn(mxEvent, "replacingEvent").mockReturnValue(replacingEvent);
+
+        const vm = createVm({ mxEvent });
+        vm.onCancelClick(null);
+
+        expect(vi.mocked(Resend.removeFromQueue).mock.calls).toEqual([
+            [client, replacingEvent],
+            [client, mxEvent],
+        ]);
+    });
+
+    it("resends a failed event and then its failed edit", () => {
+        const mxEvent = createMessageEvent();
+        const replacingEvent = createMessageEvent({ event_id: "$replacement" });
+
+        mxEvent.setStatus(EventStatus.NOT_SENT);
+        replacingEvent.setStatus(EventStatus.NOT_SENT);
+        vi.spyOn(mxEvent, "replacingEvent").mockReturnValue(replacingEvent);
+
+        const vm = createVm({ mxEvent });
+        vm.onResendClick(null);
+
+        expect(vi.mocked(Resend.resend).mock.calls).toEqual([
+            [client, mxEvent],
+            [client, replacingEvent],
+        ]);
+    });
+
+    it("resends a failed edit, skipping variants which did not fail", () => {
+        const mxEvent = createMessageEvent();
+        const localRedactionEvent = createMessageEvent({ event_id: "$redaction" });
+        const replacingEvent = createMessageEvent({ event_id: "$replacement" });
+
+        replacingEvent.setStatus(EventStatus.NOT_SENT);
+        localRedactionEvent.setStatus(EventStatus.SENT);
+        vi.spyOn(mxEvent, "localRedactionEvent").mockReturnValue(localRedactionEvent);
+        vi.spyOn(mxEvent, "replacingEvent").mockReturnValue(replacingEvent);
+
+        const vm = createVm({ mxEvent });
+        vm.onResendClick(null);
+
+        expect(vi.mocked(Resend.resend).mock.calls).toEqual([[client, replacingEvent]]);
     });
 
     it("downloads a cached blob and shows an error dialog on failure", async () => {

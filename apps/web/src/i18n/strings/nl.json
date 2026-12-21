@@ -20,7 +20,6 @@
         "add": "Toevoegen",
         "add_existing_room": "Voeg bestaande kamer toeroom",
         "apply": "Toepassen",
-        "approve": "Keur goed",
         "ask_to_join": "Vraag om toe te treden",
         "back": "Terug",
         "call": "Bellen",
@@ -39,7 +38,6 @@
         "create_account": "Registreren",
         "decline": "Weigeren",
         "delete": "Verwijderen",
-        "deny": "Weigeren",
         "disable": "Uitschakelen",
         "disconnect": "Verbinding verbreken",
         "dismiss": "Sluiten",
@@ -440,7 +438,6 @@
         "room": "Kamer",
         "room_name": "Kamernaam",
         "rooms": "Kamers",
-        "secure_backup": "Beveiligde back-up",
         "select_all": "Allemaal selecteren",
         "server": "Server",
         "settings": "Instellingen",
@@ -675,19 +672,12 @@
             "heading": "Eén van volgende onderdelen kan gecompromitteerd zijn:",
             "title": "Jouw berichten zijn niet veilig"
         },
-        "new_recovery_method_detected": {
-            "description_1": "Er is een nieuwe veiligheidswachtwoord en -sleutel voor versleutelde berichten gedetecteerd.",
-            "description_2": "Deze sessie versleutelt je geschiedenis aan de hand van de nieuwe herstelmethode.",
-            "title": "Nieuwe herstelmethode",
-            "warning": "Als je deze nieuwe herstelmethode niet hebt ingesteld, is het mogelijk dat een aanvaller toegang tot jouw account probeert te krijgen. Wijzig onmiddellijk je wachtwoord en stel bij instellingen een nieuwe herstelmethode in."
-        },
         "recovery_method_removed": {
             "description_1": "Deze sessie heeft ontdekt dat je veiligheidswachtwoord en -sleutel voor versleutelde berichten zijn verwijderd.",
             "description_2": "Als je dit per ongeluk hebt gedaan, kan je beveiligde berichten op deze sessie instellen, waarmee de berichtgeschiedenis van deze sessie opnieuw zal versleuteld worden aan de hand van een nieuwe herstelmethode.",
             "title": "Herstelmethode verwijderd",
             "warning": "Als je de herstelmethode niet hebt verwijderd, is het mogelijk dat er een aanvaller toegang tot jouw account probeert te verkrijgen. Wijzig onmiddellijk je wachtwoord en stel bij instellingen een nieuwe herstelmethode in."
         },
-        "set_up_toast_title": "Beveiligde back-up instellen",
         "unable_to_setup_keys_error": "Kan geen sleutels instellen",
         "verification": {
             "accepting": "Toestaan…",
@@ -1265,7 +1255,6 @@
     "powered_by_matrix": "Mogelijk gemaakt door Matrix",
     "presence": {
         "away": "Afwezig",
-        "busy": "Bezet",
         "idle": "Afwezig",
         "idle_for": "Afwezig voor %(duration)s",
         "offline_for": "Offline voor %(duration)s",
@@ -1300,8 +1289,6 @@
         "count_of_successfully_restored_keys": "Succesvol %(sessionCount)s sleutels hersteld",
         "enter_key_description": "Ga naar uw veilige berichtengeschiedenis en stel veilige berichten in door uw veiligheidssleutel in te voeren.",
         "enter_key_title": "Veiligheidssleutel invoeren",
-        "incorrect_security_phrase_dialog": "Back-up kon niet worden ontsleuteld met dit veiligheidswachtwoord: controleer of u het juiste veiligheidswachtwoord hebt ingevoerd.",
-        "incorrect_security_phrase_title": "Onjuist veiligheidswachtwoord",
         "key_backup_warning": "<b>Let op</b>: stel sleutelback-up enkel in op een vertrouwde computer.",
         "key_forgotten_text": "Als u uw veiligheidssleutel bent vergeten, kunt u <button>nieuwe herstelopties instellen</button>",
         "key_is_invalid": "Geen geldige veiligheidssleutel",
@@ -1310,8 +1297,6 @@
         "load_error_content": "Kan back-upstatus niet laden",
         "load_keys_progress": "%(completed)s van %(total)s sleutels hersteld",
         "no_backup_error": "Geen back-up gevonden!",
-        "recovery_key_mismatch_description": "Back-up kon niet worden ontcijferd met deze veiligheidssleutel: controleer of u de juiste veiligheidssleutel hebt ingevoerd.",
-        "recovery_key_mismatch_title": "Verkeerde veiligheidssleutel",
         "restore_failed_error": "Kan back-up niet terugzetten"
     },
     "right_panel": {
@@ -1815,31 +1800,6 @@
         "inline_url_previews_default": "Inline URL-voorvertoning standaard inschakelen",
         "insert_trailing_colon_mentions": "Voeg een dubbele punt in nadat de persoon het aan het begin van een bericht heeft vermeld",
         "jump_to_bottom_on_send": "Naar de onderkant van de tijdlijn springen wanneer je een bericht verstuurd",
-        "key_backup": {
-            "setup_secure_backup": {
-                "cancel_warning": "Als je nu annuleert, kan je versleutelde berichten en gegevens verliezen als je geen toegang meer hebt tot je login.",
-                "confirm_security_phrase": "Bevestig je veiligheidswachtwoord",
-                "description": "Bescherm je server tegen toegangsverlies tot versleutelde berichten en gegevens door een back-up te maken van de versleutelingssleutels.",
-                "download_or_copy": "%(downloadButton)s of %(copyButton)s",
-                "enter_phrase_title": "Veiligheidswachtwoord invoeren",
-                "enter_phrase_to_confirm": "Voer je veiligheidswachtwoord een tweede keer in om het te bevestigen.",
-                "generate_security_key_description": "Wij maken een veiligheidssleutel voor je aan die je ergens veilig kunt opbergen, zoals in een wachtwoordmanager of een kluis.",
-                "generate_security_key_title": "Genereer een veiligheidssleutel",
-                "pass_phrase_match_failed": "Dat komt niet overeen.",
-                "pass_phrase_match_success": "Dat komt overeen!",
-                "phrase_strong_enough": "Geweldig. Dit veiligheidswachtwoord ziet er sterk genoeg uit.",
-                "secret_storage_query_failure": "Kan status sleutelopslag niet opvragen",
-                "security_key_safety_reminder": "Bewaar je veiligheidssleutel op een veilige plaats, zoals in een wachtwoordmanager of een kluis, aangezien hiermee je versleutelde gegevens zijn beveiligd.",
-                "set_phrase_again": "Ga terug om het opnieuw in te stellen.",
-                "settings_reminder": "Je kan ook een beveiligde back-up instellen en je sleutels beheren via instellingen.",
-                "title_confirm_phrase": "Veiligheidswachtwoord bevestigen",
-                "title_save_key": "Jouw veiligheidssleutel opslaan",
-                "title_set_phrase": "Een veiligheidswachtwoord instellen",
-                "unable_to_setup": "Kan sleutelopslag niet instellen",
-                "use_different_passphrase": "Gebruik een ander wachtwoord?",
-                "use_phrase_only_you_know": "Gebruik een veiligheidswachtwoord die alleen jij kent, en sla optioneel een veiligheidssleutel op om te gebruiken als back-up."
-            }
-        },
         "key_export_import": {
             "confirm_passphrase": "Wachtwoord bevestigen",
             "enter_passphrase": "Wachtwoord invoeren",
@@ -2842,9 +2802,6 @@
     "widget": {
         "added_by": "Widget toegevoegd door",
         "capabilities_dialog": {
-            "content_starting_text": "Deze widget zou willen:",
-            "decline_all_permission": "Alles weigeren",
-            "remember_Selection": "Onthoud mijn keuze voor deze widget",
             "title": "Machtigingen voor widgets goedkeuren"
         },
         "capability": {
@@ -2868,8 +2825,6 @@
             "see_avatar_change_this_room": "Zien wanneer de afbeelding in deze kamer veranderd",
             "see_event_type_sent_active_room": "Stuur <b>%(eventType)s</b> gebeurtenissen verstuurd in je actieve kamer",
             "see_event_type_sent_this_room": "Zie <b>%(eventType)s</b> gebeurtenissen verstuurd in deze kamer",
-            "see_images_sent_active_room": "Zie afbeeldingen verstuurd in je actieve kamer",
-            "see_images_sent_this_room": "Zie afbeeldingen verstuurd in deze kamer",
             "see_messages_sent_active_room": "Zie berichten verstuurd naar je actieve kamer",
             "see_messages_sent_this_room": "Zie berichten verstuurd naar deze kamer",
             "see_msgtype_sent_active_room": "Zie <b>%(msgtype)s</b>-berichten verstuurd in je actieve kamer",
@@ -2878,24 +2833,16 @@
             "see_name_change_this_room": "Zien wanneer de naam in deze kamer veranderd",
             "see_sent_emotes_active_room": "Zie emoticons verstuurd naar je actieve kamer",
             "see_sent_emotes_this_room": "Zie emoticons verstuurd naar deze kamer",
-            "see_sent_files_active_room": "Zie bestanden verstuurd naar je actieve kamer",
-            "see_sent_files_this_room": "Zie bestanden verstuurd naar deze kamer",
             "see_sticker_posted_active_room": "Zien wanneer iemand een sticker in je actieve kamer verstuurd",
             "see_sticker_posted_this_room": "Zien wanneer stickers in deze kamer zijn verstuurd",
             "see_text_messages_sent_active_room": "Zie tekstberichten verstuurd naar je actieve kamer",
             "see_text_messages_sent_this_room": "Zie tekstberichten verstuurd naar deze kamer",
             "see_topic_change_active_room": "Zien wanneer het onderwerp veranderd van je actieve kamer",
             "see_topic_change_this_room": "Zien wanneer het onderwerp van deze kamer veranderd",
-            "see_videos_sent_active_room": "Zie videos verstuurd naar je actieve kamer",
-            "see_videos_sent_this_room": "Zie videos verstuurd naar deze kamer",
             "send_emotes_active_room": "Stuur emoticons als jezelf in je actieve kamer",
             "send_emotes_this_room": "Stuur emoticons als jezelf in deze kamer",
             "send_event_type_active_room": "Stuur <b>%(eventType)s</b> gebeurtenissen als jezelf in je actieve kamer",
             "send_event_type_this_room": "Stuur <b>%(eventType)s</b> gebeurtenis als jezelf in deze kamer",
-            "send_files_active_room": "Stuur bestanden als jezelf in je actieve kamer",
-            "send_files_this_room": "Stuur bestanden als jezelf in deze kamer",
-            "send_images_active_room": "Stuur afbeeldingen als jezelf in je actieve kamer",
-            "send_images_this_room": "Stuur afbeeldingen als jezelf in deze kamer",
             "send_messages_active_room": "Stuur berichten als jezelf in je actieve kamer",
             "send_messages_this_room": "Stuur berichten als jezelf in deze kamer",
             "send_msgtype_active_room": "Stuur <b>%(msgtype)s</b>-berichten als jezelf in je actieve kamer",
@@ -2906,8 +2853,6 @@
             "send_stickers_this_room_as_you": "Stuur stickers in deze kamer als jezelf",
             "send_text_messages_active_room": "Stuur tekstberichten als jezelf in je actieve kamer",
             "send_text_messages_this_room": "Stuur tekstberichten als jezelf in deze kamer",
-            "send_videos_active_room": "Stuur videos als jezelf in je actieve kamer",
-            "send_videos_this_room": "Stuur videos als jezelf in deze kamer",
             "specific_room": "Het bovenstaande, maar ook in <Room />",
             "switch_room": "Verander welke kamer je ziet",
             "switch_room_message_user": "Verander welke kamer, welk bericht of welk persoon je ziet"

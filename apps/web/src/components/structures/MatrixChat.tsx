@@ -17,6 +17,7 @@ import {
     MatrixEvent,
     MsgType,
     RestrictedAllowType,
+    type Room,
     type RoomType,
     SyncState,
     type SyncStateData,
@@ -25,7 +26,7 @@ import {
 import { type RoomJoinRulesEventContent } from "matrix-js-sdk/src/types";
 import { logger } from "matrix-js-sdk/src/logger";
 import { throttle } from "lodash";
-import { CryptoEvent, type KeyBackupInfo } from "matrix-js-sdk/src/crypto-api";
+import { CryptoEvent } from "matrix-js-sdk/src/crypto-api";
 import { TooltipProvider } from "@vector-im/compound-web";
 // what-input helps improve keyboard accessibility
 import "what-input";
@@ -557,7 +558,7 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
         const scamText = _t("console_scam_warning");
         const devText = _t("console_dev_note");
 
-        global.mx_rage_logger.bypassRageshake(
+        window.mx_rage_logger?.bypassRageshake(
             "log",
             `%c${waitText}\n%c${scamText}\n%c${devText}`,
             `font-size:${largeFontSize}; color:blue;`,
@@ -803,7 +804,7 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
                 break;
             }
             case Action.CreateRoom:
-                void this.createRoom(payload.public, payload.defaultName, payload.type);
+                void this.createRoom(payload.public, payload.defaultName, payload.type, payload.parent_space);
 
                 // View the welcome or home page if we need something to look at
                 this.viewSomethingBehindModal();
@@ -1199,11 +1200,17 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
         });
     }
 
-    private async createRoom(defaultPublic = false, defaultName?: string, type?: RoomType): Promise<void> {
+    private async createRoom(
+        defaultPublic = false,
+        defaultName?: string,
+        type?: RoomType,
+        parentSpace?: Room,
+    ): Promise<void> {
         const modal = Modal.createDialog(CreateRoomDialog, {
             type,
             defaultPublic,
             defaultName,
+            parentSpace,
         });
 
         const [shouldCreate, opts] = await modal.finished;
@@ -1267,7 +1274,7 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
             const content = joinRules.getContent<RoomJoinRulesEventContent>();
             if (content.join_rule !== JoinRule.Public) {
                 const hasAuthorisedSpaces =
-                    content.join_rule === JoinRule.Restricted &&
+                    (content.join_rule === JoinRule.Restricted || content.join_rule === JoinRule.KnockRestricted) &&
                     !!content.allow?.some(({ type }) => type === RestrictedAllowType.RoomMembership);
                 let warning: string;
                 if (isSpace) {
@@ -1738,36 +1745,22 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
                 room.setBlacklistUnverifiedDevices(blacklistEnabled);
             }
         });
-        cli.on(CryptoEvent.KeyBackupFailed, async (errcode): Promise<void> => {
-            let haveNewVersion: boolean | undefined;
-            let newVersionInfo: KeyBackupInfo | null = null;
-            const keyBackupEnabled = Boolean(
-                cli.getCrypto() && (await cli.getCrypto()?.getActiveSessionBackupVersion()) !== null,
+        cli.on(CryptoEvent.KeyBackupFailed, async (): Promise<void> => {
+            // If key backup is still enabled, or the server has a new backup, there is
+            // nothing to show here. DeviceListener prompts the user when this device
+            // cannot use the new backup.
+            const crypto = cli.getCrypto();
+            if (crypto && (await crypto.getActiveSessionBackupVersion()) !== null) return;
+            try {
+                if (await crypto?.getKeyBackupInfo()) return;
+            } catch (e) {
+                logger.error("Saw key backup error but failed to check backup version!", e);
+                return;
+            }
+
+            Modal.createDialog(
+                lazy(() => import("../../async-components/views/dialogs/security/RecoveryMethodRemovedDialog")),
             );
-
-            // if key backup is still enabled, there must be a new backup in place
-            if (keyBackupEnabled) {
-                haveNewVersion = true;
-            } else {
-                // otherwise check the server to see if there's a new one
-                try {
-                    newVersionInfo = (await cli.getCrypto()?.getKeyBackupInfo()) ?? null;
-                    if (newVersionInfo !== null) haveNewVersion = true;
-                } catch (e) {
-                    logger.error("Saw key backup error but failed to check backup version!", e);
-                    return;
-                }
-            }
-
-            if (haveNewVersion) {
-                Modal.createDialog(
-                    lazy(() => import("../../async-components/views/dialogs/security/NewRecoveryMethodDialog")),
-                );
-            } else {
-                Modal.createDialog(
-                    lazy(() => import("../../async-components/views/dialogs/security/RecoveryMethodRemovedDialog")),
-                );
-            }
         });
 
         cli.on(CryptoEvent.VerificationRequestReceived, (request) => {

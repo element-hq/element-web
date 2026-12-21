@@ -25,6 +25,7 @@ import Modal from "../../Modal";
 import DesktopCapturerSourcePicker from "../../components/views/elements/DesktopCapturerSourcePicker";
 import ElectronPlatform from "./ElectronPlatform";
 import ToastStore from "../../stores/ToastStore.ts";
+import * as WidgetMediaPermissions from "../../widgets/WidgetMediaPermissions";
 
 vi.mock("../../rageshake/rageshake", () => ({
     flush: vi.fn(),
@@ -47,6 +48,7 @@ describe("ElectronPlatform", () => {
         initialise: initialiseValues,
         setSettingValue: vi.fn().mockResolvedValue(undefined),
         getSettingValue: vi.fn().mockResolvedValue(undefined),
+        getMainProcessLogs: vi.fn().mockResolvedValue(""),
     } as unknown as MockedObject<Electron>;
 
     const dispatchSpy = vi.spyOn(dispatcher, "dispatch");
@@ -128,6 +130,40 @@ describe("ElectronPlatform", () => {
         expect(Modal.createDialog).toHaveBeenCalledWith(DesktopCapturerSourcePicker);
         // @ts-ignore mock
         expect(plat.ipc.call).toHaveBeenCalledWith("callDisplayMediaCallback", "source");
+    });
+
+    it("answers widgetPermissionRequest with the user's choice", async () => {
+        tearDownAfterTest(new ElectronPlatform());
+        const result = { approved: ["camera"], remember: true };
+        vi.spyOn(WidgetMediaPermissions, "promptForWidgetMediaPermissions").mockResolvedValue(
+            result as WidgetMediaPermissions.WidgetMediaPermissionResult,
+        );
+
+        const request = {
+            id: "req",
+            origin: "https://widget.example.org",
+            permissions: ["camera"],
+        };
+        const [, handler] = getElectronEventHandlerCall("widgetPermissionRequest")!;
+        handler({}, request);
+
+        await waitFor(() => expect(mockElectron.send).toHaveBeenCalledWith("widgetPermissionResponse", "req", result));
+        expect(WidgetMediaPermissions.promptForWidgetMediaPermissions).toHaveBeenCalledWith(request);
+    });
+
+    it("manages saved widget media permissions over IPC", async () => {
+        const plat = tearDownAfterTest(new ElectronPlatform());
+        const origin = "https://widget.example.org";
+        const saved = { [origin]: { camera: true } };
+        // @ts-ignore private
+        const ipcCall = vi.spyOn(plat.ipc, "call").mockResolvedValue(saved);
+
+        expect(plat.supportsWidgetMediaPermissions()).toBe(true);
+        await expect(plat.getWidgetMediaPermissions()).resolves.toEqual(saved);
+        expect(ipcCall).toHaveBeenCalledWith("getWidgetMediaPermissions");
+
+        await plat.setWidgetMediaPermission(origin, "camera", null);
+        expect(ipcCall).toHaveBeenCalledWith("setWidgetMediaPermission", origin, "camera", null);
     });
 
     it("should show a toast when showToast is fired", async () => {
@@ -351,6 +387,24 @@ describe("ElectronPlatform", () => {
             const [, { name, args }] = mockElectron.send.mock.calls[0];
             expect(name).toEqual("destroyPickleKey");
             expect(args).toEqual([userId, deviceId]);
+        });
+    });
+
+    describe("getExtraLogsForReport", () => {
+        it("returns the main process logs", async () => {
+            mockElectron.getMainProcessLogs.mockResolvedValue("line 1\n");
+            const platform = tearDownAfterTest(new ElectronPlatform());
+
+            await expect(platform.getExtraLogsForReport()).resolves.toEqual([
+                { id: "electron-main", lines: "line 1\n" },
+            ]);
+        });
+
+        it("returns nothing when the main process has no logs", async () => {
+            mockElectron.getMainProcessLogs.mockResolvedValue("");
+            const platform = tearDownAfterTest(new ElectronPlatform());
+
+            await expect(platform.getExtraLogsForReport()).resolves.toEqual([]);
         });
     });
 

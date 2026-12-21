@@ -11,7 +11,7 @@ import { capitalize, sum } from "lodash";
 import {
     type HierarchyRoom,
     type IPublicRoomsChunkRoom,
-    JoinRule,
+    type JoinRule,
     type MatrixClient,
     type Room,
     RoomMember,
@@ -41,6 +41,7 @@ import {
     LinkIcon,
 } from "@vector-im/compound-design-tokens/assets/web/icons";
 
+import { isKnockJoinRule } from "../../../../utils/room/isKnockJoinRule";
 import { KeyBindingAction } from "../../../../accessibility/KeyboardShortcuts";
 import {
     findNextSiblingElement,
@@ -100,6 +101,7 @@ import { Filter } from "./Filter";
 const MAX_RECENT_SEARCHES = 10;
 const SECTION_LIMIT = 50; // only show 50 results per section for performance reasons
 const AVATAR_SIZE = "24px";
+const NO_PUBLIC_ROOMS: IPublicRoomsChunkRoom[] = [];
 
 interface IProps {
     initialText?: string;
@@ -309,7 +311,7 @@ const roomAriaUnreadLabel = (room: Room, notification: RoomNotificationState): s
 };
 
 const canAskToJoin = (joinRule?: JoinRule): boolean => {
-    return SettingsStore.getValue("feature_ask_to_join") && JoinRule.Knock === joinRule;
+    return SettingsStore.getValue("feature_ask_to_join") && isKnockJoinRule(joinRule);
 };
 
 interface IDirectoryOpts {
@@ -381,6 +383,12 @@ const SpotlightDialog: React.FC<IProps> = ({ initialText = "", initialFilter = n
     useDebouncedCallback(filter === Filter.People, searchPeople, searchParams);
     useDebouncedCallback(filter === Filter.People, searchProfileInfo, searchParams);
 
+    // Public rooms are only shown under their own filters. Leaving them out otherwise means that a search still
+    // running when its filter is removed does not change the results when it finishes, as that would move the
+    // keyboard selection back to the first option.
+    const shownPublicRooms =
+        filter === Filter.PublicRooms || filter === Filter.PublicSpaces ? publicRooms : NO_PUBLIC_ROOMS;
+
     const possibleResults = useMemo<Result[]>(() => {
         const visibleRooms = findVisibleRooms(cli);
         const roomResults = visibleRooms.map(toRoomResult);
@@ -430,9 +438,9 @@ const SpotlightDialog: React.FC<IProps> = ({ initialText = "", initialFilter = n
             })),
             ...roomResults,
             ...userResults,
-            ...publicRooms.map(toPublicRoomResult),
+            ...shownPublicRooms.map(toPublicRoomResult),
         ].filter((result) => filter === null || result.filter.includes(filter));
-    }, [cli, userDirectorySearchResults, profile, publicRooms, filter]);
+    }, [cli, userDirectorySearchResults, profile, shownPublicRooms, filter]);
 
     const results = useMemo<Record<Section, Result[]>>(() => {
         const results: Record<Section, Result[]> = {
@@ -523,24 +531,27 @@ const SpotlightDialog: React.FC<IProps> = ({ initialText = "", initialFilter = n
         const newQuery = transformSearchTerm(e.currentTarget.value);
         _setQuery(newQuery);
     };
+    // The first option stays selected as the results change, until the user moves the selection themselves, so that
+    // results arriving late do not take the selection from under them. Declared before the effect below so it runs first.
+    const userMovedSelection = useRef(false);
     useEffect(() => {
-        const timeout = setTimeout(() => {
-            const node = rovingContext.state.nodes[0];
-            if (node) {
-                rovingContext.dispatch({
-                    type: RovingStateActionType.SetFocus,
-                    payload: { node },
-                });
-                node?.scrollIntoView?.({
-                    block: "nearest",
-                });
-            }
+        userMovedSelection.current = false;
+    }, [trimmedQuery, filter]);
+
+    // When the query changes, the results also change.
+    // Focus the first option when this happens.
+    const firstOption = rovingContext.state.nodes[0];
+    const { dispatch: rovingDispatch } = rovingContext;
+    useEffect(() => {
+        if (userMovedSelection.current || !firstOption) return;
+        rovingDispatch({
+            type: RovingStateActionType.SetFocus,
+            payload: { node: firstOption },
         });
-        return () => clearTimeout(timeout);
-        // we intentionally ignore changes to the rovingContext for the purpose of this hook
-        // we only want to reset the focus whenever the results or filters change
-        // oxlint-disable-next-line react-hooks/exhaustive-deps
-    }, [results, filter]);
+        firstOption.scrollIntoView?.({
+            block: "nearest",
+        });
+    }, [results, filter, firstOption, rovingDispatch]);
 
     const viewRoom = (
         room: {
@@ -1139,20 +1150,23 @@ const SpotlightDialog: React.FC<IProps> = ({ initialText = "", initialFilter = n
             );
         }
 
+        const recentlyViewedRooms = BreadcrumbsStore.instance.rooms.filter(
+            (r) => r.roomId !== SDKContextClass.instance.roomViewStore.getRoomId(),
+        );
+
         content = (
             <>
-                <div
-                    className="mx_SpotlightDialog_section mx_SpotlightDialog_recentlyViewed"
-                    role="group"
-                    aria-labelledby="mx_SpotlightDialog_section_recentlyViewed"
-                >
-                    <h4 id="mx_SpotlightDialog_section_recentlyViewed">
-                        {_t("spotlight_dialog|recently_viewed_section_title")}
-                    </h4>
-                    <div>
-                        {BreadcrumbsStore.instance.rooms
-                            .filter((r) => r.roomId !== SDKContextClass.instance.roomViewStore.getRoomId())
-                            .map((room) => (
+                {recentlyViewedRooms.length > 0 && (
+                    <div
+                        className="mx_SpotlightDialog_section mx_SpotlightDialog_recentlyViewed"
+                        role="group"
+                        aria-labelledby="mx_SpotlightDialog_section_recentlyViewed"
+                    >
+                        <h4 id="mx_SpotlightDialog_section_recentlyViewed">
+                            {_t("spotlight_dialog|recently_viewed_section_title")}
+                        </h4>
+                        <div>
+                            {recentlyViewedRooms.map((room) => (
                                 <TooltipOption
                                     id={`mx_SpotlightDialog_button_recentlyViewed_${room.roomId}`}
                                     title={room.name}
@@ -1165,8 +1179,9 @@ const SpotlightDialog: React.FC<IProps> = ({ initialText = "", initialFilter = n
                                     {room.name}
                                 </TooltipOption>
                             ))}
+                        </div>
                     </div>
-                </div>
+                )}
 
                 {recentSearchesSection}
                 {otherSearchesSection}
@@ -1242,6 +1257,7 @@ const SpotlightDialog: React.FC<IProps> = ({ initialText = "", initialFilter = n
         }
 
         if (node) {
+            userMovedSelection.current = true;
             rovingContext.dispatch({
                 type: RovingStateActionType.SetFocus,
                 payload: { node },

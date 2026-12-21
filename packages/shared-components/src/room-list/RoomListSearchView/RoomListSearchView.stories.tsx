@@ -5,10 +5,9 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../.storybook/preview";
 import React, { type JSX } from "react";
 import { fn } from "storybook/test";
-
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
     RoomListSearchView,
     type RoomListSearchViewActions,
@@ -34,7 +33,7 @@ const RoomListSearchViewWrapperImpl = ({
 };
 const RoomListSearchViewWrapper = withViewDocs(RoomListSearchViewWrapperImpl, RoomListSearchView);
 
-const meta = {
+const meta = preview.meta({
     title: "Room List/RoomListSearchView",
     component: RoomListSearchViewWrapper,
     tags: ["autodocs"],
@@ -52,29 +51,26 @@ const meta = {
             url: "https://www.figma.com/design/vlmt46QDdE4dgXDiyBJXqp/ER-33-Left-Panel-2025?node-id=98-1979&t=vafb4zoYMNLRuAbh-4",
         },
     },
-} satisfies Meta<typeof RoomListSearchViewWrapper>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const WithDialPad: Story = {
+export const WithDialPad = meta.story({
     args: {
         displayDialButton: true,
     },
-};
+});
 
-export const WithoutExplore: Story = {
+export const WithoutExplore = meta.story({
     args: {
         displayExploreButton: false,
     },
-};
+});
 
-export const AllButtons: Story = {
+export const AllButtons = meta.story({
     args: {
         displayExploreButton: true,
         displayDialButton: true,
         searchShortcut: "⌘ K",
     },
-};
+});

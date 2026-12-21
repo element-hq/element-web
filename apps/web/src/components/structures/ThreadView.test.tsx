@@ -8,7 +8,7 @@ Please see LICENSE files in the repository root for full details.
 
 // @vitest-environment happy-dom
 
-import { vi, describe, it, expect, beforeEach } from "vitest";
+import { vi, describe, it, expect, beforeEach, afterEach } from "vitest";
 import { act, getByTestId, render, type RenderResult, waitFor } from "test-utils-rtl";
 import userEvent from "@testing-library/user-event";
 import {
@@ -37,6 +37,17 @@ import { ScopedRoomContextProvider } from "../../contexts/ScopedRoomContext.tsx"
 import { TimelineRenderingType } from "../../contexts/RoomContext.ts";
 import { type ComposerInsertPayload, ComposerType } from "../../dispatcher/payloads/ComposerInsertPayload.ts";
 import { SDKContext } from "../../contexts/SDKContext.ts";
+import ContentMessages from "../../ContentMessages.ts";
+import type { ComposerInsertFilesPayload } from "../../dispatcher/payloads/ComposerInsertFilePayload.ts";
+import SettingsStore from "../../settings/SettingsStore";
+import { SettingLevel } from "../../settings/SettingLevel";
+import { MultiSelectContextProvider } from "./MultiSelectContextProvider";
+
+// Wraps the real provider so tests can see the props ThreadView gives it.
+vi.mock("./MultiSelectContextProvider", async (importOriginal) => {
+    const original = await importOriginal<typeof import("./MultiSelectContextProvider")>();
+    return { MultiSelectContextProvider: vi.fn(original.MultiSelectContextProvider) };
+});
 
 describe("ThreadView", () => {
     const ROOM_ID = "!roomId:example.org";
@@ -191,6 +202,73 @@ describe("ThreadView", () => {
             rootEvent2.getId(),
             expectedMessageBody(rootEvent2, "yolo"),
         );
+    });
+
+    it("sends a file as a reply to the event being replied to", async () => {
+        const spy = vi.spyOn(ContentMessages.sharedInstance(), "sendContentListToRoom").mockResolvedValue();
+        await getComponent();
+
+        act(() => {
+            dispatcher.dispatch(
+                {
+                    action: "reply_to_event",
+                    event: rootEvent,
+                    context: TimelineRenderingType.Thread,
+                },
+                true,
+            );
+        });
+
+        const file = new File(["hello"], "hello.txt", { type: "text/plain" });
+        act(() => {
+            dispatcher.dispatch(
+                {
+                    action: Action.ComposerFileInsert,
+                    files: [file],
+                    timelineRenderingType: TimelineRenderingType.Thread,
+                } satisfies ComposerInsertFilesPayload,
+                true,
+            );
+        });
+
+        await waitFor(() =>
+            expect(spy).toHaveBeenCalledWith(
+                [file],
+                ROOM_ID,
+                expect.objectContaining({ rel_type: RelationType.Thread, event_id: rootEvent.getId() }),
+                rootEvent,
+                mockClient,
+                TimelineRenderingType.Thread,
+            ),
+        );
+    });
+
+    describe("multi-select", () => {
+        beforeEach(async () => {
+            await SettingsStore.setValue("feature_multi_select_forward", null, SettingLevel.DEVICE, true);
+        });
+
+        afterEach(async () => {
+            await SettingsStore.setValue("feature_multi_select_forward", null, SettingLevel.DEVICE, false);
+        });
+
+        it("tells the multi-select provider which thread it shows", async () => {
+            // The provider stops any selection when this key changes; its own tests cover that.
+            const timelineKey = (): string | undefined =>
+                vi.mocked(MultiSelectContextProvider).mock.lastCall?.[0].timelineKey;
+            await getComponent();
+            expect(timelineKey()).toBe(rootEvent.getId());
+            const { rootEvent: rootEvent2 } = mkThread({
+                room,
+                client: mockClient,
+                authorId: mockClient.getUserId()!,
+                participantUserIds: [mockClient.getUserId()!],
+            });
+
+            act(() => changeEvent(rootEvent2));
+
+            expect(timelineKey()).toBe(rootEvent2.getId());
+        });
     });
 
     it("sets the correct thread in the room view store", async () => {

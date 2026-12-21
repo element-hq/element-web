@@ -95,7 +95,9 @@ exports[`UserMenu > renders a button with a longer name 1`] = `
 `;
 
 exports[`UserMenu > renders a guest menu 1`] = `
-<body>
+<body
+  class="cpd-theme-light"
+>
   
   
 
@@ -148,7 +150,9 @@ exports[`UserMenu > renders a guest menu 1`] = `
 `;
 
 exports[`UserMenu > renders a menu 1`] = `
-<body>
+<body
+  class="cpd-theme-light"
+>
   
   
 
@@ -202,6 +206,7 @@ exports[`UserMenu > renders a menu 1`] = `
 
 exports[`UserMenu > renders a menu without an avatar 1`] = `
 <body
+  class="cpd-theme-light"
   data-scroll-locked="1"
   style="pointer-events: none;"
 >
@@ -284,12 +289,13 @@ exports[`UserMenu > renders a menu without an avatar 1`] = `
       dir="ltr"
       id="radix-react-use-id-1"
       role="menu"
-      style="outline: none; --radix-dropdown-menu-content-transform-origin: var(--radix-popper-transform-origin); --radix-dropdown-menu-content-available-width: var(--radix-popper-available-width); --radix-dropdown-menu-content-available-height: var(--radix-popper-available-height); --radix-dropdown-menu-trigger-width: var(--radix-popper-anchor-width); --radix-dropdown-menu-trigger-height: var(--radix-popper-anchor-height); animation: auto ease 0s 1 normal none running none; pointer-events: auto;"
+      style="outline: none; pointer-events: auto; --radix-dropdown-menu-content-transform-origin: var(--radix-popper-transform-origin); --radix-dropdown-menu-content-available-width: var(--radix-popper-available-width); --radix-dropdown-menu-content-available-height: var(--radix-popper-available-height); --radix-dropdown-menu-trigger-width: var(--radix-popper-anchor-width); --radix-dropdown-menu-trigger-height: var(--radix-popper-anchor-height); animation: auto ease 0s 1 normal none running none;"
       tabindex="-1"
     >
       <div
-        class="_area_hlput_8 _content_3dqwm_39"
+        class="_area_1vt8x_8 _content_3dqwm_39"
         role="none"
+        style="--cpd-menu-scroll-gap: 4px;"
       >
         <section
           class="UserMenu-module_profile UserMenu-module_profilePrimary"
@@ -301,155 +307,41 @@ exports[`UserMenu > renders a menu without an avatar 1`] = `
           </span>
           <div
             aria-invalid="false"
-            class="_container_1dsjc_8"
+            class="SetStatusView-module_setStatusContainer _container_1dsjc_8"
           >
-            <div
-              class="SetStatusView-module_setStatusContainer"
+            <a
+              aria-expanded="false"
+              aria-haspopup="menu"
+              aria-label="What's your status?"
+              class="_link_13esb_8 SetStatusView-module_setStatusContainer SetStatusView-module_setStatusTrigger"
+              data-kind="primary"
+              data-orientation="vertical"
+              data-radix-collection-item=""
+              data-size="md"
+              rel="noreferrer noopener"
+              role="menuitem"
+              tabindex="-1"
             >
-              <a
-                aria-controls="react-use-id-3"
-                aria-expanded="false"
-                aria-haspopup="listbox"
-                aria-label="What's your status?"
-                class="_link_13esb_8 SetStatusView-module_setStatusTrigger"
-                data-kind="primary"
-                data-size="md"
-                rel="noreferrer noopener"
-                role="combobox"
+              <svg
+                fill="currentColor"
+                height="1em"
+                viewBox="0 0 24 24"
+                width="1em"
+                xmlns="http://www.w3.org/2000/svg"
               >
-                <svg
-                  fill="currentColor"
-                  height="1em"
-                  viewBox="0 0 24 24"
-                  width="1em"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    d="M15.536 15.536a1 1 0 0 0-1.415-1.415 3 3 0 0 1-2.12.879 3 3 0 0 1-2.122-.879 1 1 0 1 0-1.414 1.415A5 5 0 0 0 12 17c1.38 0 2.632-.56 3.536-1.464M10 10.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m5.5 1.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3"
-                  />
-                  <path
-                    d="M22 12c0 5.523-4.477 10-10 10S2 17.523 2 12 6.477 2 12 2s10 4.477 10 10m-2 0a8 8 0 1 0-16 0 8 8 0 0 0 16 0"
-                  />
-                </svg>
-                <span
-                  class="_typography_6v6n8_153 _font-body-md-medium_6v6n8_60"
-                >
-                  What's your status?
-                </span>
-              </a>
-            </div>
-            <div
-              class="_content_1dsjc_73"
-            >
-              <ul
-                class="_content_1dsjc_73"
-                id="react-use-id-3"
-                role="listbox"
+                <path
+                  d="M15.536 15.536a1 1 0 0 0-1.415-1.415 3 3 0 0 1-2.12.879 3 3 0 0 1-2.122-.879 1 1 0 1 0-1.414 1.415A5 5 0 0 0 12 17c1.38 0 2.632-.56 3.536-1.464M10 10.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m5.5 1.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3"
+                />
+                <path
+                  d="M22 12c0 5.523-4.477 10-10 10S2 17.523 2 12 6.477 2 12 2s10 4.477 10 10m-2 0a8 8 0 1 0-16 0 8 8 0 0 0 16 0"
+                />
+              </svg>
+              <span
+                class="_typography_6v6n8_153 _font-body-md-medium_6v6n8_60"
               >
-                <li
-                  aria-selected="false"
-                  role="option"
-                  tabindex="0"
-                >
-                  <span>
-                    <span
-                      class="SetStatusView-module_dropdownEmoji"
-                    >
-                      💬
-                    </span>
-                    <span>
-                      In a meeting
-                    </span>
-                  </span>
-                   
-                </li>
-                <li
-                  aria-selected="false"
-                  role="option"
-                  tabindex="0"
-                >
-                  <span>
-                    <span
-                      class="SetStatusView-module_dropdownEmoji"
-                    >
-                      💡
-                    </span>
-                    <span>
-                      Focus Time
-                    </span>
-                  </span>
-                   
-                </li>
-                <li
-                  aria-selected="false"
-                  role="option"
-                  tabindex="0"
-                >
-                  <span>
-                    <span
-                      class="SetStatusView-module_dropdownEmoji"
-                    >
-                      🚙
-                    </span>
-                    <span>
-                      On the road
-                    </span>
-                  </span>
-                   
-                </li>
-                <li
-                  aria-selected="false"
-                  role="option"
-                  tabindex="0"
-                >
-                  <span>
-                    <span
-                      class="SetStatusView-module_dropdownEmoji"
-                    >
-                      ☕️
-                    </span>
-                    <span>
-                      Be right back
-                    </span>
-                  </span>
-                   
-                </li>
-                <li
-                  aria-selected="false"
-                  role="option"
-                  tabindex="0"
-                >
-                  <span>
-                    <span
-                      class="SetStatusView-module_dropdownEmoji"
-                    >
-                      🌴
-                    </span>
-                    <span>
-                      Away
-                    </span>
-                  </span>
-                   
-                </li>
-                <li
-                  aria-selected="false"
-                  role="option"
-                  tabindex="0"
-                >
-                  <span>
-                    <span
-                      class="SetStatusView-module_dropdownEmoji"
-                    >
-                      ✍️
-                    </span>
-                    <span>
-                      Custom…
-                    </span>
-                  </span>
-                   
-                </li>
-              </ul>
-            </div>
+                What's your status?
+              </span>
+            </a>
           </div>
         </section>
         <section
@@ -472,7 +364,7 @@ exports[`UserMenu > renders a menu without an avatar 1`] = `
           class="UserMenu-module_actions"
         >
           <button
-            class="_item_bym9p_8 _interactive_bym9p_26"
+            class="_item_5dg5a_8 _interactive_5dg5a_26"
             data-kind="primary"
             data-orientation="vertical"
             data-radix-collection-item=""
@@ -481,7 +373,7 @@ exports[`UserMenu > renders a menu without an avatar 1`] = `
           >
             <svg
               aria-hidden="true"
-              class="_icon_bym9p_51"
+              class="_icon_5dg5a_51"
               fill="currentColor"
               height="24"
               viewBox="0 0 24 24"
@@ -493,13 +385,13 @@ exports[`UserMenu > renders a menu without an avatar 1`] = `
               />
             </svg>
             <span
-              class="_typography_6v6n8_153 _font-body-md-medium_6v6n8_60 _label_bym9p_35"
+              class="_typography_6v6n8_153 _font-body-md-medium_6v6n8_60 _label_5dg5a_35"
             >
               Link new device
             </span>
             <svg
               aria-hidden="true"
-              class="_nav-hint_bym9p_60"
+              class="_nav-hint_5dg5a_63"
               fill="currentColor"
               height="24"
               viewBox="8 0 8 24"
@@ -512,7 +404,7 @@ exports[`UserMenu > renders a menu without an avatar 1`] = `
             </svg>
           </button>
           <button
-            class="_item_bym9p_8 _interactive_bym9p_26"
+            class="_item_5dg5a_8 _interactive_5dg5a_26"
             data-kind="primary"
             data-orientation="vertical"
             data-radix-collection-item=""
@@ -521,7 +413,7 @@ exports[`UserMenu > renders a menu without an avatar 1`] = `
           >
             <svg
               aria-hidden="true"
-              class="_icon_bym9p_51"
+              class="_icon_5dg5a_51"
               fill="currentColor"
               height="24"
               viewBox="0 0 24 24"
@@ -533,13 +425,13 @@ exports[`UserMenu > renders a menu without an avatar 1`] = `
               />
             </svg>
             <span
-              class="_typography_6v6n8_153 _font-body-md-medium_6v6n8_60 _label_bym9p_35"
+              class="_typography_6v6n8_153 _font-body-md-medium_6v6n8_60 _label_5dg5a_35"
             >
               Security & Privacy
             </span>
             <svg
               aria-hidden="true"
-              class="_nav-hint_bym9p_60"
+              class="_nav-hint_5dg5a_63"
               fill="currentColor"
               height="24"
               viewBox="8 0 8 24"
@@ -552,7 +444,7 @@ exports[`UserMenu > renders a menu without an avatar 1`] = `
             </svg>
           </button>
           <button
-            class="_item_bym9p_8 _interactive_bym9p_26"
+            class="_item_5dg5a_8 _interactive_5dg5a_26"
             data-kind="primary"
             data-orientation="vertical"
             data-radix-collection-item=""
@@ -561,7 +453,7 @@ exports[`UserMenu > renders a menu without an avatar 1`] = `
           >
             <svg
               aria-hidden="true"
-              class="_icon_bym9p_51"
+              class="_icon_5dg5a_51"
               fill="currentColor"
               height="24"
               viewBox="0 0 24 24"
@@ -576,13 +468,13 @@ exports[`UserMenu > renders a menu without an avatar 1`] = `
               />
             </svg>
             <span
-              class="_typography_6v6n8_153 _font-body-md-medium_6v6n8_60 _label_bym9p_35"
+              class="_typography_6v6n8_153 _font-body-md-medium_6v6n8_60 _label_5dg5a_35"
             >
               Feedback
             </span>
             <svg
               aria-hidden="true"
-              class="_nav-hint_bym9p_60"
+              class="_nav-hint_5dg5a_63"
               fill="currentColor"
               height="24"
               viewBox="8 0 8 24"
@@ -595,7 +487,7 @@ exports[`UserMenu > renders a menu without an avatar 1`] = `
             </svg>
           </button>
           <button
-            class="_item_bym9p_8 _interactive_bym9p_26"
+            class="_item_5dg5a_8 _interactive_5dg5a_26"
             data-kind="primary"
             data-orientation="vertical"
             data-radix-collection-item=""
@@ -604,7 +496,7 @@ exports[`UserMenu > renders a menu without an avatar 1`] = `
           >
             <svg
               aria-hidden="true"
-              class="_icon_bym9p_51"
+              class="_icon_5dg5a_51"
               fill="currentColor"
               height="24"
               viewBox="0 0 24 24"
@@ -619,13 +511,13 @@ exports[`UserMenu > renders a menu without an avatar 1`] = `
               />
             </svg>
             <span
-              class="_typography_6v6n8_153 _font-body-md-medium_6v6n8_60 _label_bym9p_35"
+              class="_typography_6v6n8_153 _font-body-md-medium_6v6n8_60 _label_5dg5a_35"
             >
               All settings
             </span>
             <svg
               aria-hidden="true"
-              class="_nav-hint_bym9p_60"
+              class="_nav-hint_5dg5a_63"
               fill="currentColor"
               height="24"
               viewBox="8 0 8 24"
@@ -666,6 +558,7 @@ exports[`UserMenu > renders a menu without an avatar 1`] = `
 
 exports[`UserMenu > renders an open menu 1`] = `
 <body
+  class="cpd-theme-light"
   data-scroll-locked="1"
   style="pointer-events: none;"
 >
@@ -748,12 +641,13 @@ exports[`UserMenu > renders an open menu 1`] = `
       dir="ltr"
       id="radix-react-use-id-1"
       role="menu"
-      style="outline: none; --radix-dropdown-menu-content-transform-origin: var(--radix-popper-transform-origin); --radix-dropdown-menu-content-available-width: var(--radix-popper-available-width); --radix-dropdown-menu-content-available-height: var(--radix-popper-available-height); --radix-dropdown-menu-trigger-width: var(--radix-popper-anchor-width); --radix-dropdown-menu-trigger-height: var(--radix-popper-anchor-height); animation: auto ease 0s 1 normal none running none; pointer-events: auto;"
+      style="outline: none; pointer-events: auto; --radix-dropdown-menu-content-transform-origin: var(--radix-popper-transform-origin); --radix-dropdown-menu-content-available-width: var(--radix-popper-available-width); --radix-dropdown-menu-content-available-height: var(--radix-popper-available-height); --radix-dropdown-menu-trigger-width: var(--radix-popper-anchor-width); --radix-dropdown-menu-trigger-height: var(--radix-popper-anchor-height); animation: auto ease 0s 1 normal none running none;"
       tabindex="-1"
     >
       <div
-        class="_area_hlput_8 _content_3dqwm_39"
+        class="_area_1vt8x_8 _content_3dqwm_39"
         role="none"
+        style="--cpd-menu-scroll-gap: 4px;"
       >
         <section
           class="UserMenu-module_profile UserMenu-module_profilePrimary"
@@ -784,155 +678,41 @@ exports[`UserMenu > renders an open menu 1`] = `
           </span>
           <div
             aria-invalid="false"
-            class="_container_1dsjc_8"
+            class="SetStatusView-module_setStatusContainer _container_1dsjc_8"
           >
-            <div
-              class="SetStatusView-module_setStatusContainer"
+            <a
+              aria-expanded="false"
+              aria-haspopup="menu"
+              aria-label="What's your status?"
+              class="_link_13esb_8 SetStatusView-module_setStatusContainer SetStatusView-module_setStatusTrigger"
+              data-kind="primary"
+              data-orientation="vertical"
+              data-radix-collection-item=""
+              data-size="md"
+              rel="noreferrer noopener"
+              role="menuitem"
+              tabindex="-1"
             >
-              <a
-                aria-controls="react-use-id-3"
-                aria-expanded="false"
-                aria-haspopup="listbox"
-                aria-label="What's your status?"
-                class="_link_13esb_8 SetStatusView-module_setStatusTrigger"
-                data-kind="primary"
-                data-size="md"
-                rel="noreferrer noopener"
-                role="combobox"
+              <svg
+                fill="currentColor"
+                height="1em"
+                viewBox="0 0 24 24"
+                width="1em"
+                xmlns="http://www.w3.org/2000/svg"
               >
-                <svg
-                  fill="currentColor"
-                  height="1em"
-                  viewBox="0 0 24 24"
-                  width="1em"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    d="M15.536 15.536a1 1 0 0 0-1.415-1.415 3 3 0 0 1-2.12.879 3 3 0 0 1-2.122-.879 1 1 0 1 0-1.414 1.415A5 5 0 0 0 12 17c1.38 0 2.632-.56 3.536-1.464M10 10.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m5.5 1.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3"
-                  />
-                  <path
-                    d="M22 12c0 5.523-4.477 10-10 10S2 17.523 2 12 6.477 2 12 2s10 4.477 10 10m-2 0a8 8 0 1 0-16 0 8 8 0 0 0 16 0"
-                  />
-                </svg>
-                <span
-                  class="_typography_6v6n8_153 _font-body-md-medium_6v6n8_60"
-                >
-                  What's your status?
-                </span>
-              </a>
-            </div>
-            <div
-              class="_content_1dsjc_73"
-            >
-              <ul
-                class="_content_1dsjc_73"
-                id="react-use-id-3"
-                role="listbox"
+                <path
+                  d="M15.536 15.536a1 1 0 0 0-1.415-1.415 3 3 0 0 1-2.12.879 3 3 0 0 1-2.122-.879 1 1 0 1 0-1.414 1.415A5 5 0 0 0 12 17c1.38 0 2.632-.56 3.536-1.464M10 10.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m5.5 1.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3"
+                />
+                <path
+                  d="M22 12c0 5.523-4.477 10-10 10S2 17.523 2 12 6.477 2 12 2s10 4.477 10 10m-2 0a8 8 0 1 0-16 0 8 8 0 0 0 16 0"
+                />
+              </svg>
+              <span
+                class="_typography_6v6n8_153 _font-body-md-medium_6v6n8_60"
               >
-                <li
-                  aria-selected="false"
-                  role="option"
-                  tabindex="0"
-                >
-                  <span>
-                    <span
-                      class="SetStatusView-module_dropdownEmoji"
-                    >
-                      💬
-                    </span>
-                    <span>
-                      In a meeting
-                    </span>
-                  </span>
-                   
-                </li>
-                <li
-                  aria-selected="false"
-                  role="option"
-                  tabindex="0"
-                >
-                  <span>
-                    <span
-                      class="SetStatusView-module_dropdownEmoji"
-                    >
-                      💡
-                    </span>
-                    <span>
-                      Focus Time
-                    </span>
-                  </span>
-                   
-                </li>
-                <li
-                  aria-selected="false"
-                  role="option"
-                  tabindex="0"
-                >
-                  <span>
-                    <span
-                      class="SetStatusView-module_dropdownEmoji"
-                    >
-                      🚙
-                    </span>
-                    <span>
-                      On the road
-                    </span>
-                  </span>
-                   
-                </li>
-                <li
-                  aria-selected="false"
-                  role="option"
-                  tabindex="0"
-                >
-                  <span>
-                    <span
-                      class="SetStatusView-module_dropdownEmoji"
-                    >
-                      ☕️
-                    </span>
-                    <span>
-                      Be right back
-                    </span>
-                  </span>
-                   
-                </li>
-                <li
-                  aria-selected="false"
-                  role="option"
-                  tabindex="0"
-                >
-                  <span>
-                    <span
-                      class="SetStatusView-module_dropdownEmoji"
-                    >
-                      🌴
-                    </span>
-                    <span>
-                      Away
-                    </span>
-                  </span>
-                   
-                </li>
-                <li
-                  aria-selected="false"
-                  role="option"
-                  tabindex="0"
-                >
-                  <span>
-                    <span
-                      class="SetStatusView-module_dropdownEmoji"
-                    >
-                      ✍️
-                    </span>
-                    <span>
-                      Custom…
-                    </span>
-                  </span>
-                   
-                </li>
-              </ul>
-            </div>
+                What's your status?
+              </span>
+            </a>
           </div>
         </section>
         <section
@@ -955,7 +735,7 @@ exports[`UserMenu > renders an open menu 1`] = `
           class="UserMenu-module_actions"
         >
           <button
-            class="_item_bym9p_8 _interactive_bym9p_26"
+            class="_item_5dg5a_8 _interactive_5dg5a_26"
             data-kind="primary"
             data-orientation="vertical"
             data-radix-collection-item=""
@@ -964,7 +744,7 @@ exports[`UserMenu > renders an open menu 1`] = `
           >
             <svg
               aria-hidden="true"
-              class="_icon_bym9p_51"
+              class="_icon_5dg5a_51"
               fill="currentColor"
               height="24"
               viewBox="0 0 24 24"
@@ -976,13 +756,13 @@ exports[`UserMenu > renders an open menu 1`] = `
               />
             </svg>
             <span
-              class="_typography_6v6n8_153 _font-body-md-medium_6v6n8_60 _label_bym9p_35"
+              class="_typography_6v6n8_153 _font-body-md-medium_6v6n8_60 _label_5dg5a_35"
             >
               Link new device
             </span>
             <svg
               aria-hidden="true"
-              class="_nav-hint_bym9p_60"
+              class="_nav-hint_5dg5a_63"
               fill="currentColor"
               height="24"
               viewBox="8 0 8 24"
@@ -995,7 +775,7 @@ exports[`UserMenu > renders an open menu 1`] = `
             </svg>
           </button>
           <button
-            class="_item_bym9p_8 _interactive_bym9p_26"
+            class="_item_5dg5a_8 _interactive_5dg5a_26"
             data-kind="primary"
             data-orientation="vertical"
             data-radix-collection-item=""
@@ -1004,7 +784,7 @@ exports[`UserMenu > renders an open menu 1`] = `
           >
             <svg
               aria-hidden="true"
-              class="_icon_bym9p_51"
+              class="_icon_5dg5a_51"
               fill="currentColor"
               height="24"
               viewBox="0 0 24 24"
@@ -1016,13 +796,13 @@ exports[`UserMenu > renders an open menu 1`] = `
               />
             </svg>
             <span
-              class="_typography_6v6n8_153 _font-body-md-medium_6v6n8_60 _label_bym9p_35"
+              class="_typography_6v6n8_153 _font-body-md-medium_6v6n8_60 _label_5dg5a_35"
             >
               Security & Privacy
             </span>
             <svg
               aria-hidden="true"
-              class="_nav-hint_bym9p_60"
+              class="_nav-hint_5dg5a_63"
               fill="currentColor"
               height="24"
               viewBox="8 0 8 24"
@@ -1035,7 +815,7 @@ exports[`UserMenu > renders an open menu 1`] = `
             </svg>
           </button>
           <button
-            class="_item_bym9p_8 _interactive_bym9p_26"
+            class="_item_5dg5a_8 _interactive_5dg5a_26"
             data-kind="primary"
             data-orientation="vertical"
             data-radix-collection-item=""
@@ -1044,7 +824,7 @@ exports[`UserMenu > renders an open menu 1`] = `
           >
             <svg
               aria-hidden="true"
-              class="_icon_bym9p_51"
+              class="_icon_5dg5a_51"
               fill="currentColor"
               height="24"
               viewBox="0 0 24 24"
@@ -1059,13 +839,13 @@ exports[`UserMenu > renders an open menu 1`] = `
               />
             </svg>
             <span
-              class="_typography_6v6n8_153 _font-body-md-medium_6v6n8_60 _label_bym9p_35"
+              class="_typography_6v6n8_153 _font-body-md-medium_6v6n8_60 _label_5dg5a_35"
             >
               Feedback
             </span>
             <svg
               aria-hidden="true"
-              class="_nav-hint_bym9p_60"
+              class="_nav-hint_5dg5a_63"
               fill="currentColor"
               height="24"
               viewBox="8 0 8 24"
@@ -1078,7 +858,7 @@ exports[`UserMenu > renders an open menu 1`] = `
             </svg>
           </button>
           <button
-            class="_item_bym9p_8 _interactive_bym9p_26"
+            class="_item_5dg5a_8 _interactive_5dg5a_26"
             data-kind="primary"
             data-orientation="vertical"
             data-radix-collection-item=""
@@ -1087,7 +867,7 @@ exports[`UserMenu > renders an open menu 1`] = `
           >
             <svg
               aria-hidden="true"
-              class="_icon_bym9p_51"
+              class="_icon_5dg5a_51"
               fill="currentColor"
               height="24"
               viewBox="0 0 24 24"
@@ -1102,13 +882,13 @@ exports[`UserMenu > renders an open menu 1`] = `
               />
             </svg>
             <span
-              class="_typography_6v6n8_153 _font-body-md-medium_6v6n8_60 _label_bym9p_35"
+              class="_typography_6v6n8_153 _font-body-md-medium_6v6n8_60 _label_5dg5a_35"
             >
               All settings
             </span>
             <svg
               aria-hidden="true"
-              class="_nav-hint_bym9p_60"
+              class="_nav-hint_5dg5a_63"
               fill="currentColor"
               height="24"
               viewBox="8 0 8 24"

@@ -21,7 +21,7 @@ runs:
               PREFIX: ${{ runner.os }}-${{ runner.arch }}
 
         - name: Cache playwright binaries
-          uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+          uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
           if: inputs.write-cache == 'true'
           id: cache
           with:
@@ -30,7 +30,7 @@ runs:
 
         # When not writing (PRs & merge queue) only restore the cache
         - name: Restore playwright binaries cache
-          uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+          uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
           if: inputs.write-cache != 'true'
           id: cache-restore
           with:

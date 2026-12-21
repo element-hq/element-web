@@ -7,6 +7,8 @@
 
 .container {
     font: var(--cpd-font-body-xs-regular);
+    /* Use fixed-width numbers */
+    font-feature-settings: "tnum";
     color: var(--cpd-color-text-secondary);
     min-width: 30px;
 }

@@ -8,12 +8,11 @@ Please see LICENSE files in the repository root for full details.
 
 /* See readme.md for tips on writing these tests. */
 
-import { test } from ".";
-import { isDendrite } from "../../plugins/homeserver/dendrite";
+import { noNotificationRotation, test } from ".";
+
+test.use(noNotificationRotation);
 
 test.describe("Read receipts", { tag: "@mergequeue" }, () => {
-    test.skip(isDendrite, "due to Dendrite bug https://github.com/element-hq/dendrite/issues/2970");
-
     test.describe("redactions", () => {
         test.describe("in the main timeline", () => {
             test("Redacting the message pointed to by my receipt leaves the room read", async ({
@@ -238,7 +237,7 @@ test.describe("Read receipts", { tag: "@mergequeue" }, () => {
                 // And the room is read
                 await util.goTo(room2);
                 await util.assertRead(room2);
-                await page.waitForTimeout(200);
+                await util.waitForServerToCountRoomAsRead(room2);
                 await util.goTo(room1);
 
                 // When I react to the redacted message

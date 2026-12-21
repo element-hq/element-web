@@ -8,6 +8,7 @@ Please see LICENSE in the repository root for full details.
 import noLeakedClassTimer from "./NoLeakedClassTimer.ts";
 import noLeakedEmitterListener from "./NoLeakedEmitterListener.ts";
 import noLeakedSubscription from "./NoLeakedSubscription.ts";
+import noRawHeading from "./NoRawHeading.ts";
 import noSubscribeAfterAwait from "./NoSubscribeAfterAwait.ts";
 import requireLodashCancel from "./RequireLodashCancel.ts";
 import requireTestTeardown from "./RequireTestTeardown.ts";
@@ -19,6 +20,7 @@ const plugin = {
         "no-leaked-class-timer": noLeakedClassTimer,
         "no-leaked-emitter-listener": noLeakedEmitterListener,
         "no-leaked-subscription": noLeakedSubscription,
+        "no-raw-heading": noRawHeading,
         "no-subscribe-after-await": noSubscribeAfterAwait,
         "require-lodash-cancel": requireLodashCancel,
         "require-test-teardown": requireTestTeardown,

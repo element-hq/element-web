@@ -20,7 +20,6 @@
         "add": "Adicionar",
         "add_existing_room": "Adicionar sala existente",
         "apply": "Aplicar",
-        "approve": "Aprovar",
         "ask_to_join": "Pedir para participar",
         "back": "Voltar",
         "call": "Ligar",
@@ -39,7 +38,6 @@
         "create_account": "Criar uma conta",
         "decline": "Recusar",
         "delete": "Apagar",
-        "deny": "Negar",
         "disable": "Desativar",
         "disconnect": "Desconectar",
         "dismiss": "Descartar",
@@ -526,7 +524,6 @@
         "save": "Gravar",
         "saved": "Guardado",
         "saving": "A guardar…",
-        "secure_backup": "Cópia de segurança segura",
         "select_all": "Selecionar tudo",
         "server": "Servidor",
         "settings": "Configurações",
@@ -871,12 +868,6 @@
             "heading": "Um dos seguintes elementos pode estar comprometido:",
             "title": "As tuas mensagens não são seguras"
         },
-        "new_recovery_method_detected": {
-            "description_1": "Foi detectada uma nova frase de segurança e uma nova chave para as mensagens seguras.",
-            "description_2": "Esta sessão está a encriptar o histórico utilizando o novo método de recuperação.",
-            "title": "Novo método de recuperação",
-            "warning": "Se não tiveres definido o novo método de recuperação, um atacante pode estar a tentar aceder à tua conta. Altera a palavra-passe da tua conta e define imediatamente um novo método de recuperação nas Definições."
-        },
         "pinned_identity_changed": "A identidade de %(displayName)s (<b>%(userId)s</b> ) foi alterada. <a> Saber mais</a>",
         "pinned_identity_changed_no_displayname": "A identidade de <b>%(userId)s</b> foi alterada. <a>Saber mais</a>",
         "recovery_method_removed": {
@@ -886,7 +877,6 @@
             "warning": "Se não tiveres removido o método de recuperação, um atacante pode estar a tentar aceder à tua conta. Altera a palavra-passe da tua conta e define imediatamente um novo método de recuperação nas Definições."
         },
         "set_up_recovery": "Configurar a recuperação",
-        "set_up_toast_title": "Configura uma cópia de segurança segura",
         "unable_to_setup_keys_error": "Não é possível configurar as chaves",
         "verification": {
             "accepting": "Aceitando...",
@@ -1607,7 +1597,6 @@
     "powered_by_matrix": "Fornecido por Matrix",
     "presence": {
         "away": "Ausente",
-        "busy": "Ocupado",
         "idle": "Ocioso",
         "idle_for": "Inativo por%(duration)s",
         "offline": "Ausente",
@@ -1647,8 +1636,6 @@
         "count_of_successfully_restored_keys": "%(sessionCount)s Chaves restauradas com sucesso",
         "enter_key_description": "Acede ao teu histórico de mensagens seguras e configura o envio de mensagens seguras introduzindo a tua chave de recuperação.",
         "enter_key_title": "Introduzir a chave de recuperação",
-        "incorrect_security_phrase_dialog": "Não foi possível desencriptar a cópia de segurança com esta frase de segurança: verifica se introduziste a frase de segurança correcta.",
-        "incorrect_security_phrase_title": "Frase de segurança incorreta",
         "key_backup_warning": "<b>Aviso</b>: só deves configurar a cópia de segurança das chaves a partir de um computador de confiança.",
         "key_fetch_in_progress": "A obter chaves do servidor…",
         "key_forgotten_text": "Se te esqueceste da tua chave de recuperação, podes <button>configurar novas opções de recuperação</button>",
@@ -1658,8 +1645,6 @@
         "load_error_content": "Não foi possível carregar o estado da cópia de segurança",
         "load_keys_progress": "%(completed)s de %(total)s chaves restauradas",
         "no_backup_error": "Nenhuma cópia de segurança encontrada!",
-        "recovery_key_mismatch_description": "Não foi possível desencriptar a cópia de segurança com esta chave de recuperação: verifica se introduziste a chave de recuperação correta.",
-        "recovery_key_mismatch_title": "Chave de recuperação não coincide",
         "restore_failed_error": "Não foi possível restaurar a cópia de segurança"
     },
     "right_panel": {
@@ -2382,34 +2367,6 @@
         "inline_url_previews_default": "Ativar pré-visualizações de URL embutidas por predefinição",
         "insert_trailing_colon_mentions": "Insere dois pontos após as menções do utilizador no início de uma mensagem",
         "jump_to_bottom_on_send": "Salta para o fundo da linha de tempo quando enviar uma mensagem",
-        "key_backup": {
-            "setup_secure_backup": {
-                "backup_setup_success_description": "As tuas chaves estão agora a ser copiadas a partir deste dispositivo.",
-                "backup_setup_success_title": "Backup seguro bem-sucedido",
-                "cancel_warning": "Se cancelares agora, podes perder mensagens e dados encriptados se perderes o acesso aos teus logins.",
-                "confirm_security_phrase": "Confirma a tua frase de segurança",
-                "description": "Protege-te contra a perda de acesso a mensagens e dados encriptados fazendo uma cópia de segurança das chaves de encriptação no teu servidor.",
-                "download_or_copy": "%(downloadButton)s ou %(copyButton)s",
-                "enter_phrase_description": "Introduz uma frase de segurança que só tu conheças, pois é utilizada para proteger os teus dados. Para estares seguro, não deves reutilizar a palavra-passe da tua conta.",
-                "enter_phrase_title": "Introduzir uma frase de segurança",
-                "enter_phrase_to_confirm": "Introduz a tua frase de segurança uma segunda vez para a confirmar.",
-                "generate_security_key_description": "Iremos gerar uma chave de recuperação para guardares num local seguro, como um gestor de palavras-passe ou um cofre.",
-                "generate_security_key_title": "Gerar uma chave de recuperação",
-                "pass_phrase_match_failed": "Isso não combina.",
-                "pass_phrase_match_success": "Isso combina!",
-                "phrase_strong_enough": "Ótimo! Esta frase de segurança parece suficientemente forte.",
-                "secret_storage_query_failure": "Não é possível consultar o estado do armazenamento secreto",
-                "security_key_safety_reminder": "Guarda a tua chave de recuperação num local seguro, como um gestor de palavras-passe ou um cofre, uma vez que é utilizada para proteger os teus dados encriptados.",
-                "set_phrase_again": "Volta atrás para o definir novamente.",
-                "settings_reminder": "Também podes configurar a Cópia de segurança segura e gerir as tuas chaves nas Definições.",
-                "title_confirm_phrase": "Confirma a frase de segurança",
-                "title_save_key": "Guarda a tua chave de recuperação",
-                "title_set_phrase": "Define uma frase de segurança",
-                "unable_to_setup": "Não é possível configurar o armazenamento secreto",
-                "use_different_passphrase": "Utiliza uma frase-chave diferente?",
-                "use_phrase_only_you_know": "Utiliza uma frase secreta que só tu sabes e, opcionalmente, guarda uma chave de recuperação para utilizar como cópia de segurança."
-            }
-        },
         "key_export_import": {
             "confirm_passphrase": "Confirmar frase-passe",
             "enter_passphrase": "Introduza a frase-passe",
@@ -2523,8 +2480,6 @@
             "bulk_options_accept_all_invites": "Aceita todos os convites de %(invitedRooms)s ",
             "bulk_options_reject_all_invites": "Rejeitar todos os %(invitedRooms)s convites",
             "bulk_options_section": "Opções em massa",
-            "dehydrated_device_description": "A funcionalidade de dispositivo offline permite-te receber mensagens encriptadas mesmo quando não tens sessão iniciada em nenhum dispositivo",
-            "dehydrated_device_enabled": "Dispositivo offline ativado",
             "dialog_title": "<strong>Definições:</strong> Segurança e privacidade",
             "e2ee_default_disabled_warning": "O administrador do teu servidor desactivou a encriptação de ponta a ponta por defeito nas salas privadas e nas Mensagens directas.",
             "enable_message_search": "Ativar a pesquisa de mensagens em salas encriptadas",
@@ -2804,7 +2759,6 @@
         "view": "Visualiza a sala com o endereço indicado",
         "whois": "Apresenta informações sobre um utilizador"
     },
-    "sliding_sync_legacy_no_longer_supported": "A Sliding Sync Legacy não é mais suportada: faça logout e login novamente para ativar a nova opção de Sliding Sync",
     "space": {
         "add_existing_room_space": {
             "create": "Queres acrescentar uma nova sala em vez disso?",
@@ -3598,9 +3552,6 @@
     "widget": {
         "added_by": "Widget adicionado por",
         "capabilities_dialog": {
-            "content_starting_text": "Este widget gostaria de:",
-            "decline_all_permission": "Recusar Todos",
-            "remember_Selection": "Lembra-te da minha seleção para este widget",
             "title": "Aprova as permissões do widget"
         },
         "capability": {
@@ -3624,8 +3575,6 @@
             "see_avatar_change_this_room": "Vê quando o avatar muda nesta sala",
             "see_event_type_sent_active_room": "Vê eventos <b>%(eventType)s</b> publicados na tua sala ativa",
             "see_event_type_sent_this_room": "Vê os eventos <b>%(eventType)s</b> publicados nesta sala",
-            "see_images_sent_active_room": "Vê imagens publicadas na tua sala ativa",
-            "see_images_sent_this_room": "Vê as imagens publicadas nesta sala",
             "see_messages_sent_active_room": "Vê mensagens publicadas na tua sala ativa",
             "see_messages_sent_this_room": "Vê mensagens enviadas para esta sala",
             "see_msgtype_sent_active_room": "Vê mensagens <b>%(msgtype)s</b> publicadas na tua sala ativa",
@@ -3634,24 +3583,16 @@
             "see_name_change_this_room": "Vê quando o nome muda nesta sala",
             "see_sent_emotes_active_room": "Vê os gestos publicados na tua sala ativa",
             "see_sent_emotes_this_room": "Vê os emotes publicados nesta sala",
-            "see_sent_files_active_room": "Vê ficheiros gerais publicados na tua sala ativa",
-            "see_sent_files_this_room": "Vê ficheiros gerais colocados nesta sala",
             "see_sticker_posted_active_room": "Vê quando alguém coloca um autocolante na tua sala ativa",
             "see_sticker_posted_this_room": "Vê quando um autocolante é publicado nesta sala",
             "see_text_messages_sent_active_room": "Vê mensagens de texto publicadas na tua sala ativa",
             "see_text_messages_sent_this_room": "Vê as mensagens de texto publicadas nesta sala",
             "see_topic_change_active_room": "Vê quando o tópico muda na tua sala ativa",
             "see_topic_change_this_room": "Vê quando o tópico muda nesta sala",
-            "see_videos_sent_active_room": "Vê vídeos publicados na tua sala ativa",
-            "see_videos_sent_this_room": "Vê os vídeos publicados nesta sala",
             "send_emotes_active_room": "Envia gestos como tu na tua sala ativa",
             "send_emotes_this_room": "Envia gestos como tu nesta sala",
             "send_event_type_active_room": "Envia eventos <b>%(eventType)s</b> como tu na tua sala ativa",
             "send_event_type_this_room": "Envia <b>%(eventType)s</b> eventos como tu nesta sala",
-            "send_files_active_room": "Envia ficheiros gerais como tu na tua sala ativa",
-            "send_files_this_room": "Envia ficheiros gerais como tu nesta sala",
-            "send_images_active_room": "Envia imagens como tu na tua sala ativa",
-            "send_images_this_room": "Envia imagens como tu nesta sala",
             "send_messages_active_room": "Envia mensagens como tu na tua sala ativa",
             "send_messages_this_room": "Envia mensagens como tu nesta sala",
             "send_msgtype_active_room": "Envia mensagens <b>%(msgtype)s</b> como tu na tua sala ativa",
@@ -3662,8 +3603,6 @@
             "send_stickers_this_room_as_you": "Envia autocolantes para esta sala enquanto tu próprio",
             "send_text_messages_active_room": "Envia mensagens de texto como tu na tua sala ativa",
             "send_text_messages_this_room": "Envia mensagens de texto como tu nesta sala",
-            "send_videos_active_room": "Envia vídeos como tu na tua sala ativa",
-            "send_videos_this_room": "Envia vídeos como tu nesta sala",
             "specific_room": "O acima referido, mas também em <Room /> ",
             "switch_room": "Altera a sala que estás a ver",
             "switch_room_message_user": "Altera a sala, a mensagem ou o utilizador que estás a ver"

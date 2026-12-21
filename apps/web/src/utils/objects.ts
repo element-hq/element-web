@@ -9,28 +9,6 @@ Please see LICENSE files in the repository root for full details.
 import { arrayDiff, arrayUnion, arrayIntersection } from "./arrays";
 
 /**
- * Clones an object to a caller-controlled depth. When a propertyCloner is supplied, the
- * object's properties will be passed through it with the return value used as the new
- * object's type. This is intended to be used to deep clone a reference, but without
- * having to deep clone the entire object. This function is safe to call recursively within
- * the propertyCloner.
- * @param a The object to clone. Must be defined.
- * @param propertyCloner The function to clone the properties of the object with, optionally.
- * First argument is the property key with the second being the current value.
- * @returns A cloned object.
- */
-export function objectShallowClone<O extends object>(a: O, propertyCloner?: (k: keyof O, v: O[keyof O]) => any): O {
-    const newObj = {} as O;
-    for (const [k, v] of Object.entries(a) as [keyof O, O[keyof O]][]) {
-        newObj[k] = v;
-        if (propertyCloner) {
-            newObj[k] = propertyCloner(k, v);
-        }
-    }
-    return newObj;
-}
-
-/**
  * Determines if any keys were added, removed, or changed between two objects.
  * For changes, simple triple equal comparisons are done, not in-depth
  * tree checking.
