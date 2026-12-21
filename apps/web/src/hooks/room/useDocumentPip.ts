@@ -18,7 +18,7 @@ import { SDKContext } from "../../contexts/SDKContext";
 import PlatformPeg from "../../PlatformPeg";
 
 /**
- * Whether, and how, the room's call can be shown in a browser Document Picture-in-Picture window.
+ * Whether, and how, the room's call can be shown in a Picture-in-Picture window (see `DocumentPipStore`).
  *
  * Available only with `feature_element_call_document_pip`, for a connected call rendered by the Element Call
  * React component (the `feature_element_call_react` transport), on a platform that can open the window.

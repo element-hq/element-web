@@ -77,7 +77,7 @@ const MarkReadyOnMount = ({ call }: { call: ElementCallModel }): null => {
  * Wraps the Element Call component and constructs everything ElementCall needs from the call and
  * the client and SDK contexts.
  * Rendered inside the persisted root, where it lives for the whole call regardless of which tile
- * (room view, floating PiP) is showing the call, or whether any is (browser Picture-in-Picture window):
+ * (room view, floating PiP) is showing the call, or whether any is (Picture-in-Picture window):
  * so this is where anything that must keep following Element Web while the call runs,
  * the theme and the language, is read.
  *
@@ -89,7 +89,7 @@ export const WrappedElementCallComponent: FC<{
 }> = ({ call }) => {
     const client = useMatrixClientContext();
     const room = client.getRoom(call.roomId);
-    // Where the call is shown in a browser Picture-in-Picture window, so the component can follow it there
+    // Where the call is shown in a Picture-in-Picture window, so the component can follow it there
     const { documentPipStore } = useContext(SDKContext);
     // Real component or mock: independent of the widget-vs-React choice CallAppTile makes.
     const ElementCall = useSettingValue("Developer.elementCallMockComponent") ? MockElementCall : RealElementCall;
