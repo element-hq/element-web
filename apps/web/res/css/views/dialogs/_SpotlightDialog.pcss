@@ -30,7 +30,7 @@ Please see LICENSE files in the repository root for full details.
             top: -60px; /* relative to the top of the modal */
             left: 50%;
             transform: translateX(-50%);
-            font-size: $font-12px;
+            font-size: var(--cpd-font-size-body-sm);
             line-height: var(--cpd-font-line-height-tight);
             color: $secondary-content;
 
@@ -152,7 +152,7 @@ Please see LICENSE files in the repository root for full details.
             > h4,
             > .mx_SpotlightDialog_sectionHeader > h4 {
                 font-weight: var(--cpd-font-weight-semibold);
-                font-size: $font-12px;
+                font-size: var(--cpd-font-size-body-sm);
                 line-height: var(--cpd-font-line-height-tight);
                 color: $secondary-content;
                 margin: 0;
@@ -201,7 +201,7 @@ Please see LICENSE files in the repository root for full details.
             .mx_SpotlightDialog_option {
                 padding: var(--cpd-space-1x);
                 color: $primary-content;
-                font-size: $font-12px;
+                font-size: var(--cpd-font-size-body-sm);
                 line-height: var(--cpd-font-line-height-tight);
                 display: inline-block;
                 width: 58px;
@@ -285,7 +285,6 @@ Please see LICENSE files in the repository root for full details.
                     .mx_SpotlightDialog_result_publicRoomHeader {
                         display: flex;
                         flex-direction: row;
-                        line-height: $font-24px;
                         margin-right: var(--cpd-space-2x);
 
                         .mx_SpotlightDialog_result_publicRoomName {
@@ -299,7 +298,7 @@ Please see LICENSE files in the repository root for full details.
                                (4.5:1) against the dialog background, and tertiary is 3.5:1 in the light
                                and dark themes. */
                             color: $secondary-content;
-                            font-size: $font-12px;
+                            font-size: var(--cpd-font-size-body-sm);
                             margin-left: var(--cpd-space-2x);
                             overflow: hidden;
                             text-overflow: ellipsis;
@@ -307,10 +306,9 @@ Please see LICENSE files in the repository root for full details.
                     }
                     .mx_SpotlightDialog_result_publicRoomDescription {
                         color: $secondary-content;
-                        font-size: $font-12px;
+                        font: var(--cpd-font-body-sm-regular);
                         white-space: normal;
                         word-wrap: break-word;
-                        line-height: $font-20px;
                         display: -webkit-box;
                         -webkit-box-orient: vertical;
                         -webkit-line-clamp: 3;
@@ -415,7 +413,7 @@ Please see LICENSE files in the repository root for full details.
             margin-right: var(--cpd-space-2x);
             /* See .mx_SpotlightDialog_result_publicRoomAlias: 12px text needs 4.5:1 at rest too. */
             color: $secondary-content;
-            font-size: $font-12px;
+            font-size: var(--cpd-font-size-body-sm);
             line-height: var(--cpd-font-line-height-tight);
             min-width: 0;
             overflow: hidden;
@@ -424,7 +422,7 @@ Please see LICENSE files in the repository root for full details.
 
         .mx_SpotlightDialog_recentSearches > h4 > .mx_AccessibleButton_kind_link {
             float: right;
-            font-size: $font-12px;
+            font-size: var(--cpd-font-size-body-sm);
             line-height: var(--cpd-font-line-height-tight);
             color: $secondary-content;
         }
@@ -434,7 +432,7 @@ Please see LICENSE files in the repository root for full details.
             /* To avoid any styling inherent with <kbd> elements */
             font-family: inherit;
             font-weight: inherit;
-            font-size: $font-12px;
+            font-size: var(--cpd-font-size-body-sm);
             line-height: var(--cpd-font-line-height-tight);
             color: $tertiary-content;
             border-radius: 6px;
