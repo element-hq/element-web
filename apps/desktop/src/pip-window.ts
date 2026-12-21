@@ -63,6 +63,9 @@ export function isOpenedByMainFrame(newContents: Pick<WebContents, "opener">, op
  */
 export const PIP_WINDOW_OPTIONS: BrowserWindowConstructorOptions = {
     alwaysOnTop: true,
+    // Element Web renders the window's header itself, to look like its in-app Picture-in-Picture: the
+    // header is what the window is dragged by, and its back button is the way out of the window.
+    frame: false,
     minWidth: 240,
     minHeight: 135,
     // It is a view of the call in the main window rather than a window of its own to switch to
