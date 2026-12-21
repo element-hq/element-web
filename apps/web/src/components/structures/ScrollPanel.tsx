@@ -571,6 +571,18 @@ export default class ScrollPanel extends React.Component<IProps> {
     };
 
     /**
+     * Scroll as a node in the panel into view.
+     *
+     * Use this instead of `node.scrollIntoView()` to prevent the scroll-panel from resetting your explicit scroll.
+     *
+     * @param node - The node to scroll into view.
+     */
+    public scrollIntoView = (node: HTMLElement): void => {
+        node.scrollIntoView({ block: "nearest" });
+        this.saveScrollState();
+    };
+
+    /**
      * Page up/down.
      *
      * @param {number} multiple: -1 to page up, +1 to page down
