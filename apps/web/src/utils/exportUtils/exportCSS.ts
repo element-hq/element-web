@@ -73,8 +73,6 @@ const getExportCSS = async (usedClasses: Set<string>): Promise<string> => {
 
     for (const href of hrefs) {
         if (!href) continue;
-        // Asked for as a browser asks for a stylesheet: some servers, Vite's dev server for one, otherwise send
-        // something else, such as a JavaScript module which adds it to the page
         const res = await fetch(href, { headers: { Accept: "text/css" } });
         const text = await res.text();
 
