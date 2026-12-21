@@ -7,20 +7,20 @@ Please see LICENSE files in the repository root for full details.
 
 /* EventTileView owns the generic action-bar geometry. These are application
    context exceptions and intentionally target only the outer slot wrapper. */
-.mx_EventTile_line > :has(> .mx_MessageActionBar)::before {
+.mx_EventTile_line > :has(> .mx_MessageActionBar) {
     /* Improve clickability of the first event below a collapsed bubble summary. */
     .mx_GenericEventListSummary[data-layout="bubble"]
         .mx_GenericEventListSummary_toggle
         ~ .mx_GenericEventListSummary_unstyledList
         .mx_EventTile:first-of-type
-        & {
+        &::before {
         width: 100%;
         height: 100%;
         inset: 0;
     }
 
     /* Remove the vertical safe area for view-source events. */
-    .mx_EventTile:has(> .mx_EventTile_line .mx_ViewSourceEvent) & {
+    .mx_EventTile:has(> .mx_EventTile_line .mx_ViewSourceEvent) &::before {
         width: 100%;
         height: 100%;
         inset: 0;

@@ -170,7 +170,6 @@
         "postcss-import": "17.0.1",
         "postcss-loader": "8.2.2",
         "postcss-mixins": "12.1.2",
-        "postcss-nested": "9.0.1",
         "postcss-preset-env": "11.6.3",
         "postcss-simple-vars": "7.0.1",
         "process": "^0.11.10",
