@@ -39,6 +39,7 @@ import { parseEmojiDataWithoutSkins } from "./vite/emojiData.ts";
 import { sharedDefine, svgrOptions } from "./vite/shared.ts";
 import { i18n } from "./vite/i18n.ts";
 import { retryDynamicImports } from "./vite/retryDynamicImports.ts";
+import { importMaps } from "./vite/importMaps.ts";
 import { sentryVitePlugin } from "@sentry/vite-plugin";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -505,6 +506,7 @@ export default defineConfig(({ command, mode }) => {
             ),
             usercontentPage(),
             serviceWorkerInDev(),
+            importMaps(),
 
             appOnly(
                 i18n({
@@ -620,6 +622,11 @@ export default defineConfig(({ command, mode }) => {
             client: {
                 build: {
                     emptyOutDir: true,
+                    // Chunks import each other by names which do not change, which an import map in each page maps to
+                    // their files. A chunk which changes then only renames itself, rather than every chunk which
+                    // imports it, as each of those would otherwise change to import it under its new name. See
+                    // `importMaps`.
+                    chunkImportMap: true,
                     // List the packages we bundle and their licences, rather than keeping their licence comments
                     license: { fileName: LICENSE_FILE_NAME },
                     // The pages, which `createMpaPlugin` gives as the input
