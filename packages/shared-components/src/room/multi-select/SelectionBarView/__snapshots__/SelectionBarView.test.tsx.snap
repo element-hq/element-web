@@ -287,12 +287,13 @@ exports[`SelectionBarView > Storybook snapshots > renders with the limit toast 1
           />
         </svg>
         <p
-          class="_typography_6v6n8_153 _font-body-md-regular_6v6n8_50 Flex-module_flex SelectionBarView-module_countText"
-          style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: start; --mx-flex-justify: start; --mx-flex-gap: 0; --mx-flex-wrap: wrap;"
+          class="_typography_6v6n8_153 _font-body-md-regular_6v6n8_50 SelectionBarView-module_countText"
         >
           <span>
             10 
-            <span>
+            <span
+              class="SelectionBarView-module_suffix"
+            >
               selected
             </span>
           </span>
