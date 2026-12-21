@@ -7,7 +7,6 @@ Please see LICENSE in the repository root for full details.
 
 module.exports = {
     extends: ["stylelint-config-standard"],
-    customSyntax: "postcss-scss",
     plugins: ["stylelint-scss", "stylelint-value-no-unknown-custom-properties"],
     rules: {
         "comment-empty-line-before": null,

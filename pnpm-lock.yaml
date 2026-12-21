@@ -889,9 +889,6 @@ importers:
       postcss-preset-env:
         specifier: 11.6.3
         version: 11.6.3(postcss@8.5.34)
-      postcss-scss:
-        specifier: 4.0.9
-        version: 4.0.9(postcss@8.5.34)
       postcss-simple-vars:
         specifier: 7.0.1
         version: 7.0.1(postcss@8.5.34)
@@ -10462,12 +10459,6 @@ packages:
     engines: {node: '>=18.0'}
     peerDependencies:
       postcss: ^8.4.31
-
-  postcss-scss@4.0.9:
-    resolution: {integrity: sha512-AjKOeiwAitL/MXxQW2DliT28EKukvvbEWx3LBmJIRN8KfBGZbRTxNYW0kSqi1COiTZ57nZ9NW06S6ux//N1c9A==}
-    engines: {node: '>=12.0'}
-    peerDependencies:
-      postcss: ^8.4.29
 
   postcss-selector-not@9.0.0:
     resolution: {integrity: sha512-xhAtTdHnVU2M/CrpYOPyRUvg3njhVlKmn2GNYXDaRJV9Ygx4d5OkSkc7NINzjUqnbDFtaKXlISOBeyMXU/zyFQ==}
@@ -22265,10 +22256,6 @@ snapshots:
   postcss-resolve-nested-selector@0.1.7: {}
 
   postcss-safe-parser@7.1.0(postcss@8.5.34):
-    dependencies:
-      postcss: 8.5.34
-
-  postcss-scss@4.0.9(postcss@8.5.34):
     dependencies:
       postcss: 8.5.34
 

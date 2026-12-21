@@ -407,7 +407,6 @@ export default (env: string, argv: Record<string, any>): webpack.Configuration =
                                         // up with broken CSS.
                                         postcssPresetEnv({ stage: 3, browsers: "last 2 versions" }),
                                     ],
-                                    "parser": "postcss-scss",
                                     "local-plugins": true,
                                 }),
                             },
@@ -444,7 +443,6 @@ export default (env: string, argv: Record<string, any>): webpack.Configuration =
                                         // up with broken CSS.
                                         postcssPresetEnv({ stage: 3, browsers: "last 2 versions" }),
                                     ],
-                                    "parser": "postcss-scss",
                                     "local-plugins": true,
                                 }),
                             },
