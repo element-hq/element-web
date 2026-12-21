@@ -40,6 +40,7 @@ import { sharedDefine, svgrOptions } from "./vite/shared.ts";
 import { i18n } from "./vite/i18n.ts";
 import { retryDynamicImports } from "./vite/retryDynamicImports.ts";
 import { importMaps } from "./vite/importMaps.ts";
+import sourcemaps from "rollup-plugin-sourcemaps2";
 import { sentryVitePlugin } from "@sentry/vite-plugin";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -461,6 +462,9 @@ export default defineConfig(({ command, mode }) => {
             },
         }),
         emojiDataWithoutSkins(),
+        // Load the source maps which built JavaScript files, our dependencies' mostly, point to, so that the
+        // build's own source maps lead back to the original sources. The dev server does this itself.
+        { ...sourcemaps({ include: /\.[cm]?js$/ }), apply: "build" },
     ];
 
     const output: Rolldown.OutputOptions = {
