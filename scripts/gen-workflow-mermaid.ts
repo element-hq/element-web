@@ -617,7 +617,13 @@ export default async function main(dirs: string[], on?: string[], print = false,
                             return;
                         }
 
-                        const jobName = job.name.replace(/\${{.+}}/g, "").replace(/(?:\(\)| )+/g, " ");
+                        // A name made only of expressions is empty once they are removed, and mermaid rejects an
+                        // empty subgraph label, so fall back to the job's id.
+                        const jobName =
+                            job.name
+                                .replace(/\${{.+}}/g, "")
+                                .replace(/(?:\(\)| )+/g, " ")
+                                .trim() || job.jobId;
                         printer.subgraph(job.id, jobName, () => {
                             variations.forEach((variation, i) => {
                                 let variationName = job.name;
