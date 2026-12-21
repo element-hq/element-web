@@ -353,6 +353,21 @@ export default abstract class BasePlatform {
     }
 
     /**
+     * Whether the Picture-in-Picture window comes without a title bar. Element Web then renders a header
+     * into it itself: what the window is dragged by, and the way back out of it.
+     */
+    public pipWindowIsFrameless(): boolean {
+        return false;
+    }
+
+    /**
+     * Brings the window Element Web runs in to the front.
+     */
+    public focusWindow(): void {
+        window.focus();
+    }
+
+    /**
      * Whether this platform asks before widgets use the camera or microphone, and lets the user manage the
      * saved answers. In a browser the browser itself does this, so only Element Desktop supports it.
      */

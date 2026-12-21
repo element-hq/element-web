@@ -57,6 +57,10 @@ describe("WebPlatform", () => {
             await expect(platform.requestPipWindow({ width: 640, height: 360 })).rejects.toThrow();
         });
 
+        it("has the browser's title bar", () => {
+            expect(tearDownAfterTest(new WebPlatform()).pipWindowIsFrameless()).toBe(false);
+        });
+
         it("opens the window through the browser's Document Picture-in-Picture API", async () => {
             const pipWindow = {} as Window;
             const requestWindow = vi.fn().mockResolvedValue(pipWindow);
@@ -70,6 +74,12 @@ describe("WebPlatform", () => {
             await expect(platform.requestPipWindow({ width: 640, height: 360 })).resolves.toBe(pipWindow);
             expect(requestWindow).toHaveBeenCalledWith({ width: 640, height: 360 });
         });
+    });
+
+    it("focuses its own window", () => {
+        const focus = vi.spyOn(window, "focus").mockImplementation(() => {});
+        tearDownAfterTest(new WebPlatform()).focusWindow();
+        expect(focus).toHaveBeenCalled();
     });
 
     it("returns human readable name", () => {
