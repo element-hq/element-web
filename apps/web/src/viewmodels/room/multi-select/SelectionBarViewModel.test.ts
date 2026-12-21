@@ -13,6 +13,7 @@ import { mkMessage, tearDownAfterTest } from "test-utils";
 
 import { MULTI_SELECT_EVENT_LIMIT, MultiSelect, MultiSelectAction } from "../../../models/MultiSelect";
 import { SelectionBarViewModel } from "./SelectionBarViewModel";
+import { TimedToastViewModel } from "../../toast/TimedToastViewModel";
 
 const roomId = "!room:example.org";
 const user = "@alice:example.org";
@@ -86,9 +87,13 @@ describe("SelectionBarViewModel", () => {
             instance.select(events[MULTI_SELECT_EVENT_LIMIT]);
         };
 
+        /** The bar's toast. The snapshot gives it the view's type, but the bar always creates this class. */
+        const toastOf = (vm: SelectionBarViewModel): TimedToastViewModel =>
+            vm.getSnapshot().timedToastViewModel as TimedToastViewModel;
+
         it("shows the limit message when a message is refused because of the limit", () => {
             const vm = tearDownAfterTest(new SelectionBarViewModel({ instance }));
-            const show = vi.spyOn(vm.getSnapshot().timedToastViewModel, "show");
+            const show = vi.spyOn(toastOf(vm), "show");
 
             goOverLimit();
             expect(show).toHaveBeenCalledExactlyOnceWith("Maximum messages selected");
@@ -104,7 +109,7 @@ describe("SelectionBarViewModel", () => {
 
         it("disposes the toast along with the bar", () => {
             const vm = new SelectionBarViewModel({ instance });
-            const toast = vm.getSnapshot().timedToastViewModel;
+            const toast = toastOf(vm);
 
             vm.dispose();
             expect(toast.isDisposed).toBe(true);

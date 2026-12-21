@@ -21,13 +21,19 @@ export const DEFAULT_TIMED_TOAST_DURATION_MS = 3000;
  *
  * @example
  * export class MyViewModel extends BaseViewModel<MyViewSnapshot, MyViewModelProps> {
+ *     // Kept here as well as in the snapshot, where it has the view's type, which has no `show`.
+ *     private readonly toastViewModel: TimedToastViewModel;
+ *
  *     public constructor(props: MyViewModelProps) {
- *         super(props, { toastViewModel: new TimedToastViewModel() });
+ *         const toastViewModel = new TimedToastViewModel();
+ *         super(props, { toastViewModel });
+ *         this.toastViewModel = toastViewModel;
+ *         this.disposables.track(toastViewModel);
  *     }
  *
  *     public showToast(): void {
  *         // Show the toast for four seconds.
- *         this.getSnapshot().toastViewModel.show(_t("my_feature|hello"), 4000);
+ *         this.toastViewModel.show(_t("my_feature|hello"), 4000);
  *     }
  * }
  */
