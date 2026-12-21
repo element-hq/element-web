@@ -72,6 +72,9 @@
         <div id="matrixchat" class="notranslate"></div>
 
         <script type="module" src="/src/vector/index.ts"></script>
+        <!-- Shows a static error page when the app's code never runs, so it cannot show one itself: an incompatible
+             browser, or code which did not load -->
+        <script vite-ignore src="static/incompatible-check.js"></script>
 
         <!-- let CSS themes pass constants to the app -->
         <div id="mx_theme_accentColor"></div>
