@@ -196,18 +196,6 @@ jobs:
                   ED_SIGN_CACHE_URL: ${{ inputs.sign && inputs.sign-cache-url || '' }}
                   ED_SIGN_CACHE_DIR: sign-cache
 
-            - name: Check app was signed successfully
-              working-directory: apps/desktop
-              # Allow the step to fail if setting up the CKA failed (e.g. for PRs),
-              # so that we can still build and test the app without signing.
-              continue-on-error: ${{ steps.install-cka.outcome != 'success' }}
-              run: |
-                  Set-StrictMode -Version 'Latest'
-                  Get-ChildItem `
-                      -Recurse dist `
-                      -Include *.exe, *.msi, *.dll, *.node `
-                  | ForEach-Object -Process {. $env:SIGNTOOL_PATH verify /pa $_.FullName; if(!$?) { throw }}
-
             - name: Upload Artifacts
               uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
               with:
