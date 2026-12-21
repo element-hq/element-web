@@ -56,9 +56,13 @@ export function SelectionBarView({ vm }: Readonly<SelectionBarViewProps>): JSX.E
         <Flex className={styles.container} align="center" justify="space-between" gap="var(--cpd-space-4x)">
             <Flex className={styles.count} align="center" gap="var(--cpd-space-2x)">
                 <ForwardIcon className={styles.icon} width="24px" height="24px" aria-hidden={true} />
-                <Flex as={Text} size="md" className={styles.countText} wrap="wrap">
-                    {_t("timeline|multi_select|n_selected", { count }, { suffix: (sub) => <span>{sub}</span> })}
-                </Flex>
+                <Text size="md" className={styles.countText}>
+                    {_t(
+                        "timeline|multi_select|n_selected",
+                        { count },
+                        { suffix: (sub) => <span className={styles.suffix}>{sub}</span> },
+                    )}
+                </Text>
             </Flex>
             <Flex className={styles.actions} align="center" gap="var(--cpd-space-4x)">
                 <Button kind="secondary" size="md" onClick={vm.onCancelClick}>

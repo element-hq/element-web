@@ -27,12 +27,13 @@ exports[`SelectionBarView > Storybook snapshots > renders narrow 1`] = `
           />
         </svg>
         <p
-          class="_typography_6v6n8_153 _font-body-md-regular_6v6n8_50 Flex-module_flex SelectionBarView-module_countText"
-          style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: start; --mx-flex-justify: start; --mx-flex-gap: 0; --mx-flex-wrap: wrap;"
+          class="_typography_6v6n8_153 _font-body-md-regular_6v6n8_50 SelectionBarView-module_countText"
         >
           <span>
             2 
-            <span>
+            <span
+              class="SelectionBarView-module_suffix"
+            >
               selected
             </span>
           </span>
@@ -91,12 +92,13 @@ exports[`SelectionBarView > Storybook snapshots > renders the default state 1`] 
         />
       </svg>
       <p
-        class="_typography_6v6n8_153 _font-body-md-regular_6v6n8_50 Flex-module_flex SelectionBarView-module_countText"
-        style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: start; --mx-flex-justify: start; --mx-flex-gap: 0; --mx-flex-wrap: wrap;"
+        class="_typography_6v6n8_153 _font-body-md-regular_6v6n8_50 SelectionBarView-module_countText"
       >
         <span>
           4 
-          <span>
+          <span
+            class="SelectionBarView-module_suffix"
+          >
             selected
           </span>
         </span>
@@ -154,12 +156,13 @@ exports[`SelectionBarView > Storybook snapshots > renders with nothing selected 
         />
       </svg>
       <p
-        class="_typography_6v6n8_153 _font-body-md-regular_6v6n8_50 Flex-module_flex SelectionBarView-module_countText"
-        style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: start; --mx-flex-justify: start; --mx-flex-gap: 0; --mx-flex-wrap: wrap;"
+        class="_typography_6v6n8_153 _font-body-md-regular_6v6n8_50 SelectionBarView-module_countText"
       >
         <span>
           0 
-          <span>
+          <span
+            class="SelectionBarView-module_suffix"
+          >
             selected
           </span>
         </span>
@@ -217,12 +220,13 @@ exports[`SelectionBarView > Storybook snapshots > renders with one message selec
         />
       </svg>
       <p
-        class="_typography_6v6n8_153 _font-body-md-regular_6v6n8_50 Flex-module_flex SelectionBarView-module_countText"
-        style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: start; --mx-flex-justify: start; --mx-flex-gap: 0; --mx-flex-wrap: wrap;"
+        class="_typography_6v6n8_153 _font-body-md-regular_6v6n8_50 SelectionBarView-module_countText"
       >
         <span>
           1 
-          <span>
+          <span
+            class="SelectionBarView-module_suffix"
+          >
             selected
           </span>
         </span>

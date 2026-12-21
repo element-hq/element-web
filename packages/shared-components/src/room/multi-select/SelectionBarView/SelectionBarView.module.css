@@ -6,6 +6,8 @@ Please see LICENSE in the repository root for full details.
 */
 
 .container {
+    /* So that we can use container query. */
+    container-type: inline-size;
     box-sizing: border-box;
     padding: var(--cpd-space-6x);
     border-block-start: var(--cpd-border-width-1) solid var(--cpd-color-separator-primary);
@@ -13,8 +15,9 @@ Please see LICENSE in the repository root for full details.
 }
 
 .count {
-    /* Takes the space the buttons don't need, which decides whether the suffix fits. */
+    /* Takes the space the buttons don't need. */
     flex: 1;
+    min-width: 0;
     color: var(--cpd-color-text-primary);
 }
 
@@ -23,25 +26,24 @@ Please see LICENSE in the repository root for full details.
     color: var(--cpd-color-icon-primary);
 }
 
-/* Layout for the count (eg: "4 selected") such that it cuts off the suffix (i.e "selected") part as the viewport
-   becomes narrow. */
 .countText {
-    /* Keep the number's line at the top, so it's the second line that's cut off. */
-    align-content: flex-start;
     margin: 0;
-    /* Its width comes from the space available, not from the text, so it can shrink below the suffix's width. */
-    flex: 1;
-    contain: inline-size;
-    /* Room for the largest count, 10. Required so that the number doesn't get cut off when making the timeline narrower. */
-    min-width: 2ch;
-    block-size: 1lh;
     overflow: hidden;
-    /* Keeps the translation's spaces, including the one after the number, which would otherwise be dropped at the end
-       of the number's line. Also stops the number and the suffix wrapping within themselves. */
-    white-space: pre;
+    white-space: nowrap;
+    /* A translation too long for the bar is cut off with an ellipsis rather than pushing the buttons out. */
+    text-overflow: ellipsis;
+}
 
-    /* The translation comes wrapped in a span. Let its contents, the number and the suffix, be the flex items. */
-    & > span {
-        display: contents;
+/* When the bar is too narrow for "10 selected" and the buttons, as in the right panel, show just the number.
+   Everything in the translation except the number is in suffix spans, so this works whichever side of the
+   number they are. */
+@container (width < 21rem) {
+    .countText {
+        /* The suffix is hidden here, so this is the number's own width: it is never cut off. */
+        min-width: max-content;
+    }
+
+    .suffix {
+        display: none;
     }
 }
