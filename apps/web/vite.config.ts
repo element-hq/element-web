@@ -20,6 +20,7 @@ import {
     type Rolldown,
 } from "vite";
 import svgr from "vite-plugin-svgr";
+import svgoPlugin from "@svgr/plugin-svgo";
 import { createMpaPlugin, type Page } from "vite-plugin-virtual-mpa";
 import { analyzer } from "vite-bundle-analyzer";
 import { viteStaticCopy, type Target } from "vite-plugin-static-copy";
@@ -34,7 +35,7 @@ import postcssNested from "postcss-nested";
 import { replacePlugin } from "rolldown/plugins";
 
 import pkgJson from "./package.json" with { type: "json" };
-import { parseEmojiDataWithoutSkins } from "./emojiData.ts";
+import { parseEmojiDataWithoutSkins } from "./vite/emojiData.ts";
 import { sharedDefine, svgrOptions } from "./vite/shared.ts";
 import { i18n } from "./vite/i18n.ts";
 import sourcemaps from "rollup-plugin-sourcemaps2";
@@ -450,7 +451,7 @@ export default defineConfig(({ command, mode }) => {
             svgrOptions: {
                 ...svgrOptions,
                 // Only for the build: the tests' snapshots show the SVGs as they are
-                plugins: ["@svgr/plugin-svgo", "@svgr/plugin-jsx"],
+                plugins: [svgoPlugin, "@svgr/plugin-jsx"],
                 svgoConfig: {
                     plugins: [
                         {
