@@ -31,7 +31,7 @@ Please see LICENSE files in the repository root for full details.
             left: 50%;
             transform: translateX(-50%);
             font-size: $font-12px;
-            line-height: $font-15px;
+            line-height: var(--cpd-font-line-height-tight);
             color: $secondary-content;
 
             kbd {
@@ -153,7 +153,7 @@ Please see LICENSE files in the repository root for full details.
             > .mx_SpotlightDialog_sectionHeader > h4 {
                 font-weight: var(--cpd-font-weight-semibold);
                 font-size: $font-12px;
-                line-height: $font-15px;
+                line-height: var(--cpd-font-line-height-tight);
                 color: $secondary-content;
                 margin: 0;
             }
@@ -202,7 +202,7 @@ Please see LICENSE files in the repository root for full details.
                 padding: var(--cpd-space-1x);
                 color: $primary-content;
                 font-size: $font-12px;
-                line-height: $font-15px;
+                line-height: var(--cpd-font-line-height-tight);
                 display: inline-block;
                 width: 58px;
                 height: 58px;
@@ -416,7 +416,7 @@ Please see LICENSE files in the repository root for full details.
             /* See .mx_SpotlightDialog_result_publicRoomAlias: 12px text needs 4.5:1 at rest too. */
             color: $secondary-content;
             font-size: $font-12px;
-            line-height: $font-15px;
+            line-height: var(--cpd-font-line-height-tight);
             min-width: 0;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -425,7 +425,7 @@ Please see LICENSE files in the repository root for full details.
         .mx_SpotlightDialog_recentSearches > h4 > .mx_AccessibleButton_kind_link {
             float: right;
             font-size: $font-12px;
-            line-height: $font-15px;
+            line-height: var(--cpd-font-line-height-tight);
             color: $secondary-content;
         }
 
@@ -435,7 +435,7 @@ Please see LICENSE files in the repository root for full details.
             font-family: inherit;
             font-weight: inherit;
             font-size: $font-12px;
-            line-height: $font-15px;
+            line-height: var(--cpd-font-line-height-tight);
             color: $tertiary-content;
             border-radius: 6px;
             background-color: $quinary-content;
