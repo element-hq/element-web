@@ -26,6 +26,7 @@ import path from "node:path";
 import { _t } from "./language-helper.js";
 import { saveImageToFile } from "./save-image.js";
 import { getConfig } from "./config.js";
+import { isPipWindowRequest, PIP_WINDOW_OPTIONS, setupPipWindow } from "./pip-window.js";
 
 const MAILTO_PREFIX = "mailto:";
 
@@ -286,8 +287,24 @@ ipcMain.on("userDownloadAction", async function (ev: IpcMainEvent, { id, open = 
 
 export default (webContents: WebContents): void => {
     webContents.setWindowOpenHandler((details) => {
+        // The one window Element Web may open in the app: the Picture-in-Picture window for a call
+        if (isPipWindowRequest(details)) {
+            return { action: "allow", overrideBrowserWindowOptions: PIP_WINDOW_OPTIONS };
+        }
         safeOpenURL(details.url);
         return { action: "deny" };
+    });
+
+    webContents.on("did-create-window", (pipWindow, details) => {
+        if (!isPipWindowRequest(details)) return;
+        // Links in the call open in the system browser, as they do from the main window: the window must
+        // never open or load anything else itself.
+        pipWindow.webContents.setWindowOpenHandler(({ url }) => {
+            safeOpenURL(url);
+            return { action: "deny" };
+        });
+        pipWindow.webContents.on("will-navigate", onWindowOrNavigate);
+        setupPipWindow(pipWindow, webContents);
     });
 
     webContents.on("will-navigate", (ev: Event, target: string): void => {

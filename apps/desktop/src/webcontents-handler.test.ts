@@ -122,6 +122,68 @@ function completeDownload(wc: MockWebContents, savePath: string): number {
     return (completed![1] as { id: number }).id;
 }
 
+describe("opening windows", () => {
+    let wc: MockWebContents;
+    let openHandler: (details: { url: string; frameName: string }) => unknown;
+
+    beforeEach(() => {
+        vi.clearAllMocks();
+        wc = makeWebContents();
+        registerWebContentsHandlers(wc as unknown as WebContents);
+        openHandler = wc.setWindowOpenHandler.mock.calls[0][0];
+    });
+
+    it("opens links in the system browser instead of a window", () => {
+        expect(openHandler({ url: "https://example.org/", frameName: "" })).toEqual({ action: "deny" });
+        expect(shell.openExternal).toHaveBeenCalledWith("https://example.org/");
+    });
+
+    it("allows the Picture-in-Picture window", () => {
+        expect(openHandler({ url: "about:blank", frameName: "element-call-pip" })).toEqual({
+            action: "allow",
+            overrideBrowserWindowOptions: expect.objectContaining({ alwaysOnTop: true }),
+        });
+        expect(shell.openExternal).not.toHaveBeenCalled();
+    });
+
+    it.each([
+        { url: "about:blank", frameName: "" },
+        { url: "about:blank", frameName: "other" },
+        { url: "https://example.org/", frameName: "element-call-pip" },
+    ])("denies $url named '$frameName'", (details) => {
+        expect(openHandler(details)).toEqual({ action: "deny" });
+    });
+
+    it("keeps the Picture-in-Picture window from opening or loading anything itself", () => {
+        const pipContents = makeWebContents();
+        const pipWindow = {
+            webContents: pipContents,
+            setAlwaysOnTop: vi.fn(),
+            removeMenu: vi.fn(),
+            once: vi.fn(),
+        };
+        wc.handlers["did-create-window"](pipWindow, { url: "about:blank", frameName: "element-call-pip" });
+
+        const pipOpenHandler = pipContents.setWindowOpenHandler.mock.calls[0][0];
+        expect(pipOpenHandler({ url: "https://example.org/" })).toEqual({ action: "deny" });
+        expect(shell.openExternal).toHaveBeenCalledWith("https://example.org/");
+
+        const event = { preventDefault: vi.fn() };
+        pipContents.handlers["will-navigate"](event, "https://example.com/");
+        expect(event.preventDefault).toHaveBeenCalled();
+        expect(shell.openExternal).toHaveBeenCalledWith("https://example.com/");
+        // ...and it is set up as a Picture-in-Picture window
+        expect(pipWindow.setAlwaysOnTop).toHaveBeenCalledWith(true, "floating");
+    });
+
+    it("leaves any other created window alone", () => {
+        const other = { webContents: makeWebContents(), setAlwaysOnTop: vi.fn() };
+        wc.handlers["did-create-window"](other, { url: "https://example.org/", frameName: "" });
+        expect(other.webContents.setWindowOpenHandler).not.toHaveBeenCalled();
+        expect(other.setAlwaysOnTop).not.toHaveBeenCalled();
+    });
+});
+
 describe("userDownloadAction handler", () => {
     let wc: MockWebContents;
 

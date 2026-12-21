@@ -151,6 +151,29 @@ describe("ElectronPlatform", () => {
         expect(WidgetMediaPermissions.promptForWidgetMediaPermissions).toHaveBeenCalledWith(request);
     });
 
+    describe("Picture-in-Picture window", () => {
+        afterEach(() => {
+            vi.mocked(window.open).mockRestore();
+        });
+
+        it("opens an empty window with the name Element Desktop allows", async () => {
+            const pipWindow = {} as Window;
+            vi.spyOn(window, "open").mockReturnValue(pipWindow);
+            const plat = tearDownAfterTest(new ElectronPlatform());
+
+            expect(plat.supportsPipWindow()).toBe(true);
+            await expect(plat.requestPipWindow({ width: 640, height: 360 })).resolves.toBe(pipWindow);
+            expect(window.open).toHaveBeenCalledWith("about:blank", "element-call-pip", "width=640,height=360");
+        });
+
+        it("fails when Element Desktop does not open the window", async () => {
+            vi.spyOn(window, "open").mockReturnValue(null);
+            const plat = tearDownAfterTest(new ElectronPlatform());
+
+            await expect(plat.requestPipWindow({ width: 640, height: 360 })).rejects.toThrow();
+        });
+    });
+
     it("manages saved widget media permissions over IPC", async () => {
         const plat = tearDownAfterTest(new ElectronPlatform());
         const origin = "https://widget.example.org";
