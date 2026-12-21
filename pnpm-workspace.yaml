@@ -139,12 +139,16 @@ peerDependencyRules:
         # vitepress 1's @vitejs/plugin-vue 5 only declares vite 5 & 6, we override vitepress's vite to 8
         vite: "8"
         # vitepress-plugin-mermaid declares mermaid 10 & 11
-        mermaid: "12"
+        mermaid: "13"
         # Only loaded by typescript-estree's opt-in experimental tsgo backend, which needs TS 7.1 and we don't enable
         "@typescript-eslint/typescript-estree>@typescript/native": "7"
 
 allowedDeprecatedVersions:
     react-beautiful-dnd: "13"
+
+ignoredOptionalDependencies:
+    # vitepress-plugin-mermaid lists the mermaid 9 mindmap package, which it never loads; mindmaps are built into mermaid
+    - "@mermaid-js/mermaid-mindmap"
 
 overrides:
     "@types/react": "catalog:"
