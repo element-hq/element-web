@@ -19,6 +19,25 @@ Please see LICENSE files in the repository root for full details.
     box-shadow: 0 0 var(--cpd-space-2x) rgba(0, 0, 0, 0.1);
 }
 
+/* The view is the content of a window: the window has the size, the border and the shadow */
+.container.window {
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+/* A window without a title bar is dragged by the header, except where the header is clicked */
+.window .header {
+    app-region: drag;
+}
+
+.window .header button {
+    app-region: no-drag;
+}
+
 .header {
     top: 0;
     gap: var(--cpd-space-2x);

@@ -8,6 +8,7 @@ Please see LICENSE files in the repository root for full details.
 import React, { type FC } from "react";
 import { ChevronLeftIcon } from "@vector-im/compound-design-tokens/assets/web/icons";
 import { IconButton } from "@vector-im/compound-web";
+import classNames from "classnames";
 
 import styles from "./WidgetPipView.module.css";
 import { useViewModel, type ViewModel } from "../../core/viewmodel";
@@ -71,13 +72,20 @@ export interface WidgetPipViewProps {
     // In the future the avatar component can/should also become a shared component.
     // It would then be accessible in the shared component package and we could remove this prop.
     RoomAvatar: React.FC<{ className?: string; size: string }>;
+    /**
+     * How the view is laid out:
+     *  - `floating` (default): a card of a fixed size, floating over the app.
+     *  - `window`: the whole content of a window without a title bar of its own. The view fills the window
+     *    and its header is what the window is dragged by.
+     */
+    variant?: "floating" | "window";
 }
 
 /**
  * A picture-in-picture view for a widget. Additional controls are shown if the
  * widget represents a call.
  */
-export const WidgetPipView: FC<WidgetPipViewProps> = ({ vm, RoomAvatar }) => {
+export const WidgetPipView: FC<WidgetPipViewProps> = ({ vm, RoomAvatar, variant = "floating" }) => {
     const snapshot = useViewModel(vm);
     const { translate: _t } = useI18n();
     return (
@@ -86,7 +94,11 @@ export const WidgetPipView: FC<WidgetPipViewProps> = ({ vm, RoomAvatar }) => {
         // if the user interacts with a mouse. Hence there is no use in providing an accessible alternative.
         // In the future we might consider introducing alternative shortcuts for moving the PiP around
         // with the keyboard.
-        <div data-testid="widget-pip-container" className={styles.container} onMouseDown={vm.onStartMoving}>
+        <div
+            data-testid="widget-pip-container"
+            className={classNames(styles.container, { [styles.window]: variant === "window" })}
+            onMouseDown={vm.onStartMoving}
+        >
             <div className={styles.header}>
                 <IconButton
                     size="28px"
