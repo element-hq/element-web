@@ -897,6 +897,10 @@ export default class MessagePanel extends React.Component<IProps, IState> {
 
     private resizeObserver = new ResizeObserver(this.onHeightChanged);
 
+    private scrollIntoView = (node: HTMLElement): void => {
+        this.scrollPanel.current?.scrollIntoView(node);
+    };
+
     private onTypingShown = (): void => {
         const scrollPanel = this.scrollPanel.current;
         // this will make the timeline grow, so checkScroll
@@ -992,7 +996,7 @@ export default class MessagePanel extends React.Component<IProps, IState> {
 
         return (
             <ErrorBoundary>
-                <MultiSelectKeyboardNavigation events={this.props.events}>
+                <MultiSelectKeyboardNavigation events={this.props.events} scrollIntoView={this.scrollIntoView}>
                     {(extraAttributes) => (
                         <ScrollPanel
                             ref={this.scrollPanel}

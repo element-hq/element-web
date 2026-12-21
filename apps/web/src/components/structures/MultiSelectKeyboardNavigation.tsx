@@ -32,6 +32,11 @@ interface MultiSelectKeyboardNavigationProps {
     /** The events the timeline shows, to find the event of a focused message. */
     events: MatrixEvent[];
     /**
+     * Scrolls the timeline to bring a message into view. Called when a key moves focus to another message, since the
+     * timeline has to save the new scroll position itself.
+     */
+    scrollIntoView: (node: HTMLElement) => void;
+    /**
      * Renders the timeline's list of messages with the necessary accessibility attributes.
      */
     children: (extraAttributes: HTMLAttributes<HTMLOListElement> | undefined) => ReactNode;
@@ -54,7 +59,6 @@ function extendSelection(instance: MultiSelect, state: IState, events: MatrixEve
         if (instance.select(event)) {
             // The message's focus handler makes it the roving group's active node.
             node.focus();
-            node.scrollIntoView({ block: "nearest" });
         }
         return;
     }
@@ -121,7 +125,11 @@ function handleSelectionKey(ev: KeyboardEvent, instance: MultiSelect, state: ISt
  * The messages join the roving group themselves (see `EventTileView`) while the timeline is selecting. Outside
  * selection mode this does nothing, and the timeline keeps its usual keyboard behaviour.
  */
-export function MultiSelectKeyboardNavigation({ events, children }: MultiSelectKeyboardNavigationProps): JSX.Element {
+export function MultiSelectKeyboardNavigation({
+    events,
+    scrollIntoView,
+    children,
+}: MultiSelectKeyboardNavigationProps): JSX.Element {
     const instance = useMultiSelectContext()?.instance ?? null;
 
     const onKeyDown = useCallback(
@@ -137,9 +145,9 @@ export function MultiSelectKeyboardNavigation({ events, children }: MultiSelectK
     );
 
     return (
-        <RovingTabIndexProvider handleUpDown={!!instance} scrollIntoView={{ block: "nearest" }} onKeyDown={onKeyDown}>
+        <RovingTabIndexProvider handleUpDown={!!instance} onKeyDown={onKeyDown}>
             {({ onKeyDownHandler }) => (
-                <ListWrapper instance={instance} onKeyDown={onKeyDownHandler}>
+                <ListWrapper instance={instance} onKeyDown={onKeyDownHandler} scrollIntoView={scrollIntoView}>
                     {children}
                 </ListWrapper>
             )}
@@ -154,6 +162,8 @@ interface SelectingListProps {
     /** The roving group's keyboard handler. */
     onKeyDown: (ev: KeyboardEvent) => void;
     /** As for {@link MultiSelectKeyboardNavigation}. */
+    scrollIntoView: MultiSelectKeyboardNavigationProps["scrollIntoView"];
+    /** As for {@link MultiSelectKeyboardNavigation}. */
     children: MultiSelectKeyboardNavigationProps["children"];
 }
 
@@ -161,9 +171,22 @@ interface SelectingListProps {
  * Gives the list its attributes while selecting, and brings focus that enters the list to the message that last had
  * it.
  */
-function ListWrapper({ instance, onKeyDown, children }: SelectingListProps): JSX.Element {
+function ListWrapper({ instance, onKeyDown, scrollIntoView, children }: SelectingListProps): JSX.Element {
     const { state } = useContext(RovingTabIndexContext);
     useFocusInitialEventOnSelectionStart(instance);
+
+    // Wrap the onKeyDown from the context provider so that we can call the scrollIntoView function.
+    const onKeyDownAndScroll = useCallback(
+        (ev: KeyboardEvent): void => {
+            const focusedBefore = document.activeElement;
+            onKeyDown(ev);
+            const focused = document.activeElement;
+            if (focused !== focusedBefore && focused instanceof HTMLElement && instance?.isActive) {
+                scrollIntoView(focused);
+            }
+        },
+        [instance, onKeyDown, scrollIntoView],
+    );
 
     const onFocus = useCallback(
         (ev: FocusEvent<HTMLOListElement>): void => {
@@ -191,7 +214,7 @@ function ListWrapper({ instance, onKeyDown, children }: SelectingListProps): JSX
                           "aria-label": _t("timeline|multi_select|list_labels|forward"),
                           // Selecting changes every message's state; the list shouldn't announce that.
                           "aria-live": "off",
-                          onKeyDown,
+                          "onKeyDown": onKeyDownAndScroll,
                           onFocus,
                       }
                     : undefined,

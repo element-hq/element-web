@@ -21,6 +21,9 @@ import { MULTI_SELECT_EVENT_LIMIT, MultiSelect, MultiSelectAction, MultiSelectEv
 const roomId = "!room:example.org";
 const user = "@alice:example.org";
 
+/** Stands in for the timeline's scroll panel, which scrolls messages into view. */
+const scrollIntoView = vi.fn<(node: HTMLElement) => void>();
+
 /** A message tile that re-renders when its own selection state changes, as `EventTile` does. */
 function Tile({ event }: { event: MatrixEvent }): JSX.Element {
     const instance = useMultiSelectContext()?.instance ?? null;
@@ -56,7 +59,7 @@ function Timeline({ events, instance }: { events: MatrixEvent[]; instance: Multi
         <React.StrictMode>
             <MultiSelectContext.Provider value={{ instance, startSelection: vi.fn() }}>
                 <button>Before</button>
-                <MultiSelectKeyboardNavigation events={events}>
+                <MultiSelectKeyboardNavigation events={events} scrollIntoView={scrollIntoView}>
                     {(extraAttributes) => (
                         <ol data-testid="list" {...extraAttributes}>
                             <li>
@@ -90,8 +93,6 @@ describe("MultiSelectKeyboardNavigation", () => {
                 return this.parentNode;
             },
         });
-        // happy-dom doesn't implement it.
-        HTMLElement.prototype.scrollIntoView = vi.fn();
     });
     afterAll(() => {
         if (offsetParent) Object.defineProperty(HTMLElement.prototype, "offsetParent", offsetParent);
@@ -136,6 +137,7 @@ describe("MultiSelectKeyboardNavigation", () => {
 
     beforeEach(() => {
         events = [message(0), message(1), sticker(), message(3)];
+        scrollIntoView.mockClear();
     });
 
     describe("while not selecting", () => {
@@ -182,6 +184,8 @@ describe("MultiSelectKeyboardNavigation", () => {
             expect(tile(events[1])).toHaveFocus();
             expect(tile(events[1])).toHaveAttribute("tabindex", "0");
             expect(tile(events[0])).toHaveAttribute("tabindex", "-1");
+            // The message is already on screen, as its Forward button was just used.
+            expect(scrollIntoView).not.toHaveBeenCalled();
         });
 
         it("moves focus that enters the list to the message the selection started from", () => {
@@ -233,6 +237,26 @@ describe("MultiSelectKeyboardNavigation", () => {
             fireEvent.keyDown(tile(events[2]), { key: "ArrowUp" });
             fireEvent.keyDown(tile(events[1]), { key: "ArrowUp" });
             expect(tile(events[0])).toHaveFocus();
+        });
+
+        it("scrolls the timeline to the message that a key moves focus to", () => {
+            renderSelecting(events[1]);
+
+            fireEvent.keyDown(tile(events[1]), { key: "ArrowUp" });
+            expect(scrollIntoView).toHaveBeenLastCalledWith(tile(events[0]));
+
+            fireEvent.keyDown(tile(events[0]), { key: "ArrowDown", shiftKey: true });
+            expect(scrollIntoView).toHaveBeenLastCalledWith(tile(events[1]));
+            expect(scrollIntoView).toHaveBeenCalledTimes(2);
+        });
+
+        it("doesn't scroll the timeline when a key leaves focus where it is", () => {
+            renderSelecting(events[3]);
+
+            fireEvent.keyDown(tile(events[3]), { key: "ArrowDown", shiftKey: true });
+            fireEvent.keyDown(tile(events[3]), { key: " " });
+
+            expect(scrollIntoView).not.toHaveBeenCalled();
         });
 
         it("selects and deselects the focused message with Space", () => {
@@ -326,6 +350,7 @@ describe("MultiSelectKeyboardNavigation", () => {
             expect(instance.isActive).toBe(false);
             expect(tile(events[1])).toHaveFocus();
             expect(screen.queryByRole("listbox")).toBeNull();
+            expect(scrollIntoView).not.toHaveBeenCalled();
         });
 
         it("keeps focus where it is on Escape if the message the selection started from is gone", () => {
