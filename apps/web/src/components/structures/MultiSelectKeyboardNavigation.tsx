@@ -15,6 +15,7 @@ import React, {
     useContext,
     useEffect,
     useLayoutEffect,
+    useMemo,
     useRef,
 } from "react";
 import { type MatrixEvent } from "matrix-js-sdk/src/matrix";
@@ -201,56 +202,65 @@ function ListWrapper({ instance, onKeyDown, scrollIntoView, children }: Selectin
     useFocusInitialEventOnSelectionStart(instance);
     useRestoreFocusOnSelectionEnd(instance);
 
+    // Every time focus changes, RovingTabIndex changes its state and onKeyDown.
+    // These change would then lead to the extraAttributes passed to the children changing.
+    // This resulted in the MessagePanel component re-computing the tiles (i.e a call to getEventTiles()).
+    // We avoid this by storing the RovingTabIndex state nad onKeyDown in a ref which is updated by a
+    // useLayoutEffect. This ensures that extraAttributes don't change on every focus change.
+    const latest = useRef({ state, onKeyDown });
+    useLayoutEffect(() => {
+        latest.current = { state, onKeyDown };
+    });
+
     // Wrap the onKeyDown from the context provider so that we can call the scrollIntoView function.
     const onKeyDownAndScroll = useCallback(
         (ev: KeyboardEvent<HTMLOListElement>): void => {
             // A popup opened from the list, such as the "Jump to date" menu, keeps its own keys.
             if (isFromOutsideList(ev)) return;
             const focusedBefore = document.activeElement;
-            onKeyDown(ev);
+            latest.current.onKeyDown(ev);
             const focused = document.activeElement;
             if (focused !== focusedBefore && focused instanceof HTMLElement && instance?.isActive) {
                 scrollIntoView(focused);
             }
         },
-        [instance, onKeyDown, scrollIntoView],
+        [instance, scrollIntoView],
     );
 
-    const onFocus = useCallback(
-        (ev: FocusEvent<HTMLOListElement>): void => {
-            // Focus moving within a popup opened from the list stays there.
-            if (isFromOutsideList(ev)) return;
-            // Only focus moved by the keyboard is redirected: a click focuses what was clicked.
-            if (whatInput.ask() !== "keyboard") return;
-            // Focus moving within the list stays where it goes, so the other buttons in the list can be reached.
-            if (ev.relatedTarget instanceof Node && ev.currentTarget.contains(ev.relatedTarget)) return;
-            const target = ev.target as HTMLElement;
-            // A message focused directly becomes the Tab stop itself.
-            if (state.nodes.includes(target)) return;
-            // Tab from outside reached another stop in the list first, such as the button of a summary above the
-            // message. The messages are one stop, so focus goes to the message that last had it.
-            state.activeNode?.focus();
-        },
-        [state],
+    const onFocus = useCallback((ev: FocusEvent<HTMLOListElement>): void => {
+        // Focus moving within a popup opened from the list stays there.
+        if (isFromOutsideList(ev)) return;
+        // Only focus moved by the keyboard is redirected: a click focuses what was clicked.
+        if (whatInput.ask() !== "keyboard") return;
+        // Focus moving within the list stays where it goes, so the other buttons in the list can be reached.
+        if (ev.relatedTarget instanceof Node && ev.currentTarget.contains(ev.relatedTarget)) return;
+        const target = ev.target as HTMLElement;
+        const { state } = latest.current;
+        // A message focused directly becomes the Tab stop itself.
+        if (state.nodes.includes(target)) return;
+        // Tab from outside reached another stop in the list first, such as the button of a summary above the
+        // message. The messages are one stop, so focus goes to the message that last had it.
+        state.activeNode?.focus();
+    }, []);
+
+    const extraAttributes = useMemo<HTMLAttributes<HTMLOListElement> | undefined>(
+        () =>
+            instance
+                ? {
+                      "role": "listbox",
+                      "aria-multiselectable": true,
+                      "aria-label": _t("timeline|multi_select|list_labels|forward"),
+                      // Selecting changes every message's state; the list shouldn't announce that.
+                      "aria-live": "off",
+                      "onKeyDown": onKeyDownAndScroll,
+                      onFocus,
+                  }
+                : undefined,
+        [instance, onKeyDownAndScroll, onFocus],
     );
 
-    return (
-        <>
-            {children(
-                instance
-                    ? {
-                          "role": "listbox",
-                          "aria-multiselectable": true,
-                          "aria-label": _t("timeline|multi_select|list_labels|forward"),
-                          // Selecting changes every message's state; the list shouldn't announce that.
-                          "aria-live": "off",
-                          "onKeyDown": onKeyDownAndScroll,
-                          onFocus,
-                      }
-                    : undefined,
-            )}
-        </>
-    );
+    // Avoid rebuilding the timeline when only the focus changed.
+    return useMemo(() => <>{children(extraAttributes)}</>, [children, extraAttributes]);
 }
 
 /**

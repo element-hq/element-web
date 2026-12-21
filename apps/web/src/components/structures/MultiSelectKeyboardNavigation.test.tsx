@@ -24,6 +24,8 @@ const user = "@alice:example.org";
 
 /** Stands in for the timeline's scroll panel, which scrolls messages into view. */
 const scrollIntoView = vi.fn<(node: HTMLElement) => void>();
+/** Called each time the list is rendered, which in the app rebuilds every message in the timeline. */
+const onRenderList = vi.fn();
 
 /** A message tile that re-renders when its own selection state changes, as `EventTile` does. */
 function Tile({ event }: { event: MatrixEvent }): JSX.Element {
@@ -70,28 +72,31 @@ function Timeline({
             <MultiSelectContext.Provider value={{ instance, startSelection: vi.fn() }}>
                 <button>Before</button>
                 <MultiSelectKeyboardNavigation events={events} scrollIntoView={scrollIntoView}>
-                    {(extraAttributes) => (
-                        <ol data-testid="list" {...extraAttributes}>
-                            <li>
-                                <button>Jump to date</button>
-                                {popup &&
-                                    createPortal(
-                                        <div role="menu">
-                                            <button role="menuitem">Today</button>
-                                            <button role="menuitem">Last week</button>
-                                            <input aria-label="Date" />
-                                        </div>,
-                                        document.body,
-                                    )}
-                            </li>
-                            {events.map((event) => (
-                                <Tile key={event.getId()} event={event} />
-                            ))}
-                            <li>
-                                <button>Expand</button>
-                            </li>
-                        </ol>
-                    )}
+                    {(extraAttributes) => {
+                        onRenderList();
+                        return (
+                            <ol data-testid="list" {...extraAttributes}>
+                                <li>
+                                    <button>Jump to date</button>
+                                    {popup &&
+                                        createPortal(
+                                            <div role="menu">
+                                                <button role="menuitem">Today</button>
+                                                <button role="menuitem">Last week</button>
+                                                <input aria-label="Date" />
+                                            </div>,
+                                            document.body,
+                                        )}
+                                </li>
+                                {events.map((event) => (
+                                    <Tile key={event.getId()} event={event} />
+                                ))}
+                                <li>
+                                    <button>Expand</button>
+                                </li>
+                            </ol>
+                        );
+                    }}
                 </MultiSelectKeyboardNavigation>
                 {/* As the selection bar's, removed when the selection ends. */}
                 {instance && <button>Cancel</button>}
@@ -159,6 +164,7 @@ describe("MultiSelectKeyboardNavigation", () => {
     beforeEach(() => {
         events = [message(0), message(1), sticker(), message(3)];
         scrollIntoView.mockClear();
+        onRenderList.mockClear();
     });
 
     describe("while not selecting", () => {
@@ -281,6 +287,20 @@ describe("MultiSelectKeyboardNavigation", () => {
             fireEvent.keyDown(tile(events[2]), { key: "ArrowUp" });
             fireEvent.keyDown(tile(events[1]), { key: "ArrowUp" });
             expect(tile(events[0])).toHaveFocus();
+        });
+
+        it("doesn't render the list again when focus moves between messages", () => {
+            renderSelecting(events[1]);
+            onRenderList.mockClear();
+
+            fireEvent.keyDown(tile(events[1]), { key: "ArrowDown" });
+            fireEvent.keyDown(tile(events[2]), { key: "ArrowDown", shiftKey: true });
+
+            expect(tile(events[3])).toHaveFocus();
+            // The messages still update their own Tab stop.
+            expect(tile(events[3])).toHaveAttribute("tabindex", "0");
+            expect(tile(events[1])).toHaveAttribute("tabindex", "-1");
+            expect(onRenderList).not.toHaveBeenCalled();
         });
 
         it("scrolls the timeline to the message that a key moves focus to", () => {
