@@ -74,7 +74,7 @@ Please see LICENSE files in the repository root for full details.
      * and because we can to use `Twemoji` to display emoji rather than using
      * system ones
      */
-    --cpd-font-family-sans: $font-family;
+    --cpd-font-family-sans: var(--mx-font-family);
 }
 
 @media (prefers-reduced-motion) {
@@ -111,8 +111,8 @@ body {
         "liga" 1,
         "calt" 1 !important;
 
-    background-color: $background;
-    color: $primary-content;
+    background-color: var(--mx-background);
+    color: var(--mx-primary-content);
     border: 0px;
     margin: 0px;
     /*
@@ -147,7 +147,7 @@ body {
 
 pre,
 code {
-    font-family: $monospace-font-family;
+    font-family: var(--mx-monospace-font-family);
     font-size: 100% !important;
 }
 
@@ -155,31 +155,31 @@ code {
 .warning,
 .text-error,
 .text-warning {
-    color: $alert;
+    color: var(--mx-alert);
 }
 
 .text-success {
-    color: $accent;
+    color: var(--mx-accent);
 }
 
 .text-muted {
-    color: $muted-fg-color;
+    color: var(--mx-muted-fg-color);
 }
 
 .text-primary {
-    color: $primary-content;
+    color: var(--mx-primary-content);
 }
 
 .text-secondary {
-    color: $secondary-content;
+    color: var(--mx-secondary-content);
 }
 
 .mx_Verified {
-    color: $e2e-verified-color;
+    color: var(--mx-e2e-verified-color);
 }
 
 .mx_Untrusted {
-    color: $e2e-warning-color;
+    color: var(--mx-e2e-warning-color);
 }
 
 b {
@@ -192,7 +192,7 @@ b {
 a:where(:not([data-kind]):not(.mx_MessageTimestamp)):hover,
 a:where(:not([data-kind]):not(.mx_MessageTimestamp)):link,
 a:where(:not([data-kind]):not(.mx_MessageTimestamp)):visited {
-    color: $accent-alt;
+    color: var(--mx-accent-alt);
 }
 
 :not(.mx_no_textinput):not(.mx_textinput):not(.mx_Field) > input[type="text"],
@@ -226,12 +226,12 @@ textarea::placeholder {
 input[type="text"],
 textarea {
     background-color: transparent;
-    color: $primary-content;
+    color: var(--mx-primary-content);
 }
 
 /* Required by Firefox */
 textarea {
-    color: $primary-content;
+    color: var(--mx-primary-content);
 }
 
 input[type="text"]:focus,
@@ -263,7 +263,7 @@ summary {
     .mx_textinput > input[type="search"] {
         border: none;
         flex: 1;
-        color: $primary-content;
+        color: var(--mx-primary-content);
     }
 
     :not(.mx_textinput):not(.mx_Field):not(.mx_no_textinput) > input[type="text"],
@@ -272,9 +272,9 @@ summary {
         display: block;
         box-sizing: border-box;
         background-color: transparent;
-        color: $input-darker-fg-color;
+        color: var(--mx-input-darker-fg-color);
         border-radius: 4px;
-        border: 1px solid $secondary-hairline-color;
+        border: 1px solid var(--mx-secondary-hairline-color);
         /* these things should probably not be defined globally */
         margin: 9px;
     }
@@ -287,7 +287,7 @@ summary {
     :not(.mx_textinput):not(.mx_Field):not(.mx_no_textinput) > input[type="text"]::placeholder,
     :not(.mx_textinput):not(.mx_Field):not(.mx_no_textinput) > input[type="search"]::placeholder,
     .mx_textinput input::placeholder {
-        color: $input-placeholder;
+        color: var(--mx-input-placeholder);
     }
 }
 
@@ -301,11 +301,11 @@ summary {
 /* colourscheme is by inspecting the stylesheet DOM. */
 /* They are not used for layout!! */
 #mx_theme_accentColor {
-    color: $accent;
+    color: var(--mx-accent);
 }
 
 #mx_theme_secondaryAccentColor {
-    color: $secondary-accent-color;
+    color: var(--mx-secondary-accent-color);
 }
 
 .mx_Dialog_wrapper {
@@ -339,9 +339,9 @@ summary {
 }
 
 .mx_Dialog {
-    background-color: $background;
-    color: $light-fg-color;
-    font-size: $font-15px;
+    background-color: var(--mx-background);
+    color: var(--mx-light-fg-color);
+    font-size: var(--mx-font-15px);
     position: relative;
     padding: var(--cpd-space-8x) var(--cpd-space-10x);
     box-sizing: border-box;
@@ -375,8 +375,8 @@ summary {
 
         pre,
         code {
-            font-family: $monospace-font-family !important;
-            background-color: $codeblock-background-color;
+            font-family: var(--mx-monospace-font-family) !important;
+            background-color: var(--mx-codeblock-background-color);
         }
 
         /* this selector wrongly applies to code blocks too but we will unset it in the next one */
@@ -422,14 +422,14 @@ summary {
         }
 
         a {
-            color: $accent-alt;
+            color: var(--mx-accent-alt);
         }
 
         blockquote {
-            border-inline-start: 2px solid $blockquote-bar-color;
+            border-inline-start: 2px solid var(--mx-blockquote-bar-color);
             /* github-markdown-css draws its bar on the left, which is the end side in right-to-left text */
             border-inline-end: none;
-            color: $secondary-content;
+            color: var(--mx-secondary-content);
             border-radius: 2px;
             padding: 0 10px;
         }
@@ -447,7 +447,7 @@ summary {
     left: 0;
     width: 100%;
     height: 100%;
-    background-color: $dialog-backdrop-color;
+    background-color: var(--mx-dialog-backdrop-color);
     z-index: var(--dialog-zIndex-standard-background);
 
     &.mx_Dialog_staticBackground {
@@ -461,8 +461,8 @@ summary {
     }
 
     .mx_Dialog_lightbox & {
-        opacity: $lightbox-background-bg-opacity;
-        background-color: $lightbox-background-bg-color;
+        opacity: var(--mx-lightbox-background-bg-opacity);
+        background-color: var(--mx-lightbox-background-bg-color);
         animation-name: mx_Dialog_lightbox_background_keyframes;
         animation-duration: 300ms;
     }
@@ -478,14 +478,14 @@ summary {
 }
 
 .mx_Dialog_title {
-    color: $dialog-title-fg-color;
+    color: var(--mx-dialog-title-fg-color);
     display: inline-block;
     width: 100%;
     box-sizing: border-box;
     letter-spacing: var(--cpd-font-letter-spacing-heading-lg);
 
     &.danger {
-        color: $alert;
+        color: var(--mx-alert);
     }
 }
 
@@ -529,7 +529,7 @@ summary {
 .mx_Dialog_content {
     margin: 24px 0 68px;
     font: var(--cpd-font-body-md-regular);
-    color: $primary-content;
+    color: var(--mx-primary-content);
     word-wrap: break-word;
 }
 
@@ -566,7 +566,7 @@ summary {
     border: 0px;
     border-radius: 24px;
     font: var(--cpd-font-body-md-regular);
-    color: $button-fg-color;
+    color: var(--mx-button-fg-color);
     background-color: var(--cpd-color-bg-action-primary-rest);
     width: auto;
     padding: 7px;
@@ -608,7 +608,7 @@ summary {
 
 .mx_Dialog button.mx_LegacyDialogButton:focus,
 .mx_Dialog input.mx_LegacyDialogButton[type="submit"]:focus {
-    filter: brightness($focus-brightness);
+    filter: brightness(var(--mx-focus-brightness));
 }
 
 /* Default (non-cancel) buttons inside a DialogButtons footer get filled in as the primary action,
@@ -646,8 +646,8 @@ summary {
 
 .mx_Dialog button.mx_LegacyDialogButton:disabled,
 .mx_Dialog input.mx_LegacyDialogButton[type="submit"]:disabled {
-    background-color: $light-fg-color;
-    border: solid 1px $light-fg-color;
+    background-color: var(--mx-light-fg-color);
+    border: solid 1px var(--mx-light-fg-color);
     opacity: 0.7;
 }
 
@@ -687,12 +687,12 @@ summary {
 }
 
 .mx_TextInputDialog_input {
-    font-size: $font-15px;
+    font-size: var(--mx-font-15px);
     border-radius: 3px;
-    border: 1px solid $input-border-color;
+    border: 1px solid var(--mx-input-border-color);
     padding: 9px;
-    color: $primary-content;
-    background-color: $background;
+    color: var(--mx-primary-content);
+    background-color: var(--mx-background);
 }
 
 .mx_button_row {
@@ -777,8 +777,8 @@ summary {
 @define-mixin LegacyCallButton {
     box-sizing: border-box;
     font-weight: var(--cpd-font-weight-semibold);
-    height: $font-24px;
-    line-height: $font-24px;
+    height: var(--mx-font-24px);
+    line-height: var(--mx-font-24px);
     margin-right: 0;
 
     display: flex;
@@ -788,14 +788,14 @@ summary {
         width: 16px;
         height: 16px;
         display: inline-block;
-        color: $button-fg-color;
+        color: var(--mx-button-fg-color);
         margin-right: 8px;
         vertical-align: middle;
     }
 }
 
 @define-mixin ThreadRepliesAmount {
-    color: $secondary-content;
+    color: var(--mx-secondary-content);
     font-weight: var(--cpd-font-weight-semibold);
     white-space: nowrap;
     position: relative;
@@ -807,7 +807,7 @@ summary {
     height: 18px;
     width: 18px;
     flex-shrink: 0;
-    color: $icon-button-color;
+    color: var(--mx-icon-button-color);
 }
 
 @define-mixin composerButtonHighLight {
@@ -821,7 +821,7 @@ summary {
     border-radius: $border-radius;
 
     svg {
-        color: $icon-button-color;
+        color: var(--mx-icon-button-color);
     }
 
     &:hover {

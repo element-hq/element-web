@@ -31,7 +31,7 @@ Please see LICENSE files in the repository root for full details.
         min-width: 86px;
         margin-inline-start: 10px;
         height: 41px;
-        line-height: $font-25px;
+        line-height: var(--mx-font-25px);
         align-self: center;
     }
 }
@@ -50,7 +50,7 @@ Please see LICENSE files in the repository root for full details.
     font: var(--cpd-font-body-md-regular);
 
     > span {
-        color: $primary-content;
+        color: var(--mx-primary-content);
         font-weight: var(--cpd-font-weight-semibold);
     }
 
@@ -60,12 +60,12 @@ Please see LICENSE files in the repository root for full details.
 }
 
 .mx_InviteDialog_footer {
-    border-top: 1px solid $input-border-color;
+    border-top: 1px solid var(--mx-input-border-color);
 
     > h3 {
         margin: var(--cpd-space-3x) 0;
-        font-size: $font-12px;
-        color: $muted-fg-color;
+        font-size: var(--mx-font-12px);
+        color: var(--mx-muted-fg-color);
         font-weight: bold;
         text-transform: uppercase;
     }
@@ -181,10 +181,10 @@ Please see LICENSE files in the repository root for full details.
         border-inline: 0;
         border-radius: 0;
         margin-top: 0;
-        border-color: $quaternary-content;
+        border-color: var(--mx-quaternary-content);
 
         &:focus-within {
-            border-color: $accent;
+            border-color: var(--mx-accent);
         }
 
         input {
@@ -213,7 +213,7 @@ Please see LICENSE files in the repository root for full details.
      */
     padding-inline: var(--cpd-space-6x);
     margin-inline: calc(-1 * var(--cpd-space-6x));
-    border-top: 1px solid $quinary-content;
+    border-top: 1px solid var(--mx-quinary-content);
 
     display: flex;
     flex-direction: row;
@@ -273,14 +273,14 @@ Please see LICENSE files in the repository root for full details.
         }
 
         .mx_InviteDialog_tile_nameStack_name {
-            font-size: $font-15px;
+            font-size: var(--mx-font-15px);
             font-weight: var(--cpd-font-weight-semibold);
-            color: $primary-content;
+            color: var(--mx-primary-content);
         }
 
         .mx_InviteDialog_tile_nameStack_userId {
-            font-size: $font-12px;
-            color: $muted-fg-color;
+            font-size: var(--mx-font-12px);
+            color: var(--mx-muted-fg-color);
         }
     }
 }
@@ -324,6 +324,6 @@ Please see LICENSE files in the repository root for full details.
 }
 
 .mx_InviteDialog_oneThreepid {
-    font-size: $font-12px;
+    font-size: var(--mx-font-12px);
     margin: var(--cpd-space-2x) 0;
 }

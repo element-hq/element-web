@@ -14,9 +14,9 @@ Please see LICENSE files in the repository root for full details.
     }
 
     .mx_GenericEventListSummary_spacer {
-        border-bottom: 1px solid $primary-hairline-color;
+        border-bottom: 1px solid var(--mx-primary-hairline-color);
         margin-left: 63px;
-        line-height: $font-30px; /* TODO: Use a variable */
+        line-height: var(--mx-font-30px); /* TODO: Use a variable */
 
         .mx_IRCLayout & {
             line-height: var(--line-height);
@@ -90,7 +90,7 @@ Please see LICENSE files in the repository root for full details.
     }
 
     .mx_MatrixChat_useCompactLayout & {
-        font-size: $font-13px;
+        font-size: var(--mx-font-13px);
         margin-top: var(--cpd-space-1x);
 
         .mx_EventTile_line {
@@ -109,7 +109,7 @@ Please see LICENSE files in the repository root for full details.
     /* Make all state events one order smaller than the other events */
     .mx_EventTile {
         font: var(--cpd-font-body-sm-regular);
-        color: $secondary-content;
+        color: var(--mx-secondary-content);
     }
 }
 
@@ -121,7 +121,7 @@ Please see LICENSE files in the repository root for full details.
 .mx_TextualEvent.mx_GenericEventListSummary_summary {
     font: var(--cpd-font-body-sm-regular);
     display: inline;
-    color: $secondary-content;
+    color: var(--mx-secondary-content);
 }
 
 .mx_GenericEventListSummary_avatars {

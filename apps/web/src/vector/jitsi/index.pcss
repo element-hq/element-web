@@ -10,25 +10,28 @@ Please see LICENSE files in the repository root for full details.
 @import url("@vector-im/compound-design-tokens/assets/web/css/compound-design-tokens.css");
 
 @font-face {
-    font-family: "Nunito";
+    font-family: Nunito;
     font-style: normal;
     font-weight: 400;
     src: url("/res/fonts/Nunito/Nunito-Regular.ttf") format("truetype");
 }
 
-$dark-fg: #edf3ff;
-$dark-bg: #363c43;
-$light-fg: #2e2f32;
-$light-bg: #fff;
+:root,
+[class*="cpd-theme-"] {
+    --mx-dark-fg: #edf3ff;
+    --mx-dark-bg: #363c43;
+    --mx-light-fg: #2e2f32;
+    --mx-light-bg: #fff;
+}
 body {
     font-family: Nunito, Arial, Helvetica, sans-serif;
-    background-color: $dark-bg;
-    color: $dark-fg;
+    background-color: var(--mx-dark-bg);
+    color: var(--mx-dark-fg);
 }
 
 body.theme-light {
-    background-color: $light-bg;
-    color: $light-fg;
+    background-color: var(--mx-light-bg);
+    color: var(--mx-light-fg);
 }
 
 body,
@@ -70,7 +73,6 @@ html {
 
 #joinButton {
     /* Copy of Compound Button styles */
-    border: 1px solid var(--cpd-color-bg-action-primary-rest);
     color: var(--cpd-color-text-on-solid-primary);
     background-color: var(--cpd-color-bg-action-primary-rest);
     padding-block: var(--cpd-space-2x);
@@ -88,17 +90,17 @@ html {
 }
 
 .joinConferencePrompt svg {
-    $icon-size: 42px;
+    --mx-icon-size: 42px;
     /* to visually center the form */
-    margin: -$icon-size auto 0;
+    margin: calc(-1 * var(--mx-icon-size)) auto 0;
 
-    color: $dark-fg;
-    mask-size: $icon-size;
+    color: var(--mx-dark-fg);
+    mask-size: var(--mx-icon-size);
     display: block;
-    width: $icon-size;
-    height: $icon-size;
+    width: var(--mx-icon-size);
+    height: var(--mx-icon-size);
 }
 
 body.theme-light .joinConferencePrompt svg {
-    color: $light-fg;
+    color: var(--mx-light-fg);
 }

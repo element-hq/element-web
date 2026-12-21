@@ -26,22 +26,22 @@ Please see LICENSE files in the repository root for full details.
             position: absolute;
             padding: var(--cpd-space-2x);
             border-radius: 8px;
-            background-color: $background;
+            background-color: var(--mx-background);
             top: -60px; /* relative to the top of the modal */
             left: 50%;
             transform: translateX(-50%);
-            font-size: $font-12px;
-            line-height: $font-15px;
-            color: $secondary-content;
+            font-size: var(--mx-font-12px);
+            line-height: var(--mx-font-15px);
+            color: var(--mx-secondary-content);
 
             kbd {
                 display: inline-block;
                 padding: 2px var(--cpd-space-1x);
                 margin: 0 var(--cpd-space-1x);
                 border-radius: 6px;
-                background-color: $quinary-content;
+                background-color: var(--mx-quinary-content);
                 vertical-align: middle;
-                color: $tertiary-content;
+                color: var(--mx-tertiary-content);
                 /* To avoid any styling inherent with <kbd> elements */
                 font-family: inherit;
                 font-weight: inherit;
@@ -65,7 +65,7 @@ Please see LICENSE files in the repository root for full details.
         border: none;
         border-radius: 8px 8px 0 0;
         padding: var(--cpd-space-3x) var(--cpd-space-4x);
-        border-bottom: 1px solid $system;
+        border-bottom: 1px solid var(--mx-system);
 
         > .mx_SpotlightDialog_filter {
             display: flex;
@@ -73,14 +73,14 @@ Please see LICENSE files in the repository root for full details.
             align-items: center;
             border-radius: 8px;
             margin-right: var(--cpd-space-2x);
-            background-color: $quinary-content;
+            background-color: var(--mx-quinary-content);
             vertical-align: middle;
-            color: $primary-content;
+            color: var(--mx-primary-content);
             position: relative;
             padding: var(--cpd-space-1x) var(--cpd-space-2x) var(--cpd-space-1x) 37px;
 
             > svg {
-                color: $secondary-content;
+                color: var(--mx-secondary-content);
                 width: 18px;
                 height: 18px;
                 position: absolute;
@@ -94,15 +94,15 @@ Please see LICENSE files in the repository root for full details.
                 width: 14px;
                 height: 14px;
                 padding: 1px;
-                background: $system;
+                background: var(--mx-system);
                 border-radius: 8px;
                 margin-left: var(--cpd-space-2x);
                 text-align: center;
                 line-height: 16px;
-                color: $secondary-content;
+                color: var(--mx-secondary-content);
 
                 svg {
-                    color: $secondary-content;
+                    color: var(--mx-secondary-content);
                     width: inherit;
                     height: inherit;
                 }
@@ -116,10 +116,10 @@ Please see LICENSE files in the repository root for full details.
             width: 100%;
             height: 32px;
             padding: 0;
-            color: $tertiary-content;
+            color: var(--mx-tertiary-content);
             font-weight: normal;
-            font-size: $font-15px;
-            line-height: $font-24px;
+            font-size: var(--mx-font-15px);
+            line-height: var(--mx-font-24px);
         }
 
         > .mx_Spinner {
@@ -154,9 +154,9 @@ Please see LICENSE files in the repository root for full details.
             > h4,
             > .mx_SpotlightDialog_sectionHeader > h4 {
                 font-weight: var(--cpd-font-weight-semibold);
-                font-size: $font-12px;
-                line-height: $font-15px;
-                color: $secondary-content;
+                font-size: var(--mx-font-12px);
+                line-height: var(--mx-font-15px);
+                color: var(--mx-secondary-content);
                 margin: 0;
             }
 
@@ -188,7 +188,7 @@ Please see LICENSE files in the repository root for full details.
 
             &:hover,
             &[aria-selected="true"] {
-                background-color: var(--mx_SpotlightDialog_option_selectedBgColor, $quinary-content);
+                background-color: var(--mx_SpotlightDialog_option_selectedBgColor, var(--mx-quinary-content));
             }
         }
 
@@ -202,9 +202,9 @@ Please see LICENSE files in the repository root for full details.
 
             .mx_SpotlightDialog_option {
                 padding: var(--cpd-space-1x);
-                color: $primary-content;
-                font-size: $font-12px;
-                line-height: $font-15px;
+                color: var(--mx-primary-content);
+                font-size: var(--mx-font-12px);
+                line-height: var(--mx-font-15px);
                 display: inline-block;
                 width: 58px;
                 height: 58px;
@@ -227,12 +227,12 @@ Please see LICENSE files in the repository root for full details.
         .mx_SpotlightDialog_otherSearches,
         .mx_SpotlightDialog_hiddenResults {
             .mx_SpotlightDialog_option {
-                --mx_SpotlightDialog_option_selectedBgColor: $system;
+                --mx_SpotlightDialog_option_selectedBgColor: var(--mx-system);
 
                 padding: 6px var(--cpd-space-1x);
-                font-size: $font-15px;
-                line-height: $font-24px;
-                color: $primary-content;
+                font-size: var(--mx-font-15px);
+                line-height: var(--mx-font-24px);
+                color: var(--mx-primary-content);
                 position: relative;
                 display: flex;
                 align-items: center;
@@ -288,12 +288,12 @@ Please see LICENSE files in the repository root for full details.
                     .mx_SpotlightDialog_result_publicRoomHeader {
                         display: flex;
                         flex-direction: row;
-                        line-height: $font-24px;
+                        line-height: var(--mx-font-24px);
                         margin-right: var(--cpd-space-2x);
 
                         .mx_SpotlightDialog_result_publicRoomName {
-                            color: $primary-content;
-                            font-size: $font-15px;
+                            color: var(--mx-primary-content);
+                            font-size: var(--mx-font-15px);
                             overflow: hidden;
                             text-overflow: ellipsis;
                         }
@@ -301,19 +301,19 @@ Please see LICENSE files in the repository root for full details.
                             /* $secondary-content, not $tertiary-content: at 12px this has to meet WCAG AA
                                (4.5:1) against the dialog background, and tertiary is 3.5:1 in the light
                                and dark themes. */
-                            color: $secondary-content;
-                            font-size: $font-12px;
+                            color: var(--mx-secondary-content);
+                            font-size: var(--mx-font-12px);
                             margin-left: var(--cpd-space-2x);
                             overflow: hidden;
                             text-overflow: ellipsis;
                         }
                     }
                     .mx_SpotlightDialog_result_publicRoomDescription {
-                        color: $secondary-content;
-                        font-size: $font-12px;
+                        color: var(--mx-secondary-content);
+                        font-size: var(--mx-font-12px);
                         white-space: normal;
                         word-wrap: break-word;
-                        line-height: $font-20px;
+                        line-height: var(--mx-font-20px);
                         display: -webkit-box;
                         -webkit-box-orient: vertical;
                         -webkit-line-clamp: 3;
@@ -340,12 +340,12 @@ Please see LICENSE files in the repository root for full details.
                         width: inherit;
                         height: inherit;
                         display: block;
-                        color: $tertiary-content;
+                        color: var(--mx-tertiary-content);
                     }
 
                     &:hover svg,
                     &:focus-visible svg {
-                        color: $secondary-content;
+                        color: var(--mx-secondary-content);
                     }
                 }
 
@@ -361,7 +361,7 @@ Please see LICENSE files in the repository root for full details.
                     .mx_SpotlightDialog_result_publicRoomDetails {
                         .mx_SpotlightDialog_result_publicRoomHeader .mx_SpotlightDialog_result_publicRoomAlias,
                         .mx_SpotlightDialog_result_publicRoomDescription {
-                            color: $primary-content;
+                            color: var(--mx-primary-content);
                         }
                     }
                 }
@@ -398,7 +398,7 @@ Please see LICENSE files in the repository root for full details.
                 position: relative;
 
                 svg {
-                    color: $secondary-content;
+                    color: var(--mx-secondary-content);
                     width: 24px;
                     height: 24px;
                     position: absolute;
@@ -409,8 +409,8 @@ Please see LICENSE files in the repository root for full details.
             }
 
             .mx_SpotlightDialog_otherSearches_messageSearchText {
-                font-size: $font-15px;
-                line-height: $font-24px;
+                font-size: var(--mx-font-15px);
+                line-height: var(--mx-font-24px);
             }
         }
 
@@ -418,9 +418,9 @@ Please see LICENSE files in the repository root for full details.
             margin-left: var(--cpd-space-2x);
             margin-right: var(--cpd-space-2x);
             /* See .mx_SpotlightDialog_result_publicRoomAlias: 12px text needs 4.5:1 at rest too. */
-            color: $secondary-content;
-            font-size: $font-12px;
-            line-height: $font-15px;
+            color: var(--mx-secondary-content);
+            font-size: var(--mx-font-12px);
+            line-height: var(--mx-font-15px);
             min-width: 0;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -428,9 +428,9 @@ Please see LICENSE files in the repository root for full details.
 
         .mx_SpotlightDialog_recentSearches > h4 > .mx_AccessibleButton_kind_link {
             float: right;
-            font-size: $font-12px;
-            line-height: $font-15px;
-            color: $secondary-content;
+            font-size: var(--mx-font-12px);
+            line-height: var(--mx-font-15px);
+            color: var(--mx-secondary-content);
         }
 
         .mx_SpotlightDialog_enterPrompt {
@@ -438,17 +438,17 @@ Please see LICENSE files in the repository root for full details.
             /* To avoid any styling inherent with <kbd> elements */
             font-family: inherit;
             font-weight: inherit;
-            font-size: $font-12px;
-            line-height: $font-15px;
-            color: $tertiary-content;
+            font-size: var(--mx-font-12px);
+            line-height: var(--mx-font-15px);
+            color: var(--mx-tertiary-content);
             border-radius: 6px;
-            background-color: $quinary-content;
+            background-color: var(--mx-quinary-content);
             margin-right: var(--cpd-space-1x);
             display: none;
         }
 
         .mx_SpotlightDialog_metaspaceResult svg {
-            color: $secondary-content;
+            color: var(--mx-secondary-content);
             width: inherit;
             height: inherit;
         }

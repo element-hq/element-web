@@ -883,9 +883,6 @@ importers:
       postcss-preset-env:
         specifier: 11.6.3
         version: 11.6.3(postcss@8.5.34)
-      postcss-simple-vars:
-        specifier: 7.0.1
-        version: 7.0.1(postcss@8.5.34)
       process:
         specifier: ^0.11.10
         version: 0.11.10

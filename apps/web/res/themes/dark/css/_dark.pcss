@@ -1,242 +1,239 @@
 /* Colors from Figma Compound https://www.figma.com/file/X4XTH9iS2KGJ2wFKDqkyed/Compound?node-id=559%3A741 */
 /* ******************** */
-$primary-content: var(--cpd-color-text-primary);
-$secondary-content: var(--cpd-color-text-secondary);
-$tertiary-content: var(--cpd-color-gray-800);
-$quaternary-content: var(--cpd-color-gray-600);
-$quinary-content: var(--cpd-color-gray-400);
+:root,
+[class*="cpd-theme-"] {
+    --mx-primary-content: var(--cpd-color-text-primary);
+    --mx-secondary-content: var(--cpd-color-text-secondary);
+    --mx-tertiary-content: var(--cpd-color-gray-800);
+    --mx-quaternary-content: var(--cpd-color-gray-600);
+    --mx-quinary-content: var(--cpd-color-gray-400);
+    --mx-system-transparent: #e1e6ec00;
+    --mx-background: var(--cpd-color-bg-canvas-default);
+    --mx-panels: var(--cpd-color-bg-subtle-secondary);
+    --mx-panel-actions: var(--cpd-color-alpha-gray-300);
+    --mx-separator: var(--cpd-color-gray-400);
+    --mx-system: var(--cpd-color-bg-subtle-secondary);
 
-$system: var(--cpd-color-bg-subtle-primary);
-$system-transparent: #e1e6ec00;
-$background: var(--cpd-color-bg-canvas-default);
+    /* ******************** */
 
-$panels: var(--cpd-color-bg-subtle-secondary);
-$panel-actions: var(--cpd-color-alpha-gray-300);
-
-$separator: var(--cpd-color-gray-400);
-$system: var(--cpd-color-bg-subtle-secondary);
-
-/* ******************** */
-
-/**
- * Creating a `semantic` color scale. This will not be needed with the new
- * visual language, but necessary during the transition period
- * This abstract the `green` away from where accent shades are used
- * Take: `background: rgba($accent, 0.1);`
- * would be transformed to: `background: $accent-300;`
- *
- * To use under very rare circumstances, always prefer the semantics defined
- * in https://compound.element.io/?path=/docs /tokens-semantic-colors--docs
+    /**
+     * Creating a `semantic` color scale. This will not be needed with the new
+     * visual language, but necessary during the transition period
+     * This abstract the `green` away from where accent shades are used
+     * Take: `background: rgba($accent, 0.1);`
+     * would be transformed to: `background: $accent-300;`
+     *
+     * To use under very rare circumstances, always prefer the semantics defined
+     * in https://compound.element.io/?path=/docs /tokens-semantic-colors--docs
  */
-$accent-100: var(--cpd-color-green-100);
-$accent-200: var(--cpd-color-green-200);
-$accent-300: var(--cpd-color-green-300);
-$accent-400: var(--cpd-color-green-400);
-$accent-500: var(--cpd-color-green-500);
-$accent-600: var(--cpd-color-green-600);
-$accent-700: var(--cpd-color-green-700);
-$accent-800: var(--cpd-color-green-800);
-$accent-900: var(--cpd-color-green-900);
-$accent-1000: var(--cpd-color-green-1000);
-$accent-1100: var(--cpd-color-green-1100);
-$accent-1200: var(--cpd-color-green-1200);
-$accent-1300: var(--cpd-color-green-1300);
-$accent-1400: var(--cpd-color-green-1400);
+    --mx-accent-100: var(--cpd-color-green-100);
+    --mx-accent-200: var(--cpd-color-green-200);
+    --mx-accent-300: var(--cpd-color-green-300);
+    --mx-accent-400: var(--cpd-color-green-400);
+    --mx-accent-500: var(--cpd-color-green-500);
+    --mx-accent-600: var(--cpd-color-green-600);
+    --mx-accent-700: var(--cpd-color-green-700);
+    --mx-accent-800: var(--cpd-color-green-800);
+    --mx-accent-900: var(--cpd-color-green-900);
+    --mx-accent-1000: var(--cpd-color-green-1000);
+    --mx-accent-1100: var(--cpd-color-green-1100);
+    --mx-accent-1200: var(--cpd-color-green-1200);
+    --mx-accent-1300: var(--cpd-color-green-1300);
+    --mx-accent-1400: var(--cpd-color-green-1400);
 
-/* Reused Figma non-compound colors */
-/* ******************** */
-$inverted-bg-color: var(--cpd-color-bg-action-primary-rest);
-$header-panel-bg-color: var(--cpd-color-bg-subtle-secondary);
-$header-panel-bg-hover: var(--cpd-color-bg-action-secondary-hovered);
-/* ******************** */
+    /* Reused Figma non-compound colors */
+    /* ******************** */
+    --mx-inverted-bg-color: var(--cpd-color-bg-action-primary-rest);
+    --mx-header-panel-bg-color: var(--cpd-color-bg-subtle-secondary);
+    --mx-header-panel-bg-hover: var(--cpd-color-bg-action-secondary-hovered);
+    /* ******************** */
 
-/* Theme specific colors */
-/* ******************** */
-$icon-button-color: var(--cpd-color-icon-tertiary);
-/* ******************** */
+    /* Theme specific colors */
+    /* ******************** */
+    --mx-icon-button-color: var(--cpd-color-icon-tertiary);
+    /* ******************** */
 
-/* Colors that aren't in Figma and are theme specific - we need to get rid of these */
-/* ******************** */
-$header-panel-text-secondary-color: #c8c8cd;
-$room-highlight-color: #343a46;
-$text-secondary-color: #b9bec6;
-/* ******************** */
+    /* Colors that aren't in Figma and are theme specific - we need to get rid of these */
+    /* ******************** */
+    --mx-header-panel-text-secondary-color: #c8c8cd;
+    --mx-room-highlight-color: #343a46;
+    --mx-text-secondary-color: #b9bec6;
+    /* ******************** */
 
-/* Colors that aren't in Figma - we need to get rid of these */
-/* ******************** */
-$dark-panel-bg-color: var(--cpd-color-bg-subtle-secondary);
-$light-fg-color: $header-panel-text-secondary-color;
-$focus-bg-color: $room-highlight-color;
-$info-plinth-bg-color: $header-panel-bg-color;
-$event-selected-color: var(--cpd-color-bg-subtle-secondary);
-$topleftmenu-color: $primary-content;
-$roomtopic-color: $text-secondary-color;
-$spacePanel-bg-color: rgb(38, 39, 43, 0.82);
-$panel-gradient: rgb(34, 38, 46, 0), rgb(34, 38, 46, 1);
-$h3-color: $primary-content;
-$event-highlight-bg-color: #25271f;
-$header-panel-text-primary-color: $text-secondary-color;
-/* After the variable it reads, which otherwise still holds the light theme's value */
-$muted-fg-color: $header-panel-text-primary-color;
-/* ******************** */
+    /* Colors that aren't in Figma - we need to get rid of these */
+    /* ******************** */
+    --mx-dark-panel-bg-color: var(--cpd-color-bg-subtle-secondary);
+    --mx-light-fg-color: var(--mx-header-panel-text-secondary-color);
+    --mx-focus-bg-color: var(--mx-room-highlight-color);
+    --mx-info-plinth-bg-color: var(--mx-header-panel-bg-color);
+    --mx-event-selected-color: var(--cpd-color-bg-subtle-secondary);
+    --mx-topleftmenu-color: var(--mx-primary-content);
+    --mx-roomtopic-color: var(--mx-text-secondary-color);
+    --mx-spacePanel-bg-color: rgb(38, 39, 43, 0.82);
+    --mx-panel-gradient: rgb(34, 38, 46, 0), rgb(34, 38, 46, 1);
+    --mx-h3-color: var(--mx-primary-content);
+    --mx-event-highlight-bg-color: #25271f;
+    --mx-header-panel-text-primary-color: var(--mx-text-secondary-color);
+    /* After the variable it reads, which otherwise still holds the light theme's value */
+    --mx-muted-fg-color: var(--mx-header-panel-text-primary-color);
+    /* ******************** */
 
-/* Tooltip */
-/* ******************** */
-$tooltip-timeline-bg-color: $spacePanel-bg-color;
-$tooltip-timeline-fg-color: $primary-content;
-/* ******************** */
+    /* Tooltip */
+    /* ******************** */
+    --mx-tooltip-timeline-bg-color: var(--mx-spacePanel-bg-color);
+    --mx-tooltip-timeline-fg-color: var(--mx-primary-content);
+    /* ******************** */
 
-/* Widget */
-/* ******************** */
-$widget-menu-bar-bg-color: $header-panel-bg-color;
-$widget-body-bg-color: $panel-actions;
-/* ******************** */
+    /* Widget */
+    /* ******************** */
+    --mx-widget-menu-bar-bg-color: var(--mx-header-panel-bg-color);
+    --mx-widget-body-bg-color: var(--mx-panel-actions);
+    /* ******************** */
 
-/* Menu */
-/* ******************** */
-$menu-border-color: #000000;
-$menu-bg-color: $header-panel-bg-color;
-$menu-box-shadow-color: $background;
-$menu-selected-color: $room-highlight-color;
-/* ******************** */
+    /* Menu */
+    /* ******************** */
+    --mx-menu-border-color: #000000;
+    --mx-menu-bg-color: var(--mx-header-panel-bg-color);
+    --mx-menu-box-shadow-color: var(--mx-background);
+    --mx-menu-selected-color: var(--mx-room-highlight-color);
+    /* ******************** */
 
-/* Settings */
-/* ******************** */
-$settings-profile-button-bg-color: #e7e7e7;
-$settings-subsection-fg-color: $text-secondary-color;
-/* ******************** */
+    /* Settings */
+    /* ******************** */
+    --mx-settings-profile-button-bg-color: #e7e7e7;
+    --mx-settings-subsection-fg-color: var(--mx-text-secondary-color);
+    /* ******************** */
 
-/* RoomHeader */
-/* ******************** */
-$roomheader-addroom-bg-color: rgb(92, 100, 112, 0.3);
-$roomheader-addroom-fg-color: $primary-content;
-/* ******************** */
+    /* RoomHeader */
+    /* ******************** */
+    --mx-roomheader-addroom-bg-color: rgb(92, 100, 112, 0.3);
+    --mx-roomheader-addroom-fg-color: var(--mx-primary-content);
+    /* ******************** */
 
-/* Rich-text-editor */
-/* ******************** */
-$pill-bg-color: var(--cpd-color-bg-action-primary-rest);
-$pill-hover-bg-color: var(--cpd-color-bg-action-primary-hovered);
-$pill-press-bg-color: var(--cpd-color-bg-action-primary-pressed);
-/* ******************** */
+    /* Rich-text-editor */
+    /* ******************** */
+    --mx-pill-bg-color: var(--cpd-color-bg-action-primary-rest);
+    --mx-pill-hover-bg-color: var(--cpd-color-bg-action-primary-hovered);
+    --mx-pill-press-bg-color: var(--cpd-color-bg-action-primary-pressed);
+    /* ******************** */
 
-/* Inputs */
-/* ******************** */
-$input-border-color: rgb(231, 231, 231, 0.2);
-$input-darker-bg-color: #181b21;
-$input-darker-fg-color: #61708b;
-$input-lighter-bg-color: #f2f5f8;
-$input-placeholder: var(--cpd-color-text-secondary);
-/* ******************** */
+    /* Inputs */
+    /* ******************** */
+    --mx-input-border-color: rgb(231, 231, 231, 0.2);
+    --mx-input-darker-bg-color: #181b21;
+    --mx-input-darker-fg-color: #61708b;
+    --mx-input-lighter-bg-color: #f2f5f8;
+    --mx-input-placeholder: var(--cpd-color-text-secondary);
+    /* ******************** */
 
-/* Dialog */
-/* ******************** */
-$dialog-title-fg-color: $primary-content;
-$dialog-backdrop-color: #00000080;
-$dialog-close-external-color: $primary-content;
-/* ******************** */
+    /* Dialog */
+    /* ******************** */
+    --mx-dialog-title-fg-color: var(--mx-primary-content);
+    --mx-dialog-backdrop-color: #00000080;
+    --mx-dialog-close-external-color: var(--mx-primary-content);
+    /* ******************** */
 
-/* Tabbed views */
-/* ******************** */
-$tab-label-fg-color: $secondary-content;
-$tab-label-active-fg-color: $primary-content;
-/* ******************** */
+    /* Tabbed views */
+    /* ******************** */
+    --mx-tab-label-fg-color: var(--mx-secondary-content);
+    --mx-tab-label-active-fg-color: var(--mx-primary-content);
+    /* ******************** */
 
-/* Buttons */
-/* ******************** */
-$button-primary-fg-color: $primary-content;
-$button-secondary-bg-color: transparent;
-$button-danger-fg-color: $primary-content;
-$button-danger-disabled-fg-color: $primary-content;
-/* ******************** */
+    /* Buttons */
+    /* ******************** */
+    --mx-button-primary-fg-color: var(--mx-primary-content);
+    --mx-button-secondary-bg-color: transparent;
+    --mx-button-danger-fg-color: var(--mx-primary-content);
+    --mx-button-danger-disabled-fg-color: var(--mx-primary-content);
+    /* ******************** */
 
-/* Toggle switch */
-/* ******************** */
-$togglesw-off-color: $room-highlight-color;
-/* ******************** */
+    /* Toggle switch */
+    /* ******************** */
+    --mx-togglesw-off-color: var(--mx-room-highlight-color);
+    /* ******************** */
 
-/* Authpage */
-/* ******************** */
-$authpage-primary-color: $primary-content;
-/* background colour of the modal, when the background is blurred */
-$authpage-modal-content-with-blur-bg-color: rgb(0, 0, 0, 0.59);
-/* ******************** */
+    /* Authpage */
+    /* ******************** */
+    --mx-authpage-primary-color: var(--mx-primary-content);
+    /* background colour of the modal, when the background is blurred */
+    --mx-authpage-modal-content-with-blur-bg-color: rgb(0, 0, 0, 0.59);
+    /* ******************** */
 
-/* Message action bar */
-/* ******************** */
-$message-action-bar-bg-color: $header-panel-bg-color;
-$message-action-bar-fg-color: $header-panel-text-primary-color;
-$message-action-bar-border-color: #616b7f;
-$message-action-bar-hover-border-color: $header-panel-text-primary-color;
-/* ******************** */
+    /* Message action bar */
+    /* ******************** */
+    --mx-message-action-bar-bg-color: var(--mx-header-panel-bg-color);
+    --mx-message-action-bar-fg-color: var(--mx-header-panel-text-primary-color);
+    --mx-message-action-bar-border-color: #616b7f;
+    --mx-message-action-bar-hover-border-color: var(--mx-header-panel-text-primary-color);
+    /* ******************** */
 
-/* Reaction row */
-/* ******************** */
-$reaction-row-button-hover-border-color: $header-panel-text-primary-color;
-$reaction-row-button-selected-bg-color: #1f6954;
-/* ******************** */
+    /* Reaction row */
+    /* ******************** */
+    --mx-reaction-row-button-hover-border-color: var(--mx-header-panel-text-primary-color);
+    --mx-reaction-row-button-selected-bg-color: #1f6954;
+    /* ******************** */
 
-/* Voice messages */
-/* ******************** */
-$voice-record-stop-border-color: $quaternary-content;
-$voice-record-icon-color: $quaternary-content;
-/* ******************** */
+    /* Voice messages */
+    /* ******************** */
+    --mx-voice-record-stop-border-color: var(--mx-quaternary-content);
+    --mx-voice-record-icon-color: var(--mx-quaternary-content);
+    /* ******************** */
 
-/* Bubble tiles */
-/* ******************** */
-$eventbubble-self-bg: var(--cpd-color-green-300);
-$eventbubble-others-bg: var(--cpd-color-gray-300);
-$eventbubble-bg-hover: var(--cpd-color-bg-subtle-secondary);
-/* ******************** */
+    /* Bubble tiles */
+    /* ******************** */
+    --mx-eventbubble-self-bg: var(--cpd-color-green-300);
+    --mx-eventbubble-others-bg: var(--cpd-color-gray-300);
+    --mx-eventbubble-bg-hover: var(--cpd-color-bg-subtle-secondary);
+    /* ******************** */
 
-/* Lightbox */
-/* ******************** */
-$lightbox-background-bg-color: $menu-border-color;
-$lightbox-background-bg-opacity: 0.85;
-/* ******************** */
+    /* Lightbox */
+    /* ******************** */
+    --mx-lightbox-background-bg-color: var(--mx-menu-border-color);
+    --mx-lightbox-background-bg-opacity: 0.85;
+    /* ******************** */
 
-/* VoIP */
-/* ******************** */
-$call-view-button-on-foreground: $primary-content;
-$call-view-button-on-background: $system;
-$call-view-button-off-foreground: $system;
-$call-view-button-off-background: $primary-content;
-$call-view-content-background: $quinary-content;
+    /* VoIP */
+    /* ******************** */
+    --mx-call-view-button-on-foreground: var(--mx-primary-content);
+    --mx-call-view-button-on-background: var(--mx-system);
+    --mx-call-view-button-off-foreground: var(--mx-system);
+    --mx-call-view-button-off-background: var(--mx-primary-content);
+    --mx-call-view-content-background: var(--mx-quinary-content);
+    --mx-video-feed-secondary-background: var(--mx-system);
+    --mx-call-system: var(--mx-system);
+    --mx-call-background: var(--mx-background);
+    --mx-call-primary-content: var(--mx-primary-content);
+    --mx-call-light-quaternary-content: #c1c6cd;
+    /* ******************** */
 
-$video-feed-secondary-background: $system;
+    /* Location sharing */
+    /* ******************** */
+    --mx-location-live-color: #5c56f5;
+    --mx-location-live-secondary-color: #deddfd;
+    /* ******************** */
 
-$call-system: $system;
-$call-background: $background;
-$call-primary-content: $primary-content;
-$call-light-quaternary-content: #c1c6cd;
-/* ******************** */
-
-/* Location sharing */
-/* ******************** */
-$location-live-color: #5c56f5;
-$location-live-secondary-color: #deddfd;
+    /* One-off colors */
+    /* ******************** */
+    --mx-progressbar-bg-color: var(--cpd-color-gray-200);
+    --mx-kbd-border-color: var(--mx-strong-input-border-color);
+    --mx-visual-bell-bg-color: #800;
+    --mx-event-timestamp-color: var(--cpd-color-text-secondary);
+    --mx-composer-shadow-color: rgb(0, 0, 0, 0.28);
+    --mx-breadcrumb-placeholder-bg-color: #272c35;
+    --mx-resend-button-divider-color: var(--cpd-color-gray-700);
+    --mx-inlinecode-border-color: var(--mx-quinary-content);
+    --mx-inlinecode-background-color: var(--mx-system);
+    --mx-codeblock-background-color: #2a3039;
+    --mx-scrollbar-thumb-color: rgb(255, 255, 255, 0.2);
+    --mx-selected-color: var(--mx-room-highlight-color);
+}
 /* ******************** */
 
 /* Location sharing */
 /* ******************** */
 .maplibregl-ctrl-attrib-button {
-    color: $background;
+    color: var(--mx-background);
 }
-/* ******************** */
-
-/* One-off colors */
-/* ******************** */
-$progressbar-bg-color: var(--cpd-color-gray-200);
-$kbd-border-color: $strong-input-border-color;
-$visual-bell-bg-color: #800;
-$event-timestamp-color: var(--cpd-color-text-secondary);
-$composer-shadow-color: rgb(0, 0, 0, 0.28);
-$breadcrumb-placeholder-bg-color: #272c35;
-$resend-button-divider-color: var(--cpd-color-gray-700);
-$inlinecode-border-color: $quinary-content;
-$inlinecode-background-color: $system;
-$codeblock-background-color: #2a3039;
-$scrollbar-thumb-color: rgb(255, 255, 255, 0.2);
-$selected-color: $room-highlight-color;
 /* ******************** */
 
 body {
@@ -257,7 +254,7 @@ body {
 .mx_EventTile_content .markdown-body {
     table {
         tr {
-            background-color: $menu-border-color;
+            background-color: var(--mx-menu-border-color);
         }
 
         tr:nth-child(2n) {

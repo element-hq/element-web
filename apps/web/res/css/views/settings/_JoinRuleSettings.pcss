@@ -9,26 +9,26 @@ Please see LICENSE files in the repository root for full details.
 .mx_JoinRuleSettings_upgradeRequired {
     margin-left: 16px;
     padding: 4px 16px;
-    border: 1px solid $accent;
+    border: 1px solid var(--mx-accent);
     border-radius: 8px;
-    color: $accent;
-    font-size: $font-12px;
-    line-height: $font-15px;
+    color: var(--mx-accent);
+    font-size: var(--mx-font-12px);
+    line-height: var(--mx-font-15px);
 }
 
 .mx_JoinRuleSettings_spacesWithAccess {
     > h4 {
-        color: $secondary-content;
+        color: var(--mx-secondary-content);
         font-weight: var(--cpd-font-weight-semibold);
-        font-size: $font-12px;
-        line-height: $font-15px;
+        font-size: var(--mx-font-12px);
+        line-height: var(--mx-font-15px);
         text-transform: uppercase;
     }
 
     > span {
         font: var(--cpd-font-body-md-medium);
         line-height: 32px; /* matches height of avatar for v-align */
-        color: $secondary-content;
+        color: var(--mx-secondary-content);
         display: inline-block;
 
         .mx_BaseAvatar {
@@ -47,9 +47,9 @@ Please see LICENSE files in the repository root for full details.
     .mx_StyledRadioButton_content {
         margin-left: 14px;
         font-weight: var(--cpd-font-weight-semibold);
-        font-size: $font-15px;
-        line-height: $font-24px;
-        color: $primary-content;
+        font-size: var(--mx-font-15px);
+        line-height: var(--mx-font-24px);
+        color: var(--mx-primary-content);
         display: block;
     }
 
@@ -65,12 +65,12 @@ Please see LICENSE files in the repository root for full details.
         display: inline-block;
         margin-left: 34px;
         margin-bottom: 16px;
-        font-size: $font-15px;
-        line-height: $font-24px;
-        color: $secondary-content;
+        font-size: var(--mx-font-15px);
+        line-height: var(--mx-font-24px);
+        color: var(--mx-secondary-content);
 
         & + .mx_StyledRadioButton {
-            border-top: 1px solid $quinary-content;
+            border-top: 1px solid var(--mx-quinary-content);
         }
     }
 }
@@ -81,5 +81,5 @@ Please see LICENSE files in the repository root for full details.
 }
 
 .mx_JoinRuleSettings_recommended {
-    color: $accent-1000;
+    color: var(--mx-accent-1000);
 }

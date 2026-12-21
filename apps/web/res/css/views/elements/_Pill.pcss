@@ -7,9 +7,9 @@ Please see LICENSE files in the repository root for full details.
 */
 
 .mx_Pill {
-    padding: $font-1px 0.4em $font-1px 0.4em;
-    line-height: $font-17px;
-    border-radius: $font-16px;
+    padding: var(--mx-font-1px) 0.4em var(--mx-font-1px) 0.4em;
+    line-height: var(--mx-font-17px);
+    border-radius: var(--mx-font-16px);
     vertical-align: text-top;
     display: inline-block;
     box-sizing: border-box;
@@ -18,7 +18,7 @@ Please see LICENSE files in the repository root for full details.
     cursor: pointer;
 
     color: var(--cpd-color-text-on-solid-primary) !important; /* To override .markdown-body */
-    background-color: $pill-bg-color !important; /* To override .markdown-body */
+    background-color: var(--mx-pill-bg-color) !important; /* To override .markdown-body */
     /* For enhanced visibility under contrast control */
     outline: 1px solid transparent;
 
@@ -33,11 +33,11 @@ Please see LICENSE files in the repository root for full details.
     }
 
     &:hover {
-        background-color: $pill-hover-bg-color !important; /* To override .markdown-body */
+        background-color: var(--mx-pill-hover-bg-color) !important; /* To override .markdown-body */
     }
 
     &:active {
-        background-color: $pill-press-bg-color !important; /* To override .markdown-body */
+        background-color: var(--mx-pill-press-bg-color) !important; /* To override .markdown-body */
     }
 
     &.mx_UserPill_me:hover {
@@ -57,7 +57,7 @@ Please see LICENSE files in the repository root for full details.
     .mx_BaseAvatar {
         margin-inline-start: -0.3em; /* Otherwise the gap is too large */
         margin-inline-end: 0.2em;
-        min-width: $font-16px; /* ensure the avatar is not compressed */
+        min-width: var(--mx-font-16px); /* ensure the avatar is not compressed */
         user-select: text;
         vertical-align: top;
     }
@@ -89,9 +89,9 @@ Please see LICENSE files in the repository root for full details.
     }
 
     .mx_Pill_LinkIcon {
-        background-color: $link-external;
+        background-color: var(--mx-link-external);
         box-sizing: border-box;
-        color: $background;
+        color: var(--mx-background);
         height: 16px;
         padding: 1px;
         width: 16px;
@@ -100,7 +100,7 @@ Please see LICENSE files in the repository root for full details.
 
     .mx_Pill_UserIcon {
         box-sizing: border-box;
-        color: $secondary-content;
+        color: var(--mx-secondary-content);
         height: 16px;
         width: 16px;
     }

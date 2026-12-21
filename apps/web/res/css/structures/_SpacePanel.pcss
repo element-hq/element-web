@@ -7,8 +7,8 @@ Please see LICENSE files in the repository root for full details.
 */
 
 .mx_SpacePanel {
-    --activeBackground-color: $panel-actions;
-    --activeBorder-color: $primary-content;
+    --activeBackground-color: var(--mx-panel-actions);
+    --activeBorder-color: var(--mx-primary-content);
     --activeBorder-transparent-gap: 1px;
     --gutterSize: 14px;
     --height-nested: 24px;
@@ -39,7 +39,7 @@ Please see LICENSE files in the repository root for full details.
         width: 18px;
         height: 18px;
         border-radius: 50%;
-        background-color: $tertiary-content;
+        background-color: var(--mx-tertiary-content);
         top: 19px; /* v-align with avatar */
         right: -8px;
 
@@ -47,7 +47,7 @@ Please see LICENSE files in the repository root for full details.
             height: inherit;
             width: inherit;
             display: inline-block;
-            color: $background;
+            color: var(--mx-background);
             /* Slight alignment tweak to center the asset */
             margin-left: 1px;
         }
@@ -171,7 +171,7 @@ Please see LICENSE files in the repository root for full details.
                 width: 20px;
                 height: inherit;
                 display: inline-block;
-                color: $tertiary-content;
+                color: var(--mx-tertiary-content);
                 /* Re-align with parent */
                 margin-left: -3px;
             }
@@ -184,13 +184,13 @@ Please see LICENSE files in the repository root for full details.
             flex-shrink: 0;
             border-radius: 8px;
             padding: 7px;
-            background-color: $panel-actions;
+            background-color: var(--mx-panel-actions);
 
             svg {
                 width: inherit;
                 height: inherit;
                 display: block;
-                color: $secondary-content;
+                color: var(--mx-secondary-content);
             }
         }
 
@@ -198,7 +198,7 @@ Please see LICENSE files in the repository root for full details.
             background-color: unset;
 
             svg {
-                color: $primary-content;
+                color: var(--mx-primary-content);
                 transition: all 0.2s ease-in-out; /* TODO transition */
             }
         }
@@ -222,7 +222,7 @@ Please see LICENSE files in the repository root for full details.
                 width: inherit;
                 height: inherit;
                 display: block;
-                color: $primary-content;
+                color: var(--mx-primary-content);
             }
         }
     }
@@ -261,13 +261,13 @@ Please see LICENSE files in the repository root for full details.
         [data-badge-type="dot"] {
             /* make the smaller dot occupy the same width for centering */
             margin: 0 -1px 0 0;
-            border: 3px solid $spacePanel-bg-color;
+            border: 3px solid var(--mx-spacePanel-bg-color);
         }
 
         [data-badge-type="badge_2char"],
         [data-badge-type="badge_3char"] {
             margin: -5px -5px 0 0;
-            border: 2px solid $spacePanel-bg-color;
+            border: 2px solid var(--mx-spacePanel-bg-color);
         }
     }
 
@@ -343,17 +343,17 @@ Please see LICENSE files in the repository root for full details.
     .mx_SpacePanel_contextMenu_header {
         margin: 12px 16px 12px;
         font-weight: var(--cpd-font-weight-semibold);
-        font-size: $font-15px;
-        line-height: $font-18px;
+        font-size: var(--mx-font-15px);
+        line-height: var(--mx-font-18px);
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
     }
 
     .mx_SpacePanel_contextMenu_separatorLabel {
-        color: $tertiary-content;
-        font-size: $font-10px;
-        line-height: $font-12px;
+        color: var(--mx-tertiary-content);
+        font-size: var(--mx-font-10px);
+        line-height: var(--mx-font-12px);
         font-weight: var(--cpd-font-weight-semibold);
     }
 }

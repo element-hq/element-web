@@ -9,7 +9,7 @@ Please see LICENSE files in the repository root for full details.
 .mx_MessageComposer_wrapper {
     vertical-align: middle;
     margin: auto;
-    border-top: 1px solid $primary-hairline-color;
+    border-top: 1px solid var(--mx-primary-hairline-color);
     position: relative;
     padding-left: 42px;
     padding-right: 16px;
@@ -71,7 +71,7 @@ Please see LICENSE files in the repository root for full details.
     width: 100%;
     height: 60px;
     font-style: italic;
-    color: $info-plinth-fg-color;
+    color: var(--mx-info-plinth-fg-color);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -129,15 +129,15 @@ Please see LICENSE files in the repository root for full details.
     }
 
     .mx_MessageComposer_button {
-        @mixin composerButton 5px, $tertiary-content, $panels;
+        @mixin composerButton 5px, var(--mx-tertiary-content), var(--mx-panels);
 
         &.mx_MessageComposer_closeButtonMenu {
             &::after {
-                background: $accent-300;
+                background: var(--mx-accent-300);
             }
 
             &::before {
-                background-color: $accent;
+                background-color: var(--mx-accent);
                 z-index: 2;
             }
         }

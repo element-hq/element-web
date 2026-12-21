@@ -10,8 +10,8 @@ Please see LICENSE files in the repository root for full details.
     height: 64px;
     box-sizing: border-box;
     padding: 0 var(--cpd-space-3x) 0 calc(var(--cpd-space-3x) + var(--cpd-space-1-5x));
-    border-bottom: 1px solid $separator;
-    background-color: $background;
+    border-bottom: 1px solid var(--mx-separator);
+    background-color: var(--mx-background);
     transition: all 0.2s ease;
 
     button:has(svg.mx_RoomHeader_toggled) {
@@ -21,7 +21,7 @@ Please see LICENSE files in the repository root for full details.
 }
 
 .mx_RoomHeader:hover {
-    background-color: $header-panel-bg-hover;
+    background-color: var(--mx-header-panel-bg-hover);
 }
 
 .mx_RoomHeader_infoWrapper {
@@ -79,8 +79,8 @@ Please see LICENSE files in the repository root for full details.
 }
 
 .mx_RoomHeader .mx_FacePile {
-    color: $secondary-content;
-    background: $background;
+    color: var(--mx-secondary-content);
+    background: var(--mx-background);
     display: flex;
     align-items: center;
     gap: var(--cpd-space-2x);
@@ -98,7 +98,7 @@ Please see LICENSE files in the repository root for full details.
     }
 
     &:hover {
-        color: $primary-content;
+        color: var(--mx-primary-content);
         background: var(--cpd-color-bg-subtle-primary);
     }
 

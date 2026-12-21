@@ -6,7 +6,10 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
-$poll-max-width: 550px;
+:root,
+[class*="cpd-theme-"] {
+    --mx-poll-max-width: 550px;
+}
 
 .mx_MPollBody {
     margin-top: var(--cpd-space-2x);
@@ -20,8 +23,8 @@ $poll-max-width: 550px;
     legend {
         padding-inline: unset; /* Remove default legend padding */
         font-weight: var(--cpd-font-weight-semibold);
-        font-size: $font-15px;
-        line-height: $font-24px;
+        font-size: var(--mx-font-15px);
+        line-height: var(--mx-font-24px);
         margin-top: 0;
         margin-bottom: var(--cpd-space-2x);
         letter-spacing: var(--cpd-font-letter-spacing-heading-lg);
@@ -36,7 +39,7 @@ $poll-max-width: 550px;
 
         .mx_MPollBody_edited {
             color: var(--cpd-color-text-secondary);
-            font-size: $font-12px;
+            font-size: var(--mx-font-12px);
         }
     }
 
@@ -44,8 +47,8 @@ $poll-max-width: 550px;
         display: flex;
         flex-direction: inline;
         justify-content: start;
-        color: $secondary-content;
-        font-size: $font-12px;
+        color: var(--mx-secondary-content);
+        font-size: var(--mx-font-12px);
 
         .mx_Spinner {
             flex: 0;
@@ -68,5 +71,5 @@ $poll-max-width: 550px;
     display: grid;
     gap: var(--cpd-space-4x);
     margin-bottom: var(--cpd-space-2x);
-    max-width: $poll-max-width;
+    max-width: var(--mx-poll-max-width);
 }

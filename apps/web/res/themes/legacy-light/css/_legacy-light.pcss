@@ -10,297 +10,276 @@
 /* Noto Color Emoji contains digits, in fixed-width, therefore causing
    digits in flowed text to stand out.
    TODO: Consider putting all emoji fonts to the end rather than the front. */
-$font-family:
-    "Nunito", var(--emoji-font-family), "Apple Color Emoji", "Segoe UI Emoji", "Arial", "Helvetica", sans-serif,
-    "Noto Color Emoji";
+:root,
+[class*="cpd-theme-"] {
+    --mx-font-family:
+        "Nunito", var(--emoji-font-family), "Apple Color Emoji", "Segoe UI Emoji", "Arial", "Helvetica", sans-serif,
+        "Noto Color Emoji";
+    --mx-monospace-font-family:
+        "Fira Code", var(--emoji-font-family), "Apple Color Emoji", "Segoe UI Emoji", "Courier", monospace,
+        "Noto Color Emoji";
 
-$monospace-font-family:
-    "Fira Code", var(--emoji-font-family), "Apple Color Emoji", "Segoe UI Emoji", "Courier", monospace,
-    "Noto Color Emoji";
+    /* unified palette */
+    /* try to use these colors when possible */
+    --mx-header-panel-bg-color: #f3f8fd;
+    --mx-header-panel-bg-hover: var(--cpd-color-gray-200);
 
-/* unified palette */
-/* try to use these colors when possible */
-$header-panel-bg-color: #f3f8fd;
-$header-panel-bg-hover: var(--cpd-color-gray-200);
+    /* typical text (dark-on-white in light skin) */
+    --mx-primary-fg-color: #2e2f32;
+    --mx-secondary-fg-color: var(--mx-primary-fg-color);
+    --mx-tertiary-fg-color: var(--mx-primary-fg-color);
+    --mx-primary-bg-color: #ffffff;
+    --mx-muted-fg-color: #61708b;
+    /* Commonly used in headings and relevant alt text */
 
-/* typical text (dark-on-white in light skin) */
-$primary-fg-color: #2e2f32;
-$secondary-fg-color: $primary-fg-color;
-$tertiary-fg-color: $primary-fg-color;
-$primary-bg-color: #ffffff;
-$muted-fg-color: #61708b; /* Commonly used in headings and relevant alt text */
+    /* used for dialog box text */
+    --mx-light-fg-color: #747474;
 
-/* used for dialog box text */
-$light-fg-color: #747474;
+    /* used for focusing form controls */
+    --mx-focus-bg-color-default: #dddddd;
+    --mx-focus-bg-color: var(--mx-focus-bg-color-default);
 
-/* used for focusing form controls */
-$focus-bg-color: #dddddd;
+    /* button UI (white-on-green in light skin) */
+    --mx-accent-fg-color: #ffffff;
+    --mx-accent-alt: #238cf5;
+    --mx-selection-fg-color: #ffffff;
+    --mx-focus-brightness: 105%;
 
-/* button UI (white-on-green in light skin) */
-$accent-fg-color: #ffffff;
-$accent-alt: #238cf5;
+    /* informational plinth */
+    --mx-info-plinth-bg-color: #f7f7f7;
 
-$selection-fg-color: $primary-bg-color;
+    /* left-panel style muted accent color */
+    --mx-secondary-accent-color: #f2f5f8;
+    --mx-spacePanel-bg-color: #27303a;
+    --mx-inverted-bg-color-default: #27303a;
+    --mx-inverted-bg-color: var(--mx-inverted-bg-color-default);
 
-$focus-brightness: 105%;
+    /* used by RoomDropTarget */
+    --mx-droptarget-bg-color: rgb(255, 255, 255, 0.5);
 
-/* informational plinth */
-$info-plinth-bg-color: #f7f7f7;
-$info-plinth-fg-color: #888;
+    /* used by Autocomplete */
+    --mx-selected-color: var(--mx-secondary-accent-color);
 
-/* left-panel style muted accent color */
-$secondary-accent-color: #f2f5f8;
+    /* selected for hoverover & selected event tiles */
+    --mx-event-selected-color: var(--mx-header-panel-bg-color);
 
-$spacePanel-bg-color: #27303a;
-$inverted-bg-color: $spacePanel-bg-color;
+    /* used for the hairline dividers in RoomView */
+    --mx-primary-hairline-color: #e5e5e5;
+    --mx-secondary-hairline-color: var(--cpd-color-gray-300);
 
-/* used by RoomDropTarget */
-$droptarget-bg-color: rgb(255, 255, 255, 0.5);
+    /* used for the border of input text fields */
+    --mx-input-border-color: #e7e7e7;
+    --mx-input-darker-bg-color: #e3e8f0;
+    --mx-input-darker-fg-color: #9fa9ba;
+    --mx-input-lighter-bg-color: #f2f5f8;
+    --mx-resend-button-divider-color: #e3e8f0;
+    --mx-button-fg-color: white;
 
-/* used by Autocomplete */
-$selected-color: $secondary-accent-color;
+    /* apart from login forms, which have stronger border */
+    --mx-strong-input-border-color: #c7c7c7;
 
-/* selected for hoverover & selected event tiles */
-$event-selected-color: $header-panel-bg-color;
+    /* used for UserSettings EditableText */
+    --mx-input-underline-color: rgb(151, 151, 151, 0.5);
+    --mx-input-fg-color: rgb(74, 74, 74, 0.9);
+    --mx-input-placeholder: var(--cpd-color-text-secondary);
+    /* scrollbars */
+    --mx-scrollbar-thumb-color: rgb(0, 0, 0, 0.2);
+    /* context menus */
+    --mx-menu-border-color: #e7e7e7;
+    --mx-menu-bg-color: #fff;
+    --mx-menu-box-shadow-color: rgb(118, 131, 156, 0.6);
+    --mx-menu-selected-color-default: #f5f8fa;
+    --mx-menu-selected-color: var(--mx-menu-selected-color-default);
+    --mx-avatar-initial-color: #ffffff;
+    --mx-h3-color: #3d3b39;
+    --mx-icon-button-color: var(--cpd-color-icon-tertiary);
+    --mx-dialog-title-fg-color: #45474a;
+    --mx-dialog-backdrop-color: rgb(46, 48, 51, 0.38);
+    --mx-dialog-close-external-color: var(--mx-primary-bg-color);
+    --mx-lightbox-background-bg-color: #000;
+    --mx-lightbox-background-bg-opacity: 0.95;
+    --mx-imagebody-giflabel: rgb(0, 0, 0, 0.7);
+    --mx-imagebody-giflabel-border: rgb(0, 0, 0, 0.2);
+    --mx-imagebody-giflabel-color: rgb(255, 255, 255, 1);
+    --mx-info-plinth-fg-color: #888;
+    --mx-neutral-badge-color: #dbdbdb;
+    --mx-preview-widget-bar-color: #ddd;
+    --mx-blockquote-bar-color: var(--cpd-color-border-interactive-primary);
+    --mx-settings-grey-fg-color: #a2a2a2;
+    --mx-settings-subsection-fg-color: #61708b;
+    --mx-rte-bg-color: #e9e9e9;
+    --mx-rte-code-bg-color: rgb(0, 0, 0, 0.04);
+    --mx-header-panel-text-primary-color: #91a1c0;
+    --mx-pill-bg-color: var(--cpd-color-bg-action-primary-rest);
+    --mx-pill-hover-bg-color: var(--cpd-color-bg-action-primary-hovered);
+    --mx-pill-press-bg-color: var(--cpd-color-bg-action-primary-pressed);
+    --mx-topleftmenu-color: #212121;
+    --mx-roomheader-bg-color: #ffffff;
+    --mx-roomheader-addroom-bg-color: #91a1c0;
+    --mx-roomheader-addroom-fg-color: var(--mx-accent-fg-color);
+    --mx-roomtopic-color: #9e9e9e;
 
-/* used for the hairline dividers in RoomView */
-$primary-hairline-color: #e5e5e5;
-$secondary-hairline-color: var(--cpd-color-gray-300);
+    /* ******************** */
 
-/* used for the border of input text fields */
-$input-border-color: #e7e7e7;
-$input-darker-bg-color: #e3e8f0;
-$input-darker-fg-color: #9fa9ba;
-$input-lighter-bg-color: #f2f5f8;
+    --mx-presence-away: #d9b072;
+    --mx-presence-offline: #e3e8f0;
 
-$resend-button-divider-color: $input-darker-bg-color;
+    /* Legacy theme backports */
+    --mx-accent: #0dbd8b;
+    --mx-alert: #ff5b55;
+    --mx-links: #0086e6;
+    --mx-link-external: #0467dd;
+    --mx-primary-content: var(--mx-primary-fg-color);
+    --mx-secondary-content-default: var(--mx-secondary-fg-color);
+    --mx-secondary-content: var(--mx-secondary-content-default);
+    --mx-tertiary-content-default: var(--mx-tertiary-fg-color);
+    --mx-tertiary-content: var(--mx-tertiary-content-default);
+    --mx-quaternary-content: #6f7882;
+    --mx-quinary-content: var(--mx-quaternary-content);
+    --mx-system-default: #f4f6fa;
+    --mx-system: var(--mx-system-default);
+    --mx-system-transparent: #e1e6ec00;
+    --mx-background: var(--mx-primary-bg-color);
+    --mx-panels: color-mix(in srgb, var(--mx-system) 90%, transparent);
+    --mx-panel-actions: #fff;
+    --mx-separator: var(--cpd-color-gray-400);
 
-$button-fg-color: white;
+    /* Legacy theme backports */
 
-/* apart from login forms, which have stronger border */
-$strong-input-border-color: #c7c7c7;
+    /* ******************** */
+    --mx-voipcall-plinth-color: #f4f6fa;
+    --mx-call-view-button-on-foreground: #2e2f32;
+    --mx-call-view-button-on-background: #ffffff;
+    --mx-call-view-button-off-foreground: #ffffff;
+    --mx-call-view-button-off-background: #2e2f32;
+    --mx-call-view-content-background: #21262c;
+    --mx-video-feed-secondary-background: #394049;
+    /* XXX: Color from dark theme */
 
-/* used for UserSettings EditableText */
-$input-underline-color: rgb(151, 151, 151, 0.5);
-$input-fg-color: rgb(74, 74, 74, 0.9);
-$input-placeholder: var(--cpd-color-text-secondary);
-/* scrollbars */
-$scrollbar-thumb-color: rgb(0, 0, 0, 0.2);
-/* context menus */
-$menu-border-color: #e7e7e7;
-$menu-bg-color: #fff;
-$menu-box-shadow-color: rgb(118, 131, 156, 0.6);
-$menu-selected-color: #f5f8fa;
+    /* All of these are from dark theme */
+    --mx-call-system: #21262c;
+    --mx-call-background: #15191e;
+    --mx-call-primary-content: #ffffff;
+    --mx-call-light-quaternary-content: #c1c6cd;
 
-$avatar-initial-color: #ffffff;
-
-$h3-color: #3d3b39;
-$icon-button-color: var(--cpd-color-icon-tertiary);
-
-$dialog-title-fg-color: #45474a;
-$dialog-backdrop-color: rgb(46, 48, 51, 0.38);
-$dialog-close-external-color: $primary-bg-color;
-
-$lightbox-background-bg-color: #000;
-$lightbox-background-bg-opacity: 0.95;
-
-$imagebody-giflabel: rgb(0, 0, 0, 0.7);
-$imagebody-giflabel-border: rgb(0, 0, 0, 0.2);
-$imagebody-giflabel-color: rgb(255, 255, 255, 1);
-
-$info-plinth-fg-color: #888;
-
-$neutral-badge-color: #dbdbdb;
-
-$preview-widget-bar-color: #ddd;
-
-$blockquote-bar-color: var(--cpd-color-border-interactive-primary);
-
-$settings-grey-fg-color: #a2a2a2;
-$settings-subsection-fg-color: #61708b;
-
-$rte-bg-color: #e9e9e9;
-$rte-code-bg-color: rgb(0, 0, 0, 0.04);
-
-$header-panel-text-primary-color: #91a1c0;
-
-$pill-bg-color: var(--cpd-color-bg-action-primary-rest);
-$pill-hover-bg-color: var(--cpd-color-bg-action-primary-hovered);
-$pill-press-bg-color: var(--cpd-color-bg-action-primary-pressed);
-
-$topleftmenu-color: #212121;
-$roomheader-bg-color: $primary-bg-color;
-$roomheader-addroom-bg-color: #91a1c0;
-$roomheader-addroom-fg-color: $accent-fg-color;
-$roomtopic-color: #9e9e9e;
-
-/* ******************** */
-
-$presence-away: #d9b072;
-$presence-offline: #e3e8f0;
-
-/* Legacy theme backports */
-$accent: #0dbd8b;
-$alert: #ff5b55;
-$links: #0086e6;
-$link-external: #0467dd;
-$primary-content: $primary-fg-color;
-$secondary-content: $secondary-fg-color;
-$tertiary-content: $tertiary-fg-color;
-$quaternary-content: #6f7882;
-$quinary-content: $quaternary-content;
-$system: #f4f6fa;
-$system-transparent: #e1e6ec00;
-$background: $primary-bg-color;
-
-$panels: color-mix(in srgb, $system 90%, transparent);
-$panel-actions: #fff;
-
-$separator: var(--cpd-color-gray-400);
-
-/* Legacy theme backports */
-
-/* ******************** */
-$voipcall-plinth-color: $system;
-
-$call-view-button-on-foreground: $secondary-content;
-$call-view-button-on-background: $background;
-$call-view-button-off-foreground: $background;
-$call-view-button-off-background: $secondary-content;
-$call-view-content-background: #21262c;
-
-$video-feed-secondary-background: #394049; /* XXX: Color from dark theme */
-
-/* All of these are from dark theme */
-$call-system: #21262c;
-$call-background: #15191e;
-$call-primary-content: #ffffff;
-$call-light-quaternary-content: #c1c6cd;
-
-/**
- * Creating a `semantic` color scale. This will not be needed with the new
- * visual language, but necessary during the transition period
- * This abstract the `green` away from where accent shades are used
- * Take: `background: rgba($accent, 0.1);`
- * would be transformed to: `background: $accent-300;`
- *
- * To use under very rare circumstances, always prefer the semantics defined
- * in https://compound.element.io/?path=/docs/tokens-semantic-colors--docs
+    /**
+     * Creating a `semantic` color scale. This will not be needed with the new
+     * visual language, but necessary during the transition period
+     * This abstract the `green` away from where accent shades are used
+     * Take: `background: rgba($accent, 0.1);`
+     * would be transformed to: `background: $accent-300;`
+     *
+     * To use under very rare circumstances, always prefer the semantics defined
+     * in https://compound.element.io/?path=/docs/tokens-semantic-colors--docs
  */
-$accent-100: var(--cpd-color-green-100);
-$accent-200: var(--cpd-color-green-200);
-$accent-300: var(--cpd-color-green-300);
-$accent-400: var(--cpd-color-green-400);
-$accent-500: var(--cpd-color-green-500);
-$accent-600: var(--cpd-color-green-600);
-$accent-700: var(--cpd-color-green-700);
-$accent-800: var(--cpd-color-green-800);
-$accent-900: var(--cpd-color-green-900);
-$accent-1000: var(--cpd-color-green-1000);
-$accent-1100: var(--cpd-color-green-1100);
-$accent-1200: var(--cpd-color-green-1200);
-$accent-1300: var(--cpd-color-green-1300);
-$accent-1400: var(--cpd-color-green-1400);
+    --mx-accent-100: var(--cpd-color-green-100);
+    --mx-accent-200: var(--cpd-color-green-200);
+    --mx-accent-300: var(--cpd-color-green-300);
+    --mx-accent-400: var(--cpd-color-green-400);
+    --mx-accent-500: var(--cpd-color-green-500);
+    --mx-accent-600: var(--cpd-color-green-600);
+    --mx-accent-700: var(--cpd-color-green-700);
+    --mx-accent-800: var(--cpd-color-green-800);
+    --mx-accent-900: var(--cpd-color-green-900);
+    --mx-accent-1000: var(--cpd-color-green-1000);
+    --mx-accent-1100: var(--cpd-color-green-1100);
+    --mx-accent-1200: var(--cpd-color-green-1200);
+    --mx-accent-1300: var(--cpd-color-green-1300);
+    --mx-accent-1400: var(--cpd-color-green-1400);
 
-/* ******************** */
+    /* ******************** */
 
-$widget-menu-bar-bg-color: $secondary-accent-color;
-$widget-body-bg-color: #fff;
+    --mx-widget-menu-bar-bg-color: var(--mx-secondary-accent-color);
+    --mx-widget-body-bg-color: #fff;
 
-/* ******************** */
+    /* ******************** */
 
-/* $event-highlight-bg-color shares this value, */
-/* so to not make their order dependent on who depends on who, have a shared value */
-/* defined before both */
-$yellow-background: #fff8e3;
+    /* $event-highlight-bg-color shares this value, */
+    /* so to not make their order dependent on who depends on who, have a shared value */
+    /* defined before both */
+    --mx-yellow-background: #fff8e3;
+    --mx-event-highlight-bg-color: var(--mx-yellow-background);
 
-$event-highlight-bg-color: $yellow-background;
+    /* event timestamp */
+    --mx-event-timestamp-color: #acacac;
 
-/* event timestamp */
-$event-timestamp-color: #acacac;
+    /* e2e */
+    --mx-e2e-verified-color: #0dbd8b;
+    --mx-e2e-warning-color: #ff5b55;
+    --mx-e2e-verified-color-light: var(--cpd-color-green-300);
+    --mx-e2e-warning-color-light: var(--cpd-color-red-300);
 
-/* e2e */
-$e2e-verified-color: #0dbd8b;
-$e2e-warning-color: #ff5b55;
-$e2e-verified-color-light: var(--cpd-color-green-300);
-$e2e-warning-color-light: var(--cpd-color-red-300);
+    /*** ImageView ***/
+    --mx-lightbox-bg-color: #454545;
+    --mx-lightbox-fg-color: #ffffff;
+    --mx-lightbox-border-color: #ffffff;
 
-/*** ImageView ***/
-$lightbox-bg-color: #454545;
-$lightbox-fg-color: #ffffff;
-$lightbox-border-color: #ffffff;
+    /* Tabbed views */
+    --mx-tab-label-fg-color: #45474a;
+    --mx-tab-label-active-fg-color: #ffffff;
 
-/* Tabbed views */
-$tab-label-fg-color: #45474a;
-$tab-label-active-fg-color: #ffffff;
+    /* Buttons */
+    --mx-button-primary-fg-color: #ffffff;
+    --mx-button-secondary-bg-color: var(--mx-accent-fg-color);
+    --mx-button-danger-fg-color: #ffffff;
+    --mx-button-danger-disabled-fg-color: #ffffff;
+    --mx-button-danger-disabled-bg-color: #f5b6bb;
+    /* TODO: Verify color */
 
-/* Buttons */
-$button-primary-fg-color: #ffffff;
-$button-secondary-bg-color: $accent-fg-color;
-$button-danger-fg-color: #ffffff;
-$button-danger-disabled-fg-color: #ffffff;
-$button-danger-disabled-bg-color: #f5b6bb; /* TODO: Verify color */
+    --mx-visual-bell-bg-color: #faa;
 
-$visual-bell-bg-color: #faa;
+    /* Toggle switch */
+    --mx-togglesw-off-color: #c1c9d6;
+    --mx-progressbar-bg-color: rgb(141, 151, 165, 0.2);
+    --mx-authpage-bg-color: #2e3649;
+    --mx-authpage-modal-bg-color: rgb(255, 255, 255, 0.59);
+    --mx-authpage-modal-content-with-blur-bg-color: rgb(255, 255, 255, 0.59);
+    --mx-authpage-focus-bg-color: #dddddd;
+    --mx-authpage-lang-color: #2e2f32;
+    --mx-authpage-primary-color: #2e2f32;
+    --mx-authpage-secondary-color: #2e2f32;
+    --mx-dark-panel-bg-color: var(--cpd-color-bg-subtle-secondary);
+    --mx-panel-gradient: rgb(242, 245, 248, 0), rgb(242, 245, 248, 1);
+    --mx-message-action-bar-bg-color: var(--mx-primary-bg-color);
+    --mx-message-action-bar-fg-color: var(--mx-primary-fg-color);
+    --mx-message-action-bar-border-color: #e9edf1;
+    --mx-message-action-bar-hover-border-color: #dddddd;
+    --mx-reaction-row-button-hover-border-color: #dddddd;
+    --mx-reaction-row-button-selected-bg-color-default: #e9fff9;
+    --mx-reaction-row-button-selected-bg-color: var(--mx-reaction-row-button-selected-bg-color-default);
+    --mx-kbd-border-color: #c7c7c7;
+    --mx-tooltip-timeline-bg-color: var(--mx-spacePanel-bg-color);
+    --mx-tooltip-timeline-fg-color: #ffffff;
+    --mx-breadcrumb-placeholder-bg-color: #e8eef5;
 
-/* Toggle switch */
-$togglesw-off-color: #c1c9d6;
+    /* See non-legacy _light for variable information */
+    --mx-voice-record-stop-symbol-color: #ff4b55;
+    --mx-voice-record-live-circle-color: #ff4b55;
+    --mx-voice-record-stop-border-color: #e3e8f0;
+    --mx-voice-record-icon-color: var(--mx-tertiary-fg-color);
+    --mx-composer-shadow-color: tranparent;
+    --mx-codeblock-background-color: #f3f8fd;
+    --mx-inlinecode-border-color: #f3f8fd;
+    --mx-inlinecode-background-color: #f3f8fd;
 
-$progressbar-bg-color: rgb(141, 151, 165, 0.2);
+    /* Bubble tiles */
+    --mx-eventbubble-self-bg-default: #f0fbf8;
+    --mx-eventbubble-self-bg: var(--mx-eventbubble-self-bg-default);
+    --mx-eventbubble-others-bg-default: #f4f6fa;
+    --mx-eventbubble-others-bg: var(--mx-eventbubble-others-bg-default);
+    --mx-eventbubble-bg-hover-default: #fafbfd;
+    --mx-eventbubble-bg-hover: var(--mx-eventbubble-bg-hover-default);
 
-$authpage-bg-color: #2e3649;
-$authpage-modal-bg-color: rgb(255, 255, 255, 0.59);
-$authpage-modal-content-with-blur-bg-color: rgb(255, 255, 255, 0.59);
-$authpage-focus-bg-color: #dddddd;
-$authpage-lang-color: $secondary-content;
-$authpage-primary-color: $primary-content;
-$authpage-secondary-color: $secondary-content;
+    /* pinned events indicator */
+    --mx-pinned-color: #2e2f32;
+    --mx-spacePanel-divider-color: #2e2f32;
 
-$dark-panel-bg-color: var(--cpd-color-bg-subtle-secondary);
-$panel-gradient: rgb(242, 245, 248, 0), rgb(242, 245, 248, 1);
-
-$message-action-bar-bg-color: $primary-bg-color;
-$message-action-bar-fg-color: $primary-fg-color;
-$message-action-bar-border-color: #e9edf1;
-$message-action-bar-hover-border-color: $focus-bg-color;
-
-$reaction-row-button-hover-border-color: $focus-bg-color;
-$reaction-row-button-selected-bg-color: #e9fff9;
-
-$kbd-border-color: $strong-input-border-color;
-
-$tooltip-timeline-bg-color: $spacePanel-bg-color;
-$tooltip-timeline-fg-color: #ffffff;
-
-$breadcrumb-placeholder-bg-color: #e8eef5;
-
-/* See non-legacy _light for variable information */
-$voice-record-stop-symbol-color: #ff4b55;
-$voice-record-live-circle-color: #ff4b55;
-$voice-record-stop-border-color: #e3e8f0;
-$voice-record-icon-color: $tertiary-fg-color;
-
-$composer-shadow-color: tranparent;
-
-$codeblock-background-color: $header-panel-bg-color;
-$inlinecode-border-color: $header-panel-bg-color;
-$inlinecode-background-color: $header-panel-bg-color;
-
-/* Bubble tiles */
-$eventbubble-self-bg: #f0fbf8;
-$eventbubble-others-bg: $system;
-$eventbubble-bg-hover: #fafbfd;
-
-/* pinned events indicator */
-$pinned-color: $tertiary-content;
-
-$spacePanel-divider-color: $tertiary-content;
-
-/* Location sharing */
-/* ******************** */
-$location-marker-color: #ffffff;
-$location-live-color: #5c56f5;
-$location-live-secondary-color: #deddfd;
+    /* Location sharing */
+    /* ******************** */
+    --mx-location-marker-color: #ffffff;
+    --mx-location-live-color: #5c56f5;
+    --mx-location-live-secondary-color: #deddfd;
+}
 /* ******************** */
 
 body {

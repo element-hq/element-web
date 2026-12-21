@@ -8,137 +8,156 @@ Please see LICENSE files in the repository root for full details.
 
 /* stylelint-disable csstools/value-no-unknown-custom-properties */
 
-$font-family: var(--font-family, $font-family);
-$monospace-font-family: var(--font-family-monospace, $monospace-font-family);
+:root,
+[class*="cpd-theme-"] {
+    --mx-font-family: var(
+        --font-family,
+        "Nunito",
+        var(--emoji-font-family),
+        "Apple Color Emoji",
+        "Segoe UI Emoji",
+        "Arial",
+        "Helvetica",
+        sans-serif,
+        "Noto Color Emoji"
+    );
+    --mx-monospace-font-family: var(
+        --font-family-monospace,
+        "Fira Code",
+        var(--emoji-font-family),
+        "Apple Color Emoji",
+        "Segoe UI Emoji",
+        "Courier",
+        monospace,
+        "Noto Color Emoji"
+    );
 
-/* Colors from Figma Compound https://www.figma.com/file/X4XTH9iS2KGJ2wFKDqkyed/Compound?node-id=559%3A741 */
-$accent: var(--accent-color, $accent);
-$alert: var(--alert, $alert);
-$links: var(--links, $links);
-$primary-content: var(--primary-content, $primary-content);
-$secondary-content: var(--secondary-content, $secondary-content);
-$tertiary-content: var(--tertiary-content, $tertiary-content);
-$quaternary-content: var(--quaternary-content, $quaternary-content);
-$quinary-content: var(--quinary-content, $quinary-content);
-$system: var(--system, $system);
-$system-transparent: var(--system-transparent, #e1e6ec00);
-$background: var(--background, $background);
-$panels: var(--panels, var(--cpd-color-gray-600));
-$panel-actions: var(--panels-actions, var(--cpd-color-gray-300));
+    /* Colors from Figma Compound https://www.figma.com/file/X4XTH9iS2KGJ2wFKDqkyed/Compound?node-id=559%3A741 */
+    --mx-accent: var(--accent-color, #0dbd8b);
+    --mx-alert: var(--alert, #ff5b55);
+    --mx-links: var(--links, #0086e6);
+    --mx-secondary-content: var(--secondary-content, var(--mx-secondary-content-default));
+    --mx-tertiary-content: var(--tertiary-content, var(--mx-tertiary-content-default));
+    --mx-quaternary-content: var(--quaternary-content, #6f7882);
+    --mx-quinary-content: var(--quinary-content, #6f7882);
+    --mx-system: var(--system, var(--mx-system-default));
+    --mx-system-transparent: var(--system-transparent, #e1e6ec00);
+    --mx-panels: var(--panels, var(--cpd-color-gray-600));
 
-/* --timeline-background-color */
-$custom-theme-background: var(--timeline-background-color, var(--cpd-color-bg-canvas-default));
-$button-secondary-bg-color: $custom-theme-background;
-$lightbox-border-color: $custom-theme-background;
-$menu-bg-color: $custom-theme-background;
-$message-action-bar-bg-color: $custom-theme-background;
-$background: $custom-theme-background;
-$togglesw-off-color: var(--togglesw-off-color);
-$droptarget-bg-color: var(--timeline-background-color-50pct); /* still needs alpha at .5 */
-$authpage-modal-bg-color: var(--timeline-background-color-50pct); /* still needs alpha at .59 */
-$roomheader-bg-color: $custom-theme-background;
+    /* --timeline-background-color */
+    --mx-custom-theme-background: var(--timeline-background-color, var(--cpd-color-bg-canvas-default));
+    --mx-button-secondary-bg-color: var(--mx-custom-theme-background);
+    --mx-lightbox-border-color: var(--mx-custom-theme-background);
+    --mx-menu-bg-color: var(--mx-custom-theme-background);
+    --mx-message-action-bar-bg-color: var(--mx-custom-theme-background);
+    --mx-background: var(--mx-custom-theme-background);
+    --mx-togglesw-off-color: var(--togglesw-off-color);
+    --mx-droptarget-bg-color: var(--timeline-background-color-50pct);
+    /* still needs alpha at .5 */
+    --mx-authpage-modal-bg-color: var(--timeline-background-color-50pct);
+    /* still needs alpha at .59 */
+    --mx-roomheader-bg-color: var(--mx-custom-theme-background);
 
-/* --roomlist-highlights-color */
-$panel-actions: var(--roomlist-highlights-color);
+    /* --roomlist-highlights-color */
+    --mx-panel-actions: var(--roomlist-highlights-color);
 
-/* --sidebar-color */
-$spacePanel-bg-color: var(--sidebar-color);
-$tooltip-timeline-bg-color: var(--sidebar-color);
-$dialog-backdrop-color: var(--sidebar-color-50pct);
+    /* --sidebar-color */
+    --mx-spacePanel-bg-color: var(--sidebar-color);
+    --mx-tooltip-timeline-bg-color: var(--sidebar-color);
+    --mx-dialog-backdrop-color: var(--sidebar-color-50pct);
 
-/* --roomlist-background-color */
-$header-panel-bg-color: var(--roomlist-background-color);
-$header-panel-bg-hover: var(--cpd-color-bg-action-secondary-hovered);
-$panel-gradient: var(--roomlist-background-color-0pct), var(--roomlist-background-color);
-/* these were #f2f5f8 instead of #f3f8fd, but close enough */
-$dark-panel-bg-color: var(--roomlist-background-color);
-$input-lighter-bg-color: var(--roomlist-background-color);
-$secondary-accent-color: var(--roomlist-background-color);
-$selected-color: var(--roomlist-background-color);
-$widget-menu-bar-bg-color: var(--roomlist-background-color);
-$roomlist-bg-color: var(--roomlist-background-color);
+    /* --roomlist-background-color */
+    --mx-header-panel-bg-color: var(--roomlist-background-color);
+    --mx-header-panel-bg-hover: var(--cpd-color-bg-action-secondary-hovered);
+    --mx-panel-gradient: var(--roomlist-background-color-0pct), var(--roomlist-background-color);
+    /* these were #f2f5f8 instead of #f3f8fd, but close enough */
+    --mx-dark-panel-bg-color: var(--roomlist-background-color);
+    --mx-input-lighter-bg-color: var(--roomlist-background-color);
+    --mx-secondary-accent-color: var(--roomlist-background-color);
+    --mx-selected-color: var(--roomlist-background-color);
+    --mx-widget-menu-bar-bg-color: var(--roomlist-background-color);
+    --mx-roomlist-bg-color: var(--roomlist-background-color);
 
-/* --timeline-text-color */
-$message-action-bar-fg-color: var(--timeline-text-color);
-$primary-content: var(--timeline-text-color);
-$roomtopic-color: var(--timeline-text-color-50pct);
-/* was #212121 */
-$topleftmenu-color: var(--timeline-text-color);
-/* was #45474a */
-$dialog-title-fg-color: var(--timeline-text-color);
-/* was #4e5054 */
-$authpage-lang-color: var(--timeline-text-color);
-/* was #232f32 */
-$authpage-primary-color: var(--timeline-text-color);
+    /* --timeline-text-color */
+    --mx-message-action-bar-fg-color: var(--timeline-text-color);
+    --mx-primary-content: var(--timeline-text-color);
+    --mx-roomtopic-color: var(--timeline-text-color-50pct);
+    /* was #212121 */
+    --mx-topleftmenu-color: var(--timeline-text-color);
+    /* was #45474a */
+    --mx-dialog-title-fg-color: var(--timeline-text-color);
+    /* was #4e5054 */
+    --mx-authpage-lang-color: var(--timeline-text-color);
+    /* was #232f32 */
+    --mx-authpage-primary-color: var(--timeline-text-color);
 
-/* --roomlist-separator-color */
-$input-darker-bg-color: var(--roomlist-separator-color);
-$primary-hairline-color: var(--roomlist-separator-color); /* originally #e5e5e5, but close enough */
-$secondary-hairline-color: var(--secondary-hairline-color);
+    /* --roomlist-separator-color */
+    --mx-input-darker-bg-color: var(--roomlist-separator-color);
+    --mx-primary-hairline-color: var(--roomlist-separator-color);
+    /* originally #e5e5e5, but close enough */
+    --mx-secondary-hairline-color: var(--secondary-hairline-color);
 
-/* --timeline-text-secondary-color */
-$authpage-secondary-color: var(--timeline-text-secondary-color);
-$pinned-color: var(--timeline-text-secondary-color);
-$settings-subsection-fg-color: var(--timeline-text-secondary-color);
-$roomheader-addroom-bg-color: var(--timeline-text-secondary-color);
-/* was #747474 */
-$light-fg-color: var(--timeline-text-secondary-color);
-$focus-bg-color: var(--focus-bg-color, $focus-bg-color);
-$room-highlight-color: var(--room-highlight-color);
+    /* --timeline-text-secondary-color */
+    --mx-authpage-secondary-color: var(--timeline-text-secondary-color);
+    --mx-pinned-color: var(--timeline-text-secondary-color);
+    --mx-settings-subsection-fg-color: var(--timeline-text-secondary-color);
+    --mx-roomheader-addroom-bg-color: var(--timeline-text-secondary-color);
+    /* was #747474 */
+    --mx-light-fg-color: var(--timeline-text-secondary-color);
+    --mx-focus-bg-color: var(--focus-bg-color, var(--mx-focus-bg-color-default));
+    --mx-room-highlight-color: var(--room-highlight-color);
+    --mx-rte-room-pill-color: var(--mx-room-highlight-color);
 
-$rte-room-pill-color: $room-highlight-color;
+    /* was #888888 */
+    --mx-info-plinth-fg-color: var(--timeline-text-secondary-color);
 
-/* was #888888 */
-$info-plinth-fg-color: var(--timeline-text-secondary-color);
+    /* --primary-color */
+    --mx-accent-alt: var(--primary-color);
 
-/* --primary-color */
-$accent-alt: var(--primary-color);
+    /* --warning-color */
+    --mx-button-danger-disabled-bg-color: var(--warning-color-50pct);
+    /* still needs alpha at 0.5 */
 
-/* --warning-color */
-$button-danger-disabled-bg-color: var(--warning-color-50pct); /* still needs alpha at 0.5 */
+    /* --timeline-highlights-color */
+    --mx-event-selected-color: var(--timeline-highlights-color);
+    --mx-event-highlight-bg-color: var(--timeline-highlights-color);
 
-/* --timeline-highlights-color */
-$event-selected-color: var(--timeline-highlights-color);
-$event-highlight-bg-color: var(--timeline-highlights-color);
+    /* redirect some variables away from their hardcoded values in the light theme */
+    --mx-settings-grey-fg-color: var(--mx-primary-content);
 
-/* redirect some variables away from their hardcoded values in the light theme */
-$settings-grey-fg-color: $primary-content;
+    /* --eventbubble colors */
+    --mx-eventbubble-self-bg: var(--eventbubble-self-bg, var(--mx-eventbubble-self-bg-default));
+    --mx-eventbubble-others-bg: var(--eventbubble-others-bg, var(--mx-eventbubble-others-bg-default));
+    --mx-eventbubble-bg-hover: var(--eventbubble-bg-hover, var(--mx-eventbubble-bg-hover-default));
+    --mx-reaction-row-button-selected-bg-color: var(
+        --reaction-row-button-selected-bg-color,
+        var(--mx-reaction-row-button-selected-bg-color-default)
+    );
+    --mx-menu-selected-color: var(--menu-selected-color, var(--mx-menu-selected-color-default));
+    --mx-pill-bg-color: var(--other-user-pill-bg-color, var(--cpd-color-bg-action-primary-rest));
+    --mx-pill-hover-bg-color: var(--other-user-pill-bg-color, var(--cpd-color-bg-action-primary-hovered));
+    --mx-pill-press-bg-color: var(--other-user-pill-bg-color, var(--cpd-color-bg-action-primary-pressed));
+    --mx-icon-button-color: var(--icon-button-color, var(--cpd-color-icon-tertiary));
+    --mx-strong-input-border-color: var(--strong-input-border-color, #c7c7c7);
+    --mx-inverted-bg-color: var(--strong-input-border-color, var(--mx-inverted-bg-color-default));
 
-/* --eventbubble colors */
-$eventbubble-self-bg: var(--eventbubble-self-bg, $eventbubble-self-bg);
-$eventbubble-others-bg: var(--eventbubble-others-bg, $eventbubble-others-bg);
-$eventbubble-bg-hover: var(--eventbubble-bg-hover, $eventbubble-bg-hover);
-
-$reaction-row-button-selected-bg-color: var(
-    --reaction-row-button-selected-bg-color,
-    $reaction-row-button-selected-bg-color
-);
-
-$menu-selected-color: var(--menu-selected-color, $menu-selected-color);
-$pill-bg-color: var(--other-user-pill-bg-color, $pill-bg-color);
-$pill-hover-bg-color: var(--other-user-pill-bg-color, $pill-hover-bg-color);
-$pill-press-bg-color: var(--other-user-pill-bg-color, $pill-press-bg-color);
-$icon-button-color: var(--icon-button-color, $icon-button-color);
-
-$strong-input-border-color: var(--strong-input-border-color, $strong-input-border-color);
-$inverted-bg-color: var(--strong-input-border-color, $inverted-bg-color);
-
-/**
- * Variation of the accent color.
- * Generate this colour scale using LeonardoColor
- * TODO: Add link
+    /**
+     * Variation of the accent color.
+     * Generate this colour scale using LeonardoColor
+     * TODO: Add link
  */
-$accent-100: var(--accent-color-100);
-$accent-200: var(--accent-color-200);
-$accent-300: var(--accent-color-300);
-$accent-400: var(--accent-color-400);
-$accent-500: var(--accent-color-500);
-$accent-600: var(--accent-color-600);
-$accent-700: var(--accent-color-700);
-$accent-800: var(--accent-color-800);
-$accent-900: var(--accent-color-900);
-$accent-1000: var(--accent-color-1000);
-$accent-1100: var(--accent-color-1100);
-$accent-1200: var(--accent-color-1200);
-$accent-1300: var(--accent-color-1300);
-$accent-1400: var(--accent-color-1400);
+    --mx-accent-100: var(--accent-color-100);
+    --mx-accent-200: var(--accent-color-200);
+    --mx-accent-300: var(--accent-color-300);
+    --mx-accent-400: var(--accent-color-400);
+    --mx-accent-500: var(--accent-color-500);
+    --mx-accent-600: var(--accent-color-600);
+    --mx-accent-700: var(--accent-color-700);
+    --mx-accent-800: var(--accent-color-800);
+    --mx-accent-900: var(--accent-color-900);
+    --mx-accent-1000: var(--accent-color-1000);
+    --mx-accent-1100: var(--accent-color-1100);
+    --mx-accent-1200: var(--accent-color-1200);
+    --mx-accent-1300: var(--accent-color-1300);
+    --mx-accent-1400: var(--accent-color-1400);
+}

@@ -8,11 +8,11 @@ Please see LICENSE files in the repository root for full details.
 .mx_SettingsTab {
     --SettingsTab_tooltip-max-width: 120px; /* So it fits in the space provided by the page */
 
-    color: $primary-content;
+    color: var(--mx-primary-content);
 
     /* Compound links carry data-kind and provide their own colour. */
     a:not([data-kind]) {
-        color: $links;
+        color: var(--mx-links);
     }
 
     form {
@@ -36,11 +36,11 @@ Please see LICENSE files in the repository root for full details.
 }
 
 .mx_SettingsTab_warningText {
-    color: $alert;
+    color: var(--mx-alert);
 }
 
 .mx_SettingsTab_subsectionText {
-    color: $secondary-content;
+    color: var(--mx-secondary-content);
     font: var(--cpd-font-body-md-regular);
     display: block;
     margin-top: 10px;

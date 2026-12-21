@@ -9,11 +9,11 @@ Please see LICENSE files in the repository root for full details.
 .mx_JoinRuleDropdown {
     margin-bottom: 8px;
     font: var(--cpd-font-body-md-regular);
-    color: $primary-content;
+    color: var(--mx-primary-content);
 
     .mx_Dropdown_option {
         font: var(--cpd-font-body-md-regular);
-        line-height: $font-32px;
+        line-height: var(--mx-font-32px);
         height: 32px;
         min-height: 32px;
 
@@ -23,7 +23,7 @@ Please see LICENSE files in the repository root for full details.
             svg {
                 width: 16px;
                 height: 16px;
-                color: $secondary-content;
+                color: var(--mx-secondary-content);
                 vertical-align: -2px;
                 margin-right: var(--cpd-space-1-5x);
             }
@@ -36,6 +36,6 @@ Please see LICENSE files in the repository root for full details.
 
     .mx_Dropdown_menu .mx_Dropdown_option {
         /* The menu rows keep the 35px min-height from _Dropdown.pcss, so match it to center their content */
-        line-height: $font-35px;
+        line-height: var(--mx-font-35px);
     }
 }
