@@ -18,7 +18,7 @@ import { type MediaEventHelper } from "../../utils/MediaEventHelper";
 import { DownloadIcon, ExpandIcon } from "@vector-im/compound-design-tokens/assets/web/icons";
 import { type MediaEventContent } from "matrix-js-sdk/src/types";
 import { FileDownloader } from "../../utils/FileDownloader";
-import { fileSize } from "../../utils/FileUtils";
+import { fileSize, splitFileName } from "../../utils/FileUtils";
 import { documentViewerForEvent, openDocumentViewer } from "../../utils/documentViewer";
 
 export class MBodyTileViewModel extends MediaPreviewGroupViewModel {
@@ -31,7 +31,7 @@ export class MBodyTileViewModel extends MediaPreviewGroupViewModel {
         const content = mxEvent.getContent<MediaEventContent>();
         const size = content.info?.size;
         const viewer = documentViewerForEvent(mxEvent);
-        // includes the download buttonn if mediaEventHelper is not undefined
+        // includes the download button if mediaEventHelper is not undefined
         const buttons: MediaPreviewEntryButton[] | undefined = mediaEventHelper && [
             ...(viewer
                 ? [{ label: viewer.openLabel(), icon: <ExpandIcon />, onClick: () => openDocumentViewer(mxEvent) }]
@@ -48,13 +48,17 @@ export class MBodyTileViewModel extends MediaPreviewGroupViewModel {
             },
         ];
 
+        const { extension } = splitFileName(mediaEventHelper.fileName);
+        const entrySize = size === undefined ? _t("timeline|m.file|size_unknown") : fileSize(size);
+        const entryBody = entrySize + (extension ? ` (${extension.toLowerCase()})` : "");
+
         return {
             entries: [
                 {
                     id: mxEvent.getId()!,
                     type: "text",
                     header: mediaEventHelper.fileName,
-                    body: size === undefined ? _t("timeline|m.file|size_unknown") : fileSize(size),
+                    body: entryBody,
                     buttons,
                     ...attachmentIcon(content.info?.mimetype),
                 },

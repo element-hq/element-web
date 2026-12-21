@@ -284,7 +284,7 @@ describe("MBodyFactory", () => {
             renderPreview(mediaEvent, mkFileHelper("report.pdf", new Blob(["pdf"])));
 
             expect(screen.getByText("report.pdf")).toBeInTheDocument();
-            expect(screen.getByText("2 KB")).toBeInTheDocument();
+            expect(screen.getByText("2 KB (pdf)")).toBeInTheDocument();
         });
 
         it("shows a placeholder as the tile body when the event declares no size", () => {
@@ -292,7 +292,7 @@ describe("MBodyFactory", () => {
 
             renderPreview(mediaEvent, mkFileHelper("report.pdf", new Blob(["pdf"])));
 
-            expect(screen.getByText("Size unknown")).toBeInTheDocument();
+            expect(screen.getByText("Size unknown (pdf)")).toBeInTheDocument();
         });
 
         it("downloads the source blob under the file name when the download button is clicked", async () => {
