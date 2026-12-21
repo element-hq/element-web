@@ -255,8 +255,8 @@ export default class TimelineCard extends React.Component<IProps, IState> {
 
                             {isUploading && <UploadBar room={this.props.room} relation={this.props.composerRelation} />}
 
-                            {showComposer && (
-                                <SelectionBarOrComposer>
+                            <SelectionBarOrComposer>
+                                {showComposer && (
                                     <MessageComposer
                                         room={this.props.room}
                                         relation={this.props.composerRelation}
@@ -266,8 +266,8 @@ export default class TimelineCard extends React.Component<IProps, IState> {
                                         e2eStatus={this.props.e2eStatus}
                                         compact={true}
                                     />
-                                </SelectionBarOrComposer>
-                            )}
+                                )}
+                            </SelectionBarOrComposer>
                         </MultiSelectContextProvider>
                     </RoomUploadContextProvider>
                 </BaseCard>
