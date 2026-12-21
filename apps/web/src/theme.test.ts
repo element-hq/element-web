@@ -117,11 +117,22 @@ describe("theme", () => {
             expect(darkTheme.disabled).toBe(true);
         });
 
-        it("should reject promise if polling maximum value is reached", async () => {
+        it("should keep waiting for a stylesheet which is slow to load", async () => {
             vi.useFakeTimers();
-            const prom = setTheme("light");
-            vi.advanceTimersByTime(200 * 10);
-            await expect(prom).rejects.toBeUndefined();
+            const onSettled = vi.fn();
+            const prom = setTheme("light").then(onSettled, onSettled);
+
+            // Still loading after a minute: neither switched nor given up
+            await vi.advanceTimersByTimeAsync(60 * 1000);
+            expect(onSettled).not.toHaveBeenCalled();
+
+            // The stylesheet finishes loading
+            vi.spyOn(document, "styleSheets", "get").mockReturnValue([lightTheme] as any);
+            await vi.advanceTimersByTimeAsync(200);
+            await prom;
+
+            expect(lightTheme.disabled).toBe(false);
+            expect(darkTheme.disabled).toBe(true);
         });
 
         it("applies a custom Compound theme", async () => {

@@ -41,7 +41,7 @@ test.describe("Preferences user settings tab", () => {
         await expect(axe).toHaveNoViolations();
     });
 
-    test("should be able to change the app language", { tag: ["@no-firefox", "@no-webkit"] }, async ({ uut, user }) => {
+    test("should be able to change the app language", async ({ uut, user }) => {
         // Check language and region setting dropdown
         const languageInput = uut.getByRole("button", { name: "Language Dropdown" });
         await languageInput.scrollIntoViewIfNeeded();
@@ -49,11 +49,9 @@ test.describe("Preferences user settings tab", () => {
         await expect(languageInput.getByText("English")).toBeVisible();
         // Click the button to display the dropdown menu
         await languageInput.click();
-        // Assert that the default option is rendered and highlighted
-        languageInput.getByRole("option", { name: /Albanian/ });
-        await expect(languageInput.getByRole("option", { name: /Albanian/ })).toHaveClass(
-            /mx_Dropdown_option_highlight/,
-        );
+        // Assert that the first option is rendered and highlighted. Its name is browser dependent: language
+        // names come from Intl.DisplayNames, so Chrome lists "Albanian" first and Firefox lists "Cymraeg".
+        await expect(languageInput.getByRole("option").first()).toHaveClass(/mx_Dropdown_option_highlight/);
         await expect(languageInput.getByRole("option", { name: /Deutsch/ })).toBeVisible();
         // Click again to close the dropdown
         await languageInput.click();

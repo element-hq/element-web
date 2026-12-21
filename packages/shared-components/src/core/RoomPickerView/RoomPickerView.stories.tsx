@@ -5,10 +5,9 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../.storybook/preview";
 import React, { type JSX } from "react";
 import { fn } from "storybook/test";
-
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
     RoomPickerView,
     type RoomOfRoomPickerView,
@@ -63,7 +62,7 @@ const rooms: RoomOfRoomPickerView[] = [
     },
 ];
 
-const meta = {
+const meta = preview.meta({
     title: "Core/RoomPickerView",
     component: RoomPickerViewWrapper,
     tags: ["autodocs"],
@@ -77,39 +76,43 @@ const meta = {
         search: fn(),
         unSelectLastRoom: fn(),
         renderRoomAvatar: (room: RoomOfRoomPickerView, size: string): JSX.Element => (
-            <div style={{ width: size, height: size, backgroundColor: "#ccc", borderRadius: "50%" }} />
+            <div
+                style={{
+                    width: size,
+                    height: size,
+                    backgroundColor: "#ccc",
+                    borderRadius: "50%",
+                }}
+            />
         ),
     },
     beforeEach: () => {
         Date.now = () => new Date("2025-08-01T12:00:00Z").getTime();
     },
-} satisfies Meta<typeof RoomPickerViewWrapper>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 /**
  * The list of rooms with one of them already selected, shown both as a checked
  * item in the list and as a pill in the input.
  */
-export const Default: Story = {};
+export const Default = meta.story();
 
 /**
  * Nothing selected yet: the input only shows its placeholder.
  */
-export const NoSelection: Story = {
+export const NoSelection = meta.story({
     args: {
         rooms: rooms.map((room) => ({ ...room, selected: false })),
         selectedRooms: [],
     },
-};
+});
 
 /**
  * No room matches the search: the list is replaced by the empty state text.
  */
-export const EmptyList: Story = {
+export const EmptyList = meta.story({
     args: {
         rooms: [],
         selectedRooms: [],
     },
-};
+});

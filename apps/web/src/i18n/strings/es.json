@@ -803,19 +803,12 @@
             "heading": "Uno de los siguientes puede estar comprometido:",
             "title": "Los mensajes no son seguros"
         },
-        "new_recovery_method_detected": {
-            "description_1": "Se ha detectado una nueva frase de seguridad y clave para mensajes seguros.",
-            "description_2": "Esta sesión está cifrando el historial usando el nuevo método de recuperación.",
-            "title": "Nuevo método de recuperación",
-            "warning": "Si no configuró el nuevo método de recuperación, es posible que un atacante esté intentando acceder a su cuenta. Cambie la contraseña de su cuenta y configure un nuevo método de recuperación inmediatamente en Configuración."
-        },
         "recovery_method_removed": {
             "description_1": "Esta sesión ha detectado que tu frase de seguridad y clave para mensajes seguros ha sido eliminada.",
             "description_2": "Si hizo esto accidentalmente, puede configurar Mensajes seguros en esta sesión que volverá a cifrar el historial de mensajes de esta sesión con un nuevo método de recuperación.",
             "title": "Método de recuperación eliminado",
             "warning": "Si no eliminó el método de recuperación, es posible que un atacante esté intentando acceder a su cuenta. Cambie la contraseña de su cuenta y configure un nuevo método de recuperación inmediatamente en Configuración."
         },
-        "set_up_toast_title": "Configurar copia de seguridad segura",
         "unable_to_setup_keys_error": "No se han podido configurar las claves",
         "verification": {
             "accepting": "Aceptando…",
@@ -1456,7 +1449,6 @@
     "powered_by_matrix": "Funciona con Matrix",
     "presence": {
         "away": "Lejos",
-        "busy": "Ocupado",
         "idle": "En reposo",
         "idle_for": "En reposo durante %(duration)s",
         "offline": "Desconectado",
@@ -1493,8 +1485,6 @@
         "count_of_successfully_restored_keys": "%(sessionCount)s claves restauradas con éxito",
         "enter_key_description": "Accede a tu historial de mensajes seguros y configúralos introduciendo tu clave de seguridad.",
         "enter_key_title": "Introduce la clave de seguridad",
-        "incorrect_security_phrase_dialog": "No se ha podido descifrar la copia de seguridad con esa frase. Por favor, comprueba que hayas escrito bien la frase de seguridad.",
-        "incorrect_security_phrase_title": "Frase de seguridad incorrecta",
         "key_backup_warning": "<b>Advertencia</b>: deberías configurar la copia de seguridad de claves solamente usando un ordenador de confianza.",
         "key_fetch_in_progress": "Obteniendo claves del servidor…",
         "key_forgotten_text": "Si te has olvidado de tu clave de seguridad puedes <button>configurar nuevos métodos de recuperación</button>",
@@ -1504,8 +1494,6 @@
         "load_error_content": "No se puede cargar el estado de la copia de seguridad",
         "load_keys_progress": "%(completed)s de %(total)s llaves restauradas",
         "no_backup_error": "¡No se encontró una copia de seguridad!",
-        "recovery_key_mismatch_description": "La copia de seguridad no se ha podido descifrar con esta clave: por favor, comprueba que la que has introducido es correcta.",
-        "recovery_key_mismatch_title": "Las claves de seguridad no coinciden",
         "restore_failed_error": "No se pudo restaurar la copia de seguridad"
     },
     "right_panel": {
@@ -2049,31 +2037,6 @@
         "inline_url_previews_default": "Activar la vista previa de URLs en línea por defecto",
         "insert_trailing_colon_mentions": "Inserta automáticamente dos puntos después de las menciones que hagas al principio de los mensajes",
         "jump_to_bottom_on_send": "Saltar abajo del todo al enviar un mensaje",
-        "key_backup": {
-            "setup_secure_backup": {
-                "cancel_warning": "Si cancela ahora, puede perder mensajes y datos cifrados si pierde el acceso a sus inicios de sesión.",
-                "confirm_security_phrase": "Confirma tu frase de seguridad",
-                "description": "Protéjase contra la pérdida de acceso a los mensajes y datos cifrados haciendo una copia de seguridad de las claves de cifrado en su servidor.",
-                "download_or_copy": "%(downloadButton)s o %(copyButton)s",
-                "enter_phrase_title": "Escribe una frase de seguridad",
-                "enter_phrase_to_confirm": "Escribe tu frase de seguridad de nuevo para confirmarla.",
-                "generate_security_key_description": "Vamos a generar una clave de seguridad para que la guardes en un lugar seguro, como un gestor de contraseñas o una caja fuerte.",
-                "generate_security_key_title": "Generar una llave de seguridad",
-                "pass_phrase_match_failed": "No coincide.",
-                "pass_phrase_match_success": "¡Eso combina!",
-                "phrase_strong_enough": "¡Genial! Esta frase de seguridad parece lo suficientemente segura.",
-                "secret_storage_query_failure": "No se puede consultar el estado del almacenamiento secreto",
-                "security_key_safety_reminder": "Guarda tu clave de seguridad en un lugar seguro (por ejemplo, un gestor de contraseñas o una caja fuerte) porque sirve para proteger tus datos cifrados.",
-                "set_phrase_again": "Volver y ponerlo de nuevo.",
-                "settings_reminder": "También puedes configurar la copia de seguridad segura y gestionar sus claves en configuración.",
-                "title_confirm_phrase": "Confirmar la frase de seguridad",
-                "title_save_key": "Guarde su llave de seguridad",
-                "title_set_phrase": "Establecer una frase de seguridad",
-                "unable_to_setup": "No se puede configurar el almacenamiento secreto",
-                "use_different_passphrase": "¿Utiliza una frase de contraseña diferente?",
-                "use_phrase_only_you_know": "Usa una frase secreta que solo tú conozcas y, opcionalmente, guarda una clave de seguridad para usarla como respaldo."
-            }
-        },
         "key_export_import": {
             "confirm_passphrase": "Confirmar frase de contraseña",
             "enter_passphrase": "Introducir frase de contraseña",

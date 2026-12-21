@@ -28,7 +28,7 @@ import { type IBodyProps } from "./IBodyProps";
 import { suggestedSize as suggestedImageSize } from "../../../settings/enums/ImageSize";
 import { MatrixClientPeg } from "../../../MatrixClientPeg";
 import RoomContext, { TimelineRenderingType } from "../../../contexts/RoomContext";
-import { blobIsAnimated, mayBeAnimated } from "../../../utils/Image";
+import { blobIsAnimated, getIsAnimated, mayBeAnimated } from "../../../utils/Image";
 import { presentableTextForFile } from "../../../utils/FileUtils";
 import { createReconnectedListener } from "../../../utils/connection";
 import MediaProcessingError from "./shared/MediaProcessingError";
@@ -245,7 +245,7 @@ export class ImageBodyBaseInner extends React.Component<ImageBodyBaseProps, ISta
         }
 
         const content = this.props.mxEvent.getContent<ImageContent>();
-        let isAnimated = content.info?.["org.matrix.msc4230.is_animated"] ?? mayBeAnimated(content.info?.mimetype);
+        let isAnimated = getIsAnimated(content.info) ?? mayBeAnimated(content.info?.mimetype);
 
         if (isAnimated && !SettingsStore.getValue("autoplayGifs")) {
             if (!thumbUrl || !content?.info?.thumbnail_info || mayBeAnimated(content.info.thumbnail_info.mimetype)) {
@@ -267,7 +267,7 @@ export class ImageBodyBaseInner extends React.Component<ImageBodyBaseProps, ISta
 
                 try {
                     if (
-                        content.info?.["org.matrix.msc4230.is_animated"] === false ||
+                        getIsAnimated(content.info) === false ||
                         (await blobIsAnimated(await this.props.mediaEventHelper!.sourceBlob.value)) === false
                     ) {
                         isAnimated = false;

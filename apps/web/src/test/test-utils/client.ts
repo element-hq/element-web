@@ -74,7 +74,6 @@ export const getMockClientWithEventEmitter = (
         mock.getSyncState = vi.fn<MatrixClient["getSyncState"]>().mockReturnValue(SyncState.Syncing);
     }
 
-    // @ts-ignore simplified test stub
     mock.canSupport = new Map();
     Object.keys(Feature).forEach((feature) => {
         mock.canSupport.set(feature as Feature, ServerSupport.Stable);

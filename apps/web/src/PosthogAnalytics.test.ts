@@ -397,40 +397,39 @@ describe("PosthogAnalytics", () => {
 
         // `updateAnonymityFromSettings` is called On page load / login / account data change.
         // We manually call it so we can test the behaviour.
-        async function simulateLogin(rustBackend: boolean, pseudonymous = true) {
+        async function simulateLogin(pseudonymous = true, hasCrypto = true) {
             // To simulate a switch we call updateAnonymityFromSettings.
             // As per documentation this function is called On login.
             const mockClient = getFakeClient();
-            vi.mocked(mockClient.getCrypto).mockReturnValue({
-                getVersion: () => {
-                    return rustBackend ? "Rust SDK 0.6.0 (9c6b550), Vodozemac 0.5.0" : "Olm 3.2.0";
-                },
-            } as unknown as CryptoApi);
+            vi.mocked(mockClient.getCrypto).mockReturnValue(hasCrypto ? ({} as CryptoApi) : undefined);
             await analytics.updateAnonymityFromSettings(mockClient, pseudonymous);
         }
 
-        it("should send rust cryptoSDK superProperty correctly", async () => {
+        it("should send Rust cryptoSDK superProperty", async () => {
             analytics.setAnonymity(Anonymity.Pseudonymous);
 
-            await simulateLogin(false);
-
-            expect(vi.mocked(fakePosthog).register.mock.lastCall![0]["cryptoSDK"]).toStrictEqual("Legacy");
-        });
-
-        it("should send Legacy cryptoSDK superProperty correctly", async () => {
-            analytics.setAnonymity(Anonymity.Pseudonymous);
-
-            await simulateLogin(false);
+            await simulateLogin();
 
             // Super Properties are properties associated with events that are set once and then sent with every capture call.
             // They are set using posthog.register
-            expect(vi.mocked(fakePosthog).register.mock.lastCall![0]["cryptoSDK"]).toStrictEqual("Legacy");
+            expect(vi.mocked(fakePosthog).register.mock.lastCall![0]["cryptoSDK"]).toStrictEqual("Rust");
+        });
+
+        it("should not send cryptoSDK superProperty without crypto", async () => {
+            analytics.setAnonymity(Anonymity.Pseudonymous);
+
+            await simulateLogin(true, false);
+
+            expect(vi.mocked(fakePosthog).register).toHaveBeenCalled();
+            for (const [properties] of vi.mocked(fakePosthog).register.mock.calls) {
+                expect(properties).not.toHaveProperty("cryptoSDK");
+            }
         });
 
         it("should send cryptoSDK superProperty when enabling analytics", async () => {
             analytics.setAnonymity(Anonymity.Disabled);
 
-            await simulateLogin(true, false);
+            await simulateLogin(false);
 
             // This initial call is due to the call to register platformSuperProperties
             // The important thing is that the cryptoSDK superProperty is not set.

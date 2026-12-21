@@ -15,7 +15,6 @@ import HtmlWebpackPlugin from "html-webpack-plugin";
 import MiniCssExtractPlugin from "mini-css-extract-plugin";
 import TerserPlugin from "terser-webpack-plugin";
 import CssMinimizerPlugin from "css-minimizer-webpack-plugin";
-import HtmlWebpackInjectPreload from "@principalstudio/html-webpack-inject-preload";
 import CopyWebpackPlugin from "copy-webpack-plugin";
 import VersionFilePlugin from "webpack-version-file-plugin";
 import { RetryChunkLoadPlugin } from "webpack-retry-chunk-load-plugin";
@@ -592,10 +591,6 @@ export default (env: string, argv: Record<string, any>): webpack.Configuration =
                 chunks: ["usercontent-pdf"],
             }),
 
-            new HtmlWebpackInjectPreload({
-                files: [{ match: /.*Inter.*\.woff2$/, attributes: {} }],
-            }),
-
             // Upload to sentry if sentry env is present
             sentryWebpackPlugin?.({
                 release: {
@@ -682,7 +677,7 @@ export default (env: string, argv: Record<string, any>): webpack.Configuration =
             // This allows users who loaded an older version of the application to continue to
             // access assets even after the app is redeployed.
             //
-            // See `scripts/deploy.py` for a script which manages the deployment in this way.
+            // See `.github/workflows/deploy.yml`, which deploys Element in this way.
             filename: "bundles/[fullhash]/[name].js",
             chunkFilename: "bundles/[fullhash]/[name].js",
             webassemblyModuleFilename: "bundles/[fullhash]/[modulehash].wasm",

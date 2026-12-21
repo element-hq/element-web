@@ -743,7 +743,7 @@
     },
     "credits": {
         "default_cover_photo": "<photo>Vaikimisi kasutatava kaanepildi</photo> autoriõiguste omanik on <author>Jesús Roncero</author> ja seda fotot kasutame vastavalt <terms>CC-BY-SA 4.0</terms> litsentsi tingimustele.",
-        "twemoji": "<twemoji>Twemoji</twemoji> emotikonide autoriõiguste omanik on <author>Twitter, Inc koos kaasautoritega</author> ning neid kasutame vastavalt <terms>CC-BY 4.0</terms> litsentsi tingimustele.",
+        "twemoji": "<twemoji>Twemoji</twemoji> emotikonide autoriõiguste omanik on © <author>Twitter, Inc koos kaasautoritega</author> ning neid kasutame vastavalt <terms>CC-BY 4.0</terms> litsentsi tingimustele. Täiendava kaastöö allikas on <sable>Sable</sable>.",
         "twemoji_colr": "<colr>Twemoji-colr</colr> kirjatüübi autoriõiguste omanik on <author>Mozilla Foundation</author> seda kasutame vastavalt <terms>Apache 2.0</terms> litsentsi tingimustele."
     },
     "decline_invitation_dialog": {
@@ -985,12 +985,6 @@
             "heading": "Üks järgnevatest võib olla sattunud valedesse kätesse:",
             "title": "Sinu sõnumid ei ole turvatud"
         },
-        "new_recovery_method_detected": {
-            "description_1": "Tuvastasin krüptitud sõnumite uue turvafraasi ja turvavõtme.",
-            "description_2": "See seade krüptib ajalugu kasutades uut taastamise meetodit.",
-            "title": "Uus taastamise meetod",
-            "warning": "Kui sa ei ole ise uusi taastamise meetodeid lisanud, siis võib olla tegemist ründega sinu konto vastu. Palun vaheta koheselt oma kasutajakonto salasõna ning määra seadistustes uus taastemeetod."
-        },
         "pinned_identity_changed": "Kasutaja %(displayName)s (<b>%(userId)s</b>) võrguidentiteet on lähtestatud. <a>Lisateave</a>",
         "pinned_identity_changed_no_displayname": "Kasutaja <b>%(userId)s</b> võrguidentiteet on lähtestatud. <a>Lisateave</a>",
         "recovery_key_description": "Sinu vestlused on automaatselt varundatud kasutades läbivat krüptimist. Kui peaksid kaotama ligipääsu kõikidele oma seadmetele, siis selle varukoopia taastamiseks ja oma digitaalse identiteedi säilitamiseks, on vaja taastevõtit.",
@@ -1001,7 +995,6 @@
             "warning": "Kui sa ei ole ise taastamise meetodeid eemaldanud, siis võib olla tegemist ründega sinu konto vastu. Palun vaheta koheselt oma kasutajakonto salasõna ning määra seadistustes uus taastemeetod."
         },
         "set_up_recovery": "Varunda oma vestlused",
-        "set_up_toast_title": "Võta kasutusele turvaline varundus",
         "turn_on_key_storage": "Võta krüptovõtmete hoidla kasutusele",
         "turn_on_key_storage_description": "See tagab, et sinu sõnumite ajalugu on alati loetav, ka kõikides uutes seadmetes ning on nõutav vestluste ja digitaalse identiteedi varundamiseks.",
         "unable_to_setup_keys_error": "Krüptovõtmete kasutuselevõtmine ei õnnestu",
@@ -1833,7 +1826,6 @@
     "powered_by_matrix": "Põhineb Matrix'il",
     "presence": {
         "away": "Eemal",
-        "busy": "Hõivatud",
         "idle": "Jõude",
         "idle_for": "Jõude %(duration)s",
         "offline": "Võrgust väljas",
@@ -1883,8 +1875,6 @@
         "count_of_successfully_restored_keys": "%(sessionCount)s sessiooni võtme taastamine õnnestus",
         "enter_key_description": "Sisestades taastevõtme pääsed ligi oma turvatud sõnumitele ning sätid tööle krüptitud sõnumivahetuse.",
         "enter_key_title": "Sisesta taastevõti",
-        "incorrect_security_phrase_dialog": "Selle turvafraasiga ei õnnestunud varundust dekrüptida: palun kontrolli, kas sa kasutad õiget turvafraasi.",
-        "incorrect_security_phrase_title": "Vigane turvafraas",
         "key_backup_warning": "<b>Hoiatus</b>: sa peaksid võtmete varunduse seadistama vaid usaldusväärsest arvutist.",
         "key_fetch_in_progress": "Laadin serverist võtmeid…",
         "key_forgotten_text": "Kui sa oled unustanud oma taastevõtme, siis sa võid <button>seadistada uued taastamise võimalused</button>",
@@ -1894,8 +1884,6 @@
         "load_error_content": "Varunduse oleku laadimine ei õnnestunud",
         "load_keys_progress": "%(completed)s / %(total)s võtit taastatud",
         "no_backup_error": "Varukoopiat ei leidunud!",
-        "recovery_key_mismatch_description": "Selle taastevõtmega ei õnnestunud varukoopiat dekrüptida: palun kontrolli, kas sa kasutad õiget taastevõtit.",
-        "recovery_key_mismatch_title": "Taastevõtmed ei klapi",
         "restore_failed_error": "Varukoopiast taastamine ei õnnestu"
     },
     "right_panel": {
@@ -2516,6 +2504,7 @@
                 "breadcrumb_description": "Kui sul pole juurdepääsu ühelegi teisele verifitseeritud seadmele ja sul pole oma kasutajakonto taastevõtit, peate rakenduse kasutamise jätkamiseks oma digitaalse identiteedi lähtestama.",
                 "breadcrumb_description_no_verification_method": "Sul pole juurdepääsu ühelegi teisele verifitseeritud seadmele ega oma taastevõtmele, seega pead selle rakenduse kasutamise jätkamiseks oma digitaalse identiteedi lähtestama.",
                 "breadcrumb_first_description": "Sinu kasutajakonto andmed, kontaktid, eelistused ja vestluste loend säiluvad",
+                "breadcrumb_first_description_no_encrypted_chats": "Paistab, et sul pole veel ühtegi krüptitud vestlust. Kui see on õige, võid oma digitaalse identiteedi lähtestamisega turvaliselt jätkata.",
                 "breadcrumb_fourth_description": "Kõik seadmed, millesse oled sisse logitud, pead uuesti kinnitama.",
                 "breadcrumb_page": "Lähtesta krüptimine",
                 "breadcrumb_second_description": "Sa kaotad ligipääsu krüptitud vestluste ajalooole, mis on salvestatud vaid serveris",
@@ -2685,34 +2674,6 @@
             "default_label": "Luba kasutajatel sind kutsuda jututubadesse"
         },
         "jump_to_bottom_on_send": "Sõnumi saatmiseks hüppa ajajoone lõppu",
-        "key_backup": {
-            "setup_secure_backup": {
-                "backup_setup_success_description": "Sinu krüptovõtmed on parasjagu sellest seadmest varundamisel.",
-                "backup_setup_success_title": "Krüptovõtmete varundus õnnestus",
-                "cancel_warning": "Kui sa tühistad nüüd, siis sa võid peale viimasest seadmest välja logimist kaotada ligipääsu oma krüptitud sõnumitele ja andmetele.",
-                "confirm_security_phrase": "Kinnita oma turvafraasi",
-                "description": "Tagamaks, et sa ei kaota ligipääsu krüptitud sõnumitele ja andmetele, varunda krüptimisvõtmed oma serveris.",
-                "download_or_copy": "%(downloadButton)s või %(copyButton)s",
-                "enter_phrase_description": "Andmete kaitsmiseks sisesta turvafraas, mida vaid sina tead. Ole mõistlik ja palun ära kasuta selleks oma tavalist konto salasõna.",
-                "enter_phrase_title": "Sisesta turvafraas",
-                "enter_phrase_to_confirm": "Kinnitamiseks palun sisesta turvafraas teist korda.",
-                "generate_security_key_description": "Me loome taastevõtme, mida sa peaksid hoidma turvalises kohas, nagu näiteks arvutis salasõnade halduris või vana kooli seifis.",
-                "generate_security_key_title": "Loo taastevõti",
-                "pass_phrase_match_failed": "Ei klapi mitte.",
-                "pass_phrase_match_success": "Klapib!",
-                "phrase_strong_enough": "Suurepärane! Turvafraas on piisavalt kange.",
-                "secret_storage_query_failure": "Ei õnnestu tuvastada võtmehoidla olekut",
-                "security_key_safety_reminder": "Kuna seda kasutatakse sinu krüptitud andmete kaitsmiseks, siis hoia oma taastevõtit kaitstud ja turvalises kohas, nagu näiteks arvutis salasõnade halduris või vana kooli seifis.",
-                "set_phrase_again": "Mine tagasi ja sisesta nad uuesti.",
-                "settings_reminder": "Samuti võid sa seadetes võtta kasutusse turvalise varunduse ning hallata oma krüptovõtmeid.",
-                "title_confirm_phrase": "Kinnita turvafraas",
-                "title_save_key": "Salvesta oma taastevõti",
-                "title_set_phrase": "Määra turvafraas",
-                "unable_to_setup": "Võtmehoidla kasutuselevõtmine ei õnnestu",
-                "use_different_passphrase": "Kas kasutame muud paroolifraasi?",
-                "use_phrase_only_you_know": "Sisesta turvafraas, mida vaid sina tead ning lisaks võid salvestada varunduse taastevõtme."
-            }
-        },
         "key_export_import": {
             "confirm_passphrase": "Sisesta paroolifraas veel üks kord",
             "enter_passphrase": "Sisesta paroolifraas",
@@ -3154,7 +3115,6 @@
         "view": "Vaata sellise aadressiga jututuba",
         "whois": "Näitab teavet kasutaja kohta"
     },
-    "sliding_sync_legacy_no_longer_supported": "Järkjärgulise sünkroonimise (Sliding sync) varasem lahendus pole enam toetatud: uue lahenduse kasutamiseks palun logi rakendusesse uuesti sisse",
     "space": {
         "add_existing_room_space": {
             "create": "Kas sa selle asemel soovid lisada jututuba?",
@@ -4064,6 +4024,7 @@
             "capability": "<b>%(capability)s</b> võimekus",
             "change_avatar_active_room": "Muuda oma aktiivse jututoa tunnuspilti",
             "change_avatar_this_room": "Muuda selle jututoa tunnuspilti",
+            "change_encryption_active_room": "Lülita oma aktiivses jututoas krüptimine sisse",
             "change_encryption_this_room": "Lülita krüptimine selles jututoas sisse",
             "change_join_rules_this_room": "Muuda, kes saavad selle jututoaga liituda",
             "change_name_active_room": "Muuda oma aktiivse jututoa nime",
@@ -4079,6 +4040,7 @@
             "see_avatar_change_this_room": "Vaata kui selle jututoa tunnuspilt muutub",
             "see_call_notifications_this_room": "Kuva kõneteavitusi selles jututoas",
             "see_calls_this_room": "Vaata kõnesid selles jututoas",
+            "see_encryption_this_room": "Vaata jututoa krüptimise seadistusi",
             "see_event_type_sent_active_room": "Vaata oma aktiivsesse jututuppa saadetud <b>%(eventType)s</b> sündmusi",
             "see_event_type_sent_this_room": "Vaata siia jututuppa saadetud <b>%(eventType)s</b> sündmusi",
             "see_join_rules_this_room": "Vaata, kes saavad selle jututoaga liituda",
@@ -4089,6 +4051,8 @@
             "see_msgtype_sent_this_room": "Näha sellesse jututuppa saadetud <b>%(msgtype)s</b> sõnumeid",
             "see_name_change_active_room": "Vaata kui hetkel aktiivse jututoa nimi muutub",
             "see_name_change_this_room": "Vaata kui selle jututoa nimi muutub",
+            "see_policy_rules_this_room": "Vaata selle jututoa modereerimisreegleid",
+            "see_polls_active_room": "Vaata küsitlusi oma aktiivses jututoas",
             "see_polls_this_room": "Vaata küsitlusi selles jututoas",
             "see_reactions_this_room": "Vaata reageerimisi selles jututoas",
             "see_sent_emotes_active_room": "Näha emotesid sinu aktiivses jututoas",

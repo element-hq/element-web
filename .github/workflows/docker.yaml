@@ -24,7 +24,7 @@ jobs:
             TEST_TAG: ghcr.io/element-hq/element-web:test
             TEST_TAG_MODULES: ghcr.io/element-hq/element-web/modules:test
         steps:
-            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
                   fetch-depth: 0 # needed for docker-package to be able to calculate the version
                   persist-credentials: false
@@ -34,15 +34,15 @@ jobs:
               if: github.event_name != 'pull_request'
 
             - name: Set up QEMU
-              uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4
+              uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
 
             - name: Set up Docker Buildx
-              uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
+              uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
               with:
                   install: true
 
             - name: Build and load
-              uses: docker/bake-action@59cb1203cd42bcefd40a1b6d73b589e48c86040e # v7
+              uses: docker/bake-action@59cb1203cd42bcefd40a1b6d73b589e48c86040e # v7.5.0
               with:
                   source: .
                   files: ./docker-bake.hcl
@@ -124,7 +124,7 @@ jobs:
 
             - name: Docker meta
               id: meta
-              uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6
+              uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
               if: github.event_name != 'pull_request'
               with:
                   images: |
@@ -140,7 +140,7 @@ jobs:
 
             - name: Docker meta (modules)
               id: meta-modules
-              uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6
+              uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
               if: github.event_name != 'pull_request'
               with:
                   images: ghcr.io/element-hq/element-web/modules
@@ -152,14 +152,14 @@ jobs:
                   bake-target: docker-metadata-action-modules
 
             - name: Login to Docker Hub
-              uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
+              uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
               if: github.event_name != 'pull_request'
               with:
                   username: ${{ secrets.DOCKERHUB_USERNAME }}
                   password: ${{ secrets.DOCKERHUB_TOKEN }}
 
             - name: Login to GitHub Container Registry
-              uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
+              uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
               if: github.event_name != 'pull_request'
               with:
                   registry: ghcr.io
@@ -167,7 +167,7 @@ jobs:
                   password: ${{ secrets.GITHUB_TOKEN }}
 
             - name: Connect to Tailscale
-              uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4
+              uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
               if: github.event_name != 'pull_request'
               with:
                   oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
@@ -195,7 +195,7 @@ jobs:
                       services/web-repositories/secret/data/oci.element.io password | OCI_PASSWORD ;
 
             - name: Login to oci.element.io Registry
-              uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
+              uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
               if: github.event_name != 'pull_request'
               with:
                   registry: oci-push.vpn.infra.element.io
@@ -205,7 +205,7 @@ jobs:
             # Both targets are built in a single bake so that the app is only compiled once.
             - name: Build and push
               id: build-and-push
-              uses: docker/bake-action@59cb1203cd42bcefd40a1b6d73b589e48c86040e # v7
+              uses: docker/bake-action@59cb1203cd42bcefd40a1b6d73b589e48c86040e # v7.5.0
               if: github.event_name != 'pull_request'
               with:
                   source: .

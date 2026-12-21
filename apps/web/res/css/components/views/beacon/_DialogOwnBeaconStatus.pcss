@@ -27,19 +27,25 @@ Please see LICENSE files in the repository root for full details.
 }
 
 .mx_DialogOwnBeaconStatus_avatarIcon {
-    flex: 0 0;
+    flex: 0 0 auto;
     height: 32px;
     width: 32px;
     margin: var(--cpd-space-2x) 0 var(--cpd-space-2x) 0;
 }
 
 .mx_DialogOwnBeaconStatus_avatar {
-    flex: 0 0;
+    flex: 0 0 auto;
     box-sizing: border-box;
 
     border: 2px solid $location-live-color;
     border-radius: 50%;
     margin: var(--cpd-space-2x) 0 var(--cpd-space-2x) 0;
+
+    /* Compound sizes the photo to the whole avatar, so fit it inside the ring */
+    > img {
+        inline-size: 100%;
+        block-size: 100%;
+    }
 }
 
 .mx_DialogOwnBeaconStatus_status {

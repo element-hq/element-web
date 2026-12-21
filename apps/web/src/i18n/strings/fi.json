@@ -806,17 +806,11 @@
             "heading": "Jokin seuraavista saattaa olla vaarantunut:",
             "title": "Viestisi eivät ole turvassa"
         },
-        "new_recovery_method_detected": {
-            "description_2": "Tämä istunto salaa historiansa käyttäen uutta palautustapaa.",
-            "title": "Uusi palautustapa",
-            "warning": "Jos et ottanut käyttöön uutta palautustapaa, hyökkääjä saattaa yrittää käyttää tiliäsi. Vaihda tilisi salasana ja aseta uusi palautustapa asetuksissa välittömästi."
-        },
         "recovery_method_removed": {
             "title": "Palautustapa poistettu",
             "warning": "Jos et poistanut palautustapaa, hyökkääjä saattaa yrittää käyttää tiliäsi. Vaihda tilisi salasana ja aseta uusi palautustapa asetuksissa välittömästi."
         },
         "set_up_recovery": "Varmuuskopioi keskustelusi",
-        "set_up_toast_title": "Määritä turvallinen varmuuskopio",
         "verification": {
             "accepting": "Hyväksytään…",
             "after_new_login": {
@@ -1457,7 +1451,6 @@
     "powered_by_matrix": "Moottorina Matrix",
     "presence": {
         "away": "Poissa",
-        "busy": "Varattu",
         "idle": "Toimeton",
         "idle_for": "Toimettomana %(duration)s",
         "offline": "Poissa verkosta",
@@ -1496,7 +1489,6 @@
         "count_of_decryption_failures": "%(failedCount)s istunnon purkaminen epäonnistui!",
         "count_of_successfully_restored_keys": "%(sessionCount)s avaimen palautus onnistui",
         "enter_key_title": "Anna palautusavain",
-        "incorrect_security_phrase_title": "Virheellinen turvalause",
         "key_backup_warning": "<b>Varoitus</b>: sinun pitäisi ottaa avainvarmuuskopio käyttöön vain luotetulla tietokoneella.",
         "key_fetch_in_progress": "Noudetaan avaimia palvelimelta…",
         "key_is_invalid": "Ei kelvollinen palautusavain",
@@ -2163,30 +2155,6 @@
         "inline_url_previews_default": "Ota esikatselu käyttöön",
         "insert_trailing_colon_mentions": "Lisää kaksoispiste käyttäjän maininnan perään viestin alussa",
         "jump_to_bottom_on_send": "Siirry aikajanan pohjalle, kun lähetät viestin",
-        "key_backup": {
-            "setup_secure_backup": {
-                "cancel_warning": "Jos peruutat nyt, voit menettää salattuja viestejä ja tietoja, jos menetät pääsyn kirjautumistietoihisi.",
-                "confirm_security_phrase": "Vahvista turvalause",
-                "description": "Suojaudu salattuihin viesteihin ja tietoihin pääsyn menettämiseltä varmuuskopioimalla salausavaimesi palvelimellesi.",
-                "download_or_copy": "%(downloadButton)s tai %(copyButton)s",
-                "enter_phrase_title": "Kirjoita turvalause",
-                "enter_phrase_to_confirm": "Kirjoita turvalause toistamiseen vahvistaaksesi sen.",
-                "generate_security_key_description": "Luomme sinulle palautusavaimen talletettavaksi jonnekin turvalliseen paikkaan, kuten salasanojen hallintasovellukseen tai kassakaappiin.",
-                "generate_security_key_title": "Luo palautusavain",
-                "pass_phrase_match_failed": "Ei täsmää.",
-                "pass_phrase_match_success": "Täsmää!",
-                "phrase_strong_enough": "Hienoa! Tämä turvalause vaikuttaa riittävän vahvalta.",
-                "secret_storage_query_failure": "Salaisen tallennustilan tilaa ei voi kysellä",
-                "security_key_safety_reminder": "Talleta palautusavaimesi turvalliseen paikkaan, kuten salasanojen hallintasovellukseen tai kassakaappiin, sillä sitä käytetään salaamiesi tietojen suojaamiseen.",
-                "set_phrase_again": "Palaa asettamaan se uudelleen.",
-                "settings_reminder": "Voit myös ottaa käyttöön suojatun varmuuskopioinnin ja hallita avaimia asetuksista.",
-                "title_confirm_phrase": "Vahvista turvalause",
-                "title_save_key": "Tallenna palautusavain",
-                "title_set_phrase": "Aseta turvalause",
-                "unable_to_setup": "Salavaraston käyttöönotto epäonnistui",
-                "use_different_passphrase": "Käytä eri salalausetta?"
-            }
-        },
         "key_export_import": {
             "confirm_passphrase": "Varmista salasana",
             "enter_passphrase": "Syötä salalause",

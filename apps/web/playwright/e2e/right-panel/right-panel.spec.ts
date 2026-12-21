@@ -10,7 +10,6 @@ import { type Locator, type Page } from "@playwright/test";
 
 import { test, expect } from "../../element-web-test";
 import { checkRoomSummaryCard, viewRoomSummaryByName } from "./utils";
-import { isDendrite } from "../../plugins/homeserver/dendrite";
 import { Bot } from "../../pages/bot";
 
 const ROOM_NAME = "Test room";
@@ -172,7 +171,6 @@ test.describe("RightPanel", () => {
         );
 
         test.describe("room reporting", () => {
-            test.skip(isDendrite, "Dendrite does not implement room reporting");
             test("should handle reporting a room", { tag: "@screenshot" }, async ({ page, app }) => {
                 await viewRoomSummaryByName(page, app, ROOM_NAME);
 

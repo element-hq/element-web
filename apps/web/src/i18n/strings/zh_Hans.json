@@ -982,12 +982,6 @@
             "heading": "下列中的某项可能已泄露：",
             "title": "你的消息传递不安全"
         },
-        "new_recovery_method_detected": {
-            "description_1": "已检测到用于安全信息的新安全口令与密钥。",
-            "description_2": "此设备正在使用新的恢复方法加密消息历史。",
-            "title": "新的恢复方法",
-            "warning": "如果你未设置新的恢复方法，攻击者可能正在尝试访问你的账户。请立即在“设置”中更改你的账户密码并设置新的恢复方法。"
-        },
         "pinned_identity_changed": "%(displayName)s (<b>%(userId)s</b>) 的数字身份已重置。<a>了解更多</a>",
         "pinned_identity_changed_no_displayname": "<b>%(userId)s</b>的数字身份已重置。<a>了解更多</a>",
         "recovery_key_description": "你的聊天已被端到端加密自动备份。如果你无法访问所有设备，则需要使用恢复密钥恢复备份并保留数字身份。",
@@ -998,7 +992,6 @@
             "warning": "如果你未移除恢复方法，攻击者可能正在尝试访问你的账户。请立即在“设置”中更改你的账户密码并设置新的恢复方法。"
         },
         "set_up_recovery": "备份聊天",
-        "set_up_toast_title": "设置安全备份",
         "turn_on_key_storage": "启用密钥存储",
         "turn_on_key_storage_description": "这将允许你在新设备上查看聊天历史， 这是备份聊天与数字身份所必需的。",
         "unable_to_setup_keys_error": "无法设置密钥",
@@ -1343,6 +1336,7 @@
         "error_connecting": "集成管理器处于离线状态或其无法连接到你的主服务器。",
         "error_connecting_heading": "无法连接到集成管理器",
         "explainer": "集成管理器可接收配置数据， 并可以代表你修改小部件、发送房间邀请与设置权力级别。",
+        "invite_dialog_title": "邀请 %(userId)s 到此房间？",
         "manage_title": "管理集成",
         "toggle_label": "启用集成管理器",
         "use_im": "使用集成管理器管理机器人、小部件与贴纸包。",
@@ -1571,6 +1565,7 @@
         "login_with_qr": "使用二维码登录",
         "mjolnir": "忽略人员的新方式",
         "msc3531_hide_messages_pending_moderation": "允许协管员隐藏等待审核的消息",
+        "multi_select_forward": "一次性选择并转发多条消息",
         "new_timeline": "改进的时间线滚动与导航",
         "not_available_on_desktop": "在 %(brand)s Desktop 中暂不可用。",
         "notification_settings": "新的通知设置",
@@ -1830,7 +1825,6 @@
     "powered_by_matrix": "由 Matrix 提供底层支持",
     "presence": {
         "away": "离开",
-        "busy": "忙碌",
         "idle": "空闲",
         "idle_for": "已空闲 %(duration)s",
         "offline": "离线",
@@ -1880,8 +1874,6 @@
         "count_of_successfully_restored_keys": "成功恢复 %(sessionCount)s 个密钥",
         "enter_key_description": "访问你的安全消息历史记录并通过输入恢复密钥来设置安全消息传递。",
         "enter_key_title": "输入恢复密钥",
-        "incorrect_security_phrase_dialog": "无法使用此安全口令解密备份：请确认你输入的安全口令是否正确。",
-        "incorrect_security_phrase_title": "安全口令不正确",
         "key_backup_warning": "<b>警告</b>：你应仅从受信任的计算机设置密钥备份。",
         "key_fetch_in_progress": "从服务器获取密钥",
         "key_forgotten_text": "如果你忘记了恢复密钥，你可以<button>设置新的恢复选项</button>。",
@@ -1891,8 +1883,6 @@
         "load_error_content": "无法载入备份状态",
         "load_keys_progress": "已恢复 %(total)s 个密钥中的 %(completed)s 个",
         "no_backup_error": "未找到备份！",
-        "recovery_key_mismatch_description": "无法使用此恢复密钥解密备份：请确认输入了正确的恢复密钥。",
-        "recovery_key_mismatch_title": "恢复密钥不正确",
         "restore_failed_error": "无法恢复备份"
     },
     "right_panel": {
@@ -2410,6 +2400,9 @@
     "room_summary_card_back_action_label": "房间信息",
     "scalar": {
         "error_create": "无法创建小部件。",
+        "error_invalid_user_id": "请求中的 “user_id” 无效",
+        "error_invite_declined": "邀请已被拒绝。",
+        "error_invite_pending": "有另一邀请等待确认。",
         "error_membership": "你不在此房间。",
         "error_missing_room_id": "缺少房间 ID.",
         "error_missing_room_id_request": "请求中缺少“room_id”",
@@ -2684,34 +2677,6 @@
             "default_label": "允许用户邀请你到房间"
         },
         "jump_to_bottom_on_send": "发送消息后跳转到时间线末尾",
-        "key_backup": {
-            "setup_secure_backup": {
-                "backup_setup_success_description": "你的密钥正在从此设备备份。",
-                "backup_setup_success_title": "安全备份成功",
-                "cancel_warning": "如果你现在取消，在无法访问登录信息的情况下，可能会丢失加密消息与数据。",
-                "confirm_security_phrase": "确认安全口令",
-                "description": "通过在服务器上备份加密密钥，防止丢失对加密消息和数据的访问权。",
-                "download_or_copy": "%(downloadButton)s 或 %(copyButton)s",
-                "enter_phrase_description": "输入只有你知道的安全口令用于保护你的数据。为了安全起见，请勿重复使用账户密码。",
-                "enter_phrase_title": "输入安全口令",
-                "enter_phrase_to_confirm": "再次输入安全口令以确认。",
-                "generate_security_key_description": "我们将为你生成一个恢复密钥，以便你将其存储在安全的地方，例如密码管理器或保险箱。",
-                "generate_security_key_title": "生成恢复密钥",
-                "pass_phrase_match_failed": "不匹配",
-                "pass_phrase_match_success": "匹配！",
-                "phrase_strong_enough": "很好！此口令看起来足够强。",
-                "secret_storage_query_failure": "无法查询密钥存储状态",
-                "security_key_safety_reminder": "请将恢复密钥存储在安全的地方，例如密码管理器或保险箱，因为它用于保护你的加密数据。",
-                "set_phrase_again": "返回以再次设置。",
-                "settings_reminder": "你还可以在“设置”中设置安全备份与管理密钥。",
-                "title_confirm_phrase": "确认安全口令",
-                "title_save_key": "保存恢复密钥",
-                "title_set_phrase": "设置安全口令",
-                "unable_to_setup": "无法设置密钥存储",
-                "use_different_passphrase": "使用不同的口令？",
-                "use_phrase_only_you_know": "使用只有你知道的密码，并可选择保存恢复密钥以用于备份。"
-            }
-        },
         "key_export_import": {
             "confirm_passphrase": "确认口令",
             "enter_passphrase": "输入口令",
@@ -2873,7 +2838,12 @@
             "tokenizer_mode_language": "基于语言",
             "tokenizer_mode_language_description": "仅支持基于用户界面语言的单一语言。目前仅支持部分语言（例如英文、德文等）。",
             "tokenizer_mode_ngram": "N-gram",
-            "tokenizer_mode_ngram_description": "支持包括不含单词边界的语言在内的所有语言。同样支持混合语言。"
+            "tokenizer_mode_ngram_description": "支持包括不含单词边界的语言在内的所有语言。同样支持混合语言。",
+            "widget_media_permissions_allow": "始终允许",
+            "widget_media_permissions_ask": "始终询问",
+            "widget_media_permissions_block": "绝不允许",
+            "widget_media_permissions_empty": "你尚未允许或阻止任何小部件使用摄像头或麦克风。",
+            "widget_media_permissions_reset": "重置权限"
         },
         "send_read_receipts": "发送已读回执",
         "send_read_receipts_unsupported": "你的服务器不支持禁用发送已读回执。",
@@ -3147,7 +3117,6 @@
         "view": "通过指定的地址查看房间",
         "whois": "显示用户信息"
     },
-    "sliding_sync_legacy_no_longer_supported": "旧版滑动同步不再受支持：请重新登录以启用新的滑动同步标志",
     "space": {
         "add_existing_room_space": {
             "create": "想要添加新房间？",
@@ -4079,7 +4048,9 @@
             "send_text_messages_this_room": "以你的身份在此房间发送文本消息",
             "specific_room": "以上，但也包括 <Room />",
             "switch_room": "更改你正在查看的房间",
-            "switch_room_message_user": "更改正在查看的房间、消息或用户"
+            "switch_room_message_user": "更改正在查看的房间、消息或用户",
+            "upload_file": "上传文件到媒体仓库",
+            "user_directory_search": "搜索用户目录"
         },
         "close_to_view_right_panel": "关闭此小部件以在此面板查看",
         "context_menu": {
