@@ -27,7 +27,7 @@ import postcssNested from "postcss-nested";
 
 import pkgJson from "./package.json" with { type: "json" };
 import { I18nWebpackPlugin } from "./I18nWebpackPlugin.ts";
-import { getMinimumBrowserVersions } from "./supportedBrowsers.ts";
+import { getMinimumBrowserVersions, SUPPORTED_BROWSER_QUERY } from "./supportedBrowsers.ts";
 import { parseEmojiDataWithoutSkins } from "./emojiData.ts";
 import type { sentryWebpackPlugin as sentryWebpackPluginType } from "@sentry/webpack-plugin/webpack5";
 
@@ -405,7 +405,7 @@ export default (env: string, argv: Record<string, any>): webpack.Configuration =
 
                                         // It's important that this plugin is last otherwise we end
                                         // up with broken CSS.
-                                        postcssPresetEnv({ stage: 3, browsers: "last 2 versions" }),
+                                        postcssPresetEnv({ stage: 3, browsers: SUPPORTED_BROWSER_QUERY }),
                                     ],
                                     "local-plugins": true,
                                 }),
@@ -441,7 +441,7 @@ export default (env: string, argv: Record<string, any>): webpack.Configuration =
 
                                         // It's important that this plugin is last otherwise we end
                                         // up with broken CSS.
-                                        postcssPresetEnv({ stage: 3, browsers: "last 2 versions" }),
+                                        postcssPresetEnv({ stage: 3, browsers: SUPPORTED_BROWSER_QUERY }),
                                     ],
                                     "local-plugins": true,
                                 }),
