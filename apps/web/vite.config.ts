@@ -38,7 +38,6 @@ import pkgJson from "./package.json" with { type: "json" };
 import { parseEmojiDataWithoutSkins } from "./vite/emojiData.ts";
 import { sharedDefine, svgrOptions } from "./vite/shared.ts";
 import { i18n } from "./vite/i18n.ts";
-import sourcemaps from "rollup-plugin-sourcemaps2";
 import { sentryVitePlugin } from "@sentry/vite-plugin";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -460,22 +459,7 @@ export default defineConfig(({ command, mode }) => {
             },
         }),
         emojiDataWithoutSkins(),
-        // Load the source maps which built JavaScript files, our dependencies' mostly, point to, so that the
-        // build's own source maps lead back to the original sources. The dev server does this itself.
-        { ...sourcemaps({ include: /\.[cm]?js$/ }), apply: "build" },
     ];
-
-    // maplibre-gl, its dependencies, and our code which uses it, for the chunk groups below
-    const maplibreRoot = getPackageRoot("maplibre-gl");
-    const maplibrePackages = [
-        "maplibre-gl",
-        ...Object.keys(
-            JSON.parse(fs.readFileSync(path.join(maplibreRoot, "package.json"), "utf-8")).dependencies ?? {},
-        ),
-    ];
-    const isMapCode = (id: string): boolean =>
-        maplibrePackages.some((pkg) => normalizePath(id).includes(`/node_modules/${pkg}/`)) ||
-        /[\\/]src[\\/](utils[\\/]location|components[\\/]views[\\/](location|beacon))[\\/]/.test(id);
 
     const output: Rolldown.OutputOptions = {
         // Once a user loads one version of the app, they need to keep being served its files, so these are
@@ -635,46 +619,7 @@ export default defineConfig(({ command, mode }) => {
                     // List the packages we bundle and their licences, rather than keeping their licence comments
                     license: { fileName: LICENSE_FILE_NAME },
                     // The pages, which `createMpaPlugin` gives as the input
-                    rolldownOptions: {
-                        output: {
-                            ...output,
-                            codeSplitting: {
-                                groups: [
-                                    // What each page loads before it runs, such as the app's check for the browser
-                                    // features it needs. Otherwise the groups below gather it into chunks with code
-                                    // for later, which the page then runs first, before it can check anything: some
-                                    // of our dependencies use those features as soon as they load.
-                                    { name: "initial", tags: ["$initial"], entriesAware: true, priority: 4 },
-
-                                    // put the unhomoglyph data in its own file. It contains
-                                    // magic characters which mess up line numbers in the
-                                    // javascript debugger.
-                                    { name: "unhomoglyph_data", test: /unhomoglyph[\\/]data\.json$/, priority: 3 },
-
-                                    // Otherwise Rolldown gives every set of modules shared by a different set of chunks a
-                                    // chunk of its own, however small: dozens of tiny files to fetch at startup. Instead,
-                                    // gather the modules used by more than one chunk into one chunk for our dependencies
-                                    // and one for our own code.
-                                    //
-                                    // Groups take the modules the ones they capture depend on, too, so leave out anything
-                                    // which leads to maplibre-gl: the maps load it lazily, and it would otherwise be
-                                    // fetched at startup with the rest.
-                                    {
-                                        name: "vendor",
-                                        test: (id) => /[\\/]node_modules[\\/]/.test(id) && !isMapCode(id),
-                                        minShareCount: 2,
-                                        priority: 2,
-                                    },
-                                    {
-                                        name: "shared",
-                                        test: (id) => /[\\/]src[\\/]/.test(id) && !isMapCode(id),
-                                        minShareCount: 2,
-                                        priority: 1,
-                                    },
-                                ],
-                            },
-                        },
-                    },
+                    rolldownOptions: { output },
                 },
             },
             // The service worker; see `SERVICE_WORKER_ENTRY`. The dev server serves it as it is.
