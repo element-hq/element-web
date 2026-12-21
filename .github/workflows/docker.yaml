@@ -24,7 +24,7 @@ jobs:
             TEST_TAG: ghcr.io/element-hq/element-web:test
             TEST_TAG_MODULES: ghcr.io/element-hq/element-web/modules:test
         steps:
-            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
                   fetch-depth: 0 # needed for docker-package to be able to calculate the version
                   persist-credentials: false
@@ -167,7 +167,7 @@ jobs:
                   password: ${{ secrets.GITHUB_TOKEN }}
 
             - name: Connect to Tailscale
-              uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4
+              uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
               if: github.event_name != 'pull_request'
               with:
                   oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
