@@ -26,6 +26,14 @@ export class MBodyTileViewModel extends MediaPreviewGroupViewModel {
         super(MBodyTileViewModel.buildSnapshot(mxEvent, mediaEventHelper));
     }
 
+    /**
+     * Point the tile at a different event, e.g. when the composer reply preview
+     * switches to another message without remounting.
+     */
+    public setEvent(mxEvent: MatrixEvent, mediaEventHelper: MediaEventHelper): void {
+        this.setProps(MBodyTileViewModel.buildSnapshot(mxEvent, mediaEventHelper));
+    }
+
     private static buildSnapshot(mxEvent: MatrixEvent, mediaEventHelper: MediaEventHelper): MediaPreviewGroupSnapshot {
         const downloader = new FileDownloader();
         const content = mxEvent.getContent<MediaEventContent>();
