@@ -43,10 +43,17 @@ interface MultiSelectKeyboardNavigationProps {
 }
 
 /**
- * Extend the selection up/down the timeline.
+ * Extend the selection up/down the timeline, starting by selecting the focused message if it isn't already.
  * Skips over tiles that cannot be selected until one that can be is found.
  */
 function extendSelection(instance: MultiSelect, state: IState, events: MatrixEvent[], upwards: boolean): void {
+    // Focus may have moved to an unselected message with the arrow keys alone. Extending from it includes it.
+    const focusedEvent = state.activeNode && findEvent(events, state.activeNode);
+    if (focusedEvent && instance.isSelectable(focusedEvent) && !instance.select(focusedEvent)) {
+        // The selection is full, so it can't be extended either.
+        return;
+    }
+
     const step = upwards ? -1 : 1;
     const start = state.activeNode ? state.nodes.indexOf(state.activeNode) : -1;
     for (let i = start + step; i >= 0 && i < state.nodes.length; i += step) {

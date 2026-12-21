@@ -315,6 +315,37 @@ describe("MultiSelectKeyboardNavigation", () => {
             expect(instance.count).toBe(3);
         });
 
+        it("selects the focused message too when extending from one that isn't selected", () => {
+            renderSelecting(events[3]);
+            // Move to the first message without selecting anything on the way.
+            fireEvent.keyDown(tile(events[3]), { key: "ArrowUp" });
+            fireEvent.keyDown(tile(events[2]), { key: "ArrowUp" });
+            fireEvent.keyDown(tile(events[1]), { key: "ArrowUp" });
+            expect(instance.isSelected(events[0].getId()!)).toBe(false);
+
+            fireEvent.keyDown(tile(events[0]), { key: "ArrowDown", shiftKey: true });
+
+            expect(instance.isSelected(events[0].getId()!)).toBe(true);
+            expect(instance.isSelected(events[1].getId()!)).toBe(true);
+            expect(tile(events[1])).toHaveFocus();
+        });
+
+        it("stays on the focused message when the selection is full before it", () => {
+            events = Array.from({ length: MULTI_SELECT_EVENT_LIMIT + 2 }, (_, i) => message(i));
+            renderSelecting(events[0]);
+            events.slice(1, MULTI_SELECT_EVENT_LIMIT).forEach((event) => instance.select(event));
+            const unselected = events[MULTI_SELECT_EVENT_LIMIT];
+            act(() => tile(unselected).focus());
+            const onLimitReached = vi.fn();
+            instance.on(MultiSelectEvent.LimitReached, onLimitReached);
+
+            fireEvent.keyDown(tile(unselected), { key: "ArrowDown", shiftKey: true });
+
+            expect(instance.isSelected(unselected.getId()!)).toBe(false);
+            expect(tile(unselected)).toHaveFocus();
+            expect(onLimitReached).toHaveBeenCalledOnce();
+        });
+
         it("stays put with Shift+arrow when there is no message to extend to", () => {
             renderSelecting(events[3]);
 
