@@ -427,6 +427,36 @@ describe("RoomView", () => {
 
             expect(ref.current!.state.initialEventId).toBe(event.getId());
         });
+
+        it("does not switch the app's room when a room view given a room ID restores a saved scroll position", async () => {
+            // The timeline only mounts once the room's encryption state has loaded
+            vi.spyOn(cli, "getCrypto").mockReturnValue(crypto);
+            stores.roomScrollStateStore.setScrollState(room.roomId, { focussedEvent: event.getId()!, pixelOffset: 10 });
+            const dispatchSpy = vi.spyOn(defaultDispatcher, "dispatch");
+
+            // A room view for a given room, as a module showing several rooms at once renders it
+            const ref = createRef<RoomView>();
+            render(
+                <MatrixClientContext.Provider value={cli}>
+                    <SDKContext.Provider value={stores}>
+                        <RoomView
+                            threepidInvite={undefined as any}
+                            forceTimeline={false}
+                            ref={ref}
+                            roomId={room.roomId}
+                        />
+                    </SDKContext.Provider>
+                </MatrixClientContext.Provider>,
+            );
+            await flushPromises();
+            expect(ref.current!.state.initialEventId).toBe(event.getId());
+
+            // Only this room view's own store should hear about its timeline position, not the whole app
+            const viewRooms = dispatchSpy.mock.calls
+                .map(([payload]) => payload)
+                .filter((p) => p.action === Action.ViewRoom);
+            expect(viewRooms).toEqual([]);
+        });
     });
 
     describe("enableReadReceiptsAndMarkersOnActivity", () => {
