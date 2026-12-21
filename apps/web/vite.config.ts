@@ -39,18 +39,7 @@ import { parseEmojiDataWithoutSkins } from "./vite/emojiData.ts";
 import { sharedDefine, svgrOptions } from "./vite/shared.ts";
 import { i18n } from "./vite/i18n.ts";
 import sourcemaps from "rollup-plugin-sourcemaps2";
-import type { sentryVitePlugin as sentryVitePluginType } from "@sentry/vite-plugin";
-
-let sentryVitePlugin: typeof sentryVitePluginType | undefined;
-// This plugin throws an error on import on some platforms like ppc64le & s390x even if the plugin isn't called,
-// so we import it conditionally.
-if (process.env.SENTRY_DSN) {
-    try {
-        ({ sentryVitePlugin } = await import("@sentry/vite-plugin"));
-    } catch (e) {
-        console.warn("Failed to load sentry plugin", e);
-    }
-}
+import { sentryVitePlugin } from "@sentry/vite-plugin";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -583,19 +572,21 @@ export default defineConfig(({ command, mode }) => {
 
             // Upload to sentry if sentry env is present
             appOnly(
-                sentryVitePlugin?.({
-                    release: {
-                        name: VERSION,
-                        inject: false,
-                    },
-                    sourcemaps: {
-                        assets: "./webapp/bundles/**",
-                    },
-                    errorHandler: (err) => {
-                        console.warn("Sentry CLI Plugin: " + err.message);
-                        console.log(`::warning title=Sentry error::${err.message}`);
-                    },
-                }),
+                process.env.SENTRY_DSN
+                    ? sentryVitePlugin({
+                          release: {
+                              name: VERSION,
+                              inject: false,
+                          },
+                          sourcemaps: {
+                              assets: "./webapp/bundles/**",
+                          },
+                          errorHandler: (err) => {
+                              console.warn("Sentry CLI Plugin: " + err.message);
+                              console.log(`::warning title=Sentry error::${err.message}`);
+                          },
+                      })
+                    : undefined,
             ),
         ],
 
