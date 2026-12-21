@@ -38,6 +38,7 @@ import pkgJson from "./package.json" with { type: "json" };
 import { parseEmojiDataWithoutSkins } from "./vite/emojiData.ts";
 import { sharedDefine, svgrOptions } from "./vite/shared.ts";
 import { i18n } from "./vite/i18n.ts";
+import { retryDynamicImports } from "./vite/retryDynamicImports.ts";
 import { sentryVitePlugin } from "@sentry/vite-plugin";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -542,6 +543,9 @@ export default defineConfig(({ command, mode }) => {
             ),
 
             ...compilePlugins(),
+
+            // Due to issues such as https://github.com/vector-im/element-web/issues/25277 we should retry chunk loading
+            appOnly(retryDynamicImports({ maxRetries: 3, retryDelay: 500 })),
 
             // A report of what the bundles are made of, for `pnpm analyse:bundles`. It covers the app's own
             // chunks, not the workers or the usercontent scripts, which are built separately.
