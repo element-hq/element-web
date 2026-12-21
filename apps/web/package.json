@@ -166,7 +166,6 @@
         "oxfmt": "catalog:",
         "playwright-core": "catalog:",
         "postcss": "8.5.34",
-        "postcss-hexrgba": "2.1.0",
         "postcss-import": "17.0.1",
         "postcss-loader": "8.2.2",
         "postcss-mixins": "12.1.2",

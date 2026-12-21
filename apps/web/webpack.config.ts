@@ -19,7 +19,6 @@ import CopyWebpackPlugin from "copy-webpack-plugin";
 import VersionFilePlugin from "webpack-version-file-plugin";
 import { RetryChunkLoadPlugin } from "webpack-retry-chunk-load-plugin";
 import postcssSimpleVars from "postcss-simple-vars";
-import postcssHexrgba from "postcss-hexrgba";
 import postcssPresetEnv from "postcss-preset-env";
 import postcssImport from "postcss-import";
 import postcssMixins from "postcss-mixins";
@@ -408,7 +407,6 @@ export default (env: string, argv: Record<string, any>): webpack.Configuration =
                                         // plain CSS together for the bundler.
 
                                         postcssSimpleVars(),
-                                        postcssHexrgba(),
 
                                         // It's important that this plugin is last otherwise we end
                                         // up with broken CSS.
@@ -443,7 +441,6 @@ export default (env: string, argv: Record<string, any>): webpack.Configuration =
                                         postcssImport(),
                                         postcssMixins(),
                                         postcssSimpleVars(),
-                                        postcssHexrgba(),
 
                                         // It's important that this plugin is last otherwise we end
                                         // up with broken CSS.
