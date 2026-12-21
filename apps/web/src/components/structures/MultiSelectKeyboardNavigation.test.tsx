@@ -8,6 +8,7 @@ Please see LICENSE in the repository root for full details.
 // @vitest-environment happy-dom
 
 import React, { type JSX, useEffect, useReducer } from "react";
+import { createPortal } from "react-dom";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen } from "test-utils-rtl";
 import { EventType, type MatrixEvent } from "matrix-js-sdk/src/matrix";
@@ -53,8 +54,17 @@ function Tile({ event }: { event: MatrixEvent }): JSX.Element {
 /**
  * A timeline of tiles, with buttons in the list that aren't messages, as a date separator and a summary have, and a
  * button on each side of the list. Strict mode is on, as in development, where it runs reducers and effects twice.
+ * With `popup`, the date separator has a menu open, which is rendered outside the list as the "Jump to date" one is.
  */
-function Timeline({ events, instance }: { events: MatrixEvent[]; instance: MultiSelect | null }): JSX.Element {
+function Timeline({
+    events,
+    instance,
+    popup = false,
+}: {
+    events: MatrixEvent[];
+    instance: MultiSelect | null;
+    popup?: boolean;
+}): JSX.Element {
     return (
         <React.StrictMode>
             <MultiSelectContext.Provider value={{ instance, startSelection: vi.fn() }}>
@@ -64,6 +74,15 @@ function Timeline({ events, instance }: { events: MatrixEvent[]; instance: Multi
                         <ol data-testid="list" {...extraAttributes}>
                             <li>
                                 <button>Jump to date</button>
+                                {popup &&
+                                    createPortal(
+                                        <div role="menu">
+                                            <button role="menuitem">Today</button>
+                                            <button role="menuitem">Last week</button>
+                                            <input aria-label="Date" />
+                                        </div>,
+                                        document.body,
+                                    )}
                             </li>
                             {events.map((event) => (
                                 <Tile key={event.getId()} event={event} />
@@ -128,10 +147,10 @@ describe("MultiSelectKeyboardNavigation", () => {
     };
 
     /** Render the timeline while it is selecting from an event, and move focus as starting a selection does. */
-    const renderSelecting = (initialEvent: MatrixEvent): ReturnType<typeof render> => {
-        const result = render(<Timeline events={events} instance={null} />);
+    const renderSelecting = (initialEvent: MatrixEvent, popup = false): ReturnType<typeof render> => {
+        const result = render(<Timeline events={events} instance={null} popup={popup} />);
         instance = startSelecting(initialEvent);
-        result.rerender(<Timeline events={events} instance={instance} />);
+        result.rerender(<Timeline events={events} instance={instance} popup={popup} />);
         return result;
     };
 
@@ -226,6 +245,29 @@ describe("MultiSelectKeyboardNavigation", () => {
             // Once the keyboard is used again, focus entering the list moves to the message again.
             tabIntoList("Before");
             expect(tile(events[1])).toHaveFocus();
+        });
+
+        it("leaves keys and focus in a popup opened from the list to the popup", () => {
+            renderSelecting(events[1], true);
+            const menuItem = (name: string): HTMLElement => screen.getByRole("menuitem", { name });
+            act(() => menuItem("Today").focus());
+            // what-input sees the key, so the focus that follows counts as moved by the keyboard.
+            fireEvent.keyDown(menuItem("Today"), { key: "ArrowDown" });
+
+            act(() => menuItem("Last week").focus());
+            expect(menuItem("Last week")).toHaveFocus();
+
+            expect(fireEvent.keyDown(menuItem("Last week"), { key: "ArrowUp" })).toBe(true);
+            expect(fireEvent.keyDown(menuItem("Last week"), { key: "Escape" })).toBe(true);
+            const date = screen.getByRole("textbox", { name: "Date" });
+            act(() => date.focus());
+            expect(fireEvent.keyDown(date, { key: "ArrowDown", shiftKey: true })).toBe(true);
+
+            expect(date).toHaveFocus();
+            expect(instance.isActive).toBe(true);
+            expect(instance.isSelected(events[1].getId()!)).toBe(true);
+            expect(instance.isSelected(events[3].getId()!)).toBe(false);
+            expect(scrollIntoView).not.toHaveBeenCalled();
         });
 
         it("moves focus between messages with Up and Down, including messages that can't be selected", () => {

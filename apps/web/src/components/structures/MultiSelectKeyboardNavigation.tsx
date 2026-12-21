@@ -175,6 +175,14 @@ interface SelectingListProps {
 }
 
 /**
+ * Whether an event on the list came from outside it in the page. React passes events from a portal, such as the
+ * jump to date menu, to the list even though the portal isn't inside it.
+ */
+function isFromOutsideList(ev: KeyboardEvent<HTMLOListElement> | FocusEvent<HTMLOListElement>): boolean {
+    return !(ev.target instanceof Node) || !ev.currentTarget.contains(ev.target);
+}
+
+/**
  * Gives the list its attributes while selecting, and brings focus that enters the list to the message that last had
  * it.
  */
@@ -184,7 +192,9 @@ function ListWrapper({ instance, onKeyDown, scrollIntoView, children }: Selectin
 
     // Wrap the onKeyDown from the context provider so that we can call the scrollIntoView function.
     const onKeyDownAndScroll = useCallback(
-        (ev: KeyboardEvent): void => {
+        (ev: KeyboardEvent<HTMLOListElement>): void => {
+            // A popup opened from the list, such as the "Jump to date" menu, keeps its own keys.
+            if (isFromOutsideList(ev)) return;
             const focusedBefore = document.activeElement;
             onKeyDown(ev);
             const focused = document.activeElement;
@@ -197,6 +207,8 @@ function ListWrapper({ instance, onKeyDown, scrollIntoView, children }: Selectin
 
     const onFocus = useCallback(
         (ev: FocusEvent<HTMLOListElement>): void => {
+            // Focus moving within a popup opened from the list stays there.
+            if (isFromOutsideList(ev)) return;
             // Only focus moved by the keyboard is redirected: a click focuses what was clicked.
             if (whatInput.ask() !== "keyboard") return;
             // Focus moving within the list stays where it goes, so the other buttons in the list can be reached.
