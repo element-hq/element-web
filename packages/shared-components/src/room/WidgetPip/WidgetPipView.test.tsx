@@ -18,6 +18,23 @@ describe("WidgetPipView", () => {
         const { container } = render(<Default.Component />);
         expect(container).toMatchSnapshot();
     });
+    it("is a card of a fixed size by default", () => {
+        const { container } = render(<Default.Component />);
+        const pipContainer = getByTestId(container, "widget-pip-container");
+        expect(getComputedStyle(pipContainer).width).toBe("304px");
+        expect(getComputedStyle(pipContainer).borderTopWidth).toBe("1px");
+    });
+    it("fills its window in the window variant", () => {
+        const { container } = render(
+            <div style={{ width: "500px", height: "300px" }}>
+                <Default.Component variant="window" />
+            </div>,
+        );
+        const pipContainer = getByTestId(container, "widget-pip-container");
+        expect(getComputedStyle(pipContainer).width).toBe("500px");
+        expect(getComputedStyle(pipContainer).height).toBe("300px");
+        expect(getComputedStyle(pipContainer).borderTopWidth).toBe("0px");
+    });
     it("detects back click action", async () => {
         const onBackClick = vi.fn();
         const { container, getByRole } = render(<Default.Component onBackClick={onBackClick} />);
