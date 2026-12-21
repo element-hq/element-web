@@ -9,7 +9,7 @@
     color: var(--cpd-color-text-secondary);
     background-color: var(--cpd-color-bg-subtle-secondary);
     border-radius: 8px;
-    max-width: 452px; /* use max-width instead of width so it fits within right panels */
+    max-width: 243px; /* use max-width instead of width so it fits within right panels */
 
     padding: var(--cpd-space-1-5x) var(--cpd-space-3x);
 
