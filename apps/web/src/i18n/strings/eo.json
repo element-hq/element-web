@@ -585,19 +585,12 @@
             "heading": "Unu el la jenaj eble estas malkonfidencigita:",
             "title": "Viaj mesaĝoj ne estas sekuraj"
         },
-        "new_recovery_method_detected": {
-            "description_1": "Novaj Sekureca frazo kaj ŝlosilo por Sekuraj mesaĝoj troviĝis.",
-            "description_2": "Ĉi tiu salutaĵo nun ĉifras historion kun la nova rehava metodo.",
-            "title": "Nova rehava metodo",
-            "warning": "Se vi ne agordis la novan rehavan metodon, eble atakanto provas aliri vian konton. Vi tuj ŝanĝu la pasvorton de via konto, kaj agordu novan rehavan metodon en la agordoj."
-        },
         "recovery_method_removed": {
             "description_1": "Tiu ĉi salutaĵo trovis, ke viaj Sekureca frazo kaj ŝlosilo por Sekuraj mesaĝoj foriĝis.",
             "description_2": "Se vi faris tion akcidente, vi povas agordi Sekurajn mesaĝojn en ĉi tiu salutaĵo, kio reĉifros la historion de mesaj de ĉi tiu salutaĵo kun nova rehava metodo.",
             "title": "Rehava metodo foriĝis",
             "warning": "Se vi ne forigis la rehavan metodon, eble atakanto provas aliri vian konton. Vi tuj ŝanĝu la pasvorton de via konto, kaj agordu novan rehavan metodon en la agordoj."
         },
-        "set_up_toast_title": "Agordi Sekuran savkopiadon",
         "unable_to_setup_keys_error": "Ne povas agordi ŝlosilojn",
         "verification": {
             "accepting": "Akceptante…",
@@ -1558,31 +1551,6 @@
         },
         "inline_url_previews_default": "Ŝalti entekstan antaŭrigardon al retadresoj",
         "jump_to_bottom_on_send": "Salti al subo de historio sendinte mesaĝon",
-        "key_backup": {
-            "setup_secure_backup": {
-                "cancel_warning": "Se vi nuligos nun, vi eble perdos ĉifritajn mesaĝojn kaj datumojn se vi perdos aliron al viaj salutoj.",
-                "confirm_security_phrase": "Konfirmu vian Sekurecan frazon",
-                "description": "Malhelpu perdon de aliro al ĉifritaj mesaĝoj kaj datumoj per savkopiado de ĉifraj ŝlosiloj al via servilo.",
-                "download_or_copy": "%(downloadButton)s aŭ %(copyButton)s",
-                "enter_phrase_title": "Enigiu sekurecan frazon",
-                "enter_phrase_to_confirm": "Enigu vian Sekurecan frazon duafoje por ĝin konfirmi.",
-                "generate_security_key_description": "Ni generos Sekurecan ŝlosilon por ke vi stoku ie sekura, kiel pasvort-administranto aŭ monŝranko.",
-                "generate_security_key_title": "Generi sekurecan ŝlosilon",
-                "pass_phrase_match_failed": "Tio ne akordas.",
-                "pass_phrase_match_success": "Tio akordas!",
-                "phrase_strong_enough": "Bonege! La Sekureca frazo ŝajnas sufiĉe forta.",
-                "secret_storage_query_failure": "Ne povis peti staton de sekreta deponejo",
-                "security_key_safety_reminder": "Konservu vian Sekurecan ŝlosilon ie sekure, kiel pasvortadministranto aŭ monŝranko, ĉar ĝi estas uzata por protekti viajn ĉifritajn datumojn.",
-                "set_phrase_again": "Reiru por reagordi ĝin.",
-                "settings_reminder": "Vi ankaŭ povas agordi Sekuran savkopiadon kaj administri viajn ŝlosilojn per Agordoj.",
-                "title_confirm_phrase": "Konfirmi Sekurecan frazon",
-                "title_save_key": "Konservi vian Sekurecan ŝlosilon",
-                "title_set_phrase": "Agordi Sekurecan frazon",
-                "unable_to_setup": "Ne povas starigi sekretan deponejon",
-                "use_different_passphrase": "Ĉu uzi alian pasfrazon?",
-                "use_phrase_only_you_know": "Uzu sekretan frazon kiun konas nur vi, kaj laŭplaĉe konservu sekurecan ŝlosilon, uzotan por savkopiado."
-            }
-        },
         "key_export_import": {
             "confirm_passphrase": "Konfirmu pasfrazon",
             "enter_passphrase": "Enigu pasfrazon",
