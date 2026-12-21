@@ -953,12 +953,6 @@
             "heading": "Něco z následujích věcí může být kompromitováno:",
             "title": "Vaše zprávy nejsou zabezpečené"
         },
-        "new_recovery_method_detected": {
-            "description_1": "Byla zjištěna nová bezpečnostní fráze a klíč pro zabezpečené zprávy.",
-            "description_2": "Tato relace šifruje historii zpráv s podporou nového způsobu obnovení.",
-            "title": "Nový způsob obnovy",
-            "warning": "Pokud jste nenastavili nový způsob obnovy vy, mohou se pokoušet k vašemu účtu dostat útočníci. Změňte si raději ihned heslo a nastavte nový způsob obnovy v Nastavení."
-        },
         "pinned_identity_changed": "Digitální identita uživatele %(displayName)s (<b>%(userId)s</b>) byla resetována. <a>Další informace</a>",
         "pinned_identity_changed_no_displayname": "Digitální identita uživatele <b>%(userId)s</b> byla resetována. <a>Další informace</a>",
         "recovery_method_removed": {
@@ -968,7 +962,6 @@
             "warning": "Pokud jste způsob obnovy neodstranili vy, mohou se pokoušet k vašemu účtu dostat útočníci. Změňte si raději ihned heslo a nastavte nový způsob obnovy v Nastavení."
         },
         "set_up_recovery": "Zálohujte své chaty",
-        "set_up_toast_title": "Nastavení zabezpečené zálohy",
         "turn_on_key_storage": "Zapnout úložiště klíčů",
         "turn_on_key_storage_description": "Díky tomu budete moci zobrazit historii chatu na jakémkoli novém zařízení a je to nutné pro zálohování chatů a digitální identity.",
         "unable_to_setup_keys_error": "Nepovedlo se nastavit klíče",
@@ -2591,34 +2584,6 @@
             "default_label": "Povolit uživatelům pozvat vás do místností"
         },
         "jump_to_bottom_on_send": "Po odeslání zprávy přejít na konec časové osy",
-        "key_backup": {
-            "setup_secure_backup": {
-                "backup_setup_success_description": "Vaše klíče jsou nyní zálohovány z tohoto zařízení.",
-                "backup_setup_success_title": "Bezpečné zálohování bylo úspěšné",
-                "cancel_warning": "Pokud nyní nebudete pokračovat, můžete ztratit šifrované zprávy a data, pokud ztratíte přístup ke svým přihlašovacím údajům.",
-                "confirm_security_phrase": "Potvrďte svou bezpečnostní frázi",
-                "description": "Chraňte se před ztrátou přístupu k šifrovaným zprávám a datům zálohováním šifrovacích klíčů na serveru.",
-                "download_or_copy": "%(downloadButton)s nebo %(copyButton)s",
-                "enter_phrase_description": "Zadejte bezpečnostní frázi, kterou znáte jen vy, protože slouží k ochraně vašich dat. V zájmu bezpečnosti byste neměli heslo k účtu používat opakovaně.",
-                "enter_phrase_title": "Zadání bezpečnostní fráze",
-                "enter_phrase_to_confirm": "Zadejte bezpečnostní frázi podruhé a potvrďte ji.",
-                "generate_security_key_description": "Vygenerujeme klíč pro obnovení, který můžete uložit někde v bezpečí, jako je správce hesel nebo trezor.",
-                "generate_security_key_title": "Vygenerujte klíč pro obnovení",
-                "pass_phrase_match_failed": "To nesedí.",
-                "pass_phrase_match_success": "To odpovídá!",
-                "phrase_strong_enough": "Skvělé! Tato bezpečnostní fráze vypadá dostatečně silně.",
-                "secret_storage_query_failure": "Nelze zkontrolovat stav úložiště klíčů",
-                "security_key_safety_reminder": "Klíč pro obnovení uložte na bezpečném místě, jako je správce hesel nebo trezor, protože slouží k ochraně vašich šifrovaných dat.",
-                "set_phrase_again": "Nastavit heslo znovu.",
-                "settings_reminder": "Zabezpečené zálohování a správu klíčů můžete také nastavit v Nastavení.",
-                "title_confirm_phrase": "Potvrďte bezpečnostní frázi",
-                "title_save_key": "Uložte si klíč pro obnovení",
-                "title_set_phrase": "Nastavit bezpečnostní frázi",
-                "unable_to_setup": "Nepovedlo se nastavit úložiště klíčů",
-                "use_different_passphrase": "Použít jinou přístupovou frázi?",
-                "use_phrase_only_you_know": "Použijte tajnou frázi, kterou znáte pouze vy, a volitelně uložte klíč pro obnovení, který použijete pro zálohování."
-            }
-        },
         "key_export_import": {
             "confirm_passphrase": "Potvrďte přístupovou frázi",
             "enter_passphrase": "Zadejte přístupovou frázi",

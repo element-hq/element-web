@@ -986,12 +986,6 @@
             "heading": "Eines der folgenden könnte kompromittiert sein:",
             "title": "Deine Nachrichten sind nicht sicher"
         },
-        "new_recovery_method_detected": {
-            "description_1": "Eine neue Sicherheitsphrase und ein neuer Schlüssel für sichere Nachrichten wurden erkannt.",
-            "description_2": "Dieses Gerät verschlüsselt den Verlauf mit der neuen Wiederherstellungsmethode.",
-            "title": "Neue Wiederherstellungsmethode",
-            "warning": "Wenn du die neue Wiederherstellungsmethode nicht festgelegt hast, versucht ein Angreifer möglicherweise, auf dein Konto zuzugreifen. Ändere dein Kontopasswort und lege sofort eine neue Wiederherstellungsmethode in den Einstellungen fest."
-        },
         "pinned_identity_changed": "Die digitale Identität von %(displayName)s (<b>%(userId)s</b>) wurde zurückgesetzt. <a>Mehr erfahren</a>",
         "pinned_identity_changed_no_displayname": "Die digitale Identität von <b>%(userId)s</b> wurde zurückgesetzt. <a>Mehr erfahren</a>",
         "recovery_key_description": "Deine Chats werden automatisch mit Ende-zu-Ende-Verschlüsselung gesichert. Um dieses Backup wiederherzustellen und deine digitale Identität zu behalten, wenn du den Zugriff auf alle deine Geräte verlierst, benötigst du deinen Wiederherstellungsschlüssel.",
@@ -1002,7 +996,6 @@
             "warning": "Wenn du die Wiederherstellungsmethode nicht gelöscht hast, kann ein Angreifer versuchen, Zugang zu deinem Konto zu bekommen. Ändere dein Passwort und richte sofort eine neue Wiederherstellungsmethode in den Einstellungen ein."
         },
         "set_up_recovery": "Deine Chats sichern",
-        "set_up_toast_title": "Backup einrichten",
         "turn_on_key_storage": "Schlüsselspeicher einschalten",
         "turn_on_key_storage_description": "So kannst du deinen Chatverlauf auf allen neuen Geräten sehen. Erforderlich für die Sicherung von Chats und digitaler Identität.",
         "unable_to_setup_keys_error": "Schlüssel können nicht eingerichtet werden",
@@ -2691,34 +2684,6 @@
             "default_label": "Nutzern erlauben, dich in Chats einzuladen"
         },
         "jump_to_bottom_on_send": "Nach Senden einer Nachricht im Verlauf nach unten springen",
-        "key_backup": {
-            "setup_secure_backup": {
-                "backup_setup_success_description": "Deine Schlüssel werden nun von dieser Sitzung gesichert.",
-                "backup_setup_success_title": "Sicheres Backup erfolgreich eingerichtet",
-                "cancel_warning": "Wenn du jetzt abbrichst, kannst du verschlüsselte Nachrichten und Daten verlieren, wenn du den Zugriff auf deine Sitzungen verlierst.",
-                "confirm_security_phrase": "Deine Sicherheitsphrase bestätigen",
-                "description": "Verhindere, den Zugriff auf verschlüsselte Nachrichten und Daten zu verlieren, indem du die Verschlüsselungsschlüssel auf deinem Server sicherst.",
-                "download_or_copy": "%(downloadButton)s oder %(copyButton)s",
-                "enter_phrase_description": "Gib eine nur dir bekannte Sicherheitsphrase ein, die dem Schutz deiner Daten dient. Um die Sicherheit zu gewährleisten, sollte dies nicht dein Kontopasswort sein.",
-                "enter_phrase_title": "Sicherheitsphrase eingeben",
-                "enter_phrase_to_confirm": "Gib deine Sicherheitsphrase ein zweites Mal zur Bestätigung ein.",
-                "generate_security_key_description": "Es wird ein Wiederherstellungsschlüssel erzeugt, den du an einer sicheren Stelle aufbewahren solltest, wie zum Beispiel in einem Passwort-Manager oder in einem Safe.",
-                "generate_security_key_title": "Erzeuge einen Wiederherstellungsschlüssel",
-                "pass_phrase_match_failed": "Das passt nicht.",
-                "pass_phrase_match_success": "Das passt!",
-                "phrase_strong_enough": "Gut, diese Sicherheitsphrase sieht stark genug aus.",
-                "secret_storage_query_failure": "Status des Schlüsselspeichers kann nicht abgefragt werden",
-                "security_key_safety_reminder": "Bewahre den Wiederherstellungsschlüssel an einer sicheren Stelle auf, wie zum Beispiel in einem Passwort-Manager oder in einem Safe. Er schützt deine verschlüsselten Daten.",
-                "set_phrase_again": "Gehe zurück und setze es erneut.",
-                "settings_reminder": "Du kannst das sichere Backup auch in den Einstellungen einrichten und deine Schlüssel verwalten.",
-                "title_confirm_phrase": "Sicherheitsphrase bestätigen",
-                "title_save_key": "Speichere deinen Wiederherstellungsschlüssel",
-                "title_set_phrase": "Sicherheitsphrase festlegen",
-                "unable_to_setup": "Schlüsselspeicher kann nicht eingerichtet werden",
-                "use_different_passphrase": "Eine andere Passphrase verwenden?",
-                "use_phrase_only_you_know": "Verwende eine Sicherheitsphrase, die nur dir bekannt ist. Speichere optional einen Wiederherstellungsschlüssel als Backup."
-            }
-        },
         "key_export_import": {
             "confirm_passphrase": "Passphrase bestätigen",
             "enter_passphrase": "Passphrase eingeben",
