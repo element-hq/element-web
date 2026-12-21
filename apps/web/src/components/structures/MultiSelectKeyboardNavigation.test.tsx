@@ -93,6 +93,8 @@ function Timeline({
                         </ol>
                     )}
                 </MultiSelectKeyboardNavigation>
+                {/* As the selection bar's, removed when the selection ends. */}
+                {instance && <button>Cancel</button>}
                 <button>After</button>
             </MultiSelectContext.Provider>
         </React.StrictMode>
@@ -426,16 +428,58 @@ describe("MultiSelectKeyboardNavigation", () => {
             expect(scrollIntoView).not.toHaveBeenCalled();
         });
 
-        it("keeps focus where it is on Escape if the message the selection started from is gone", () => {
+        it("returns focus to the message the selection started from when the button that had it goes", async () => {
             const { rerender } = renderSelecting(events[1]);
+            fireEvent.keyDown(tile(events[1]), { key: "ArrowDown" });
+            fireEvent.keyDown(tile(events[2]), { key: "ArrowDown" });
+            act(() => button("Cancel").focus());
+
+            act(() => instance.stop());
+            rerender(<Timeline events={events} instance={null} />);
+            // Let the roving group finish handling the messages that left it.
+            await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+
+            expect(tile(events[1])).toHaveFocus();
+        });
+
+        it("leaves focus where it is when the selection ends with focus elsewhere", async () => {
+            const { rerender } = renderSelecting(events[1]);
+            act(() => button("After").focus());
+
+            act(() => instance.stop());
+            rerender(<Timeline events={events} instance={null} />);
+            await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+
+            expect(button("After")).toHaveFocus();
+        });
+
+        it("returns focus to the message that last had it on Escape if the one the selection started from is gone", () => {
+            const { rerender } = renderSelecting(events[1]);
+            fireEvent.keyDown(tile(events[1]), { key: "ArrowUp" });
             events = events.filter((event) => event !== events[1]);
             rerender(<Timeline events={events} instance={instance} />);
-            act(() => tile(events[0]).focus());
+            // Escape from a button in the list, so focus has to move to reach the message.
+            act(() => button("Expand").focus());
 
-            fireEvent.keyDown(tile(events[0]), { key: "Escape" });
+            fireEvent.keyDown(button("Expand"), { key: "Escape" });
 
             expect(instance.isActive).toBe(false);
             expect(tile(events[0])).toHaveFocus();
+        });
+
+        it("returns focus to the message that last had it when the button that had it goes and the one the selection started from is gone", async () => {
+            const { rerender } = renderSelecting(events[1]);
+            fireEvent.keyDown(tile(events[1]), { key: "ArrowDown" });
+            events = events.filter((event) => event !== events[1]);
+            rerender(<Timeline events={events} instance={instance} />);
+            act(() => button("Cancel").focus());
+
+            act(() => instance.stop());
+            rerender(<Timeline events={events} instance={null} />);
+            await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+
+            // The sticker, which followed the message the selection started from.
+            expect(tile(events[1])).toHaveFocus();
         });
 
         it("moves focus once per selection, not every time the tiles change", () => {

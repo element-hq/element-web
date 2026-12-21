@@ -14,6 +14,7 @@ import React, {
     useCallback,
     useContext,
     useEffect,
+    useLayoutEffect,
     useRef,
 } from "react";
 import { type MatrixEvent } from "matrix-js-sdk/src/matrix";
@@ -83,6 +84,15 @@ function findNode(state: IState, eventId: string | undefined): HTMLElement | und
 }
 
 /**
+ * Find the message to put focus on when a selection ends (either by pressing Esc key or clicking Cancel in the selection bar).
+ * Ideally, this is the message from which the selection was started. But if the timeline is sufficiently scrolled, that message
+ * might be unmounted. In that case, use the message that last had focus in the selection view.
+ */
+function findNodeToFocusOnSelectionEnd(state: IState, initialEventId: string | undefined): HTMLElement | undefined {
+    return findNode(state, initialEventId) ?? state.activeNode ?? undefined;
+}
+
+/**
  * Handle the keys specific to selection. Arrow keys without Shift are left to the roving group.
  * @returns Whether the key was handled.
  */
@@ -108,11 +118,10 @@ function handleSelectionKey(ev: KeyboardEvent, instance: MultiSelect, state: ISt
             return true;
         }
         case KeyBindingAction.Escape: {
-            // Exit selection mode.
-            const initialNode = findNode(state, instance.initialEventId);
+            // Exit selection mode, returning focus to the list's messages.
+            const node = findNodeToFocusOnSelectionEnd(state, instance.initialEventId);
             instance.stop();
-            // If the initial node is available, set the focus back to it.
-            initialNode?.focus({ preventScroll: true });
+            node?.focus({ preventScroll: true });
             return true;
         }
         default:
@@ -127,7 +136,8 @@ function handleSelectionKey(ev: KeyboardEvent, instance: MultiSelect, state: ISt
  * - Up and Down arrow keys move the focus from message to message.
  * - Space selects or deselects the focused message.
  * - Shift+Up and Shift+Down moves to the next message that can be selected and selects it.
- * - Escape exits selection mode and returns focus to the message the selection started from.
+ * - Escape exits selection mode and returns focus to the message the selection started from, or to the message that
+ *   last had focus if that one is gone.
  *
  * The messages join the roving group themselves (see `EventTileView`) while the timeline is selecting. Outside
  * selection mode this does nothing, and the timeline keeps its usual keyboard behaviour.
@@ -189,6 +199,7 @@ function isFromOutsideList(ev: KeyboardEvent<HTMLOListElement> | FocusEvent<HTML
 function ListWrapper({ instance, onKeyDown, scrollIntoView, children }: SelectingListProps): JSX.Element {
     const { state } = useContext(RovingTabIndexContext);
     useFocusInitialEventOnSelectionStart(instance);
+    useRestoreFocusOnSelectionEnd(instance);
 
     // Wrap the onKeyDown from the context provider so that we can call the scrollIntoView function.
     const onKeyDownAndScroll = useCallback(
@@ -262,5 +273,42 @@ function useFocusInitialEventOnSelectionStart(instance: MultiSelect | null): voi
         // We found the node, store the instance and set the focus so that this does not run again.
         focusedFor.current = instance;
         node.focus({ preventScroll: true });
+    }, [instance, state]);
+}
+
+/**
+ * When a selection ends and focus was lost with it, such as when the Cancel button that had focus is removed, put focus
+ * back on the message the selection started from, or on the message that last had focus if that one is gone.
+ *
+ * This prevents an issue which requires the following sequence of events to happen:
+ * 1. The user exits selection mode by clicking on the Cancel button in the selection bar. Since this stops the selection,
+ *    the selection bar (which is where the Cancel button is in) unmounts. The consequence of this is that focus is now on the body.
+ * 2. Since the selection stopped, each tile unregisters from RovingTabIndex. When the tile that is the tabstop in the selection
+ *    (i.e the tracked active node) unregisters, RovingTabIndex will find a sibling node to make it the next tabstop.
+ *    If the focus is on the body, it will also schedule a scroll to the activeNode.
+ * 3. The above happens sequentially for each tile in the timeline order (because that's the order in which they registered).
+ *
+ * If the user has scrolled the timeline up enough such that the last tile in the timeline is no longer in the viewport, the above
+ * sequence of events causes the timeline to be scrolled to the bottom when the user clicks on the Cancel button.
+ */
+function useRestoreFocusOnSelectionEnd(instance: MultiSelect | null): void {
+    const { state } = useContext(RovingTabIndexContext);
+    // The event the current selection started from, remembered because a stopped selection no longer has it.
+    const initialEventId = useRef<string | undefined>(undefined);
+
+    // A layout effect, so this runs before the roving group handles the messages leaving it.
+    useLayoutEffect(() => {
+        if (instance) {
+            if (instance.isActive) initialEventId.current = instance.initialEventId;
+            return;
+        }
+
+        const eventId = initialEventId.current;
+        initialEventId.current = undefined;
+
+        // Focus that is somewhere else, such as on the message Escape returned it to, stays there.
+        if (!eventId || (document.activeElement && document.activeElement !== document.body)) return;
+
+        findNodeToFocusOnSelectionEnd(state, eventId)?.focus({ preventScroll: true });
     }, [instance, state]);
 }
