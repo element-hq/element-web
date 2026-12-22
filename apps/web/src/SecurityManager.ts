@@ -130,7 +130,12 @@ async function getSecretStorageKey(
     return [keyId, key];
 }
 
-function cacheSecretStorageKey(
+/**
+ * Cache a 4S key, so that the user is not prompted for it again during the current operation.
+ *
+ * Does nothing unless called from within {@link withSecretStorageKeyCache}.
+ */
+export function cacheSecretStorageKey(
     keyId: string,
     keyInfo: SecretStorage.SecretStorageKeyDescription,
     key: Uint8Array<ArrayBuffer>,
