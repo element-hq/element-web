@@ -999,12 +999,6 @@
             "heading": "One of the following may be compromised:",
             "title": "Your messages are not secure"
         },
-        "new_recovery_method_detected": {
-            "description_1": "A new Security Phrase and key for Secure Messages have been detected.",
-            "description_2": "This device is encrypting history using the new recovery method.",
-            "title": "New Recovery Method",
-            "warning": "If you didn't set the new recovery method, an attacker may be trying to access your account. Change your account password and set a new recovery method immediately in Settings."
-        },
         "offline_device_needs_activating": "Activate your offline device",
         "offline_device_needs_activating_description": "The offline device feature allows you to receive encrypted messages even when you are not signed in to any devices.",
         "pinned_identity_changed": "%(displayName)s's (<b>%(userId)s</b>) digital identity was reset. <a>Learn more</a>",
