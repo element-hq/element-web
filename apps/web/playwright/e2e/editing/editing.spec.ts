@@ -12,7 +12,6 @@ import type { EventType, IContent, ISendEventResponse, MsgType, Visibility } fro
 import { expect, test } from "../../element-web-test";
 import { type ElementAppPage } from "../../pages/ElementAppPage";
 import { SettingLevel } from "../../../src/settings/SettingLevel";
-import { isDendrite } from "../../plugins/homeserver/dendrite";
 
 async function sendEvent(app: ElementAppPage, roomId: string): Promise<ISendEventResponse> {
     return app.client.sendEvent(roomId, null, "m.room.message" as EventType, {
@@ -32,8 +31,6 @@ function mkPadding(n: number): IContent {
 }
 
 test.describe("Editing", () => {
-    test.skip(isDendrite, "due to a Dendrite bug https://github.com/element-hq/dendrite/issues/3488");
-
     // Edit "Message"
     const editLastMessage = async (page: Page, edit: string) => {
         const eventTile = page.locator(".mx_RoomView_MessageList .mx_EventTile").last();
@@ -353,6 +350,11 @@ test.describe("Editing", () => {
             if (!response.url().includes("/send/") || !response.ok()) return;
             sent.push({ content: response.request().postDataJSON(), eventId: (await response.json()).event_id });
         });
+
+        // Encrypting the message needs the room's member list, which the room starts loading when it opens. Wait
+        // for that before going offline: a member list request cut off by going offline can be left unanswered for
+        // good (due to network emulation in playwright), and the message then stays "encrypting" instead of being sent once we are back online.
+        await app.client.evaluate((client, roomId) => client.getRoom(roomId)!.loadMembersIfNeeded(), roomId);
 
         // Send a message whilst offline, so it stays pending whilst the client retries
         await context.setOffline(true);

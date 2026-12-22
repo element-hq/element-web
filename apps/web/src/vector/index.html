@@ -17,19 +17,33 @@
     <meta name="application-name" content="Element">
     <meta name="theme-color" content="#ffffff">
     <meta property="og:image" content="<%= og_image_url %>" />
+    <%
+      // What requires each entry in our CSP:
+      // * style-src: 'unsafe-inline': https://github.com/element-hq/element-web/issues/36305
+      // script-src: 'wasm-unsafe-eval' - rust crypto sdk: no way to load wasm without this as of 2026
+      // img-src: * - to work with user-specified homeserevers. blob: for encrypted media. data: for qr codes, default avatars, favicon badge & others
+      // connect-src: * blob: - to work with user-specified homeservers. blob: is for loading images from continuity camera in Safari
+      // media-src: * for user-specified homeservers, blob: for encrypted media. data: for audio & video messages.
+      // child-src: see worker-src / frame-src but for backwards compat
+      // worker-src: blob for element call e2e worker
+      // frame-src: for loading widgets which can be from anywhere
+      // form-actions are not used in Element Web so are completely disallowed.
+      // base-uri is set to 'none' as we dont use this feature either.
+    %>
     <meta http-equiv="Content-Security-Policy" content="
         default-src 'none';
         style-src 'self' 'unsafe-inline' <%= csp_extra_source %>;
         script-src 'self' 'wasm-unsafe-eval' https://www.recaptcha.net/recaptcha/ https://www.gstatic.com/recaptcha/ <%= csp_extra_source %>;
         img-src * blob: data:;
         connect-src * blob:;
-        font-src 'self' data: <%= csp_extra_source %>;
+        font-src 'self' <%= csp_extra_source %>;
         media-src * blob: data:;
         child-src * blob: data:;
         worker-src 'self' blob: <%= csp_extra_source %>;
-        frame-src * blob: data:;
-        form-action 'self' <%= csp_extra_source %>;
+        frame-src * data:;
+        form-action 'none';
         manifest-src 'self' <%= csp_extra_source %>;
+        base-uri 'none';
     ">
     <% for (var i=0; i < htmlWebpackPlugin.files.css.length; i++) {
         var file = htmlWebpackPlugin.files.css[i];
@@ -53,9 +67,9 @@
     } %>
 
   </head>
-  <body style="height: 100%; margin: 0;">
+  <body>
     <noscript>Sorry, Element requires JavaScript to be enabled.</noscript> <!-- TODO: Translate this? -->
-    <div id="matrixchat" style="height: 100%;" class="notranslate"></div>
+    <div id="matrixchat" class="notranslate"></div>
 
 <%
     // insert <script> tags for the JS entry points
@@ -66,15 +80,6 @@
         }
     }
 %>
-
-    <!-- Legacy supporting Prefetch images -->
-    <img src="<%= require('@vector-im/compound-design-tokens/icons/warning.svg') %>" aria-hidden alt="" width="24" height="23" style="visibility: hidden; position: absolute; top: 0px; left: 0px;"/>
-    <img src="<%= require('@vector-im/compound-design-tokens/icons/bold.svg') %>" aria-hidden alt="" width="25" height="22" style="visibility: hidden; position: absolute; top: 0px; left: 0px;"/>
-    <img src="<%= require('@vector-im/compound-design-tokens/icons/inline-code.svg') %>" aria-hidden alt="" width="25" height="22" style="visibility: hidden; position: absolute; top: 0px; left: 0px;"/>
-    <img src="<%= require('@vector-im/compound-design-tokens/icons/italic.svg') %>" aria-hidden alt="" width="25" height="22" style="visibility: hidden; position: absolute; top: 0px; left: 0px;"/>
-    <img src="<%= require('@vector-im/compound-design-tokens/icons/quote.svg') %>" aria-hidden alt="" width="25" height="22" style="visibility: hidden; position: absolute; top: 0px; left: 0px;"/>
-    <img src="<%= require('@vector-im/compound-design-tokens/icons/strikethrough.svg') %>" aria-hidden alt="" width="25" height="22" style="visibility: hidden; position: absolute; top: 0px; left: 0px;"/>
-
     <!-- let CSS themes pass constants to the app -->
     <div id="mx_theme_accentColor"></div><div id="mx_theme_secondaryAccentColor"></div><div id="mx_theme_tertiaryAccentColor"></div>
 

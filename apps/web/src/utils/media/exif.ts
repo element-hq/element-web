@@ -16,6 +16,7 @@ export const TYPE_UNDEFINED = 7;
 export const ORIENTATION_TAG = 0x0112;
 export const YCBCR_POSITIONING_TAG = 0x0213;
 export const EXIF_IFD_TAG = 0x8769;
+export const GPS_IFD_TAG = 0x8825;
 export const EXIF_VERSION_TAG = 0x9000;
 export const COMPONENTS_CONFIGURATION_TAG = 0x9101;
 export const FLASHPIX_VERSION_TAG = 0xa000;
@@ -191,5 +192,19 @@ export function buildExif(fields: ExifDisplayFields): Uint8Array<ArrayBuffer> | 
     writeIfd(view, 8, ifd0Entries);
     if (hasExif) writeIfd(view, exifOffset, exifEntries);
     if (hasInterop) writeIfd(view, interopOffset, interopEntries);
+    return bytes;
+}
+
+/**
+ * Builds a TIFF structure with an empty IFD0, used where an Exif block must keep its length.
+ */
+export function buildEmptyTiff(): Uint8Array<ArrayBuffer> {
+    const bytes = new Uint8Array(8 + ifdSize(0));
+    const view = dataView(bytes);
+    // The TIFF header: "MM" for big-endian, the magic number 42 and the offset of IFD0, straight after it.
+    view.setUint16(0, 0x4d4d);
+    view.setUint16(2, 42);
+    view.setUint32(4, 8);
+    // IFD0 is all zeros: no entries and no next IFD.
     return bytes;
 }

@@ -5,6 +5,7 @@
     },
     "exclude": [],
     "include": [
+        "./node_modules/matrix-js-sdk/src/@types/*.d.ts",
         "./src/**/*.test.browser.ts",
         "./src/@types/css.d.ts",
         "./src/@types/pcss.d.ts",

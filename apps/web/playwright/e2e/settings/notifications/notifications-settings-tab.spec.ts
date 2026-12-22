@@ -22,4 +22,13 @@ test.describe("Notifications tab", () => {
         await expect(axe).toHaveNoViolations();
         await expect(settings).toMatchScreenshot("standard-notification-settings.png");
     });
+
+    test("should show a keyword with its remove button", { tag: "@screenshot" }, async ({ app, user }) => {
+        const settings = await app.settings.openUserSettings("Notifications");
+        await settings.getByRole("textbox", { name: "Keyword", exact: true }).fill("crocodile");
+        await settings.getByRole("button", { name: "Add", exact: true }).click();
+
+        const keyword = settings.getByRole("listitem").filter({ hasText: "crocodile" });
+        await expect(keyword).toMatchScreenshot("notification-keyword.png");
+    });
 });

@@ -5,10 +5,10 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../.storybook/preview";
 import React, { type JSX } from "react";
 import { fn } from "storybook/test";
 
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
     WidgetCapabilitiesPromptView,
     type WidgetCapabilitiesPromptViewActions,
@@ -26,7 +26,12 @@ const WidgetCapabilitiesPromptViewWrapperImpl = ({
     declineAll,
     ...snapshotProps
 }: WrapperProps): JSX.Element => {
-    const vm = useMockedViewModel(snapshotProps, { toggleCapability, setRememberSelection, approve, declineAll });
+    const vm = useMockedViewModel(snapshotProps, {
+        toggleCapability,
+        setRememberSelection,
+        approve,
+        declineAll,
+    });
     return <WidgetCapabilitiesPromptView vm={vm} />;
 };
 const WidgetCapabilitiesPromptViewWrapper = withViewDocs(
@@ -34,7 +39,7 @@ const WidgetCapabilitiesPromptViewWrapper = withViewDocs(
     WidgetCapabilitiesPromptView,
 );
 
-const meta = {
+const meta = preview.meta({
     title: "Widgets/WidgetCapabilitiesPromptView",
     component: WidgetCapabilitiesPromptViewWrapper,
     tags: ["autodocs"],
@@ -88,22 +93,18 @@ const meta = {
             </div>
         ),
     ],
-} satisfies Meta<typeof WidgetCapabilitiesPromptViewWrapper>;
+});
+export const Default = meta.story();
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
-
-export const SomeDeclined: Story = {
+export const SomeDeclined = meta.story({
     args: {
-        capabilities: meta.args.capabilities.map((capability, index) => ({
+        capabilities: meta.input.args.capabilities.map((capability, index) => ({
             ...capability,
             approved: index % 2 === 0,
         })),
     },
-};
+});
 
-export const NotRemembered: Story = {
+export const NotRemembered = meta.story({
     args: { rememberSelection: false },
-};
+});

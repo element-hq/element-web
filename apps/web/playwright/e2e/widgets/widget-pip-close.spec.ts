@@ -12,6 +12,7 @@ import type { IWidget } from "matrix-widget-api/src/interfaces/IWidget";
 import type { MatrixEvent, RoomStateEvent } from "matrix-js-sdk/src/matrix";
 import { test, expect } from "../../element-web-test";
 import { type Client } from "../../pages/client";
+import { allowWidgetToLoad } from "./utils";
 
 const DEMO_WIDGET_ID = "demo-widget-id";
 const DEMO_WIDGET_NAME = "Demo Widget";
@@ -141,6 +142,9 @@ test.describe("Widget PIP", () => {
 
             // checks that pip window is opened
             await expect(page.getByTestId("widget-pip-container")).toBeVisible();
+
+            // the widget is only shown once in pip, which is where the user is asked whether it may load
+            await allowWidgetToLoad(page);
 
             // checks that widget is opened in pip
             const iframe = page.frameLocator(`iframe[title="${DEMO_WIDGET_NAME}"]`);

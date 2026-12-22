@@ -5,8 +5,8 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../../../.storybook/preview";
 import React from "react";
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { DocumentIcon, ExpandIcon, DownloadIcon } from "@vector-im/compound-design-tokens/assets/web/icons";
 
 import {
@@ -81,7 +81,7 @@ const withEntries = (
     vm: new MockViewModel<MediaPreviewGroupSnapshot>({ entries, collapse }),
 });
 
-const meta = {
+const meta = preview.meta({
     title: "Room/Timeline/MediaPreviewGroupView/MediaPreviewGroupView",
     component: MediaPreviewGroupPreview,
     tags: ["autodocs"],
@@ -92,45 +92,45 @@ const meta = {
             url: "https://www.figma.com/design/sI9A2kV2K4xeiyqJsL7Ey3/Links-and-Files?node-id=728-8112",
         },
     },
-} satisfies Meta<typeof MediaPreviewGroupPreview>;
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const AllTypes: Story = {
+export const AllTypes = meta.story({
     args: withEntries([textEntry, imageEntry, videoEntry, audioEntry]),
-};
+});
 
-export const SingleText: Story = {
+export const SingleText = meta.story({
     args: withEntries([textEntry]),
-};
+});
 
-export const SingleImage: Story = {
+export const SingleImage = meta.story({
     args: withEntries([imageEntry]),
-};
+});
 
 // The size used by the upload confirmation dialog.
-export const SingleTallBannerImage: Story = {
+export const SingleTallBannerImage = meta.story({
     args: withEntries([{ ...imageEntry, imageSize: "tallbanner" }]),
-};
+});
 
-export const SingleVideo: Story = {
+export const SingleVideo = meta.story({
     args: withEntries([videoEntry]),
-};
+});
 
-export const SingleAudio: Story = {
+export const SingleAudio = meta.story({
     args: withEntries([audioEntry]),
-};
+});
 
-export const Collapsed: Story = {
-    args: withEntries([textEntry, imageEntry], { collapsed: true, hiddenCount: 3, onToggle: () => ({}) }),
-};
+export const Collapsed = meta.story({
+    args: withEntries([textEntry, imageEntry], {
+        collapsed: true,
+        hiddenCount: 3,
+        onToggle: () => ({}),
+    }),
+});
 
-export const Expanded: Story = {
+export const Expanded = meta.story({
     args: withEntries([textEntry, imageEntry, videoEntry, audioEntry], {
         collapsed: false,
         hiddenCount: 0,
         onToggle: () => ({}),
     }),
-};
+});
