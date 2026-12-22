@@ -116,6 +116,13 @@
             "title": "This device cannot be used"
         }
     },
+    "integration_manager": {
+        "invite_and_share_history": "Invite and share history",
+        "invite_description": "Integration manager wants to invite %(userId)s to <b>%(roomName)s</b>.",
+        "invite_history_warning_description": "It may be able to invite accounts to the room that can also read messages.",
+        "invite_history_warning_encrypted": "%(userId)s may be able to read the room’s encrypted messages before it joined.",
+        "invite_history_warning_unencrypted": "%(userId)s may be able to read the room’s messages before it joined."
+    },
     "keyboard": {
         "shift": "Shift"
     },

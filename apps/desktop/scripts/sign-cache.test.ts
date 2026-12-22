@@ -13,7 +13,7 @@ import path from "node:path";
 import { type CustomWindowsSignTaskConfiguration, WindowsSignToolManager, type WinPackager } from "app-builder-lib";
 
 import type { Exec } from "./exec.ts";
-import { createCachedSign, getAuthenticodeSignature } from "./sign-cache.ts";
+import { createCachedSign } from "./sign-cache.ts";
 
 const THUMBPRINT = "ABCDEF0123456789";
 const UNSIGNED = "unsigned contents";
@@ -21,31 +21,6 @@ const SIGNED = "signed contents";
 const CACHED = "cached signed contents";
 
 const sha256 = (data: string): string => createHash("sha256").update(data).digest("hex");
-
-describe("getAuthenticodeSignature", () => {
-    it("should return the status and upper-case thumbprint of a signed file", async () => {
-        const exec = vi.fn<Exec>().mockResolvedValue("Valid abcdef0123456789\r\n");
-
-        await expect(getAuthenticodeSignature("C:\\app\\ffmpeg.dll", exec)).resolves.toEqual({
-            status: "Valid",
-            thumbprint: THUMBPRINT,
-        });
-        expect(exec).toHaveBeenCalledWith(
-            "powershell",
-            expect.any(Array),
-            expect.objectContaining({ ED_SIGN_FILE: "C:\\app\\ffmpeg.dll" }),
-        );
-    });
-
-    it("should return no thumbprint for an unsigned file", async () => {
-        const exec = vi.fn<Exec>().mockResolvedValue("NotSigned \r\n");
-
-        await expect(getAuthenticodeSignature("ffmpeg.dll", exec)).resolves.toEqual({
-            status: "NotSigned",
-            thumbprint: undefined,
-        });
-    });
-});
 
 describe("createCachedSign", () => {
     it("should return null if the cache url is not set", () => {

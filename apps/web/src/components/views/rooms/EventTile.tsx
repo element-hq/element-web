@@ -308,7 +308,7 @@ export class UnwrappedEventTile extends React.Component<EventTileProps, IState> 
     private tile = createRef<IEventTileType>();
     private replyChain = createRef<ReplyChain>();
     private readonly viewModel: EventTileViewModel;
-    private readonly e2eViewModel: EventTileE2eViewModel;
+    private e2eViewModel: EventTileE2eViewModel;
     private readonly unreadNotificationBadgeViewModel?: UnreadNotificationBadgeViewModel;
     private e2eViewModelSubscription?: () => void;
     private unreadNotificationBadgeViewModelSubscription?: () => void;
@@ -349,13 +349,7 @@ export class UnwrappedEventTile extends React.Component<EventTileProps, IState> 
 
         this.viewModel = new EventTileViewModel(this.createViewModelDependencies(), this.createViewModelProps());
 
-        this.e2eViewModel = new EventTileE2eViewModel({
-            cli: MatrixClientPeg.safeGet(),
-            mxEvent: this.props.mxEvent,
-            isRoomEncrypted: this.context.isRoomEncrypted,
-            eventSendStatus: this.props.eventSendStatus,
-            enableListeners: !this.props.forExport,
-        });
+        this.e2eViewModel = this.createE2eViewModel();
 
         if (this.isPreview) {
             this.unreadNotificationBadgeViewModel = new UnreadNotificationBadgeViewModel({
@@ -390,8 +384,22 @@ export class UnwrappedEventTile extends React.Component<EventTileProps, IState> 
         });
     }
 
+    private createE2eViewModel(): EventTileE2eViewModel {
+        return new EventTileE2eViewModel({
+            cli: MatrixClientPeg.safeGet(),
+            mxEvent: this.props.mxEvent,
+            isRoomEncrypted: this.context.isRoomEncrypted,
+            eventSendStatus: this.props.eventSendStatus,
+            enableListeners: !this.props.forExport,
+        });
+    }
+
     public componentDidMount(): void {
         this.suppressReadReceiptAnimation = false;
+        // Needed to work properly in React strict mode due to mount-unmount-mount
+        if (this.e2eViewModel.isDisposed) {
+            this.e2eViewModel = this.createE2eViewModel();
+        }
         this.e2eViewModelSubscription = this.e2eViewModel.subscribe(() => {
             this.forceUpdate();
         });

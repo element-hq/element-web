@@ -23,12 +23,12 @@ catalog:
     "@types/react": ^19.2.10
     "@types/react-dom": ^19.2.3
     # playwright
-    "@playwright/test": 1.66.0
-    "playwright-core": 1.66.0
+    "@playwright/test": 1.66.1
+    "playwright-core": 1.66.1
     serve: 14.2.8
     # Compound
     "@vector-im/compound-design-tokens": 11.3.0
-    "@vector-im/compound-web": "10.8.0"
+    "@vector-im/compound-web": "10.10.0"
     # i18n
     matrix-web-i18n: 3.6.0
     # emojibase
@@ -49,8 +49,8 @@ catalog:
     # nx
     nx: 24.1.1
     # oxc
-    oxfmt: 0.81.0
-    oxlint: 1.96.0
+    oxfmt: 0.82.0
+    oxlint: 1.97.0
     oxlint-tsgolint: 7.0.2009
 
 catalogs:
@@ -125,7 +125,7 @@ patchedDependencies:
     # at the end when the scroller shrinks (#1298) and reading the scroller's size with each scroll event (#1378)
     "@tanstack/virtual-core@3": patches/@tanstack__virtual-core@3.patch
     # Tweaks to record screenshot diffs as vitest artifacts
-    vitest-plugin-vis@6: patches/vitest-plugin-vis@6.0.0.patch
+    vitest-plugin-vis@6: patches/vitest-plugin-vis@6.1.0.patch
     storybook-addon-vis@5: patches/storybook-addon-vis@5.0.0.patch
     # Use the built-ins for isArray & isDate rather than needing a polyfill for node's `util` in browser builds
     counterpart@0: patches/counterpart@0.18.6.patch
@@ -138,22 +138,22 @@ peerDependencyRules:
         react-dom: "19"
         # vitepress 1's @vitejs/plugin-vue 5 only declares vite 5 & 6, we override vitepress's vite to 8
         vite: "8"
-        # storybook-addon-vis, vitest-plugin-vis and @vitest/browser 4 (via @storybook/addon-vitest) declare vitest 4
-        vitest: "5"
-        # vitest-plugin-vis declares @vitest/browser-playwright 4
-        "@vitest/browser-playwright": "5"
         # vitepress-plugin-mermaid declares mermaid 10 & 11
-        mermaid: "12"
+        mermaid: "13"
         # Only loaded by typescript-estree's opt-in experimental tsgo backend, which needs TS 7.1 and we don't enable
         "@typescript-eslint/typescript-estree>@typescript/native": "7"
 
 allowedDeprecatedVersions:
     react-beautiful-dnd: "13"
 
+ignoredOptionalDependencies:
+    # vitepress-plugin-mermaid lists the mermaid 9 mindmap package, which it never loads; mindmaps are built into mermaid
+    - "@mermaid-js/mermaid-mindmap"
+
 overrides:
     "@types/react": "catalog:"
     "@types/react-dom": "catalog:"
-    caniuse-lite: 1.0.30001829
+    caniuse-lite: 1.0.30001833
 
     # Make sure we only have one instance of the widget API in the build;
     # failure to do so results in (unspecified) breakage in downstream builds
@@ -168,14 +168,12 @@ overrides:
     # packages since 12.24 (ERR_PNPM_LOCAL_SUBDEP_NOT_ALLOWED). The bindings are bundled in its tarball, so drop it.
     "@vector-im/matrix-wysiwyg>@vector-im/matrix-wysiwyg-wasm": "-"
 
-    "@types/node": 25.9.12
+    "@types/node": 25.9.13
     node-abi: 4.43.0
 
     # https://github.com/advisories/GHSA-6v5v-wf23-fmfq
     markdown-it: ^14.3.0
     vitepress>vite: "catalog:"
-    # https://github.com/advisories/GHSA-qxg6-89mg-rqv8
-    "@vitest/mocker@4 <4.1.12": ^4.1.12
     # https://github.com/advisories/GHSA-g2r8-wvmj-jf5w
     nx: "catalog:"
 

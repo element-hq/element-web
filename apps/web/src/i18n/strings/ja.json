@@ -736,19 +736,12 @@
             "heading": "次のいずれかのセキュリティーが破られている可能性があります。",
             "title": "あなたのメッセージは保護されていません"
         },
-        "new_recovery_method_detected": {
-            "description_1": "新しいセキュリティーフレーズと、セキュアメッセージの鍵が検出されました。",
-            "description_2": "このセッションでは新しい復元方法で履歴を暗号化しています。",
-            "title": "新しい復元方法",
-            "warning": "新しい復元方法を設定しなかった場合、攻撃者がアカウントへアクセスしようとしている可能性があります。設定画面ですぐにアカウントのパスワードを変更し、新しい復元方法を設定してください。"
-        },
         "recovery_method_removed": {
             "description_1": "セキュリティーフレーズと、セキュアメッセージの鍵が削除されました。",
             "description_2": "偶然削除してしまった場合は、このセッションで、メッセージの暗号化を設定することができます。設定すると、新しい復元方法でセッションのデータを改めて暗号化します。",
             "title": "復元方法を削除しました",
             "warning": "復元方法を削除しなかった場合、攻撃者があなたのアカウントにアクセスしようとしている可能性があります。設定画面でアカウントのパスワードを至急変更し、新しい復元方法を設定してください。"
         },
-        "set_up_toast_title": "セキュアバックアップを設定",
         "unable_to_setup_keys_error": "鍵を設定できません",
         "verification": {
             "accepting": "承認しています…",
@@ -1930,34 +1923,6 @@
         "inline_url_previews_default": "既定でインラインURLプレビューを有効にする",
         "insert_trailing_colon_mentions": "ユーザーをメンションする際にコロンを挿入",
         "jump_to_bottom_on_send": "メッセージを送信する際にタイムラインの最下部に移動",
-        "key_backup": {
-            "setup_secure_backup": {
-                "backup_setup_success_description": "鍵はこの端末からバックアップされています。",
-                "backup_setup_success_title": "セキュアバックアップに成功しました",
-                "cancel_warning": "いまキャンセルすると、ログイン情報にアクセスできなくなった場合に、暗号化されたメッセージやデータを失ってしまう可能性があります。",
-                "confirm_security_phrase": "セキュリティーフレーズを確認",
-                "description": "サーバー上の暗号鍵をバックアップして、暗号化されたメッセージとデータへのアクセスが失われるのを防ぎましょう。",
-                "download_or_copy": "%(downloadButton)sまたは%(copyButton)s",
-                "enter_phrase_description": "あなただけが知っているセキュリティーフレーズを入力してください。あなたのデータを保護するために使用されます。セキュリティーの観点から、アカウントのパスワードと異なるものを設定してください。",
-                "enter_phrase_title": "セキュリティーフレーズを入力",
-                "enter_phrase_to_confirm": "確認のため、セキュリティーフレーズを再入力してください。",
-                "generate_security_key_description": "セキュリティーキーを生成します。パスワードマネージャーもしくは金庫のような安全な場所で保管してください。",
-                "generate_security_key_title": "セキュリティーキーを生成",
-                "pass_phrase_match_failed": "合致しません。",
-                "pass_phrase_match_success": "合致します！",
-                "phrase_strong_enough": "すばらしい！ このセキュリティーフレーズは十分に強力なようです。",
-                "secret_storage_query_failure": "機密ストレージの状態を読み込めません",
-                "security_key_safety_reminder": "セキュリティーキーは、暗号化されたデータを保護するために使用されます。パスワードマネージャーもしくは金庫のような安全な場所で保管してください。",
-                "set_phrase_again": "戻って、改めて設定してください。",
-                "settings_reminder": "セキュアバックアップを設定し、設定画面から鍵を管理することもできます。",
-                "title_confirm_phrase": "セキュリティーフレーズを確認",
-                "title_save_key": "セキュリティーキーを保存",
-                "title_set_phrase": "セキュリティーフレーズを設定",
-                "unable_to_setup": "機密ストレージを設定できません",
-                "use_different_passphrase": "異なるパスフレーズを使用しますか？",
-                "use_phrase_only_you_know": "あなただけが知っている秘密のパスワードを使用してください。また、バックアップ用にセキュリティーキーを保存することができます（任意）。"
-            }
-        },
         "key_export_import": {
             "confirm_passphrase": "パスフレーズを確認",
             "enter_passphrase": "パスフレーズを入力",

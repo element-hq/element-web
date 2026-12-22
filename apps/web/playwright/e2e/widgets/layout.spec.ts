@@ -9,6 +9,7 @@ Please see LICENSE files in the repository root for full details.
 */
 
 import { test, expect } from "../../element-web-test";
+import { allowWidgetToLoad } from "./utils";
 
 const ROOM_NAME = "Test Room";
 const WIDGET_ID = "fake-widget";
@@ -30,7 +31,7 @@ test.describe("Widget Layout", () => {
 
     let roomId: string;
     let widgetUrl: string;
-    test.beforeEach(async ({ webserver, app, user }) => {
+    test.beforeEach(async ({ webserver, app, user, page }) => {
         widgetUrl = webserver.start(WIDGET_HTML);
 
         roomId = await app.client.createRoom({ name: ROOM_NAME });
@@ -68,6 +69,7 @@ test.describe("Widget Layout", () => {
 
         // open the room
         await app.viewRoomByName(ROOM_NAME);
+        await allowWidgetToLoad(page);
     });
 
     test("should be set properly", { tag: "@screenshot" }, async ({ page }) => {

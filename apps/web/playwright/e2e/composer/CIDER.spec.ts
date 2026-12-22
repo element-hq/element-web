@@ -86,7 +86,10 @@ test.describe("Composer", () => {
             // Shrink the viewport
             await page.setViewportSize({ width: 500, height: 1080 });
             // Shrinking the viewport will collapse the left-panel, so manually expand it.
+            const separator = page.getByRole("separator", { name: "Click or drag to expand" });
+            await expect(separator).toHaveAttribute("data-separator-type", "bar");
             await app.resizeLeftPanel(150);
+            await expect(separator).toHaveAttribute("data-separator-type", "border");
             // Now take the screenshot
             await expect(app.getComposer()).toMatchScreenshot("narrow.png");
         });

@@ -114,6 +114,13 @@
             "title": "此设备无法使用"
         }
     },
+    "integration_manager": {
+        "invite_and_share_history": "邀请并共享历史",
+        "invite_description": "集成管理器想要邀请 %(userId)s 到 <b>%(roomName)s</b>。",
+        "invite_history_warning_description": "它或许可以邀请其他账户加入房间，这些账户也可以阅读消息。",
+        "invite_history_warning_encrypted": "%(userId)s 可能在加入房间之前就能读取房间内的加密消息。",
+        "invite_history_warning_unencrypted": "%(userId)s 可能在加入房间之前就能读取房间内的消息。"
+    },
     "left_panel": {
         "open_dial_pad": "打开拨号盘",
         "separator_label": "点击或拖动以展开"

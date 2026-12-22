@@ -929,12 +929,6 @@
             "heading": "Gall un o’r canlynol gael ei beryglu:",
             "title": "Nid yw eich negeseuon yn ddiogel"
         },
-        "new_recovery_method_detected": {
-            "description_1": "Mae Ymadrodd Diogelwch newydd ac allwedd ar gyfer Negeseuon Diogel wedi'u canfod.",
-            "description_2": "Mae'r sesiwn hon yn amgryptio hanes gan ddefnyddio'r dull adfer newydd.",
-            "title": "Dull Adfer Newydd",
-            "warning": "Os na wnaethoch chi osod y dull adfer newydd, mae'n bosibl bod ymosodwr yn ceisio cael mynediad i'ch cyfrif. Newidiwch eich cyfrinair cyfrif a gosodwch ddull adfer newydd ar unwaith yn y Gosodiadau."
-        },
         "pinned_identity_changed": "Cafodd hunaniaeth (<b>%(userId)s</b>) %(displayName)s ei ailosod. <a>Dysgu rhagor</a>",
         "pinned_identity_changed_no_displayname": "Cafodd hunaniaeth <b>%(userId)s</b> ei ailosod. <a>Dysgu rhagor</a>",
         "recovery_method_removed": {
@@ -944,7 +938,6 @@
             "warning": "Os na wnaethoch chi ddileu'r dull adfer, mae'n bosibl bod ymosodwr yn ceisio cael mynediad i'ch cyfrif. Newidiwch eich cyfrinair cyfrif a gosodwch ddull adfer newydd ar unwaith yn y Gosodiadau."
         },
         "set_up_recovery": "Gosod  adfer",
-        "set_up_toast_title": "Gosod Copi Wrth Gefn Diogel",
         "turn_on_key_storage": "Troi storfa allweddi ymlaen",
         "turn_on_key_storage_description": "Cadwch eich hunaniaeth cryptograffig a'ch allweddi neges yn ddiogel ar y gweinydd. Bydd hyn yn caniatáu ichi weld hanes eich neges ar unrhyw ddyfeisiau newydd. %1$s.",
         "unable_to_setup_keys_error": "Methu gosod allweddi",
@@ -2535,34 +2528,6 @@
             "default_label": "Caniatáu i ddefnyddwyr eich gwahodd i ystafelloedd"
         },
         "jump_to_bottom_on_send": "Symud i waelod y llinell amser pan fyddwch chi'n anfon neges",
-        "key_backup": {
-            "setup_secure_backup": {
-                "backup_setup_success_description": "Mae'ch allweddi bellach yn cael eu gwneud wrth gefn o'r ddyfais hon.",
-                "backup_setup_success_title": "Copi Wrth Gefn Diogel yn llwyddiannus",
-                "cancel_warning": "Os byddwch yn diddymu nawr, efallai y byddwch yn colli negeseuon a data wedi'u hamgryptio os byddwch yn colli mynediad at eich mewngofnodi.",
-                "confirm_security_phrase": "Cadarnhewch eich Ymadrodd Diogelwch",
-                "description": "Diogelwch rhag colli mynediad i negeseuon a data wedi'u hamgryptio trwy wneud copïau wrth gefn o allweddi amgryptio ar eich gweinydd.",
-                "download_or_copy": "%(downloadButton)s neu %(copyButton)s",
-                "enter_phrase_description": "Rhowch Ymadrodd Diogelwch dim ond rydych chi'n ei wybod, gan ei fod yn cael ei ddefnyddio i ddiogelu'ch data. I fod yn ddiogel, ni ddylech ailddefnyddio cyfrinair eich cyfrif.",
-                "enter_phrase_title": "Rhowch Ymadrodd Diogelwch",
-                "enter_phrase_to_confirm": "Rhowch eich Ymadrodd Diogelwch yr eildro i'w gadarnhau.",
-                "generate_security_key_description": "Byddwn yn cynhyrchu Allwedd Adfer i chi ei storio yn rhywle diogel, fel rheolwr cyfrinair neu sêff.",
-                "generate_security_key_title": "Cynhyrchu Allwedd Adfer",
-                "pass_phrase_match_failed": "Nid yw hynny'n cyfateb.",
-                "pass_phrase_match_success": "Mae hynny'n cyfateb!",
-                "phrase_strong_enough": "Gwych! Mae'r Ymadrodd Diogelwch hwn yn edrych yn ddigon cryf.",
-                "secret_storage_query_failure": "Methu cwestiynu statws storio cyfrinachol",
-                "security_key_safety_reminder": "Storiwch eich Allwedd Adfer yn rhywle diogel, fel rheolwr cyfrinair neu sêff, gan ei fod yn cael ei ddefnyddio i ddiogelu eich data wedi'i amgryptio.",
-                "set_phrase_again": "Mynd yn ôl i'w osod eto.",
-                "settings_reminder": "Gallwch hefyd osod Copi wrth Gefn Diogel a rheoli'ch allweddi yn y Gosodiadau.",
-                "title_confirm_phrase": "Cadarnhau'r Ymadrodd Diogelwch",
-                "title_save_key": "Cadw eich Allwedd Adfer",
-                "title_set_phrase": "Gosod Ymadrodd Diogelwch",
-                "unable_to_setup": "Methu gosod storfa gyfrinachol",
-                "use_different_passphrase": "Defnyddio cyfrinair gwahanol?",
-                "use_phrase_only_you_know": "Defnyddiwch ymadrodd cyfrinachol yn unig rydych chi'n ei wybod, ac yn ddewisol arbedwch Allwedd Adfer i'w ddefnyddio fel copi wrth gefn."
-            }
-        },
         "key_export_import": {
             "confirm_passphrase": "Cadarnhau'r cyfrinymadrodd",
             "enter_passphrase": "Rhowch gyfrinymadrodd",

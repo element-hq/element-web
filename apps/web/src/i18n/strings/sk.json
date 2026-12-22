@@ -937,12 +937,6 @@
             "heading": "Jedna z nasledujúcich vecí môže byť narušená:",
             "title": "Vaše správy nie sú zabezpečené"
         },
-        "new_recovery_method_detected": {
-            "description_1": "Bola zistená nová bezpečnostná fráza a kľúč pre zabezpečené správy.",
-            "description_2": "Táto relácia šifruje históriu pomocou novej metódy obnovy.",
-            "title": "Nový spôsob obnovy",
-            "warning": "Ak ste si nenastavili nový spôsob obnovenia, je možné, že útočník sa pokúša dostať k vášmu účtu. Radšej si ihneď zmeňte vaše heslo a nastavte si nový spôsob obnovenia v Nastaveniach."
-        },
         "pinned_identity_changed": "Zdá sa, že identita (<b>%(userId)s</b>) používateľa %(displayName)s bola obnovená. <a>Zistiť viac </a>",
         "pinned_identity_changed_no_displayname": "Identita používateľa <b>%(userId)s</b> bola obnovená. <a>Zistiť viac</a>",
         "recovery_method_removed": {
@@ -952,7 +946,6 @@
             "warning": "Ak ste neodstránili spôsob obnovenia vy, je možné, že útočník sa pokúša dostať k vášmu účtu. Radšej si ihneď zmeňte vaše heslo a nastavte si nový spôsob obnovenia v Nastaveniach."
         },
         "set_up_recovery": "Nastaviť obnovenie",
-        "set_up_toast_title": "Nastaviť bezpečné zálohovanie",
         "turn_on_key_storage": "Zapnúť úložisko kľúčov",
         "turn_on_key_storage_description": "Uložte svoju kryptografickú totožnosť a kľúče správ bezpečne na serveri. To vám umožní zobraziť históriu správ na všetkých nových zariadeniach.",
         "unable_to_setup_keys_error": "Nie je možné nastaviť kľúče",
@@ -2563,34 +2556,6 @@
             "default_label": "Povoliť používateľom pozývať vás do miestností"
         },
         "jump_to_bottom_on_send": "Skok na koniec časovej osi pri odosielaní správy",
-        "key_backup": {
-            "setup_secure_backup": {
-                "backup_setup_success_description": "Kľúče sa teraz zálohujú z tohto zariadenia.",
-                "backup_setup_success_title": "Bezpečné zálohovanie bolo úspešné",
-                "cancel_warning": "Ak to teraz zrušíte, môžete prísť o zašifrované správy a údaje, ak stratíte prístup k svojim prihlasovacím údajom.",
-                "confirm_security_phrase": "Potvrďte svoju bezpečnostnú frázu",
-                "description": "Zabezpečte sa pred stratou šifrovaných správ a údajov zálohovaním šifrovacích kľúčov na vašom serveri.",
-                "download_or_copy": "%(downloadButton)s alebo %(copyButton)s",
-                "enter_phrase_description": "Zadajte bezpečnostnú frázu, ktorú poznáte len vy, keďže sa používa na ochranu vašich údajov. V záujme bezpečnosti by ste nemali heslo k účtu používať opakovane.",
-                "enter_phrase_title": "Zadajte bezpečnostnú frázu",
-                "enter_phrase_to_confirm": "Zadajte svoju bezpečnostnú frázu znova, aby ste ju potvrdili.",
-                "generate_security_key_description": "Vygenerujeme vám kľúč na obnovenie, ktorý si uložte na bezpečné miesto, napríklad do správcu hesiel alebo do trezoru.",
-                "generate_security_key_title": "Vygenerovať kľúč na obnovenie",
-                "pass_phrase_match_failed": "To sa nezhoduje.",
-                "pass_phrase_match_success": "Zhoda!",
-                "phrase_strong_enough": "Skvelé! Táto bezpečnostná fráza vyzerá dostatočne silná.",
-                "secret_storage_query_failure": "Nie je možné vykonať dopyt na stav tajného úložiska",
-                "security_key_safety_reminder": "Kľúč na obnovenie uložte na bezpečné miesto, napríklad do správcu hesiel alebo trezora, pretože slúži na ochranu zašifrovaných údajov.",
-                "set_phrase_again": "Vráťte sa späť a nastavte to znovu.",
-                "settings_reminder": "Bezpečné zálohovanie a správu kľúčov môžete nastaviť aj v Nastaveniach.",
-                "title_confirm_phrase": "Potvrdiť bezpečnostnú frázu",
-                "title_save_key": "Uložte si svoj kľúč na obnovenie",
-                "title_set_phrase": "Nastaviť bezpečnostnú frázu",
-                "unable_to_setup": "Nie je možné nastaviť tajné úložisko",
-                "use_different_passphrase": "Použiť inú prístupovú frázu?",
-                "use_phrase_only_you_know": "Použite tajnú frázu, ktorú poznáte len vy, a prípadne si uložte kľúč na obnovenie, ktorý môžete použiť na zálohovanie."
-            }
-        },
         "key_export_import": {
             "confirm_passphrase": "Potvrďte prístupovú frázu",
             "enter_passphrase": "Zadajte prístupovú frázu",

@@ -740,19 +740,12 @@
             "heading": "Một trong những điều sau đây có thể bị xâm phạm:",
             "title": "Tin nhắn của bạn không an toàn"
         },
-        "new_recovery_method_detected": {
-            "description_1": "Đã phát hiện thấy Cụm từ bảo mật và khóa mới cho Tin nhắn an toàn.",
-            "description_2": "Phiên này đang mã hóa lịch sử bằng phương pháp khôi phục mới.",
-            "title": "Phương pháp Khôi phục mới",
-            "warning": "Nếu bạn không đặt phương pháp khôi phục mới, kẻ tấn công có thể đang cố truy cập vào tài khoản của bạn. Thay đổi mật khẩu tài khoản của bạn và đặt phương pháp khôi phục mới ngay lập tức trong Cài đặt."
-        },
         "recovery_method_removed": {
             "description_1": "Phiên này đã phát hiện rằng Cụm từ bảo mật và khóa cho Tin nhắn an toàn của bạn đã bị xóa.",
             "description_2": "Nếu bạn vô tình làm điều này, bạn có thể Cài đặt Tin nhắn được bảo toàn trên phiên này. Tính năng này sẽ mã hóa lại lịch sử tin nhắn của phiên này bằng một phương pháp khôi phục mới.",
             "title": "Phương thức Khôi phục đã bị xóa",
             "warning": "Nếu bạn không xóa phương pháp khôi phục, kẻ tấn công có thể đang cố truy cập vào tài khoản của bạn. Thay đổi mật khẩu tài khoản của bạn và đặt phương pháp khôi phục mới ngay lập tức trong Cài đặt."
         },
-        "set_up_toast_title": "Thiết lập Sao lưu Bảo mật",
         "unable_to_setup_keys_error": "Không thể thiết lập khóa",
         "verification": {
             "accepting": "Đang chấp nhận…",
@@ -1950,31 +1943,6 @@
         "inline_url_previews_default": "Bật xem trước nội dung",
         "insert_trailing_colon_mentions": "Chèn dấu hai chấm phía sau các đề cập người dùng ở đầu một tin nhắn",
         "jump_to_bottom_on_send": "Chuyển đến cuối dòng thời gian khi bạn gửi tin nhắn",
-        "key_backup": {
-            "setup_secure_backup": {
-                "backup_setup_success_title": "Sao lưu bảo mật thành công",
-                "cancel_warning": "Nếu bạn hủy ngay bây giờ, bạn có thể mất tin nhắn và dữ liệu được mã hóa nếu bạn mất quyền truy cập vào thông tin đăng nhập của mình.",
-                "confirm_security_phrase": "Xác nhận cụm từ bảo mật của bạn",
-                "description": "Bảo vệ chống mất quyền truy cập vào các tin nhắn và dữ liệu được mã hóa bằng cách sao lưu các khóa mã hóa trên máy chủ của bạn.",
-                "enter_phrase_title": "Nhập cụm từ bảo mật",
-                "enter_phrase_to_confirm": "Nhập Cụm từ bảo mật của bạn lần thứ hai để xác nhận.",
-                "generate_security_key_description": "Chúng tôi sẽ tạo khóa bảo mật để bạn lưu trữ ở nơi an toàn, như trình quản lý mật khẩu hoặc két sắt.",
-                "generate_security_key_title": "Tạo khóa bảo mật",
-                "pass_phrase_match_failed": "Điều đó không phù hợp.",
-                "pass_phrase_match_success": "Điều đó phù hợp!",
-                "phrase_strong_enough": "Tuyệt vời! Cụm từ bảo mật này trông đủ mạnh.",
-                "secret_storage_query_failure": "Không thể truy vấn trạng thái lưu trữ bí mật",
-                "security_key_safety_reminder": "Lưu trữ Khóa bảo mật của bạn ở nơi an toàn, như trình quản lý mật khẩu hoặc két sắt, vì nó được sử dụng để bảo vệ dữ liệu được mã hóa của bạn.",
-                "set_phrase_again": "Quay lại để thiết lập lại.",
-                "settings_reminder": "Bạn cũng có thể thiết lập Sao lưu bảo mật và quản lý khóa của mình trong Cài đặt.",
-                "title_confirm_phrase": "Xác nhận cụm từ bảo mật",
-                "title_save_key": "Lưu Khóa Bảo mật của bạn",
-                "title_set_phrase": "Đặt Cụm từ Bảo mật",
-                "unable_to_setup": "Không thể thiết lập bộ nhớ bí mật",
-                "use_different_passphrase": "Sử dụng một cụm mật khẩu khác?",
-                "use_phrase_only_you_know": "Sử dụng một cụm từ bí mật mà chỉ bạn biết và tùy chọn lưu Khóa bảo mật để sử dụng để sao lưu."
-            }
-        },
         "key_export_import": {
             "confirm_passphrase": "Xác nhận cụm mật khẩu",
             "enter_passphrase": "Nhập cụm mật khẩu",

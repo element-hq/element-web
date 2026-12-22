@@ -20,7 +20,7 @@
         "new_conversation": "Neu",
         "new_room": "Neue Gruppe",
         "new_section": "Neuer Abschnitt",
-        "new_video_room": "Neuer Videochat",
+        "new_video_room": "Neue Videogruppe",
         "next": "Weiter",
         "no": "Nein",
         "open_menu": "Menü öffnen",
@@ -134,7 +134,7 @@
     },
     "notifications": {
         "all_messages": "Alle Nachrichten",
-        "default_settings": "Standardeinstellungen übernehmen",
+        "default_settings": "Standardeinstellungen verwenden",
         "mark_all_read": "Alle als gelesen markieren",
         "mentions_keywords": "Erwähnungen und Schlüsselwörter",
         "message_didnt_send": "Nachricht nicht gesendet. Wähle für Details.",
@@ -159,7 +159,7 @@
         "history_visibility_badge": {
             "private": "Neue Mitglieder sehen keinen historischen Nachrichtenverlauf",
             "shared": "Neue Mitglieder sehen den Nachrichtenverlauf",
-            "world_readable": "Jeder kann den Nachrichtenverlauf sehen"
+            "world_readable": "Alle können den Nachrichtenverlauf sehen"
         },
         "jump_read_marker": "Zur ersten ungelesenen Nachricht springen.",
         "jump_to_bottom_button": "Zu den neuesten Nachrichten springen",
@@ -177,7 +177,7 @@
             "homeserver_blocked_title": "Deine Nachricht wurde nicht gesendet, da dieser Dienst von seinem Kontoanbieter gesperrt wurde.",
             "monthly_user_limit_reached_title": "Deine Nachricht konnte nicht versendet werden, da dein Dienst das monatliche Nutzerlimit erreicht hat.",
             "requires_consent_agreement_title": "Du kannst erst dann Nachrichten verschicken, wenn du unsere Geschäftsbedingungen gelesen und akzeptiert hast.",
-            "retry_all": "Alle wiederholen",
+            "retry_all": "Alle erneut senden",
             "select_messages_to_retry": "Du kannst einzelne oder alle Nachrichten erneut senden oder löschen",
             "server_connectivity_lost_description": "Nachrichten werden gespeichert und gesendet, wenn die Verbindung wiederhergestellt ist.",
             "server_connectivity_lost_title": "Verbindung zum Server unterbrochen.",
@@ -186,7 +186,7 @@
     },
     "room_list": {
         "a11y": {
-            "default": "Öffne den Chat %(roomName)s",
+            "default": "Chat %(roomName)s öffnen",
             "drag_cancelled": "Ziehen abgebrochen",
             "drag_end": "%(source)s wurde auf %(target)s abgelegt",
             "drag_end_after": "%(source)s wurde nach %(target)s abgelegt",
@@ -198,18 +198,18 @@
             "drag_over_before": "%(source)s wird vor %(target)s abgelegt",
             "drag_over_original": "%(source)s kehrt an seine ursprüngliche Position zurück",
             "drag_start": "%(source)s wird gezogen",
-            "invitation": "Öffne die Einladung zum Chat %(roomName)s.",
+            "invitation": "Einladung zum Chat %(roomName)s öffnen.",
             "mention": {
-                "one": "Öffne den Chat %(roomName)s mit einer ungelesenen Erwähnung.",
-                "other": "Öffne den Chat %(roomName)s mit %(count)s ungelesenen Erwähnungen."
+                "one": "Chat %(roomName)s mit einer ungelesenen Erwähnung öffnen.",
+                "other": "Chat %(roomName)s mit %(count)s ungelesenen Erwähnungen öffnen."
             },
             "unread": {
-                "one": "Öffne den Chat %(roomName)s mit einer ungelesenen Nachricht.",
-                "other": "Öffne den Chat %(roomName)s mit %(count)s ungelesenen Nachrichten."
+                "one": "Chat %(roomName)s mit einer ungelesenen Nachricht öffnen.",
+                "other": "Chat %(roomName)s mit %(count)s ungelesenen Nachrichten öffnen."
             },
-            "unsent_message": "Öffne den Chat %(roomName)s mit einer ungesendeten Nachricht.",
-            "video_call": "Öffne den Chat %(roomName)s, Videoanruf läuft.",
-            "voice_call": "Öffne den Chat %(roomName)s, Sprachanruf läuft."
+            "unsent_message": "Chat %(roomName)s mit einer nicht gesendeten Nachricht öffnen.",
+            "video_call": "Chat %(roomName)s öffnen, Videoanruf läuft.",
+            "voice_call": "Chat %(roomName)s öffnen, Sprachanruf läuft."
         },
         "appearance": "Darstellung",
         "chat_moved": "Chat verschoben",
@@ -390,7 +390,7 @@
             "label": "Nachrichtenaktionen",
             "view_in_room": "Im Chat anzeigen"
         },
-        "message_shared_by": "%(displayName)s (%(userId)s) hat diese Nachricht geteilt, da du beim Senden nicht im Chat warst.",
+        "message_shared_by": "%(displayName)s (%(userId)s) hat diese Nachricht mit dir geteilt, weil du nicht im Chat warst, als sie gesendet wurde.",
         "message_timestamp_received_at": "Empfangen am: %(dateTime)s",
         "message_timestamp_sent_at": "Gesendet am: %(dateTime)s",
         "mjolnir": {

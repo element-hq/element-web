@@ -982,12 +982,6 @@
             "heading": "A következők egyike kompromittálva lehet:",
             "title": "Az üzenetei nincsenek biztonságban"
         },
-        "new_recovery_method_detected": {
-            "description_1": "A biztonságos üzenetekhez új biztonsági jelmondat és kulcs lett észlelve.",
-            "description_2": "Ez az eszköz az új helyreállítási móddal titkosítja a régi üzeneteket.",
-            "title": "Új helyreállítási mód",
-            "warning": "Ha nem Ön állította be az új helyreállítási módot, akkor lehet, hogy egy támadó próbálja elérni a fiókját. Változtassa meg a fiókja jelszavát, és amint csak lehet, állítsa be az új helyreállítási módot a Beállításokban."
-        },
         "pinned_identity_changed": "Úgy tűnik, hogy %(displayName)s (<b>%(userId)s</b>) digitális személyazonossága alaphelyzetbe lett állítva. <a>További információ</a>",
         "pinned_identity_changed_no_displayname": "<b>%(userId)s</b> digitális személyazonossága alaphelyzetbe lett állítva. <a>További információ</a>",
         "recovery_key_description": "A csevegései automatikusan mentve vannak, végpontok közti titkosítással. Ahhoz, hogy az eszközei elvesztése esetén helyre tudja állítani a biztonsági mentést, és megtartsa a digitális személyazonosságát, egy helyreállítási kulcsra van szüksége.",
@@ -998,7 +992,6 @@
             "warning": "Ha nem Ön távolított el a helyreállítási módot, akkor lehet, hogy egy támadó hozzá akar férni a fiókjához. Azonnal változtassa meg a jelszavát, és állítson be egy helyreállítási módot a Beállításokban."
         },
         "set_up_recovery": "Csevegések biztonsági mentése",
-        "set_up_toast_title": "Biztonsági mentés beállítása",
         "turn_on_key_storage": "A kulcstárolás bekapcsolása",
         "turn_on_key_storage_description": "Ez lehetővé teszi az üzenetelőzmények megtekintését bármely új eszközön, és szükséges a csevegések és a digitális személyazonossága biztonsági mentéséhez.",
         "unable_to_setup_keys_error": "Nem sikerült a kulcsok beállítása",
@@ -2657,34 +2650,6 @@
             "default_label": "Felhasználók meghívhatják szobákba"
         },
         "jump_to_bottom_on_send": "Üzenetküldés után az idővonal aljára ugrás",
-        "key_backup": {
-            "setup_secure_backup": {
-                "backup_setup_success_description": "A kulcsai nem kerülnek elmentésre erről az eszközről.",
-                "backup_setup_success_title": "Biztonsági mentés sikeres",
-                "cancel_warning": "Ha most megszakítja, akkor a munkameneteihez való hozzáférés elvesztésével elveszítheti a titkosított üzeneteit és adatait.",
-                "confirm_security_phrase": "Biztonsági jelmondat megerősítése",
-                "description": "Védekezzen a titkosított üzenetekhez és adatokhoz való hozzáférés elvesztése ellen a titkosítási kulcsok kiszolgálóra történő mentésével.",
-                "download_or_copy": "%(downloadButton)s vagy %(copyButton)s",
-                "enter_phrase_description": "Olyan biztonsági jelmondatot adjon meg amit csak Ön ismer, mert ez fogja az adatait őrizni. Hogy biztonságos legyen ne használja a fiók jelszavát.",
-                "enter_phrase_title": "Biztonsági jelmondat megadása",
-                "enter_phrase_to_confirm": "A megerősítéshez adja meg a biztonsági jelmondatot még egyszer.",
-                "generate_security_key_description": "A helyreállítási kulcsa elő lesz állítva, ezt tárolja valamilyen biztonságos helyen, például egy jelszókezelőben vagy egy széfben.",
-                "generate_security_key_title": "Helyreállítási kulcs előállítása",
-                "pass_phrase_match_failed": "Nem egyeznek.",
-                "pass_phrase_match_success": "Egyeznek!",
-                "phrase_strong_enough": "Nagyszerű! Ez a biztonsági jelmondat elég erősnek tűnik.",
-                "secret_storage_query_failure": "Nem kérdezhető le a kulcstároló állapota",
-                "security_key_safety_reminder": "A helyreállítási kulcsot tárolja biztonságos helyen, például egy jelszókezelőben vagy egy széfben, mivel ez tartja biztonságban a titkosított adatait.",
-                "set_phrase_again": "Lépjen vissza és állítsa be újra.",
-                "settings_reminder": "A biztonsági mentés beállítását és a kulcsok kezelését a Beállításokban is megadhatja.",
-                "title_confirm_phrase": "Biztonsági jelmondat megerősítése",
-                "title_save_key": "Mentse el a helyreállítási kulcsát",
-                "title_set_phrase": "Biztonsági jelmondat beállítása",
-                "unable_to_setup": "Nem sikerült beállítani a kulcstárolót",
-                "use_different_passphrase": "Másik jelmondat használata?",
-                "use_phrase_only_you_know": "Olyan biztonsági jelmondatot használjon, amelyet csak Ön ismer, és esetleg mentsen el egy helyreállítási kulcsot vésztartalékként."
-            }
-        },
         "key_export_import": {
             "confirm_passphrase": "Jelmondat megerősítése",
             "enter_passphrase": "Jelmondat megadása",
