@@ -15,3 +15,16 @@
 .emptyList {
     color: var(--cpd-color-text-secondary);
 }
+
+/* Holds the suggestions, if any, and the main list, which scroll together. */
+.lists {
+    display: flex;
+    flex-direction: column;
+    gap: var(--cpd-space-6x);
+    overflow-y: auto;
+}
+
+.lists > * {
+    /* Each list keeps its full height so that the container scrolls rather than the lists. */
+    flex-shrink: 0;
+}

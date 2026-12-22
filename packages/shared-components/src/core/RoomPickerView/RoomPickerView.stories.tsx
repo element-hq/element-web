@@ -116,3 +116,14 @@ export const EmptyList = meta.story({
         selectedRooms: [],
     },
 });
+
+/**
+ * Suggested rooms are listed above the other rooms, and both lists scroll together.
+ * A suggested room isn't repeated in the other list.
+ */
+export const WithSuggestions = meta.story({
+    args: {
+        suggestions: rooms.slice(0, 2),
+        rooms: rooms.slice(2),
+    },
+});

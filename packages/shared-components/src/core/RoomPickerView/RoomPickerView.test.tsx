@@ -5,12 +5,12 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
-import { render, screen } from "@test-utils";
+import { render, screen, within } from "@test-utils";
 import React from "react";
 import userEvent from "@testing-library/user-event";
 import { describe, it, vi, beforeAll, afterAll, afterEach, expect } from "vitest";
 
-import { Default, NoSelection, EmptyList } from "./RoomPickerView.stories";
+import { Default, NoSelection, EmptyList, WithSuggestions } from "./RoomPickerView.stories";
 import {
     RoomPickerView,
     type RoomOfRoomPickerView,
@@ -41,6 +41,11 @@ describe("RoomPickerView", () => {
 
         it("renders the empty state when there is no room", () => {
             const { container } = render(<EmptyList.Component />);
+            expect(container).toMatchSnapshot();
+        });
+
+        it("renders the suggestions above the list of rooms", () => {
+            const { container } = render(<WithSuggestions.Component />);
             expect(container).toMatchSnapshot();
         });
     });
@@ -142,6 +147,53 @@ describe("RoomPickerView", () => {
 
             expect(screen.getByRole("option", { name: room1.name })).toHaveAttribute("aria-selected", "false");
             expect(screen.getByRole("option", { name: room2.name })).toHaveAttribute("aria-selected", "true");
+        });
+
+        it("shows the suggestions in their own list above the rooms", () => {
+            const vm = createViewModel({ rooms: [room1], suggestions: [room2] });
+            render(<RoomPickerView vm={vm} />);
+
+            const [suggestions, rooms] = screen.getAllByRole("listbox");
+            expect(suggestions).toHaveAccessibleName("Suggestions");
+            expect(
+                within(suggestions)
+                    .getAllByRole("option")
+                    .map((option) => option.textContent),
+            ).toEqual([expect.stringContaining(room2.name)]);
+            expect(rooms).toHaveAccessibleName("Rooms");
+            expect(
+                within(rooms)
+                    .getAllByRole("option")
+                    .map((option) => option.textContent),
+            ).toEqual([expect.stringContaining(room1.name)]);
+        });
+
+        it("toggles a suggested room when it is clicked", async () => {
+            const user = userEvent.setup();
+            const vm = createViewModel({ rooms: [room2], suggestions: [room1] });
+            render(<RoomPickerView vm={vm} />);
+
+            const [suggestions] = screen.getAllByRole("listbox");
+            await user.click(within(suggestions).getByRole("option", { name: room1.name }));
+
+            expect(vm.toggleRoom).toHaveBeenCalledWith(room1.id);
+        });
+
+        it("shows only the suggestions when no other room is listed", () => {
+            const vm = createViewModel({ rooms: [], suggestions: [room1] });
+            render(<RoomPickerView vm={vm} />);
+
+            expect(screen.getAllByRole("listbox")).toHaveLength(1);
+            expect(screen.getByRole("listbox")).toHaveAccessibleName("Suggestions");
+            expect(screen.queryByText("No rooms found")).toBeNull();
+        });
+
+        it("does not show an empty suggestions list", () => {
+            const vm = createViewModel({ suggestions: [] });
+            render(<RoomPickerView vm={vm} />);
+
+            expect(screen.getAllByRole("listbox")).toHaveLength(1);
+            expect(screen.queryByText("Suggestions")).toBeNull();
         });
 
         it("displays the empty state instead of the list when there is no room", () => {

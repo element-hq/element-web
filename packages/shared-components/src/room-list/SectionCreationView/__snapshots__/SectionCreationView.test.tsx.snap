@@ -63,128 +63,132 @@ exports[`SectionCreationView > Storybook snapshots > renders the add room state 
       />
     </div>
     <div
-      class="Flex-module_flex RichList-module_richList RoomPickerView-module_list"
-      style="--mx-flex-display: flex; --mx-flex-direction: column; --mx-flex-align: start; --mx-flex-justify: start; --mx-flex-gap: 0; --mx-flex-wrap: nowrap;"
+      class="RoomPickerView-module_list RoomPickerView-module_lists"
     >
-      <span
-        class="RichList-module_title"
-        id="react-use-id-2"
+      <div
+        class="Flex-module_flex RichList-module_richList"
+        style="--mx-flex-display: flex; --mx-flex-direction: column; --mx-flex-align: start; --mx-flex-justify: start; --mx-flex-gap: 0; --mx-flex-wrap: nowrap;"
       >
-        Suggested
-      </span>
-      <ul
-        aria-labelledby="react-use-id-2"
-        class="RichList-module_content"
-        role="listbox"
-        tabindex="0"
-      >
-        <li
-          aria-label="Room 1"
-          aria-selected="false"
-          class="RichItem-module_richItem"
-          role="option"
-          tabindex="-1"
+        <span
+          class="RichList-module_title"
+          id="react-use-id-2"
         >
-          <div
-            class="Flex-module_flex RichItem-module_avatar"
-            style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: start; --mx-flex-justify: start; --mx-flex-gap: 0; --mx-flex-wrap: nowrap;"
+          Suggested
+        </span>
+        <ul
+          aria-labelledby="react-use-id-2"
+          class="RichList-module_content"
+          role="listbox"
+          tabindex="0"
+        >
+          <li
+            aria-label="Room 1"
+            aria-selected="false"
+            class="RichItem-module_richItem"
+            role="option"
+            tabindex="-1"
           >
             <div
-              style="width: 32px; height: 32px; background-color: rgb(204, 204, 204); border-radius: 50%;"
-            />
-          </div>
-          <span
-            class="RichItem-module_title"
-          >
-            Room 1
-          </span>
-          <span
-            class="RichItem-module_description"
-          >
-            #room1:matrix.org
-          </span>
-          <span
-            class="RichItem-module_timestamp"
-            role="timer"
-          >
-            about a minute ago
-          </span>
-        </li>
-        <li
-          aria-label="Room 2"
-          aria-selected="true"
-          class="RichItem-module_richItem"
-          role="option"
-          tabindex="-1"
-        >
-          <div
-            aria-hidden="true"
-            class="Flex-module_flex RichItem-module_checkmark"
-            style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: center; --mx-flex-justify: center; --mx-flex-gap: 0; --mx-flex-wrap: nowrap;"
-          >
-            <svg
-              color="var(--cpd-color-icon-on-solid-primary)"
-              fill="currentColor"
-              height="24px"
-              viewBox="0 0 24 24"
-              width="24px"
-              xmlns="http://www.w3.org/2000/svg"
+              class="Flex-module_flex RichItem-module_avatar"
+              style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: start; --mx-flex-justify: start; --mx-flex-gap: 0; --mx-flex-wrap: nowrap;"
             >
-              <path
-                d="M9.55 17.575q-.2 0-.375-.062a.9.9 0 0 1-.325-.213L4.55 13q-.274-.274-.262-.713.012-.437.287-.712a.95.95 0 0 1 .7-.275q.425 0 .7.275L9.55 15.15l8.475-8.475q.274-.275.713-.275.437 0 .712.275.275.274.275.713 0 .437-.275.712l-9.2 9.2q-.15.15-.325.212a1.1 1.1 0 0 1-.375.063"
+              <div
+                style="width: 32px; height: 32px; background-color: rgb(204, 204, 204); border-radius: 50%;"
               />
-            </svg>
-          </div>
-          <span
-            class="RichItem-module_title"
-          >
-            Room 2
-          </span>
-          <span
-            class="RichItem-module_description"
-          >
-            #room2:matrix.org
-          </span>
-          <span
-            class="RichItem-module_timestamp"
-            role="timer"
-          >
-            about a minute ago
-          </span>
-        </li>
-        <li
-          aria-label="Room 3"
-          aria-selected="false"
-          class="RichItem-module_richItem"
-          role="option"
-          tabindex="-1"
-        >
-          <div
-            class="Flex-module_flex RichItem-module_avatar"
-            style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: start; --mx-flex-justify: start; --mx-flex-gap: 0; --mx-flex-wrap: nowrap;"
+            </div>
+            <span
+              class="RichItem-module_title"
+            >
+              Room 1
+            </span>
+            <span
+              class="RichItem-module_description"
+            >
+              #room1:matrix.org
+            </span>
+            <span
+              class="RichItem-module_timestamp"
+              role="timer"
+            >
+              about a minute ago
+            </span>
+          </li>
+          <li
+            aria-label="Room 2"
+            aria-selected="true"
+            class="RichItem-module_richItem"
+            role="option"
+            tabindex="-1"
           >
             <div
-              style="width: 32px; height: 32px; background-color: rgb(204, 204, 204); border-radius: 50%;"
-            />
-          </div>
-          <span
-            class="RichItem-module_title"
+              aria-hidden="true"
+              class="Flex-module_flex RichItem-module_checkmark"
+              style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: center; --mx-flex-justify: center; --mx-flex-gap: 0; --mx-flex-wrap: nowrap;"
+            >
+              <svg
+                color="var(--cpd-color-icon-on-solid-primary)"
+                fill="currentColor"
+                height="24px"
+                viewBox="0 0 24 24"
+                width="24px"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M9.55 17.575q-.2 0-.375-.062a.9.9 0 0 1-.325-.213L4.55 13q-.274-.274-.262-.713.012-.437.287-.712a.95.95 0 0 1 .7-.275q.425 0 .7.275L9.55 15.15l8.475-8.475q.274-.275.713-.275.437 0 .712.275.275.274.275.713 0 .437-.275.712l-9.2 9.2q-.15.15-.325.212a1.1 1.1 0 0 1-.375.063"
+                />
+              </svg>
+            </div>
+            <span
+              class="RichItem-module_title"
+            >
+              Room 2
+            </span>
+            <span
+              class="RichItem-module_description"
+            >
+              #room2:matrix.org
+            </span>
+            <span
+              class="RichItem-module_timestamp"
+              role="timer"
+            >
+              about a minute ago
+            </span>
+          </li>
+          <li
+            aria-label="Room 3"
+            aria-selected="false"
+            class="RichItem-module_richItem"
+            role="option"
+            tabindex="-1"
           >
-            Room 3
-          </span>
-          <span
-            class="RichItem-module_description"
-          >
-            #room3:matrix.org
-          </span>
-          <span
-            class="RichItem-module_timestamp"
-            role="timer"
-          >
-            about a minute ago
-          </span>
-        </li>
-      </ul>
+            <div
+              class="Flex-module_flex RichItem-module_avatar"
+              style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: start; --mx-flex-justify: start; --mx-flex-gap: 0; --mx-flex-wrap: nowrap;"
+            >
+              <div
+                style="width: 32px; height: 32px; background-color: rgb(204, 204, 204); border-radius: 50%;"
+              />
+            </div>
+            <span
+              class="RichItem-module_title"
+            >
+              Room 3
+            </span>
+            <span
+              class="RichItem-module_description"
+            >
+              #room3:matrix.org
+            </span>
+            <span
+              class="RichItem-module_timestamp"
+              role="timer"
+            >
+              about a minute ago
+            </span>
+          </li>
+        </ul>
+      </div>
     </div>
   </div>
 </div>

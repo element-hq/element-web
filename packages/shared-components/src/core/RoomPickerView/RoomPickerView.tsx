@@ -13,6 +13,7 @@ import { Pill } from "../pill-input/Pill";
 import { RichList } from "../rich-list/RichList";
 import { RichItem } from "../rich-list/RichItem";
 import { useViewModel, type ViewModel } from "../viewmodel";
+import { useI18n } from "../i18n/i18nContext";
 
 import styles from "./RoomPickerView.module.css";
 import classNames from "classnames";
@@ -41,6 +42,10 @@ export interface RoomPickerViewSnapshot {
     listTitle: string;
     /** Text displayed when the list of rooms is empty. */
     emptyListText: string;
+    /**
+     * Optional list of suggested rooms to show in a separate section.
+     */
+    suggestions?: RoomOfRoomPickerView[];
 }
 
 export interface RoomPickerViewActions {
@@ -80,7 +85,7 @@ interface RoomPickerViewProps {
 /**
  * A view component for picking rooms from a searchable, filterable list.
  * Displays selected rooms as pills in an input field and renders available
- * rooms in a rich list below.
+ * rooms in a rich list below, optionally after a list of suggested rooms.
  *
  * @example
  * ```tsx
@@ -88,9 +93,19 @@ interface RoomPickerViewProps {
  * ```
  */
 export function RoomPickerView({ vm, className }: Readonly<RoomPickerViewProps>): JSX.Element {
-    const { rooms, selectedRooms, placeholder, listTitle, emptyListText } = useViewModel(vm);
-    const isListEmpty = rooms.length === 0;
+    const { rooms, selectedRooms, placeholder, listTitle, emptyListText, suggestions } = useViewModel(vm);
+    const { translate: _t } = useI18n();
+    const hasSuggestions = suggestions !== undefined && suggestions.length > 0;
+    const isListEmpty = rooms.length === 0 && !hasSuggestions;
     const inputRef = React.useRef<HTMLInputElement>(null);
+
+    const onRoomClick = (roomId: string): void => {
+        vm.toggleRoom(roomId);
+
+        if (!inputRef.current) return;
+        inputRef.current.value = "";
+        inputRef.current.focus();
+    };
 
     return (
         <Flex gap="var(--cpd-space-4x)" direction="column" align="stretch" className={className}>
@@ -113,26 +128,50 @@ export function RoomPickerView({ vm, className }: Readonly<RoomPickerViewProps>)
                     {emptyListText}
                 </Text>
             ) : (
-                <RichList title={listTitle} className={styles.list}>
-                    {rooms.map((room) => (
-                        <RichItem
-                            key={room.id}
-                            title={room.name}
-                            description={room.description}
-                            timestamp={room.timestamp}
-                            avatar={vm.renderRoomAvatar(room, "32px")}
-                            selected={room.selected}
-                            onClick={() => {
-                                vm.toggleRoom(room.id);
-
-                                if (!inputRef.current) return;
-                                inputRef.current.value = "";
-                                inputRef.current?.focus();
-                            }}
+                // The lists scroll together, so neither of them scrolls on its own.
+                <div className={classNames(styles.list, styles.lists)}>
+                    {hasSuggestions && (
+                        <RoomList
+                            title={_t("common|suggestions")}
+                            rooms={suggestions}
+                            vm={vm}
+                            onRoomClick={onRoomClick}
                         />
-                    ))}
-                </RichList>
+                    )}
+                    {rooms.length > 0 && <RoomList title={listTitle} rooms={rooms} vm={vm} onRoomClick={onRoomClick} />}
+                </div>
             )}
         </Flex>
+    );
+}
+
+/** Props for {@link RoomList}. */
+interface RoomListProps {
+    /** Title displayed above the rooms. */
+    title: string;
+    /** The rooms to list. */
+    rooms: RoomOfRoomPickerView[];
+    /** The view model of the picker, used to render the avatars. */
+    vm: RoomPickerViewModel;
+    /** Called with the room's id when the user clicks it. */
+    onRoomClick: (roomId: string) => void;
+}
+
+/** One titled list of rooms in {@link RoomPickerView}. */
+function RoomList({ title, rooms, vm, onRoomClick }: Readonly<RoomListProps>): JSX.Element {
+    return (
+        <RichList title={title}>
+            {rooms.map((room) => (
+                <RichItem
+                    key={room.id}
+                    title={room.name}
+                    description={room.description}
+                    timestamp={room.timestamp}
+                    avatar={vm.renderRoomAvatar(room, "32px")}
+                    selected={room.selected}
+                    onClick={() => onRoomClick(room.id)}
+                />
+            ))}
+        </RichList>
     );
 }
