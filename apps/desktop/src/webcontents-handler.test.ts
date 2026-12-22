@@ -159,6 +159,7 @@ describe("opening windows", () => {
         const pipWindow = {
             webContents: pipContents,
             setAlwaysOnTop: vi.fn(),
+            setVisibleOnAllWorkspaces: vi.fn(),
             removeMenu: vi.fn(),
             once: vi.fn(),
         };

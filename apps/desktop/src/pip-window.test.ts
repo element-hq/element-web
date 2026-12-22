@@ -30,6 +30,7 @@ describe("setupPipWindow", () => {
     class FakeWindow extends EventEmitter {
         public destroyed = false;
         public setAlwaysOnTop = vi.fn();
+        public setVisibleOnAllWorkspaces = vi.fn();
         public removeMenu = vi.fn();
         public isDestroyed = (): boolean => this.destroyed;
         public destroy = vi.fn((): void => {
@@ -54,6 +55,10 @@ describe("setupPipWindow", () => {
     it("keeps the window above other windows, without a menu", () => {
         expect(pipWindow.setAlwaysOnTop).toHaveBeenCalledWith(true, "floating");
         expect(pipWindow.removeMenu).toHaveBeenCalled();
+    });
+
+    it("shows the window on every workspace", () => {
+        expect(pipWindow.setVisibleOnAllWorkspaces).toHaveBeenCalledWith(true);
     });
 
     it("closes the window when the opener loads another document", () => {
