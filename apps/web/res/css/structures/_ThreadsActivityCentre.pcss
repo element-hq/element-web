@@ -22,9 +22,8 @@
          */
         background-color: transparent !important;
 
-        /* align with settings icon */
-        margin-left: 21px;
-        margin-right: 8px;
+        /* Start at the 32px space avatars' edge (gutter + their 4px selection padding), so the icon centers on them */
+        margin-inline: calc(var(--gutterSize) + var(--cpd-space-1x)) var(--cpd-space-2x);
         width: 100%;
 
         /**
@@ -35,16 +34,18 @@
             display: flex;
             align-items: center;
 
+            /* The label widens the box Compound places the dot in, so pin the dot where it sits on the collapsed
+               button, over the icon's notch: the 24px icon - the 8px dot + its 2px overhang */
             &::before {
                 inline-size: 8px;
                 block-size: 8px;
-                left: 17px;
+                left: 18px;
             }
         }
 
         & .mx_ThreadsActivityCentreButton_Icon {
-            /* align with settings label */
-            margin-right: 14px;
+            /* Align the label with the space names: the avatar's 4px overhang past the icon + the names' 8px margin */
+            margin-inline-end: var(--cpd-space-3x);
             /* required to set the icon width when into a flex container */
             width: 24px;
             flex-shrink: 0;

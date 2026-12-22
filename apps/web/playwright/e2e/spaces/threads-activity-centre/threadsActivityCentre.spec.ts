@@ -49,19 +49,22 @@ test.describe("Threads Activity Centre", () => {
         },
     );
 
-    test("should show a notification indicator when there is a message in a thread", async ({
-        room1,
-        util,
-        msg,
-        app,
-        page,
-    }) => {
-        await util.goTo(room1);
-        await util.receiveMessages(room1, ["Msg1", msg.threadedOff("Msg1", "Resp1")]);
+    test(
+        "should show a notification indicator when there is a message in a thread",
+        { tag: "@screenshot" },
+        async ({ room1, util, msg, app, page }) => {
+            await util.goTo(room1);
+            await util.receiveMessages(room1, ["Msg1", msg.threadedOff("Msg1", "Resp1")]);
 
-        // The indicator should be shown
-        await util.assertNotificationTac();
-    });
+            // The indicator should be shown
+            await util.assertNotificationTac();
+
+            // The indicator should sit in the icon's notch whether the space panel is collapsed or expanded
+            await expect(util.getTacButton()).toMatchScreenshot("tac-notification.png");
+            await util.expandSpacePanel();
+            await expect(util.getTacButton()).toMatchScreenshot("tac-notification-expanded.png");
+        },
+    );
 
     test("should show a highlight indicator when there is a mention in a thread", async ({
         room1,
