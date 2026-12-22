@@ -435,7 +435,7 @@ describe("SetupEncryptionToast", () => {
                 screen.findByText(
                     "The offline device feature allows you to receive encrypted messages even when you are not signed in to any devices.",
                 ),
-            );
+            ).resolves.toBeInTheDocument();
             await expect(screen.findByRole("button", { name: "Activate" })).resolves.toBeInTheDocument();
         });
 
