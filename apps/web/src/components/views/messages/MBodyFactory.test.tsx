@@ -287,6 +287,28 @@ describe("MBodyFactory", () => {
             expect(screen.getByText("2 KB")).toBeInTheDocument();
         });
 
+        it("updates the file name when the event changes without remounting", () => {
+            const firstEvent = mkEvent("m.file", { info: { size: 2048, mimetype: "application/pdf" } });
+            const { rerender } = renderPreview(firstEvent, mkFileHelper("first.pdf", new Blob(["pdf"])));
+
+            expect(screen.getByText("first.pdf")).toBeInTheDocument();
+
+            const secondEvent = mkEvent("m.file", { info: { size: 1024, mimetype: "application/pdf" } });
+            rerender(
+                <>
+                    <FileBodyFactory
+                        mxEvent={secondEvent}
+                        mediaEventHelper={mkFileHelper("second.pdf", new Blob(["pdf"]))}
+                        showFileInfo={true}
+                    />
+                </>,
+            );
+
+            expect(screen.getByText("second.pdf")).toBeInTheDocument();
+            expect(screen.queryByText("first.pdf")).not.toBeInTheDocument();
+            expect(screen.getByText("1 KB")).toBeInTheDocument();
+        });
+
         it("shows a placeholder as the tile body when the event declares no size", () => {
             const mediaEvent = mkEvent("m.file");
 
