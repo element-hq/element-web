@@ -1,0 +1,19 @@
+/*
+Copyright 2026 Element Creations Ltd.
+
+SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
+Please see LICENSE in the repository root for full details.
+*/
+
+.mx_ForwardMessagesDialog {
+    color: var(--cpd-color-text-primary);
+
+    &.mx_Dialog_fixedWidth {
+        /* 576px from Figma, less the dialog's own padding */
+        max-width: calc(576px - var(--cpd-space-20x));
+    }
+
+    .mx_Dialog_header {
+        margin-bottom: var(--cpd-space-6x);
+    }
+}

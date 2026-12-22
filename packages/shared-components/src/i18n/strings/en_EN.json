@@ -406,6 +406,10 @@
             "message_hidden": "You have ignored this user, so their message is hidden. <a>Show anyway.</a>"
         },
         "multi_select": {
+            "forward_limit_reached": {
+                "one": "You can forward to up to %(count)s chat at a time",
+                "other": "You can forward to up to %(count)s chats at a time"
+            },
             "n_selected": {
                 "one": "%(count)s <suffix>selected</suffix>",
                 "other": "%(count)s <suffix>selected</suffix>"

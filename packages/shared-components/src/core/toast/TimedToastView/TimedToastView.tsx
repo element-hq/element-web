@@ -5,7 +5,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
 Please see LICENSE in the repository root for full details.
 */
 
-import React, { type JSX } from "react";
+import React, { type ComponentType, type JSX, type SVGAttributes } from "react";
 import { Toast } from "@vector-im/compound-web";
 
 import { type ViewModel, useViewModel } from "../../viewmodel";
@@ -27,6 +27,8 @@ interface TimedToastViewProps {
     vm: TimedToastViewModel;
     /** Class for the toast, for the parent view to position it. */
     className?: string;
+    /** Icon shown before the message, such as a check mark when something worked. */
+    Icon?: ComponentType<SVGAttributes<SVGElement>>;
 }
 
 /**
@@ -36,11 +38,15 @@ interface TimedToastViewProps {
  *
  * @example
  * ```tsx
- * <TimedToastView vm={toastViewModel} className={styles.toast} />
+ * <TimedToastView vm={toastViewModel} className={styles.toast} Icon={CheckIcon} />
  * ```
  */
-export function TimedToastView({ vm, className }: Readonly<TimedToastViewProps>): JSX.Element | null {
+export function TimedToastView({ vm, className, Icon }: Readonly<TimedToastViewProps>): JSX.Element | null {
     const { message, isActive } = useViewModel(vm);
     if (!isActive) return null;
-    return <Toast className={className}>{message}</Toast>;
+    return (
+        <Toast className={className} Icon={Icon}>
+            {message}
+        </Toast>
+    );
 }

@@ -1,0 +1,22 @@
+/*
+Copyright 2026 Element Creations Ltd.
+
+SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
+Please see LICENSE in the repository root for full details.
+*/
+
+.mx_SelectionBarOrComposer {
+    /* The toast is placed against the composer or the selection bar. */
+    position: relative;
+}
+
+/* Floats over the bottom of the timeline, just above the composer and centred on it. */
+.mx_SelectionBarOrComposer_toast {
+    position: absolute;
+    inset-block-end: 100%;
+    margin-block-end: var(--cpd-space-3x);
+    inset-inline: 0;
+    width: fit-content;
+    margin-inline: auto;
+    z-index: 1;
+}

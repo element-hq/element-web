@@ -1278,6 +1278,13 @@
     "forward": {
         "filter_placeholder": "Search for rooms or people",
         "message_preview_heading": "Message preview",
+        "multi_select": {
+            "chats": "Chats",
+            "forwarded": "Messages forwarded",
+            "no_results": "No chats found",
+            "search_placeholder": "Search for people or rooms",
+            "title": "Forward messages"
+        },
         "no_perms_title": "You don't have permission to do this",
         "open_room": "Open room",
         "send_label": "Send",

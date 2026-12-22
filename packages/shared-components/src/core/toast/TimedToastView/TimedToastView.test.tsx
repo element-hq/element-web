@@ -6,10 +6,10 @@ Please see LICENSE in the repository root for full details.
 */
 
 import { render, screen } from "@test-utils";
-import React from "react";
+import React, { type JSX } from "react";
 import { describe, expect, it } from "vitest";
 
-import { Default } from "./TimedToastView.stories";
+import { Default, WithIcon } from "./TimedToastView.stories";
 import { TimedToastView, type TimedToastViewSnapshot } from "./TimedToastView";
 import { MockViewModel } from "../../viewmodel/MockViewModel";
 
@@ -17,6 +17,22 @@ describe("TimedToastView", () => {
     it("renders the default state", () => {
         const { container } = render(<Default.Component />);
         expect(container).toMatchSnapshot();
+    });
+
+    it("renders with an icon", () => {
+        const { container } = render(<WithIcon.Component />);
+        expect(container).toMatchSnapshot();
+    });
+
+    it("shows the icon before the message", () => {
+        const Icon = (): JSX.Element => <svg data-testid="icon" />;
+        render(
+            <TimedToastView
+                vm={new MockViewModel<TimedToastViewSnapshot>({ message: "Hello", isActive: true })}
+                Icon={Icon}
+            />,
+        );
+        expect(screen.getByTestId("icon")).toBeInTheDocument();
     });
 
     it("shows the message while active", () => {

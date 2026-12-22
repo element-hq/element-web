@@ -103,6 +103,8 @@ export function RoomPickerView({ vm, className }: Readonly<RoomPickerViewProps>)
         vm.toggleRoom(roomId);
 
         if (!inputRef.current) return;
+        // Start a new search, so the list matches the input. Setting the value doesn't fire onChange.
+        if (inputRef.current.value !== "") vm.search("");
         inputRef.current.value = "";
         inputRef.current.focus();
     };

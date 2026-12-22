@@ -10,12 +10,14 @@ Please see LICENSE in the repository root for full details.
 import React, { type JSX } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { act, render, screen } from "test-utils-rtl";
+import userEvent from "@testing-library/user-event";
 import { type MatrixEvent } from "matrix-js-sdk/src/matrix";
 import { mkMessage } from "test-utils";
 
 import { SelectionBarOrComposer } from "./SelectionBarOrComposer";
 import { MultiSelectContext } from "../../../contexts/MultiSelectContext";
 import { MultiSelect, MultiSelectAction } from "../../../models/MultiSelect";
+import Modal, { type ComponentType, type IHandle } from "../../../Modal";
 
 const roomId = "!room:example.org";
 const user = "@alice:example.org";
@@ -79,5 +81,22 @@ describe("SelectionBarOrComposer", () => {
             instance.select(events[1]);
         });
         expectCount("2");
+    });
+
+    it("shows that the messages were forwarded once the composer is back", async () => {
+        vi.spyOn(Modal, "createDialog").mockReturnValue({
+            finished: Promise.resolve([["!one:example.org", "!two:example.org"]]),
+            close: vi.fn(),
+        } as unknown as IHandle<ComponentType>);
+        const instance = startSelection(events);
+        const { rerender } = render(<Area instance={instance} />);
+
+        await userEvent.click(screen.getByRole("button", { name: "Forward" }));
+        await vi.waitFor(() => expect(instance.isActive).toBe(false));
+        // The provider drops the instance once it stops.
+        rerender(<Area instance={null} />);
+
+        expect(screen.getByText("Composer")).toBeInTheDocument();
+        expect(screen.getByText("Messages forwarded")).toBeInTheDocument();
     });
 });

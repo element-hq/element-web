@@ -118,6 +118,7 @@ describe("RoomPickerView", () => {
 
             expect(input).toHaveValue("");
             expect(input).toHaveFocus();
+            expect(vm.search).toHaveBeenLastCalledWith("");
         });
 
         it("toggles the room when its pill is removed", async () => {

@@ -1,0 +1,30 @@
+/*
+Copyright 2026 Element Creations Ltd.
+
+SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
+Please see LICENSE in the repository root for full details.
+*/
+
+.container {
+    /* Tall enough for the suggestions and a few chats, as in Figma, without overflowing small windows. */
+    height: min(610px, 70vh);
+}
+
+.picker {
+    /* The list of chats takes the space left by the notice and the buttons, and scrolls. */
+    flex: 1;
+    min-height: 0;
+}
+
+.limit {
+    color: var(--cpd-color-text-secondary);
+}
+
+/* The notice takes no space while empty. */
+.limit:not(:empty) {
+    margin-block-end: var(--cpd-space-4x);
+}
+
+.buttons > * {
+    flex: 1;
+}
