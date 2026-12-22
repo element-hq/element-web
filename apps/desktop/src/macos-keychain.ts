@@ -7,6 +7,7 @@ Please see LICENSE in the repository root for full details.
 
 import { spawnSync } from "node:child_process";
 
+// Electron has no API to find or delete a keychain item, so macOS's own tool does it.
 const SECURITY = "/usr/bin/security";
 
 /**
