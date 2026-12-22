@@ -32,8 +32,6 @@ describe("<RecoveryPanel />", () => {
     }
 
     it("should be in loading state when checking the recovery key and the cached keys", () => {
-        vi.spyOn(matrixClient.secretStorage, "getDefaultKeyId").mockImplementation(() => new Promise(() => {}));
-
         const { asFragment } = renderRecoverPanel(vi.fn(), undefined);
         expect(screen.getByLabelText("Loading…")).toBeInTheDocument();
         expect(asFragment()).toMatchSnapshot();
@@ -53,16 +51,6 @@ describe("<RecoveryPanel />", () => {
     });
 
     it("should allow to change the recovery key when everything is good", async () => {
-        vi.spyOn(matrixClient.secretStorage, "getDefaultKeyId").mockResolvedValue("default key");
-        vi.spyOn(matrixClient.getCrypto()!, "getCrossSigningStatus").mockResolvedValue({
-            privateKeysInSecretStorage: true,
-            publicKeysOnDevice: true,
-            privateKeysCachedLocally: {
-                masterKey: true,
-                selfSigningKey: true,
-                userSigningKey: true,
-            },
-        });
         const user = userEvent.setup();
 
         const onChangeRecoveryKeyClick = vi.fn();
