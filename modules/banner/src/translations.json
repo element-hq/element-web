@@ -31,6 +31,9 @@
         "trigger_label": "Näita menüüd",
         "univention_error": "Portaalist keskmenüü laadimine ei õnnestunud"
     },
+    "fi": {
+        "close_label": "Sulje valikko"
+    },
     "fr": {
         "close_label": "Fermer le menu",
         "logo_alt": "Logo du portail",
