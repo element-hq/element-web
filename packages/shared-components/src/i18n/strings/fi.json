@@ -3,6 +3,7 @@
         "seek_bar_label": "Äänen siirtymispalkki"
     },
     "action": {
+        "approve": "Hyväksy",
         "back": "Takaisin",
         "cancel": "Peruuta",
         "click": "Valitse",
@@ -20,11 +21,13 @@
         "new_room": "Uusi huone",
         "new_section": "Uusi osio",
         "new_video_room": "Uusi videohuone",
+        "next": "Seuraava",
         "no": "Ei",
         "open_menu": "Avaa valikko",
         "pause": "Keskeytä",
         "pin": "Kiinnitä",
         "play": "Toista",
+        "previous": "Edellinen",
         "react": "Reagoi",
         "remove": "Poista",
         "remove_this_device": "Poista tämä laite",
@@ -39,10 +42,22 @@
         "yes": "Kyllä"
     },
     "common": {
+        "attachment": "Liite",
         "encryption_enabled": "Salaus käytössä",
         "loading": "Ladataan…",
         "options": "Vaihtoehdot",
         "preferences": "Valinnat"
+    },
+    "composer": {
+        "url_preview": {
+            "clear_all": "Tyhjennä kaikki",
+            "collapse": "Pienennä URL-esikatselut",
+            "expand": "Laajenna URL-esikatselut",
+            "failed": "Esikatselua ei ole saatavilla",
+            "loading": "Haetaan esikatselua…",
+            "remove": "Poista esikatselu",
+            "show_fewer": "Näytä vähemmän esikatseluja"
+        }
     },
     "emoji": {
         "categories": "Luokat",
@@ -59,14 +74,54 @@
     "left_panel": {
         "open_dial_pad": "Avaa näppäimistö"
     },
+    "room": {
+        "history_visibility_badge": {
+            "world_readable": "Kuka tahansa voi nähdä historian"
+        }
+    },
     "room_list": {
         "appearance": "Ulkoasu",
+        "collapse_all_sections": "Pienennä kaikki osiot",
+        "expand_all_sections": "Laajenna kaikki osiot",
         "filters": {
             "favourite": "Suosikit",
             "invites": "Kutsut",
             "mentions": "Maininnat",
             "people": "Ihmiset",
-            "rooms": "Huoneet"
+            "rooms": "Huoneet",
+            "unread": "Lukemattomat"
+        },
+        "more_options": {
+            "copy_link": "Kopioi linkki",
+            "favourited": "Suositut",
+            "leave_room": "Poistu huoneesta",
+            "low_priority": "Matala prioriteetti",
+            "mark_read": "Merkitse luetuksi",
+            "mark_unread": "Merkitse lukemattomaksi",
+            "move_to_section": "Siirrä osioon",
+            "remove_from_section": "Poista osiosta"
+        },
+        "section_created": "Osio luotu",
+        "section_creation": {
+            "description": "Osiot ovat vain sinua varten",
+            "label": "Osion nimi"
+        },
+        "section_header": {
+            "edit_section": "Muokkaa osiota",
+            "more_options": "Lisää vaihtoehtoja",
+            "remove_section": "Poista osio",
+            "toggle": "Laajenna/pienennä %(section)s -osio",
+            "toggle_unread": "Laajenna/pienennä %(section)s -osio, jossa on lukemattomia huoneita"
+        },
+        "show_message_previews": "Näytä viestien esikatselut",
+        "sort": "Lajittelu",
+        "sort_type": {
+            "activity": "Viimeisin toiminta",
+            "atoz": "A-Ö",
+            "unread_first": "Lukemattomat ensin"
+        },
+        "space_menu": {
+            "home": "Tilan koti"
         }
     },
     "status": {
@@ -97,7 +152,10 @@
         }
     },
     "user_menu": {
-        "link_new_device": "Yhdistä uusi laite"
+        "link_new_device": "Yhdistä uusi laite",
+        "open_feedback": "Palaute",
+        "open_security": "Turvallisuus ja yksityisyys",
+        "open_settings": "Kaikki asetukset"
     },
     "voip": {
         "element_call_mock": {

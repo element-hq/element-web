@@ -2837,7 +2837,7 @@
             "message_search_pending_rooms": "Rum som väntar på indexering: %(pendingRooms)s",
             "message_search_room_progress": "%(doneRooms)s av %(totalRooms)s",
             "message_search_section": "Meddelandesök",
-            "message_search_sleep_time": "Hur snabbt ska meddelanden laddas ner.",
+            "message_search_sleep_time": "Hur långsamt ska meddelanden laddas ner (fördröjning i ms, ju större desto långsammare).",
             "message_search_space_used": "Använt utrymme:",
             "message_search_unsupported": "%(brand)s saknar vissa komponenter som krävs som krävs för att säkert cacha krypterade meddelanden lokalt. Om du vill experimentera med den här funktionen, bygg en anpassad %(brand)s Skrivbord med <nativeLink>sökkomponenter tillagda</nativeLink>.",
             "message_search_unsupported_web": "%(brand)s kan inte säkert cacha krypterade meddelanden lokalt när den kör i en webbläsare. Använd <desktopLink>%(brand)s Skrivbord</desktopLink> för att krypterade meddelanden ska visas i sökresultaten.",
