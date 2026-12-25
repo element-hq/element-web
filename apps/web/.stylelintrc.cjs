@@ -7,7 +7,6 @@ Please see LICENSE in the repository root for full details.
 
 module.exports = {
     extends: ["stylelint-config-standard"],
-    customSyntax: "postcss-scss",
     plugins: ["stylelint-scss", "stylelint-value-no-unknown-custom-properties"],
     rules: {
         "comment-empty-line-before": null,
@@ -51,8 +50,6 @@ module.exports = {
         "declaration-property-value-keyword-no-deprecated": null,
         // Doesn't understand SCSS-style `$vars` mid-value; postcss-simple-vars resolves them at build time
         "value-no-invalid": null,
-        // We nest with postcss-nested (plain-text `&` substitution), not standard CSS nesting
-        "selector-no-unmatchable": null,
         "csstools/value-no-unknown-custom-properties": [
             true,
             {
@@ -86,6 +83,7 @@ module.exports = {
                 ignoreProperties: ["-webkit-box-orient", "word-wrap"],
             },
         ],
+        // `@define-mixin` bodies nest with `&`, which only has a scoping root once postcss-mixins inserts them
         "nesting-selector-no-missing-scoping-root": null,
         "no-invalid-position-declaration": null,
         "at-rule-prelude-no-invalid": [true, { ignoreAtRules: ["mixin"] }],
