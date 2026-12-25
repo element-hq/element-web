@@ -9,6 +9,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TypedEventEmitter } from "matrix-js-sdk/src/matrix";
+import { mockPlatformPeg, unmockPlatformPeg } from "test-utils";
 
 import { DocumentPipStore, DocumentPipStoreEvent } from "./DocumentPipStore";
 import PersistedElement, { getPersistKey } from "../components/views/elements/PersistedElement";
@@ -53,10 +54,7 @@ describe("DocumentPipStore", () => {
             emitPageHide: () => listeners.get("pagehide")?.(),
         } as unknown as typeof pipWindow;
         requestWindow = vi.fn().mockResolvedValue(pipWindow);
-        Object.defineProperty(window, "documentPictureInPicture", {
-            configurable: true,
-            value: { window: null, requestWindow },
-        });
+        mockPlatformPeg({ supportsPipWindow: () => true, requestPipWindow: requestWindow });
 
         vi.spyOn(PersistedElement, "isMounted").mockReturnValue(true);
         vi.spyOn(PersistedElement, "detach").mockReturnValue(true);
@@ -66,14 +64,16 @@ describe("DocumentPipStore", () => {
     afterEach(() => {
         store.close();
         vi.restoreAllMocks();
-        // @ts-expect-error deleting the fake API again
-        delete window.documentPictureInPicture;
+        unmockPlatformPeg();
     });
 
-    it("is unsupported without the browser API", () => {
-        // @ts-expect-error deleting the fake API
-        delete window.documentPictureInPicture;
-        expect(DocumentPipStore.isSupported).toBe(false);
+    it("does nothing on a platform that cannot open the window", async () => {
+        mockPlatformPeg({ supportsPipWindow: () => false, requestPipWindow: requestWindow });
+
+        await store.open(call);
+
+        expect(requestWindow).not.toHaveBeenCalled();
+        expect(store.call).toBeNull();
     });
 
     it("moves the call's persisted tree into a new window", async () => {
@@ -226,7 +226,7 @@ describe("DocumentPipStore", () => {
         expect(pipWindow.focus).toHaveBeenCalled();
     });
 
-    describe("while the browser is still opening a window", () => {
+    describe("while the platform is still opening a window", () => {
         /** A window whose arrival the test controls, so that requests can overlap. */
         const pendingWindow = (): { window: Window; resolve: () => void } => {
             const pending = {

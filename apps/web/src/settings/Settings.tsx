@@ -35,7 +35,7 @@ import { Layout } from "./enums/Layout";
 import { TokenizerMode } from "./enums/TokenizerMode";
 import ReducedMotionController from "./controllers/ReducedMotionController";
 import IncompatibleController from "./controllers/IncompatibleController";
-import DesktopUnsupportedController from "./controllers/DesktopUnsupportedController";
+import PipWindowUnsupportedController from "./controllers/PipWindowUnsupportedController";
 import { ImageSize } from "./enums/ImageSize";
 import { MetaSpace } from "../stores/spaces";
 import SdkConfig from "../SdkConfig";
@@ -618,9 +618,8 @@ export const SETTINGS: Settings = {
         displayName: _td("labs|feature_element_call_document_pip"),
         description: _td("labs|feature_element_call_document_pip_description"),
         controller: [
-            // Element Desktop does not support Document Picture-in-Picture windows yet. Listed first so that
-            // its reason is the one shown there.
-            new DesktopUnsupportedController(),
+            // Not every browser can open the window. Listed first so that its reason is the one shown there.
+            new PipWindowUnsupportedController(),
             // Only the React component can be moved into another window, so this is greyed out without it
             new IncompatibleController(
                 "feature_element_call_react",

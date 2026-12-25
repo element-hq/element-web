@@ -237,7 +237,7 @@ class PipContainerInner extends React.Component<IProps, IState> {
         // The widget should only be shown as a persistent app (in a floating
         // pip container) if it is not visible on screen: either because we are
         // viewing a different room OR because it is in none of the possible
-        // containers of the room view. A call showing in a browser Picture-in-Picture window (see
+        // containers of the room view. A call showing in a Picture-in-Picture window (see
         // DocumentPipStore) is on screen already, in a window of its own.
         const showWidgetInPip = (fromAnotherRoom || notDocked) && !inDocumentPip;
 

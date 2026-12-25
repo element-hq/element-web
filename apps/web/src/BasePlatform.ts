@@ -333,6 +333,26 @@ export default abstract class BasePlatform {
     }
 
     /**
+     * Whether this platform can open a Picture-in-Picture window: a small window of its own that stays on
+     * top of other windows, with an empty document that this document can move DOM into.
+     * See `DocumentPipStore`.
+     */
+    public supportsPipWindow(): boolean {
+        return false;
+    }
+
+    /**
+     * Opens a Picture-in-Picture window (see `supportsPipWindow`). Must be called from a user gesture, as
+     * some platforms require one.
+     * @param size - the size the window opens at, in CSS pixels
+     * @returns the new window
+     * @throws if the platform has no such windows, or the window could not be opened
+     */
+    public async requestPipWindow(size: { width: number; height: number }): Promise<Window> {
+        throw new Error("This platform cannot open a Picture-in-Picture window");
+    }
+
+    /**
      * Whether this platform asks before widgets use the camera or microphone, and lets the user manage the
      * saved answers. In a browser the browser itself does this, so only Element Desktop supports it.
      */
