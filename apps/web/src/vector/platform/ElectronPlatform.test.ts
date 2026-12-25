@@ -151,6 +151,16 @@ describe("ElectronPlatform", () => {
         expect(WidgetMediaPermissions.promptForWidgetMediaPermissions).toHaveBeenCalledWith(request);
     });
 
+    it("brings the main window to the front", () => {
+        const plat = tearDownAfterTest(new ElectronPlatform());
+        // @ts-ignore private
+        const ipcCall = vi.spyOn(plat.ipc, "call").mockResolvedValue(undefined);
+
+        plat.focusWindow();
+
+        expect(ipcCall).toHaveBeenCalledWith("focusWindow");
+    });
+
     describe("Picture-in-Picture window", () => {
         afterEach(() => {
             vi.mocked(window.open).mockRestore();
@@ -164,6 +174,12 @@ describe("ElectronPlatform", () => {
             expect(plat.supportsPipWindow()).toBe(true);
             await expect(plat.requestPipWindow({ width: 640, height: 360 })).resolves.toBe(pipWindow);
             expect(window.open).toHaveBeenCalledWith("about:blank", "element-call-pip", "width=640,height=360");
+        });
+
+        it("has no title bar", () => {
+            vi.spyOn(window, "open");
+            const plat = tearDownAfterTest(new ElectronPlatform());
+            expect(plat.pipWindowIsFrameless()).toBe(true);
         });
 
         it("fails when Element Desktop does not open the window", async () => {

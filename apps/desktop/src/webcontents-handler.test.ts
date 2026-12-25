@@ -141,7 +141,7 @@ describe("opening windows", () => {
     it("allows the Picture-in-Picture window", () => {
         expect(openHandler({ url: "about:blank", frameName: "element-call-pip" })).toEqual({
             action: "allow",
-            overrideBrowserWindowOptions: expect.objectContaining({ alwaysOnTop: true }),
+            overrideBrowserWindowOptions: expect.objectContaining({ alwaysOnTop: true, frame: false }),
         });
         expect(shell.openExternal).not.toHaveBeenCalled();
     });

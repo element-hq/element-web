@@ -380,7 +380,7 @@ export default class ElectronPlatform extends BasePlatform {
         const handler = notification.onclick as () => void;
         notification.onclick = (): void => {
             handler?.();
-            void this.ipc.call("focusWindow");
+            this.focusWindow();
         };
 
         return notification;
@@ -499,12 +499,22 @@ export default class ElectronPlatform extends BasePlatform {
 
     /**
      * Opens an always-on-top window of the desktop app. Electron has no Document Picture-in-Picture API,
-     * so this is an ordinary child window, which Element Desktop allows by its name and sets up.
+     * so this is an ordinary child window, which Element Desktop allows by its name and sets up. It has no
+     * title bar (see `pipWindowIsFrameless`).
      */
     public async requestPipWindow(size: { width: number; height: number }): Promise<Window> {
         const pipWindow = window.open("about:blank", PIP_WINDOW_NAME, `width=${size.width},height=${size.height}`);
         if (!pipWindow) throw new Error("Element Desktop did not open the Picture-in-Picture window");
         return pipWindow;
+    }
+
+    /** Element Desktop opens the window without a title bar, so that it can look like the in-app PiP. */
+    public pipWindowIsFrameless(): boolean {
+        return true;
+    }
+
+    public focusWindow(): void {
+        void this.ipc.call("focusWindow");
     }
 
     public async getWidgetMediaPermissions(): Promise<Record<string, WidgetMediaPermissionDecisions>> {
