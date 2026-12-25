@@ -147,7 +147,7 @@ export class FileBodyViewModel
             props.timelineRenderingType !== TimelineRenderingType.Thread;
 
         const fileInfoLabel = showFileInfo
-            ? presentableTextForFile(content, _t("common|attachment"), true, true)
+            ? presentableTextForFile(content, _t("common|attachment"), true, false)
             : undefined;
         const fileInfoTooltip = showFileInfo
             ? presentableTextForFile(content, _t("common|attachment"), true)
