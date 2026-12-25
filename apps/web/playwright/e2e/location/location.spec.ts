@@ -10,6 +10,8 @@ import { type Locator, type Page } from "@playwright/test";
 
 import { test, expect } from "../../element-web-test";
 import { readSampleFileSync } from "../../sample-files";
+import { Layout } from "../../../src/settings/enums/Layout";
+import { SettingLevel } from "../../../src/settings/SettingLevel";
 
 // Firefox headless lacks WebGL support https://bugzilla.mozilla.org/show_bug.cgi?id=1375585
 test.describe("Location sharing", { tag: "@no-firefox" }, () => {
@@ -113,6 +115,29 @@ test.describe("Location sharing", { tag: "@no-firefox" }, () => {
         },
     );
 
+    test("displays a live location in the bubble layout", { tag: "@screenshot" }, async ({ page, user, app }) => {
+        await app.settings.setValue("layout", null, SettingLevel.DEVICE, Layout.Bubble);
+        const roomId = await app.client.createRoom({});
+        await app.viewRoomById(roomId);
+
+        // A share that has ended is as wide as a live one, and shows no map that has to load
+        await app.client.sendStateEvent(
+            roomId,
+            "org.matrix.msc3672.beacon_info",
+            {
+                "live": true,
+                "timeout": 1,
+                "org.matrix.msc3488.ts": 1,
+                "org.matrix.msc3488.asset": { type: "m.self" },
+            },
+            user.userId,
+        );
+
+        const tile = page.locator(".mx_EventTile", { hasText: "Live location ended" });
+        await expect(tile.locator(".mx_MBeaconBody")).toMatchScreenshot("location-live-bubble-layout.png", {
+            css: ".mx_MessageTimestamp { visibility: hidden; }",
+        });
+    });
     test(
         "shows who is sharing their live location in the list and in your own sharing status",
         { tag: "@screenshot" },
