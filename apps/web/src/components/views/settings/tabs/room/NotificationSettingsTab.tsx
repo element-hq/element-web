@@ -26,6 +26,8 @@ import SettingsTab from "../SettingsTab";
 import { SettingsSection } from "../../shared/SettingsSection";
 import { SettingsSubsection } from "../../shared/SettingsSubsection";
 import { SDKContextClass } from "../../../../../contexts/SDKContextClass.ts";
+import Modal from "../../../../../Modal";
+import ErrorDialog from "../../../dialogs/ErrorDialog";
 
 interface IProps {
     roomId: string;
@@ -35,6 +37,7 @@ interface IProps {
 interface IState {
     currentSound: string;
     uploadedFile: File | null;
+    saving: boolean;
 }
 
 export default class NotificationsSettingsTab extends React.Component<IProps, IState> {
@@ -58,6 +61,7 @@ export default class NotificationsSettingsTab extends React.Component<IProps, IS
         this.state = {
             currentSound,
             uploadedFile: null,
+            saving: false,
         };
     }
 
@@ -86,11 +90,19 @@ export default class NotificationsSettingsTab extends React.Component<IProps, IS
         e.stopPropagation();
         e.preventDefault();
 
+        if (this.state.saving) return;
+        this.setState({ saving: true });
         try {
             await this.saveSound();
         } catch (ex) {
             logger.error(`Unable to save notification sound for ${this.props.roomId}`);
             logger.error(ex);
+            Modal.createDialog(ErrorDialog, {
+                title: _t("common|error"),
+                description: _t("room_settings|notifications|error_saving_sound"),
+            });
+        } finally {
+            this.setState({ saving: false });
         }
     };
 
@@ -281,6 +293,7 @@ export default class NotificationsSettingsTab extends React.Component<IProps, IS
 
                             <AccessibleButton
                                 className="mx_NotificationSound_browse"
+                                disabled={this.state.saving}
                                 onClick={this.triggerUploader}
                                 kind="primary"
                             >
@@ -289,7 +302,7 @@ export default class NotificationsSettingsTab extends React.Component<IProps, IS
 
                             <AccessibleButton
                                 className="mx_NotificationSound_save"
-                                disabled={this.state.uploadedFile == null}
+                                disabled={this.state.uploadedFile == null || this.state.saving}
                                 onClick={this.onClickSaveSound}
                                 kind="primary"
                             >
