@@ -153,6 +153,61 @@ describe("<ChangeRecoveryKeyBody />", () => {
             expect(matrixClient.getCrypto()!.resetKeyBackup).not.toHaveBeenCalled();
         });
 
+        it("should reset dehydration even if the key backup reset fails", async () => {
+            vi.spyOn(console, "error").mockReturnValue(undefined);
+            vi.spyOn(DeviceListener.sharedInstance(), "keyStorageOutOfSyncNeedsBackupReset").mockResolvedValue(true);
+            const crypto = vi.mocked(matrixClient.getCrypto()!);
+            crypto.isDehydrationSupported.mockResolvedValue(true);
+            crypto.startDehydration = vi.fn();
+            crypto.resetKeyBackup.mockRejectedValue(new Error("can't reset backup"));
+
+            const user = userEvent.setup();
+            renderComponent(false);
+
+            // Display the form to confirm the recovery key
+            await waitFor(() => user.click(screen.getByRole("button", { name: "Continue" })));
+            await waitFor(() => expect(screen.getByText("Enter your recovery key to confirm")).toBeInTheDocument());
+
+            await userEvent.type(screen.getByTitle("Enter recovery key"), "encoded private key");
+            await user.click(screen.getByRole("button", { name: "Finish set up" }));
+
+            expect(crypto.resetKeyBackup).toHaveBeenCalled();
+            expect(crypto.startDehydration).toHaveBeenCalledWith({ createNewKey: true });
+
+            // Close the error dialog so that it does not leak into the next test.
+            await waitFor(() => user.click(screen.getByRole("button", { name: "OK" })));
+        });
+
+        it("should display an error if resetting the dehydrated device fails", async () => {
+            vi.spyOn(console, "error").mockReturnValue(undefined);
+            vi.spyOn(DeviceListener.sharedInstance(), "keyStorageOutOfSyncNeedsBackupReset").mockResolvedValue(true);
+            vi.spyOn(Modal, "createDialog");
+
+            const crypto = vi.mocked(matrixClient.getCrypto()!);
+            crypto.isDehydrationSupported.mockResolvedValue(true);
+            crypto.startDehydration = vi.fn().mockRejectedValue(new Error("can't start dehydration"));
+
+            const user = userEvent.setup();
+            renderComponent(false);
+
+            // Display the form to confirm the recovery key
+            await waitFor(() => user.click(screen.getByRole("button", { name: "Continue" })));
+            await waitFor(() => expect(screen.getByText("Enter your recovery key to confirm")).toBeInTheDocument());
+
+            await userEvent.type(screen.getByTitle("Enter recovery key"), "encoded private key");
+            await user.click(screen.getByRole("button", { name: "Finish set up" }));
+
+            expect(crypto.startDehydration).toHaveBeenCalledWith({ createNewKey: true });
+            expect(crypto.resetKeyBackup).toHaveBeenCalled();
+            expect(Modal.createDialog).toHaveBeenCalledWith(ErrorDialog, {
+                title: "Failed to reset the dehydrated device",
+                description: <ErrorText>Error: can't start dehydration</ErrorText>,
+            });
+
+            // Close the error dialog so that it does not leak into the next test.
+            await waitFor(() => user.click(screen.getByRole("button", { name: "OK" })));
+        });
+
         it("should display errors from bootstrapSecretStorage", async () => {
             const consoleErrorSpy = vi.spyOn(console, "error").mockReturnValue(undefined);
             vi.mocked(matrixClient.getCrypto()!).bootstrapSecretStorage.mockRejectedValue(new Error("can't bootstrap"));
