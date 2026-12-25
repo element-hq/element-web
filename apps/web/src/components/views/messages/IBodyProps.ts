@@ -55,4 +55,10 @@ export interface IBodyProps {
      * Optional ID for the root element.
      */
     id?: string;
+
+    /**
+     * Set to `true` to leave out the controls that copy codes from the text, such as in a quoted reply,
+     * where a click opens the quoted message.
+     */
+    hideCopyControls?: boolean;
 }

@@ -328,6 +328,7 @@ export default class MessageEvent extends React.Component<IProps> implements IMe
             getRelationsForEvent: this.props.getRelationsForEvent,
             isSeeingThroughMessageHiddenForModeration: this.props.isSeeingThroughMessageHiddenForModeration,
             inhibitInteraction: this.props.inhibitInteraction,
+            hideCopyControls: this.props.hideCopyControls,
             id: this.props.id,
         };
         if (hasCaption) {
