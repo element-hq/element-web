@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, onTestFinished } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -63,6 +63,40 @@ describe("Image", () => {
                 type: "image/gif",
             });
             expect(await blobIsAnimated(img)).toBeFalsy();
+        });
+
+        it.each([
+            ["an empty file", 0],
+            ["a file which ends inside the header", 10],
+            ["a file which ends before the first extension", 13],
+        ])("cannot tell for a GIF that is %s", async (_description, length) => {
+            const gif = fs.readFileSync(path.resolve(imagesDir, "animated-logo.gif"));
+            const img = new Blob([gif.subarray(0, length).slice()], { type: "image/gif" });
+            await expect(blobIsAnimated(img)).resolves.toBeUndefined();
+        });
+
+        it("handles every rejection from an image the browser can't decode", async () => {
+            const error = new DOMException("Metadata decoding failed", "EncodingError");
+            const ready = Promise.reject(error);
+            const completed = Promise.reject(error);
+            // `catch` goes through `then`, so this sees a rejection handler however it is attached
+            const completedThen = vi.spyOn(completed, "then");
+            vi.stubGlobal(
+                "ImageDecoder",
+                class {
+                    public tracks = { ready };
+                    public completed = completed;
+                },
+            );
+            vi.spyOn(console, "warn").mockImplementation(() => {});
+            onTestFinished(() => {
+                vi.unstubAllGlobals();
+                vi.restoreAllMocks();
+            });
+
+            const img = new Blob(["GIF89a"], { type: "image/gif" });
+            await expect(blobIsAnimated(img)).resolves.toBeUndefined();
+            expect(completedThen).toHaveBeenCalledWith(undefined, expect.any(Function));
         });
 
         it("Animated WEBP", async () => {

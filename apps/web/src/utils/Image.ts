@@ -15,6 +15,20 @@ import { type PngChunk, readPngChunks } from "./media/png";
 //                                 5669 px (x-axis)      , 5669 px (y-axis)      , per metre
 const PHYS_HIDPI = new Uint8Array([0x00, 0x00, 0x16, 0x25, 0x00, 0x00, 0x16, 0x25, 0x01]);
 
+// GIF layout, see https://www.w3.org/Graphics/GIF/spec-gif89a.txt
+/** Offset of the Logical Screen Descriptor's packed fields: after the 6-byte header, the width and the height. */
+const GIF_SCREEN_DESCRIPTOR_FLAGS_OFFSET = 10;
+/** Bytes from the packed fields to the end of the Logical Screen Descriptor: the flags, background colour and aspect ratio. */
+const GIF_SCREEN_DESCRIPTOR_TAIL_LENGTH = 3;
+const GIF_GLOBAL_COLOR_TABLE_FLAG = 0x80;
+const GIF_GLOBAL_COLOR_TABLE_SIZE_MASK = 0x07;
+const GIF_EXTENSION_INTRODUCER = 0x21;
+const GIF_GRAPHIC_CONTROL_LABEL = 0xf9;
+/** Offset of the delay time in a Graphic Control Extension: after the introducer, label, block size and packed fields. */
+const GIF_GRAPHIC_CONTROL_DELAY_OFFSET = 4;
+/** Bytes needed to read a Graphic Control Extension's 2-byte delay time. */
+const GIF_GRAPHIC_CONTROL_MIN_LENGTH = GIF_GRAPHIC_CONTROL_DELAY_OFFSET + 2;
+
 export function mayBeAnimated(mimeType?: string): boolean {
     return ["image/gif", "image/webp", "image/png", "image/apng", "image/avif"].includes(mimeType!);
 }
@@ -71,6 +85,9 @@ export async function blobIsAnimated(blob: Blob): Promise<boolean | undefined> {
         // https://developer.mozilla.org/en-US/docs/Web/API/ImageDecoder
         const data = await blob.arrayBuffer();
         const decoder = new ImageDecoder({ data, type: blob.type });
+        // `completed` rejects as well as `tracks.ready` when the file can't be decoded. We only await `tracks.ready`,
+        // so without a handler here the browser would report `completed` as an unhandled rejection.
+        decoder.completed.catch(() => {});
         await decoder.tracks.ready;
         if ([...decoder.tracks].some((track) => track.animated)) {
             return true;
@@ -102,29 +119,32 @@ export async function blobIsAnimated(blob: Blob): Promise<boolean | undefined> {
         case "image/gif": {
             // Based on https://gist.github.com/zakirt/faa4a58cec5a7505b10e3686a226f285
             // More info at http://www.matthewflickinger.com/lab/whatsinagif/bits_and_bytes.asp
-            const dv = new DataView(await blob.arrayBuffer(), 10);
+            const buffer = await blob.arrayBuffer();
+            // A file that ends before the screen descriptor's flags is not a GIF we can read.
+            if (buffer.byteLength <= GIF_SCREEN_DESCRIPTOR_FLAGS_OFFSET) return undefined;
+            const dv = new DataView(buffer, GIF_SCREEN_DESCRIPTOR_FLAGS_OFFSET);
 
             const globalColorTable = dv.getUint8(0);
             let globalColorTableSize = 0;
             // check first bit, if 0, then we don't have a Global Color Table
-            if (globalColorTable & 0x80) {
+            if (globalColorTable & GIF_GLOBAL_COLOR_TABLE_FLAG) {
                 // grab the last 3 bits, to calculate the global color table size -> RGB * 2^(N+1)
                 // N is the value in the last 3 bits.
-                globalColorTableSize = 3 * Math.pow(2, (globalColorTable & 0x7) + 1);
+                globalColorTableSize = 3 * Math.pow(2, (globalColorTable & GIF_GLOBAL_COLOR_TABLE_SIZE_MASK) + 1);
             }
 
             // move on to the Graphics Control Extension
-            const offset = 3 + globalColorTableSize;
+            const offset = GIF_SCREEN_DESCRIPTOR_TAIL_LENGTH + globalColorTableSize;
+            // A truncated file may end before the extension.
+            if (dv.byteLength < offset + GIF_GRAPHIC_CONTROL_MIN_LENGTH) return undefined;
 
             const extensionIntroducer = dv.getUint8(offset);
             const graphicsControlLabel = dv.getUint8(offset + 1);
             let delayTime = 0;
 
             // Graphics Control Extension section is where GIF animation data is stored
-            // First 2 bytes must be 0x21 and 0xF9
-            if (extensionIntroducer & 0x21 && graphicsControlLabel & 0xf9) {
-                // skip to the 2 bytes with the delay time
-                delayTime = dv.getUint16(offset + 4);
+            if (extensionIntroducer & GIF_EXTENSION_INTRODUCER && graphicsControlLabel & GIF_GRAPHIC_CONTROL_LABEL) {
+                delayTime = dv.getUint16(offset + GIF_GRAPHIC_CONTROL_DELAY_OFFSET);
             }
 
             return !!delayTime;

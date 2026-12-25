@@ -44,6 +44,10 @@ export type MediaPreviewGroupEntryImageContent = {
      */
     imageOnClick?: () => void;
     /**
+     * optional: called if the image can't be loaded, in which case it is not shown
+     */
+    imageOnError?: () => void;
+    /**
      * height of the image
      */
     imageSize: ImageSize;
@@ -60,6 +64,10 @@ export type MediaPreviewGroupEntryVideoContent = {
      */
     videoOnClick?: () => void;
     /**
+     * optional: called if the video can't be loaded, in which case it is not shown
+     */
+    videoOnError?: () => void;
+    /**
      * height of the video
      */
     videoSize: ImageSize;
@@ -75,6 +83,10 @@ export type MediaPreviewGroupEntryAudioContent = {
      * optional: what happens when the audio is clicked
      */
     audioOnClick?: () => void;
+    /**
+     * optional: called if the audio can't be loaded, in which case it is not shown
+     */
+    audioOnError?: () => void;
 };
 
 export type MediaPreviewGroupEntryContent =
