@@ -1,0 +1,49 @@
+/*
+Copyright 2026 Element Creations Ltd.
+
+SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
+Please see LICENSE in the repository root for full details.
+*/
+
+.container {
+    /* So that we can use container query. */
+    container-type: inline-size;
+    box-sizing: border-box;
+    padding: var(--cpd-space-6x);
+    border-block-start: var(--cpd-border-width-1) solid var(--cpd-color-separator-primary);
+    background-color: var(--cpd-color-bg-canvas-default);
+}
+
+.count {
+    /* Takes the space the buttons don't need. */
+    flex: 1;
+    min-width: 0;
+    color: var(--cpd-color-text-primary);
+}
+
+.icon {
+    flex-shrink: 0;
+    color: var(--cpd-color-icon-primary);
+}
+
+.countText {
+    margin: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    /* A translation too long for the bar is cut off with an ellipsis rather than pushing the buttons out. */
+    text-overflow: ellipsis;
+}
+
+/* When the bar is too narrow for "10 selected" and the buttons, as in the right panel, show just the number.
+   Everything in the translation except the number is in suffix spans, so this works whichever side of the
+   number they are. */
+@container (width < 21rem) {
+    .countText {
+        /* The suffix is hidden here, so this is the number's own width: it is never cut off. */
+        min-width: max-content;
+    }
+
+    .suffix {
+        display: none;
+    }
+}
