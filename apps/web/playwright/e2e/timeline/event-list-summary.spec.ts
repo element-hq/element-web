@@ -261,6 +261,8 @@ test.describe("Event List Summary", () => {
             await expect(page.locator('div[aria-label="3 members"]')).toBeVisible();
 
             await replaceBotIds(page, bot, bot2);
+            // The wrapping summary can leave the timeline scrolled up, so make sure it shows the latest events
+            await app.timeline.scrollToBottom();
             await expect(page.locator(".mx_RoomView_timeline")).toMatchScreenshot(
                 "multiple_people_ban_messages.png",
                 ignoreTimestampsRightColumnAndHeader,
@@ -288,6 +290,7 @@ test.describe("Event List Summary", () => {
             ).toBeVisible();
 
             await replaceBotIds(page, bot, bot2);
+            await app.timeline.scrollToBottom();
             await expect(page.locator(".mx_RoomView_timeline")).toMatchScreenshot(
                 "multiple_people_ban_messages_expanded.png",
                 ignoreTimestampsRightColumnAndHeader,
