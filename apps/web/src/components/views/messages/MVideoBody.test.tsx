@@ -11,7 +11,7 @@ Please see LICENSE files in the repository root for full details.
 import React from "react";
 import { describe, it, expect, vi, beforeEach, afterEach, type MockedObject } from "vitest";
 import { EventType, getHttpUriForMxc, type IContent, type MatrixClient, MatrixEvent } from "matrix-js-sdk/src/matrix";
-import { fireEvent, render, screen } from "test-utils-rtl";
+import { fireEvent, render, screen, waitFor } from "test-utils-rtl";
 import fetchMock from "@fetch-mock/vitest";
 
 import {
@@ -145,6 +145,29 @@ describe("VideoBodyFactory", () => {
             withClientContextRenderOptions(cli),
         );
         expect(await screen.findByLabelText("alt for a test video")).toHaveAttribute("poster");
+    });
+
+    it("should have the decrypted source on the element before playing it", async () => {
+        const mediaEventHelper = {
+            media: { isEncrypted: true },
+            thumbnailUrl: { value: Promise.resolve(null) },
+            sourceUrl: { value: Promise.resolve("blob:decrypted-video") },
+            sourceBlob: { value: Promise.resolve(new Blob(["video"], { type: "video/mp4" })) },
+        } as unknown as MediaEventHelper;
+        render(
+            <VideoBodyFactory mxEvent={encryptedMediaEvent} mediaEventHelper={mediaEventHelper} />,
+            withClientContextRenderOptions(cli),
+        );
+        const video = await screen.findByLabelText<HTMLVideoElement>("alt for a test video");
+        expect(video.getAttribute("src")).toMatch(/^data:/);
+
+        const playedSources: (string | null)[] = [];
+        vi.spyOn(video, "play").mockImplementation(async () => {
+            playedSources.push(video.getAttribute("src"));
+        });
+        fireEvent.play(video);
+
+        await waitFor(() => expect(playedSources).toEqual(["blob:decrypted-video"]));
     });
 
     describe("with video previews/thumbnails disabled", () => {
