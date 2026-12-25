@@ -12,6 +12,8 @@ import {
 } from "@element-hq/web-shared-components";
 
 import { type MultiSelect, MultiSelectEvent } from "../../../models/MultiSelect";
+import { TimedToastViewModel } from "../../toast/TimedToastViewModel";
+import { _t } from "../../../languageHandler";
 
 /** Props for {@link SelectionBarViewModel}. */
 export interface SelectionBarViewModelProps {
@@ -21,19 +23,31 @@ export interface SelectionBarViewModelProps {
 
 /**
  * View model for the selection bar, which replaces the composer while a timeline is selecting messages. It keeps the
- * count up to date and lets the user leave selection mode.
+ * count up to date, lets the user leave selection mode, and briefly shows a notice when a message isn't selected because
+ * the limit is reached.
  */
 export class SelectionBarViewModel
     extends BaseViewModel<SelectionBarViewSnapshot, SelectionBarViewModelProps>
     implements SelectionBarViewActions
 {
+    /** The notice that no more messages can be selected. */
+    private readonly timedToastViewModel: TimedToastViewModel;
+
     public constructor(props: SelectionBarViewModelProps) {
-        super(props, { count: props.instance.count });
+        const timedToastViewModel = new TimedToastViewModel();
+        super(props, { count: props.instance.count, timedToastViewModel });
+        this.timedToastViewModel = timedToastViewModel;
+        this.disposables.track(timedToastViewModel);
         this.disposables.trackListener(props.instance, MultiSelectEvent.Update, this.onUpdate);
+        this.disposables.trackListener(props.instance, MultiSelectEvent.LimitReached, this.onLimitReached);
     }
 
     private readonly onUpdate = (): void => {
-        this.snapshot.set({ count: this.props.instance.count });
+        this.snapshot.merge({ count: this.props.instance.count });
+    };
+
+    private readonly onLimitReached = (): void => {
+        this.timedToastViewModel.show(_t("timeline|multi_select|limit_reached"));
     };
 
     /** Leave selection mode. */

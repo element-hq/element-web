@@ -13,11 +13,14 @@ import styles from "./SelectionBarView.module.css";
 import { type ViewModel, useViewModel } from "../../../core/viewmodel";
 import { Flex } from "../../../core/utils/Flex";
 import { useI18n } from "../../../core/i18n/i18nContext";
+import { TimedToastView, type TimedToastViewModel } from "../../../core/toast/TimedToastView";
 
 /** What {@link SelectionBarView} shows. */
 export interface SelectionBarViewSnapshot {
     /** How many messages are selected. Forward is disabled when this is 0. */
     count: number;
+    /** The toast shown above the bar, such as the notice that no more messages can be selected. */
+    timedToastViewModel: TimedToastViewModel;
 }
 
 /** What {@link SelectionBarView} can do. */
@@ -43,6 +46,8 @@ interface SelectionBarViewProps {
  *
  * When the bar is narrow, such as in the right panel, the count shows just the number.
  *
+ * When the user tries to select more messages than allowed, a toast saying so floats above the bar.
+ *
  * @example
  * ```tsx
  * <SelectionBarView vm={selectionBarViewModel} />
@@ -50,7 +55,7 @@ interface SelectionBarViewProps {
  */
 export function SelectionBarView({ vm }: Readonly<SelectionBarViewProps>): JSX.Element {
     const { translate: _t } = useI18n();
-    const { count } = useViewModel(vm);
+    const { count, timedToastViewModel } = useViewModel(vm);
 
     return (
         <Flex className={styles.container} align="center" justify="space-between" gap="var(--cpd-space-4x)">
@@ -72,6 +77,7 @@ export function SelectionBarView({ vm }: Readonly<SelectionBarViewProps>): JSX.E
                     {_t("action|forward")}
                 </Button>
             </Flex>
+            <TimedToastView vm={timedToastViewModel} className={styles.limitToast} />
         </Flex>
     );
 }

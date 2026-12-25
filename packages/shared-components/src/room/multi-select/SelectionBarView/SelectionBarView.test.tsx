@@ -10,9 +10,10 @@ import React from "react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { Default, Narrow, NothingSelected, OneSelected } from "./SelectionBarView.stories";
+import { Default, LimitReached, Narrow, NothingSelected, OneSelected } from "./SelectionBarView.stories";
 import { SelectionBarView, type SelectionBarViewActions, type SelectionBarViewSnapshot } from "./SelectionBarView";
 import { MockViewModel } from "../../../core/viewmodel/MockViewModel";
+import { type TimedToastViewSnapshot } from "../../../core/toast/TimedToastView";
 
 describe("SelectionBarView", () => {
     afterEach(() => {
@@ -39,6 +40,11 @@ describe("SelectionBarView", () => {
             const { container } = render(<Narrow.Component />);
             expect(container).toMatchSnapshot();
         });
+
+        it("renders with the limit toast", () => {
+            const { container } = render(<LimitReached.Component />);
+            expect(container).toMatchSnapshot();
+        });
     });
 
     describe("User interactions", () => {
@@ -50,14 +56,24 @@ describe("SelectionBarView", () => {
             public onForwardClick = onForwardClick;
         }
 
+        /** A selection bar view model with the given count, and a limit toast that is showing or not. */
+        const createVm = (count: number, isLimitToastVisible = false): TestViewModel =>
+            new TestViewModel({
+                count,
+                timedToastViewModel: new MockViewModel<TimedToastViewSnapshot>({
+                    message: "Maximum messages selected",
+                    isActive: isLimitToastVisible,
+                }),
+            });
+
         it("shows the number of selected messages", () => {
-            render(<SelectionBarView vm={new TestViewModel({ count: 3 })} />);
+            render(<SelectionBarView vm={createVm(3)} />);
             expect(screen.getByText("selected").parentElement).toHaveTextContent("3 selected");
         });
 
         it("calls onCancelClick when Cancel is clicked", async () => {
             const user = userEvent.setup();
-            render(<SelectionBarView vm={new TestViewModel({ count: 3 })} />);
+            render(<SelectionBarView vm={createVm(3)} />);
 
             await user.click(screen.getByRole("button", { name: "Cancel" }));
             expect(onCancelClick).toHaveBeenCalledTimes(1);
@@ -65,15 +81,23 @@ describe("SelectionBarView", () => {
 
         it("calls onForwardClick when Forward is clicked", async () => {
             const user = userEvent.setup();
-            render(<SelectionBarView vm={new TestViewModel({ count: 3 })} />);
+            render(<SelectionBarView vm={createVm(3)} />);
 
             await user.click(screen.getByRole("button", { name: "Forward" }));
             expect(onForwardClick).toHaveBeenCalledTimes(1);
         });
 
+        it("shows the limit toast only when asked to", () => {
+            const { rerender } = render(<SelectionBarView vm={createVm(10)} />);
+            expect(screen.queryByText("Maximum messages selected")).not.toBeInTheDocument();
+
+            rerender(<SelectionBarView vm={createVm(10, true)} />);
+            expect(screen.getByText("Maximum messages selected")).toBeInTheDocument();
+        });
+
         it("disables Forward when nothing is selected", async () => {
             const user = userEvent.setup();
-            render(<SelectionBarView vm={new TestViewModel({ count: 0 })} />);
+            render(<SelectionBarView vm={createVm(0)} />);
 
             const forward = screen.getByRole("button", { name: "Forward" });
             expect(forward).toBeDisabled();

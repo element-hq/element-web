@@ -7,12 +7,13 @@ Please see LICENSE in the repository root for full details.
 
 // @vitest-environment happy-dom
 
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { type MatrixEvent } from "matrix-js-sdk/src/matrix";
 import { mkMessage, tearDownAfterTest } from "test-utils";
 
-import { MultiSelect, MultiSelectAction } from "../../../models/MultiSelect";
+import { MULTI_SELECT_EVENT_LIMIT, MultiSelect, MultiSelectAction } from "../../../models/MultiSelect";
 import { SelectionBarViewModel } from "./SelectionBarViewModel";
+import { TimedToastViewModel } from "../../toast/TimedToastViewModel";
 
 const roomId = "!room:example.org";
 const user = "@alice:example.org";
@@ -22,7 +23,9 @@ describe("SelectionBarViewModel", () => {
     let events: MatrixEvent[];
 
     beforeEach(() => {
-        events = Array.from({ length: 3 }, (_, i) => mkMessage({ event: true, room: roomId, user, ts: i }));
+        events = Array.from({ length: MULTI_SELECT_EVENT_LIMIT + 1 }, (_, i) =>
+            mkMessage({ event: true, room: roomId, user, ts: i }),
+        );
         instance = MultiSelect.create();
         instance.start({
             action: MultiSelectAction.Forward,
@@ -33,7 +36,7 @@ describe("SelectionBarViewModel", () => {
 
     it("starts with the selection's count", () => {
         const vm = tearDownAfterTest(new SelectionBarViewModel({ instance }));
-        expect(vm.getSnapshot()).toEqual({ count: 1 });
+        expect(vm.getSnapshot().count).toBe(1);
     });
 
     it("updates the count when messages are selected and deselected", () => {
@@ -51,7 +54,7 @@ describe("SelectionBarViewModel", () => {
         const vm = tearDownAfterTest(new SelectionBarViewModel({ instance }));
 
         instance.unselect(events[0].getId()!);
-        expect(vm.getSnapshot()).toEqual({ count: 0 });
+        expect(vm.getSnapshot().count).toBe(0);
     });
 
     it("stops the selection on Cancel", () => {
@@ -75,5 +78,41 @@ describe("SelectionBarViewModel", () => {
 
         instance.select(events[1]);
         expect(vm.getSnapshot().count).toBe(1);
+    });
+
+    describe("limit toast", () => {
+        /** Select up to the limit, then try one more. */
+        const goOverLimit = (): void => {
+            events.slice(1, MULTI_SELECT_EVENT_LIMIT).forEach((event) => instance.select(event));
+            instance.select(events[MULTI_SELECT_EVENT_LIMIT]);
+        };
+
+        /** The bar's toast. The snapshot gives it the view's type, but the bar always creates this class. */
+        const toastOf = (vm: SelectionBarViewModel): TimedToastViewModel =>
+            vm.getSnapshot().timedToastViewModel as TimedToastViewModel;
+
+        it("shows the limit message when a message is refused because of the limit", () => {
+            const vm = tearDownAfterTest(new SelectionBarViewModel({ instance }));
+            const show = vi.spyOn(toastOf(vm), "show");
+
+            goOverLimit();
+            expect(show).toHaveBeenCalledExactlyOnceWith("Maximum messages selected");
+        });
+
+        it("keeps the same toast when the count changes", () => {
+            const vm = tearDownAfterTest(new SelectionBarViewModel({ instance }));
+            const toast = vm.getSnapshot().timedToastViewModel;
+
+            instance.select(events[1]);
+            expect(vm.getSnapshot().timedToastViewModel).toBe(toast);
+        });
+
+        it("disposes the toast along with the bar", () => {
+            const vm = new SelectionBarViewModel({ instance });
+            const toast = toastOf(vm);
+
+            vm.dispose();
+            expect(toast.isDisposed).toBe(true);
+        });
     });
 });

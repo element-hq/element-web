@@ -8,6 +8,8 @@ Please see LICENSE in the repository root for full details.
 .container {
     /* So that we can use container query. */
     container-type: inline-size;
+    /* The limit toast is placed against the bar. */
+    position: relative;
     box-sizing: border-box;
     padding: var(--cpd-space-6x);
     border-block-start: var(--cpd-border-width-1) solid var(--cpd-color-separator-primary);
@@ -46,4 +48,14 @@ Please see LICENSE in the repository root for full details.
     .suffix {
         display: none;
     }
+}
+
+/* Floats over the bottom of the timeline, just above the bar and centred on it. */
+.limitToast {
+    position: absolute;
+    inset-block-end: 100%;
+    margin-block-end: var(--cpd-space-3x);
+    inset-inline: 0;
+    width: fit-content;
+    margin-inline: auto;
 }
