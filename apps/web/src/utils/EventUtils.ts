@@ -237,9 +237,11 @@ export async function fetchInitialEvent(
         const threadId = initialEvent.threadRootId!;
         const room = client.getRoom(roomId);
         const mapper = client.getEventMapper();
-        const rootEvent = room?.findEventById(threadId) ?? mapper(await client.fetchRoomEvent(roomId, threadId));
         try {
-            room?.createThread(threadId, rootEvent, [initialEvent], true);
+            const rootEvent = room?.findEventById(threadId) ?? mapper(await client.fetchRoomEvent(roomId, threadId));
+            const thread = room?.createThread(threadId, rootEvent, [initialEvent], true);
+            // createThread returns a thread the room already has without adding the event to it
+            if (thread && !initialEvent.getThread()) initialEvent.setThread(thread);
         } catch {
             logger.warn("Could not find root event: " + threadId);
         }
