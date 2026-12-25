@@ -23,13 +23,19 @@ export default class MVoiceMessageBody extends MAudioBody {
     public static contextType = RoomContext;
     declare public context: React.ContextType<typeof RoomContext>;
 
+    // The queue the playback was added to, kept so it can be removed from it on unmount
+    private queue?: PlaybackQueue;
+
     protected onMount(playback: Playback): void {
         if (isVoiceMessage(this.props.mxEvent)) {
-            PlaybackQueue.forRoom(this.props.mxEvent.getRoomId()!, this.context.roomViewStore).unsortedEnqueue(
-                this.props.mxEvent,
-                playback,
-            );
+            this.queue = PlaybackQueue.forRoom(this.props.mxEvent.getRoomId()!, this.context.roomViewStore);
+            this.queue.unsortedEnqueue(this.props.mxEvent, playback);
         }
+    }
+
+    public componentWillUnmount(): void {
+        if (this.state.playback) this.queue?.dequeue(this.props.mxEvent, this.state.playback);
+        super.componentWillUnmount();
     }
 
     // A voice message is an audio file but rendered in a special way.

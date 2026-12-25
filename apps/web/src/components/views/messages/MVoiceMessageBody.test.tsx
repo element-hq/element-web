@@ -23,13 +23,15 @@ import { SDKContextClass } from "../../../contexts/SDKContextClass";
 
 describe("<MVvoiceMessageBody />", () => {
     let event: MatrixEvent;
+    let playback: Playback;
+    let playbackQueue: PlaybackQueue;
     beforeEach(() => {
-        const playback = new MockedPlayback(PlaybackState.Decoding, 50, 10) as unknown as Playback;
+        playback = new MockedPlayback(PlaybackState.Decoding, 50, 10) as unknown as Playback;
         vi.spyOn(PlaybackManager.instance, "createPlaybackInstance").mockReturnValue(playback);
 
         const matrixClient = createTestClient();
         const room = new Room("!TESTROOM", matrixClient, "@alice:example.org");
-        const playbackQueue = new PlaybackQueue(room, SDKContextClass.instance.roomViewStore);
+        playbackQueue = new PlaybackQueue(room, SDKContextClass.instance.roomViewStore);
 
         vi.spyOn(PlaybackQueue, "forRoom").mockReturnValue(playbackQueue);
         vi.spyOn(playbackQueue, "unsortedEnqueue").mockReturnValue(undefined);
@@ -42,12 +44,12 @@ describe("<MVvoiceMessageBody />", () => {
                 "body": "audio name ",
                 "msgtype": "m.audio",
                 "url": "mxc://server/audio",
-                "org.matrix.msc3946.voice": true,
+                "org.matrix.msc3245.voice": {},
             },
         });
     });
 
-    it("should render", async () => {
+    it("should render and leave the playback queue on unmount", async () => {
         const mediaEventHelper = {
             sourceBlob: {
                 value: {
@@ -56,7 +58,13 @@ describe("<MVvoiceMessageBody />", () => {
             },
         } as unknown as MediaEventHelper;
 
-        await act(() => render(<MVoiceMessageBody mxEvent={event} mediaEventHelper={mediaEventHelper} />));
+        vi.spyOn(playbackQueue, "dequeue");
+        const { unmount } = await act(() =>
+            render(<MVoiceMessageBody mxEvent={event} mediaEventHelper={mediaEventHelper} />),
+        );
         expect(await screen.findByTestId("recording-playback")).toBeInTheDocument();
+
+        unmount();
+        expect(playbackQueue.dequeue).toHaveBeenCalledWith(event, playback);
     });
 });
