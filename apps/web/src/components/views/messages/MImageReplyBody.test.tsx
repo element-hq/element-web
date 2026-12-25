@@ -601,6 +601,41 @@ describe("<MImageReplyBody />", () => {
         expect(screen.getByRole("img", { name: "demo image" })).toBeInTheDocument();
     });
 
+    it("renders an encrypted BMP without a thumbnail as a file in a reply", () => {
+        const mxEvent = createEvent({
+            body: "small.bmp",
+            content: {
+                file: { url: "mxc://server/encrypted-file" },
+                url: undefined,
+                info: { mimetype: "image/bmp", w: 32, h: 32 },
+            },
+        });
+
+        render(<MImageReplyBody {...props} mxEvent={mxEvent} mediaEventHelper={createMediaEventHelper()} />);
+
+        expect(screen.getByRole("button", { name: /small.bmp/ })).toBeInTheDocument();
+        expect(screen.queryByRole("img", { name: "small.bmp" })).not.toBeInTheDocument();
+    });
+
+    it.each([
+        { name: "an allowed encrypted image", mimetype: "image/jpeg", encrypted: true, thumbnail: false },
+        { name: "an encrypted BMP with thumbnail metadata", mimetype: "image/bmp", encrypted: true, thumbnail: true },
+        { name: "an unencrypted BMP", mimetype: "image/bmp", encrypted: false, thumbnail: false },
+    ])("renders $name as an image in a reply", async ({ mimetype, encrypted, thumbnail }) => {
+        const mxEvent = createEvent({
+            content: {
+                ...(encrypted ? { file: { url: "mxc://server/encrypted-file" }, url: undefined } : {}),
+                info: { mimetype, ...(thumbnail ? { thumbnail_info: { mimetype: "image/png" } } : {}) },
+            },
+        });
+
+        render(
+            <MImageReplyBody {...props} mxEvent={mxEvent} mediaEventHelper={createMediaEventHelper({ encrypted })} />,
+        );
+
+        expect(await screen.findByRole("img", { name: "demo image" })).toBeInTheDocument();
+    });
+
     it("cleans up settings watchers, listeners and generated animated thumbnails on unmount", async () => {
         const offSpy = vi.spyOn(cli, "off");
         const { ref, unmount } = renderBase();

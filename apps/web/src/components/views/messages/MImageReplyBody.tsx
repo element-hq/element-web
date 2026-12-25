@@ -36,6 +36,7 @@ import { DecryptError, DownloadError } from "../../../utils/DecryptFile";
 import { useMediaVisible } from "../../../hooks/useMediaVisible";
 import { isMimeTypeAllowed } from "../../../utils/blobs.ts";
 import { FileBodyFactory, renderMBody } from "./MBodyFactory";
+import { shouldImageFallbackToFileBody } from "../../../utils/media/imageEvents";
 
 enum Placeholder {
     NoImage,
@@ -565,11 +566,7 @@ export class ImageBodyBaseInner extends React.Component<ImageBodyBaseProps, ISta
     public render(): React.ReactNode {
         const content = this.props.mxEvent.getContent<ImageContent>();
 
-        if (
-            this.props.mediaEventHelper?.media.isEncrypted &&
-            !isMimeTypeAllowed(content.info?.mimetype ?? "") &&
-            !content.info?.thumbnail_info
-        ) {
+        if (shouldImageFallbackToFileBody(content, this.props.mediaEventHelper?.media.isEncrypted === true)) {
             return renderMBody(this.props, FileBodyFactory);
         }
 
@@ -638,6 +635,10 @@ class MImageReplyBodyInner extends ImageBodyBaseInner {
 
 const MImageReplyBody: React.FC<IBodyProps> = (props) => {
     const [mediaVisible, setVisible] = useMediaVisible(props.mxEvent);
+    const content = props.mxEvent.getContent<ImageContent>();
+    if (shouldImageFallbackToFileBody(content, props.mediaEventHelper?.media.isEncrypted === true)) {
+        return renderMBody(props, FileBodyFactory);
+    }
     return <MImageReplyBodyInner mediaVisible={mediaVisible} setMediaVisible={setVisible} {...props} />;
 };
 
