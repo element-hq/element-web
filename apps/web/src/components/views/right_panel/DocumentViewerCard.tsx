@@ -8,6 +8,8 @@ Please see LICENSE in the repository root for full details.
 import React, { type JSX, Suspense, useMemo, useReducer } from "react";
 import { type MatrixEvent, MatrixEventEvent } from "matrix-js-sdk/src/matrix";
 import { DocumentViewerView } from "@element-hq/web-shared-components";
+import { IconButton, Text } from "@vector-im/compound-web";
+import FullScreenIcon from "@vector-im/compound-design-tokens/assets/web/icons/full-screen";
 
 import BaseCard from "./BaseCard";
 import ErrorBoundary from "../elements/ErrorBoundary";
@@ -21,6 +23,8 @@ import {
 import { _t } from "../../../languageHandler";
 import { type DocumentFile } from "../../../@types/document-viewer";
 import { useTypedEventEmitter } from "../../../hooks/useEventEmitter";
+import Modal from "../../../Modal";
+import { DocumentLightbox } from "./DocumentLightbox";
 
 interface Props {
     /** The event whose attachment to show. Takes precedence over `file`. */
@@ -63,9 +67,33 @@ export function DocumentViewerCard({ mxEvent, file, onClose }: Props): JSX.Eleme
 
     const Viewer = viewer.Component;
 
+    const onMaximiseClick = (): void => {
+        // Reuse the card's media so the file is not fetched again.
+        Modal.createDialog(DocumentLightbox, { Viewer, media, mxEvent }, "mx_Dialog_lightbox", undefined, true);
+    };
+
+    // Same markup as BaseCard's string header, plus the maximise button.
+    const header = (
+        <>
+            <div className="mx_BaseCard_header_title">
+                <Text
+                    size="md"
+                    weight="medium"
+                    className="mx_BaseCard_header_title_heading"
+                    role="heading"
+                    aria-level={1}
+                >
+                    {media.name ?? _t("document_viewer|title")}
+                </Text>
+            </div>
+            <IconButton size="28px" kind="secondary" tooltip={_t("action|maximise")} onClick={onMaximiseClick}>
+                <FullScreenIcon />
+            </IconButton>
+        </>
+    );
+
     return (
-        // Name the card after the file being read; BaseCard ellipsizes a title too long to fit.
-        <BaseCard onClose={onClose} header={media.name ?? _t("document_viewer|title")} withoutScrollContainer>
+        <BaseCard onClose={onClose} header={header} withoutScrollContainer>
             <ErrorBoundary>
                 <Suspense fallback={<Spinner />}>
                     <Viewer media={media} />
