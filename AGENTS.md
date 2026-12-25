@@ -180,6 +180,28 @@ Keep comments short and relevant.
     pnpm coverage:diff                                     # from the root, needs diff_cover installed
     ```
 
+## Release notes
+
+A user-facing change to `apps/web` or `apps/desktop` needs a version plan in `.nx/version-plans/`, or the "Release
+plan" CI check fails. See [CONTRIBUTING.md](./CONTRIBUTING.md#release-notes) for the details. In short:
+
+```md
+---
+element-apps: fix
+---
+
+Fix bug where cows had five legs
+```
+
+- The key is `element-apps` (both apps), `element-web` or `element-desktop`. The value is `feat`, `fix` or `feat!`, and only
+  picks the release notes section; it never changes the version.
+- Exactly one key per file. A change to several projects needs one plan per project; the check rejects a plan that
+  names more than one.
+- Write the file directly with any unique name. `nx release plan` is interactive and can't target one app.
+- Write the text for users, like a PR title. Prefix `Security:` or `Deprecation:` for those sections.
+- Only add plans to that directory; nx treats every file in it as a plan.
+- Changes with no user-facing effect (refactors, tests, CI) get the `T-Task` label instead of a plan.
+
 ## Commits
 
 - Split the work into logically separate commits: one concern per commit. Keep refactors, formatting and behaviour

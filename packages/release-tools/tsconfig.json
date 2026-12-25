@@ -1,0 +1,18 @@
+{
+    "$schema": "http://json.schemastore.org/tsconfig",
+    "compilerOptions": {
+        "target": "esnext",
+        "lib": ["es2022", "esnext"],
+        "strict": true,
+        "module": "nodenext",
+        "moduleResolution": "nodenext",
+        "types": ["node"],
+        // nx's own type declarations don't pass strict checks
+        "skipLibCheck": true,
+        "noEmit": true,
+        "allowImportingTsExtensions": true,
+        "verbatimModuleSyntax": true,
+        "erasableSyntaxOnly": true
+    },
+    "include": ["src"]
+}
