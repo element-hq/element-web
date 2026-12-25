@@ -791,6 +791,18 @@
             "master_private_key_cached_status": "主私钥：",
             "not_found": "未找到",
             "not_found_locally": "本地未找到",
+            "not_found_remotely": "在远端未能找到",
+            "offline_device": "离线设备",
+            "offline_device_dehydration_key": "脱水密钥",
+            "offline_device_dehydration_key_cached_locally": "已在本地缓存",
+            "offline_device_dehydration_key_cached_remotely": "已在服务器侧缓存",
+            "offline_device_id": "离线设备 ID",
+            "offline_device_id_none": "无",
+            "offline_device_next_scheduled_dehydration": "脱水设备下次计划刷新",
+            "offline_device_next_scheduled_dehydration_none": "尚未计划",
+            "offline_device_status": "离线设备状态：",
+            "offline_device_status_server_disabled": "服务器侧已禁用",
+            "offline_device_status_server_enabled": "已在服务器侧启用",
             "secret_storage_not_ready": "未就绪",
             "secret_storage_ready": "就绪",
             "secret_storage_status": "秘密存储：",
@@ -2544,10 +2556,18 @@
                 "title": "密钥存储"
             },
             "offline_device": {
+                "activate": "激活",
+                "activate_offline_device": "激活离线设备",
+                "create_recovery_key_to_activate": "创建恢复密钥以激活离线设备。",
+                "enter_your_recovery_key": "输入恢复密钥",
+                "need_to_enter_recovery_key": "你需要输入恢复密钥。",
                 "offline_device_active": "活跃",
                 "offline_device_description": "即使你未在任何设备登录，离线设备功能也能让你接收加密消息。",
                 "offline_device_not_available": "不可用",
-                "title": "离线设备"
+                "title": "离线设备",
+                "you_can_now_receive": "现在即使未登录任何设备也可以接收加密消息。",
+                "your_offline_device_is_activated": "离线设备已激活",
+                "your_recovery_key_is_needed_to_activate_offline_device": "你需要使用恢复密钥激活离线设备。如果忘记恢复密钥，请返回上一屏幕更改恢复密钥。"
             },
             "recovery": {
                 "backup_set_up_hint": "转到<b>“设置”→“加密”→“备份”</b>以更改恢复密钥。",
@@ -2826,7 +2846,7 @@
             "message_search_pending_rooms": "等待索引的房间：%(pendingRooms)s 个",
             "message_search_room_progress": "%(doneRooms)s 个房间中的 %(totalRooms)s 个",
             "message_search_section": "消息搜索",
-            "message_search_sleep_time": "消息下载速度",
+            "message_search_sleep_time": "消息下载时应该有多慢（毫秒为延迟时间单位，值越大速度越慢）。",
             "message_search_space_used": "已使用空间：",
             "message_search_unsupported": "%(brand)s 缺少一些在本地安全缓存加密消息所需的组件。如果你想试用此功能，请构建一个自定义的 %(brand)s 桌面，并添加<nativeLink>搜索组件</nativeLink>。",
             "message_search_unsupported_web": "%(brand)s 在 Web 浏览器中运行时无法安全地在本地缓存加密消息。请使用 <desktopLink>%(brand)s Desktop</desktopLink> 使加密消息出现在搜索结果中。",
@@ -2843,7 +2863,8 @@
             "widget_media_permissions_ask": "始终询问",
             "widget_media_permissions_block": "绝不允许",
             "widget_media_permissions_empty": "你尚未允许或阻止任何小部件使用摄像头或麦克风。",
-            "widget_media_permissions_reset": "重置权限"
+            "widget_media_permissions_reset": "重置权限",
+            "widget_media_permissions_section": "小部件权限"
         },
         "send_read_receipts": "发送已读回执",
         "send_read_receipts_unsupported": "你的服务器不支持禁用发送已读回执。",
@@ -4050,7 +4071,11 @@
             "switch_room": "更改你正在查看的房间",
             "switch_room_message_user": "更改正在查看的房间、消息或用户",
             "upload_file": "上传文件到媒体仓库",
-            "user_directory_search": "搜索用户目录"
+            "use_camera": "使用摄像头",
+            "use_microphone": "使用麦克风",
+            "user_directory_search": "搜索用户目录",
+            "vote_in_polls_active_room": "代表你在你的活跃房间投票",
+            "vote_in_polls_this_room": "代表你在此房间投票"
         },
         "close_to_view_right_panel": "关闭此小部件以在此面板查看",
         "context_menu": {
@@ -4067,6 +4092,10 @@
         "error_need_to_be_logged_in": "你需要登录。",
         "error_unable_start_audio_stream_description": "无法开始音频串流。",
         "error_unable_start_audio_stream_title": "无法开始直播",
+        "media_permissions_dialog": {
+            "description": "%(host)s 希望：",
+            "remember": "记住我对此站点的选择"
+        },
         "modal_data_warning": "以下数据将分享给 %(widgetDomain)s",
         "modal_title_default": "模态窗口小部件",
         "no_name": "未知 App",

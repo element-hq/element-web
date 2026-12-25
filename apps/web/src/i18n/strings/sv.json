@@ -794,6 +794,18 @@
             "master_private_key_cached_status": "Privat huvudnyckel:",
             "not_found": "hittades inte",
             "not_found_locally": "hittades inte lokalt",
+            "not_found_remotely": "hittades inte remotely",
+            "offline_device": "Enhet i offline-läge",
+            "offline_device_dehydration_key": "Nyckel till Dehydration",
+            "offline_device_dehydration_key_cached_locally": "cachad lokalt",
+            "offline_device_dehydration_key_cached_remotely": "cachade server-side",
+            "offline_device_id": "ID för enhet i offline-läge",
+            "offline_device_id_none": "Ingen",
+            "offline_device_next_scheduled_dehydration": "Nästa schemalagda uppdatering av dehydrated enhet",
+            "offline_device_next_scheduled_dehydration_none": "inte schemalagd",
+            "offline_device_status": "Status för enheter i offline-läge:",
+            "offline_device_status_server_disabled": "inaktiverad server-side",
+            "offline_device_status_server_enabled": "aktiverad server-side",
             "secret_storage_not_ready": "inte klar",
             "secret_storage_ready": "klar",
             "secret_storage_status": "Hemlig lagring:",
@@ -2554,10 +2566,18 @@
                 "title": "Nyckellagring"
             },
             "offline_device": {
+                "activate": "Aktivera",
+                "activate_offline_device": "Aktivera enhet i offline-läge",
+                "create_recovery_key_to_activate": "Skapa en återställningsnyckel för att aktivera din enhet i offline-läge.",
+                "enter_your_recovery_key": "Ange din återställningsnyckel",
+                "need_to_enter_recovery_key": "Du måste ange din återställningsnyckel.",
                 "offline_device_active": "Aktiv",
                 "offline_device_description": "Med funktionen för offlineenheter kan du ta emot krypterade meddelanden även när du inte är inloggad på någon enhet.",
                 "offline_device_not_available": "Ej tillgänglig",
-                "title": "Enhet i offline-läge"
+                "title": "Enhet i offline-läge",
+                "you_can_now_receive": "Du kan nu ta emot krypterade meddelanden även när du inte är inloggad på några enheter.",
+                "your_offline_device_is_activated": "Din enhet i offline-läge är aktiverad",
+                "your_recovery_key_is_needed_to_activate_offline_device": "Din återställningsnyckel behövs för att aktivera din offline-enhet. Om du inte kommer ihåg din återställningsnyckel går du tillbaka till föregående skärm för att ändra återställningsnyckeln."
             },
             "recovery": {
                 "backup_set_up_hint": "För att ändra din återställningsnyckel, gå till <b>Inställningar → Kryptering → Säkerhetskopiering</b>",
