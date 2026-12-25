@@ -36,7 +36,7 @@ Please see LICENSE files in the repository root for full details.
 
     .mx_TabbedView_tabLabel:hover,
     .mx_TabbedView_tabLabel_active {
-        color: $tab-label-active-fg-color;
+        color: var(--mx-tab-label-active-fg-color);
     }
 
     .mx_TabbedView_tabLabel_active {
@@ -60,7 +60,7 @@ Please see LICENSE files in the repository root for full details.
 
         .mx_TabbedView_tabLabel_text {
             font-size: 15px;
-            color: $tertiary-content;
+            color: var(--mx-tertiary-content);
         }
     }
 
@@ -69,15 +69,15 @@ Please see LICENSE files in the repository root for full details.
     }
 
     .mx_TabbedView_tabLabel_active {
-        color: $accent;
+        color: var(--mx-accent);
         .mx_TabbedView_tabLabel_text {
-            color: $accent;
+            color: var(--mx-accent);
         }
     }
 }
 
 .mx_TabbedView_tabLabels {
-    color: $tab-label-fg-color;
+    color: var(--mx-tab-label-fg-color);
 }
 
 .mx_TabbedView_tabLabel {

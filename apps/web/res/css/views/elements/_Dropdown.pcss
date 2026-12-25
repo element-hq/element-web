@@ -8,7 +8,7 @@ Please see LICENSE files in the repository root for full details.
 
 .mx_Dropdown {
     position: relative;
-    color: $primary-content;
+    color: var(--mx-primary-content);
 }
 
 .mx_Dropdown_disabled {
@@ -30,7 +30,7 @@ Please see LICENSE files in the repository root for full details.
 }
 
 .mx_Dropdown_input:focus {
-    border-color: $accent-alt;
+    border-color: var(--mx-accent-alt);
 }
 
 /* Disable dropdown highlight on focus */
@@ -42,12 +42,12 @@ svg.mx_Dropdown_arrow {
     width: 18px;
     height: 18px;
     margin-right: 3px;
-    color: $primary-content;
+    color: var(--mx-primary-content);
 }
 
 .mx_Dropdown_option {
     height: 35px;
-    line-height: $font-35px;
+    line-height: var(--mx-font-35px);
     /* Overwrites the default padding for any li elements */
     padding: 0 8px;
 }
@@ -75,8 +75,8 @@ svg.mx_Dropdown_arrow {
 }
 
 .mx_Dropdown_option_emoji {
-    font-size: $font-16px;
-    line-height: $font-16px;
+    font-size: var(--mx-font-16px);
+    line-height: var(--mx-font-16px);
 }
 
 input.mx_Dropdown_option,
@@ -100,8 +100,8 @@ input.mx_Dropdown_option:focus {
     margin: 0;
     padding: 0px;
     border-radius: 4px;
-    border: 1px solid $accent-alt;
-    background-color: $background;
+    border: 1px solid var(--mx-accent-alt);
+    background-color: var(--mx-background);
     max-height: 200px;
     overflow-y: auto;
 }
@@ -116,5 +116,5 @@ ul.mx_Dropdown_menu li.mx_Dropdown_option {
 }
 
 .mx_Dropdown_menu .mx_Dropdown_option_highlight {
-    background-color: $focus-bg-color;
+    background-color: var(--mx-focus-bg-color);
 }

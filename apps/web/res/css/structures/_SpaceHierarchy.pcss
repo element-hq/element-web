@@ -19,9 +19,9 @@ Please see LICENSE files in the repository root for full details.
         text-align: center;
 
         > div {
-            font-size: $font-15px;
-            line-height: $font-24px;
-            color: $secondary-content;
+            font-size: var(--mx-font-15px);
+            line-height: var(--mx-font-24px);
+            color: var(--mx-secondary-content);
         }
     }
 
@@ -31,9 +31,9 @@ Please see LICENSE files in the repository root for full details.
         justify-content: space-between;
         align-items: center;
         gap: 12px;
-        font-size: $font-15px;
-        line-height: $font-24px;
-        color: $primary-content;
+        font-size: var(--mx-font-15px);
+        line-height: var(--mx-font-24px);
+        color: var(--mx-primary-content);
         margin-bottom: 12px;
 
         .mx_SpaceHierarchy_listHeader_header {
@@ -64,9 +64,9 @@ Please see LICENSE files in the repository root for full details.
     .mx_SpaceHierarchy_error {
         position: relative;
         font-weight: var(--cpd-font-weight-semibold);
-        color: $alert;
-        font-size: $font-15px;
-        line-height: $font-18px;
+        color: var(--mx-alert);
+        font-size: var(--mx-font-15px);
+        line-height: var(--mx-font-18px);
         margin: 20px auto 12px;
         padding-left: 24px;
         width: max-content;
@@ -90,12 +90,12 @@ Please see LICENSE files in the repository root for full details.
         height: 16px;
         width: 16px;
         border-radius: 4px;
-        background-color: $background;
+        background-color: var(--mx-background);
 
         svg {
             width: inherit;
             height: inherit;
-            color: $tertiary-content;
+            color: var(--mx-tertiary-content);
             transform: rotate(270deg);
         }
 
@@ -129,8 +129,8 @@ Please see LICENSE files in the repository root for full details.
 
                 .mx_SpaceHierarchy_roomTile_item {
                     font-weight: var(--cpd-font-weight-semibold);
-                    font-size: $font-15px;
-                    line-height: $font-18px;
+                    font-size: var(--mx-font-15px);
+                    line-height: var(--mx-font-18px);
                     display: grid;
                     grid-template-columns: 20px auto;
                     gap: 6px 8px;
@@ -149,9 +149,9 @@ Please see LICENSE files in the repository root for full details.
                         .mx_InfoTooltip,
                         .mx_SpaceHierarchy_roomTile_joined {
                             margin-left: 12px;
-                            color: $tertiary-content;
-                            font-size: $font-12px;
-                            line-height: $font-15px;
+                            color: var(--mx-tertiary-content);
+                            font-size: var(--mx-font-12px);
+                            line-height: var(--mx-font-15px);
                         }
 
                         .mx_InfoTooltip {
@@ -166,7 +166,7 @@ Please see LICENSE files in the repository root for full details.
                             svg {
                                 width: 20px;
                                 height: 20px;
-                                color: $accent;
+                                color: var(--mx-accent);
                             }
                         }
                     }
@@ -176,8 +176,8 @@ Please see LICENSE files in the repository root for full details.
                         grid-column: 2;
                         font: var(--cpd-font-body-md-regular);
                         font-weight: initial;
-                        line-height: $font-18px;
-                        color: $secondary-content;
+                        line-height: var(--mx-font-18px);
+                        color: var(--mx-secondary-content);
                         display: -webkit-box;
                         -webkit-box-orient: vertical;
                         -webkit-line-clamp: 2;
@@ -192,7 +192,7 @@ Please see LICENSE files in the repository root for full details.
                     margin-left: auto;
 
                     .mx_AccessibleButton {
-                        line-height: $font-24px;
+                        line-height: var(--mx-font-24px);
                         padding: 4px 16px;
                         display: inline-block;
                         visibility: hidden;
@@ -211,7 +211,7 @@ Please see LICENSE files in the repository root for full details.
 
                 &:hover,
                 &:focus-within {
-                    background-color: $spacePanel-bg-color;
+                    background-color: var(--mx-spacePanel-bg-color);
 
                     .mx_AccessibleButton {
                         visibility: visible;
@@ -238,7 +238,7 @@ Please see LICENSE files in the repository root for full details.
         &::before {
             content: "";
             position: absolute;
-            background-color: $spacePanel-bg-color;
+            background-color: var(--mx-spacePanel-bg-color);
             width: 1px;
             height: 100%;
             left: 6px;

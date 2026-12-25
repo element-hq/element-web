@@ -15,7 +15,7 @@ Please see LICENSE files in the repository root for full details.
 
 .mx_CreateSubspaceDialog {
     width: 480px;
-    color: $primary-content;
+    color: var(--mx-primary-content);
     display: flex;
     flex-direction: column;
     flex-wrap: nowrap;
@@ -27,7 +27,7 @@ Please see LICENSE files in the repository root for full details.
         .mx_CreateSubspaceDialog_betaNotice {
             padding: 12px 16px;
             border-radius: 8px;
-            background-color: $header-panel-bg-color;
+            background-color: var(--mx-header-panel-bg-color);
 
             .mx_BetaCard_betaPill {
                 margin-right: 8px;
@@ -36,8 +36,8 @@ Please see LICENSE files in the repository root for full details.
         }
 
         .mx_JoinRuleDropdown + p {
-            color: $muted-fg-color;
-            font-size: $font-12px;
+            color: var(--mx-muted-fg-color);
+            font-size: var(--mx-font-12px);
         }
     }
 
@@ -47,9 +47,9 @@ Please see LICENSE files in the repository root for full details.
 
         .mx_CreateSubspaceDialog_footer_prompt {
             flex-grow: 1;
-            font-size: $font-12px;
-            line-height: $font-15px;
-            color: $secondary-content;
+            font-size: var(--mx-font-12px);
+            line-height: var(--mx-font-15px);
+            color: var(--mx-secondary-content);
 
             > * {
                 vertical-align: middle;

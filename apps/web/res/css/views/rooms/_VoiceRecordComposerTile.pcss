@@ -11,14 +11,14 @@ Please see LICENSE files in the repository root for full details.
     width: 20px;
     height: 20px;
     padding: var(--cpd-space-1x);
-    border: 2px solid $voice-record-stop-border-color;
+    border: 2px solid var(--mx-voice-record-stop-border-color);
     border-radius: 32px;
     margin-right: 2px; /* between us and the waveform component */
 
     svg {
         width: inherit;
         height: inherit;
-        color: $voice-record-stop-symbol-color;
+        color: var(--mx-voice-record-stop-symbol-color);
     }
 }
 
@@ -31,13 +31,13 @@ Please see LICENSE files in the repository root for full details.
     svg {
         width: inherit;
         height: inherit;
-        color: $voice-record-icon-color;
+        color: var(--mx-voice-record-icon-color);
     }
 }
 
 .mx_VoiceRecordComposerTile_uploadingState {
     margin-right: 10px;
-    color: $secondary-content;
+    color: var(--mx-secondary-content);
 }
 
 .mx_VoiceRecordComposerTile_failedState {
@@ -71,7 +71,7 @@ Please see LICENSE files in the repository root for full details.
             animation: recording-pulse 2s infinite;
 
             content: "";
-            background-color: $voice-record-live-circle-color;
+            background-color: var(--mx-voice-record-live-circle-color);
             width: 10px;
             height: 10px;
             position: absolute;

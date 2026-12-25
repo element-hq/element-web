@@ -42,7 +42,7 @@ Please see LICENSE files in the repository root for full details.
 }
 
 .mx_Tag {
-    font-size: $font-15px;
+    font-size: var(--mx-font-15px);
 
     display: inline-flex;
     align-items: center;
@@ -51,12 +51,12 @@ Please see LICENSE files in the repository root for full details.
     padding: 8px;
     border-radius: 8px;
 
-    color: $primary-content;
-    background: $quinary-content;
+    color: var(--mx-primary-content);
+    background: var(--mx-quinary-content);
 
     > svg:first-child {
         width: 1em;
-        color: $secondary-content;
+        color: var(--mx-secondary-content);
         transform: scale(1.25);
         transform-origin: center;
     }
@@ -67,8 +67,8 @@ Please see LICENSE files in the repository root for full details.
         width: 1.066666em; /* 16px; */
         height: 1.066666em;
         line-height: 1em;
-        color: $secondary-content;
-        background: $system;
+        color: var(--mx-secondary-content);
+        background: var(--mx-system);
         position: relative;
 
         svg {

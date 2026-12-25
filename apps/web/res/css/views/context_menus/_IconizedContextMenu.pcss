@@ -21,7 +21,7 @@ Please see LICENSE files in the repository root for full details.
         }
 
         .mx_IconizedContextMenu_optionList_label {
-            font-size: $font-15px;
+            font-size: var(--mx-font-15px);
             font-weight: var(--cpd-font-weight-semibold);
         }
 
@@ -51,7 +51,7 @@ Please see LICENSE files in the repository root for full details.
             padding-top: 12px;
             padding-bottom: 12px;
             text-decoration: none;
-            color: $primary-content;
+            color: var(--mx-primary-content);
             font: var(--cpd-font-body-md-regular);
 
             /* Create a flexbox to more easily define the list items */
@@ -98,7 +98,7 @@ Please see LICENSE files in the repository root for full details.
 
     .mx_IconizedContextMenu_optionList_red {
         .mx_IconizedContextMenu_item {
-            color: $alert !important;
+            color: var(--mx-alert) !important;
         }
 
         svg {
@@ -107,20 +107,20 @@ Please see LICENSE files in the repository root for full details.
     }
 
     .mx_IconizedContextMenu_option_red {
-        color: $alert !important;
+        color: var(--mx-alert) !important;
 
         svg {
-            color: $alert;
+            color: var(--mx-alert);
         }
     }
 
     .mx_IconizedContextMenu_active {
         &.mx_IconizedContextMenu_item,
         .mx_IconizedContextMenu_item {
-            color: $accent !important;
+            color: var(--mx-accent) !important;
 
             svg {
-                color: $accent;
+                color: var(--mx-accent);
             }
         }
     }
@@ -138,5 +138,5 @@ Please see LICENSE files in the repository root for full details.
 }
 
 .mx_IconizedContextMenu_item.mx_IconizedContextMenu_itemDestructive {
-    color: $alert !important;
+    color: var(--mx-alert) !important;
 }

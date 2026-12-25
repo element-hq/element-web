@@ -11,16 +11,16 @@ Please see LICENSE files in the repository root for full details.
     width: 432px;
     box-sizing: border-box;
     border-radius: 8px;
-    border: 1px solid $input-border-color;
-    font-size: $font-17px;
+    border: 1px solid var(--mx-input-border-color);
+    font-size: var(--mx-font-17px);
     font-weight: var(--cpd-font-weight-semibold);
     margin: 20px 0;
 
     > div {
         margin-top: 4px;
         font-weight: normal;
-        font-size: $font-15px;
-        color: $secondary-content;
+        font-size: var(--mx-font-15px);
+        color: var(--mx-secondary-content);
     }
 
     svg {
@@ -31,7 +31,7 @@ Please see LICENSE files in the repository root for full details.
         top: 50%;
         transform: translateY(-50%);
         left: 22px;
-        color: $tertiary-content;
+        color: var(--mx-tertiary-content);
     }
 
     &:hover {
@@ -42,7 +42,7 @@ Please see LICENSE files in the repository root for full details.
         }
 
         > span {
-            color: $primary-content;
+            color: var(--mx-primary-content);
         }
     }
 }

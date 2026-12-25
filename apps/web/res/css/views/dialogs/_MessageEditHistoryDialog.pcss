@@ -17,7 +17,7 @@ Please see LICENSE files in the repository root for full details.
 }
 
 .mx_MessageEditHistoryDialog_error {
-    color: $alert;
+    color: var(--mx-alert);
     text-align: center;
 }
 
@@ -25,7 +25,7 @@ Please see LICENSE files in the repository root for full details.
     list-style-type: none;
     font: var(--cpd-font-body-md-regular);
     padding: 0;
-    color: $primary-content;
+    color: var(--mx-primary-content);
 
     .mx_EditHistoryMessage_emoteSender {
         cursor: pointer;
@@ -81,7 +81,7 @@ Please see LICENSE files in the repository root for full details.
 
         &:hover {
             &::before {
-                background: $eventbubble-bg-hover;
+                background: var(--mx-eventbubble-bg-hover);
             }
         }
     }

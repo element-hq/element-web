@@ -871,9 +871,6 @@ importers:
       postcss:
         specifier: 8.5.34
         version: 8.5.34
-      postcss-hexrgba:
-        specifier: 2.1.0
-        version: 2.1.0(postcss@8.5.34)
       postcss-import:
         specifier: 17.0.1
         version: 17.0.1(postcss@8.5.34)
@@ -886,9 +883,6 @@ importers:
       postcss-preset-env:
         specifier: 11.6.3
         version: 11.6.3(postcss@8.5.34)
-      postcss-simple-vars:
-        specifier: 7.0.1
-        version: 7.0.1(postcss@8.5.34)
       process:
         specifier: ^0.11.10
         version: 0.11.10
@@ -10206,11 +10200,6 @@ packages:
     engines: {node: '>=20.19.0'}
     peerDependencies:
       postcss: ^8.4
-
-  postcss-hexrgba@2.1.0:
-    resolution: {integrity: sha512-Bb8Ca/vTI/X2Pgq1O3VhOdXE0rg/hz6161MHMu93ebePw8d/I9GSOc+wbd151OGGxSyTz+z196tFeEpSafrJfA==}
-    peerDependencies:
-      postcss: ^8.1.4
 
   postcss-image-set-function@8.0.2:
     resolution: {integrity: sha512-tlV1b1yhLtPDIN0tQnBB6mvYCwpI0LFfoTXhoC1S8ZeyDMJyIaV3zzk5bDXUXLnChqAFS10s2ZYmtmltyRrevQ==}
@@ -21940,11 +21929,6 @@ snapshots:
   postcss-gap-properties@7.0.0(postcss@8.5.34):
     dependencies:
       postcss: 8.5.34
-
-  postcss-hexrgba@2.1.0(postcss@8.5.34):
-    dependencies:
-      postcss: 8.5.34
-      postcss-value-parser: 4.2.0
 
   postcss-image-set-function@8.0.2(postcss@8.5.34):
     dependencies:

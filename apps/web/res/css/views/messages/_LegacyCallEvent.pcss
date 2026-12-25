@@ -22,7 +22,7 @@ Please see LICENSE files in the repository root for full details.
         margin: var(--cpd-space-1x) 0;
         padding: var(--cpd-space-3x) var(--cpd-space-6x);
         box-sizing: border-box;
-        background-color: $dark-panel-bg-color;
+        background-color: var(--mx-dark-panel-bg-color);
         border-radius: 8px;
         width: 65%;
         height: fit-content;
@@ -33,7 +33,7 @@ Please see LICENSE files in the repository root for full details.
             svg {
                 height: 16px;
                 width: 16px;
-                color: $secondary-content;
+                color: var(--mx-secondary-content);
             }
         }
 
@@ -63,7 +63,7 @@ Please see LICENSE files in the repository root for full details.
 
                 .mx_LegacyCallEvent_type {
                     font-weight: 400;
-                    color: $secondary-content;
+                    color: var(--mx-secondary-content);
                 }
             }
         }
@@ -72,8 +72,8 @@ Please see LICENSE files in the repository root for full details.
             display: flex;
             flex-wrap: wrap;
             align-items: center;
-            color: $secondary-content;
-            font-size: $font-12px;
+            color: var(--mx-secondary-content);
+            font-size: var(--mx-font-12px);
             gap: var(--cpd-space-3x); /* See mx_IncomingLegacyCallToast_buttons */
             margin-inline-start: 42px; /* avatar (32px) + mx_LegacyCallEvent_info_basic margin (10px) */
             word-break: break-word;
@@ -125,7 +125,7 @@ Please see LICENSE files in the repository root for full details.
         position: absolute;
         height: inherit;
         width: inherit;
-        color: $tertiary-content;
+        color: var(--mx-tertiary-content);
     }
 }
 

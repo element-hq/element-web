@@ -20,39 +20,39 @@ Please see LICENSE files in the repository root for full details.
     .mx_ReplyChain_show {
         &.mx_AccessibleButton_kind_link_inline {
             white-space: nowrap; /* Enforce 'In reply to' to be a single line */
-            color: $secondary-content;
+            color: var(--mx-secondary-content);
             transition: color ease 0.15s;
             font-weight: var(--cpd-font-weight-regular);
             text-decoration: inherit;
 
             &:hover {
-                color: $primary-content;
+                color: var(--mx-primary-content);
             }
         }
     }
 
     &.mx_ReplyChain_color1 {
-        --username-color: $username-variant1-color;
+        --username-color: var(--cpd-color-text-decorative-1);
     }
 
     &.mx_ReplyChain_color2 {
-        --username-color: $username-variant2-color;
+        --username-color: var(--cpd-color-text-decorative-2);
     }
 
     &.mx_ReplyChain_color3 {
-        --username-color: $username-variant3-color;
+        --username-color: var(--cpd-color-text-decorative-3);
     }
 
     &.mx_ReplyChain_color4 {
-        --username-color: $username-variant4-color;
+        --username-color: var(--cpd-color-text-decorative-4);
     }
 
     &.mx_ReplyChain_color5 {
-        --username-color: $username-variant5-color;
+        --username-color: var(--cpd-color-text-decorative-5);
     }
 
     &.mx_ReplyChain_color6 {
-        --username-color: $username-variant6-color;
+        --username-color: var(--cpd-color-text-decorative-6);
     }
 }
 
@@ -72,7 +72,7 @@ Please see LICENSE files in the repository root for full details.
     /* The skeleton shown while the quoted message is being fetched: a sender row
        and a message row, spaced like the real preview. */
     .mx_ReplyChain_placeholder {
-        --username-color: $quinary-content;
+        --username-color: var(--mx-quinary-content);
         display: flex;
         flex-direction: column;
         gap: 2px;
@@ -90,7 +90,7 @@ Please see LICENSE files in the repository root for full details.
             height: 12px;
             width: 35%;
             border-radius: 6px;
-            background: $quinary-content;
+            background: var(--mx-quinary-content);
         }
 
         /* The message line reads longer than the name above it. */

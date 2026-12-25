@@ -15,7 +15,7 @@ progress.mx_ProgressBar {
 
     @mixin ProgressBarBorderRadius 6px;
     @mixin ProgressBarColour var(--cpd-color-icon-accent-tertiary);
-    @mixin ProgressBarBgColour $progressbar-bg-color;
+    @mixin ProgressBarBgColour var(--mx-progressbar-bg-color);
     &::-webkit-progress-value {
         transition: width 1s;
     }

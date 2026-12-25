@@ -7,10 +7,10 @@ Please see LICENSE files in the repository root for full details.
 */
 
 .mx_PollOption {
-    border: 1px solid $quinary-content;
+    border: 1px solid var(--mx-quinary-content);
     border-radius: 8px;
     padding: 6px 12px;
-    background-color: $background;
+    background-color: var(--mx-background);
 
     /* The extra .mx_StyledRadioButton outweighs the 8px end margin from _StyledRadioButton.pcss, which loads
        later, so the vote count ends where the bar does */
@@ -30,7 +30,7 @@ Please see LICENSE files in the repository root for full details.
 
     .mx_StyledRadioButton input[type="radio"] + div {
         /* 2px matches the content's top padding set above; 1lh is the height of one line of the option text */
-        margin-block-start: calc(2px + (1lh - $font-16px) / 2);
+        margin-block-start: calc(2px + (1lh - var(--mx-font-16px)) / 2);
     }
 }
 
@@ -47,8 +47,8 @@ Please see LICENSE files in the repository root for full details.
 }
 
 .mx_PollOption_optionVoteCount {
-    color: $secondary-content;
-    font-size: $font-12px;
+    color: var(--mx-secondary-content);
+    font-size: var(--mx-font-12px);
     white-space: nowrap;
 }
 
@@ -115,7 +115,7 @@ Please see LICENSE files in the repository root for full details.
     height: 8px;
     margin-right: 12px;
     border-radius: 8px;
-    background-color: $system;
+    background-color: var(--mx-system);
     margin-top: var(--cpd-space-2x);
 
     .mx_PollOption_popularityAmount {

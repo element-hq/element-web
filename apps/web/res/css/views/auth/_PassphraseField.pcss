@@ -6,9 +6,11 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
-$PassphraseStrengthHigh: $accent;
-$PassphraseStrengthMedium: $username-variant5-color;
-$PassphraseStrengthLow: $alert;
+:root,
+[class*="cpd-theme-"] {
+    --mx-PassphraseStrengthHigh: var(--mx-accent);
+    --mx-PassphraseStrengthLow: var(--mx-alert);
+}
 
 progress.mx_PassphraseField_progress {
     appearance: none;
@@ -20,12 +22,12 @@ progress.mx_PassphraseField_progress {
     left: 0;
 
     @mixin ProgressBarBorderRadius "2px";
-    @mixin ProgressBarColour $PassphraseStrengthLow;
+    @mixin ProgressBarColour var(--mx-PassphraseStrengthLow);
     &[value="2"],
     &[value="3"] {
-        @mixin ProgressBarColour $PassphraseStrengthMedium;
+        @mixin ProgressBarColour var(--cpd-color-text-decorative-5);
     }
     &[value="4"] {
-        @mixin ProgressBarColour $PassphraseStrengthHigh;
+        @mixin ProgressBarColour var(--mx-PassphraseStrengthHigh);
     }
 }

@@ -24,15 +24,15 @@ Please see LICENSE files in the repository root for full details.
 
         &.mx_AccessibleButton {
             &:hover {
-                background: $event-selected-color;
+                background: var(--mx-event-selected-color);
             }
         }
     }
 
     .mx_ReadReceiptGroup_remainder {
-        color: $secondary-content;
-        font-size: $font-11px;
-        line-height: $font-16px;
+        color: var(--mx-secondary-content);
+        font-size: var(--mx-font-11px);
+        line-height: var(--mx-font-16px);
         margin-right: 4px;
     }
 
@@ -51,7 +51,7 @@ Please see LICENSE files in the repository root for full details.
         .mx_BaseAvatar {
             /* Compound uses a border on default avatars but no border on actual images, we want a border in all cases */
             box-sizing: content-box;
-            border: 1px solid $background !important;
+            border: 1px solid var(--mx-background) !important;
             /* Reset the line height as we are no longer box-sizing border-box. 14px because avatar is set at 14px in component */
             line-height: 14px;
             position: absolute;
@@ -101,7 +101,7 @@ Please see LICENSE files in the repository root for full details.
             border-radius: 8px;
 
             &:hover {
-                background: $menu-selected-color;
+                background: var(--mx-menu-selected-color);
             }
 
             &:last-child {
@@ -130,7 +130,7 @@ Please see LICENSE files in the repository root for full details.
                 }
 
                 .mx_ReadReceiptGroup_secondary {
-                    color: $secondary-content;
+                    color: var(--mx-secondary-content);
                 }
             }
         }

@@ -10,7 +10,7 @@ Please see LICENSE files in the repository root for full details.
     min-height: 100%;
     display: flex;
     flex-direction: column;
-    background-color: $authpage-bg-color;
+    background-color: var(--mx-authpage-bg-color);
     height: 100vh;
     overflow: auto;
 }
@@ -19,7 +19,7 @@ Please see LICENSE files in the repository root for full details.
     display: flex;
     margin: 100px auto auto;
     border-radius: var(--cpd-space-6x);
-    background-color: $authpage-modal-bg-color;
+    background-color: var(--mx-authpage-modal-bg-color);
 
     @media only screen and (max-height: 768px) {
         margin-top: 50px;
@@ -35,7 +35,7 @@ Please see LICENSE files in the repository root for full details.
 
         .mx_AuthPage_modalContent {
             /* Make the modal's background semitransparent */
-            background-color: $authpage-modal-content-with-blur-bg-color;
+            background-color: var(--mx-authpage-modal-content-with-blur-bg-color);
         }
     }
 }

@@ -31,7 +31,7 @@ Please see LICENSE files in the repository root for full details.
 
 /* not the left panel, and not the resize handle, so the roomview and friends */
 .mx_MatrixChat > :not(.mx_LeftPanel):not(.mx_SpacePanel):not(.mx_ResizeHandle):not(.mx_LeftPanel_outerWrapper) {
-    background-color: $background;
+    background-color: var(--mx-background);
 
     flex: 1 1 0;
     min-width: 0;
@@ -58,7 +58,7 @@ Please see LICENSE files in the repository root for full details.
 
         content: " ";
 
-        background-color: $primary-content;
+        background-color: var(--mx-primary-content);
         opacity: 0.8;
     }
 }
