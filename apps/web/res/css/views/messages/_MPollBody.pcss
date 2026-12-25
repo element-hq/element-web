@@ -19,9 +19,7 @@ $poll-max-width: 550px;
 
     legend {
         padding-inline: unset; /* Remove default legend padding */
-        font-weight: var(--cpd-font-weight-semibold);
-        font-size: $font-15px;
-        line-height: $font-24px;
+        font: var(--cpd-font-body-md-semibold);
         margin-top: 0;
         margin-bottom: var(--cpd-space-2x);
         letter-spacing: var(--cpd-font-letter-spacing-heading-lg);
@@ -36,7 +34,7 @@ $poll-max-width: 550px;
 
         .mx_MPollBody_edited {
             color: var(--cpd-color-text-secondary);
-            font-size: $font-12px;
+            font-size: var(--cpd-font-size-body-sm);
         }
     }
 
@@ -45,7 +43,7 @@ $poll-max-width: 550px;
         flex-direction: inline;
         justify-content: start;
         color: $secondary-content;
-        font-size: $font-12px;
+        font-size: var(--cpd-font-size-body-sm);
 
         .mx_Spinner {
             flex: 0;

@@ -12,8 +12,9 @@ Please see LICENSE files in the repository root for full details.
 
 .mx_ExternalLink_icon {
     display: inline-block;
-    width: $font-11px;
-    height: $font-11px;
+    /* Sized like the smallest Compound text, so the icon scales with the "Font size" setting */
+    width: var(--cpd-font-size-body-xs);
+    height: var(--cpd-font-size-body-xs);
     margin-left: 0.3rem;
     vertical-align: middle;
 }
