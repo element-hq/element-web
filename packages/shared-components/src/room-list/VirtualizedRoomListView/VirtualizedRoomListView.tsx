@@ -200,16 +200,18 @@ export function VirtualizedRoomListView({ vm, renderAvatar, onKeyDown }: Virtual
 
     // Observe newly-rendered item elements and release ones Virtuoso has recycled out of the
     // DOM. The observer itself handles visibility as the user scrolls/resizes, so this only
-    // needs running when the rendered set changes (rangeChanged) or on first attach.
+    // needs running when the rendered set changes (rangeChanged or new sections) or on first attach.
     const syncObservedItems = useCallback(() => {
         const scroller = foldScrollerRef.current;
         const observer = foldObserverRef.current;
         if (!scroller || !observer) return;
         const current = new Set<Element>(scroller.querySelectorAll("[data-item-index]"));
+        let hasNewItems = false;
         for (const el of current) {
             if (!itemVisibilityRef.current.has(el)) {
                 observer.observe(el);
                 itemVisibilityRef.current.set(el, false); // observed, not yet known visible
+                hasNewItems = true;
             }
         }
         for (const el of itemVisibilityRef.current.keys()) {
@@ -218,7 +220,9 @@ export function VirtualizedRoomListView({ vm, renderAvatar, onKeyDown }: Virtual
                 itemVisibilityRef.current.delete(el);
             }
         }
-        reportFold();
+        // The observer always calls back for newly observed items, and the fold is reported then.
+        // Reporting it now, before we know if they are visible, could briefly give a fold that is too high up.
+        if (!hasNewItems) reportFold();
     }, [reportFold]);
 
     const scheduleSyncObservedItems = useCallback(() => {
@@ -250,6 +254,14 @@ export function VirtualizedRoomListView({ vm, renderAvatar, onKeyDown }: Virtual
         },
         [onItemIntersection, scheduleSyncObservedItems],
     );
+
+    // Rows are keyed by room, so a room moving into the rendered window (e.g. to the top on a new
+    // message) gets a new element. Virtuoso doesn't call rangeChanged for this when the range of
+    // indices stays the same, so sync here too or the new element would never be observed.
+    useEffect(() => {
+        scheduleSyncObservedItems();
+    }, [sections, scheduleSyncObservedItems]);
+
     const roomIds = useMemo(() => sections.flatMap((section) => section.roomIds), [sections]);
     const roomCount = roomIds.length;
     const sectionCount = sections.length;
