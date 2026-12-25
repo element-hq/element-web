@@ -54,6 +54,10 @@ Note: In case you are already setting a `Content-Security-Policy` header
 elsewhere, you should modify it to include the `frame-ancestors` directive
 instead of adding that last line.
 
+Element sets the rest of its policy itself, in a `<meta>` tag in `index.html`. If your header sets `script-src` too,
+it must allow the inline `<script type="importmap">` in each page, whose hash changes with every version of Element:
+it is simplest to leave `script-src` out of the header.
+
 # Building From Source
 
 Element is a modular webapp built with modern ES6 and uses a Node.js build system.

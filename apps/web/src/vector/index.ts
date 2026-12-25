@@ -23,6 +23,11 @@ import "./modernizr.cjs";
 import "../../res/css/_index.pcss";
 import "katex/dist/katex.css";
 
+// Tells static/incompatible-check.js that this browser runs the app's code. Imports are hoisted, so the modules above
+// have all run by now: a browser which cannot run one of them, or cannot load them through the import map, never gets
+// here.
+window.mxAppCodeRuns = true;
+
 async function settled(...promises: Array<Promise<any>>): Promise<void> {
     for (const prom of promises) {
         try {

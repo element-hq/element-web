@@ -38,6 +38,9 @@ import pkgJson from "./package.json" with { type: "json" };
 import { parseEmojiDataWithoutSkins } from "./vite/emojiData.ts";
 import { sharedDefine, svgrOptions } from "./vite/shared.ts";
 import { i18n } from "./vite/i18n.ts";
+import { retryDynamicImports } from "./vite/retryDynamicImports.ts";
+import { importMaps } from "./vite/importMaps.ts";
+import sourcemaps from "rollup-plugin-sourcemaps2";
 import { sentryVitePlugin } from "@sentry/vite-plugin";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -459,6 +462,9 @@ export default defineConfig(({ command, mode }) => {
             },
         }),
         emojiDataWithoutSkins(),
+        // Load the source maps which built JavaScript files, our dependencies' mostly, point to, so that the
+        // build's own source maps lead back to the original sources. The dev server does this itself.
+        { ...sourcemaps({ include: /\.[cm]?js$/ }), apply: "build" },
     ];
 
     const output: Rolldown.OutputOptions = {
@@ -504,6 +510,7 @@ export default defineConfig(({ command, mode }) => {
             ),
             usercontentPage(),
             serviceWorkerInDev(),
+            importMaps(),
 
             appOnly(
                 i18n({
@@ -542,6 +549,9 @@ export default defineConfig(({ command, mode }) => {
             ),
 
             ...compilePlugins(),
+
+            // Due to issues such as https://github.com/vector-im/element-web/issues/25277 we should retry chunk loading
+            appOnly(retryDynamicImports({ maxRetries: 3, retryDelay: 500 })),
 
             // A report of what the bundles are made of, for `pnpm analyse:bundles`. It covers the app's own
             // chunks, not the workers or the usercontent scripts, which are built separately.
@@ -616,6 +626,11 @@ export default defineConfig(({ command, mode }) => {
             client: {
                 build: {
                     emptyOutDir: true,
+                    // Chunks import each other by names which do not change, which an import map in each page maps to
+                    // their files. A chunk which changes then only renames itself, rather than every chunk which
+                    // imports it, as each of those would otherwise change to import it under its new name. See
+                    // `importMaps`.
+                    chunkImportMap: true,
                     // List the packages we bundle and their licences, rather than keeping their licence comments
                     license: { fileName: LICENSE_FILE_NAME },
                     // The pages, which `createMpaPlugin` gives as the input
