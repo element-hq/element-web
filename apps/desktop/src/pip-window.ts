@@ -61,11 +61,16 @@ export const PIP_WINDOW_OPTIONS: BrowserWindowConstructorOptions = {
 export function setupPipWindow(
     // The parts of the window used here, rather than the class: Electron hands the window over as a
     // value that oxlint does not accept where an instance of the `BrowserWindow` class is asked for.
-    pipWindow: Pick<BrowserWindow, "setAlwaysOnTop" | "removeMenu" | "isDestroyed" | "destroy" | "once">,
+    pipWindow: Pick<
+        BrowserWindow,
+        "setVisibleOnAllWorkspaces" | "setAlwaysOnTop" | "removeMenu" | "isDestroyed" | "destroy" | "once"
+    >,
     opener: WebContents,
 ): void {
     // Above ordinary always-on-top windows too, where the platform has such levels
     pipWindow.setAlwaysOnTop(true, "floating");
+    // Follow the user around while they switch workspaces/Desktops.
+    pipWindow.setVisibleOnAllWorkspaces(true);
     // The application menu belongs to the main window (no-op on macOS, where there is one menu bar)
     pipWindow.removeMenu();
 
