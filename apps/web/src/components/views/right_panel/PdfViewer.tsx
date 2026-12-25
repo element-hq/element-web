@@ -20,7 +20,7 @@ import { _t } from "../../../languageHandler";
 
 const loggerPdf = logger.getChild("PdfViewer");
 
-/** Served relative to the app; see the webpack config. */
+/** Served relative to the app; see the Vite config. */
 export const PDF_USERCONTENT_URL = "usercontent/pdf/";
 
 /** No `allow-same-origin`: the iframe gets an opaque origin. Popups let document links open new tabs. */
