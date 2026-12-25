@@ -17,8 +17,17 @@ import {
     TextPreviewTile,
     VideoPreviewTile,
 } from "./MediaPreviewTile";
-import { Default as DefaultText, WithHeaderUrl, NoButtons } from "./TextPreviewTile.stories";
-import { Default as DefaultImage } from "./ImagePreviewTile.stories";
+import {
+    Default as DefaultText,
+    WithHeaderUrl,
+    NoButtons,
+    LinkPreview as LinkPreviewText,
+} from "./TextPreviewTile.stories";
+import {
+    Default as DefaultImage,
+    LinkPreview as LinkPreviewImage,
+    LinkPreviewWithLogo,
+} from "./ImagePreviewTile.stories";
 import { Default as DefaultVideo } from "./VideoPreviewTile.stories";
 import { Default as DefaultAudio } from "./AudioPreviewTile.stories";
 import demoImage from "../../../../../../static/wideImage.png";
@@ -105,6 +114,101 @@ describe("MediaPreviewTile", () => {
 
         expect(screen.queryByRole("button")).not.toBeInTheDocument();
     });
+
+    it("renders no icon when none is given", () => {
+        const { icon: _icon, color: _color, ...propsWithoutIcon } = baseProps;
+        render(<MediaPreviewTile {...propsWithoutIcon} />);
+
+        expect(screen.queryByTestId("icon")).not.toBeInTheDocument();
+        expect(screen.getByText("annual-report.pdf")).toBeInTheDocument();
+    });
+
+    describe("side layout", () => {
+        const sideProps = {
+            ...baseProps,
+            layout: "side",
+            header: "Matrix",
+            headerUrl: "https://matrix.org/",
+            body: "An open network for secure, decentralised communication",
+            footer: "matrix.org",
+        } as const;
+
+        it("renders the icon in place of the media when there is none", () => {
+            const { container } = render(<MediaPreviewTile {...sideProps} />);
+
+            expect(screen.getByRole("link", { name: "Matrix" })).toHaveAttribute("href", "https://matrix.org/");
+            expect(screen.getByText("An open network for secure, decentralised communication")).toBeInTheDocument();
+            expect(screen.getByText("matrix.org")).toBeInTheDocument();
+            const tile = container.firstElementChild!;
+            expect(tile.children[0]).toContainElement(screen.getByTestId("icon"));
+            expect(container).toMatchSnapshot();
+        });
+
+        it("renders the given media before the text content", () => {
+            const { container } = render(
+                <MediaPreviewTile {...sideProps}>
+                    <span data-testid="media">media</span>
+                </MediaPreviewTile>,
+            );
+
+            const tile = container.firstElementChild!;
+            expect(tile.children[0]).toBe(screen.getByTestId("media"));
+            expect(tile.children[1]).toContainElement(screen.getByText("Matrix"));
+            expect(screen.queryByTestId("icon")).not.toBeInTheDocument();
+        });
+
+        it("renders the buttons when there are any", async () => {
+            const user = userEvent.setup();
+            const onClick = vi.fn();
+
+            render(<MediaPreviewTile {...sideProps} buttons={[{ label: "Expand", icon: <span>e</span>, onClick }]} />);
+
+            await user.click(screen.getByRole("button", { name: "Expand" }));
+
+            expect(onClick).toHaveBeenCalledTimes(1);
+        });
+    });
+
+    describe("dismiss button", () => {
+        it("closes the tile when clicked", async () => {
+            const user = userEvent.setup();
+            const onDismiss = vi.fn();
+
+            render(<MediaPreviewTile {...textProps} layout="side" onDismiss={onDismiss} />);
+
+            await user.click(screen.getByRole("button", { name: "Close preview" }));
+
+            expect(onDismiss).toHaveBeenCalledTimes(1);
+        });
+
+        it("sits after the other buttons in the side layout", () => {
+            render(
+                <MediaPreviewTile
+                    {...textProps}
+                    layout="side"
+                    buttons={[{ label: "Expand", icon: <svg />, onClick: vi.fn() }]}
+                    onDismiss={vi.fn()}
+                />,
+            );
+
+            const close = screen.getByRole("button", { name: "Close preview" });
+            const expand = screen.getByRole("button", { name: "Expand" });
+            expect(close.parentElement).toBe(expand.parentElement?.parentElement);
+            expect(expand.compareDocumentPosition(close) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        });
+
+        it("is also offered in the stacked layout", () => {
+            render(<MediaPreviewTile {...textProps} onDismiss={vi.fn()} />);
+
+            expect(screen.getByRole("button", { name: "Close preview" })).toBeInTheDocument();
+        });
+
+        it("is not shown for a tile that cannot be dismissed", () => {
+            render(<MediaPreviewTile {...textProps} layout="side" />);
+
+            expect(screen.queryByRole("button", { name: "Close preview" })).not.toBeInTheDocument();
+        });
+    });
 });
 
 describe("TextPreviewTile", () => {
@@ -132,6 +236,14 @@ describe("TextPreviewTile", () => {
 
         expect(container.querySelector("img, video, audio")).toBeNull();
     });
+
+    it("renders the link preview story with its footer", () => {
+        render(<LinkPreviewText.Component />);
+
+        expect(screen.getByRole("link", { name: /The Future of Artificial Intelligence/ })).toBeInTheDocument();
+        expect(screen.getByText("techcrunch.com")).toBeInTheDocument();
+        expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    });
 });
 
 describe("ImagePreviewTile", () => {
@@ -148,6 +260,25 @@ describe("ImagePreviewTile", () => {
 
         await waitForImage(container);
         expect(container.querySelector("img")).toHaveAttribute("src", demoImage);
+    });
+
+    it("renders the link preview story with a clickable thumbnail", async () => {
+        const { container } = render(<LinkPreviewImage.Component />);
+
+        await waitForImage(container);
+        expect(screen.getByRole("button", { name: "View image" })).toContainElement(container.querySelector("img"));
+        expect(screen.getByText("techcrunch.com")).toBeInTheDocument();
+        expect(container).toMatchSnapshot();
+    });
+
+    it("renders the link preview with logo story with an unclickable logo", async () => {
+        const { container } = render(<LinkPreviewWithLogo.Component />);
+
+        await waitForImage(container);
+        expect(screen.queryByRole("button", { name: "View image" })).not.toBeInTheDocument();
+        expect(container.querySelector("img")).toHaveAttribute("alt", "techcrunch.com");
+        expect(screen.getByText("techcrunch.com")).toBeInTheDocument();
+        expect(container).toMatchSnapshot();
     });
 });
 

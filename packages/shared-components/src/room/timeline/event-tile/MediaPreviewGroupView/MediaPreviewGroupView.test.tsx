@@ -16,7 +16,7 @@ import {
     type MediaPreviewGroupEntry,
     type MediaPreviewGroupSnapshot,
 } from "./MediaPreviewGroupView";
-import { AllTypes, SingleText, Collapsed, Expanded } from "./MediaPreviewGroupView.stories";
+import { AllTypes, SingleText, Collapsed, Expanded, LinkPreviews } from "./MediaPreviewGroupView.stories";
 import demoImage from "../../../../../static/wideImage.png";
 import demoVideo from "../../../../../static/videoPreviewDemo.webm?inline";
 import demoAudio from "../../../../../static/audioDemo.ogg";
@@ -168,6 +168,12 @@ describe("MediaPreviewGroupPreview", () => {
             render(<Expanded.Component />);
 
             expect(screen.getByRole("button", { name: "Collapse" })).toBeInTheDocument();
+        });
+
+        it("renders the link previews story with a close button per preview", () => {
+            render(<LinkPreviews.Component />);
+
+            expect(screen.getAllByRole("button", { name: "Close preview" })).toHaveLength(3);
         });
     });
 });

@@ -7,7 +7,7 @@
 
 import preview from "../../../../../../.storybook/preview";
 import React from "react";
-import { DocumentIcon, ExpandIcon, DownloadIcon } from "@vector-im/compound-design-tokens/assets/web/icons";
+import { DocumentIcon, ExpandIcon, DownloadIcon, LinkIcon } from "@vector-im/compound-design-tokens/assets/web/icons";
 
 import { TextPreviewTile } from "./MediaPreviewTile";
 
@@ -53,5 +53,18 @@ export const NoButtons = meta.story({
 export const ClickableIcon = meta.story({
     args: {
         onClick: () => {},
+    },
+});
+
+// Timeline link preview without an image.
+export const LinkPreview = meta.story({
+    args: {
+        layout: "side",
+        header: "The Future of Artificial Intelligence: How AI is Transforming Our Daily Lives",
+        headerUrl: "https://techcrunch.com/ai-future",
+        body: "Explore how artificial intelligence is revolutionizing everything from healthcare to transportation.",
+        footer: "techcrunch.com",
+        icon: <LinkIcon />,
+        buttons: [],
     },
 });
