@@ -53,6 +53,21 @@ const expectAvatar = async (cli: Client, e: Locator, avatarUrl: string): Promise
     await expect(e.locator(".mx_BaseAvatar img")).toHaveAttribute("src", url!);
 };
 
+/** Wait for the app's client to have seen its own profile change in the room's member state. */
+const waitForOwnProfile = async (app: ElementAppPage, roomId: string, displayName: string, avatarUrl: string) => {
+    await expect
+        .poll(() =>
+            app.client.evaluate(
+                (client, { roomId, displayName, avatarUrl }) => {
+                    const member = client.getRoom(roomId)?.getMember(client.getSafeUserId());
+                    return member?.rawDisplayName === displayName && member.getMxcAvatarUrl() === avatarUrl;
+                },
+                { roomId, displayName, avatarUrl },
+            ),
+        )
+        .toBe(true);
+};
+
 const sendEvent = async (client: Client, roomId: string, html = false): Promise<ISendEventResponse> => {
     const content: IContent = {
         msgtype: "m.text" as MsgType,
@@ -82,6 +97,9 @@ const sendImage = async (
 };
 
 test.describe("Timeline", () => {
+    // These tests load authenticated media, which needs the service worker. WebKit runs without one unless a
+    // test asks for it (see playwright.config.ts).
+    test.use({ serviceWorkers: "allow" });
     test.use({
         displayName: OLD_NAME,
         room: async ({ app, user }, use) => {
@@ -93,7 +111,7 @@ test.describe("Timeline", () => {
     let oldAvatarUrl: string;
     let newAvatarUrl: string;
 
-    test.describe("useOnlyCurrentProfiles", { tag: ["@no-firefox", "@no-webkit"] }, () => {
+    test.describe("useOnlyCurrentProfiles", () => {
         test.beforeEach(async ({ app, user }) => {
             ({ content_uri: oldAvatarUrl } = await app.client.uploadContent(OLD_AVATAR, { type: "image/png" }));
             await app.client.setAvatarUrl(oldAvatarUrl);
@@ -105,9 +123,9 @@ test.describe("Timeline", () => {
             await sendEvent(app.client, room.roomId);
             await app.client.setDisplayName("Alan (away)");
             await app.client.setAvatarUrl(newAvatarUrl);
-            // XXX: If we send the second event too quickly, there won't be
+            // If we send the second event too quickly, there won't be
             // enough time for the client to register the profile change
-            await page.waitForTimeout(500);
+            await waitForOwnProfile(app, room.roomId, NEW_NAME, newAvatarUrl);
             await sendEvent(app.client, room.roomId);
             await app.viewRoomByName(ROOM_NAME);
 
@@ -124,9 +142,9 @@ test.describe("Timeline", () => {
             await sendEvent(app.client, room.roomId);
             await app.client.setDisplayName(NEW_NAME);
             await app.client.setAvatarUrl(newAvatarUrl);
-            // XXX: If we send the second event too quickly, there won't be
+            // If we send the second event too quickly, there won't be
             // enough time for the client to register the profile change
-            await page.waitForTimeout(500);
+            await waitForOwnProfile(app, room.roomId, NEW_NAME, newAvatarUrl);
             await sendEvent(app.client, room.roomId);
             await app.viewRoomByName(ROOM_NAME);
 
@@ -350,7 +368,7 @@ test.describe("Timeline", () => {
             // Regex patterns due to the edited date
             await expect(
                 page.locator(".mx_EventTile .mx_EventTile_line", { hasText: "MessageEdit" }).getByRole("button", {
-                    name: /Edited at .*? Click to view edits./,
+                    name: /Edited at .*? Select to view edit history./,
                 }),
             ).toBeVisible();
         };
@@ -650,14 +668,14 @@ test.describe("Timeline", () => {
             const viewSourceEventGroup = page.locator(".mx_EventTile").last().locator(".mx_ViewSourceEvent");
             await viewSourceEventGroup.hover();
             await viewSourceEventGroup
-                .getByRole("button", { name: "toggle event" })
+                .getByRole("button", { name: "Event source" })
                 .click({ position: { x: 0, y: 0 } });
 
             // Make sure the expand toggle works
             const viewSourceEventExpanded = page.locator(".mx_EventTile");
             const viewSourceEventExpandedContent = viewSourceEventExpanded.locator(".mx_ViewSourceEvent_expanded");
             await viewSourceEventExpandedContent.hover();
-            const toggleEventButton = viewSourceEventExpandedContent.getByRole("button", { name: "toggle event" });
+            const toggleEventButton = viewSourceEventExpandedContent.getByRole("button", { name: "Event source" });
             // Click again to collapse the source
             await toggleEventButton.click({ position: { x: 0, y: 0 } });
 
@@ -682,7 +700,7 @@ test.describe("Timeline", () => {
             );
 
             // Click view source event toggle
-            await viewSourceEventIrc.getByRole("button", { name: "toggle event" }).click({ position: { x: 8, y: 8 } });
+            await viewSourceEventIrc.getByRole("button", { name: "Event source" }).click({ position: { x: 8, y: 8 } });
 
             // Make sure the expand toggle worked
             await expect(
@@ -714,7 +732,7 @@ test.describe("Timeline", () => {
                 page
                     .locator(".mx_EventTile")
                     .last()
-                    .getByText(/1.12 KB/),
+                    .getByText(/1.07 KB/),
             ).toBeVisible();
         });
 
@@ -856,27 +874,111 @@ test.describe("Timeline", () => {
             expect(await fontSize(message.locator(".mx_Emoji"))).not.toEqual(await fontSize(message));
         });
 
-        test(
-            "should be able to hide an image",
-            { tag: "@screenshot" },
-            async ({ page, app, homeserver, room, context }) => {
-                await app.viewRoomById(room.roomId);
+        // WebKit does not support `overflow-clip-margin`, which is what this checks
+        test("should render a code block quoted in a reply", { tag: "@no-webkit" }, async ({ page, app, room }) => {
+            await page.goto(`/#/room/${room.roomId}`);
 
-                const bot = new Bot(page, homeserver, {});
-                await bot.prepareClient();
-                await app.client.inviteUser(room.roomId, bot.credentials!.userId);
+            const composer = app.getComposerField();
+            await composer.fill("```\nconst first = 1;\nconst second = 2;\nconst third = 3;\nconst fourth = 4;\n```");
+            await composer.press("Enter");
 
-                await sendImage(bot, room.roomId, NEW_AVATAR);
-                await app.timeline.scrollToBottom();
-                const imgTile = page.locator(".mx_ImageBody").first();
-                await expect(imgTile).toBeVisible();
-                await imgTile.hover();
-                await page.getByRole("button", { name: "Hide" }).click();
+            const codeTile = page.locator(".mx_EventTile").last();
+            await expect(codeTile.getByRole("status")).toHaveAccessibleName("Your message was sent");
+            await codeTile.getByTestId("event-tile-slot-body").hover();
+            await codeTile.getByRole("button", { name: "Reply", exact: true }).click();
+            await composer.fill("Reply");
+            await composer.press("Enter");
 
-                // Check that the image is now hidden.
-                await expect(page.getByRole("button", { name: "Show image" })).toBeVisible();
-            },
-        );
+            const quotedCodeBlock = page.locator(".mx_EventTile").last().getByTestId("reply-tile-body").locator("pre");
+            await expect(quotedCodeBlock).toBeVisible();
+
+            // The reply quote's own 4px under the block, not the 16px of a code block in the timeline
+            await expect(quotedCodeBlock).toHaveCSS("margin-bottom", "4px");
+            // The quote shows two lines, and the third must not show through the block's bottom padding
+            await expect(quotedCodeBlock).toHaveCSS("overflow-clip-margin", "content-box");
+        });
+
+        test("should make room for line numbers in a code block in a bubble", async ({ page, app, room }) => {
+            await page.goto(`/#/room/${room.roomId}`);
+            await app.settings.setValue("layout", null, SettingLevel.DEVICE, Layout.Bubble);
+
+            const composer = app.getComposerField();
+            await composer.fill('```\nfn main() {\n    let greeting = "hello from a longer line";\n}\n```');
+            await composer.press("Enter");
+
+            const codeBlock = page.locator(".mx_EventTile").last().locator("pre");
+            await expect(codeBlock).toBeVisible();
+
+            // The bubble's width must count the line numbers on every line, or the block scrolls sideways
+            expect(await codeBlock.evaluate((pre) => pre.scrollWidth - pre.clientWidth)).toBe(0);
+        });
+
+        test("should not move the code when expanding a code block", async ({ page, app, room }) => {
+            await page.goto(`/#/room/${room.roomId}`);
+
+            const composer = app.getComposerField();
+            await composer.fill("```\nconst a = 1;\nconst b = 2;\nconst c = 3;\nconst d = 4;\nconst e = 5;\n```");
+            await composer.press("Enter");
+
+            const codeBlock = page.locator(".mx_EventTile").last().locator(".mx_EventTile_pre_container");
+            const pre = codeBlock.locator("pre");
+            await expect(pre).toContainClass("mx_EventTile_collapsedCodeBlock");
+            const collapsedPadding = await pre.evaluate((node) => window.getComputedStyle(node).paddingTop);
+
+            await codeBlock.hover();
+            await codeBlock.getByRole("button", { name: "Expand" }).click();
+
+            await expect(pre).not.toContainClass("mx_EventTile_collapsedCodeBlock");
+            await expect(pre).toHaveCSS("padding-top", collapsedPadding);
+        });
+
+        test("should pad inline code at its sides", async ({ page, app, room }) => {
+            await page.goto(`/#/room/${room.roomId}`);
+
+            const composer = app.getComposerField();
+            await composer.fill("Run `pnpm install` first");
+            await composer.press("Enter");
+
+            const inlineCode = page.locator(".mx_EventTile").last().getByTestId("event-tile-slot-body").locator("code");
+            await expect(inlineCode).toHaveText("pnpm install");
+            await expect(inlineCode).not.toHaveCSS("padding-left", "0px");
+            await expect(inlineCode).not.toHaveCSS("padding-right", "0px");
+        });
+
+        test("should put the quote bar at the start of a right-to-left quote", async ({ page, app, room }) => {
+            await page.goto(`/#/room/${room.roomId}`);
+
+            const composer = app.getComposerField();
+            await composer.fill("> مرحبا بالعالم!");
+            await composer.press("Enter");
+
+            const quote = page
+                .locator(".mx_EventTile")
+                .last()
+                .getByTestId("event-tile-slot-body")
+                .locator("blockquote");
+            await expect(quote).toHaveCSS("direction", "rtl");
+            await expect(quote).toHaveCSS("border-right-width", "2px");
+            await expect(quote).toHaveCSS("border-left-style", "none");
+        });
+
+        test("should be able to hide an image", async ({ page, app, homeserver, room, context }) => {
+            await app.viewRoomById(room.roomId);
+
+            const bot = new Bot(page, homeserver, {});
+            await bot.prepareClient();
+            await app.client.inviteUser(room.roomId, bot.credentials!.userId);
+
+            await sendImage(bot, room.roomId, NEW_AVATAR);
+            await app.timeline.scrollToBottom();
+            const imgTile = page.locator(".mx_ImageBody").first();
+            await expect(imgTile).toBeVisible();
+            await imgTile.hover();
+            await page.getByRole("button", { name: "Hide" }).click();
+
+            // Check that the image is now hidden.
+            await expect(page.getByRole("button", { name: "Show image" })).toBeVisible();
+        });
 
         test("should be able to hide a video", async ({ page, app, homeserver, room, context }) => {
             await app.viewRoomById(room.roomId);
@@ -932,7 +1034,7 @@ test.describe("Timeline", () => {
         });
     });
 
-    test.describe("message sending", { tag: ["@no-firefox", "@no-webkit"] }, () => {
+    test.describe("message sending", () => {
         const MESSAGE = "Hello world";
         const reply = "Reply";
         const viewRoomSendMessageAndSetupReply = async (page: Page, app: ElementAppPage, roomId: string) => {
@@ -986,7 +1088,7 @@ test.describe("Timeline", () => {
             await composerOptions.getByRole("menuitem", { name: "Voice Message" }).click();
 
             // Record an empty message
-            await page.waitForTimeout(2000);
+            await expect(app.getComposer().getByText(/^0?0:0[2-9]$/)).toBeVisible();
 
             const roomViewBody = page.locator(".mx_RoomView_body");
             await roomViewBody
@@ -1004,7 +1106,7 @@ test.describe("Timeline", () => {
             await composerOptions.getByRole("menuitem", { name: "Voice Message" }).click();
 
             // Record an empty message
-            await page.waitForTimeout(3000);
+            await expect(app.getComposer().getByText(/^0?0:0[3-9]$/)).toBeVisible();
 
             const roomViewBody = page.locator(".mx_RoomView_body");
             await roomViewBody

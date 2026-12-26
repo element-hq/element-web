@@ -8,8 +8,8 @@ Please see LICENSE files in the repository root for full details.
 // @vitest-environment happy-dom
 
 import React, { type ReactNode } from "react";
-import { describe, it, expect, vi, beforeEach, afterEach, type MockInstance } from "vitest";
-import { act, render, screen, type RenderResult, waitFor } from "test-utils-rtl";
+import { describe, it, expect, vi, beforeEach, type MockInstance } from "vitest";
+import { render, screen, type RenderResult, waitFor } from "test-utils-rtl";
 import userEvent from "@testing-library/user-event";
 import { EventType, getHttpUriForMxc, MatrixEvent, Room } from "matrix-js-sdk/src/matrix";
 import { LinkedTextContext } from "@element-hq/web-shared-components";
@@ -24,7 +24,6 @@ import {
 import { RoomPermalinkCreator } from "../../../utils/permalinks/Permalinks";
 import { MediaEventHelper } from "../../../utils/MediaEventHelper";
 import SettingsStore from "../../../settings/SettingsStore";
-import { SettingLevel } from "../../../settings/SettingLevel";
 import {
     DecryptionFailureBodyFactory,
     FileBodyFactory,
@@ -57,6 +56,7 @@ describe("MBodyFactory", () => {
         ...mockClientMethodsServer(),
         ...mockClientMethodsDevice(deviceId),
         ...mockClientMethodsCrypto(),
+        baseUrl: "https://server",
         getRooms: vi.fn().mockReturnValue([]),
         getRoom: vi.fn(),
         getIgnoredUsers: vi.fn(),
@@ -177,31 +177,22 @@ describe("MBodyFactory", () => {
         });
     });
 
-    describe("FileBodyFactory and the PDF viewer lab", () => {
-        afterEach(() => {
-            SettingsStore.reset();
-        });
+    describe("FileBodyFactory and the document viewers", () => {
+        it.each([
+            ["a PDF", "spec.pdf", "application/pdf", "Open PDF"],
+            ["Markdown", "README.md", "text/markdown", "Open Markdown"],
+        ])("offers the viewer for %s", (_label, body, mimetype, openLabel) => {
+            const mediaEvent = mkEvent("m.file", { body, info: { mimetype } });
 
-        const renderPdfBody = (): RenderResult => {
-            const mediaEvent = mkEvent("m.file", { info: { mimetype: "application/pdf" } });
-
-            return renderInRoomContext(
+            renderInRoomContext(
                 renderMBody(
                     { ...props, mxEvent: mediaEvent, mediaEventHelper: new MediaEventHelper(mediaEvent) },
                     FileBodyFactory,
                 ),
                 TimelineRenderingType.Room,
             );
-        };
 
-        it("offers the viewer only once the lab is turned on, without a remount", async () => {
-            renderPdfBody();
-            expect(screen.queryByRole("button", { name: "Open PDF" })).not.toBeInTheDocument();
-
-            // The view reads the setting, so turning the lab on has to reach an already-rendered tile.
-            await act(() => SettingsStore.setValue("feature_pdf_viewer", null, SettingLevel.DEVICE, true));
-
-            expect(screen.getByRole("button", { name: "Open PDF" })).toBeInTheDocument();
+            expect(screen.getByRole("button", { name: openLabel })).toBeInTheDocument();
         });
     });
 
@@ -294,6 +285,28 @@ describe("MBodyFactory", () => {
 
             expect(screen.getByText("report.pdf")).toBeInTheDocument();
             expect(screen.getByText("2 KB")).toBeInTheDocument();
+        });
+
+        it("updates the file name when the event changes without remounting", () => {
+            const firstEvent = mkEvent("m.file", { info: { size: 2048, mimetype: "application/pdf" } });
+            const { rerender } = renderPreview(firstEvent, mkFileHelper("first.pdf", new Blob(["pdf"])));
+
+            expect(screen.getByText("first.pdf")).toBeInTheDocument();
+
+            const secondEvent = mkEvent("m.file", { info: { size: 1024, mimetype: "application/pdf" } });
+            rerender(
+                <>
+                    <FileBodyFactory
+                        mxEvent={secondEvent}
+                        mediaEventHelper={mkFileHelper("second.pdf", new Blob(["pdf"]))}
+                        showFileInfo={true}
+                    />
+                </>,
+            );
+
+            expect(screen.getByText("second.pdf")).toBeInTheDocument();
+            expect(screen.queryByText("first.pdf")).not.toBeInTheDocument();
+            expect(screen.getByText("1 KB")).toBeInTheDocument();
         });
 
         it("shows a placeholder as the tile body when the event declares no size", () => {

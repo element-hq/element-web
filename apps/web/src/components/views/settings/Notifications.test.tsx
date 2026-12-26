@@ -317,6 +317,7 @@ describe("<Notifications />", () => {
         }),
         setAccountData: vi.fn(),
         sendReadReceipt: vi.fn(),
+        setRoomReadMarkers: vi.fn(),
         supportsThreads: vi.fn().mockReturnValue(true),
         isInitialSyncComplete: vi.fn().mockReturnValue(false),
         addPushRule: vi.fn().mockResolvedValue({}),
@@ -387,9 +388,9 @@ describe("<Notifications />", () => {
 
             expect(screen.getByLabelText("Enable notifications for this account")).toBeInTheDocument();
             expect(screen.getByLabelText("Enable notifications for this device")).toBeInTheDocument();
-            expect(screen.getByLabelText("Enable desktop notifications for this session")).toBeInTheDocument();
+            expect(screen.getByLabelText("Enable desktop notifications for this device")).toBeInTheDocument();
             expect(screen.getByLabelText("Show message in desktop notification")).toBeInTheDocument();
-            expect(screen.getByLabelText("Enable audible notifications for this session")).toBeInTheDocument();
+            expect(screen.getByLabelText("Enable audible notifications for this device")).toBeInTheDocument();
         });
 
         describe("email switches", () => {
@@ -493,7 +494,7 @@ describe("<Notifications />", () => {
             let audioNotifsToggle!: HTMLInputElement;
 
             const update = () => {
-                audioNotifsToggle = screen.getByLabelText("Enable audible notifications for this session");
+                audioNotifsToggle = screen.getByLabelText("Enable audible notifications for this device");
             };
             update();
 

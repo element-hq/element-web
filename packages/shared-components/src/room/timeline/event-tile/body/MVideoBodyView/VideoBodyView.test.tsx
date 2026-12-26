@@ -6,20 +6,17 @@
  */
 
 import React from "react";
-import { composeStories } from "@storybook/react-vite";
 import { fireEvent, render, screen } from "@test-utils";
 import { describe, expect, it, vi } from "vitest";
 
 import { MockViewModel } from "../../../../../core/viewmodel/MockViewModel";
-import * as stories from "./VideoBodyView.stories";
+import { Ready, Hidden, ErrorState } from "./VideoBodyView.stories";
 import {
     VideoBodyView,
     VideoBodyViewState,
     type VideoBodyViewActions,
     type VideoBodyViewSnapshot,
 } from "./VideoBodyView";
-
-const { Ready, Hidden, ErrorState } = composeStories(stories);
 
 class TestVideoBodyViewModel extends MockViewModel<VideoBodyViewSnapshot> implements VideoBodyViewActions {
     public onPreviewClick?: VideoBodyViewActions["onPreviewClick"];
@@ -38,7 +35,7 @@ describe("VideoBodyView", () => {
         ["hidden", Hidden],
         ["error", ErrorState],
     ])("matches snapshot for %s story", (_name, Story) => {
-        const { container } = render(<Story />);
+        const { container } = render(<Story.Component />);
         expect(container).toMatchSnapshot();
     });
 

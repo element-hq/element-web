@@ -37,6 +37,14 @@ export const test = base.extend<TestFixtures>({
                         #left-panel {
                             flex: 0 0 ${LEFT_PANEL_WIDTH} !important;
                         }
+                        /*
+                         * The library sizes panels with flex-grow fractions that add up to 1. With the left
+                         * panel's share taken out, the rest add up to less than 1, and a browser then hands
+                         * out only that fraction of the free space. Let them grow to fill it.
+                         */
+                        #left-panel ~ [data-panel] {
+                            flex-grow: 1 !important;
+                        }
                 `,
                 });
             } catch (e) {

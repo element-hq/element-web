@@ -17,6 +17,7 @@ import { OIDCState } from "../../../stores/widgets/WidgetPermissionStore";
 import BaseDialog from "./BaseDialog";
 import DialogButtons from "../elements/DialogButtons";
 import { SDKContextClass } from "../../../contexts/SDKContextClass";
+import { WidgetType } from "../../../widgets/WidgetType";
 
 interface IProps {
     widget: Widget;
@@ -61,6 +62,19 @@ export default class WidgetOpenIDPermissionsDialog extends React.PureComponent<I
         this.props.onFinished(allowed);
     }
 
+    /**
+     * Gets where the widget will send the user's identity.
+     */
+    private getRecipient(): string {
+        const { widget, widgetKind, inRoomId } = this.props;
+        // Jitsi widgets run in a page hosted by Element, which passes the identity on to the conference server
+        const domain = widget.rawData.domain;
+        if (WidgetType.JITSI.matches(widget.type) && typeof domain === "string") return domain;
+
+        const url = SDKContextClass.instance.widgetPermissionStore.getApprovalUrl(widget, widgetKind, inRoomId);
+        return url.split("?")[0].split("#")[0]; // cheap trim to just get the path
+    }
+
     private onRememberSelectionChange: ChangeEventHandler<HTMLInputElement> = (evt): void => {
         this.setState({ rememberSelection: evt.target.checked });
     };
@@ -75,10 +89,7 @@ export default class WidgetOpenIDPermissionsDialog extends React.PureComponent<I
             >
                 <div className="mx_WidgetOpenIDPermissionsDialog_content">
                     <p>{_t("widget|open_id_permissions_dialog|starting_text")}</p>
-                    <p className="text-muted">
-                        {/* cheap trim to just get the path */}
-                        {this.props.widget.templateUrl.split("?")[0].split("#")[0]}
-                    </p>
+                    <p className="text-muted">{this.getRecipient()}</p>
                 </div>
                 <DialogButtons
                     primaryButton={_t("action|continue")}

@@ -16,6 +16,7 @@ import React, {
     type ChangeEventHandler,
 } from "react";
 import { type Room, RoomType, JoinRule, Preset, Visibility } from "matrix-js-sdk/src/matrix";
+import { removeHiddenChars } from "matrix-js-sdk/src/utils";
 import { Form, SettingsToggleInput } from "@vector-im/compound-web";
 
 import SdkConfig from "../../../SdkConfig";
@@ -40,7 +41,6 @@ interface IProps {
     defaultName?: string;
     parentSpace?: Room;
     defaultEncrypted?: boolean;
-    defaultStateEncrypted?: boolean;
     onFinished(proceed?: false): void;
     onFinished(proceed: true, opts: IOpts): void;
 }
@@ -56,14 +56,14 @@ interface IState {
      */
     isPublicKnockRoom: boolean;
     /**
+     * Indicates whether members of the parent space can join without asking (the `knock_restricted` join rule).
+     * Only applicable if `joinRule` == `JoinRule.Knock` and there is a parent space.
+     */
+    isKnockRestricted: boolean;
+    /**
      * Indicates whether end-to-end encryption is enabled for the room.
      */
     isEncrypted: boolean;
-    /**
-     * Indicates whether end-to-end state encryption is enabled for this room.
-     * See MSC4362. Available if feature_msc4362_encrypted_state_events is enabled.
-     */
-    isStateEncrypted: boolean;
     /**
      * The room name.
      */
@@ -122,8 +122,8 @@ export default class CreateRoomDialog extends React.Component<IProps, IState> {
         const cli = MatrixClientPeg.safeGet();
         this.state = {
             isPublicKnockRoom: defaultPublic || false,
+            isKnockRestricted: false,
             isEncrypted: this.props.defaultEncrypted ?? privateShouldBeEncrypted(cli),
-            isStateEncrypted: this.props.defaultStateEncrypted ?? false,
             joinRule,
             name: this.props.defaultName || "",
             topic: "",
@@ -139,7 +139,8 @@ export default class CreateRoomDialog extends React.Component<IProps, IState> {
         const opts: IOpts = {};
         const createOpts: IOpts["createOpts"] = (opts.createOpts = {});
         opts.roomType = this.props.type;
-        opts.name = this.state.name;
+        // Leading and trailing whitespace is not part of the name.
+        opts.name = this.state.name.trim();
 
         if (this.state.joinRule === JoinRule.Public) {
             createOpts.visibility = Visibility.Public;
@@ -148,10 +149,7 @@ export default class CreateRoomDialog extends React.Component<IProps, IState> {
             const { alias } = this.state;
             createOpts.room_alias_name = alias.substring(1, alias.indexOf(":"));
         } else {
-            const encryptedStateFeature = SettingsStore.getValue("feature_msc4362_encrypted_state_events", null, false);
-
             opts.encryption = this.state.isEncrypted;
-            opts.stateEncryption = encryptedStateFeature && this.state.isStateEncrypted;
         }
 
         if (this.state.topic) {
@@ -167,7 +165,8 @@ export default class CreateRoomDialog extends React.Component<IProps, IState> {
         }
 
         if (this.state.joinRule === JoinRule.Knock) {
-            opts.joinRule = JoinRule.Knock;
+            opts.joinRule =
+                this.props.parentSpace && this.state.isKnockRestricted ? JoinRule.KnockRestricted : JoinRule.Knock;
             createOpts.visibility = this.state.isPublicKnockRoom ? Visibility.Public : Visibility.Private;
         }
 
@@ -246,10 +245,6 @@ export default class CreateRoomDialog extends React.Component<IProps, IState> {
         this.setState({ isEncrypted: evt.target.checked });
     };
 
-    private onStateEncryptedChange: ChangeEventHandler<HTMLInputElement> = (evt): void => {
-        this.setState({ isStateEncrypted: evt.target.checked });
-    };
-
     private onAliasChange = (alias: string): void => {
         this.setState({ alias });
     };
@@ -272,11 +267,16 @@ export default class CreateRoomDialog extends React.Component<IProps, IState> {
         this.setState({ isPublicKnockRoom: evt.target.checked });
     };
 
+    private onIsKnockRestrictedChange: ChangeEventHandler<HTMLInputElement> = (evt): void => {
+        this.setState({ isKnockRestricted: evt.target.checked });
+    };
+
     private static validateRoomName = withValidation({
         rules: [
             {
                 key: "required",
-                test: async ({ value }) => !!value,
+                // A name made only of whitespace or zero-width characters would leave the room with no visible name.
+                test: ({ value }) => !!removeHiddenChars(value ?? ""),
                 invalid: () => _t("create_room|name_validation_required"),
             },
         ],
@@ -356,13 +356,26 @@ export default class CreateRoomDialog extends React.Component<IProps, IState> {
         let visibilitySection: JSX.Element | undefined;
         if (this.state.joinRule === JoinRule.Knock) {
             visibilitySection = (
-                <SettingsToggleInput
-                    name="publish-room"
-                    className="mx_CreateRoomDialog_labelledCheckbox"
-                    label={_t("room_settings|security|publish_room")}
-                    onChange={this.onIsPublicKnockRoomChange}
-                    checked={this.state.isPublicKnockRoom}
-                />
+                <>
+                    {this.props.parentSpace && (
+                        <SettingsToggleInput
+                            name="knock-restricted"
+                            className="mx_CreateRoomDialog_labelledCheckbox"
+                            label={_t("create_room|join_rule_knock_restricted_label", {
+                                spaceName: this.props.parentSpace.name ?? _t("common|unnamed_space"),
+                            })}
+                            onChange={this.onIsKnockRestrictedChange}
+                            checked={this.state.isKnockRestricted}
+                        />
+                    )}
+                    <SettingsToggleInput
+                        name="publish-room"
+                        className="mx_CreateRoomDialog_labelledCheckbox"
+                        label={_t("room_settings|security|publish_room")}
+                        onChange={this.onIsPublicKnockRoomChange}
+                        checked={this.state.isPublicKnockRoom}
+                    />
+                </>
             );
         }
 
@@ -386,29 +399,6 @@ export default class CreateRoomDialog extends React.Component<IProps, IState> {
                     label={_t("create_room|encryption_label")}
                     onChange={this.onEncryptedChange}
                     checked={this.state.isEncrypted}
-                    disabled={!this.state.canChangeEncryption}
-                    helpMessage={microcopy}
-                />
-            );
-        }
-
-        let e2eeStateSection: JSX.Element | undefined;
-        if (
-            SettingsStore.getValue("feature_msc4362_encrypted_state_events", null, false) &&
-            this.state.joinRule !== JoinRule.Public
-        ) {
-            let microcopy: string;
-            if (!this.state.canChangeEncryption) {
-                microcopy = _t("create_room|encryption_forced");
-            } else {
-                microcopy = _t("create_room|state_encrypted_warning");
-            }
-            e2eeStateSection = (
-                <SettingsToggleInput
-                    name="state-encryption-toggle"
-                    label={_t("create_room|state_encryption_label")}
-                    onChange={this.onStateEncryptedChange}
-                    checked={this.state.isStateEncrypted}
                     disabled={!this.state.canChangeEncryption}
                     helpMessage={microcopy}
                 />
@@ -478,7 +468,6 @@ export default class CreateRoomDialog extends React.Component<IProps, IState> {
 
                         {visibilitySection}
                         {e2eeSection}
-                        {e2eeStateSection}
                         {aliasField}
                         {this.advancedSettingsEnabled && (
                             <details onToggle={this.onDetailsToggled} className="mx_CreateRoomDialog_details">

@@ -6,9 +6,9 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
-import { rejectToastIfExists } from "@element-hq/element-web-playwright-common";
+import { rejectToastIfExists, rejectToast } from "@element-hq/element-web-playwright-common";
 
-import type { Preset, RoomMemberEvent, RoomStateEvent } from "matrix-js-sdk/src/matrix";
+import type { Method, Preset, RoomMemberEvent, RoomStateEvent } from "matrix-js-sdk/src/matrix";
 import { expect, test } from "../../element-web-test";
 import {
     createRoom,
@@ -18,7 +18,6 @@ import {
     sendMessageInCurrentRoom,
     verifySession,
 } from "./utils";
-import { isDendrite } from "../../plugins/homeserver/dendrite";
 
 test.describe("Cryptography", function () {
     test.use({
@@ -30,7 +29,13 @@ test.describe("Cryptography", function () {
     });
 
     test.describe("decryption failure messages", () => {
-        test.skip(isDendrite, "Dendrite lacks support for MSC3967 so requires additional auth here");
+        // This test logs in again and skips verification to check how undecryptable
+        // history is shown, so opt out of the (now default) forced verification.
+        test.use({
+            config: {
+                force_verification: false,
+            },
+        });
 
         test(
             "should handle device-relative historical messages",
@@ -48,11 +53,7 @@ test.describe("Cryptography", function () {
                 // Log in again, and see how the message looks.
                 await logIntoElement(page, credentials);
                 // Dismiss the "Back up your chats" toast, otherwise it gets in the way of clicking the room list
-                await page
-                    .getByRole("alert")
-                    .filter({ hasText: "Back up your chats" })
-                    .getByRole("button", { name: "Dismiss" })
-                    .click();
+                await rejectToast(page, "Back up your chats");
                 await app.viewRoomByName("Test room");
                 const lastTile = page.locator(".mx_EventTile").last();
                 await expect(lastTile).toContainText("Historical messages are not available on this device");
@@ -69,8 +70,21 @@ test.describe("Cryptography", function () {
                 await sendMessageInCurrentRoom(page, "test2 test2");
 
                 // Workaround for https://github.com/element-hq/element-web/issues/27267. It can take up to 10 seconds for
-                // the key to be backed up.
-                await page.waitForTimeout(10000);
+                // the key to be backed up, so wait until the server reports a key in the backup. This asks the
+                // server directly because the crypto API only returns the backup info it cached earlier.
+                await expect
+                    .poll(
+                        () =>
+                            app.client.evaluate(async (cli) => {
+                                const info = await cli.http.authedRequest<{ count: number }>(
+                                    "GET" as Method,
+                                    "/room_keys/version",
+                                );
+                                return info.count;
+                            }),
+                        { timeout: 30000 },
+                    )
+                    .toBeGreaterThan(0);
 
                 // Finally, log out again, and back in, skipping verification for now, and see what we see.
                 await logOutOfElement(page);
@@ -80,7 +94,11 @@ test.describe("Cryptography", function () {
                 await app.viewRoomByName("Test room");
 
                 // In this case, the call to cryptoApi.isEncryptionEnabledInRoom is taking a long time to resolve
-                await page.waitForTimeout(1000);
+                await expect(
+                    page
+                        .locator(".mx_EventTile")
+                        .filter({ hasText: "You need to verify this device for access to historical messages" }),
+                ).toHaveCount(2);
 
                 // There should be two historical events in the timeline
                 const tiles = await page.locator(".mx_EventTile").all();
@@ -114,8 +132,6 @@ test.describe("Cryptography", function () {
         );
 
         test.describe("non-joined historical messages", () => {
-            test.skip(isDendrite, "does not yet support membership on events");
-
             test("should display undecryptable non-joined historical messages with a different message", async ({
                 homeserver,
                 page,
@@ -166,6 +182,8 @@ test.describe("Cryptography", function () {
 
                 // Alice accepts the invite
                 await app.acceptInvitedRoomByName("Test room");
+                // Wait until we're joined, otherwise Bob's messages may land before our join event
+                await expect(page.locator(`.mx_EventTile`).getByText("Alice joined the room")).toBeVisible();
 
                 // Bob sends an encrypted event and an undecryptable event
                 await bob.evaluate(

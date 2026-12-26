@@ -5,14 +5,20 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
-import { composeStories } from "@storybook/react-vite";
 import React from "react";
 import userEvent from "@testing-library/user-event";
 import { createEvent, fireEvent } from "@testing-library/dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@test-utils";
 
-import * as stories from "./DisambiguatedProfile.stories";
+import {
+    Default,
+    WithMxid,
+    WithColorClass,
+    Emphasized,
+    WithTooltip,
+    FullExample,
+} from "./DisambiguatedProfile.stories";
 import {
     DisambiguatedProfileView,
     type DisambiguatedProfileViewActions,
@@ -20,40 +26,38 @@ import {
 } from "./DisambiguatedProfileView";
 import { MockViewModel } from "../../../../../core/viewmodel/MockViewModel";
 
-const { Default, WithMxid, WithColorClass, Emphasized, WithTooltip, FullExample } = composeStories(stories);
-
 describe("DisambiguatedProfileView", () => {
     afterEach(() => {
         vi.clearAllMocks();
     });
 
     it("renders the default state", () => {
-        const { container } = render(<Default />);
+        const { container } = render(<Default.Component />);
         expect(container).toMatchSnapshot();
     });
 
     it("renders with MXID for disambiguation", () => {
-        const { container } = render(<WithMxid />);
+        const { container } = render(<WithMxid.Component />);
         expect(container).toMatchSnapshot();
     });
 
     it("renders with color class", () => {
-        const { container } = render(<WithColorClass />);
+        const { container } = render(<WithColorClass.Component />);
         expect(container).toMatchSnapshot();
     });
 
     it("renders with emphasized display name", () => {
-        const { container } = render(<Emphasized />);
+        const { container } = render(<Emphasized.Component />);
         expect(container).toMatchSnapshot();
     });
 
     it("renders with tooltip", () => {
-        const { container } = render(<WithTooltip />);
+        const { container } = render(<WithTooltip.Component />);
         expect(container).toMatchSnapshot();
     });
 
     it("renders the full example", () => {
-        const { container } = render(<FullExample />);
+        const { container } = render(<FullExample.Component />);
         expect(container).toMatchSnapshot();
     });
 
@@ -84,6 +88,17 @@ describe("DisambiguatedProfileView", () => {
 
         render(<DisambiguatedProfileView vm={vm} />);
         expect(screen.getByText("Eve")).toBeInTheDocument();
+    });
+
+    it("should display the decoration after the display name", () => {
+        const vm = new DisambiguatedProfileViewModel({ displayName: "Eve" });
+
+        render(
+            <DisambiguatedProfileView vm={vm}>
+                <span>Guest</span>
+            </DisambiguatedProfileView>,
+        );
+        expect(screen.getByText("Eve").nextSibling).toHaveTextContent("Guest");
     });
 
     it("should display the MXID when provided", () => {

@@ -123,7 +123,7 @@ describe("SpaceRoomView", () => {
             await renderSpaceRoomView();
             await expect(screen.findByText("Welcome to")).resolves.toBeVisible();
 
-            const addButton = screen.getByRole("button", { name: /add/i });
+            const addButton = await screen.findByRole("button", { name: /add/i });
             fireEvent.click(addButton);
 
             expect(await screen.findByText(/new room/i)).toBeInTheDocument();

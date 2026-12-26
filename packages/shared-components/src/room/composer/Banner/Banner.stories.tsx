@@ -5,15 +5,15 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../../.storybook/preview";
 import React from "react";
 import { fn } from "storybook/test";
-import { type Meta, type StoryObj } from "@storybook/react-vite";
 import { Button } from "@vector-im/compound-web";
 
 import { Banner } from "./Banner";
 import avatarImage from "../../../../static/element.png";
 
-const meta = {
+const meta = preview.meta({
     title: "Room/Banner",
     component: Banner,
     tags: ["autodocs"],
@@ -21,28 +21,25 @@ const meta = {
         children: <p>Hello! This is a status banner.</p>,
         onClose: fn(),
     },
-} satisfies Meta<typeof Banner>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
-export const Info: Story = {
+export const Default = meta.story();
+export const Info = meta.story({
     args: {
         type: "info",
     },
-};
-export const Success: Story = {
+});
+export const Success = meta.story({
     args: {
         type: "success",
     },
-};
-export const Critical: Story = {
+});
+export const Critical = meta.story({
     args: {
         type: "critical",
     },
-};
-export const WithAction: Story = {
+});
+export const WithAction = meta.story({
     args: {
         children: (
             <p>
@@ -55,21 +52,21 @@ export const WithAction: Story = {
             </Button>
         ),
     },
-};
+});
 
-export const WithAvatarImage: Story = {
+export const WithAvatarImage = meta.story({
     args: {
         avatar: <img alt="Example" src={avatarImage} />,
     },
-};
+});
 
-export const WithoutClose: Story = {
+export const WithoutClose = meta.story({
     args: {
         onClose: undefined,
     },
-};
+});
 
-export const WithLoadsOfContent: Story = {
+export const WithLoadsOfContent = meta.story({
     args: {
         type: "info",
         children: (
@@ -83,4 +80,4 @@ export const WithLoadsOfContent: Story = {
             </p>
         ),
     },
-};
+});

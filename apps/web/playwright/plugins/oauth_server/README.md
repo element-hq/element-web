@@ -17,8 +17,10 @@ The following endpoints are exposed:
 
 To start the server, do:
 
-```javascript
-cy.task("startOAuthServer").then((port) => {
-    // now we can configure Synapse or Element to talk to the OAuth2 server.
-});
+```typescript
+const server = new OAuthServer();
+const port = server.start();
+// now we can configure Synapse or Element to talk to the OAuth2 server.
 ```
+
+The `oAuthServer` fixture in `plugins/homeserver/synapse/legacyOAuthHomeserver.ts` does this for you.

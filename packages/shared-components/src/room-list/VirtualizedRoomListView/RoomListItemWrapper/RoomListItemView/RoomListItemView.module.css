@@ -102,6 +102,7 @@
 .roomName {
     /* Allow the room name to shrink and truncate when displayed next to the user status emoji */
     min-width: 0;
+    color: var(--cpd-color-text-primary);
 }
 
 .userStatusEmoji {
@@ -130,7 +131,6 @@
 
 .bold .roomName {
     font: var(--cpd-font-body-md-semibold);
-    color: var(--cpd-color-text-primary);
 }
 
 /* Set icon color for hover menu buttons */

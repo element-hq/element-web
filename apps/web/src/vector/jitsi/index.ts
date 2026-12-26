@@ -5,7 +5,6 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
-import { KJUR } from "jsrsasign";
 import {
     type IOpenIDCredentials,
     type IWidgetApiRequest,
@@ -32,6 +31,7 @@ import { type IConfigOptions } from "../../IConfigOptions";
 import { SnakedObject } from "../../utils/SnakedObject";
 import { ElementWidgetCapabilities } from "../../stores/widgets/ElementWidgetCapabilities";
 import { getVectorConfig } from "../getconfig";
+import { signJwtHs256 } from "./signJwt";
 
 // We have to trick webpack into loading our CSS for us.
 import "./index.pcss";
@@ -303,10 +303,7 @@ function skipToJitsiSplashScreen(): void {
  *
  * See https://github.com/matrix-org/prosody-mod-auth-matrix-user-verification
  */
-function createJWTToken(openIdToken: IOpenIDCredentials): string {
-    // Header
-    const header = { alg: "HS256", typ: "JWT" };
-    // Payload
+function createJWTToken(openIdToken: IOpenIDCredentials): Promise<string> {
     const payload = {
         // As per Jitsi token auth, `iss` needs to be set to something agreed between
         // JWT generating side and Prosody config. Since we have no configuration for
@@ -330,7 +327,7 @@ function createJWTToken(openIdToken: IOpenIDCredentials): string {
     // Sign JWT
     // The secret string here is irrelevant, we're only using the JWT
     // to transport data to Prosody in the Jitsi stack.
-    return KJUR.jws.JWS.sign("HS256", JSON.stringify(header), JSON.stringify(payload), "notused");
+    return signJwtHs256(payload, "notused");
 }
 
 async function notifyHangup(errorMessage?: string): Promise<void> {
@@ -397,7 +394,7 @@ async function joinConference(audioInput?: string | null, videoInput?: string | 
             document.getElementById("widgetActionContainer")!.innerText = "Failed to load Jitsi widget";
             return;
         }
-        jwt = createJWTToken(openIdToken);
+        jwt = await createJWTToken(openIdToken);
     }
 
     switchVisibleContainers();
@@ -546,5 +543,4 @@ const updateParticipants = (): void => {
     });
 };
 
-const onLog = ({ logLevel, args }: LogEvent): void =>
-    (parent as unknown as typeof global).mx_rage_logger?.log(logLevel, ...args);
+const onLog = ({ logLevel, args }: LogEvent): void => parent.mx_rage_logger?.log(logLevel, ...args);

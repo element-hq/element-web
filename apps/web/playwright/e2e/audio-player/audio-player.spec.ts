@@ -26,7 +26,12 @@ const clickButtonReply = async (tile: Locator) => {
     await expect(tile.page().getByText("Replying", { exact: true })).toBeVisible();
 };
 
-test.describe("Audio player", { tag: ["@no-firefox", "@no-webkit"] }, () => {
+// Firefox reports .ogg files as video rather than audio, so Element does not show the audio player for them:
+// https://github.com/element-hq/element-web/issues/7370
+test.describe("Audio player", { tag: "@no-firefox" }, () => {
+    // These tests load authenticated media, which needs the service worker. WebKit runs without one unless a
+    // test asks for it (see playwright.config.ts).
+    test.use({ serviceWorkers: "allow" });
     test.slow();
     test.use({
         displayName: "Hanako",
@@ -99,9 +104,13 @@ test.describe("Audio player", { tag: ["@no-firefox", "@no-webkit"] }, () => {
             // Assert that the play button can be found and is visible
             await expect(locator.getByRole("button", { name: "Play" })).toBeVisible();
 
+            // Assert that any reply chain has finished loading
+            await expect(locator.getByRole("progressbar", { name: "Loading…" })).toHaveCount(0);
+
             if (monospace) {
                 // Assert that the monospace timer is visible
-                await expect(locator.locator("[role='timer']")).toHaveCSS("font-family", '"Fira Code"');
+                // WebKit reports the family without the quotes
+                await expect(locator.locator("[role='timer']")).toHaveCSS("font-family", /^"?Fira Code"?$/);
             }
         };
 
@@ -113,7 +122,9 @@ test.describe("Audio player", { tag: ["@no-firefox", "@no-webkit"] }, () => {
         }
 
         // Check the status of the seek bar
-        expect(await page.getByRole("region", { name: "Audio player" }).getByRole("slider").count()).toBeGreaterThan(0);
+        await expect(
+            page.locator(".mx_EventTile").last().getByRole("slider", { name: "Audio seek bar" }),
+        ).toBeVisible();
 
         // Enable IRC layout
         await app.settings.setValue("layout", null, SettingLevel.DEVICE, Layout.IRC);

@@ -9,10 +9,8 @@ Please see LICENSE files in the repository root for full details.
 /* See readme.md for tips on writing these tests. */
 
 import { test } from ".";
-import { isDendrite } from "../../plugins/homeserver/dendrite";
 
 test.describe("Read receipts", { tag: "@mergequeue" }, () => {
-    test.skip(isDendrite, "due to Dendrite bug https://github.com/element-hq/dendrite/issues/2970");
     test.describe("reactions", () => {
         test.describe("thread roots", () => {
             test("A reaction to a thread root does not make the room unread", async ({
@@ -35,10 +33,9 @@ test.describe("Read receipts", { tag: "@mergequeue" }, () => {
                 // When someone reacts to it
                 await util.goTo(room1);
                 await util.receiveMessages(room2, [msg.reactionTo("Msg1", "🪿")]);
-                await page.waitForTimeout(200);
 
                 // Then the room is still read
-                await util.assertRead(room2);
+                await util.assertStillRead(room2);
                 // as is the thread
                 await util.assertReadThread("Msg1");
             });
@@ -70,10 +67,10 @@ test.describe("Read receipts", { tag: "@mergequeue" }, () => {
                 await util.openThread("Msg1");
                 await util.assertRead(room2);
                 await util.goTo(room1);
-                await page.waitForTimeout(200);
+                await util.waitForServerToCountRoomAsRead(room2);
 
                 // Then the room is still read
-                await util.assertRead(room2);
+                await util.assertStillRead(room2);
                 await util.assertReadThread("Msg1");
             });
 
@@ -97,10 +94,9 @@ test.describe("Read receipts", { tag: "@mergequeue" }, () => {
 
                 // When someone reacts to it
                 await util.receiveMessages(room2, [msg.reactionTo("Msg1", "🪿")]);
-                await page.waitForTimeout(200);
 
                 // Then the room is still read
-                await util.assertRead(room2);
+                await util.assertStillRead(room2);
                 // as is the thread
                 await util.assertReadThread("Msg1");
             });

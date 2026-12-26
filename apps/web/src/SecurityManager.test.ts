@@ -14,29 +14,19 @@ import { Crypto } from "@peculiar/webcrypto";
 import { type CryptoApi, deriveRecoveryKeyFromPassphrase } from "matrix-js-sdk/src/crypto-api";
 import { SecretStorage } from "matrix-js-sdk/src/matrix";
 import { filterConsole, stubClient } from "test-utils";
-// oxlint-disable-next-line no-restricted-imports
-import type * as ReactImport from "react";
 
-import { accessSecretStorage, crossSigningCallbacks } from "./SecurityManager";
+import {
+    accessSecretStorage,
+    crossSigningCallbacks,
+    isSecretStorageBeingAccessed,
+    withSecretStorageKeyCache,
+} from "./SecurityManager";
+import { DeviceListener } from "./device-listener";
 import Modal from "./Modal.tsx";
 import {
     default as AccessSecretStorageDialog,
     type KeyParams,
 } from "./components/views/dialogs/security/AccessSecretStorageDialog.tsx";
-
-vi.mock("react", async () => {
-    const React = await vi.importActual<typeof ReactImport>("react");
-    return {
-        ...React,
-        lazy: (loader: any) => loader,
-    };
-});
-
-vi.mock("./async-components/views/dialogs/security/CreateSecretStorageDialog", () => ({
-    __test: true,
-    __esModule: true,
-    default: () => vi.fn(),
-}));
 
 afterEach(() => {
     vi.restoreAllMocks();
@@ -91,21 +81,22 @@ describe("SecurityManager", () => {
                 }).rejects.toThrow("Secret storage has not been created yet");
             });
         });
+    });
 
-        it("should show CreateSecretStorageDialog if forceReset=true", async () => {
-            const spy = vi.spyOn(Modal, "createDialog").mockReturnValue({
-                finished: Promise.resolve([true]),
-                close: () => {},
+    describe("withSecretStorageKeyCache", () => {
+        it("rechecks the DeviceListener once secret storage access ends", async () => {
+            // DeviceListener suppresses toast updates while secret storage is
+            // being accessed, so a recheck must run after the cache bracket
+            // closes to let the final state reach the toast.
+            const recheck = vi.spyOn(DeviceListener.sharedInstance(), "recheck").mockImplementation(() => {
+                expect(isSecretStorageBeingAccessed()).toBe(false);
             });
-            stubClient();
 
-            const func = vi.fn();
-            await accessSecretStorage(func, { forceReset: true });
+            await withSecretStorageKeyCache(async () => {
+                expect(recheck).not.toHaveBeenCalled();
+            });
 
-            expect(spy).toHaveBeenCalledTimes(1);
-            await expect((spy.mock.lastCall![0] as () => Promise<unknown>)()).resolves.toEqual(
-                expect.objectContaining({ __test: true }),
-            );
+            expect(recheck).toHaveBeenCalled();
         });
     });
 

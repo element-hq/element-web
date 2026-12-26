@@ -12,7 +12,7 @@ import { vi, describe, it, expect, beforeEach, type Mocked } from "vitest";
 import { type MatrixClient, Device } from "matrix-js-sdk/src/matrix";
 import { type SecretStorageKeyDescriptionAesV1, type ServerSideSecretStorage } from "matrix-js-sdk/src/secret-storage";
 import { type CryptoApi, DeviceVerificationStatus } from "matrix-js-sdk/src/crypto-api";
-import { emitPromise, stubClient } from "test-utils";
+import { emitPromise, stubClient, tearDownAfterTest } from "test-utils";
 
 import { accessSecretStorage } from "../SecurityManager";
 import { SetupEncryptionStore } from "./SetupEncryptionStore";
@@ -42,16 +42,18 @@ describe("SetupEncryptionStore", () => {
         client.getCrypto.mockReturnValue(mockCrypto);
 
         mockSecretStorage = {
+            getKey: vi.fn().mockResolvedValue(null),
             isStored: vi.fn(),
         } as unknown as Mocked<ServerSideSecretStorage>;
         Object.defineProperty(client, "secretStorage", { value: mockSecretStorage });
 
-        setupEncryptionStore = new SetupEncryptionStore();
+        setupEncryptionStore = tearDownAfterTest(new SetupEncryptionStore());
     });
 
     describe("start", () => {
         it("should fetch cross-signing and device info", async () => {
             const fakeKey = {} as SecretStorageKeyDescriptionAesV1;
+            mockSecretStorage.getKey.mockResolvedValue(["sskeyid", fakeKey]);
             mockSecretStorage.isStored.mockResolvedValue({ sskeyid: fakeKey });
 
             const fakeDevice = new Device({ deviceId: "deviceId", userId: "", algorithms: [], keys: new Map() });
@@ -67,6 +69,46 @@ describe("SetupEncryptionStore", () => {
 
             expect(setupEncryptionStore.keyId).toEqual("sskeyid");
             expect(setupEncryptionStore.keyInfo).toBe(fakeKey);
+        });
+
+        it("should not accept secret storage if there is no default key", async () => {
+            // This is the same setup as the test above, except that
+            // mockSecretStorage.getKey returns null, which means that we have
+            // no default key.  In this case, it should treat Secret Storage as
+            // not being available.
+            const fakeKey = {} as SecretStorageKeyDescriptionAesV1;
+            mockSecretStorage.isStored.mockResolvedValue({ sskeyid: fakeKey });
+
+            const fakeDevice = new Device({ deviceId: "deviceId", userId: "", algorithms: [], keys: new Map() });
+            mockCrypto.getUserDeviceInfo.mockResolvedValue(
+                new Map([[client.getSafeUserId(), new Map([[fakeDevice.deviceId, fakeDevice]])]]),
+            );
+
+            setupEncryptionStore.start();
+            await emitPromise(setupEncryptionStore, "update");
+
+            expect(setupEncryptionStore.keyId).toBeNull();
+            expect(setupEncryptionStore.keyInfo).toBeNull();
+        });
+
+        it("should not accept secret storage if the MSK doesn't use it", async () => {
+            // If a default secret storage key is present, but the it isn't used
+            // for the MSK, then we don't accept it, since we won't be able to
+            // confirm our identity with it.
+            const fakeKey = {} as SecretStorageKeyDescriptionAesV1;
+            mockSecretStorage.getKey.mockResolvedValue(["sskeyid", fakeKey]);
+            mockSecretStorage.isStored.mockResolvedValue({ othersskeyid: fakeKey });
+
+            const fakeDevice = new Device({ deviceId: "deviceId", userId: "", algorithms: [], keys: new Map() });
+            mockCrypto.getUserDeviceInfo.mockResolvedValue(
+                new Map([[client.getSafeUserId(), new Map([[fakeDevice.deviceId, fakeDevice]])]]),
+            );
+
+            setupEncryptionStore.start();
+            await emitPromise(setupEncryptionStore, "update");
+
+            expect(setupEncryptionStore.keyId).toBeNull();
+            expect(setupEncryptionStore.keyInfo).toBeNull();
         });
 
         it("should spot a signed device", async () => {

@@ -179,8 +179,8 @@ describe("EventUtils", () => {
             type: EventType.RoomMessage,
             sender: userId,
             content: {
-                "msgtype": MsgType.Text,
-                "body": "Hello",
+                msgtype: MsgType.Text,
+                body: "Hello",
                 ["m.relates_to"]: {
                     rel_type: RelationType.Replace,
                     event_id: "1",
@@ -192,8 +192,8 @@ describe("EventUtils", () => {
             type: EventType.RoomMessage,
             sender: userId,
             content: {
-                "msgtype": MsgType.Text,
-                "body": "Hello",
+                msgtype: MsgType.Text,
+                body: "Hello",
                 ["m.relates_to"]: {
                     rel_type: RelationType.Reference,
                     event_id: "1",
@@ -238,6 +238,20 @@ describe("EventUtils", () => {
 
             it.each<TestCase>(editableCases)("returns true for %s", (_description, event) => {
                 expect(canEditContent(mockClient, event)).toBe(true);
+            });
+
+            it.each<[EventStatus | null, boolean]>([
+                [null, true],
+                [EventStatus.ENCRYPTING, true],
+                [EventStatus.QUEUED, true],
+                [EventStatus.SENDING, true],
+                [EventStatus.SENT, true],
+                [EventStatus.NOT_SENT, false],
+                [EventStatus.CANCELLED, false],
+            ])("for an event with send status %s returns %s", (status, expected) => {
+                const event = new MatrixEvent({ ...niceTextMessage.event });
+                event.status = status;
+                expect(canEditContent(mockClient, event)).toBe(expected);
             });
         });
         describe("canEditOwnContent()", () => {

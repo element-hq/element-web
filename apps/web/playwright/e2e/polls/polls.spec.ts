@@ -11,11 +11,8 @@ import { Bot } from "../../pages/bot";
 import { SettingLevel } from "../../../src/settings/SettingLevel";
 import { Layout } from "../../../src/settings/enums/Layout";
 import type { Locator, Page } from "@playwright/test";
-import { isDendrite } from "../../plugins/homeserver/dendrite";
 
 test.describe("Polls", () => {
-    test.skip(isDendrite, "due to a Dendrite bug https://github.com/element-hq/dendrite/issues/3492");
-
     type CreatePollOptions = {
         title: string;
         options: string[];
@@ -106,9 +103,6 @@ test.describe("Polls", () => {
         const locator = await app.openMessageComposerOptions();
         await locator.getByRole("menuitem", { name: "Poll" }).click();
 
-        // Disabled because flaky - see https://github.com/vector-im/element-web/issues/24688
-        //cy.get(".mx_CompoundDialog").percySnapshotElement("Polls Composer");
-
         const pollParams = {
             title: "Does the polls feature work?",
             options: ["Yes", "No", "Maybe?"],
@@ -140,6 +134,15 @@ test.describe("Polls", () => {
         await getPollOption(page, pollId, pollParams.options[2]).click();
         // both me and bot have voted Maybe
         await expectPollOptionVoteCount(page, pollId, pollParams.options[2], 2);
+
+        await expect(getPollTile(page, pollId)).toMatchScreenshot("Polls_Timeline_tile_voted.png", {
+            css: `
+                .mx_MessageTimestamp,
+                .mx_ReadReceiptGroup {
+                    visibility: hidden;
+                }
+            `,
+        });
 
         // change my vote to 'Yes'
         await getPollOption(page, pollId, pollParams.options[0]).click();

@@ -7,13 +7,10 @@ Please see LICENSE files in the repository root for full details.
 */
 
 import React from "react";
-import { UnstableValue } from "matrix-js-sdk/src/NamespacedValue";
 import classNames from "classnames";
 
 import { _t } from "../../../languageHandler";
 import { formatDuration } from "../../../DateUtils";
-
-export const BUSY_PRESENCE_NAME = new UnstableValue("busy", "org.matrix.msc3026.busy");
 
 interface IProps {
     // number of milliseconds ago this user was last active.
@@ -35,11 +32,6 @@ export default class PresenceLabel extends React.Component<IProps> {
     };
 
     private getPrettyPresence(presence?: string, activeAgo?: number, currentlyActive?: boolean): string {
-        // for busy presence, we ignore the 'currentlyActive' flag: they're busy whether
-        // they're active or not. It can be set while the user is active in which case
-        // the 'active ago' ends up being 0.
-        if (presence && BUSY_PRESENCE_NAME.matches(presence)) return _t("presence|busy");
-
         if (presence === "io.element.unreachable") return _t("presence|unreachable");
 
         if (!currentlyActive && activeAgo !== undefined && activeAgo > 0) {

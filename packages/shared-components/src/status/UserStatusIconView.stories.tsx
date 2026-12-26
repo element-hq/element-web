@@ -5,27 +5,26 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
-import { type Meta, type StoryObj } from "@storybook/react-vite";
+import preview from "../../.storybook/preview";
 
 import { UserStatusIconView, type UserStatusIconViewModel } from "./UserStatusIconView";
 import { MockViewModel } from "../core/viewmodel/MockViewModel";
 
-const meta = {
+const meta = preview.meta({
     title: "Status/UserStatusIconView",
     component: UserStatusIconView,
     tags: ["autodocs"],
     args: {
-        vm: new MockViewModel({ status: { emoji: "🐎", text: "on a horse" } }) as UserStatusIconViewModel,
+        vm: new MockViewModel({
+            status: { emoji: "🐎", text: "on a horse" },
+        }) as UserStatusIconViewModel,
     },
-} satisfies Meta<typeof UserStatusIconView>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const NoStatus: Story = {
+export const NoStatus = meta.story({
     args: {
         vm: new MockViewModel({ status: undefined }) as UserStatusIconViewModel,
     },
-};
+});

@@ -1,0 +1,15 @@
+diff --git a/index.js b/index.js
+index 039a9a8478341ef1fdcbfec83774ee38e875efc5..9e70e3a6fc547a4247fd91e04e9d816c17614114 100644
+--- a/index.js
++++ b/index.js
+@@ -1,8 +1,8 @@
+ 'use strict';
+ 
+ var extend  = require('extend');
+-var isArray = require('util').isArray;
+-var isDate  = require('util').isDate;
++var isArray = Array.isArray;
++var isDate  = function(object) { return Object.prototype.toString.call(object) === '[object Date]'; };
+ var sprintf = require("sprintf-js").sprintf;
+ var events  = require('events');
+ var except  = require('except');

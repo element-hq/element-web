@@ -8,7 +8,7 @@ Please see LICENSE files in the repository root for full details.
 
 // @vitest-environment happy-dom
 
-import { vi, describe, it, expect, beforeEach, afterEach, type Mocked } from "vitest";
+import { vi, describe, it, expect, beforeAll, beforeEach, afterEach, type Mocked } from "vitest";
 import React, { type ComponentProps, createRef, type RefObject } from "react";
 import { cleanup, fireEvent, render, type RenderResult, screen, waitFor, within, act } from "test-utils-rtl";
 import {
@@ -62,6 +62,7 @@ import PlatformPeg from "../../PlatformPeg";
 import EventIndexPeg from "../../indexing/EventIndexPeg";
 import MediaDeviceHandler from "../../MediaDeviceHandler";
 import * as Lifecycle from "../../Lifecycle";
+import { LegacyCryptoStoreError } from "../../utils/LegacyCryptoStoreError.ts";
 import { SSO_HOMESERVER_URL_KEY, SSO_ID_SERVER_URL_KEY } from "../../BasePlatform";
 import SettingsStore from "../../settings/SettingsStore";
 import { SettingLevel } from "../../settings/SettingLevel";
@@ -69,7 +70,7 @@ import { MatrixClientPeg } from "../../MatrixClientPeg";
 import DMRoomMap from "../../utils/DMRoomMap";
 import { ReleaseAnnouncementStore } from "../../stores/ReleaseAnnouncementStore";
 import { DRAFT_LAST_CLEANUP_KEY } from "../../DraftCleaner";
-import { UIFeature } from "../../settings/UIFeature";
+import { UIComponent, UIFeature } from "../../settings/UIFeature";
 import AutoDiscoveryUtils from "../../utils/AutoDiscoveryUtils";
 import { type ValidatedServerConfig } from "../../utils/ValidatedServerConfig";
 import Modal from "../../Modal.tsx";
@@ -80,17 +81,19 @@ import UserSettingsDialog from "../../components/views/dialogs/UserSettingsDialo
 import { SDKContextClass } from "../../contexts/SDKContextClass";
 import { type QrLoginCredentials } from "../../components/views/auth/LoginWithQR.tsx";
 import { storeAuthContext } from "../../utils/oauth/persistOAuthSettings.ts";
+import { shouldShowComponent } from "../../customisations/helpers/UIComponents";
+import CreateRoomDialog from "../views/dialogs/CreateRoomDialog.tsx";
+
+vi.mock("../../customisations/helpers/UIComponents", async (importOriginal) => {
+    const original = await importOriginal<typeof import("../../customisations/helpers/UIComponents")>();
+    return { shouldShowComponent: vi.fn(original.shouldShowComponent) };
+});
 
 // Stub out ThemeWatcher as the necessary bits for themes are done in element-web's index.html and thus are lacking here,
 // plus JSDOM's implementation of CSSStyleDeclaration has a bunch of differences to real browsers which cause issues.
 vi.mock("../../settings/watchers/ThemeWatcher");
 vi.mock("../../theme");
 
-vi.mock("../../async-components/views/dialogs/security/NewRecoveryMethodDialog", () => ({
-    __test: true,
-    __esModule: true,
-    default: () => <span>mocked dialog</span>,
-}));
 vi.mock("../../async-components/views/dialogs/security/RecoveryMethodRemovedDialog", () => ({
     __test: true,
     __esModule: true,
@@ -139,17 +142,6 @@ describe("<MatrixChat />", () => {
         ...mockClientMethodsServer(),
         getVersions: vi.fn().mockResolvedValue({ versions: SERVER_SUPPORTED_MATRIX_VERSIONS }),
         startClient: async function () {
-            // This `sleep` is a horrible hack, for which I am sorry.
-            //
-            // MatrixChat uses its `view` state as the tracker for the current state of its state machine. However,
-            // React state does not update immediately, with the result that if the client starts too quickly after the
-            // "OnLoggedIn" action, the state machine will be confused and the view will not be correctly updated.
-            //
-            // In practice it takes a little time for the client to start up (it has to read a load of stuff from
-            // indexedDB, so in some ways this is just a more realistic simulation of the real world 😇
-            await sleep(1);
-
-            // @ts-ignore
             this.getSyncState.mockReturnValue(SyncState.Prepared);
             // @ts-ignore
             this.emit(ClientEvent.Sync, SyncState.Prepared, null);
@@ -162,7 +154,7 @@ describe("<MatrixChat />", () => {
         getSyncStateData: vi.fn().mockReturnValue(null),
         getThirdpartyProtocols: vi.fn().mockResolvedValue({}),
         getClientWellKnown: vi.fn().mockReturnValue({}),
-        _unstable_getRTCTransports: vi.fn().mockResolvedValue([]),
+        getRTCTransports: vi.fn().mockResolvedValue([]),
         cachedRtcTransports: {
             wait: vi.fn().mockResolvedValue([]),
             get: vi.fn().mockReturnValue([]),
@@ -212,6 +204,7 @@ describe("<MatrixChat />", () => {
             getKeyBackupInfo: vi.fn().mockResolvedValue(null),
         }),
         secretStorage: {
+            getKey: vi.fn().mockResolvedValue(null),
             isStored: vi.fn().mockReturnValue(null),
         },
         matrixRTC: createStubMatrixRTC(),
@@ -355,6 +348,19 @@ describe("<MatrixChat />", () => {
         expect(container).toMatchSnapshot();
     });
 
+    it("should show the 'This device cannot be used' screen if the device was never migrated off legacy crypto", async () => {
+        // Starting the client is what runs crypto init; make it fail the way MatrixClientPeg does
+        // for a device which still holds an un-migrated legacy crypto store.
+        vi.spyOn(Lifecycle, "loadSession").mockRejectedValue(new LegacyCryptoStoreError());
+        vi.spyOn(logger, "error").mockImplementation(() => {});
+
+        getComponent();
+
+        await waitFor(() => {
+            expect(screen.getByRole("heading", { name: "This device cannot be used" })).toBeInTheDocument();
+        });
+    });
+
     it("should fire to focus the message composer", async () => {
         getComponent();
         defaultDispatcher.dispatch({ action: Action.ViewRoom, room_id: "!room:server.org", focusNext: "composer" });
@@ -396,6 +402,11 @@ describe("<MatrixChat />", () => {
     });
 
     describe("qr login", () => {
+        beforeAll(async () => {
+            // Preload to avoid the first lazy-load hitting a test timeout
+            await import("../../async-components/views/dialogs/QrLoginDialog");
+        });
+
         beforeEach(() => {
             const authConfig = makeDelegatedAuthMetadata();
             defaultProps.config.validated_server_config!.delegatedAuthentication = authConfig;
@@ -657,7 +668,7 @@ describe("<MatrixChat />", () => {
                 );
 
                 await expectOAuthError(
-                    "We asked the browser to remember which homeserver you use to let you sign in, but unfortunately your browser has forgotten it. Go to the sign in page and try again.",
+                    "We asked the browser to remember which account provider you use to let you sign in, but unfortunately your browser has forgotten it. Go to the sign in page and try again.",
                 );
             });
 
@@ -804,6 +815,80 @@ describe("<MatrixChat />", () => {
             await expect(screen.findByLabelText("User menu")).resolves.toBeVisible();
 
             await expect(screen.findByRole("heading", { level: 1, name: "Welcome Ernie" })).resolves.toBeVisible();
+            expect(screen.getByText("Send a Direct Message")).toBeVisible();
+        });
+
+        describe("when the client starts before React applies the splash screen", () => {
+            const connectionError = new MatrixJs.ConnectionError("fetch failed");
+
+            /**
+             * Render MatrixChat, and hold back React's state updates until MatrixChat has handled
+             * {@link Action.ClientStarted}: React applies the updates made in an `act` scope only when it ends.
+             */
+            async function renderAndStartClientBeforeReactUpdates(): Promise<void> {
+                const clientStarted = Promise.withResolvers<void>();
+                const dispatcherRef = defaultDispatcher.register((payload) => {
+                    if (payload.action === Action.ClientStarted) clientStarted.resolve();
+                });
+                try {
+                    getComponent();
+                    await act(async () => {
+                        await clientStarted.promise;
+                        await sleep(0);
+                    });
+                } finally {
+                    defaultDispatcher.unregister(dispatcherRef);
+                }
+            }
+
+            it("should show the home page once the server can be reached", async () => {
+                mockClient.startClient = vi.fn(async () => {
+                    mockClient.getSyncState.mockReturnValue(SyncState.Error);
+                    mockClient.emit(ClientEvent.Sync, SyncState.Error, null, { error: connectionError });
+                });
+
+                await renderAndStartClientBeforeReactUpdates();
+                // The client keeps retrying while the server can't be reached
+                await act(() => {
+                    mockClient.emit(ClientEvent.Sync, SyncState.Error, SyncState.Error, { error: connectionError });
+                });
+                await expect(screen.findByText("Unable to connect. Retrying…")).resolves.toBeVisible();
+
+                mockClient.getSyncState.mockReturnValue(SyncState.Prepared);
+                await act(() => {
+                    mockClient.emit(ClientEvent.Sync, SyncState.Prepared, SyncState.Error);
+                });
+
+                await expect(screen.findByRole("heading", { level: 1, name: "Welcome Ernie" })).resolves.toBeVisible();
+                expect(screen.queryByText("Unable to connect. Retrying…")).not.toBeInTheDocument();
+            });
+
+            it("should show the home page from the cached sync while the server can't be reached", async () => {
+                mockClient.startClient = vi.fn(async () => {
+                    mockClient.emit(ClientEvent.Sync, SyncState.Prepared, null, { fromCache: true });
+                    mockClient.getSyncState.mockReturnValue(SyncState.Error);
+                    mockClient.emit(ClientEvent.Sync, SyncState.Error, SyncState.Prepared, { error: connectionError });
+                });
+
+                await renderAndStartClientBeforeReactUpdates();
+
+                await expect(screen.findByRole("heading", { level: 1, name: "Welcome Ernie" })).resolves.toBeVisible();
+            });
+        });
+
+        it("should not allow starting a chat when DM creation is hidden", async () => {
+            vi.mocked(shouldShowComponent).mockImplementation((component) => component !== UIComponent.CreateDM);
+            getComponent();
+
+            await expect(screen.findByRole("heading", { level: 1, name: "Welcome Ernie" })).resolves.toBeVisible();
+            expect(screen.queryByText("Send a Direct Message")).not.toBeInTheDocument();
+
+            // The action is ignored too, it can be fired from the #/dm URL
+            const createDialogSpy = vi.spyOn(Modal, "createDialog");
+            defaultDispatcher.dispatch({ action: Action.CreateChat }, true);
+            expect(createDialogSpy).not.toHaveBeenCalled();
+
+            vi.mocked(shouldShowComponent).mockReset();
         });
 
         describe("clean up drafts", () => {
@@ -916,6 +1001,53 @@ describe("<MatrixChat />", () => {
                                 room: room,
                             });
                         });
+                    });
+                });
+
+                describe("create_room", () => {
+                    beforeEach(async () => {
+                        await clearAllModals();
+                        await getComponentAndWaitForReady();
+                    });
+
+                    const mockCreateRoomDialog = () =>
+                        vi
+                            .spyOn(Modal, "createDialog")
+                            .mockReturnValue({ finished: Promise.resolve([false, undefined]) } as any);
+
+                    it("should pass the parent space to the create room dialog", async () => {
+                        const createDialog = mockCreateRoomDialog();
+
+                        defaultDispatcher.dispatch({
+                            action: Action.CreateRoom,
+                            public: true,
+                            defaultName: "Test room",
+                            parent_space: spaceRoom,
+                        });
+
+                        await waitFor(() =>
+                            expect(createDialog).toHaveBeenCalledWith(CreateRoomDialog, {
+                                type: undefined,
+                                defaultPublic: true,
+                                defaultName: "Test room",
+                                parentSpace: spaceRoom,
+                            }),
+                        );
+                    });
+
+                    it("should open the create room dialog without a parent space", async () => {
+                        const createDialog = mockCreateRoomDialog();
+
+                        defaultDispatcher.dispatch({ action: Action.CreateRoom });
+
+                        await waitFor(() =>
+                            expect(createDialog).toHaveBeenCalledWith(CreateRoomDialog, {
+                                type: undefined,
+                                defaultPublic: false,
+                                defaultName: undefined,
+                                parentSpace: undefined,
+                            }),
+                        );
                     });
                 });
 
@@ -1322,7 +1454,7 @@ describe("<MatrixChat />", () => {
 
                 // And this device is being force-verified (because it logged in after
                 // enforcement was turned on).
-                localStorage.setItem("must_verify_device", "true");
+                localStorage.setItem("force_verification_on_at_login", "true");
 
                 // lostKeys returns false, meaning there are other devices to verify against
                 const realStore = SetupEncryptionStore.sharedInstance();
@@ -1333,7 +1465,7 @@ describe("<MatrixChat />", () => {
                 vi.restoreAllMocks();
                 // Reset things back to how they were before we started
                 defaultProps.config.force_verification = false;
-                localStorage.removeItem("must_verify_device");
+                localStorage.removeItem("force_verification_on_at_login");
             });
 
             it("should show the Complete Security screen if unskippable verification is enabled", async () => {
@@ -1588,6 +1720,8 @@ describe("<MatrixChat />", () => {
                             },
                         });
 
+                        defaultProps.config.force_verification = false;
+
                         vi.spyOn(loginClient.getCrypto()!, "isEncryptionEnabledInRoom").mockImplementation(
                             async (roomId: string) => {
                                 return roomId === encryptedRoom.roomId;
@@ -1684,7 +1818,7 @@ describe("<MatrixChat />", () => {
             // warning dialog
             expect(
                 within(dialog).getByText(
-                    "We asked the browser to remember which homeserver you use to let you sign in, " +
+                    "We asked the browser to remember which account provider you use to let you sign in, " +
                         "but unfortunately your browser has forgotten it. Go to the sign in page and try again.",
                 ),
             ).toBeInTheDocument();
@@ -1719,11 +1853,7 @@ describe("<MatrixChat />", () => {
                 const dialog = await screen.findByRole("dialog");
 
                 // warning dialog
-                expect(
-                    within(dialog).getByText(
-                        "There was a problem communicating with the homeserver, please try again later.",
-                    ),
-                ).toBeInTheDocument();
+                expect(within(dialog).getByText("Something went wrong. Please try again later.")).toBeInTheDocument();
             });
 
             it("should not clear storage", async () => {
@@ -1920,9 +2050,9 @@ describe("<MatrixChat />", () => {
                 mockPlatformPeg();
             });
 
-            function simulateSessionLockClaim() {
+            async function simulateSessionLockClaim() {
                 localStorage.setItem("react_sdk_session_lock_claimant", "testtest");
-                act(() =>
+                await act(() =>
                     window.dispatchEvent(new StorageEvent("storage", { key: "react_sdk_session_lock_claimant" })),
                 );
             }
@@ -1937,7 +2067,7 @@ describe("<MatrixChat />", () => {
                 await rendered.findByText("Welcome Ernie");
 
                 // we're now at the welcome page. Another session wants the lock...
-                simulateSessionLockClaim();
+                await simulateSessionLockClaim();
                 await flushPromises();
                 expect(rendered.container).toMatchSnapshot();
             });
@@ -1955,7 +2085,7 @@ describe("<MatrixChat />", () => {
                 expect(rendered.getByTestId("spinner")).toBeInTheDocument();
 
                 // now a third session starts
-                simulateSessionLockClaim();
+                await simulateSessionLockClaim();
                 await flushPromises();
                 expect(rendered.container).toMatchSnapshot();
             });
@@ -1965,7 +2095,7 @@ describe("<MatrixChat />", () => {
                 expect(rendered.getByTestId("spinner")).toBeInTheDocument();
 
                 // now a third session starts
-                simulateSessionLockClaim();
+                await simulateSessionLockClaim();
                 await flushPromises();
                 expect(rendered.container).toMatchSnapshot();
             });
@@ -1991,7 +2121,7 @@ describe("<MatrixChat />", () => {
                 await initCryptoCalled;
                 console.log("initCrypto called");
 
-                simulateSessionLockClaim();
+                await simulateSessionLockClaim();
                 await flushPromises();
 
                 // now we should see the error page
@@ -2043,7 +2173,7 @@ describe("<MatrixChat />", () => {
     });
 
     describe("when key backup failed", () => {
-        it("should show the new recovery method dialog", async () => {
+        it("should not show a dialog when a new backup is in place", async () => {
             const spy = vi.spyOn(Modal, "createDialog");
             vi.spyOn(mockClient.getCrypto()!, "getActiveSessionBackupVersion").mockResolvedValue("version");
 
@@ -2053,13 +2183,9 @@ describe("<MatrixChat />", () => {
             });
             await flushPromises();
             mockClient.emit(CryptoEvent.KeyBackupFailed, "error code");
-            await waitFor(() =>
-                expect(spy).toHaveBeenCalledWith(
-                    expect.objectContaining({
-                        _payload: expect.objectContaining({ _result: expect.objectContaining({ __test: true }) }),
-                    }),
-                ),
-            );
+            await flushPromises();
+
+            expect(spy).not.toHaveBeenCalled();
         });
 
         it("should show the recovery method removed dialog", async () => {

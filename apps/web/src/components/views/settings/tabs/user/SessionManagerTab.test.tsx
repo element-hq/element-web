@@ -59,6 +59,10 @@ import { getClientInformationEventType } from "../../../../../utils/device/clien
 import { SDKContext } from "../../../../../contexts/SDKContext";
 import MatrixClientContext from "../../../../../contexts/MatrixClientContext";
 
+vi.mock("../../../auth/LoginWithQR", () => ({
+    default: () => <div data-testid="login-with-qr" />,
+}));
+
 mockPlatformPeg();
 
 // to restore later
@@ -789,7 +793,14 @@ describe("<SessionManagerTab />", () => {
             fireEvent.click(signOutButton);
 
             // logout dialog opened
-            expect(modalSpy).toHaveBeenCalledWith(LogoutDialog, {}, undefined, false, true);
+            expect(modalSpy).toHaveBeenCalledWith(LogoutDialog, {}, undefined, false, true, {
+                onBeforeClose: expect.any(Function),
+            });
+
+            // the dialog must not close on background click, only via its own buttons
+            const { onBeforeClose } = modalSpy.mock.lastCall![5]!;
+            await expect(onBeforeClose!("backgroundClick")).resolves.toBe(false);
+            await expect(onBeforeClose!()).resolves.toBe(true);
         });
 
         it("Signs out of current device from kebab menu", async () => {
@@ -807,7 +818,9 @@ describe("<SessionManagerTab />", () => {
             fireEvent.click(getByLabelText("Remove this device"));
 
             // logout dialog opened
-            expect(modalSpy).toHaveBeenCalledWith(LogoutDialog, {}, undefined, false, true);
+            expect(modalSpy).toHaveBeenCalledWith(LogoutDialog, {}, undefined, false, true, {
+                onBeforeClose: expect.any(Function),
+            });
         });
 
         it("does not render sign out other devices option when only one device", async () => {
@@ -835,7 +848,7 @@ describe("<SessionManagerTab />", () => {
             });
 
             fireEvent.click(getByTestId("current-session-menu"));
-            fireEvent.click(getByLabelText("Remove all other sessions (2)"));
+            fireEvent.click(getByLabelText("Remove all other devices (2)"));
             await confirmSignout(getByTestId);
 
             // other devices deleted, excluding current device
@@ -854,7 +867,6 @@ describe("<SessionManagerTab />", () => {
             });
             // @ts-ignore setup mock
             mockClient.store = {
-                // @ts-ignore setup mock
                 accountData: new Map([[mobileDeviceClientInfo.getType(), mobileDeviceClientInfo]]),
             };
 
@@ -876,7 +888,7 @@ describe("<SessionManagerTab />", () => {
             expect(mockClient.deleteAccountData).not.toHaveBeenCalled();
 
             fireEvent.click(getByTestId("current-session-menu"));
-            fireEvent.click(getByLabelText("Remove all other sessions (2)"));
+            fireEvent.click(getByLabelText("Remove all other devices (2)"));
             await confirmSignout(getByTestId);
 
             // only called once for signed out device with account data event
@@ -1157,7 +1169,7 @@ describe("<SessionManagerTab />", () => {
                 });
 
                 fireEvent.click(getByTestId("other-sessions-menu"));
-                fireEvent.click(getByLabelText("Remove 2 sessions"));
+                fireEvent.click(getByLabelText("Remove 2 devices"));
                 await confirmSignout(getByTestId);
 
                 // other devices deleted, excluding current device
@@ -1197,7 +1209,9 @@ describe("<SessionManagerTab />", () => {
                 fireEvent.click(signOutButton);
 
                 // logout dialog opened
-                expect(modalSpy).toHaveBeenCalledWith(LogoutDialog, {}, undefined, false, true);
+                expect(modalSpy).toHaveBeenCalledWith(LogoutDialog, {}, undefined, false, true, {
+                    onBeforeClose: expect.any(Function),
+                });
             });
 
             it("does not allow signing out of all other devices from current session context menu", async () => {
@@ -1401,7 +1415,7 @@ describe("<SessionManagerTab />", () => {
             toggleDeviceSelection(getByTestId, alicesOlderMobileDevice.device_id);
 
             // header displayed correctly
-            expect(getByText("2 sessions selected")).toBeTruthy();
+            expect(getByText("2 devices selected")).toBeTruthy();
 
             expect(isDeviceSelected(getByTestId, alicesMobileDevice.device_id)).toBeTruthy();
             expect(isDeviceSelected(getByTestId, alicesOlderMobileDevice.device_id)).toBeTruthy();
@@ -1425,7 +1439,7 @@ describe("<SessionManagerTab />", () => {
             toggleDeviceSelection(getByTestId, alicesOlderMobileDevice.device_id);
 
             // header displayed correctly
-            expect(getByText("2 sessions selected")).toBeTruthy();
+            expect(getByText("2 devices selected")).toBeTruthy();
 
             fireEvent.click(getByTestId("cancel-selection-cta"));
 
@@ -1464,7 +1478,7 @@ describe("<SessionManagerTab />", () => {
                 fireEvent.click(getByTestId("device-select-all-checkbox"));
 
                 // header displayed correctly
-                expect(getByText("2 sessions selected")).toBeTruthy();
+                expect(getByText("2 devices selected")).toBeTruthy();
                 expect(isSelectAllChecked(getByTestId)).toBeTruthy();
 
                 // devices selected
@@ -1484,7 +1498,7 @@ describe("<SessionManagerTab />", () => {
                 fireEvent.click(getByTestId("device-select-all-checkbox"));
 
                 // header displayed correctly
-                expect(getByText("2 sessions selected")).toBeTruthy();
+                expect(getByText("2 devices selected")).toBeTruthy();
                 expect(isSelectAllChecked(getByTestId)).toBeTruthy();
 
                 // devices selected
@@ -1502,7 +1516,7 @@ describe("<SessionManagerTab />", () => {
                 fireEvent.click(getByTestId("device-select-all-checkbox"));
 
                 // header displayed correctly
-                expect(getByText("2 sessions selected")).toBeTruthy();
+                expect(getByText("2 devices selected")).toBeTruthy();
                 expect(isSelectAllChecked(getByTestId)).toBeTruthy();
 
                 // devices selected
@@ -1655,8 +1669,6 @@ describe("<SessionManagerTab />", () => {
             await flushPromises();
 
             fireEvent.click(getByText("Show QR code"));
-            await waitForElementToBeRemoved(() => screen.queryAllByRole("progressbar"));
-
             await expect(findByTestId("login-with-qr")).resolves.toBeTruthy();
         });
     });

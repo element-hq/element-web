@@ -49,6 +49,7 @@ export class RoomNotificationState extends NotificationState implements IDestroy
         this.room.removeListener(RoomEvent.Timeline, this.handleRoomEventUpdate);
         this.room.removeListener(RoomEvent.Redaction, this.handleRoomEventUpdate);
         this.room.removeListener(RoomEvent.AccountData, this.handleRoomAccountDataUpdate);
+        this.room.removeListener(RoomEvent.UnreadNotifications, this.handleNotificationCountUpdate);
         cli.removeListener(MatrixEventEvent.Decrypted, this.onEventDecrypted);
         cli.removeListener(ClientEvent.AccountData, this.handleAccountDataUpdate);
     }
@@ -86,8 +87,7 @@ export class RoomNotificationState extends NotificationState implements IDestroy
         if (this.knocked) return true;
 
         // If the feature_hidebold is enabled, we don't want to show activity notifications
-        const hideBold = SettingsStore.getValue("feature_hidebold");
-        if (!hideBold && this.level === NotificationLevel.Activity) return true;
+        if (!this.hideBold && this.level === NotificationLevel.Activity) return true;
 
         return this.level >= NotificationLevel.Notification;
     }

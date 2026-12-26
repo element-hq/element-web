@@ -10,13 +10,21 @@ Please see LICENSE files in the repository root for full details.
 
 import React from "react";
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import { RoomMember, RelationType, type MatrixClient, M_ASSET, LocationAssetType } from "matrix-js-sdk/src/matrix";
+import {
+    RoomMember,
+    RelationType,
+    type MatrixClient,
+    M_ASSET,
+    LocationAssetType,
+    Room,
+} from "matrix-js-sdk/src/matrix";
 import { logger } from "matrix-js-sdk/src/logger";
 import { act, fireEvent, render, type RenderResult } from "test-utils-rtl";
-import * as maplibregl from "maplibre-gl";
 import {
     flushPromisesWithFakeTimers,
     getMockClientWithEventEmitter,
+    getRoomContext,
+    mkMessage,
     mockClientMethodsUser,
     setupAsyncStoreWithClient,
 } from "test-utils";
@@ -32,6 +40,10 @@ import { DEFAULT_DURATION_MS } from "./LiveDurationDropdown";
 import { OwnBeaconStore } from "../../../stores/OwnBeaconStore";
 import { SettingLevel } from "../../../settings/SettingLevel";
 import QuestionDialog from "../dialogs/QuestionDialog";
+import * as maplibregl from "../../../utils/location/maplibre";
+import { ScopedRoomContextProvider } from "../../../contexts/ScopedRoomContext.tsx";
+import { TimelineRenderingType } from "../../../contexts/RoomContext";
+import defaultDispatcher from "../../../dispatcher/dispatcher";
 
 vi.mock("maplibre-gl");
 
@@ -118,10 +130,18 @@ describe("<LocationShareMenu />", () => {
         return store;
     };
 
-    const getComponent = (props = {}): RenderResult =>
+    const getComponent = (props = {}, timelineRenderingType = TimelineRenderingType.Room): RenderResult =>
         render(<LocationShareMenu {...defaultProps} {...props} />, {
             wrapper: ({ children }) => (
-                <MatrixClientContext.Provider value={mockClient}>{children}</MatrixClientContext.Provider>
+                <MatrixClientContext.Provider value={mockClient}>
+                    <ScopedRoomContextProvider
+                        {...getRoomContext(new Room(defaultProps.roomId, mockClient, userId), {
+                            timelineRenderingType,
+                        })}
+                    >
+                        {children}
+                    </ScopedRoomContextProvider>
+                </MatrixClientContext.Provider>
             ),
         });
 
@@ -153,7 +173,7 @@ describe("<LocationShareMenu />", () => {
         act(() => onGeolocateCallback(position as maplibregl.GeolocatePositionEvent));
     };
 
-    const setLocationClick = () => {
+    const setLocationClick = async () => {
         // get the callback LocationShareMenu registered for geolocate
         expect(vi.mocked(mockMap.on)).toHaveBeenCalledWith("click", expect.any(Function));
         const [, onMapClickCallback] = vi.mocked(mockMap.on).mock.calls.find(([event]) => event === "click")!;
@@ -162,7 +182,7 @@ describe("<LocationShareMenu />", () => {
             lngLat: { lng: position.coords.longitude, lat: position.coords.latitude },
         } as unknown as maplibregl.MapMouseEvent;
         // set the location
-        act(() => onMapClickCallback(event));
+        await act(async () => onMapClickCallback(event));
     };
 
     const shareTypeLabels: Record<LocationShareType, string> = {
@@ -269,14 +289,14 @@ describe("<LocationShareMenu />", () => {
             expect(getByText("What location type do you want to share?")).toBeInTheDocument();
         });
 
-        it("creates pin drop location share event on submission", () => {
+        it("creates pin drop location share event on submission", async () => {
             const onFinished = vi.fn();
             const { getByText } = getComponent({ onFinished });
 
             // advance to location picker
             setShareType(getByText, LocationShareType.Pin);
 
-            setLocationClick();
+            await setLocationClick();
 
             fireEvent.click(getByText("Share location"));
 
@@ -291,6 +311,35 @@ describe("<LocationShareMenu />", () => {
                     },
                 }),
             );
+        });
+
+        it("sends the location as a reply and clears the reply when the composer is replying", async () => {
+            const dispatchSpy = vi.spyOn(defaultDispatcher, "dispatch");
+            const replyToEvent = mkMessage({
+                event: true,
+                room: defaultProps.roomId,
+                user: "@bert:server.org",
+                msg: "Where are you?",
+            });
+            const { getByText } = getComponent({ replyToEvent }, TimelineRenderingType.Thread);
+
+            setShareType(getByText, LocationShareType.Pin);
+            await setLocationClick();
+            fireEvent.click(getByText("Share location"));
+            await flushPromisesWithFakeTimers();
+
+            const [, , messageBody] = mockClient.sendMessage.mock.calls[0];
+            expect(messageBody).toEqual(
+                expect.objectContaining({
+                    "m.relates_to": { "m.in_reply_to": { event_id: replyToEvent.getId() } },
+                    "m.mentions": { user_ids: ["@bert:server.org"] },
+                }),
+            );
+            expect(dispatchSpy).toHaveBeenCalledWith({
+                action: "reply_to_event",
+                event: null,
+                context: TimelineRenderingType.Thread,
+            });
         });
     });
 

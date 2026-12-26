@@ -5,9 +5,8 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
-import type { StorybookConfig } from "@storybook/react-vite";
+import { defineMain } from "@storybook/react-vite/node";
 import fs from "node:fs";
-import { nodePolyfills } from "vite-plugin-node-polyfills";
 import { mergeConfig, normalizePath, type Plugin } from "vite";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -56,16 +55,16 @@ function layerSharedComponentCssModules(): Plugin {
     };
 }
 
-const config: StorybookConfig = {
+export default defineMain({
     stories: ["../src/**/*.stories.@(js|jsx|mjs|ts|tsx)"],
     addons: [
-        "@storybook/addon-docs",
-        "@storybook/addon-designs",
-        "@storybook/addon-a11y",
-        "@storybook/addon-vitest",
+        getAbsolutePath("@storybook/addon-docs"),
+        getAbsolutePath("@storybook/addon-designs"),
+        getAbsolutePath("@storybook/addon-a11y"),
+        getAbsolutePath("@storybook/addon-vitest"),
         getAbsolutePath("storybook-addon-vis"),
     ],
-    framework: "@storybook/react-vite",
+    framework: getAbsolutePath("@storybook/react-vite"),
     core: {
         disableTelemetry: true,
     },
@@ -82,8 +81,6 @@ const config: StorybookConfig = {
         return mergeConfig(config, {
             plugins: [
                 layerSharedComponentCssModules(),
-                // Needed for counterpart to work
-                nodePolyfills({ include: ["util"], globals: { global: false } }),
                 {
                     name: "language-middleware",
                     configureServer(server) {
@@ -109,6 +106,9 @@ const config: StorybookConfig = {
                     },
                 },
             ],
+            // @matrix-org/emojibase-bindings reads process.env.MAX_EMOJI_VERSION when it loads,
+            // and there is no `process` in the browser. Leave it unset, as it is for the web app.
+            define: { "process.env.MAX_EMOJI_VERSION": "undefined" },
             server: {
                 allowedHosts: ["localhost", ".docker.internal"],
             },
@@ -124,5 +124,5 @@ const config: StorybookConfig = {
         ...config,
         STORYBOOK_LANGUAGES: JSON.stringify(Object.keys(languages)),
     }),
-};
-export default config;
+    storySorts: [{ method: "alphabetical" }],
+});

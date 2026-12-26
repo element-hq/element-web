@@ -28,6 +28,7 @@ const MessageButton = ({
 
     return (
         <MenuItem
+            // oxlint-disable-next-line jsx-a11y/no-redundant-roles -- overrides MenuItem's default menuitem role
             role="button"
             onSelect={async (ev) => {
                 ev.preventDefault();
@@ -57,6 +58,7 @@ export const UserInfoBasicOptionsView: React.FC<{
     if (!vm.isMe) {
         readReceiptButton = (
             <MenuItem
+                // oxlint-disable-next-line jsx-a11y/no-redundant-roles -- overrides MenuItem's default menuitem role
                 role="button"
                 onSelect={async (ev) => {
                     ev.preventDefault();
@@ -71,6 +73,7 @@ export const UserInfoBasicOptionsView: React.FC<{
         if (vm.showInsertPillButton) {
             insertPillButton = (
                 <MenuItem
+                    // oxlint-disable-next-line jsx-a11y/no-redundant-roles -- overrides MenuItem's default menuitem role
                     role="button"
                     onSelect={async (ev) => {
                         ev.preventDefault();
@@ -85,6 +88,7 @@ export const UserInfoBasicOptionsView: React.FC<{
         if (vm.showInviteButton && shouldShowComponent(UIComponent.InviteUsers)) {
             inviteUserButton = (
                 <MenuItem
+                    // oxlint-disable-next-line jsx-a11y/no-redundant-roles -- overrides MenuItem's default menuitem role
                     role="button"
                     onSelect={async (ev) => {
                         ev.preventDefault();
@@ -99,6 +103,7 @@ export const UserInfoBasicOptionsView: React.FC<{
 
     const shareUserButton = (
         <MenuItem
+            // oxlint-disable-next-line jsx-a11y/no-redundant-roles -- overrides MenuItem's default menuitem role
             role="button"
             onSelect={async (ev) => {
                 ev.preventDefault();
@@ -110,7 +115,7 @@ export const UserInfoBasicOptionsView: React.FC<{
     );
 
     const directMessageButton =
-        vm.isMe || !shouldShowComponent(UIComponent.CreateRooms) ? null : (
+        vm.isMe || !shouldShowComponent(UIComponent.CreateDM) ? null : (
             <MessageButton member={member} openDMForUser={vm.onOpenDmForUser} />
         );
 

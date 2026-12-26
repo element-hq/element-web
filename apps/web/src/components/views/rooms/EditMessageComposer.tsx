@@ -341,6 +341,19 @@ class EditMessageComposer extends React.Component<IEditMessageComposerProps, ISt
 
                     if (cmd.category === CommandCategories.messages || cmd.category === CommandCategories.effects) {
                         editContent["m.new_content"] = content!;
+                        // Rebuild the fallback content from the command result so the raw command text is not sent
+                        const { msgtype, body, format, formatted_body } = content as RoomMessageTextEventContent;
+                        // editContent is typed as the generic event content, so narrow it to the text content type
+                        const outerContent = editContent as RoomMessageTextEventContent;
+                        outerContent.msgtype = msgtype;
+                        outerContent.body = `* ${body}`;
+                        if (format && formatted_body) {
+                            outerContent.format = format;
+                            outerContent.formatted_body = `* ${formatted_body}`;
+                        } else {
+                            delete outerContent.format;
+                            delete outerContent.formatted_body;
+                        }
                     } else {
                         shouldSend = false;
                     }

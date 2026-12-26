@@ -36,6 +36,7 @@ export const UserInfoBasicView: React.FC<{
     if (vm.showDeactivateButton) {
         synapseDeactivateButton = (
             <MenuItem
+                // oxlint-disable-next-line jsx-a11y/no-redundant-roles -- overrides MenuItem's default menuitem role
                 role="button"
                 onSelect={async (ev) => {
                     ev.preventDefault();

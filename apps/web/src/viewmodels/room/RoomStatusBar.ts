@@ -26,6 +26,7 @@ import Resend from "../../Resend";
 import { Action } from "../../dispatcher/actions";
 import dis from "../../dispatcher/dispatcher";
 import { LocalRoom, LocalRoomState } from "../../models/LocalRoom";
+import { isLocalRoom } from "../../utils/localRoom/isLocalRoom";
 
 interface PropsWithRoom {
     room: Room | LocalRoom;
@@ -111,11 +112,10 @@ export class RoomStatusBarViewModel
         isResending: boolean,
         hasClickedTermsAndConditions: boolean,
     ): RoomStatusBarViewSnapshot => {
-        const isLocalRoomAndIsError = (room as LocalRoom)["isError"];
-        if (isLocalRoomAndIsError !== undefined) {
+        if (isLocalRoom(room)) {
             return {
                 // Local room errors can only be about failed room creation.
-                state: isLocalRoomAndIsError ? RoomStatusBarState.LocalRoomFailed : null,
+                state: room.isError ? RoomStatusBarState.LocalRoomFailed : null,
             };
         }
 

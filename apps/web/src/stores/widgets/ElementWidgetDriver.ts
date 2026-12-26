@@ -27,6 +27,10 @@ import {
     type ISearchUserDirectoryResult,
     type IGetMediaConfigResult,
     type IRtcTransportsResult,
+    type IRtcLivekitGetTokenFromWidgetRequestData,
+    type IRtcLivekitGetTokenFromWidgetResponseData,
+    type IRtcLivekitDelegateDelayedLeaveFromWidgetRequestData,
+    type IRtcLivekitDelegateDelayedLeaveFromWidgetResponseData,
 } from "matrix-widget-api";
 import {
     ClientEvent,
@@ -41,6 +45,7 @@ import {
     type TimelineEvents,
     type Room,
     type MatrixClient,
+    UNSTABLE_ELEMENT_FUNCTIONAL_USERS,
 } from "matrix-js-sdk/src/matrix";
 import { logger } from "matrix-js-sdk/src/logger";
 
@@ -48,7 +53,7 @@ import { iterableDiff, iterableIntersection } from "../../utils/iterables";
 import { MatrixClientPeg } from "../../MatrixClientPeg";
 import Modal from "../../Modal";
 import WidgetOpenIDPermissionsDialog from "../../components/views/dialogs/WidgetOpenIDPermissionsDialog";
-import WidgetCapabilitiesPromptDialog from "../../components/views/dialogs/WidgetCapabilitiesPromptDialog";
+import { WidgetCapabilitiesPromptDialog } from "../../components/views/dialogs/WidgetCapabilitiesPromptDialog";
 import { OIDCState } from "./WidgetPermissionStore";
 import { WidgetType } from "../../widgets/WidgetType";
 import { CHAT_EFFECTS } from "../../effects";
@@ -59,17 +64,8 @@ import { navigateToPermalink } from "../../utils/permalinks/navigator";
 import { SDKContextClass } from "../../contexts/SDKContextClass";
 import { ModuleApi } from "../../modules/Api";
 import { toWidgetDescriptor } from "../../modules/WidgetLifecycleApi";
-import SettingsStore from "../../settings/SettingsStore";
 import { mediaFromMxc } from "../../customisations/Media";
 import SdkConfig from "../../SdkConfig.ts";
-
-function getRememberedCapabilitiesForWidget(widget: Widget): Capability[] {
-    return JSON.parse(localStorage.getItem(`widget_${widget.id}_approved_caps`) || "[]");
-}
-
-function setRememberedCapabilitiesForWidget(widget: Widget, caps: Capability[]): void {
-    localStorage.setItem(`widget_${widget.id}_approved_caps`, JSON.stringify(caps));
-}
 
 const normalizeTurnServer = ({ urls, username, credential }: IClientTurnServer): ITurnServer => ({
     uris: urls,
@@ -87,6 +83,8 @@ const normalizeTurnServer = ({ urls, username, credential }: IClientTurnServer):
 // Replace with matrix-rust-sdk?
 export class ElementWidgetDriver extends WidgetDriver {
     private allowedCapabilities: Set<Capability>;
+    // Whether the widget is one we control, so may always verify the user's identity
+    private autoApproveOpenId = false;
 
     // TODO: Refactor widgetKind into the Widget class
     public constructor(
@@ -118,6 +116,8 @@ export class ElementWidgetDriver extends WidgetDriver {
             this.allowedCapabilities.add(MatrixCapabilities.AlwaysOnScreen);
             this.allowedCapabilities.add(MatrixCapabilities.MSC3846TurnServers);
             this.allowedCapabilities.add(MatrixCapabilities.MSC4515RtcTransports);
+            this.allowedCapabilities.add(MatrixCapabilities.MSC4533RtcLivekitGetToken);
+            this.allowedCapabilities.add(MatrixCapabilities.MSC4533RtcLivekitDelegateDelayedLeave);
             this.allowedCapabilities.add(`org.matrix.msc2762.timeline:${inRoomId}`);
             this.allowedCapabilities.add(MatrixCapabilities.MSC4157SendDelayedEvent);
             this.allowedCapabilities.add(MatrixCapabilities.MSC4157UpdateDelayedEvent);
@@ -139,6 +139,10 @@ export class ElementWidgetDriver extends WidgetDriver {
             );
             this.allowedCapabilities.add(
                 WidgetEventCapability.forStateEvent(EventDirection.Receive, EventType.RoomEncryption).raw,
+            );
+            // So the call can ignore bots when picking who to ring and deciding whether the room is a DM
+            this.allowedCapabilities.add(
+                WidgetEventCapability.forStateEvent(EventDirection.Receive, UNSTABLE_ELEMENT_FUNCTIONAL_USERS.name).raw,
             );
             const clientUserId = MatrixClientPeg.safeGet().getSafeUserId();
             // For the legacy membership type
@@ -200,7 +204,7 @@ export class ElementWidgetDriver extends WidgetDriver {
                 "m.rtc.decline",
                 // MSC4310 The main membership event is sent via a room sticky event.
                 EventType.RTCMembership,
-                "m.rtc.member",
+                EventType.RTCMembershipStable,
             ];
             for (const eventType of [...sendRoomEvents, ...sendRecvRoomEvents])
                 this.allowedCapabilities.add(WidgetEventCapability.forRoomEvent(EventDirection.Send, eventType).raw);
@@ -219,6 +223,7 @@ export class ElementWidgetDriver extends WidgetDriver {
                 EventType.CallSDPStreamMetadataChangedPrefix,
                 EventType.CallReplaces,
                 EventType.CallEncryptionKeysPrefix,
+                EventType.RTCEncryptionKey,
             ];
             for (const eventType of sendRecvToDevice) {
                 this.allowedCapabilities.add(
@@ -229,13 +234,7 @@ export class ElementWidgetDriver extends WidgetDriver {
                 );
             }
 
-            // To always allow OIDC requests for element call, the widgetPermissionStore is used:
-            SDKContextClass.instance.widgetPermissionStore.setOIDCState(
-                forWidget,
-                forWidgetKind,
-                inRoomId,
-                OIDCState.Allowed,
-            );
+            this.autoApproveOpenId = true;
         }
     }
 
@@ -246,7 +245,13 @@ export class ElementWidgetDriver extends WidgetDriver {
         const diff = iterableDiff(requested, this.allowedCapabilities);
         const missing = new Set(diff.removed); // "removed" is "in A (requested) but not in B (allowed)"
         const allowedSoFar = new Set(this.allowedCapabilities);
-        getRememberedCapabilitiesForWidget(this.forWidget).forEach((cap) => {
+        const permissionStore = SDKContextClass.instance.widgetPermissionStore;
+        // The capabilities the user approved themselves, now or earlier. Only these are remembered: what the widget
+        // is given without asking, by Element or by a module, is worked out again each time.
+        const approvedByUser = new Set(
+            permissionStore.getRememberedCapabilities(this.forWidget, this.forWidgetKind, this.inRoomId),
+        );
+        approvedByUser.forEach((cap) => {
             allowedSoFar.add(cap);
             missing.delete(cap);
         });
@@ -270,8 +275,12 @@ export class ElementWidgetDriver extends WidgetDriver {
                 const [result] = await Modal.createDialog(WidgetCapabilitiesPromptDialog, {
                     requestedCapabilities: missing,
                     widgetKind: this.forWidgetKind,
+                    client: MatrixClientPeg.safeGet(),
                 }).finished;
-                result?.approved?.forEach((cap) => allowedSoFar.add(cap));
+                result?.approved?.forEach((cap) => {
+                    allowedSoFar.add(cap);
+                    approvedByUser.add(cap);
+                });
                 rememberApproved = !!result?.remember;
             } catch (e) {
                 logger.error("Non-fatal error getting capabilities: ", e);
@@ -283,7 +292,12 @@ export class ElementWidgetDriver extends WidgetDriver {
         const allAllowed = new Set(iterableIntersection(allowedSoFar, requested));
 
         if (rememberApproved) {
-            setRememberedCapabilitiesForWidget(this.forWidget, Array.from(allAllowed));
+            permissionStore.setRememberedCapabilities(
+                this.forWidget,
+                this.forWidgetKind,
+                this.inRoomId,
+                Array.from(iterableIntersection(approvedByUser, requested)),
+            );
         }
 
         return allAllowed;
@@ -419,14 +433,13 @@ export class ElementWidgetDriver extends WidgetDriver {
         targetRoomId: string | null = null,
     ): Promise<ISendDelayedEventDetails> {
         const { client, roomId } = this.getSendEventTarget(targetRoomId);
-        const delayOpts = { delay };
 
         let r: SendDelayedEventResponse | null;
         if (stateKey !== null) {
             // state event
             r = await client._unstable_sendDelayedStateEvent(
                 roomId,
-                delayOpts,
+                delay,
                 eventType as keyof StateEvents,
                 content satisfies StateEvents[keyof StateEvents],
                 stateKey,
@@ -435,7 +448,7 @@ export class ElementWidgetDriver extends WidgetDriver {
             // message event
             r = await client._unstable_sendDelayedEvent(
                 roomId,
-                delayOpts,
+                delay,
                 null,
                 eventType as keyof TimelineEvents,
                 content as TimelineEvents[keyof TimelineEvents],
@@ -463,7 +476,7 @@ export class ElementWidgetDriver extends WidgetDriver {
         const r = await client._unstable_sendStickyDelayedEvent(
             roomId,
             stickyDurationMs,
-            { delay },
+            delay,
             null,
             eventType as keyof TimelineEvents,
             content as TimelineEvents[keyof TimelineEvents] & { msc4354_sticky_key: string },
@@ -527,7 +540,16 @@ export class ElementWidgetDriver extends WidgetDriver {
                     const content = userContentMap[deviceId];
                     const stringifiedContent = JSON.stringify(content);
                     invertedContentMap[stringifiedContent] = invertedContentMap[stringifiedContent] || [];
-                    invertedContentMap[stringifiedContent].push({ userId, deviceId });
+                    // "*" means every device, which the server expands for plaintext sends
+                    // but we have to for encrypted ones
+                    let deviceIds = [deviceId];
+                    if (deviceId === "*") {
+                        const devices = await crypto.getUserDeviceInfo([userId], true);
+                        deviceIds = [...(devices.get(userId)?.keys() ?? [])];
+                    }
+                    for (const id of deviceIds) {
+                        invertedContentMap[stringifiedContent].push({ userId, deviceId: id });
+                    }
                 }
             }
 
@@ -641,6 +663,13 @@ export class ElementWidgetDriver extends WidgetDriver {
     }
 
     public async askOpenID(observer: SimpleObservable<IOpenIDUpdate>): Promise<void> {
+        if (this.autoApproveOpenId) {
+            return observer.update({
+                state: OpenIDRequestState.Allowed,
+                token: await MatrixClientPeg.safeGet().getOpenIdToken(),
+            });
+        }
+
         // Try the new module API first, then fall back to legacy path
         const approved = await ModuleApi.instance.widgetLifecycle.preapproveIdentity(
             toWidgetDescriptor(this.forWidget, this.inRoomId),
@@ -749,6 +778,31 @@ export class ElementWidgetDriver extends WidgetDriver {
         }
     }
 
+    /**
+     * Obtains a JWT for a LiveKit SFU on the widget's behalf by calling the
+     * homeserver's `/rtc/livekit/get_token` endpoint (MSC4195).
+     * @experimental Part of MSC4533
+     */
+    public async getRtcLivekitToken(
+        data: IRtcLivekitGetTokenFromWidgetRequestData,
+    ): Promise<IRtcLivekitGetTokenFromWidgetResponseData> {
+        // Errors are re-thrown so that MatrixErrors reach the widget as matrix_api_error details
+        return { ...(await MatrixClientPeg.safeGet().getLivekitToken(data)) };
+    }
+
+    /**
+     * Hands a MatrixRTC session's delayed leave event over to the homeserver on
+     * the widget's behalf by calling `/rtc/livekit/delegate_delayed_leave` (MSC4195).
+     * @experimental Part of MSC4533
+     */
+    public async delegateRtcLivekitDelayedLeave(
+        data: IRtcLivekitDelegateDelayedLeaveFromWidgetRequestData,
+    ): Promise<IRtcLivekitDelegateDelayedLeaveFromWidgetResponseData> {
+        // Errors are re-thrown so that the widget can detect homeservers without support (M_UNRECOGNIZED)
+        await MatrixClientPeg.safeGet().delegateDelayedLeave(data);
+        return {};
+    }
+
     public async readEventRelations(
         eventId: string,
         roomId?: string,
@@ -832,7 +886,7 @@ export class ElementWidgetDriver extends WidgetDriver {
      */
     public getKnownRooms(): string[] {
         return MatrixClientPeg.safeGet()
-            .getVisibleRooms(SettingsStore.getValue("feature_dynamic_room_predecessors"))
+            .getVisibleRooms()
             .map((r) => r.roomId);
     }
 

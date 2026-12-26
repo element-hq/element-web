@@ -88,6 +88,8 @@ export default class EventTilePreview extends React.Component<IProps, IState> {
         const event = new MatrixEvent(rawEvent);
 
         // Fake it more
+        // Only the parts of the sender which the preview renders
+        // oxlint-disable-next-line typescript/no-unsafe-class-instance-assignment
         event.sender = {
             name: this.props.displayName || this.props.userId,
             rawDisplayName: this.props.displayName,

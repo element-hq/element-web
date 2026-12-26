@@ -27,6 +27,7 @@ import PlatformPeg from "./PlatformPeg";
 import SdkConfig from "./SdkConfig";
 import { setDeviceIsolationMode } from "./settings/controllers/DeviceIsolationModeController.ts";
 import { initialiseDehydrationIfEnabled } from "./utils/device/dehydration";
+import { LegacyCryptoStoreError } from "./utils/LegacyCryptoStoreError.ts";
 
 export interface MatrixClientPegAssignOpts {
     /**
@@ -279,10 +280,6 @@ class MatrixClientPegClass implements IMatrixClientPeg {
             opts.unstableMSC4429SyncUserProfileFields = ["org.matrix.msc4426.status", "org.matrix.msc4426.call"];
         }
 
-        if (SettingsStore.getValue("feature_sliding_sync")) {
-            throw new UserFriendlyError("sliding_sync_legacy_no_longer_supported");
-        }
-
         // If the user has enabled the labs feature for sliding sync, set it up
         // otherwise check if the feature is supported
         if (SettingsStore.getValue("feature_simplified_sliding_sync")) {
@@ -309,6 +306,12 @@ class MatrixClientPegClass implements IMatrixClientPeg {
 
         if (!opts.rustCryptoStoreKey && !opts.rustCryptoStorePassword) {
             logger.error("Warning! Not using an encryption key for rust crypto store.");
+        }
+
+        // Sessions which still hold a legacy (libolm) crypto store were never migrated to the rust
+        // crypto stack, and we no longer have any way to migrate them. Bail out.
+        if (await StorageManager.hasUnmigratedLegacyCryptoStore()) {
+            throw new LegacyCryptoStoreError();
         }
 
         await this.matrixClient.initRustCrypto({

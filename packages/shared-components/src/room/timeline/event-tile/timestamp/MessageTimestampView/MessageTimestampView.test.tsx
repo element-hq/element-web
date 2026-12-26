@@ -6,12 +6,11 @@
  */
 
 import { render, screen, fireEvent } from "@test-utils";
-import { composeStories } from "@storybook/react-vite";
 import React from "react";
 import userEvent from "@testing-library/user-event";
 import { describe, it, vi, afterEach, expect } from "vitest";
 
-import * as stories from "./MessageTimestampView.stories.tsx";
+import { Default, HasHref } from "./MessageTimestampView.stories.tsx";
 import {
     MessageTimestampView,
     type MessageTimestampViewActions,
@@ -20,8 +19,6 @@ import {
 import { MockViewModel } from "../../../../../core/viewmodel/MockViewModel.ts";
 import { I18nContext } from "../../../../../core/i18n/i18nContext.ts";
 import { I18nApi } from "../../../../../core/i18n/I18nApi.ts";
-
-const { Default, HasHref } = composeStories(stories);
 
 const renderWithI18n = (ui: React.ReactElement): ReturnType<typeof render> =>
     render(ui, {
@@ -34,7 +31,7 @@ describe("MessageTimestampView", () => {
     });
 
     it("renders the message timestamp in default state", async () => {
-        const { container } = render(<Default />);
+        const { container } = render(<Default.Component />);
         expect(container).toMatchSnapshot();
     });
 
@@ -51,7 +48,7 @@ describe("MessageTimestampView", () => {
     });
 
     it("renders the message timestamp with href", async () => {
-        const { container } = render(<HasHref />);
+        const { container } = render(<HasHref.Component />);
         expect(container).toMatchSnapshot();
     });
 

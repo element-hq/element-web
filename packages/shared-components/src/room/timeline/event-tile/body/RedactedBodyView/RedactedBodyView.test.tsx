@@ -6,26 +6,23 @@
  */
 
 import { render, screen } from "@test-utils";
-import { composeStories } from "@storybook/react-vite";
 import React from "react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 
 import { MockViewModel } from "../../../../../core/viewmodel";
 import { RedactedBodyView, type RedactedBodyViewModel, type RedactedBodyViewSnapshot } from "./RedactedBodyView";
-import * as stories from "./RedactedBodyView.stories";
-
-const { Default, SelfRedaction } = composeStories(stories);
+import { Default, SelfRedaction } from "./RedactedBodyView.stories";
 
 describe("RedactedBodyView", () => {
     it("renders the default redacted body", () => {
-        const { container } = render(<Default />);
+        const { container } = render(<Default.Component />);
 
         expect(container).toMatchSnapshot();
     });
 
     it("renders without a tooltip when none is provided", () => {
-        const { container } = render(<SelfRedaction />);
+        const { container } = render(<SelfRedaction.Component />);
 
         expect(container).toMatchSnapshot();
         expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();

@@ -33,11 +33,11 @@ import defaultDispatcher from "../../../dispatcher/dispatcher";
 import type { RoomContextType } from "../../../contexts/RoomContext.ts";
 import { SDKContextClass } from "../../../contexts/SDKContextClass.ts";
 
-const renderNewRoomIntro = (client: MatrixClient, room: Room | LocalRoom) => {
-    render(
+const renderNewRoomIntro = (client: MatrixClient, room: Room | LocalRoom, as?: "li" | "div") => {
+    return render(
         <ScopedRoomContextProvider {...({ room, roomId: room.roomId } as unknown as RoomContextType)}>
             <LinkedTextContext.Provider value={{}}>
-                <NewRoomIntro />
+                <NewRoomIntro as={as} />
             </LinkedTextContext.Provider>
         </ScopedRoomContextProvider>,
         clientAndSDKContextRenderOptions(client, SDKContextClass.instance),
@@ -94,6 +94,18 @@ describe("NewRoomIntro", () => {
         ).not.toBeInTheDocument();
     });
 
+    it("is a list item by default, for the old timeline's list", () => {
+        const { container } = renderNewRoomIntro(client, new Room(roomId, client, client.getSafeUserId()));
+
+        expect(container.querySelector(".mx_NewRoomIntro")?.tagName).toBe("LI");
+    });
+
+    it("can be a div, for a timeline that wraps each row in a list item itself", () => {
+        const { container } = renderNewRoomIntro(client, new Room(roomId, client, client.getSafeUserId()), "div");
+
+        expect(container.querySelector(".mx_NewRoomIntro")?.tagName).toBe("DIV");
+    });
+
     describe("for a DM LocalRoom", () => {
         beforeEach(() => {
             vi.spyOn(DMRoomMap.shared(), "getUserIdForRoomId").mockReturnValue(userId);
@@ -122,7 +134,7 @@ describe("NewRoomIntro", () => {
             vi.spyOn(DMRoomMap.shared(), "getRoomIds").mockReturnValue(new Set([room.roomId]));
         });
 
-        function addTopicToRoom(topic: string) {
+        async function addTopicToRoom(topic: string) {
             const topicEvent = mkEvent({
                 type: "m.room.topic",
                 room: roomId,
@@ -134,23 +146,23 @@ describe("NewRoomIntro", () => {
                 event: true,
             });
 
-            room.addLiveEvents([topicEvent], { addToState: true });
+            await room.addLiveEvents([topicEvent], { addToState: true });
         }
 
-        it("should render the topic", () => {
-            addTopicToRoom("Test topic");
+        it("should render the topic", async () => {
+            await addTopicToRoom("Test topic");
             renderNewRoomIntro(client, room);
             expect(screen.getByText("Test topic")).toBeVisible();
         });
 
-        it("should render a link in the topic", () => {
-            addTopicToRoom("This is a link: https://matrix.org/");
+        it("should render a link in the topic", async () => {
+            await addTopicToRoom("This is a link: https://matrix.org/");
             renderNewRoomIntro(client, room);
             expect(screen.getByTestId("topic")).toMatchSnapshot();
         });
 
-        it("should be able to add a topic", () => {
-            addTopicToRoom("Test topic");
+        it("should be able to add a topic", async () => {
+            await addTopicToRoom("Test topic");
             vi.spyOn(room, "getMyMembership").mockReturnValue(KnownMembership.Join);
             vi.spyOn(room.getLiveTimeline().getState(EventTimeline.FORWARDS)!, "maySendStateEvent").mockReturnValue(
                 true,

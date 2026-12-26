@@ -5,10 +5,9 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../../../../.storybook/preview";
 import React, { type ReactNode } from "react";
 import { expect, userEvent, within } from "storybook/test";
-
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
     FileBodyView,
     FileBodyViewInfoIcon,
@@ -43,7 +42,7 @@ const FileBodyViewWrapperImpl = ({
 
 const FileBodyViewWrapper = withViewDocs(FileBodyViewWrapperImpl, FileBodyView);
 
-const meta = {
+const meta = preview.meta({
     title: "Timeline/Timeline Body/FileBodyView",
     component: FileBodyViewWrapper,
     tags: ["autodocs"],
@@ -79,26 +78,23 @@ const meta = {
         downloadHref: "https://example.org/download/spec.pdf",
         className: undefined,
     },
-} satisfies Meta<typeof FileBodyViewWrapper>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const Export: Story = {
+export const Export = meta.story({
     args: {
         state: FileBodyViewState.EXPORT,
     },
-};
+});
 
-export const Invalid: Story = {
+export const Invalid = meta.story({
     args: {
         state: FileBodyViewState.INVALID,
     },
-};
+});
 
-export const LongFilenameInfo: Story = {
+export const LongFilenameInfo = meta.story({
     args: {
         showDownload: false,
         infoLabel: "a very long filename to show ellipsis.pdf",
@@ -111,64 +107,64 @@ export const LongFilenameInfo: Story = {
             within(canvasElement.ownerDocument.body).findByText("a very long filename to show ellipsis.pdf (12 kB)"),
         ).resolves.toBeInTheDocument();
     },
-};
+});
 
-export const AudioInfo: Story = {
+export const AudioInfo = meta.story({
     args: {
         showDownload: false,
         infoIcon: FileBodyViewInfoIcon.AUDIO,
         infoLabel: "voice-message.ogg",
     },
-};
+});
 
-export const VideoInfo: Story = {
+export const VideoInfo = meta.story({
     args: {
         showDownload: false,
         infoIcon: FileBodyViewInfoIcon.VIDEO,
         infoLabel: "clip.mp4",
     },
-};
+});
 
-export const UnencryptedDownload: Story = {
+export const UnencryptedDownload = meta.story({
     args: {
         state: FileBodyViewState.UNENCRYPTED,
         showInfo: false,
     },
-};
+});
 
-export const EncryptedIframeDownload: Story = {
+export const EncryptedIframeDownload = meta.story({
     args: {
         state: FileBodyViewState.ENCRYPTED,
         showInfo: false,
     },
-};
+});
 
-export const DecryptionPendingDownload: Story = {
+export const DecryptionPendingDownload = meta.story({
     args: {
         state: FileBodyViewState.DECRYPTION_PENDING,
         showInfo: false,
     },
-};
+});
 
-export const LongFilenameDownload: Story = {
+export const LongFilenameDownload = meta.story({
     args: {
         state: FileBodyViewState.UNENCRYPTED,
         showInfo: false,
         showDownload: true,
         downloadLabel: "a very long filename that show no ellipsis.pdf",
     },
-};
+});
 
-export const OpenableInfo: Story = {
+export const OpenableInfo = meta.story({
     args: {
         showDownload: false,
         showOpen: true,
         openLabel: "Open PDF",
         showInlineDownload: true,
     },
-};
+});
 
-export const OpenableLongFilenameInfo: Story = {
+export const OpenableLongFilenameInfo = meta.story({
     args: {
         showDownload: false,
         showOpen: true,
@@ -177,4 +173,4 @@ export const OpenableLongFilenameInfo: Story = {
         infoLabel: "a very long filename to show ellipsis.pdf",
         infoTooltip: "a very long filename to show ellipsis.pdf (12 kB)",
     },
-};
+});

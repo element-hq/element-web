@@ -70,9 +70,10 @@ export function canEditContent(matrixClient: MatrixClient, mxEvent: MatrixEvent)
 
     if (
         !isCancellable ||
-        // Editing local echos is not supported(results in send a message that references the local ID).
-        // We need to ensure the event is not local, and therefore has no send status.
-        mxEvent.status !== null ||
+        // A local echo which is still being sent can be edited: the js-sdk points the edit at its remote ID before
+        // sending it. One which failed or was cancelled cannot, as the edit could not be sent before it.
+        mxEvent.status === EventStatus.NOT_SENT ||
+        mxEvent.status === EventStatus.CANCELLED ||
         mxEvent.isRedacted() ||
         mxEvent.isRelation(RelationType.Replace) ||
         mxEvent.getSender() !== matrixClient.getUserId()

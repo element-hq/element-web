@@ -8,7 +8,7 @@
         "module": "node20",
         "sourceMap": false,
         "strict": true,
-        "lib": ["es2022"],
+        "lib": ["es2024"],
         "types": ["node"],
         "allowImportingTsExtensions": true,
         "noEmit": true

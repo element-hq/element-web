@@ -49,9 +49,7 @@ export class WidgetLayoutStore extends ReadyWatchingStore {
 
     // Map: room Id → container → ContainerValue
     private byRoom: MapWithDefault<string, Map<Container, ContainerValue>> = new MapWithDefault(() => new Map());
-    private pinnedRef: string | undefined;
     private layoutRef: string | undefined;
-    private dynamicRef: string | undefined;
 
     private constructor() {
         super(defaultDispatcher);
@@ -77,13 +75,7 @@ export class WidgetLayoutStore extends ReadyWatchingStore {
         this.updateAllRooms();
 
         this.matrixClient?.on(RoomStateEvent.Events, this.updateRoomFromState);
-        this.pinnedRef = SettingsStore.watchSetting("Widgets.pinned", null, this.updateFromSettings);
         this.layoutRef = SettingsStore.watchSetting("Widgets.layout", null, this.updateFromSettings);
-        this.dynamicRef = SettingsStore.watchSetting(
-            "feature_dynamic_room_predecessors",
-            null,
-            this.updateFromSettings,
-        );
         WidgetStore.instance.on(UPDATE_EVENT, this.updateFromWidgetStore);
     }
 
@@ -91,17 +83,14 @@ export class WidgetLayoutStore extends ReadyWatchingStore {
         this.byRoom = new MapWithDefault(() => new Map());
 
         this.matrixClient?.off(RoomStateEvent.Events, this.updateRoomFromState);
-        SettingsStore.unwatchSetting(this.pinnedRef);
         SettingsStore.unwatchSetting(this.layoutRef);
-        SettingsStore.unwatchSetting(this.dynamicRef);
         WidgetStore.instance.off(UPDATE_EVENT, this.updateFromWidgetStore);
     }
 
     private updateAllRooms = (): void => {
-        const msc3946ProcessDynamicPredecessor = SettingsStore.getValue("feature_dynamic_room_predecessors");
         if (!this.matrixClient) return;
         this.byRoom = new MapWithDefault(() => new Map());
-        for (const room of this.matrixClient.getVisibleRooms(msc3946ProcessDynamicPredecessor)) {
+        for (const room of this.matrixClient.getVisibleRooms()) {
             this.recalculateRoom(room);
         }
     };
@@ -148,7 +137,6 @@ export class WidgetLayoutStore extends ReadyWatchingStore {
         const beforeChanges = JSON.stringify(recursiveMapToObject(roomContainers));
 
         const layoutEv = room.currentState.getStateEvents(WIDGET_LAYOUT_EVENT_TYPE, "");
-        const legacyPinned = SettingsStore.getValue("Widgets.pinned", room.roomId);
         let userLayout = SettingsStore.getValue("Widgets.layout", room.roomId);
 
         if (layoutEv && userLayout && userLayout.overrides !== layoutEv.getId()) {
@@ -167,7 +155,6 @@ export class WidgetLayoutStore extends ReadyWatchingStore {
         for (const widget of widgets) {
             const stateContainer = roomLayout?.widgets?.[widget.id]?.container;
             const manualContainer = userLayout?.widgets?.[widget.id]?.container;
-            const isLegacyPinned = !!legacyPinned?.[widget.id];
             const defaultContainer = WidgetType.JITSI.matches(widget.type) ? "top" : "right";
             if (manualContainer ? manualContainer === "center" : stateContainer === "center") {
                 if (centerWidgets.length) {
@@ -181,9 +168,6 @@ export class WidgetLayoutStore extends ReadyWatchingStore {
             let targetContainer: Container = defaultContainer;
             if (!!manualContainer || !!stateContainer) {
                 targetContainer = manualContainer ?? stateContainer!;
-            } else if (isLegacyPinned && !stateContainer) {
-                // Special legacy case
-                targetContainer = "top";
             }
             (targetContainer === "top" ? topWidgets : rightWidgets).push(widget);
         }

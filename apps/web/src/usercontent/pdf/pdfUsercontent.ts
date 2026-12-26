@@ -13,7 +13,6 @@ import {
     RenderingCancelledException,
     VerbosityLevel,
     type PDFDocumentLoadingTask,
-    type PDFDocumentProxy,
 } from "pdfjs-dist";
 import { EventBus, PDFViewer } from "pdfjs-dist/web/pdf_viewer.mjs";
 
@@ -216,6 +215,9 @@ function openDocument({ container, viewer, workerSource, post, data, position }:
 
     eventBus.on("pagechanging", ({ pageNumber }: { pageNumber: number }) => post({ type: "page", page: pageNumber }));
 
+    // Fires for every zoom step, wheel gesture and re-fit; pdf.js reports 1 as 100%.
+    eventBus.on("scalechanging", ({ scale }: { scale: number }) => post({ type: "scale", scale: scale * 100 }));
+
     eventBus.on("updateviewarea", ({ location }: { location?: PdfLocation | null }) => {
         if (!isRestored || !location) return;
 
@@ -338,7 +340,7 @@ function openDocument({ container, viewer, workerSource, post, data, position }:
             listeners.abort();
             resizeObserver?.disconnect();
             pdfViewer.cleanup();
-            pdfViewer.setDocument(null as unknown as PDFDocumentProxy);
+            pdfViewer.setDocument(null);
             linkService.setDocument(null);
             loadingTask?.destroy().catch(() => {});
             pdfWorker?.destroy();

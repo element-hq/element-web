@@ -7,16 +7,13 @@
 
 import React from "react";
 import { render } from "@test-utils";
-import { composeStories } from "@storybook/react-vite";
 import { describe, it, expect } from "vitest";
 
-import * as stories from "./RoomListSectionHeaderDragOverlayView.stories";
-
-const { Default } = composeStories(stories);
+import { Default } from "./RoomListSectionHeaderDragOverlayView.stories";
 
 describe("<RoomListSectionHeaderDragOverlayView /> stories", () => {
     it("renders Default story", () => {
-        const { container } = render(<Default />);
+        const { container } = render(<Default.Component />);
         expect(container).toMatchSnapshot();
     });
 });

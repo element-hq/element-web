@@ -26,8 +26,8 @@ import {
 import { type ActionPayload } from "../../dispatcher/payloads";
 import { Action } from "../../dispatcher/actions";
 import { type ActiveRoomChangedPayload } from "../../dispatcher/payloads/ActiveRoomChangedPayload";
-import { type OpenPdfViewerPayload } from "../../dispatcher/payloads/OpenPdfViewerPayload";
-import { isPdfEvent } from "../../utils/pdfViewer";
+import { type OpenDocumentViewerPayload } from "../../dispatcher/payloads/OpenDocumentViewerPayload";
+import { documentViewerForEvent, documentViewerForFile } from "../../utils/documentViewer";
 import { SDKContextClass } from "../../contexts/SDKContextClass";
 import { MatrixClientPeg } from "../../MatrixClientPeg";
 
@@ -94,13 +94,22 @@ export default class RightPanelStore extends ReadyWatchingStore {
                 break;
             }
 
-            case Action.OpenPdfViewer: {
-                const { event } = <OpenPdfViewerPayload>payload;
-                this.setCard(
-                    { phase: RightPanelPhases.PdfViewer, state: { pdfViewerEvent: event } },
-                    true,
-                    event.getRoomId(),
-                );
+            case Action.OpenDocumentViewer: {
+                const { event, file } = <OpenDocumentViewerPayload>payload;
+                // A file has no room of its own, so it opens in the room being viewed.
+                const roomId = event?.getRoomId() ?? this.viewedRoomId ?? "";
+                const card: IRightPanelCard = {
+                    phase: RightPanelPhases.DocumentViewer,
+                    state: { documentViewer: event ? { event } : { file } },
+                };
+                const currentPhase = this.currentCardForRoom(roomId).phase;
+
+                // Stack over open cards for back navigation; replace an existing viewer.
+                if (this.isOpenForRoom(roomId) && currentPhase && currentPhase !== RightPanelPhases.DocumentViewer) {
+                    this.pushCard(card, true, roomId);
+                } else {
+                    this.setCard(card, true, roomId);
+                }
                 break;
             }
 
@@ -388,15 +397,20 @@ export default class RightPanelStore extends ReadyWatchingStore {
                     logger.warn("removed card from right panel because of missing widgetId in card state");
                 }
                 return !!card.state?.widgetId;
-            case RightPanelPhases.PdfViewer:
-                if (!SettingsStore.getValue("feature_pdf_viewer")) return false;
-                if (!card.state?.pdfViewerEvent || !isPdfEvent(card.state.pdfViewerEvent)) {
-                    logger.warn(
-                        "removed card from right panel because pdfViewerEvent is missing or not a viewable PDF",
-                    );
-                    return false;
+            case RightPanelPhases.DocumentViewer: {
+                const document = card.state?.documentViewer;
+                // A cached event may still be encrypted or may have been redacted since it was saved.
+                // Only restore a card when it still has a viewable attachment.
+                const viewer =
+                    document &&
+                    ("event" in document
+                        ? documentViewerForEvent(document.event)
+                        : documentViewerForFile(document.file));
+                if (!viewer) {
+                    logger.warn("removed card from right panel because of a missing or unsupported document");
                 }
-                return true;
+                return !!viewer;
+            }
         }
         return true;
     }

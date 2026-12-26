@@ -16,10 +16,15 @@ import { PdfViewer, PDF_IFRAME_PERMISSIONS, PDF_USERCONTENT_URL } from "./PdfVie
 import SettingsStore from "../../../settings/SettingsStore";
 import { SettingLevel } from "../../../settings/SettingLevel";
 import { flushPdfViewerState } from "../../../utils/pdfViewerState";
-import { type PdfMedia } from "../../../@types/pdf-viewer";
+import { type DocumentMedia } from "../../../@types/document-viewer";
 import { type PdfHostMessage, type PdfUsercontentMessage } from "../../../usercontent/pdf/protocol";
 
-function media(name = "spec.pdf", body = "%PDF-1.7\n", uri = `mxc://example.org/${name}`, size?: number): PdfMedia {
+function media(
+    name = "spec.pdf",
+    body = "%PDF-1.7\n",
+    uri = `mxc://example.org/${name}`,
+    size?: number,
+): DocumentMedia {
     return {
         uri,
         name,
@@ -93,7 +98,7 @@ async function loadIntoIframe(iframe: FakeIframe): Promise<PdfHostMessage & { ty
 
 /** Render, load and lay out. */
 async function renderLoaded(
-    pdfMedia: PdfMedia = media(),
+    pdfMedia: DocumentMedia = media(),
     { pageCount = 100, page = 1 } = {},
 ): Promise<{ iframe: FakeIframe; unmount: () => void }> {
     const { unmount } = render(<PdfViewer media={pdfMedia} />);
@@ -149,6 +154,16 @@ describe("PdfViewer", () => {
             expect(iframe.port.postMessage).toHaveBeenCalledWith(load, [load.data]);
         });
 
+        it("gives each file without a URI its own iframe", () => {
+            const { rerender } = render(<PdfViewer media={{ ...media("a.pdf"), uri: undefined }} />);
+            const first = screen.getByTestId("pdf-iframe");
+
+            rerender(<PdfViewer media={{ ...media("b.pdf"), uri: undefined }} />);
+
+            // Otherwise the old iframe could still be showing the first file.
+            expect(screen.getByTestId("pdf-iframe")).not.toBe(first);
+        });
+
         it("does not send the document again if the iframe says it is ready twice", async () => {
             const { iframe } = await renderLoaded();
             const again: FakeIframe = { window: iframe.window, port: fakePort() };
@@ -174,7 +189,7 @@ describe("PdfViewer", () => {
             await act(async () => {});
 
             expect(iframe.port.postMessage).not.toHaveBeenCalled();
-            expect(screen.getByRole("status")).toHaveTextContent("Loading PDF");
+            expect(screen.getByRole("status")).toHaveTextContent("Loading document");
         });
 
         it("ignores messages from its iframe that do not fit the protocol", async () => {
@@ -199,7 +214,7 @@ describe("PdfViewer", () => {
                 message: "InvalidPDFException: bad xref",
             } satisfies PdfUsercontentMessage);
 
-            expect(screen.getByRole("alert")).toHaveTextContent("Unable to load PDF.");
+            expect(screen.getByRole("alert")).toHaveTextContent("Unable to load this file.");
         });
 
         it("closes the channel and stops listening once closed", async () => {
@@ -224,7 +239,7 @@ describe("PdfViewer", () => {
 
             ready(iframe);
 
-            await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Unable to load PDF"));
+            await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Unable to load this file"));
             expect(tooLarge.blob).not.toHaveBeenCalled();
             expect(iframe.port.postMessage).not.toHaveBeenCalled();
         });
@@ -240,7 +255,7 @@ describe("PdfViewer", () => {
 
             ready(iframe);
 
-            await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Unable to load PDF"));
+            await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Unable to load this file"));
             expect(iframe.port.postMessage).not.toHaveBeenCalled();
         });
 
@@ -250,7 +265,7 @@ describe("PdfViewer", () => {
 
             ready(iframe);
 
-            expect(await screen.findByRole("alert")).toHaveTextContent("Unable to load PDF.");
+            expect(await screen.findByRole("alert")).toHaveTextContent("Unable to load this file.");
             expect(iframe.port.postMessage).not.toHaveBeenCalled();
         });
 
@@ -260,7 +275,7 @@ describe("PdfViewer", () => {
 
             ready(iframe);
 
-            expect(await screen.findByRole("alert")).toHaveTextContent("Unable to load PDF.");
+            expect(await screen.findByRole("alert")).toHaveTextContent("Unable to load this file.");
             expect(iframe.port.postMessage).not.toHaveBeenCalled();
         });
 
@@ -280,7 +295,7 @@ describe("PdfViewer", () => {
 
             ready(iframe);
 
-            expect(await screen.findByRole("alert")).toHaveTextContent("Unable to load PDF.");
+            expect(await screen.findByRole("alert")).toHaveTextContent("Unable to load this file.");
             expect(iframe.port.postMessage).not.toHaveBeenCalled();
         });
     });
@@ -290,7 +305,7 @@ describe("PdfViewer", () => {
             render(<PdfViewer media={media()} />);
             const iframe = attachIframe();
 
-            expect(screen.getByRole("status")).toHaveTextContent("Loading PDF");
+            expect(screen.getByRole("status")).toHaveTextContent("Loading document");
             expect(screen.queryByTestId("pdf-page-input")).not.toBeInTheDocument();
 
             await loadIntoIframe(iframe);
@@ -380,6 +395,17 @@ describe("PdfViewer", () => {
 
             await user.click(screen.getByRole("button", { name: "Zoom out" }));
             expect(iframe.port.postMessage).toHaveBeenCalledWith({ type: "zoom", direction: "out" });
+        });
+
+        it("shows the zoom level the iframe reports", async () => {
+            const { iframe } = await renderLoaded();
+            expect(screen.queryByTestId("pdf-zoom-level")).not.toBeInTheDocument();
+
+            fromIframe(iframe, { type: "scale", scale: 150 } satisfies PdfUsercontentMessage);
+            expect(screen.getByTestId("pdf-zoom-level")).toHaveTextContent("150%");
+
+            fromIframe(iframe, { type: "scale", scale: 66.7 } satisfies PdfUsercontentMessage);
+            expect(screen.getByTestId("pdf-zoom-level")).toHaveTextContent("67%");
         });
 
         it("hides the zoom buttons until the document is laid out", () => {
@@ -473,6 +499,19 @@ describe("PdfViewer", () => {
 
             const stored = SettingsStore.getValue("pdfViewerState")["mxc://example.org/spec.pdf"];
             expect(Object.keys(stored).sort()).toEqual(["left", "page", "scale", "top", "updatedAt"]);
+        });
+
+        it("keeps no reading position for a file that did not come from Matrix", async () => {
+            const setValue = vi.spyOn(SettingsStore, "setValue");
+            const { iframe, unmount } = await renderLoaded({ ...media(), uri: undefined });
+
+            fromIframe(iframe, {
+                type: "position",
+                position: { page: 12, scale: 150, left: 40, top: 260 },
+            } satisfies PdfUsercontentMessage);
+            unmount();
+
+            expect(setValue).not.toHaveBeenCalled();
         });
     });
 });

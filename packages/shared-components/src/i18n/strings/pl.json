@@ -3,6 +3,7 @@
         "seek_bar_label": "Pasek wyszukiwania audio"
     },
     "action": {
+        "approve": "Zatwierdź",
         "back": "Wróć",
         "cancel": "Anuluj",
         "click": "Kliknij",
@@ -20,12 +21,16 @@
         "new_room": "Nowy pokój",
         "new_section": "Nowa sekcja",
         "new_video_room": "Nowy pokój wideo",
+        "next": "Następny",
+        "no": "Nie",
         "open_menu": "Otwórz menu",
         "pause": "Wstrzymaj",
         "pin": "Przypnij",
         "play": "Odtwórz",
+        "previous": "Poprzedni",
         "react": "Dodaj reakcję",
         "remove": "Usuń",
+        "remove_this_device": "Usuń to urządzenie",
         "reply": "Odpowiedz",
         "reply_in_thread": "Odpowiedz w wątku",
         "retry": "Ponów",
@@ -33,28 +38,35 @@
         "search": "Szukaj",
         "start_chat": "Rozpocznij czat",
         "unpin": "Odepnij",
-        "view_source": "Wyświetl źródło"
+        "view_source": "Wyświetl źródło",
+        "yes": "Tak"
     },
     "common": {
         "attachment": "Załącznik",
         "encryption_enabled": "Szyfrowanie włączone",
         "loading": "Wczytywanie…",
         "options": "Opcje",
-        "preferences": "Preferencje",
-        "state_encryption_enabled": "Eksperymentalne szyfrowanie włączone"
+        "preferences": "Preferencje"
     },
     "composer": {
         "url_preview": {
             "clear_all": "Wyczyść wszystko",
             "collapse": "Zwiń podglądy adresów URL",
-            "failed": "Nie udało się pobrać podglądu",
+            "expand": "Rozwiń podglądy adresów URL",
+            "failed": "Brak podglądu",
             "loading": "Wczytywanie podglądu…",
             "n_links": {
                 "one": "%(count)s link",
                 "few": "%(count)s linki",
                 "many": "%(count)s linków"
             },
-            "remove": "Usuń podgląd adresu URL"
+            "remove": "Usuń podgląd",
+            "show_fewer": "Pokaż mniej podglądów",
+            "show_n_more": {
+                "one": "Pokaż %(count)s dodatkowy podgląd",
+                "few": "Pokaż %(count)s dodatkowe podglądy",
+                "many": "Pokaż %(count)s dodatkowych podglądów"
+            }
         }
     },
     "devtools": {
@@ -72,6 +84,10 @@
         },
         "toggle_event": "Źródło zdarzenia"
     },
+    "document_viewer": {
+        "error_load": "Nie można załadować pliku.",
+        "loading": "Ładowanie dokumentu…"
+    },
     "emoji": {
         "categories": "Kategorie",
         "category_activities": "Aktywności",
@@ -88,6 +104,19 @@
     "emoji_picker": {
         "cancel_search_label": "Anuluj wyszukiwanie",
         "emoji_picker": "Selektor emoji"
+    },
+    "encryption": {
+        "delete_key_storage": {
+            "description": "Jeśli usuniesz wszystkie swoje urządzenia, stracisz zaszyfrowaną historię wiadomości i będziesz musiał zresetować swoją tożsamość cyfrową.",
+            "error": "Nie udało się usunąć magazynu kluczy. Spróbuj ponownie."
+        }
+    },
+    "error": {
+        "legacy_crypto_unsupported": {
+            "actions": "Najpierw przejdź na wersję <b>%(version)s</b> albo usuń to urządzenie.",
+            "description": "%(brand)s został zaktualizowany z bardzo starej wersji i nie może przenieść magazynu szyfrowania na nowy format.",
+            "title": "Nie można użyć tego urządzenia"
+        }
     },
     "keyboard": {
         "shift": "Shift"
@@ -114,10 +143,11 @@
         "mute_room": "Wycisz pokój"
     },
     "pdf_viewer": {
-        "error_load": "Nie można wczytać pliku PDF.",
-        "loading": "Ładowanie pliku PDF…",
         "page_label": "Strona %(page)s z %(total)s",
-        "page_number": "Numer strony"
+        "page_number": "Numer strony",
+        "zoom": "Powiększenie",
+        "zoom_in": "Powiększ",
+        "zoom_out": "Pomniejsz"
     },
     "release_announcement": {
         "room_list_section_close": "Ok",
@@ -141,6 +171,7 @@
         "knock_sent": "Wysłano prośbę o dołączenie",
         "pinned_message_badge": "Przypięta wiadomość",
         "status_bar": {
+            "contact_account_provider": "Skontaktuj się z dostawcą konta",
             "delete_all": "Usuń wszystkie",
             "exceeded_resource_limit_description": "Skontaktuj się ze swoim dostawcą konta, aby móc dalej korzystać z usługi.",
             "exceeded_resource_limit_title": "Wiadomość nie została wysłana, ponieważ usługa przekroczyła swój limit zasobów.",
@@ -191,6 +222,7 @@
         "empty": {
             "no_chats": "Nie ma jeszcze żadnych czatów",
             "no_chats_description": "Zacznij od wysłania wiadomości lub utworzenia pokoju",
+            "no_chats_description_no_dm": "Zacznij od utworzenia pokoju",
             "no_chats_description_no_room_rights": "Zacznij od wysłania komuś wiadomości",
             "no_invites": "Nie masz żadnych nieprzeczytanych zaproszeń",
             "no_mentions": "Nie masz żadnych nieprzeczytanych wzmianek",
@@ -262,6 +294,7 @@
             "be_right_back": "Zaraz wracam",
             "choose_emoji": "Wybierz Emoji",
             "custom": "Własny…",
+            "custom_status_placeholder": "Status (wymagane)",
             "focus_time": "W trakcie skupienia",
             "in_a_meeting": "Na spotkaniu",
             "on_the_road": "W trasie",
@@ -308,8 +341,8 @@
                 "room": {
                     "join_count": {
                         "one": "%(count)s dołączyła",
-                        "few": "%(count)s dołączyło",
-                        "many": "%(count)s dołączyło"
+                        "few": "%(count)s dołączyły",
+                        "many": "%(count)s dołączyły"
                     },
                     "title": "Trwa połączenie grupowe"
                 }
@@ -343,7 +376,7 @@
             "error_invalid": "Nieprawidłowy plik"
         },
         "m.room.avatar": {
-            "changed_img": "%(senderDisplayName)s zmienił awatar czatu na <img/>",
+            "changed_img": "%(senderDisplayName)s zmienił awatar pokoju na <img/>",
             "removed": "%(senderDisplayName)s usunął awatar pokoju."
         },
         "m.room.encryption": {
@@ -353,7 +386,6 @@
             "enabled_dm": "Wiadomości tutaj są szyfrowane end-to-end. Sprawdź %(displayName)s na ich profilu — klikając na zdjęcie profilowe.",
             "enabled_local": "Wiadomości na tym czacie będą szyfrowane end-to-end.",
             "parameters_changed": "Niektóre parametry szyfrowania zostały zmienione.",
-            "state_enabled": "Wiadomości i zdarzenia stanowe w tym pokoju są szyfrowane end-to-end. Gdy ktoś dołączy, możesz go zweryfikować klikając na jego zdjęcie profilowe.",
             "unsupported": "Szyfrowanie wykorzystywane przez ten pokój nie jest obsługiwane."
         },
         "mab": {
@@ -377,7 +409,10 @@
                 "few": "Pokaż %(count)s inne podglądy",
                 "many": "Pokaż %(count)s innych podglądów"
             },
-            "view_image": "Wyświetl obraz"
+            "view_audio": "Wyświetl dźwięk",
+            "view_file": "Wyświetl plik",
+            "view_image": "Wyświetl obraz",
+            "view_video": "Wyświetl wideo"
         }
     },
     "user_menu": {
@@ -387,7 +422,32 @@
         "open_security": "Bezpieczeństwo i prywatność",
         "open_settings": "Wszystkie ustawienia"
     },
+    "voip": {
+        "element_call_mock": {
+            "config_label": "Skuteczna konfiguracja",
+            "configuration": "Konfiguracja",
+            "host_bridge_facts": "supportsReactions: %(supportsReactions)s · allowJoinUnmutedViaIntent: %(allowJoinUnmutedViaIntent)s · close: %(close)s",
+            "in_call": "w trakcie rozmowy",
+            "in_lobby": "w poczekalni",
+            "initialized_with": "initializeElementCall: %(value)s",
+            "log_label": "Dziennik HostBridge",
+            "mute_audio": "Wycisz dźwięk",
+            "mute_video": "Wycisz wideo",
+            "no_participants": "Nikt nie bierze udziału w tej rozmowie",
+            "participants": "Uczestnicy",
+            "status": "%(roomId)s · intent %(intent)s · %(state)s · theme %(theme)s · language %(language)s",
+            "title": "Element Call (mock)",
+            "unknown_room": "Nieznany pokój %(roomId)s",
+            "unmute_audio": "Wyłącz wyciszenie dźwięku",
+            "unmute_video": "Włącz wideo"
+        }
+    },
     "widget": {
+        "capabilities_dialog": {
+            "content_starting_text": "Ten widżet chciałby:",
+            "decline_all_permission": "Odrzuć wszystko",
+            "remember_selection": "Zapamiętaj mój wybór dla tego widżetu"
+        },
         "context_menu": {
             "move_left": "Przenieś w lewo",
             "move_right": "Przenieś w prawo",
