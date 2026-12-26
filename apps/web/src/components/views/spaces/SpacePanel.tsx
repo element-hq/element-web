@@ -365,9 +365,8 @@ const SpacePanel: React.FC = () => {
     const sdkContext = useContext(SDKContext);
     const client = sdkContext.client!;
     const [dragging, setDragging] = useState(false);
-    const [isPanelCollapsed, setIsPanelCollapsed] = useState(() => SettingsStore.getValue("Spaces.isPanelCollapsed"));
+    const isPanelCollapsed = useSettingValue("Spaces.isPanelCollapsed");
     const setPanelCollapsed = useCallback((isCollapsed: boolean): void => {
-        setIsPanelCollapsed(isCollapsed);
         void SettingsStore.setValue("Spaces.isPanelCollapsed", null, SettingLevel.DEVICE, isCollapsed);
     }, []);
     const ref = useRef<HTMLDivElement>(null);
