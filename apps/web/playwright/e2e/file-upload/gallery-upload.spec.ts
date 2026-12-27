@@ -18,11 +18,7 @@ test.describe("Gallery upload", () => {
         await app.viewRoomByName("Holiday");
 
         // Wait until configuration is finished
-        await expect(
-            page
-                .locator(".mx_GenericEventListSummary[data-layout='group'] .mx_GenericEventListSummary_summary")
-                .getByText(`${user.displayName} created and configured the room.`),
-        ).toBeVisible();
+        await expect(page.getByText(`${user.displayName} created and configured the room.`)).toBeVisible();
     });
 
     test("sends several images as one gallery", async ({ page, app }) => {
@@ -44,12 +40,17 @@ test.describe("Gallery upload", () => {
         await dialog.getByRole("textbox", { name: "Caption (optional)" }).fill("Our trip");
         await dialog.getByRole("button", { name: "Send gallery" }).click();
 
-        // One message, with a tile per image and the caption under them
-        const gallery = page.locator(".mx_MGalleryBody");
+        // One message, with a tile per image and the caption under them. The gallery is the innermost list that
+        // holds the images.
+        const gallery = page
+            .getByRole("list")
+            .filter({ has: page.getByRole("img", { name: "riot.png" }) })
+            .filter({ hasNot: page.getByRole("list") });
         await expect(gallery).toHaveCount(1);
         await expect(gallery.getByRole("listitem")).toHaveCount(2);
         await expect(gallery.getByRole("img", { name: "riot.png" })).toBeVisible();
         await expect(gallery.getByRole("img", { name: "element.png" })).toBeVisible();
-        await expect(gallery.getByText("Our trip")).toBeVisible();
+        const message = page.getByRole("listitem").filter({ has: gallery });
+        await expect(message.getByText("Our trip")).toBeVisible();
     });
 });
