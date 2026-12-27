@@ -146,3 +146,16 @@ Supported formats:
 - M4A, MP3, FLAC and WAV audio
 
 Other files are uploaded unchanged.
+
+## Send several images and videos as one gallery (`feature_send_galleries`)
+
+Lets you send several images and videos as one gallery message, as proposed in
+[MSC4274](https://github.com/matrix-org/matrix-spec-proposals/pull/4274), using its unstable `dm.filament.gallery`
+msgtype like Element X.
+
+When you attach two or more images or videos, the upload dialog offers "Send as one gallery". It opens a preview of
+the items, where you can remove any you don't want and add a caption. Other files are still sent as separate
+messages. A gallery holds at most 60 items, and larger selections are split into several galleries.
+
+Clients that don't support galleries yet, such as older versions of Element, many other clients and bridges, show
+nothing or only the caption, so the option is off by default.
