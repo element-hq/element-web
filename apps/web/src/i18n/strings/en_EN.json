@@ -3859,8 +3859,14 @@
         "error_files_too_large": "These files are <b>too large</b> to upload. The file size limit is %(limit)s.",
         "error_some_files_too_large": "Some files are <b>too large</b> to be uploaded. The file size limit is %(limit)s.",
         "error_title": "Upload Error",
+        "gallery_retry_description": "Try again to upload it and send the gallery, or cancel to send nothing.",
         "gallery_title": "Send as one gallery",
+        "gallery_upload_name": {
+            "one": "a gallery of %(count)s item",
+            "other": "a gallery of %(count)s items"
+        },
         "not_image": "The file you have chosen is not a valid image file.",
+        "send_as_gallery_button": "Send as one gallery",
         "strip_metadata": "Remove location and other metadata",
         "title": "Upload files",
         "title_progress": "Upload files (%(current)s of %(total)s)",
