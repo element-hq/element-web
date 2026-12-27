@@ -35,6 +35,8 @@ import { type IBodyProps } from "../../../../components/views/messages/IBodyProp
 import { FileBodyFactory, VideoBodyFactory, renderMBody } from "../../../../components/views/messages/MBodyFactory";
 import MImageReplyBody from "../../../../components/views/messages/MImageReplyBody";
 import MVoiceMessageBody from "../../../../components/views/messages/MVoiceMessageBody";
+import { MGalleryReplyBody } from "../../../../components/views/messages/MGalleryReplyBody";
+import { GALLERY_MSGTYPE, UNSTABLE_GALLERY_MSGTYPE } from "../../../../utils/media/galleryEvents";
 import { isVoiceMessage } from "../../../../utils/EventUtils";
 import { getEventDisplayInfo } from "../../../../utils/EventRenderingUtils";
 import { MemberAvatarViewModel as AppMemberAvatarViewModel } from "../../../../components/viewmodels/avatars/MemberAvatarViewModel";
@@ -152,7 +154,7 @@ export class ReplyTileViewModel
      *
      * Media bodies are swapped for compact reply variants: images and stickers use
      * {@link MImageReplyBody}, audio attachments use the file body (voice messages keep
-     * their player) and URL previews are disabled.
+     * their player), galleries show their caption and URL previews are disabled.
      */
     private static readonly renderBody = (
         props: ReplyTileViewModelProps,
@@ -166,6 +168,9 @@ export class ReplyTileViewModel
             // Audio attachments render as a file body, voice messages keep their player.
             [MsgType.Audio]: isVoiceMessage(mxEvent) ? MVoiceMessageBody : ReplyTileFileBody,
             [MsgType.Video]: VideoBodyFactory,
+            // Galleries show their caption only, as their items would not fit.
+            [GALLERY_MSGTYPE]: MGalleryReplyBody,
+            [UNSTABLE_GALLERY_MSGTYPE]: MGalleryReplyBody,
         };
         const evOverrides: Record<string, ComponentType<IBodyProps>> = {
             // Use the image reply body so the sticker does not take up a lot of space.

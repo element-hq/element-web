@@ -444,6 +444,29 @@ describe("TextForEvent", () => {
         it("returns correct message for normal message", () => {
             expect(textForEvent(messageEvent, mockClient)).toEqual("@a: test message");
         });
+
+        it.each(["m.gallery", "dm.filament.gallery"])("returns the caption of a %s message", (msgtype) => {
+            const event = new MatrixEvent({
+                type: "m.room.message",
+                sender: "@a",
+                content: {
+                    msgtype,
+                    body: "Holiday",
+                    itemtypes: [{ itemtype: "m.image", body: "a.png", url: "mxc://a/b" }],
+                },
+            });
+            expect(textForEvent(event, mockClient)).toEqual("@a: Holiday");
+        });
+
+        it.each(["m.gallery", "dm.filament.gallery"])("counts the items of a %s message without caption", (msgtype) => {
+            const item = { itemtype: "m.image", body: "a.png", url: "mxc://a/b" };
+            const event = new MatrixEvent({
+                type: "m.room.message",
+                sender: "@a",
+                content: { msgtype, body: "", itemtypes: [item, item, item] },
+            });
+            expect(textForEvent(event, mockClient)).toEqual("@a sent a gallery with 3 items.");
+        });
     });
 
     describe("textForCallEvent()", () => {

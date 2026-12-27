@@ -87,5 +87,39 @@ describe("MessageEventPreview", () => {
             });
             expect(preview.getTextFor(event)).toBe(`${userId}: Unable to decrypt message`);
         });
+
+        describe.each(["m.gallery", "dm.filament.gallery"])("for a %s message", (msgtype) => {
+            const item = { itemtype: "m.image", body: "a.png", url: "mxc://server/a" };
+
+            it("should return the caption", () => {
+                const event = mkEvent({
+                    event: true,
+                    content: { msgtype, body: "Holiday", itemtypes: [item, item] },
+                    user: userId,
+                    type: "m.room.message",
+                });
+                expect(preview.getTextFor(event)).toBe(`${userId}: Holiday`);
+            });
+
+            it("should return the number of items when there is no caption", () => {
+                const event = mkEvent({
+                    event: true,
+                    content: { msgtype, body: "", itemtypes: [item, item] },
+                    user: userId,
+                    type: "m.room.message",
+                });
+                expect(preview.getTextFor(event)).toBe(`${userId}: 2 items`);
+            });
+
+            it("should return the number of items when the caption is missing", () => {
+                const event = mkEvent({
+                    event: true,
+                    content: { msgtype, itemtypes: [item] },
+                    user: userId,
+                    type: "m.room.message",
+                });
+                expect(preview.getTextFor(event)).toBe(`${userId}: 1 item`);
+            });
+        });
     });
 });

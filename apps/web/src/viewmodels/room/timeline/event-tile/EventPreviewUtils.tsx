@@ -18,6 +18,7 @@ import { Disposables } from "@element-hq/web-shared-components";
 
 import { _t } from "../../../../languageHandler";
 import { MessagePreviewStore } from "../../../../stores/message-preview";
+import { isGalleryMsgType } from "../../../../utils/media/galleryEvents";
 
 export interface EventPreviewContent {
     previewContent: ReactNode;
@@ -118,6 +119,8 @@ function getEventPreviewPrefix(type: string, msgType?: MsgType): string | null {
             return _t("event_preview|prefix|poll");
         default:
     }
+
+    if (isGalleryMsgType(msgType)) return _t("event_preview|prefix|gallery");
 
     switch (msgType) {
         case MsgType.Audio:

@@ -38,6 +38,7 @@ import AccessibleButton from "./components/views/elements/AccessibleButton";
 import RightPanelStore from "./stores/right-panel/RightPanelStore";
 import { highlightEvent, isLocationEvent } from "./utils/EventUtils";
 import { getSenderName } from "./utils/event/getSenderName";
+import { getGalleryItems, hasGalleryCaption, isGalleryMsgType } from "./utils/media/galleryEvents";
 import PosthogTrackers from "./PosthogTrackers.ts";
 import { ElementCallEventType } from "./call-types.ts";
 import Spoiler from "./components/views/elements/Spoiler.tsx";
@@ -424,6 +425,12 @@ function textForMessageEvent(ev: MatrixEvent, client: MatrixClient): (() => stri
             message = _t("timeline|m.image|sent", { senderDisplayName });
         } else if (ev.getType() == EventType.Sticker) {
             message = _t("timeline|m.sticker", { senderDisplayName });
+        } else if (isGalleryMsgType(ev.getContent().msgtype) && !hasGalleryCaption(ev.getContent())) {
+            // A gallery without a caption has nothing to show but its items
+            message = _t("timeline|m.gallery|sent", {
+                senderDisplayName,
+                count: getGalleryItems(ev.getContent())?.length ?? 0,
+            });
         } else {
             // in this case, parse it as a plain text message
             message = senderDisplayName + ": " + message;
