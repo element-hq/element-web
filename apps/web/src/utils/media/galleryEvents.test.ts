@@ -117,6 +117,18 @@ describe("galleryEvents", () => {
             expect(getGalleryItemEvents(gallery)[0]).toBe(getGalleryItemEvents(gallery)[0]);
         });
 
+        it("takes the real ID of a local echo once it is sent", () => {
+            const gallery = mkGallery({ itemtypes: [image] });
+            gallery.event.event_id = "~!room:server:txn1";
+            expect(getGalleryItemEvents(gallery)[0].getId()).toBe("~!room:server:txn1");
+
+            // Sending swaps in the real ID, and leaves the content object as it was
+            gallery.replaceLocalEventId("$sent");
+            const [item] = getGalleryItemEvents(gallery);
+            expect(item.getId()).toBe("$sent");
+            expect(getGalleryItemEvents(gallery)[0]).toBe(item);
+        });
+
         it("returns no items once the gallery is redacted", () => {
             const gallery = mkGallery({ itemtypes: [image] });
             expect(getGalleryItemEvents(gallery)).toHaveLength(1);

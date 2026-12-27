@@ -102,7 +102,7 @@ export function isVisualGallery(items: IContent[]): boolean {
 }
 
 /** Item events already created for each gallery event, so every caller gets the same objects. */
-const itemEventCache = new WeakMap<MatrixEvent, { content: IContent; events: MatrixEvent[] }>();
+const itemEventCache = new WeakMap<MatrixEvent, { content: IContent; eventId?: string; events: MatrixEvent[] }>();
 /** The position of each item event in its gallery. */
 const itemIndexes = new WeakMap<MatrixEvent, number>();
 /** The gallery event each item event was created from. */
@@ -113,7 +113,7 @@ const itemGalleries = new WeakMap<MatrixEvent, MatrixEvent>();
  *
  * The item events share the ID, room, sender and timestamp of the gallery event, so per-event
  * settings such as media visibility apply to the whole gallery, and their content is the item
- * content. They are created once per gallery content and reused afterwards.
+ * content. They are created once per gallery content and ID, and reused afterwards.
  *
  * @param event - A gallery event.
  * @returns The item events, in order. Empty if the gallery has no usable items or was redacted.
@@ -122,13 +122,15 @@ export function getGalleryItemEvents(event: MatrixEvent): MatrixEvent[] {
     // A redaction empties the content in place, so the cached items would outlive it
     if (event.isRedacted()) return [];
     const content = event.getContent();
+    const eventId = event.getId();
     const cached = itemEventCache.get(event);
-    if (cached?.content === content) return cached.events;
+    // A local echo gets its real ID once sent, while keeping the same content object
+    if (cached?.content === content && cached.eventId === eventId) return cached.events;
 
     const events = (getGalleryItems(content) ?? []).map((itemContent, index) => {
         const itemEvent = new MatrixEvent({
             type: EventType.RoomMessage,
-            event_id: event.getId(),
+            event_id: eventId,
             room_id: event.getRoomId(),
             sender: event.getSender(),
             origin_server_ts: event.getTs(),
@@ -139,7 +141,7 @@ export function getGalleryItemEvents(event: MatrixEvent): MatrixEvent[] {
         itemGalleries.set(itemEvent, event);
         return itemEvent;
     });
-    itemEventCache.set(event, { content, events });
+    itemEventCache.set(event, { content, eventId, events });
     return events;
 }
 
