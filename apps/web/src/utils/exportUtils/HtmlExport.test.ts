@@ -33,6 +33,7 @@ import { filterConsole, mkReaction, mkStubRoom, REPEATABLE_DATE, stubClient, Tes
 import { ExportType, type IExportOptions } from "./exportUtils";
 import SdkConfig from "../../SdkConfig";
 import HTMLExporter from "./HtmlExport";
+import { type GalleryItemAttachment } from "./Exporter";
 import DMRoomMap from "../DMRoomMap";
 import { mediaFromMxc } from "../../customisations/Media";
 import SettingsStore from "../../settings/SettingsStore";
@@ -548,6 +549,48 @@ describe("HTMLExport", () => {
         for (const path of paths) expect(html).toContain(path);
         expect(html).not.toContain("mxc://example.org/one");
         expect(html).not.toContain("mxc://example.org/two");
+    });
+
+    describe("linkGalleryFiles", () => {
+        class GalleryTestExporter extends HTMLExporter {
+            public link(markup: string, attachments: GalleryItemAttachment[]): string {
+                return this.linkGalleryFiles(markup, attachments);
+            }
+        }
+        const item = new MatrixEvent({ type: "m.room.message", content: {} });
+        const added = (mxc: string, filePath: string): GalleryItemAttachment => ({
+            item,
+            result: { status: "added", filePath, mxc },
+        });
+        const markup =
+            '<div><img src="mxc://example.org/a" alt="x&quot;y"><a href="mxc://example.org/a">a.png</a>' +
+            '<span>mxc://example.org/a "quoted"</span></div>';
+
+        const mkExporter = (): GalleryTestExporter =>
+            new GalleryTestExporter(
+                room,
+                ExportType.Timeline,
+                { attachmentsIncluded: true, maxSize: 1024 * 1024 },
+                () => {},
+            );
+
+        it("points the media attributes at the file, and leaves the text alone", () => {
+            const html = mkExporter().link(markup, [added("mxc://example.org/a", "images/a.png")]);
+
+            const template = document.createElement("template");
+            template.innerHTML = html;
+            expect(template.content.querySelector("img")?.getAttribute("src")).toBe("images/a.png");
+            expect(template.content.querySelector("img")?.getAttribute("alt")).toBe('x"y');
+            expect(template.content.querySelector("a")?.getAttribute("href")).toBe("images/a.png");
+            expect(template.content.querySelector("span")?.textContent).toBe('mxc://example.org/a "quoted"');
+        });
+
+        it.each(['"', "mxc://example.org/a?x=1", "mxc://example.org/", "https://example.org/a", "x"])(
+            "ignores the media URI %s, which is not a well-formed MXC URI",
+            (mxc) => {
+                expect(mkExporter().link(markup, [added(mxc, "images/a.png")])).toBe(markup);
+            },
+        );
     });
 
     it("should escape HTML in attachment filenames", async () => {

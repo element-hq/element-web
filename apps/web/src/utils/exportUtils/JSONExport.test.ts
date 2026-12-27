@@ -66,6 +66,25 @@ describe("JSONExport", () => {
         ]);
     });
 
+    it("reports the URI the media of a gallery item was fetched from", async () => {
+        const client = createTestClient();
+        const room = mkStubRoom("!myroom:example.org", "Room", client);
+        vi.spyOn(DecryptFile, "decryptFile").mockResolvedValue(new Blob(["data"]));
+        const gallery = mkEncryptedGallery(room.roomId, ["a"]);
+        // An encrypted item is fetched from its file, whatever else it says
+        gallery.getContent().itemtypes[0].url = "mxc://example.org/other";
+        const exporter = new GalleryTestExporter(
+            room,
+            ExportType.Timeline,
+            { attachmentsIncluded: true, maxSize: 50000000 },
+            () => {},
+        );
+
+        const [{ result }] = await exporter.addFilesOf(gallery);
+
+        expect(result).toMatchObject({ status: "added", mxc: "mxc://example.org/a" });
+    });
+
     it("tells which gallery items were left out for their size or failed", async () => {
         const client = createTestClient();
         const room = mkStubRoom("!myroom:example.org", "Room", client);
