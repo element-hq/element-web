@@ -18,6 +18,7 @@ import MessageEvent from "./MessageEvent";
 import { type IBodyProps } from "./IBodyProps";
 import MatrixClientContext from "../../../contexts/MatrixClientContext";
 import { MediaEventHelper } from "../../../utils/MediaEventHelper";
+import { ModuleApi } from "../../../modules/Api";
 
 const { imageBody } = vi.hoisted(() => ({ imageBody: vi.fn() }));
 
@@ -276,6 +277,21 @@ describe("MGalleryBody", () => {
         expect(screen.getAllByRole("listitem")).toHaveLength(3);
         expect(screen.getAllByTestId("image-body").map((el) => el.textContent)).toEqual(["a.png", "c.png"]);
         expect(screen.getByText("Can't load this message")).toBeInTheDocument();
+    });
+
+    it("passes each item through the module message renderers", () => {
+        const renderMessage = vi
+            .spyOn(ModuleApi.instance.customComponents, "renderMessage")
+            .mockImplementation(({ mxEvent }, original) =>
+                mxEvent.getContent().body === "b.png" ? <div data-testid="module-gate" /> : (original?.() ?? null),
+            );
+
+        renderEvent(mkGallery({ itemtypes: [image("a.png"), image("b.png")] }));
+
+        expect(renderMessage.mock.calls.map(([{ mxEvent }]) => mxEvent.getContent().body)).toEqual(["a.png", "b.png"]);
+        // The module replaced the second item, and rendered the first one as usual
+        expect(screen.getByTestId("module-gate")).toBeInTheDocument();
+        expect(screen.getAllByTestId("image-body").map((el) => el.textContent)).toEqual(["a.png"]);
     });
 
     it("updates when the gallery is edited", async () => {

@@ -21,6 +21,7 @@ import {
     hasGalleryCaption,
 } from "../../../utils/media/galleryEvents";
 import { _t } from "../../../languageHandler";
+import { ModuleApi } from "../../../modules/Api";
 
 /** Height to scale images to when the gallery has more than one item, as they share the space. */
 const GALLERY_IMAGE_HEIGHT = 160;
@@ -59,15 +60,19 @@ function GalleryBody(props: Readonly<IBodyProps>): JSX.Element {
     const renderItem = (index: number): ReactNode => {
         const itemEvent = items[index];
         if (!itemEvent) return null;
+        // Each item goes through the module message renderers like a single media message, so that modules which
+        // gate media, e.g. to scan or blur it, see every item
         return (
             <GalleryItemErrorBoundary key={getMediaEventKey(itemEvent)}>
-                <MessageEvent
-                    mxEvent={itemEvent}
-                    forExport={props.forExport}
-                    maxImageHeight={maxImageHeight}
-                    permalinkCreator={props.permalinkCreator}
-                    inhibitInteraction={props.inhibitInteraction}
-                />
+                {ModuleApi.instance.customComponents.renderMessage({ mxEvent: itemEvent }, () => (
+                    <MessageEvent
+                        mxEvent={itemEvent}
+                        forExport={props.forExport}
+                        maxImageHeight={maxImageHeight}
+                        permalinkCreator={props.permalinkCreator}
+                        inhibitInteraction={props.inhibitInteraction}
+                    />
+                ))}
             </GalleryItemErrorBoundary>
         );
     };
