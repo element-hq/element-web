@@ -40,8 +40,8 @@ function renderFile(index: number): JSX.Element {
     return <div style={{ padding: "8px", border: "1px solid currentcolor" }}>{`file-${index + 1}.pdf`}</div>;
 }
 
-const GalleryBodyViewWrapperImpl = ({ caption, expand, ...snapshot }: GalleryBodyViewProps): JSX.Element => {
-    const vm = useMockedViewModel(snapshot, { expand: expand ?? fn() });
+const GalleryBodyViewWrapperImpl = ({ caption, expand, collapse, ...snapshot }: GalleryBodyViewProps): JSX.Element => {
+    const vm = useMockedViewModel(snapshot, { expand: expand ?? fn(), collapse: collapse ?? fn() });
     const renderItem = snapshot.layout === GalleryBodyViewLayout.GRID ? renderImage : renderFile;
 
     return (
@@ -64,11 +64,13 @@ const meta = preview.meta({
         },
         itemCount: { control: { type: "number", min: 0 } },
         expanded: { control: "boolean" },
+        collapsible: { control: "boolean" },
     },
     args: {
         layout: GalleryBodyViewLayout.GRID,
         itemCount: 3,
         expanded: false,
+        collapsible: true,
         caption: "Photos from the weekend",
     },
 });
@@ -90,3 +92,5 @@ export const Expanded = meta.story({ args: { itemCount: 10, expanded: true } });
 export const List = meta.story({ args: { layout: GalleryBodyViewLayout.LIST, itemCount: 3 } });
 
 export const ListWithMoreItems = meta.story({ args: { layout: GalleryBodyViewLayout.LIST, itemCount: 8 } });
+
+export const ExpandedList = meta.story({ args: { layout: GalleryBodyViewLayout.LIST, itemCount: 8, expanded: true } });

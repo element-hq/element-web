@@ -371,6 +371,7 @@
         "download_action_downloading": "Downloading",
         "e2e_state": "State of the end-to-end encryption",
         "gallery": {
+            "show_less": "Show less",
             "show_more": {
                 "one": "Show %(count)s more",
                 "other": "Show %(count)s more"

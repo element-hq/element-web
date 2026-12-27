@@ -5,26 +5,44 @@ SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
 Please see LICENSE in the repository root for full details.
 */
 
-import { render, screen } from "@test-utils";
+import { act, render, screen } from "@test-utils";
 import userEvent from "@testing-library/user-event";
 import React from "react";
 import { describe, expect, it, vi } from "vitest";
 
-import { MockViewModel } from "../../../../../core/viewmodel";
+import { BaseViewModel, MockViewModel } from "../../../../../core/viewmodel";
 import {
     GalleryBodyView,
     GalleryBodyViewLayout,
     type GalleryBodyViewActions,
     type GalleryBodyViewSnapshot,
 } from "./GalleryBodyView";
-import { Default, Expanded, List, ListWithMoreItems, MoreItemsThanTiles } from "./GalleryBodyView.stories";
+import {
+    Default,
+    Expanded,
+    ExpandedList,
+    List,
+    ListWithMoreItems,
+    MoreItemsThanTiles,
+} from "./GalleryBodyView.stories";
 
 class TestViewModel extends MockViewModel<GalleryBodyViewSnapshot> implements GalleryBodyViewActions {
     public expand = vi.fn();
+    public collapse = vi.fn();
+}
+
+/** A view model whose actions change what it shows, to follow focus as the view updates. */
+class StatefulViewModel extends BaseViewModel<GalleryBodyViewSnapshot, object> implements GalleryBodyViewActions {
+    public constructor(snapshot: GalleryBodyViewSnapshot) {
+        super({}, snapshot);
+    }
+
+    public expand = (): void => this.snapshot.merge({ expanded: true });
+    public collapse = (): void => this.snapshot.merge({ expanded: false });
 }
 
 function mkViewModel(snapshot: Partial<GalleryBodyViewSnapshot> & { itemCount: number }): TestViewModel {
-    return new TestViewModel({ layout: GalleryBodyViewLayout.GRID, expanded: false, ...snapshot });
+    return new TestViewModel({ layout: GalleryBodyViewLayout.GRID, expanded: false, collapsible: true, ...snapshot });
 }
 
 describe("GalleryBodyView", () => {
@@ -47,6 +65,7 @@ describe("GalleryBodyView", () => {
         const { container, unmount } = render(<Expanded.Component />);
         expect(container).toMatchSnapshot();
         expect(screen.getAllByRole("listitem")).toHaveLength(10);
+        expect(screen.getByRole("button", { name: "Show less" })).toBeInTheDocument();
         unmount();
 
         render(<ListWithMoreItems.Component />);
@@ -120,15 +139,61 @@ describe("GalleryBodyView", () => {
             [...tiles[itemCount - 1].classList].some((name) => name.toLowerCase().includes(`tile${kind}`)),
         );
         expect(kinds.join(" ")).toBe(lastKind);
-        expect(screen.queryByRole("button")).not.toBeInTheDocument();
+        expect(screen.getAllByRole("button")).toEqual([screen.getByRole("button", { name: "Show less" })]);
     });
 
-    it("shows every item of an expanded list", () => {
+    it("shows every item of an expanded list, and a button that shows only the first five again", async () => {
+        const { container, unmount } = render(<ExpandedList.Component />);
+        expect(container).toMatchSnapshot();
+        expect(screen.getAllByRole("listitem")).toHaveLength(8);
+        expect(screen.getAllByRole("button")).toEqual([screen.getByRole("button", { name: "Show less" })]);
+        unmount();
+
         const vm = mkViewModel({ layout: GalleryBodyViewLayout.LIST, itemCount: 7, expanded: true });
         render(<GalleryBodyView vm={vm} renderItem={(index) => <span>{index}</span>} />);
+        await userEvent.click(screen.getByRole("button", { name: "Show less" }));
+        expect(vm.collapse).toHaveBeenCalled();
+    });
 
-        expect(screen.getAllByRole("listitem")).toHaveLength(7);
-        expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    it.each([
+        ["a gallery with no hidden items", { itemCount: 5, expanded: true }],
+        ["a gallery that is not expanded", { itemCount: 8 }],
+        ["a gallery that cannot be collapsed", { itemCount: 8, expanded: true, collapsible: false }],
+    ])("has no button to collapse %s", (_, snapshot) => {
+        render(<GalleryBodyView vm={mkViewModel(snapshot)} renderItem={(index) => <span>{index}</span>} />);
+
+        expect(screen.queryByRole("button", { name: "Show less" })).not.toBeInTheDocument();
+    });
+
+    it.each([
+        [GalleryBodyViewLayout.GRID, "+3"],
+        [GalleryBodyViewLayout.LIST, "Show 3 more"],
+    ])("moves focus to the button that expands the %s once collapsed", async (layout, expandText) => {
+        const vm = new StatefulViewModel({ layout, itemCount: 8, expanded: false, collapsible: true });
+        render(<GalleryBodyView vm={vm} renderItem={(index) => <span>{index}</span>} />);
+
+        await userEvent.click(screen.getByRole("button", { name: "Show 3 more" }));
+        expect(screen.getAllByRole("listitem")).toHaveLength(8);
+
+        await userEvent.click(screen.getByRole("button", { name: "Show less" }));
+        expect(screen.getAllByRole("listitem")).toHaveLength(5);
+        expect(screen.queryByRole("button", { name: "Show less" })).not.toBeInTheDocument();
+        const expandButton = screen.getByRole("button", { name: "Show 3 more" });
+        expect(expandButton).toHaveTextContent(expandText);
+        expect(expandButton).toHaveFocus();
+    });
+
+    it("leaves focus alone when the gallery is collapsed some other way", () => {
+        const vm = new StatefulViewModel({
+            layout: GalleryBodyViewLayout.LIST,
+            itemCount: 8,
+            expanded: true,
+            collapsible: true,
+        });
+        render(<GalleryBodyView vm={vm} renderItem={(index) => <span>{index}</span>} />);
+
+        act(() => vm.collapse());
+        expect(screen.getByRole("button", { name: "Show 3 more" })).not.toHaveFocus();
     });
 
     it("applies the class names, ID and ref", () => {

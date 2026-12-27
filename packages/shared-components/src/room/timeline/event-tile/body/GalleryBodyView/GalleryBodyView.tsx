@@ -6,7 +6,7 @@ Please see LICENSE in the repository root for full details.
 */
 
 import classNames from "classnames";
-import React, { type JSX, type ReactNode, type Ref } from "react";
+import React, { type JSX, type ReactNode, type Ref, useEffect, useRef } from "react";
 
 import { type ViewModel, useViewModel } from "../../../../../core/viewmodel";
 import { useI18n } from "../../../../../core/i18n/i18nContext";
@@ -38,6 +38,11 @@ export interface GalleryBodyViewSnapshot {
      * Whether every item is shown. Otherwise only the first five are, with a button to show the others.
      */
     expanded: boolean;
+    /**
+     * Whether an expanded gallery offers a button to show only the first five items again. Only used when the
+     * gallery has more than five items.
+     */
+    collapsible: boolean;
 }
 
 export interface GalleryBodyViewActions {
@@ -45,6 +50,10 @@ export interface GalleryBodyViewActions {
      * Show every item of the gallery.
      */
     expand: () => void;
+    /**
+     * Show only the first five items again.
+     */
+    collapse: () => void;
 }
 
 export type GalleryBodyViewModel = ViewModel<GalleryBodyViewSnapshot, GalleryBodyViewActions>;
@@ -125,7 +134,8 @@ function getGridTiles(tileCount: number): GridTile[] {
  *
  * Images and videos are shown as a grid of cropped tiles, any other gallery as a list with one item per row.
  * At first only five items are shown: the last tile of the grid, or a button under the list, shows how many
- * more there are and shows them all when pressed. The items themselves come from `renderItem`.
+ * more there are and shows them all when pressed. Once expanded, a button under the items can show only the first
+ * five again. The items themselves come from `renderItem`.
  */
 export function GalleryBodyView({
     vm,
@@ -137,11 +147,27 @@ export function GalleryBodyView({
     ref,
 }: Readonly<GalleryBodyViewProps>): JSX.Element {
     const { translate: _t } = useI18n();
-    const { layout, itemCount, expanded } = useViewModel(vm);
+    const { layout, itemCount, expanded, collapsible } = useViewModel(vm);
 
     const shownCount = expanded ? itemCount : Math.min(itemCount, COLLAPSED_ITEM_COUNT);
     const hiddenCount = itemCount - shownCount;
     const showMoreLabel = _t("timeline|gallery|show_more", { count: hiddenCount });
+    const canCollapse = expanded && collapsible && itemCount > COLLAPSED_ITEM_COUNT;
+
+    // The button that collapsed the gallery goes away with the items it hid, so move focus to the button that
+    // expands it again. Focusing it also scrolls it into view, should the gallery have shrunk out of view.
+    const expandButtonRef = useRef<HTMLButtonElement>(null);
+    const focusExpandButton = useRef(false);
+    useEffect(() => {
+        if (expanded || !focusExpandButton.current) return;
+        focusExpandButton.current = false;
+        expandButtonRef.current?.focus();
+    }, [expanded]);
+
+    const onCollapseClick = (): void => {
+        focusExpandButton.current = true;
+        vm.collapse();
+    };
 
     let items: JSX.Element;
     if (layout === GalleryBodyViewLayout.GRID) {
@@ -162,6 +188,7 @@ export function GalleryBodyView({
                         {renderItem(index)}
                         {hiddenCount > 0 && index === tiles.length - 1 && (
                             <button
+                                ref={expandButtonRef}
                                 type="button"
                                 className={styles.hiddenCount}
                                 aria-label={showMoreLabel}
@@ -185,7 +212,7 @@ export function GalleryBodyView({
                     ))}
                 </ul>
                 {hiddenCount > 0 && (
-                    <button type="button" className={styles.showMore} onClick={vm.expand}>
+                    <button ref={expandButtonRef} type="button" className={styles.showMore} onClick={vm.expand}>
                         {showMoreLabel}
                     </button>
                 )}
@@ -196,6 +223,11 @@ export function GalleryBodyView({
     return (
         <div className={classNames(styles.root, className)} id={id} ref={ref}>
             {items}
+            {canCollapse && (
+                <button type="button" className={styles.showMore} onClick={onCollapseClick}>
+                    {_t("timeline|gallery|show_less")}
+                </button>
+            )}
             {children}
         </div>
     );

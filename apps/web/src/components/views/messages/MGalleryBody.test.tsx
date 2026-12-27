@@ -199,7 +199,7 @@ describe("MGalleryBody", () => {
         expect(screen.queryByRole("list")).not.toBeInTheDocument();
     });
 
-    it("shows the first five images, and the others once asked to", async () => {
+    it("shows the first five images, the others once asked to, and only the first five again after", async () => {
         renderEvent(mkGallery({ itemtypes: ["a", "b", "c", "d", "e", "f", "g"].map((n) => image(`${n}.png`)) }));
 
         const tiles = screen.getAllByRole("listitem");
@@ -216,6 +216,10 @@ describe("MGalleryBody", () => {
         await userEvent.click(screen.getByRole("button", { name: "Show 2 more" }));
         expect(screen.getAllByRole("listitem")).toHaveLength(7);
         expect(screen.getAllByTestId("image-body")).toHaveLength(7);
+
+        await userEvent.click(screen.getByRole("button", { name: "Show less" }));
+        expect(screen.getAllByRole("listitem")).toHaveLength(5);
+        expect(screen.getByRole("button", { name: "Show 2 more" })).toHaveFocus();
     });
 
     it("shows the first five items of a list, and only renders those", async () => {
@@ -244,7 +248,7 @@ describe("MGalleryBody", () => {
         );
 
         expect(screen.getAllByRole("listitem")).toHaveLength(6);
-        expect(screen.queryByRole("button", { name: /more/ })).not.toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: /more|less/ })).not.toBeInTheDocument();
     });
 
     it("shows images and videos as tiles, and lists galleries with other items", () => {

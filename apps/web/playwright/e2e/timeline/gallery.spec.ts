@@ -67,4 +67,33 @@ test.describe("Gallery messages", () => {
         await page.keyboard.press("ArrowLeft");
         await expect(lightbox.getByRole("img", { name: "first.png" })).toBeVisible();
     });
+
+    test("shows the hidden images of a gallery and hides them again", async ({ page, app, room }) => {
+        const upload = await app.client.uploadContent(IMAGE_FILE, { name: "image.png", type: "image/png" });
+        await app.client.sendEvent(room.roomId, null, "m.room.message" as EventType, {
+            msgtype: "dm.filament.gallery" as MsgType,
+            body: "",
+            itemtypes: Array.from({ length: 7 }, (_, i) => ({
+                itemtype: "m.image",
+                body: `image-${i + 1}.png`,
+                url: upload.content_uri,
+                info: { mimetype: "image/png", w: 256, h: 256 },
+            })),
+        });
+
+        await app.viewRoomById(room.roomId);
+        await app.timeline.scrollToBottom();
+
+        const gallery = page.locator(".mx_MGalleryBody");
+        await expect(gallery.getByRole("listitem")).toHaveCount(5);
+
+        await gallery.getByRole("button", { name: "Show 2 more" }).click();
+        await expect(gallery.getByRole("listitem")).toHaveCount(7);
+        await expect(gallery.getByRole("img", { name: "image-7.png" })).toBeVisible();
+
+        await gallery.getByRole("button", { name: "Show less" }).click();
+        await expect(gallery.getByRole("listitem")).toHaveCount(5);
+        await expect(gallery.getByRole("button", { name: "Show 2 more" })).toBeFocused();
+        await expect(gallery.getByRole("button", { name: "Show less" })).not.toBeVisible();
+    });
 });

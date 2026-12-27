@@ -30,7 +30,7 @@ export interface GalleryBodyViewModelProps {
  * View model for the body of a gallery message (MSC4274).
  *
  * Galleries of only images and videos are shown as a grid, any other gallery as a list. Only the first few items
- * are shown until the user asks for the others.
+ * are shown until the user asks for the others, and the user can go back to showing only those.
  */
 export class GalleryBodyViewModel
     extends BaseViewModel<GalleryBodyViewSnapshot, GalleryBodyViewModelProps>
@@ -47,11 +47,20 @@ export class GalleryBodyViewModel
     };
 
     public constructor(props: GalleryBodyViewModelProps) {
-        super(props, { ...GalleryBodyViewModel.computeItems(props.mxEvent), expanded: !!props.expanded });
+        // A gallery shown expanded from the start stays that way, so it has no button to collapse it
+        super(props, {
+            ...GalleryBodyViewModel.computeItems(props.mxEvent),
+            expanded: !!props.expanded,
+            collapsible: !props.expanded,
+        });
     }
 
     public expand = (): void => {
         this.snapshot.merge({ expanded: true });
+    };
+
+    public collapse = (): void => {
+        this.snapshot.merge({ expanded: false });
     };
 
     /**

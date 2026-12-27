@@ -185,6 +185,106 @@ exports[`GalleryBodyView > renders an expanded grid and a list with more items 1
         />
       </li>
     </ul>
+    <button
+      class="GalleryBodyView-module_showMore"
+      type="button"
+    >
+      Show less
+    </button>
+    <span>
+      Photos from the weekend
+    </span>
+  </div>
+</div>
+`;
+
+exports[`GalleryBodyView > shows every item of an expanded list, and a button that shows only the first five again 1`] = `
+<div>
+  <div
+    class="GalleryBodyView-module_root"
+  >
+    <ul
+      class="GalleryBodyView-module_list"
+    >
+      <li
+        class="GalleryBodyView-module_row"
+      >
+        <div
+          style="padding: 8px; border: 1px solid;"
+        >
+          file-1.pdf
+        </div>
+      </li>
+      <li
+        class="GalleryBodyView-module_row"
+      >
+        <div
+          style="padding: 8px; border: 1px solid;"
+        >
+          file-2.pdf
+        </div>
+      </li>
+      <li
+        class="GalleryBodyView-module_row"
+      >
+        <div
+          style="padding: 8px; border: 1px solid;"
+        >
+          file-3.pdf
+        </div>
+      </li>
+      <li
+        class="GalleryBodyView-module_row"
+      >
+        <div
+          style="padding: 8px; border: 1px solid;"
+        >
+          file-4.pdf
+        </div>
+      </li>
+      <li
+        class="GalleryBodyView-module_row"
+      >
+        <div
+          style="padding: 8px; border: 1px solid;"
+        >
+          file-5.pdf
+        </div>
+      </li>
+      <li
+        class="GalleryBodyView-module_row"
+      >
+        <div
+          style="padding: 8px; border: 1px solid;"
+        >
+          file-6.pdf
+        </div>
+      </li>
+      <li
+        class="GalleryBodyView-module_row"
+      >
+        <div
+          style="padding: 8px; border: 1px solid;"
+        >
+          file-7.pdf
+        </div>
+      </li>
+      <li
+        class="GalleryBodyView-module_row"
+      >
+        <div
+          style="padding: 8px; border: 1px solid;"
+        >
+          file-8.pdf
+        </div>
+      </li>
+    </ul>
+    <button
+      class="GalleryBodyView-module_showMore"
+      type="button"
+    >
+      Show less
+    </button>
     <span>
       Photos from the weekend
     </span>

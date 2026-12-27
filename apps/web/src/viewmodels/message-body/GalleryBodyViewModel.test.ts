@@ -30,7 +30,12 @@ describe("GalleryBodyViewModel", () => {
             new GalleryBodyViewModel({ mxEvent: mkGallery([item("m.image"), item("m.video"), item("m.image")]) }),
         );
 
-        expect(vm.getSnapshot()).toEqual({ layout: GalleryBodyViewLayout.GRID, itemCount: 3, expanded: false });
+        expect(vm.getSnapshot()).toEqual({
+            layout: GalleryBodyViewLayout.GRID,
+            itemCount: 3,
+            expanded: false,
+            collapsible: true,
+        });
     });
 
     it.each(["m.audio", "m.file", "org.example.unknown"])("shows a gallery with a %s item as a list", (itemtype) => {
@@ -38,7 +43,12 @@ describe("GalleryBodyViewModel", () => {
             new GalleryBodyViewModel({ mxEvent: mkGallery([item("m.image"), item(itemtype)]) }),
         );
 
-        expect(vm.getSnapshot()).toEqual({ layout: GalleryBodyViewLayout.LIST, itemCount: 2, expanded: false });
+        expect(vm.getSnapshot()).toEqual({
+            layout: GalleryBodyViewLayout.LIST,
+            itemCount: 2,
+            expanded: false,
+            collapsible: true,
+        });
     });
 
     it("has no items when the content has no list of items", () => {
@@ -57,7 +67,12 @@ describe("GalleryBodyViewModel", () => {
 
         vm.setEvent(mkGallery([item("m.image"), item("m.file")]));
         expect(listener).toHaveBeenCalledTimes(1);
-        expect(vm.getSnapshot()).toEqual({ layout: GalleryBodyViewLayout.LIST, itemCount: 2, expanded: false });
+        expect(vm.getSnapshot()).toEqual({
+            layout: GalleryBodyViewLayout.LIST,
+            itemCount: 2,
+            expanded: false,
+            collapsible: true,
+        });
     });
 
     it("shows every item once expanded, or from the start when asked to", () => {
@@ -73,5 +88,28 @@ describe("GalleryBodyViewModel", () => {
 
         const exported = tearDownAfterTest(new GalleryBodyViewModel({ mxEvent: mkGallery(items), expanded: true }));
         expect(exported.getSnapshot().expanded).toBe(true);
+        // Shown expanded from the start, so it offers no way to collapse it
+        expect(exported.getSnapshot().collapsible).toBe(false);
+    });
+
+    it("shows only the first few items again once collapsed", () => {
+        const items = Array.from({ length: 8 }, () => item("m.image"));
+        const vm = tearDownAfterTest(new GalleryBodyViewModel({ mxEvent: mkGallery(items) }));
+        const listener = vi.fn();
+        vm.subscribe(listener);
+
+        vm.expand();
+        vm.collapse();
+        expect(listener).toHaveBeenCalledTimes(2);
+        expect(vm.getSnapshot()).toEqual({
+            layout: GalleryBodyViewLayout.GRID,
+            itemCount: 8,
+            expanded: false,
+            collapsible: true,
+        });
+
+        // Can be expanded again
+        vm.expand();
+        expect(vm.getSnapshot().expanded).toBe(true);
     });
 });
