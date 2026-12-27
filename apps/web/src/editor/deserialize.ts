@@ -277,7 +277,7 @@ interface IParseOptions {
     shouldEscape?: boolean;
 }
 
-function parseHtmlMessage(html: string, pc: PartCreator, opts: IParseOptions): Part[] {
+export function parseHtmlMessage(html: string, pc: PartCreator, opts: IParseOptions): Part[] {
     // no nodes from parsing here should be inserted in the document,
     // as scripts in event handlers, etc would be executed then.
     // we're only taking text, so that is fine

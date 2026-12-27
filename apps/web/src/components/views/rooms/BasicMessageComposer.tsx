@@ -26,7 +26,7 @@ import {
 import { getCaretOffsetAndText, getRangeForSelection } from "../../../editor/dom";
 import Autocomplete, { generateCompletionDomId } from "../rooms/Autocomplete";
 import { getAutoCompleteCreator, type Part, type SerializedPart, Type } from "../../../editor/parts";
-import { parseEvent, parsePlainTextMessage } from "../../../editor/deserialize";
+import { parseEvent, parsePlainTextMessage, parseHtmlMessage } from "../../../editor/deserialize";
 import { renderModel } from "../../../editor/render";
 import SettingsStore from "../../../settings/SettingsStore";
 import { IS_MAC, Key } from "../../../Keyboard";
@@ -341,12 +341,15 @@ export default class BasicMessageEditor extends React.Component<IProps, IState> 
         const { model } = this.props;
         const { partCreator } = model;
         const plainText = data.getData("text/plain");
+        const htmlText = data.getData("text/html");
         const partsText = data.getData("application/x-element-composer");
 
         let parts: Part[];
         if (partsText) {
             const serializedTextParts = JSON.parse(partsText);
             parts = serializedTextParts.map((p: SerializedPart) => partCreator.deserializePart(p));
+        } else if (htmlText && new DOMParser().parseFromString(htmlText, "text/html").querySelector("ol")) {
+            parts = parseHtmlMessage(htmlText, partCreator, { shouldEscape: true });
         } else {
             parts = parsePlainTextMessage(plainText, partCreator, { shouldEscape: false });
         }
