@@ -351,7 +351,7 @@ export default abstract class Exporter {
     protected async addGalleryFiles(mxEv: MatrixEvent): Promise<Map<string, string>> {
         const filePaths = new Map<string, string>();
         for (const item of getGalleryItemEvents(mxEv)) {
-            if (!this.exportOptions.attachmentsIncluded) break;
+            if (this.cancelled || !this.exportOptions.attachmentsIncluded) break;
             try {
                 const blob = await this.getMediaBlob(item);
                 if (this.totalSize + blob.size > this.exportOptions.maxSize) continue;

@@ -42,43 +42,8 @@ describe("JSONExport", () => {
         const decryptFile = vi
             .spyOn(DecryptFile, "decryptFile")
             .mockImplementation(async (file) => new Blob([`decrypted ${file?.url}`]));
-        const file = (url: string): Record<string, unknown> => ({ url, key: {}, iv: "", hashes: {}, v: "v2" });
-        const gallery = new MatrixEvent({
-            type: "m.room.message",
-            event_id: "$gallery",
-            room_id: room.roomId,
-            sender: "@alice:example.org",
-            origin_server_ts: 1,
-            content: {
-                msgtype: "m.gallery",
-                body: "",
-                itemtypes: [
-                    {
-                        itemtype: "m.image",
-                        body: "a.png",
-                        file: file("mxc://example.org/a"),
-                        info: { mimetype: "image/png" },
-                    },
-                    {
-                        itemtype: "m.image",
-                        body: "b.png",
-                        file: file("mxc://example.org/b"),
-                        info: { mimetype: "image/png" },
-                    },
-                ],
-            },
-        });
-        vi.spyOn(gallery, "isEncrypted").mockReturnValue(true);
-
-        class TestExporter extends JSONExporter {
-            public addFilesOf(event: MatrixEvent): Promise<Map<string, string>> {
-                return this.addGalleryFiles(event);
-            }
-            public get addedFiles(): typeof this.files {
-                return this.files;
-            }
-        }
-        const exporter = new TestExporter(
+        const gallery = mkEncryptedGallery(room.roomId, ["a", "b"]);
+        const exporter = new GalleryTestExporter(
             room,
             ExportType.Timeline,
             { attachmentsIncluded: true, maxSize: 50000000 },
@@ -95,4 +60,57 @@ describe("JSONExport", () => {
             "decrypted mxc://example.org/b",
         ]);
     });
+
+    it("stops fetching the media of gallery items once the export is cancelled", async () => {
+        const client = createTestClient();
+        const room = mkStubRoom("!myroom:example.org", "Room", client);
+        const exporter = new GalleryTestExporter(
+            room,
+            ExportType.Timeline,
+            { attachmentsIncluded: true, maxSize: 50000000 },
+            () => {},
+        );
+        const decryptFile = vi.spyOn(DecryptFile, "decryptFile").mockImplementation(async () => {
+            // The user cancels while the first item downloads
+            await exporter.cancelExport();
+            return new Blob(["data"]);
+        });
+        const gallery = mkEncryptedGallery(room.roomId, ["a", "b", "c"]);
+
+        await exporter.addFilesOf(gallery);
+
+        expect(decryptFile).toHaveBeenCalledTimes(1);
+    });
 });
+
+function mkEncryptedGallery(roomId: string, names: string[]): MatrixEvent {
+    const gallery = new MatrixEvent({
+        type: "m.room.message",
+        event_id: "$gallery",
+        room_id: roomId,
+        sender: "@alice:example.org",
+        origin_server_ts: 1,
+        content: {
+            msgtype: "m.gallery",
+            body: "",
+            itemtypes: names.map((name) => ({
+                itemtype: "m.image",
+                body: `${name}.png`,
+                file: { url: `mxc://example.org/${name}`, key: {}, iv: "", hashes: {}, v: "v2" },
+                info: { mimetype: "image/png" },
+            })),
+        },
+    });
+    vi.spyOn(gallery, "isEncrypted").mockReturnValue(true);
+    return gallery;
+}
+
+/** Exposes the gallery handling of the exporter. */
+class GalleryTestExporter extends JSONExporter {
+    public addFilesOf(event: MatrixEvent): Promise<Map<string, string>> {
+        return this.addGalleryFiles(event);
+    }
+    public get addedFiles(): typeof this.files {
+        return this.files;
+    }
+}
