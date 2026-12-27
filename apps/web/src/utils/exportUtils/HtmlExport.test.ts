@@ -505,6 +505,51 @@ describe("HTMLExport", () => {
         expect(text).toBe(attachmentBody);
     });
 
+    it("should include the media of each gallery item and link to it", async () => {
+        const gallery: IRoomEvent = {
+            event_id: "$3",
+            type: EventType.RoomMessage,
+            sender: "@alice:example.com",
+            origin_server_ts: 1,
+            content: {
+                msgtype: "dm.filament.gallery",
+                body: "Weekend",
+                itemtypes: [
+                    { itemtype: "m.file", body: "one.txt", filename: "one.txt", url: "mxc://example.org/one" },
+                    { itemtype: "m.file", body: "two.txt", filename: "two.txt", url: "mxc://example.org/two" },
+                ],
+            },
+        };
+        mockMessages(EVENT_MESSAGE, gallery);
+        mockMxc("mxc://example.org/one", "first file");
+        mockMxc("mxc://example.org/two", "second file");
+
+        const exporter = new HTMLExporter(
+            room,
+            ExportType.LastNMessages,
+            {
+                attachmentsIncluded: true,
+                maxSize: 1_024 * 1_024,
+                numberOfMessages: 40,
+            },
+            () => {},
+        );
+
+        await exporter.export();
+
+        const files = getFiles(exporter);
+        const paths = Object.keys(files).filter((k) => k.startsWith("files/"));
+        expect(paths).toHaveLength(2);
+        expect(await Promise.all(paths.map((path) => files[path].text()))).toEqual(["first file", "second file"]);
+
+        // The page links to the files in the export rather than to the server
+        const html = await getMessageFile(exporter).text();
+        expect(html).toContain("Weekend");
+        for (const path of paths) expect(html).toContain(path);
+        expect(html).not.toContain("mxc://example.org/one");
+        expect(html).not.toContain("mxc://example.org/two");
+    });
+
     it("should escape HTML in attachment filenames", async () => {
         const filename = 'hello.txt"><img src=x onerror=alert(1)/>';
         mockMessages({ ...EVENT_ATTACHMENT, content: { ...EVENT_ATTACHMENT.content, filename } });

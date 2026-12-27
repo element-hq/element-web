@@ -14,6 +14,7 @@ import { formatFullDateNoDayNoTime } from "../../DateUtils";
 import { type ExportType, type IExportOptions } from "./exportUtils";
 import { _t } from "../../languageHandler";
 import { haveRendererForEvent } from "../../events/EventTileFactory";
+import { isGalleryEvent } from "../media/galleryEvents";
 
 export default class JSONExporter extends Exporter {
     protected totalSize = 0;
@@ -51,7 +52,9 @@ export default class JSONExporter extends Exporter {
     }
 
     protected async getJSONString(mxEv: MatrixEvent): Promise<IEvent> {
-        if (this.exportOptions.attachmentsIncluded && this.isAttachment(mxEv)) {
+        if (this.exportOptions.attachmentsIncluded && isGalleryEvent(mxEv)) {
+            await this.addGalleryFiles(mxEv);
+        } else if (this.exportOptions.attachmentsIncluded && this.isAttachment(mxEv)) {
             try {
                 const blob = await this.getMediaBlob(mxEv);
                 if (this.totalSize + blob.size < this.exportOptions.maxSize) {

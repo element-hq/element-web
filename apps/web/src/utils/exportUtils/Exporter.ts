@@ -14,6 +14,7 @@ import sanitizeFilename from "sanitize-filename";
 import escapeHTML from "escape-html";
 
 import { ExportType, type IExportOptions } from "./exportUtils";
+import { getGalleryEventOfItem, getGalleryItemEvents, getMediaEventKey } from "../media/galleryEvents";
 import { decryptFile } from "../DecryptFile";
 import { mediaFromContent } from "../../customisations/Media";
 import { formatFullDateNoDay, formatFullDateNoDayISO } from "../../DateUtils";
@@ -35,6 +36,8 @@ type FileDetails = {
 
 export default abstract class Exporter {
     protected files: BlobFile[] = [];
+    /** Total size of what the export holds so far, to keep it within the maximum size. */
+    protected abstract totalSize: number;
     protected fileNames: Map<string, number> = new Map();
     protected cancelled = false;
 
@@ -220,7 +223,8 @@ export default abstract class Exporter {
     protected async getMediaBlob(event: MatrixEvent): Promise<Blob> {
         let blob: Blob | undefined = undefined;
         try {
-            const isEncrypted = event.isEncrypted();
+            // A gallery item is not an event of the room: its gallery is what was encrypted
+            const isEncrypted = getGalleryEventOfItem(event).isEncrypted();
             const content = event.getContent<MediaEventContent>();
             const shouldDecrypt = isEncrypted && content.hasOwnProperty("file") && event.getType() !== "m.sticker";
             if (shouldDecrypt) {
@@ -318,7 +322,8 @@ export default abstract class Exporter {
         }
         return this.makeUniqueFilePath({
             directory: fileDirectory,
-            eventId: event.getId() ?? `missing-id-${event.getTs()}-`,
+            // Items of a gallery share its ID, so tell them apart by their position
+            eventId: getMediaEventKey(event) ?? `missing-id-${event.getTs()}-`,
             date: formatFullDateNoDay(new Date(event.getTs())),
             extension: this.getFileExtension(event),
         });
@@ -335,6 +340,35 @@ export default abstract class Exporter {
     protected isAttachment(mxEv: MatrixEvent): boolean {
         const attachmentTypes = ["m.sticker", "m.image", "m.file", "m.video", "m.audio"];
         return mxEv.getType() === attachmentTypes[0] || attachmentTypes.includes(mxEv.getContent().msgtype!);
+    }
+
+    /**
+     * Fetch the media of each item of a gallery and add the files that fit in the export.
+     *
+     * @param mxEv - A gallery event.
+     * @returns The path of each added file, by the MXC URI its item refers to it with.
+     */
+    protected async addGalleryFiles(mxEv: MatrixEvent): Promise<Map<string, string>> {
+        const filePaths = new Map<string, string>();
+        for (const item of getGalleryItemEvents(mxEv)) {
+            if (!this.exportOptions.attachmentsIncluded) break;
+            try {
+                const blob = await this.getMediaBlob(item);
+                if (this.totalSize + blob.size > this.exportOptions.maxSize) continue;
+                this.totalSize += blob.size;
+                const filePath = this.getFilePath(item);
+                this.addFile(filePath, blob);
+                const content = item.getContent<MediaEventContent>();
+                const mxc = content.url ?? content.file?.url;
+                if (mxc) filePaths.set(mxc, filePath);
+                if (this.totalSize == this.exportOptions.maxSize) {
+                    this.exportOptions.attachmentsIncluded = false;
+                }
+            } catch (e) {
+                logger.log("Error fetching the media of a gallery item", e);
+            }
+        }
+        return filePaths;
     }
 
     protected getRelationsForEvent = (

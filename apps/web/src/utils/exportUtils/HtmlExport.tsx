@@ -34,6 +34,7 @@ import { SDKContext } from "../../contexts/SDKContext.ts";
 import { SDKContextClass } from "../../contexts/SDKContextClass";
 import { DateSeparatorViewModel } from "../../viewmodels/room/timeline/DateSeparatorViewModel";
 import exportJS from "./exportJS.js?raw";
+import { isGalleryEvent } from "../media/galleryEvents";
 
 export default class HTMLExporter extends Exporter {
     protected avatars: Map<string, boolean>;
@@ -328,7 +329,16 @@ export default class HTMLExporter extends Exporter {
         );
     }
 
-    protected async getEventTileMarkup(mxEv: MatrixEvent, continuation: boolean, filePath?: string): Promise<string> {
+    /**
+     * @param filePath - Path of the event's attachment in the export, if it has one.
+     * @param galleryFilePaths - For a gallery, the path of each item's attachment in the export, by its MXC URI.
+     */
+    protected async getEventTileMarkup(
+        mxEv: MatrixEvent,
+        continuation: boolean,
+        filePath?: string,
+        galleryFilePaths?: Map<string, string>,
+    ): Promise<string> {
         const avatarUrl = this.getAvatarURL(mxEv);
         const hasAvatar = !!avatarUrl;
         if (hasAvatar) await this.saveAvatarIfNeeded(mxEv);
@@ -359,7 +369,14 @@ export default class HTMLExporter extends Exporter {
             const mxc = mxEv.getContent().url ?? mxEv.getContent().file?.url;
             eventTileMarkup = eventTileMarkup.split(mxc).join(filePath);
         }
-        eventTileMarkup = eventTileMarkup.replace(/<span class="mx_MFileBody".*?>.*?<\/span>/, "");
+        if (galleryFilePaths) {
+            // Each item's file body is the link to its file, so it is kept
+            for (const [mxc, itemPath] of galleryFilePaths) {
+                eventTileMarkup = eventTileMarkup.split(mxc).join(itemPath);
+            }
+        } else {
+            eventTileMarkup = eventTileMarkup.replace(/<span class="mx_MFileBody".*?>.*?<\/span>/, "");
+        }
         if (hasAvatar) {
             eventTileMarkup = eventTileMarkup.replace(
                 encodeURI(avatarUrl).replace(/&/g, "&amp;"),
@@ -391,7 +408,17 @@ export default class HTMLExporter extends Exporter {
     protected async createMessageBody(mxEv: MatrixEvent, joined = false): Promise<string> {
         let eventTile: string;
         try {
-            if (this.isAttachment(mxEv)) {
+            if (isGalleryEvent(mxEv)) {
+                if (this.exportOptions.attachmentsIncluded) {
+                    const galleryFilePaths = await this.addGalleryFiles(mxEv);
+                    eventTile = await this.getEventTileMarkup(mxEv, joined, undefined, galleryFilePaths);
+                } else {
+                    eventTile = await this.getEventTileMarkup(
+                        this.createModifiedEvent(this.mediaOmitText, mxEv),
+                        joined,
+                    );
+                }
+            } else if (this.isAttachment(mxEv)) {
                 if (this.exportOptions.attachmentsIncluded) {
                     try {
                         const blob = await this.getMediaBlob(mxEv);
