@@ -16,7 +16,7 @@ import { decryptFile } from "./DecryptFile";
 import { type IDestroyable } from "./IDestroyable";
 import { getBlobSafeMimeType } from "./blobs.ts";
 import { queryUploadedMediaCache } from "./UploadedMediaCache";
-import { isGalleryMsgType } from "./media/galleryEvents";
+import { getGalleryItems, isGalleryMsgType } from "./media/galleryEvents";
 
 // Consider this list of message types as "media".
 const MEDIA_MSG_TYPES: string[] = [MsgType.Image, MsgType.File, MsgType.Audio, MsgType.Video];
@@ -166,7 +166,7 @@ export class MediaEventHelper implements IDestroyable {
 
     /**
      * Determine if the media event in question supports being hidden in the timeline.
-     * Galleries can be hidden as a whole.
+     * Galleries with an image or a video can be hidden as a whole.
      * @param event Any matrix event.
      * @returns `true` if the media can be hidden, otherwise `false`.
      */
@@ -176,7 +176,9 @@ export class MediaEventHelper implements IDestroyable {
         const content = event.getContent();
         const hideTypes: string[] = [MsgType.Video, MsgType.Image];
         if (hideTypes.includes(content.msgtype!)) return true;
-        // Gallery items share the visibility of their gallery
-        return isGalleryMsgType(content.msgtype);
+        // Gallery items share the visibility of their gallery. Audio and files are never hidden, so a gallery of
+        // only those would show no change.
+        if (!isGalleryMsgType(content.msgtype)) return false;
+        return (getGalleryItems(content) ?? []).some((item) => hideTypes.includes(item.msgtype!));
     }
 }

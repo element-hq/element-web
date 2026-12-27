@@ -56,14 +56,34 @@ describe("MediaEventHelper", () => {
     });
 
     it.each([
-        ["m.image", true],
-        ["m.video", true],
-        ["m.gallery", true],
-        ["dm.filament.gallery", true],
-        ["m.file", false],
-        ["m.text", false],
-    ])("can hide %s messages: %s", (msgtype, expected) => {
-        const event = new MatrixEvent({ type: "m.room.message", content: { msgtype, body: "body" } });
+        ["m.image", {}, true],
+        ["m.video", {}, true],
+        [
+            "m.gallery",
+            {
+                itemtypes: [
+                    { itemtype: "m.file", url: "mxc://a" },
+                    { itemtype: "m.image", url: "mxc://b" },
+                ],
+            },
+            true,
+        ],
+        ["dm.filament.gallery", { itemtypes: [{ itemtype: "m.video", url: "mxc://a" }] }, true],
+        [
+            "m.gallery",
+            {
+                itemtypes: [
+                    { itemtype: "m.file", url: "mxc://a" },
+                    { itemtype: "m.audio", url: "mxc://b" },
+                ],
+            },
+            false,
+        ],
+        ["m.gallery", {}, false],
+        ["m.file", {}, false],
+        ["m.text", {}, false],
+    ])("can hide %s messages with %j: %s", (msgtype, extra, expected) => {
+        const event = new MatrixEvent({ type: "m.room.message", content: { msgtype, body: "body", ...extra } });
 
         expect(MediaEventHelper.canHide(event)).toBe(expected);
     });
