@@ -37,6 +37,7 @@ import { useSettingValue } from "../../../hooks/useSettings";
 import { UrlPreviewMediaGroupViewModel } from "../../../viewmodels/message-body/UrlPreviewMediaGroupViewModel";
 import { EditMessageComposerWrapper } from "../rooms/EditMessageComposerWrapper";
 import { ModuleApi } from "../../../modules/Api";
+import { isGalleryMsgType } from "../../../utils/media/galleryEvents";
 
 const logger = rootLogger.getChild("TextualBodyFactory");
 
@@ -49,7 +50,10 @@ function getTextualBodyClassName(msgtype: MsgType | undefined): string {
         return "mx_MEmoteBody mx_EventTile_content";
     }
 
-    if ([MsgType.Image, MsgType.File, MsgType.Audio, MsgType.Video].includes(msgtype as MsgType)) {
+    if (
+        [MsgType.Image, MsgType.File, MsgType.Audio, MsgType.Video].includes(msgtype as MsgType) ||
+        isGalleryMsgType(msgtype)
+    ) {
         return "mx_MTextBody mx_EventTile_caption";
     }
 

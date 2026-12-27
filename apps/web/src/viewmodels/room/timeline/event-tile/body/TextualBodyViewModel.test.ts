@@ -54,6 +54,12 @@ describe("TextualBodyViewModel", () => {
         window.location.hash = "";
     });
 
+    it.each(["m.gallery", "dm.filament.gallery"])("shows the body of a %s message as a caption", (msgtype) => {
+        const vm = createVm({ mxEvent: createEvent({ body: "Holiday", msgtype, itemtypes: [] }) });
+
+        expect(vm.getSnapshot().kind).toBe(TextualBodyViewKind.CAPTION);
+    });
+
     it("computes the initial snapshot from props", () => {
         const event = createEvent({
             body: "Caption",

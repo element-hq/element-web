@@ -55,6 +55,19 @@ describe("MediaEventHelper", () => {
         expect(MediaEventHelper.hasCaption(event)).toBe(expected);
     });
 
+    it.each([
+        ["m.image", true],
+        ["m.video", true],
+        ["m.gallery", true],
+        ["dm.filament.gallery", true],
+        ["m.file", false],
+        ["m.text", false],
+    ])("can hide %s messages: %s", (msgtype, expected) => {
+        const event = new MatrixEvent({ type: "m.room.message", content: { msgtype, body: "body" } });
+
+        expect(MediaEventHelper.canHide(event)).toBe(expected);
+    });
+
     describe("for media this client uploaded", () => {
         const bytes = (text: string): ArrayBuffer => new TextEncoder().encode(text).buffer;
         const uploaded = inMemoryBlob(bytes("uploaded bytes"), "image/png");

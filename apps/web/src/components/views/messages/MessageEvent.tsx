@@ -45,6 +45,8 @@ import {
     renderMBody,
 } from "./MBodyFactory";
 import { TextualBodyFactory } from "./TextualBodyFactory";
+import { MGalleryBody } from "./MGalleryBody";
+import { GALLERY_MSGTYPE, UNSTABLE_GALLERY_MSGTYPE } from "../../../utils/media/galleryEvents";
 
 // onMessageAllowed is handled internally
 interface IProps extends Omit<IBodyProps, "onMessageAllowed" | "mediaEventHelper"> {
@@ -75,6 +77,9 @@ const baseBodyTypes = new Map<string, React.ComponentType<IBodyProps>>([
     [MsgType.File, (props: IBodyProps) => renderMBody(props, FileBodyFactory)!],
     [MsgType.Audio, MVoiceOrAudioBody],
     [MsgType.Video, VideoBodyFactory],
+    // Resolved at render time, as the gallery body renders its items through this component
+    [GALLERY_MSGTYPE, (props: IBodyProps) => <MGalleryBody {...props} />],
+    [UNSTABLE_GALLERY_MSGTYPE, (props: IBodyProps) => <MGalleryBody {...props} />],
 ]);
 const baseEvTypes = new Map<string, React.ComponentType<IBodyProps>>([
     [EventType.Sticker, MStickerBody],
