@@ -25,6 +25,7 @@ import ImageView from "./ImageView";
 import { FileDownloader } from "../../../utils/FileDownloader";
 import Modal from "../../../Modal";
 import ErrorDialog from "../dialogs/ErrorDialog";
+import { getGalleryItemEvents } from "../../../utils/media/galleryEvents";
 
 vi.mock("../../../utils/FileDownloader");
 
@@ -105,6 +106,37 @@ describe("<ImageView />", () => {
             }),
         );
         expect(fetchMock).toHaveFetched("http://this.is.a.url/test.dummy/fromEvent.png");
+    });
+
+    it("offers the message options for an event, but not for an item of a gallery", () => {
+        stubClient();
+        const image = new MatrixEvent({
+            event_id: "$image",
+            type: "m.room.message",
+            origin_server_ts: 1,
+            content: { msgtype: "m.image", body: "a.png", url: "mxc://test.dummy/a.png" },
+        });
+        const gallery = new MatrixEvent({
+            event_id: "$gallery",
+            type: "m.room.message",
+            origin_server_ts: 1,
+            content: {
+                msgtype: "m.gallery",
+                body: "",
+                itemtypes: [{ itemtype: "m.image", body: "b.png", url: "mxc://test.dummy/b.png" }],
+            },
+        });
+        const [item] = getGalleryItemEvents(gallery);
+
+        const { getByRole, queryByRole, rerender } = render(
+            <ImageView src="https://test.dummy/a.png" name="a.png" onFinished={vi.fn()} mxEvent={image} />,
+        );
+        expect(getByRole("button", { name: "Options" })).toBeInTheDocument();
+
+        // Removing or reporting the item would act on the whole gallery
+        rerender(<ImageView src="https://test.dummy/b.png" name="b.png" onFinished={vi.fn()} mxEvent={item} />);
+        expect(queryByRole("button", { name: "Options" })).not.toBeInTheDocument();
+        expect(getByRole("button", { name: "Download" })).toBeInTheDocument();
     });
 
     it("should start download on Ctrl+S", async () => {

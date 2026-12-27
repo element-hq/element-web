@@ -154,3 +154,21 @@ export function getMediaEventKey(event: MatrixEvent): string | undefined {
 export function getGalleryEventOfItem(event: MatrixEvent): MatrixEvent {
     return itemGalleries.get(event) ?? event;
 }
+
+/**
+ * Whether the event is one of the item events from {@link getGalleryItemEvents}. Such an event shares the ID of its
+ * gallery, so actions on an event ID, such as removing or reporting it, would act on the whole gallery.
+ */
+export function isGalleryItemEvent(event: MatrixEvent): boolean {
+    return itemGalleries.has(event);
+}
+
+/**
+ * The position of an item event in its gallery.
+ *
+ * @param event - Any event.
+ * @returns The position if the event is an item from {@link getGalleryItemEvents}, otherwise undefined.
+ */
+export function getGalleryItemIndex(event: MatrixEvent): number | undefined {
+    return itemIndexes.get(event);
+}

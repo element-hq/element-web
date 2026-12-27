@@ -11,10 +11,12 @@ import { MatrixEvent } from "matrix-js-sdk/src/matrix";
 import {
     getGalleryEventOfItem,
     getGalleryItemEvents,
+    getGalleryItemIndex,
     getGalleryItems,
     getMediaEventKey,
     hasGalleryCaption,
     isGalleryEvent,
+    isGalleryItemEvent,
     isGalleryMsgType,
     isVisualGallery,
 } from "./galleryEvents";
@@ -143,5 +145,15 @@ describe("galleryEvents", () => {
 
         expect(getGalleryEventOfItem(item)).toBe(gallery);
         expect(getGalleryEventOfItem(gallery)).toBe(gallery);
+    });
+
+    it("tells item events apart from other events", () => {
+        const gallery = mkGallery({ itemtypes: [image, video] });
+        const [first, second] = getGalleryItemEvents(gallery);
+
+        expect(isGalleryItemEvent(first)).toBe(true);
+        expect(isGalleryItemEvent(gallery)).toBe(false);
+        expect(getGalleryItemIndex(second)).toBe(1);
+        expect(getGalleryItemIndex(gallery)).toBeUndefined();
     });
 });
