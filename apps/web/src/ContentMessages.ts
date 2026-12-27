@@ -120,6 +120,25 @@ function isTooLargeError(error: unknown): boolean {
     return cause instanceof HTTPError && cause.httpStatus === 413;
 }
 
+/** Whether a file wasn't uploaded because its metadata couldn't be removed. */
+function isMetadataStripError(error: unknown): boolean {
+    return uploadErrorCause(error) instanceof MetadataStripError;
+}
+
+/**
+ * Describes why a file failed to upload.
+ *
+ * @param fileName - The name of the file, as shown to the user.
+ * @param error - The error it failed with.
+ */
+function uploadFailureDescription(fileName: string, error: unknown): string {
+    if (isTooLargeError(error)) return _t("upload_failed_size", { fileName });
+    if (isMetadataStripError(error)) {
+        return _t("upload_failed_metadata", { fileName, option: _t("upload_file|strip_metadata") });
+    }
+    return _t("upload_failed_generic", { fileName });
+}
+
 /**
  * Describes why items of a gallery failed to upload. A single item is described as a file of its own, as it is sent
  * as a message of its own.
@@ -128,22 +147,16 @@ function isTooLargeError(error: unknown): boolean {
  * @param failures - The items that failed to upload.
  */
 function galleryUploadFailureDescription(files: File[], failures: GalleryItemFailure[]): string {
-    const option = _t("upload_file|strip_metadata");
-    const isMetadataError = (error: unknown): boolean => uploadErrorCause(error) instanceof MetadataStripError;
     if (files.length === 1) {
-        const fileName = files[0].name || _t("common|attachment");
-        const { error } = failures[0];
-        if (isTooLargeError(error)) return _t("upload_failed_size", { fileName });
-        if (isMetadataError(error)) return _t("upload_failed_metadata", { fileName, option });
-        return _t("upload_failed_generic", { fileName });
+        return uploadFailureDescription(files[0].name || _t("common|attachment"), failures[0].error);
     }
 
     const count = failures.length;
     if (failures.every((failure) => isTooLargeError(failure.error))) {
         return _t("upload_file|gallery_upload_failed_size", { count });
     }
-    if (failures.every((failure) => isMetadataError(failure.error))) {
-        return _t("upload_file|gallery_upload_failed_metadata", { count, option });
+    if (failures.every((failure) => isMetadataStripError(failure.error))) {
+        return _t("upload_file|gallery_upload_failed_metadata", { count, option: _t("upload_file|strip_metadata") });
     }
     return _t("upload_file|gallery_upload_failed", { count });
 }
@@ -823,30 +836,16 @@ export default class ContentMessages {
             dis.dispatch<UploadFinishedPayload>({ action: Action.UploadFinished, upload });
             dis.dispatch({ action: "message_sent" });
         } catch (error) {
-            // Unwrap UploadFailedError to get the underlying error
-            const unwrappedError = error instanceof UploadFailedError && error.cause ? error.cause : error;
-
-            // 413: File was too big or upset the server in some way:
+            // The file was too big or upset the server in some way:
             // clear the media size limit so we fetch it again next time we try to upload
-            if (unwrappedError instanceof HTTPError && unwrappedError.httpStatus === 413) {
+            if (isTooLargeError(error)) {
                 this.mediaConfig = null;
             }
 
             if (!upload.cancelled) {
-                let desc = _t("upload_failed_generic", { fileName: upload.fileName });
-                if (unwrappedError instanceof HTTPError && unwrappedError.httpStatus === 413) {
-                    desc = _t("upload_failed_size", {
-                        fileName: upload.fileName,
-                    });
-                } else if (unwrappedError instanceof MetadataStripError) {
-                    desc = _t("upload_failed_metadata", {
-                        fileName: upload.fileName,
-                        option: _t("upload_file|strip_metadata"),
-                    });
-                }
                 Modal.createDialog(ErrorDialog, {
                     title: _t("upload_failed_title"),
-                    description: desc,
+                    description: uploadFailureDescription(upload.fileName, error),
                 });
                 dis.dispatch<UploadErrorPayload>({ action: Action.UploadFailed, upload, error });
             }
