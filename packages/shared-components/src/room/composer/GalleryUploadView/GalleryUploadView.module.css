@@ -1,0 +1,63 @@
+/*
+Copyright 2026 discoltk
+
+SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
+Please see LICENSE in the repository root for full details.
+*/
+
+.form {
+    gap: var(--cpd-space-4x);
+}
+
+/* Square tiles that fill the width of the dialog, scrolling once there are more than a few rows */
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+    gap: var(--cpd-space-2x);
+    max-block-size: min(400px, 50vh);
+    overflow-y: auto;
+    margin: var(--cpd-space-0x);
+    padding: var(--cpd-space-0x);
+    list-style: none;
+}
+
+.tile {
+    position: relative;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: var(--cpd-space-2x);
+    background-color: var(--cpd-color-bg-subtle-secondary);
+}
+
+.media {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+}
+
+.videoIcon {
+    position: absolute;
+    inset-block-end: var(--cpd-space-2x);
+    inset-inline-start: var(--cpd-space-2x);
+    inline-size: 20px;
+    block-size: 20px;
+    color: var(--cpd-color-icon-on-solid-primary);
+    filter: drop-shadow(0 0 2px rgb(0 0 0 / 60%));
+}
+
+.remove {
+    position: absolute;
+    inset-block-start: var(--cpd-space-1x);
+    inset-inline-end: var(--cpd-space-1x);
+    background-color: var(--cpd-color-bg-canvas-default);
+}
+
+.note {
+    margin: 0;
+    color: var(--cpd-color-text-secondary);
+}
+
+.buttons {
+    margin-block-start: var(--cpd-space-2x);
+}

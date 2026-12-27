@@ -430,6 +430,24 @@
             "view_video": "View video"
         }
     },
+    "upload_file": {
+        "gallery_caption": "Caption (optional)",
+        "gallery_items": "Gallery items",
+        "gallery_other_files": {
+            "one": "%(count)s other file will be sent as a message of its own.",
+            "other": "%(count)s other files will be sent as messages of their own."
+        },
+        "gallery_remove_item": "Remove %(name)s",
+        "gallery_send": {
+            "one": "Send",
+            "other": "Send gallery"
+        },
+        "gallery_split": {
+            "one": "This is sent as %(count)s gallery.",
+            "other": "These are sent as %(count)s galleries, as a gallery holds up to 60 items."
+        },
+        "strip_metadata": "Remove location and other metadata"
+    },
     "user_menu": {
         "link_new_device": "Link new device",
         "open_feedback": "Feedback",
