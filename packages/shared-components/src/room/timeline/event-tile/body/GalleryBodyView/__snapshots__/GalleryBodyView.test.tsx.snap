@@ -1,0 +1,87 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`GalleryBodyView > renders a grid with its caption 1`] = `
+<div>
+  <div
+    class="GalleryBodyView-module_root"
+  >
+    <ul
+      class="GalleryBodyView-module_grid"
+    >
+      <li
+        class="GalleryBodyView-module_tile"
+      >
+        <img
+          alt="Item 1"
+          src="/static/wideImage.png"
+          style="display: block; width: 100%; height: 100%; object-fit: cover;"
+        />
+      </li>
+      <li
+        class="GalleryBodyView-module_tile GalleryBodyView-module_tileHalf"
+      >
+        <img
+          alt="Item 2"
+          src="/static/tallImage.png"
+          style="display: block; width: 100%; height: 100%; object-fit: cover;"
+        />
+      </li>
+      <li
+        class="GalleryBodyView-module_tile GalleryBodyView-module_tileHalf"
+      >
+        <img
+          alt="Item 3"
+          src="/static/element.png"
+          style="display: block; width: 100%; height: 100%; object-fit: cover;"
+        />
+      </li>
+    </ul>
+    <span>
+      Photos from the weekend
+    </span>
+  </div>
+</div>
+`;
+
+exports[`GalleryBodyView > renders a list 1`] = `
+<div>
+  <div
+    class="GalleryBodyView-module_root"
+  >
+    <ul
+      class="GalleryBodyView-module_list"
+    >
+      <li
+        class="GalleryBodyView-module_row"
+      >
+        <div
+          style="padding: 8px; border: 1px solid;"
+        >
+          file-1.pdf
+        </div>
+      </li>
+      <li
+        class="GalleryBodyView-module_row"
+      >
+        <div
+          style="padding: 8px; border: 1px solid;"
+        >
+          file-2.pdf
+        </div>
+      </li>
+      <li
+        class="GalleryBodyView-module_row"
+      >
+        <div
+          style="padding: 8px; border: 1px solid;"
+        >
+          file-3.pdf
+        </div>
+      </li>
+    </ul>
+    <span>
+      Photos from the weekend
+    </span>
+  </div>
+</div>
+`;
