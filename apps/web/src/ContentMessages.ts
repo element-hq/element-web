@@ -153,10 +153,15 @@ function galleryUploadFailureDescription(files: File[], failures: GalleryItemFai
 
     const count = failures.length;
     if (failures.every((failure) => isTooLargeError(failure.error))) {
+        // Nothing else was uploaded, so there is nothing left to send
+        if (count === files.length) return _t("upload_file|gallery_upload_failed_size_all", { count });
         return _t("upload_file|gallery_upload_failed_size", { count });
     }
     if (failures.every((failure) => isMetadataStripError(failure.error))) {
-        return _t("upload_file|gallery_upload_failed_metadata", { count, option: _t("upload_file|strip_metadata") });
+        return _t("upload_file|gallery_upload_failed_metadata", { count });
+    }
+    if (failures.some((failure) => isMetadataStripError(failure.error))) {
+        return _t("upload_file|gallery_upload_failed_some_metadata", { count });
     }
     return _t("upload_file|gallery_upload_failed", { count });
 }
@@ -870,7 +875,7 @@ export default class ContentMessages {
      * @param promBefore - A promise to wait for before sending, so that messages are sent in the order they were
      *     picked.
      * @param stripMetadata - Whether to remove metadata such as location from the files first. Files it cannot be
-     *     removed from fail to upload.
+     *     removed from fail to upload, and the user can choose to send them with their metadata instead.
      * @param captionText - The caption as typed, read as markdown if the user sends messages as markdown.
      */
     public async sendGalleryToRoom(
@@ -886,6 +891,8 @@ export default class ContentMessages {
         let galleryFiles = files;
         // The items uploaded so far, kept so that trying again only uploads the rest
         let items: (GalleryItemContent | undefined)[] = files.map(() => undefined);
+        // The files the user chose to send with their metadata, as it couldn't be removed
+        const keepMetadata = new Set<File>();
 
         for (;;) {
             // A single item is sent as a message of its own, so it is named after its file
@@ -907,6 +914,7 @@ export default class ContentMessages {
                     matrixClient,
                     upload,
                     stripMetadata,
+                    keepMetadata,
                 );
                 if (failures.length === 0) {
                     // Await previous message being sent into the room
@@ -956,12 +964,19 @@ export default class ContentMessages {
             }
 
             dis.dispatch<UploadErrorPayload>({ action: Action.UploadFailed, upload, error: failures[0].error });
-            // The gallery can be sent without the items that failed, if any other item was uploaded
-            const choice = await askToRetryGalleryUpload(
-                galleryUploadFailureDescription(galleryFiles, failures),
-                failures.length < galleryFiles.length ? failures.length : 0,
-            );
-            if (choice === "skip") {
+            const metadataFailures = failures.filter((failure) => isMetadataStripError(failure.error));
+            const choice = await askToRetryGalleryUpload(galleryUploadFailureDescription(galleryFiles, failures), {
+                // Items too big, or whose metadata can't be removed, fail the same way every time
+                canRetry: failures.some(
+                    (failure) => !isTooLargeError(failure.error) && !isMetadataStripError(failure.error),
+                ),
+                canKeepMetadata: metadataFailures.length > 0,
+                // The gallery can be sent without the items that failed, if any other item was uploaded
+                skipCount: failures.length < galleryFiles.length ? failures.length : 0,
+            });
+            if (choice === "keepMetadata") {
+                for (const failure of metadataFailures) keepMetadata.add(galleryFiles[failure.index]);
+            } else if (choice === "skip") {
                 const failed = new Set(failures.map((failure) => failure.index));
                 galleryFiles = galleryFiles.filter((_, index) => !failed.has(index));
                 items = items.filter((_, index) => !failed.has(index));
@@ -980,6 +995,7 @@ export default class ContentMessages {
      * @param matrixClient - The client to upload with.
      * @param upload - The upload of the gallery, whose progress is updated.
      * @param stripMetadata - Whether to remove metadata from the files first.
+     * @param keepMetadata - Files to upload without removing their metadata, even if it is removed from the others.
      * @returns The items that failed to upload, in order, once the others have finished.
      * @throws UploadCanceledError if the upload was cancelled.
      */
@@ -990,6 +1006,7 @@ export default class ContentMessages {
         matrixClient: MatrixClient,
         upload: RoomUpload,
         stripMetadata: boolean,
+        keepMetadata: ReadonlySet<File>,
     ): Promise<GalleryItemFailure[]> {
         // The progress of each file, so that the upload shows the progress of all of them
         const loaded = files.map((file, index) => (items[index] ? file.size : 0));
@@ -1019,7 +1036,7 @@ export default class ContentMessages {
                         matrixClient,
                         upload,
                         (progress) => onProgress(index, progress),
-                        stripMetadata,
+                        stripMetadata && !keepMetadata.has(file),
                     );
                     items[index] = {
                         itemtype: media.msgtype,

@@ -798,6 +798,12 @@ describe("sendGalleryToRoom", () => {
         return content.itemtypes.map((item: GalleryItemContent) => item.body);
     }
 
+    /** The labels of the buttons offered by a dialog asking what to do after items failed to upload, but cancel. */
+    function offeredButtons(props: Record<string, unknown>): unknown[] {
+        const extraButtons = (props.extraButtons ?? []) as ReactElement<{ children: unknown }>[];
+        return [props.button, ...extraButtons.map((button) => button.props.children)];
+    }
+
     /** The props of the dialogs of the given component that were opened. */
     function dialogProps(component: unknown): Record<string, unknown>[] {
         return vi
@@ -824,12 +830,16 @@ describe("sendGalleryToRoom", () => {
             if (component === QuestionDialog) {
                 const answer = retryAnswers.shift();
                 const { promise, resolve } = Promise.withResolvers<[boolean?]>();
-                if (answer === "skip") {
-                    // Click the button to send without the items that failed, once the dialog is open
-                    const button = (props as IQuestionDialogProps).extraButtons as ReactElement<{ onClick(): void }>;
+                const extraButtons = ((props as IQuestionDialogProps).extraButtons ?? []) as ReactElement<{
+                    onClick(): void;
+                }>[];
+                const button = extraButtons.find((extraButton) => extraButton.key === answer);
+                if (button) {
+                    // Click the other button, once the dialog is open
                     setTimeout(() => button.props.onClick());
                 } else {
-                    resolve([answer === "retry"]);
+                    // The primary button, or cancel
+                    resolve([answer !== undefined]);
                 }
                 return { finished: promise, close: (...args: [boolean?]) => resolve(args) } as unknown as ReturnType<
                     typeof Modal.createDialog
@@ -1155,13 +1165,13 @@ describe("sendGalleryToRoom", () => {
             undefined,
         );
 
-        expect(dialogSpy).toHaveBeenCalledWith(
-            QuestionDialog,
-            expect.objectContaining({
-                description: _t("upload_file|gallery_upload_failed", { count: 1 }),
-                button: _t("action|retry"),
-            }),
-        );
+        expect(dialogProps(QuestionDialog)).toEqual([
+            expect.objectContaining({ description: _t("upload_file|gallery_upload_failed", { count: 1 }) }),
+        ]);
+        expect(offeredButtons(dialogProps(QuestionDialog)[0])).toEqual([
+            _t("action|retry"),
+            _t("upload_file|gallery_send_without_failed", { count: 1 }),
+        ]);
         expect(vi.mocked(client.uploadContent).mock.calls.map((call) => call[1]!.name)).toEqual([
             "a.png",
             "b.png",
@@ -1225,19 +1235,24 @@ describe("sendGalleryToRoom", () => {
         expect(dialogProps(QuestionDialog)).toEqual([
             expect.objectContaining({ description: _t("upload_file|gallery_upload_failed_size", { count: 1 }) }),
         ]);
+        // An item too big fails again every time, so trying again isn't offered
+        expect(offeredButtons(dialogProps(QuestionDialog)[0])).toEqual([
+            _t("upload_file|gallery_send_without_failed", { count: 1 }),
+        ]);
         expect(sentContents()).toHaveLength(1);
         expect(sentContents()[0].body).toBe("Hi");
         expect(itemNames(sentContents()[0])).toEqual(["a.png", "c.png"]);
         expect(vi.mocked(client.uploadContent)).toHaveBeenCalledTimes(3);
     });
 
-    it("describes items whose metadata can't be removed", async () => {
+    it("offers to send items whose metadata can't be removed with their metadata", async () => {
+        retryAnswers = ["keepMetadata"];
         vi.mocked(stripFileMetadata).mockImplementation(async (file: File) => {
             if (file.name === "b.png") throw new MetadataStripError("Not a PNG");
             return file;
         });
         await contentMessages.sendGalleryToRoom(
-            [mkImage("a.png"), mkImage("b.png")],
+            [mkImage("a.png"), mkImage("b.png"), mkImage("c.png")],
             roomId,
             undefined,
             client,
@@ -1245,21 +1260,90 @@ describe("sendGalleryToRoom", () => {
             undefined,
             true,
         );
+        const stripped = vi.mocked(stripFileMetadata).mock.calls.map(([file]) => file.name);
+        vi.mocked(stripFileMetadata).mockImplementation(async (file: File) => file);
+
+        expect(dialogProps(QuestionDialog)).toEqual([
+            expect.objectContaining({ description: _t("upload_file|gallery_upload_failed_metadata", { count: 1 }) }),
+        ]);
+        // Removing the metadata fails again every time, so trying again as before isn't offered
+        expect(offeredButtons(dialogProps(QuestionDialog)[0])).toEqual([
+            _t("upload_file|gallery_send_with_metadata"),
+            _t("upload_file|gallery_send_without_failed", { count: 1 }),
+        ]);
+        // The item is uploaded again without removing its metadata
+        expect(stripped).toEqual(["a.png", "b.png", "c.png"]);
+        expect(vi.mocked(client.uploadContent).mock.calls.map((call) => call[1]!.name)).toEqual([
+            "a.png",
+            "c.png",
+            "b.png",
+        ]);
+        expect(itemNames(sentContents()[0])).toEqual(["a.png", "b.png", "c.png"]);
+    });
+
+    it("offers to try again and to keep metadata when items failed both ways", async () => {
+        retryAnswers = ["keepMetadata"];
+        let failed = false;
+        vi.mocked(client.uploadContent).mockImplementation(async (file, opts) => {
+            if (opts?.name === "a.png" && !failed) {
+                failed = true;
+                throw new Error("network");
+            }
+            return { content_uri: `mxc://server/${opts?.name}` };
+        });
+        vi.mocked(stripFileMetadata).mockImplementation(async (file: File) => {
+            if (file.name === "b.png") throw new MetadataStripError("Not a PNG");
+            return file;
+        });
+        await contentMessages.sendGalleryToRoom(
+            [mkImage("a.png"), mkImage("b.png"), mkImage("c.png")],
+            roomId,
+            undefined,
+            client,
+            undefined,
+            undefined,
+            true,
+        );
+        const stripped = vi.mocked(stripFileMetadata).mock.calls.map(([file]) => file.name);
         vi.mocked(stripFileMetadata).mockImplementation(async (file: File) => file);
 
         expect(dialogProps(QuestionDialog)).toEqual([
             expect.objectContaining({
-                description: _t("upload_file|gallery_upload_failed_metadata", {
-                    count: 1,
-                    option: _t("upload_file|strip_metadata"),
-                }),
-                extraButtons: expect.anything(),
+                description: _t("upload_file|gallery_upload_failed_some_metadata", { count: 2 }),
             }),
         ]);
+        expect(offeredButtons(dialogProps(QuestionDialog)[0])).toEqual([
+            _t("action|retry"),
+            _t("upload_file|gallery_send_with_metadata"),
+            _t("upload_file|gallery_send_without_failed", { count: 2 }),
+        ]);
+        // Only the item whose metadata couldn't be removed keeps it
+        expect(stripped).toEqual(["a.png", "b.png", "c.png", "a.png"]);
+        expect(itemNames(sentContents()[0])).toEqual(["a.png", "b.png", "c.png"]);
+    });
+
+    it("only offers to try again when every item failed", async () => {
+        vi.mocked(client.uploadContent).mockImplementation(async (file, opts) => {
+            if (opts?.name === "a.png") throw new Error("network");
+            throw new MatrixError({ errcode: "M_TOO_LARGE", error: "File size limit exceeded" }, 413);
+        });
+        await contentMessages.sendGalleryToRoom(
+            [mkImage("a.png"), mkImage("b.png")],
+            roomId,
+            undefined,
+            client,
+            undefined,
+        );
+
+        expect(dialogProps(QuestionDialog)).toEqual([
+            expect.objectContaining({ description: _t("upload_file|gallery_upload_failed", { count: 2 }) }),
+        ]);
+        // Nothing was uploaded, so the gallery can't be sent without the items that failed
+        expect(offeredButtons(dialogProps(QuestionDialog)[0])).toEqual([_t("action|retry")]);
         expect(client.sendMessage).not.toHaveBeenCalled();
     });
 
-    it("sends nothing if the user does not try again", async () => {
+    it("only explains why when every item is too big", async () => {
         vi.mocked(client.uploadContent).mockRejectedValue(
             new MatrixError({ errcode: "M_TOO_LARGE", error: "File size limit exceeded" }, 413),
         );
@@ -1271,13 +1355,29 @@ describe("sendGalleryToRoom", () => {
             undefined,
         );
 
-        // Nothing was uploaded, so the gallery can't be sent without the items that failed
-        expect(dialogProps(QuestionDialog)).toEqual([
-            expect.objectContaining({
-                description: _t("upload_file|gallery_upload_failed_size", { count: 2 }),
-                extraButtons: undefined,
-            }),
+        // There is nothing to try again and nothing left to send
+        expect(dialogProps(QuestionDialog)).toEqual([]);
+        expect(dialogProps(ErrorDialog)).toEqual([
+            expect.objectContaining({ description: _t("upload_file|gallery_upload_failed_size_all", { count: 2 }) }),
         ]);
+        expect(client.sendMessage).not.toHaveBeenCalled();
+        expect(contentMessages.getCurrentUploads()).toEqual([]);
+    });
+
+    it("sends nothing if the user does not try again", async () => {
+        vi.mocked(client.uploadContent).mockImplementation(async (file, opts) => {
+            if (opts?.name === "b.png") throw new Error("network");
+            return { content_uri: `mxc://server/${opts?.name}` };
+        });
+        await contentMessages.sendGalleryToRoom(
+            [mkImage("a.png"), mkImage("b.png")],
+            roomId,
+            undefined,
+            client,
+            undefined,
+        );
+
+        expect(dialogProps(QuestionDialog)).toHaveLength(1);
         expect(client.sendMessage).not.toHaveBeenCalled();
         expect(contentMessages.getCurrentUploads()).toEqual([]);
     });
