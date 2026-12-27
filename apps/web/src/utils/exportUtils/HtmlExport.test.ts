@@ -551,6 +551,48 @@ describe("HTMLExport", () => {
         expect(html).not.toContain("mxc://example.org/two");
     });
 
+    it("should show why a gallery item was left out in its place", async () => {
+        const gallery: IRoomEvent = {
+            event_id: "$3",
+            type: EventType.RoomMessage,
+            sender: "@alice:example.com",
+            origin_server_ts: 1,
+            content: {
+                msgtype: "dm.filament.gallery",
+                body: "Weekend",
+                itemtypes: [
+                    { itemtype: "m.file", body: "one.txt", filename: "one.txt", url: "mxc://example.org/one" },
+                    { itemtype: "m.file", body: "big.txt", filename: "big.txt", url: "mxc://example.org/big" },
+                    { itemtype: "m.file", body: "lost.txt", filename: "lost.txt", url: "mxc://example.org/lost" },
+                ],
+            },
+        };
+        mockMessages(EVENT_MESSAGE, gallery);
+        mockMxc("mxc://example.org/one", "first file");
+        mockMxc("mxc://example.org/big", "x".repeat(1024 * 1024));
+        fetchMock.get(mediaFromMxc("mxc://example.org/lost", client).srcHttp!, { throws: new Error("Network error") });
+
+        const exporter = new HTMLExporter(
+            room,
+            ExportType.LastNMessages,
+            { attachmentsIncluded: true, maxSize: 1024 * 1024, numberOfMessages: 40 },
+            () => {},
+        );
+        await exporter.export();
+
+        expect(Object.keys(getFiles(exporter)).filter((k) => k.startsWith("files/"))).toHaveLength(1);
+        const template = document.createElement("template");
+        template.innerHTML = await getMessageFile(exporter).text();
+        const items = [...template.content.querySelectorAll(".mx_MGalleryBody > ul > li")];
+        expect(items.map((li) => li.querySelector("em")?.textContent ?? "added")).toEqual([
+            "added",
+            "Media omitted - file size limit exceeded",
+            "Error fetching file",
+        ]);
+        expect(template.innerHTML).not.toContain("mxc://example.org/big");
+        expect(template.innerHTML).not.toContain("mxc://example.org/lost");
+    });
+
     describe("linkGalleryFiles", () => {
         class GalleryTestExporter extends HTMLExporter {
             public link(markup: string, attachments: GalleryItemAttachment[]): string {

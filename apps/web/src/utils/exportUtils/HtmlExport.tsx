@@ -391,7 +391,8 @@ export default class HTMLExporter extends Exporter {
     }
 
     /**
-     * Point the media of each gallery item in the markup of a gallery tile at its file in the export.
+     * Point the media of each gallery item in the markup of a gallery tile at its file in the export, and show why
+     * in place of each item that was left out.
      *
      * Only attributes whose whole value is the MXC URI an item's media was fetched from are changed, and only for
      * well-formed MXC URIs.
@@ -407,10 +408,23 @@ export default class HTMLExporter extends Exporter {
                 filePaths.set(result.mxc, result.filePath);
             }
         }
-        if (filePaths.size === 0) return markup;
-
         const template = document.createElement("template");
         template.innerHTML = markup;
+
+        // The gallery is rendered with every item shown, one list entry per item, in order
+        const itemElements = template.content.querySelectorAll(".mx_MGalleryBody > ul > li");
+        attachments.forEach(({ result }, index) => {
+            const itemElement = itemElements[index];
+            if (!itemElement || result.status === "added") return;
+            const notice = document.createElement("em");
+            notice.className = "mx_MGalleryBody_itemError";
+            notice.textContent =
+                result.status === "too_large"
+                    ? _t("export_chat|media_omitted_file_size")
+                    : _t("export_chat|error_fetching_file");
+            itemElement.replaceChildren(notice);
+        });
+
         for (const element of template.content.querySelectorAll("[src], [href], [poster]")) {
             for (const attribute of MEDIA_ATTRIBUTES) {
                 const value = element.getAttribute(attribute);
