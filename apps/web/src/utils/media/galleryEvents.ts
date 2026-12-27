@@ -116,9 +116,11 @@ const itemGalleries = new WeakMap<MatrixEvent, MatrixEvent>();
  * content. They are created once per gallery content and reused afterwards.
  *
  * @param event - A gallery event.
- * @returns The item events, in order. Empty if the gallery has no usable items.
+ * @returns The item events, in order. Empty if the gallery has no usable items or was redacted.
  */
 export function getGalleryItemEvents(event: MatrixEvent): MatrixEvent[] {
+    // A redaction empties the content in place, so the cached items would outlive it
+    if (event.isRedacted()) return [];
     const content = event.getContent();
     const cached = itemEventCache.get(event);
     if (cached?.content === content) return cached.events;

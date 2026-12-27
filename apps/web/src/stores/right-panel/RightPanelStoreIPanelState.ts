@@ -26,8 +26,9 @@ export interface IRightPanelCardState {
     initialEventScrollIntoView?: boolean;
     // room summary
     focusRoomSearch?: boolean;
-    // document viewer: Either an event or file that's been attached.
-    documentViewer?: { event: MatrixEvent } | { file: DocumentFile };
+    // document viewer: Either an event or file that's been attached. For an item of a gallery, the event is the
+    // gallery and `itemIndex` the position of the item in it.
+    documentViewer?: { event: MatrixEvent; itemIndex?: number } | { file: DocumentFile };
 }
 
 export interface IRightPanelCardStateStored {
@@ -43,6 +44,7 @@ export interface IRightPanelCardStateStored {
     initialEventScrollIntoView?: boolean;
     // document viewer
     documentViewerEventId?: string;
+    documentViewerItemIndex?: number;
 }
 
 export interface IRightPanelCard {
@@ -89,6 +91,8 @@ export function convertCardToStore(panelState: IRightPanelCard): IRightPanelCard
         memberId: !!state?.member?.userId ? state.member.userId : undefined,
         documentViewerEventId:
             state?.documentViewer && "event" in state.documentViewer ? state.documentViewer.event.getId() : undefined,
+        documentViewerItemIndex:
+            state?.documentViewer && "event" in state.documentViewer ? state.documentViewer.itemIndex : undefined,
     };
 
     return { state: stateStored, phase: panelState.phase };
@@ -111,7 +115,9 @@ function convertStoreToCard(panelStateStore: IRightPanelCardStored, room: Room):
             : undefined,
         initialEvent: !!stateStored?.initialEventId ? room.findEventById(stateStored.initialEventId) : undefined,
         member: (!!stateStored?.memberId && room.getMember(stateStored.memberId)) || undefined,
-        documentViewer: documentViewerEvent ? { event: documentViewerEvent } : undefined,
+        documentViewer: documentViewerEvent
+            ? { event: documentViewerEvent, itemIndex: stateStored.documentViewerItemIndex }
+            : undefined,
     };
 
     return { state: state, phase: panelStateStore.phase };

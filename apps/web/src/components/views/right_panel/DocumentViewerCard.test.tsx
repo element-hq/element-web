@@ -31,6 +31,28 @@ function mkFileEvent(): MatrixEvent {
     });
 }
 
+function mkGalleryEvent(): MatrixEvent {
+    return new MatrixEvent({
+        room_id: "!room:example.org",
+        sender: "@user:example.org",
+        event_id: "$gallery",
+        type: EventType.RoomMessage,
+        content: {
+            body: "",
+            msgtype: "m.gallery",
+            itemtypes: [
+                { itemtype: "m.image", body: "photo.png", url: "mxc://example.org/photo" },
+                {
+                    itemtype: "m.file",
+                    body: "NOTES.md",
+                    url: "mxc://example.org/notes",
+                    info: { mimetype: "text/markdown" },
+                },
+            ],
+        },
+    });
+}
+
 describe("DocumentViewerCard", () => {
     let client: MatrixClient;
     let sdkContext: TestSDKContext;
@@ -69,6 +91,33 @@ describe("DocumentViewerCard", () => {
 
         await user.click(screen.getByRole("button", { name: "Close" }));
         expect(onClose).toHaveBeenCalledOnce();
+    });
+
+    it("shows an item of a gallery, and an error once the gallery is redacted", async () => {
+        const gallery = mkGalleryEvent();
+
+        render(
+            <DocumentViewerCard mxEvent={gallery} itemIndex={1} onClose={vi.fn()} />,
+            clientAndSDKContextRenderOptions(client, sdkContext),
+        );
+        expect(screen.getByRole("heading", { name: "NOTES.md" })).toBeInTheDocument();
+        expect(await screen.findByRole("status")).toHaveTextContent("Loading document");
+
+        act(() => {
+            gallery.makeRedacted(gallery, new Room(gallery.getRoomId()!, client, client.getSafeUserId()));
+        });
+
+        expect(screen.getByRole("heading", { name: "Document" })).toBeInTheDocument();
+        expect(screen.getByRole("alert")).toHaveTextContent("Unable to load this file.");
+    });
+
+    it("shows an error for a gallery item that no viewer can open", () => {
+        render(
+            <DocumentViewerCard mxEvent={mkGalleryEvent()} itemIndex={0} onClose={vi.fn()} />,
+            clientAndSDKContextRenderOptions(client, sdkContext),
+        );
+
+        expect(screen.getByRole("alert")).toHaveTextContent("Unable to load this file.");
     });
 
     it("shows an error when the attachment is redacted while the card is open", async () => {

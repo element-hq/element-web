@@ -5,7 +5,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
 Please see LICENSE in the repository root for full details.
 */
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { MatrixEvent } from "matrix-js-sdk/src/matrix";
 
 import {
@@ -115,6 +115,16 @@ describe("galleryEvents", () => {
         it("reuses the item events for the same content", () => {
             const gallery = mkGallery({ itemtypes: [image] });
             expect(getGalleryItemEvents(gallery)[0]).toBe(getGalleryItemEvents(gallery)[0]);
+        });
+
+        it("returns no items once the gallery is redacted", () => {
+            const gallery = mkGallery({ itemtypes: [image] });
+            expect(getGalleryItemEvents(gallery)).toHaveLength(1);
+
+            // A redaction empties the content object in place
+            vi.spyOn(gallery, "isRedacted").mockReturnValue(true);
+            for (const key of Object.keys(gallery.getContent())) delete gallery.getContent()[key];
+            expect(getGalleryItemEvents(gallery)).toEqual([]);
         });
 
         it("returns no items for malformed content", () => {

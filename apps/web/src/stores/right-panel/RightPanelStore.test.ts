@@ -184,6 +184,23 @@ describe("RightPanelStore", () => {
                 expect(store.isOpenForRoom("!1:example.org")).toEqual(true);
             });
 
+            it("stores and restores the gallery item of a card", () => {
+                const gallery = { getId: () => "$gallery" } as unknown as MatrixEvent;
+                const card = {
+                    phase: RightPanelPhases.DocumentViewer,
+                    state: { documentViewer: { event: gallery, itemIndex: 2 } },
+                };
+                const room = { findEventById: vi.fn().mockReturnValue(gallery), getMember: vi.fn() } as unknown as Room;
+
+                const stored = convertToStorePanel({ isOpen: true, history: [card] });
+                expect(stored?.history[0].state).toMatchObject({
+                    documentViewerEventId: "$gallery",
+                    documentViewerItemIndex: 2,
+                });
+                const restored = convertToStatePanel(stored, room);
+                expect(restored?.history[0].state?.documentViewer).toEqual({ event: gallery, itemIndex: 2 });
+            });
+
             it("does not restore a file card, since the file cannot be persisted", () => {
                 const fileCard = {
                     phase: RightPanelPhases.DocumentViewer,
