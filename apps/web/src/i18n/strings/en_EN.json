@@ -3859,8 +3859,24 @@
         "error_files_too_large": "These files are <b>too large</b> to upload. The file size limit is %(limit)s.",
         "error_some_files_too_large": "Some files are <b>too large</b> to be uploaded. The file size limit is %(limit)s.",
         "error_title": "Upload Error",
-        "gallery_retry_description": "Try again to upload it and send the gallery, or cancel to send nothing.",
+        "gallery_send_failed": "Some of the gallery wasn't sent. You can retry sending it from the room.",
+        "gallery_send_without_failed": {
+            "one": "Send without it",
+            "other": "Send without them"
+        },
         "gallery_title": "Send as one gallery",
+        "gallery_upload_failed": {
+            "one": "%(count)s item failed to upload. If you cancel, the gallery isn't sent.",
+            "other": "%(count)s items failed to upload. If you cancel, the gallery isn't sent."
+        },
+        "gallery_upload_failed_metadata": {
+            "one": "Metadata couldn't be removed from %(count)s item, so it wasn't uploaded. To send it, upload it again with \"%(option)s\" unticked. If you cancel, the gallery isn't sent.",
+            "other": "Metadata couldn't be removed from %(count)s items, so they weren't uploaded. To send them, upload them again with \"%(option)s\" unticked. If you cancel, the gallery isn't sent."
+        },
+        "gallery_upload_failed_size": {
+            "one": "%(count)s item exceeds the size limit for uploads. If you cancel, the gallery isn't sent.",
+            "other": "%(count)s items exceed the size limit for uploads. If you cancel, the gallery isn't sent."
+        },
         "gallery_upload_name": {
             "one": "a gallery of %(count)s item",
             "other": "a gallery of %(count)s items"

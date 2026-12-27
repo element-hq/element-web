@@ -11,7 +11,9 @@ Please see LICENSE files in the repository root for full details.
 
 import { vi, describe, it, expect, beforeEach, afterEach } from "vitest";
 import "vitest-canvas-mock";
+import { type ReactElement } from "react";
 import {
+    type IContent,
     type ISendEventResponse,
     type MatrixClient,
     MatrixError,
@@ -30,13 +32,17 @@ import Modal from "./Modal";
 import ErrorDialog from "./components/views/dialogs/ErrorDialog";
 import UploadConfirmDialog from "./components/views/dialogs/UploadConfirmDialog";
 import { UploadGalleryDialog } from "./components/views/dialogs/UploadGalleryDialog";
-import QuestionDialog from "./components/views/dialogs/QuestionDialog";
+import QuestionDialog, { type IQuestionDialogProps } from "./components/views/dialogs/QuestionDialog";
 import { _t } from "./languageHandler";
 import { PosthogAnalytics } from "./PosthogAnalytics";
 import SettingsStore from "./settings/SettingsStore";
 import { SettingLevel } from "./settings/SettingLevel";
 import { stripFileMetadata } from "./utils/media/stripFileMetadata";
 import { MetadataStripError } from "./utils/media/MetadataStripError";
+import { type GalleryItemContent } from "./utils/media/galleryContent";
+import { type GalleryRetryChoice } from "./utils/media/askToRetryGalleryUpload";
+import dis from "./dispatcher/dispatcher";
+import { Action } from "./dispatcher/actions";
 
 vi.mock("matrix-encrypt-attachment", () => ({ default: { encryptAttachment: vi.fn().mockResolvedValue({}) } }));
 
@@ -769,8 +775,8 @@ describe("sendGalleryToRoom", () => {
     let contentMessages: ContentMessages;
     let dialogSpy: ReturnType<typeof vi.spyOn>;
 
-    /** Answers the question whether to try the upload again, in turn. */
-    let retryAnswers: boolean[];
+    /** Answers the question what to do after items failed to upload, in turn. */
+    let retryAnswers: GalleryRetryChoice[];
 
     function mkImage(name: string, content = "image"): File {
         return new File([content], name, { type: "image/png" });
@@ -783,8 +789,20 @@ describe("sendGalleryToRoom", () => {
         }));
     }
 
-    function sentContents(): any[] {
-        return vi.mocked(client.sendMessage).mock.calls.map((call) => call[2]);
+    function sentContents(): IContent[] {
+        return vi.mocked(client.sendMessage).mock.calls.map((call) => call[2] as IContent);
+    }
+
+    function itemNames(content: IContent): string[] {
+        return content.itemtypes.map((item: GalleryItemContent) => item.body);
+    }
+
+    /** The props of the dialogs of the given component that were opened. */
+    function dialogProps(component: unknown): Record<string, unknown>[] {
+        return vi
+            .mocked(Modal.createDialog)
+            .mock.calls.filter((call) => call[0] === component)
+            .map((call) => call[1] as Record<string, unknown>);
     }
 
     beforeEach(() => {
@@ -801,11 +819,24 @@ describe("sendGalleryToRoom", () => {
         Object.defineProperty(global.Image.prototype, "width", { configurable: true, get: () => 800 });
         vi.mocked(BlurhashEncoder.instance.getBlurhash).mockResolvedValue("blurhashstring");
         uploadByName();
-        dialogSpy = vi.spyOn(Modal, "createDialog").mockImplementation((component: unknown) => {
+        dialogSpy = vi.spyOn(Modal, "createDialog").mockImplementation((component: unknown, props?: unknown) => {
             if (component === QuestionDialog) {
-                return { finished: Promise.resolve([retryAnswers.shift() ?? false]) } as any;
+                const answer = retryAnswers.shift();
+                const { promise, resolve } = Promise.withResolvers<[boolean?]>();
+                if (answer === "skip") {
+                    // Click the button to send without the items that failed, once the dialog is open
+                    const button = (props as IQuestionDialogProps).extraButtons as ReactElement<{ onClick(): void }>;
+                    setTimeout(() => button.props.onClick());
+                } else {
+                    resolve([answer === "retry"]);
+                }
+                return { finished: promise, close: (...args: [boolean?]) => resolve(args) } as unknown as ReturnType<
+                    typeof Modal.createDialog
+                >;
             }
-            return { finished: Promise.resolve([]), close: vi.fn() } as any;
+            return { finished: Promise.resolve([]), close: vi.fn() } as unknown as ReturnType<
+                typeof Modal.createDialog
+            >;
         });
     });
 
@@ -855,8 +886,8 @@ describe("sendGalleryToRoom", () => {
         );
 
         const [content] = sentContents();
-        for (const item of content.itemtypes) {
-            expect(queryUploadedMediaCache(item.url)).toBeDefined();
+        for (const item of content.itemtypes as GalleryItemContent[]) {
+            expect(queryUploadedMediaCache(item.url!)).toBeDefined();
         }
     });
 
@@ -929,7 +960,7 @@ describe("sendGalleryToRoom", () => {
 
         const [content] = sentContents();
         expect(content.itemtypes).toHaveLength(2);
-        for (const item of content.itemtypes) {
+        for (const item of content.itemtypes as GalleryItemContent[]) {
             expect(item.url).toBeUndefined();
             expect(item.file).toEqual({ v: "v2", url: "mxc://server/encrypted" });
         }
@@ -957,6 +988,16 @@ describe("sendGalleryToRoom", () => {
         ]);
     });
 
+    it("names the upload of a single image after its file", async () => {
+        const deferred = Promise.withResolvers<UploadResponse>();
+        vi.mocked(client.uploadContent).mockReturnValue(deferred.promise);
+        const prom = contentMessages.sendGalleryToRoom([mkImage("a.png")], roomId, undefined, client, undefined);
+
+        expect(contentMessages.getCurrentUploads().map((upload) => upload.fileName)).toEqual(["a.png"]);
+        deferred.resolve({ content_uri: "mxc://server/a.png" });
+        await prom;
+    });
+
     it("splits more items than a gallery holds into several galleries, with the caption on the first", async () => {
         const files = Array.from({ length: 61 }, (_, i) => mkImage(`${i}.png`));
         await contentMessages.sendGalleryToRoom(files, roomId, undefined, client, undefined, undefined, false, "Hi");
@@ -964,9 +1005,7 @@ describe("sendGalleryToRoom", () => {
         const contents = sentContents();
         expect(contents.map((content) => content.itemtypes.length)).toEqual([31, 30]);
         expect(contents.map((content) => content.body)).toEqual(["Hi", ""]);
-        expect(contents.flatMap((content) => content.itemtypes.map((item: any) => item.body))).toEqual(
-            files.map((file) => file.name),
-        );
+        expect(contents.flatMap(itemNames)).toEqual(files.map((file) => file.name));
     });
 
     it("splits items too big for one event", async () => {
@@ -980,6 +1019,30 @@ describe("sendGalleryToRoom", () => {
         await contentMessages.sendGalleryToRoom(files, roomId, undefined, client, undefined);
 
         expect(sentContents().map((content) => content.msgtype)).toEqual(["m.image", "m.image"]);
+    });
+
+    it("sends items that can't be read as images as messages of their own, after the gallery", async () => {
+        // The second image can't be thumbnailed, so it is sent as a file
+        vi.mocked(BlurhashEncoder.instance.getBlurhash)
+            .mockResolvedValueOnce("blurhashstring")
+            .mockRejectedValueOnce("NOT_AN_IMAGE")
+            .mockResolvedValue("blurhashstring");
+        await contentMessages.sendGalleryToRoom(
+            [mkImage("a.png"), mkImage("b.heic"), mkImage("c.png")],
+            roomId,
+            undefined,
+            client,
+            undefined,
+            undefined,
+            false,
+            "Hi",
+        );
+
+        const contents = sentContents();
+        expect(contents).toHaveLength(2);
+        expect(contents[0]).toEqual(expect.objectContaining({ msgtype: "dm.filament.gallery", body: "Hi" }));
+        expect(itemNames(contents[0])).toEqual(["a.png", "c.png"]);
+        expect(contents[1]).toEqual(expect.objectContaining({ msgtype: "m.file", body: "b.heic" }));
     });
 
     it("waits for the messages before it", async () => {
@@ -1053,8 +1116,28 @@ describe("sendGalleryToRoom", () => {
         expect(contentMessages.getCurrentUploads()).toEqual([]);
     });
 
+    it("sends no more galleries once cancelled", async () => {
+        const dispatchSpy = vi.spyOn(dis, "dispatch");
+        const firstSend = Promise.withResolvers<ISendEventResponse>();
+        vi.mocked(client.sendMessage).mockReturnValueOnce(firstSend.promise);
+        const files = Array.from({ length: 61 }, (_, i) => mkImage(`${i}.png`));
+        const prom = contentMessages.sendGalleryToRoom(files, roomId, undefined, client, undefined);
+        await vi.waitFor(() => expect(client.sendMessage).toHaveBeenCalledTimes(1));
+
+        const [upload] = contentMessages.getCurrentUploads();
+        contentMessages.cancelUpload(upload);
+        firstSend.resolve({ event_id: "$first" });
+        await prom;
+
+        expect(client.sendMessage).toHaveBeenCalledTimes(1);
+        expect(dispatchSpy).not.toHaveBeenCalledWith(expect.objectContaining({ action: Action.UploadFinished }));
+        expect(dispatchSpy).not.toHaveBeenCalledWith({ action: "message_sent" });
+        expect(dialogSpy).not.toHaveBeenCalled();
+        expect(contentMessages.getCurrentUploads()).toEqual([]);
+    });
+
     it("uploads only the items that failed when trying again", async () => {
-        retryAnswers = [true];
+        retryAnswers = ["retry"];
         let failed = false;
         vi.mocked(client.uploadContent).mockImplementation(async (file, opts) => {
             if (opts?.name === "b.png" && !failed) {
@@ -1074,7 +1157,7 @@ describe("sendGalleryToRoom", () => {
         expect(dialogSpy).toHaveBeenCalledWith(
             QuestionDialog,
             expect.objectContaining({
-                description: expect.stringContaining(_t("upload_failed_generic", { fileName: "b.png" })),
+                description: _t("upload_file|gallery_upload_failed", { count: 1 }),
                 button: _t("action|retry"),
             }),
         );
@@ -1084,11 +1167,95 @@ describe("sendGalleryToRoom", () => {
             "c.png",
             "b.png",
         ]);
-        expect(sentContents()[0].itemtypes.map((item: any) => item.url)).toEqual([
+        expect((sentContents()[0].itemtypes as GalleryItemContent[]).map((item) => item.url)).toEqual([
             "mxc://server/a.png",
             "mxc://server/b.png",
             "mxc://server/c.png",
         ]);
+    });
+
+    it("shows the progress of the items uploaded before when trying again", async () => {
+        retryAnswers = ["retry"];
+        const retried = Promise.withResolvers<UploadResponse>();
+        let failed = false;
+        vi.mocked(client.uploadContent).mockImplementation(async (file, opts) => {
+            if (opts?.name === "b.png") {
+                if (failed) return retried.promise;
+                failed = true;
+                throw new Error("network");
+            }
+            return { content_uri: `mxc://server/${opts?.name}` };
+        });
+        const prom = contentMessages.sendGalleryToRoom(
+            [mkImage("a.png", "aaaaa"), mkImage("b.png", "bb"), mkImage("c.png", "ccc")],
+            roomId,
+            undefined,
+            client,
+            undefined,
+        );
+        await vi.waitFor(() => expect(client.uploadContent).toHaveBeenCalledTimes(4));
+
+        const [upload] = contentMessages.getCurrentUploads();
+        expect(upload.loaded).toBe(8);
+        expect(upload.total).toBe(10);
+        retried.resolve({ content_uri: "mxc://server/b.png" });
+        await prom;
+    });
+
+    it("sends the gallery without the items that failed, if asked", async () => {
+        retryAnswers = ["skip"];
+        vi.mocked(client.uploadContent).mockImplementation(async (file, opts) => {
+            if (opts?.name === "b.png") {
+                throw new MatrixError({ errcode: "M_TOO_LARGE", error: "File size limit exceeded" }, 413);
+            }
+            return { content_uri: `mxc://server/${opts?.name}` };
+        });
+        await contentMessages.sendGalleryToRoom(
+            [mkImage("a.png"), mkImage("b.png"), mkImage("c.png")],
+            roomId,
+            undefined,
+            client,
+            undefined,
+            undefined,
+            false,
+            "Hi",
+        );
+
+        expect(dialogProps(QuestionDialog)).toEqual([
+            expect.objectContaining({ description: _t("upload_file|gallery_upload_failed_size", { count: 1 }) }),
+        ]);
+        expect(sentContents()).toHaveLength(1);
+        expect(sentContents()[0].body).toBe("Hi");
+        expect(itemNames(sentContents()[0])).toEqual(["a.png", "c.png"]);
+        expect(vi.mocked(client.uploadContent)).toHaveBeenCalledTimes(3);
+    });
+
+    it("describes items whose metadata can't be removed", async () => {
+        vi.mocked(stripFileMetadata).mockImplementation(async (file: File) => {
+            if (file.name === "b.png") throw new MetadataStripError("Not a PNG");
+            return file;
+        });
+        await contentMessages.sendGalleryToRoom(
+            [mkImage("a.png"), mkImage("b.png")],
+            roomId,
+            undefined,
+            client,
+            undefined,
+            undefined,
+            true,
+        );
+        vi.mocked(stripFileMetadata).mockImplementation(async (file: File) => file);
+
+        expect(dialogProps(QuestionDialog)).toEqual([
+            expect.objectContaining({
+                description: _t("upload_file|gallery_upload_failed_metadata", {
+                    count: 1,
+                    option: _t("upload_file|strip_metadata"),
+                }),
+                extraButtons: expect.anything(),
+            }),
+        ]);
+        expect(client.sendMessage).not.toHaveBeenCalled();
     });
 
     it("sends nothing if the user does not try again", async () => {
@@ -1103,14 +1270,45 @@ describe("sendGalleryToRoom", () => {
             undefined,
         );
 
-        expect(dialogSpy).toHaveBeenCalledWith(
-            QuestionDialog,
+        // Nothing was uploaded, so the gallery can't be sent without the items that failed
+        expect(dialogProps(QuestionDialog)).toEqual([
             expect.objectContaining({
-                description: expect.stringContaining(_t("upload_failed_size", { fileName: "a.png" })),
+                description: _t("upload_file|gallery_upload_failed_size", { count: 2 }),
+                extraButtons: undefined,
             }),
-        );
+        ]);
         expect(client.sendMessage).not.toHaveBeenCalled();
         expect(contentMessages.getCurrentUploads()).toEqual([]);
+    });
+
+    it("describes a single image that failed as a file", async () => {
+        vi.mocked(client.uploadContent).mockRejectedValue(new Error("network"));
+        await contentMessages.sendGalleryToRoom([mkImage("a.png")], roomId, undefined, client, undefined);
+
+        expect(dialogProps(QuestionDialog)).toEqual([
+            expect.objectContaining({ description: _t("upload_failed_generic", { fileName: "a.png" }) }),
+        ]);
+    });
+
+    it("forgets the size limit when an item is too big", async () => {
+        // As fetched before the upload
+        (contentMessages as unknown as { mediaConfig: object }).mediaConfig = { "m.upload.size": 1000 };
+        expect(contentMessages.getUploadLimit()).toBe(1000);
+        vi.mocked(client.uploadContent).mockImplementation(async (file, opts) => {
+            if (opts?.name === "b.png") {
+                throw new MatrixError({ errcode: "M_TOO_LARGE", error: "File size limit exceeded" }, 413);
+            }
+            return { content_uri: `mxc://server/${opts?.name}` };
+        });
+        await contentMessages.sendGalleryToRoom(
+            [mkImage("a.png"), mkImage("b.png")],
+            roomId,
+            undefined,
+            client,
+            undefined,
+        );
+
+        expect(contentMessages.getUploadLimit()).toBeNull();
     });
 
     it("shows an error if the gallery can't be sent", async () => {
@@ -1123,12 +1321,26 @@ describe("sendGalleryToRoom", () => {
             undefined,
         );
 
-        expect(dialogSpy).toHaveBeenCalledWith(
-            ErrorDialog,
-            expect.objectContaining({
-                description: _t("upload_failed_generic", { fileName: "a gallery of 2 items" }),
-            }),
-        );
+        expect(dialogProps(ErrorDialog)).toEqual([
+            expect.objectContaining({ description: _t("upload_file|gallery_send_failed") }),
+        ]);
+        expect(contentMessages.getCurrentUploads()).toEqual([]);
+    });
+
+    it("still sends the other galleries when one can't be sent", async () => {
+        const dispatchSpy = vi.spyOn(dis, "dispatch");
+        vi.mocked(client.sendMessage)
+            .mockRejectedValueOnce(new MatrixError({ errcode: "M_TOO_LARGE" }, 413))
+            .mockResolvedValue({ event_id: "$event" });
+        const files = Array.from({ length: 61 }, (_, i) => mkImage(`${i}.png`));
+        await contentMessages.sendGalleryToRoom(files, roomId, undefined, client, undefined, undefined, false, "Hi");
+
+        expect(sentContents().map((content) => content.itemtypes.length)).toEqual([31, 30]);
+        expect(dialogProps(ErrorDialog)).toEqual([
+            expect.objectContaining({ description: _t("upload_file|gallery_send_failed") }),
+        ]);
+        expect(dispatchSpy).toHaveBeenCalledWith(expect.objectContaining({ action: Action.UploadFailed }));
+        expect(dispatchSpy).not.toHaveBeenCalledWith(expect.objectContaining({ action: Action.UploadFinished }));
     });
 });
 
@@ -1234,6 +1446,17 @@ describe("sendContentListToRoom galleries", () => {
         );
         expect(contentMessages.sendContentToRoom).toHaveBeenCalledTimes(1);
         expect(vi.mocked(contentMessages.sendContentToRoom).mock.calls[0][0]).toBe(files[1]);
+    });
+
+    it("counts only the files sent in analytics", async () => {
+        const files = [image("a"), image("b"), image("c")];
+        confirmAnswers = [[true, false, undefined, true]];
+        galleryAnswers = [{ files: [files[0], files[2]], caption: "" }];
+        await contentMessages.sendContentListToRoom(files, roomId, undefined, undefined, client);
+
+        expect(PosthogAnalytics.instance.trackEvent).toHaveBeenCalledWith(
+            expect.objectContaining({ eventName: "AttachmentSend", count: 2, type: "image" }),
+        );
     });
 
     it("confirms the same file again after going back from the gallery", async () => {
