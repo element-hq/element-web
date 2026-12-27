@@ -70,6 +70,18 @@ export class UploadFailedError extends Error {
     }
 }
 
+/**
+ * The media of a file uploaded by {@link ContentMessages.uploadMedia}, as the parts of a media message describing it.
+ */
+interface UploadedMedia {
+    msgtype: MsgType.Image | MsgType.Audio | MsgType.Video | MsgType.File;
+    info: Partial<MediaEventInfo>;
+    /** The location of the media if it is encrypted. */
+    file?: EncryptedFile;
+    /** The location of the media if it is not encrypted. */
+    url?: string;
+}
+
 interface IMediaConfig {
     "m.upload.size"?: number;
 }
@@ -630,55 +642,11 @@ export default class ContentMessages {
         }
 
         try {
-            if (stripMetadata) {
-                // Fails rather than sending the original if the metadata can't be removed.
-                file = await stripFileMetadata(file);
-                content.info.size = file.size;
-                if (upload.cancelled) throw new UploadCanceledError();
-            }
-
-            if (file.type.startsWith("image/")) {
-                content.msgtype = MsgType.Image;
-                try {
-                    const imageInfo = await infoForImageFile(matrixClient, roomId, file);
-                    Object.assign(content.info, imageInfo);
-                } catch (e) {
-                    if (e instanceof UploadFailedError) {
-                        // re-throw to main upload error handler
-                        throw e;
-                    }
-                    // Otherwise we failed to thumbnail, fall back to uploading an m.file
-                    logger.error(`Expected file of type "${file.type}" to be an image, but got`, e);
-                    content.msgtype = MsgType.File;
-                }
-            } else if (file.type.startsWith("audio/")) {
-                content.msgtype = MsgType.Audio;
-                try {
-                    const audioInfo = await infoForAudioFile(file);
-                    Object.assign(content.info, audioInfo);
-                } catch (e) {
-                    // Failed to process audio file, fall back to uploading an m.file
-                    logger.error(e);
-                    content.msgtype = MsgType.File;
-                }
-            } else if (file.type.startsWith("video/")) {
-                content.msgtype = MsgType.Video;
-                try {
-                    const videoInfo = await infoForVideoFile(matrixClient, roomId, file);
-                    Object.assign(content.info, videoInfo);
-                } catch (e) {
-                    // Failed to thumbnail, fall back to uploading an m.file
-                    logger.error(e);
-                    content.msgtype = MsgType.File;
-                }
-            } else {
-                content.msgtype = MsgType.File;
-            }
-
-            if (upload.cancelled) throw new UploadCanceledError();
-            const result = await uploadFile(matrixClient, roomId, file, onProgress, upload.abortController);
-            content.file = result.file;
-            content.url = result.url;
+            const media = await this.uploadMedia(file, roomId, matrixClient, upload, onProgress, stripMetadata);
+            content.msgtype = media.msgtype;
+            Object.assign(content.info, media.info);
+            content.file = media.file;
+            content.url = media.url;
 
             if (upload.cancelled) throw new UploadCanceledError();
             // Await previous message being sent into the room
@@ -726,6 +694,83 @@ export default class ContentMessages {
         } finally {
             removeElement(this.inprogress, (e) => e.promise === upload.promise);
         }
+    }
+
+    /**
+     * Uploads the media of a file, with its thumbnail if it has one, and reads the metadata to describe it.
+     *
+     * The msgtype is picked from the type of the file. If the file can't be read as that type, e.g. an image
+     * which can't be thumbnailed, it is described as an `m.file` instead.
+     *
+     * @param file - The file to upload.
+     * @param roomId - The ID of the room the file will be sent to, which decides whether it is encrypted.
+     * @param matrixClient - The client to upload with.
+     * @param upload - The upload the file belongs to, which cancels the upload when it is cancelled.
+     * @param onProgress - Called as the file itself is uploaded.
+     * @param stripMetadata - Whether to remove metadata such as location from the file first.
+     * @returns The msgtype, info and location of the uploaded media.
+     * @throws UploadCanceledError if the upload was cancelled.
+     */
+    private async uploadMedia(
+        file: File,
+        roomId: string,
+        matrixClient: MatrixClient,
+        upload: RoomUpload,
+        onProgress: (progress: UploadProgress) => void,
+        stripMetadata: boolean,
+    ): Promise<UploadedMedia> {
+        const info: Partial<MediaEventInfo> = { size: file.size };
+        if (file.type) info.mimetype = file.type;
+        let msgtype: UploadedMedia["msgtype"];
+
+        if (stripMetadata) {
+            // Fails rather than sending the original if the metadata can't be removed.
+            file = await stripFileMetadata(file);
+            info.size = file.size;
+            if (upload.cancelled) throw new UploadCanceledError();
+        }
+
+        if (file.type.startsWith("image/")) {
+            msgtype = MsgType.Image;
+            try {
+                const imageInfo = await infoForImageFile(matrixClient, roomId, file);
+                Object.assign(info, imageInfo);
+            } catch (e) {
+                if (e instanceof UploadFailedError) {
+                    // re-throw to main upload error handler
+                    throw e;
+                }
+                // Otherwise we failed to thumbnail, fall back to uploading an m.file
+                logger.error(`Expected file of type "${file.type}" to be an image, but got`, e);
+                msgtype = MsgType.File;
+            }
+        } else if (file.type.startsWith("audio/")) {
+            msgtype = MsgType.Audio;
+            try {
+                const audioInfo = await infoForAudioFile(file);
+                Object.assign(info, audioInfo);
+            } catch (e) {
+                // Failed to process audio file, fall back to uploading an m.file
+                logger.error(e);
+                msgtype = MsgType.File;
+            }
+        } else if (file.type.startsWith("video/")) {
+            msgtype = MsgType.Video;
+            try {
+                const videoInfo = await infoForVideoFile(matrixClient, roomId, file);
+                Object.assign(info, videoInfo);
+            } catch (e) {
+                // Failed to thumbnail, fall back to uploading an m.file
+                logger.error(e);
+                msgtype = MsgType.File;
+            }
+        } else {
+            msgtype = MsgType.File;
+        }
+
+        if (upload.cancelled) throw new UploadCanceledError();
+        const result = await uploadFile(matrixClient, roomId, file, onProgress, upload.abortController);
+        return { msgtype, info, file: result.file, url: result.url };
     }
 
     private isFileSizeAcceptable(file: File): boolean {
