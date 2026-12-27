@@ -3859,6 +3859,7 @@
         "error_files_too_large": "These files are <b>too large</b> to upload. The file size limit is %(limit)s.",
         "error_some_files_too_large": "Some files are <b>too large</b> to be uploaded. The file size limit is %(limit)s.",
         "error_title": "Upload Error",
+        "gallery_title": "Send as one gallery",
         "not_image": "The file you have chosen is not a valid image file.",
         "strip_metadata": "Remove location and other metadata",
         "title": "Upload files",
