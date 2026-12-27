@@ -156,6 +156,17 @@ describe("notifications", () => {
             expect(sendReadReceiptSpy).toHaveBeenCalledWith(message, ReceiptType.Read, true);
         });
 
+        it("moves the fully read marker to the last event", async () => {
+            await clearRoomNotification(room, client);
+            expect(client.setRoomReadMarkers).toHaveBeenCalledWith(ROOM_ID, message.getId());
+        });
+
+        it("does not move the fully read marker if the room has no events", async () => {
+            const emptyRoom = new Room("!empty:example.org", client, USER_ID);
+            await clearRoomNotification(emptyRoom, client);
+            expect(client.setRoomReadMarkers).not.toHaveBeenCalled();
+        });
+
         it("marks the room as read even if the receipt failed", async () => {
             room.setUnreadNotificationCount(NotificationCountType.Total, 5);
             sendReadReceiptSpy = vi.spyOn(client, "sendReadReceipt").mockReset().mockRejectedValue({ error: 42 });

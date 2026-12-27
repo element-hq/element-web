@@ -9,11 +9,11 @@
     },
     "de_DE": {
         "close_label": "Menü schließen",
-        "logo_alt": "Portal Logo",
+        "logo_alt": "Portal-Logo",
         "logo_link_label": "Portal anzeigen",
         "menu_label": "Menü",
         "trigger_label": "Menü anzeigen",
-        "univention_error": "Konnte die zentrale Navigation nicht aus dem Portal abrufen"
+        "univention_error": "Die zentrale Navigation konnte nicht aus dem Portal abgerufen werden"
     },
     "en": {
         "close_label": "Close menu",
@@ -30,6 +30,9 @@
         "menu_label": "Menüü",
         "trigger_label": "Näita menüüd",
         "univention_error": "Portaalist keskmenüü laadimine ei õnnestunud"
+    },
+    "fi": {
+        "close_label": "Sulje valikko"
     },
     "fr": {
         "close_label": "Fermer le menu",

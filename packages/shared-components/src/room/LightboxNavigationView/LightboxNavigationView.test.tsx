@@ -7,19 +7,16 @@
 
 import React from "react";
 import { render, screen } from "@test-utils";
-import { composeStories } from "@storybook/react-vite";
 import userEvent from "@testing-library/user-event";
 import { describe, it, vi, expect } from "vitest";
 
-import * as stories from "./LightboxNavigationView.stories";
+import { Default, FirstImage, Navigating } from "./LightboxNavigationView.stories";
 import {
     LightboxNavigationView,
     type LightboxNavigationViewActions,
     type LightboxNavigationViewSnapshot,
 } from "./LightboxNavigationView";
 import { MockViewModel } from "../../core/viewmodel/MockViewModel";
-
-const { Default, FirstImage, Navigating } = composeStories(stories);
 
 class TestViewModel extends MockViewModel<LightboxNavigationViewSnapshot> implements LightboxNavigationViewActions {
     public goToPrevious = vi.fn();
@@ -41,17 +38,17 @@ function view(vm: TestViewModel): React.JSX.Element {
 describe("LightboxNavigationView", () => {
     describe("Storybook snapshots", () => {
         it("renders both buttons", () => {
-            const { container } = render(<Default />);
+            const { container } = render(<Default.Component />);
             expect(container).toMatchSnapshot();
         });
 
         it("renders only the next button for the first image", () => {
-            const { container } = render(<FirstImage />);
+            const { container } = render(<FirstImage.Component />);
             expect(container).toMatchSnapshot();
         });
 
         it("renders disabled buttons while navigating", () => {
-            const { container } = render(<Navigating />);
+            const { container } = render(<Navigating.Component />);
             expect(container).toMatchSnapshot();
         });
     });

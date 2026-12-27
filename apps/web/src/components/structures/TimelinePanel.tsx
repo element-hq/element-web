@@ -245,6 +245,9 @@ class TimelinePanel extends React.Component<IProps, IState> {
     private readonly messagePanel = createRef<MessagePanel>();
     private dispatcherRef?: string;
     private timelineWindow?: TimelineWindow;
+    // Whether the timeline window was last loaded at the live end rather than around an event, in which case the
+    // message panel starts out scrolled to the bottom once it mounts.
+    private loadedAtLiveEnd = false;
     private unmounted = false;
     private readReceiptActivityTimer: Timer | null = null;
     private readMarkerActivityTimer: Timer | null = null;
@@ -691,9 +694,14 @@ class TimelinePanel extends React.Component<IProps, IState> {
         // updates from pagination will happen when the paginate completes.
         if (toStartOfTimeline || !data || !data.liveEvent) return;
 
-        if (!this.messagePanel.current?.getScrollState()) return;
+        // The message panel has no scroll state until it mounts, which happens a render after the timeline window
+        // loads. Live events can arrive in between. If we loaded the live end, the panel will start at the bottom, so
+        // take them in as if it were already stuck there: otherwise the window falls behind the live end, the panel
+        // can then never stick to the bottom, and the "jump to latest" button stays up.
+        const scrollState = this.messagePanel.current?.getScrollState();
+        const stuckAtBottom = scrollState ? scrollState.stuckAtBottom : this.loadedAtLiveEnd;
 
-        if (!this.messagePanel.current.getScrollState()?.stuckAtBottom) {
+        if (!stuckAtBottom) {
             // we won't load this event now, because we don't want to push any
             // events off the other end of the timeline. But we need to note
             // that we can now paginate.
@@ -770,7 +778,11 @@ class TimelinePanel extends React.Component<IProps, IState> {
         }
     };
 
-    public canResetTimeline = (): boolean => this.messagePanel?.current?.isAtBottom() === true;
+    public canResetTimeline = (): boolean => {
+        const messagePanel = this.messagePanel?.current;
+        // Before the message panel mounts, treat it as at the bottom if we loaded the live end, as onRoomTimeline does
+        return messagePanel ? messagePanel.isAtBottom() === true : this.loadedAtLiveEnd;
+    };
 
     private onRoomRedaction = (ev: MatrixEvent, room: Room): void => {
         if (this.unmounted) return;
@@ -1462,6 +1474,7 @@ class TimelinePanel extends React.Component<IProps, IState> {
     private loadTimeline(eventId?: string, pixelOffset?: number, offsetBase?: number, scrollIntoView = true): void {
         const cli = MatrixClientPeg.safeGet();
         this.timelineWindow = new TimelineWindow(cli, this.props.timelineSet, { windowLimit: this.props.timelineCap });
+        this.loadedAtLiveEnd = !eventId;
 
         const onLoaded = (): void => {
             if (this.unmounted) return;

@@ -7,7 +7,6 @@
 
 import { rejectToastIfExists } from "@element-hq/element-web-playwright-common";
 
-import { isDendrite } from "../../plugins/homeserver/dendrite";
 import { checkRetentionInRoom } from "./utils";
 import { test } from "../../element-web-test";
 
@@ -29,7 +28,6 @@ test.use({
     },
 });
 test.describe("global retention rules", () => {
-    test.skip(isDendrite, "dendrite does not support retention");
     test.use({
         displayName: "Tom",
         botCreateOpts: {

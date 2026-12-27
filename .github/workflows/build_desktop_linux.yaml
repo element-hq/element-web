@@ -64,7 +64,7 @@ jobs:
             # Only element-desktop's deps are installed, stop pnpm reinstalling the workspace before each run/exec
             PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN: "false"
         steps:
-            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
                   repository: ${{ (github.repository == 'element-hq/element-web-private' && github.repository) || 'element-hq/element-web' }}
                   ref: ${{ inputs.ref }}
@@ -72,7 +72,7 @@ jobs:
                   # On PRs, brings in the merge commit's parents, for `changed_files` step
                   fetch-depth: ${{ github.event_name == 'pull_request' && 2 || 1 }}
 
-            - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+            - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
               with:
                   name: ${{ inputs.prepare-artifact-name }}
                   path: apps/desktop
@@ -89,7 +89,7 @@ jobs:
 
             # This allows contributors to test changes to the dockerbuild image within a pull request
             - name: Build docker image
-              uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
+              uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
               if: steps.changed_files.outputs.any_modified == 'true' || github.event_name == 'merge_group'
               with:
                   file: apps/desktop/dockerbuild/Dockerfile
@@ -139,7 +139,7 @@ jobs:
 
             # We exclude *-unpacked as it loses permissions and the tarball contains it with correct permissions
             - name: Upload Artifacts
-              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
               with:
                   name: ${{ inputs.artifact-prefix }}linux-${{ inputs.arch }}
                   path: |

@@ -5,10 +5,10 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "../../../.storybook/preview";
 import { HistoryVisibilityBadge } from "./HistoryVisibilityBadge";
 
-const meta = {
+const meta = preview.meta({
     title: "Room/HistoryVisibilityBadge",
     component: HistoryVisibilityBadge,
     tags: ["autodocs"],
@@ -18,12 +18,16 @@ const meta = {
             url: "https://www.figma.com/design/IXcnmuaIwtm3F3vBuFCPUp/Room-History-Sharing?node-id=39-10758&t=MKC8KCGCpykDbrcX-1",
         },
     },
-} satisfies Meta<typeof HistoryVisibilityBadge>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-export const InvitedHistoryVisibility: Story = { args: { historyVisibility: "invited" } };
-export const JoinedHistoryVisibility: Story = { args: { historyVisibility: "joined" } };
-export const SharedHistoryVisibility: Story = { args: { historyVisibility: "shared" } };
-export const WorldReadableHistoryVisibility: Story = { args: { historyVisibility: "world_readable" } };
+});
+export const InvitedHistoryVisibility = meta.story({
+    args: { historyVisibility: "invited" },
+});
+export const JoinedHistoryVisibility = meta.story({
+    args: { historyVisibility: "joined" },
+});
+export const SharedHistoryVisibility = meta.story({
+    args: { historyVisibility: "shared" },
+});
+export const WorldReadableHistoryVisibility = meta.story({
+    args: { historyVisibility: "world_readable" },
+});

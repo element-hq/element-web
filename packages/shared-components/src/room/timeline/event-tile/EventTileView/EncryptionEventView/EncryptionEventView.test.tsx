@@ -6,15 +6,11 @@
  */
 
 import { render, screen } from "@test-utils";
-import { composeStories } from "@storybook/react-vite";
 import { describe, it, expect } from "vitest";
 import React from "react";
 
 import { EncryptionEventState, EncryptionEventView } from "./EncryptionEventView";
-import * as stories from "./EncryptionEventView.stories";
-import { MockViewModel } from "../../../../../core/viewmodel";
-
-const {
+import {
     Default,
     ParametersChanged,
     DisableAttempt,
@@ -22,7 +18,8 @@ const {
     EnabledLocalRoom,
     Unsupported,
     WithTimestamp,
-} = composeStories(stories);
+} from "./EncryptionEventView.stories";
+import { MockViewModel } from "../../../../../core/viewmodel";
 
 describe("EncryptionEventView", () => {
     const renderView = (state: EncryptionEventState, userName?: string, className?: string): void => {
@@ -34,37 +31,37 @@ describe("EncryptionEventView", () => {
     };
 
     it("renders Default story", () => {
-        const { container } = render(<Default />);
+        const { container } = render(<Default.Component />);
         expect(container).toMatchSnapshot();
     });
 
     it("renders ParametersChanged story", () => {
-        const { container } = render(<ParametersChanged />);
+        const { container } = render(<ParametersChanged.Component />);
         expect(container).toMatchSnapshot();
     });
 
     it("renders DisableAttempt story", () => {
-        const { container } = render(<DisableAttempt />);
+        const { container } = render(<DisableAttempt.Component />);
         expect(container).toMatchSnapshot();
     });
 
     it("renders EnabledDirectMessage story", () => {
-        const { container } = render(<EnabledDirectMessage />);
+        const { container } = render(<EnabledDirectMessage.Component />);
         expect(container).toMatchSnapshot();
     });
 
     it("renders EnabledLocalRoom story", () => {
-        const { container } = render(<EnabledLocalRoom />);
+        const { container } = render(<EnabledLocalRoom.Component />);
         expect(container).toMatchSnapshot();
     });
 
     it("renders Unsupported story", () => {
-        const { container } = render(<Unsupported />);
+        const { container } = render(<Unsupported.Component />);
         expect(container).toMatchSnapshot();
     });
 
     it("renders WithTimestamp story", () => {
-        const { container } = render(<WithTimestamp />);
+        const { container } = render(<WithTimestamp.Component />);
         expect(container).toMatchSnapshot();
     });
 

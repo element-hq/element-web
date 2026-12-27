@@ -9,7 +9,6 @@ Please see LICENSE files in the repository root for full details.
 import { type CredentialsWithDisplayName, expect, test as base } from "../../element-web-test";
 import { selectHomeserver } from "../utils";
 import { emailHomeserver } from "../../plugins/homeserver/synapse/emailHomeserver.ts";
-import { isDendrite } from "../../plugins/homeserver/dendrite";
 
 const email = "user@nowhere.dummy";
 
@@ -37,8 +36,6 @@ test.use({
 });
 
 test.describe("Forgot Password", () => {
-    test.skip(isDendrite, "not yet wired up");
-
     test("renders properly", { tag: "@screenshot" }, async ({ page, homeserver }) => {
         await page.goto("/");
 

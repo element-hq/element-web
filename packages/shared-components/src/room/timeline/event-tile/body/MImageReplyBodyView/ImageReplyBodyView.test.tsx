@@ -5,15 +5,18 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
-import { composeStories } from "@storybook/react-vite";
 import { fireEvent, render, screen } from "@test-utils";
 import React from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { ImageReplyBodyView, ImageReplyBodyViewPlaceholder } from "./ImageReplyBodyView";
-import * as stories from "./ImageReplyBodyView.stories";
-
-const { Default, WithBanner, LoadingWithSpinner, LoadingWithBlurhash, AnimatedPreview } = composeStories(stories);
+import {
+    Default,
+    WithBanner,
+    LoadingWithSpinner,
+    LoadingWithBlurhash,
+    AnimatedPreview,
+} from "./ImageReplyBodyView.stories";
 
 describe("ImageReplyBodyView", () => {
     it.each([
@@ -23,7 +26,7 @@ describe("ImageReplyBodyView", () => {
         ["loading-with-blurhash", LoadingWithBlurhash],
         ["animated-preview", AnimatedPreview],
     ])("matches snapshot for %s story", (_name, Story) => {
-        const { container } = render(<Story />);
+        const { container } = render(<Story.Component />);
 
         expect(container).toMatchSnapshot();
     });

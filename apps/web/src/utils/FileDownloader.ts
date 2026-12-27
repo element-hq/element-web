@@ -37,7 +37,6 @@ function getManagedIframe(): { iframe: HTMLIFrameElement; onLoadPromise: Promise
 
     managedIframe.style.display = "none";
 
-    // @ts-ignore
     // noinspection JSConstantReassignment
     managedIframe.sandbox = "allow-scripts allow-downloads";
 

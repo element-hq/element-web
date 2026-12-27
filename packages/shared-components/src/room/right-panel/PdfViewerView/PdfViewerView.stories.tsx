@@ -5,10 +5,9 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
+import preview from "../../../../.storybook/preview";
 import React, { type JSX } from "react";
 import { expect, fn, waitFor } from "storybook/test";
-
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { PdfViewerView, type PdfViewerViewProps } from "./PdfViewerView";
 import samplePage from "../../../../static/pdf-viewer/sample-page.png";
 
@@ -18,7 +17,14 @@ function PdfViewerStory({ status, ...props }: PdfViewerViewProps): JSX.Element {
         <div style={{ width: 420, height: 560 }}>
             <PdfViewerView {...props} status={status}>
                 {status === "ready" ? (
-                    <div style={{ display: "flex", justifyContent: "center", padding: 16, boxSizing: "border-box" }}>
+                    <div
+                        style={{
+                            display: "flex",
+                            justifyContent: "center",
+                            padding: 16,
+                            boxSizing: "border-box",
+                        }}
+                    >
                         <img
                             alt=""
                             data-testid="pdf-story-page"
@@ -38,7 +44,7 @@ function PdfViewerStory({ status, ...props }: PdfViewerViewProps): JSX.Element {
     );
 }
 
-const meta = {
+const meta = preview.meta({
     title: "Room/Right Panel/PdfViewerView",
     component: PdfViewerStory,
     tags: ["autodocs"],
@@ -64,14 +70,11 @@ const meta = {
         onZoomIn: fn(),
         onZoomOut: fn(),
     },
-} satisfies Meta<typeof PdfViewerStory>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Loading = meta.story();
 
-export const Loading: Story = {};
-
-export const Ready: Story = {
+export const Ready = meta.story({
     args: {
         status: "ready",
         currentPage: 1,
@@ -88,10 +91,10 @@ export const Ready: Story = {
             await expect(preview?.naturalWidth).toBeGreaterThan(0);
         });
     },
-};
+});
 
-export const ErrorState: Story = {
+export const ErrorState = meta.story({
     args: {
         status: "error",
     },
-};
+});

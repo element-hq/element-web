@@ -543,5 +543,4 @@ const updateParticipants = (): void => {
     });
 };
 
-const onLog = ({ logLevel, args }: LogEvent): void =>
-    (parent as unknown as typeof global).mx_rage_logger?.log(logLevel, ...args);
+const onLog = ({ logLevel, args }: LogEvent): void => parent.mx_rage_logger?.log(logLevel, ...args);

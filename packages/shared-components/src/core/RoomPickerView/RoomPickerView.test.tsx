@@ -6,12 +6,11 @@
  */
 
 import { render, screen } from "@test-utils";
-import { composeStories } from "@storybook/react-vite";
 import React from "react";
 import userEvent from "@testing-library/user-event";
 import { describe, it, vi, beforeAll, afterAll, afterEach, expect } from "vitest";
 
-import * as stories from "./RoomPickerView.stories";
+import { Default, NoSelection, EmptyList } from "./RoomPickerView.stories";
 import {
     RoomPickerView,
     type RoomOfRoomPickerView,
@@ -19,8 +18,6 @@ import {
     type RoomPickerViewActions,
 } from "./RoomPickerView";
 import { MockViewModel } from "../viewmodel/MockViewModel";
-
-const { Default, NoSelection, EmptyList } = composeStories(stories);
 
 describe("RoomPickerView", () => {
     describe("Storybook snapshots", () => {
@@ -33,17 +30,17 @@ describe("RoomPickerView", () => {
         });
 
         it("renders the list of rooms", () => {
-            const { container } = render(<Default />);
+            const { container } = render(<Default.Component />);
             expect(container).toMatchSnapshot();
         });
 
         it("renders the list without any selected room", () => {
-            const { container } = render(<NoSelection />);
+            const { container } = render(<NoSelection.Component />);
             expect(container).toMatchSnapshot();
         });
 
         it("renders the empty state when there is no room", () => {
-            const { container } = render(<EmptyList />);
+            const { container } = render(<EmptyList.Component />);
             expect(container).toMatchSnapshot();
         });
     });

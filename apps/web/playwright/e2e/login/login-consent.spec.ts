@@ -12,7 +12,6 @@ import { buildConfigJson } from "@element-hq/element-web-playwright-common";
 import { expect, hideReleaseAnnouncements, test } from "../../element-web-test";
 import { selectHomeserver } from "../utils";
 import { type Credentials, type HomeserverInstance } from "../../plugins/homeserver";
-import { isDendrite } from "../../plugins/homeserver/dendrite";
 import { createBot, createRoom, logOutOfElement } from "../crypto/utils.ts";
 
 // This test requires fixed credentials for the device signing keys below to work
@@ -112,8 +111,6 @@ test.use({
 
 test.describe("Login", () => {
     test.describe("Password login", () => {
-        test.skip(isDendrite, "Dendrite lacks support for MSC3967 so requires additional auth here");
-
         test("Loads the welcome page by default; then logs in with an existing account and lands on the home screen", async ({
             credentials,
             page,
@@ -472,8 +469,6 @@ test.describe("Login", () => {
             await page.getByRole("button", { name: "User menu" }).click();
             await expect(page.getByText(user.displayName!, { exact: true })).toBeVisible();
 
-            // Allow the outstanding requests queue to settle before logging out
-            await page.waitForTimeout(2000);
             await page.getByRole("menu", { name: "User menu" }).getByRole("menuitem", { name: "All settings" }).click();
             await page.getByRole("button", { name: "Remove this device" }).click();
             await page.getByRole("button", { name: "Remove this device anyway" }).click();

@@ -75,6 +75,27 @@ describe("WidgetCapabilitiesPromptViewModel", () => {
         expect(messages.description).toBeUndefined();
     });
 
+    it("uses the given description, capability text and remember label", () => {
+        const vm = tearDownAfterTest(
+            new WidgetCapabilitiesPromptViewModel({
+                requestedCapabilities: new Set(["camera"]),
+                widgetKind: WidgetKind.Room,
+                onFinished,
+                client,
+                description: "Custom description",
+                getCapabilityText: (capability) => ({ primary: `Custom ${capability}` }),
+                rememberLabel: "Custom remember",
+            }),
+        );
+
+        expect(vm.getSnapshot()).toEqual({
+            capabilities: [{ id: "camera", label: "Custom camera", description: undefined, approved: true }],
+            rememberSelection: true,
+            intro: "Custom description",
+            rememberLabel: "Custom remember",
+        });
+    });
+
     it("toggles a single capability", () => {
         const vm = createViewModel([RECEIVE_MESSAGES, MatrixCapabilities.MSC2931Navigate]);
 

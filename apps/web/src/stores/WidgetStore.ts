@@ -15,6 +15,7 @@ import { AsyncStoreWithClient } from "./AsyncStoreWithClient";
 import defaultDispatcher from "../dispatcher/dispatcher";
 import WidgetEchoStore from "../stores/WidgetEchoStore";
 import ActiveWidgetStore from "../stores/ActiveWidgetStore";
+import { WidgetPermissionStore } from "./widgets/WidgetPermissionStore";
 import WidgetUtils from "../utils/WidgetUtils";
 import { UPDATE_EVENT } from "./AsyncStore";
 import { type IApp } from "../utils/WidgetUtils-types";
@@ -192,6 +193,8 @@ export default class WidgetStore extends AsyncStoreWithClient<EmptyObject> {
     public addVirtualWidget(widget: IWidget, roomId: string): IApp {
         this.initRoom(roomId);
         const app = WidgetUtils.makeAppConfig(widget.id, widget, widget.creatorUserId, roomId, undefined);
+        // Virtual widgets are made by this client, never read from the room, so need no permission to load
+        WidgetPermissionStore.trustDefinition(app);
         this.widgetMap.set(WidgetUtils.getWidgetUid(app), app);
         this.roomMap.get(roomId)!.widgets.push(app);
         this.emit(UPDATE_EVENT, roomId);

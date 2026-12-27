@@ -8,14 +8,11 @@
 import React from "react";
 import { render, screen, fireEvent, waitFor } from "@test-utils";
 import { VirtuosoMockContext } from "react-virtuoso";
-import { composeStories } from "@storybook/react-vite";
 import { describe, it, expect, beforeEach } from "vitest";
 import userEvent from "@testing-library/user-event";
 
-import * as stories from "./VirtualizedRoomListView.stories";
+import { Default, Sections } from "./VirtualizedRoomListView.stories";
 import { getScrollTargetEntryIndex, KEYBOARD_DRAG_OFFSET } from "./VirtualizedRoomListView";
-
-const { Default, Sections } = composeStories(stories);
 
 const renderWithMockContext = (component: React.ReactElement): ReturnType<typeof render> => {
     return render(component, {
@@ -29,30 +26,30 @@ const renderWithMockContext = (component: React.ReactElement): ReturnType<typeof
 
 describe("<VirtualizedRoomListView />", () => {
     it("renders Default story", () => {
-        const { container } = renderWithMockContext(<Default />);
+        const { container } = renderWithMockContext(<Default.Component />);
         expect(container).toMatchSnapshot();
     });
 
     it("should render the room list listbox", () => {
-        renderWithMockContext(<Default />);
+        renderWithMockContext(<Default.Component />);
         expect(screen.getByRole("listbox", { name: "Room list" })).toBeInTheDocument();
     });
 
     it("should render room items", () => {
-        renderWithMockContext(<Default />);
+        renderWithMockContext(<Default.Component />);
         const items = screen.getAllByRole("option");
         expect(items.length).toBeGreaterThan(0);
     });
 
     it("should mark selected room with aria-selected true", () => {
-        renderWithMockContext(<Default />);
+        renderWithMockContext(<Default.Component />);
         const items = screen.getAllByRole("option");
         // The first item (index 0) should be selected based on Default story (activeRoomIndex: 0)
         expect(items[0]).toHaveAttribute("aria-selected", "true");
     });
 
     it("should handle focus state correctly", () => {
-        renderWithMockContext(<Default />);
+        renderWithMockContext(<Default.Component />);
 
         const listbox = screen.getByRole("listbox", { name: "Room list" });
         fireEvent.focus(listbox);
@@ -63,8 +60,8 @@ describe("<VirtualizedRoomListView />", () => {
     });
 
     it("should call updateVisibleRooms on render", () => {
-        renderWithMockContext(<Default />);
-        expect(Default.args.updateVisibleRooms).toHaveBeenCalled();
+        renderWithMockContext(<Default.Component />);
+        expect(Default.composed.args.updateVisibleRooms).toHaveBeenCalled();
     });
 
     describe("getScrollTargetEntryIndex", () => {
@@ -89,45 +86,55 @@ describe("<VirtualizedRoomListView />", () => {
 
     describe("updateVisibleRooms range reporting", () => {
         beforeEach(() => {
-            (Default.args.updateVisibleRooms as any).mockClear?.();
-            (Sections.args.updateVisibleRooms as any).mockClear?.();
+            (Default.composed.args.updateVisibleRooms as any).mockClear?.();
+            (Sections.composed.args.updateVisibleRooms as any).mockClear?.();
         });
 
         it("reports an exclusive end bound in flat mode", () => {
-            renderWithMockContext(<Default />);
+            renderWithMockContext(<Default.Component />);
             // 10 rooms, all rendered by the mock viewport: Virtuoso reports the inclusive
             // range [0, 9], which must reach the view model as the exclusive window [0, 10).
-            expect(Default.args.updateVisibleRooms).toHaveBeenLastCalledWith(0, 10);
+            expect(Default.composed.args.updateVisibleRooms).toHaveBeenLastCalledWith(0, 10);
         });
 
         it("maps entry-space indices to room indices in grouped mode", () => {
-            renderWithMockContext(<Sections />);
+            renderWithMockContext(<Sections.Component />);
             // 13 entries (3 section headers + 10 rooms) are all rendered: Virtuoso reports the
             // inclusive entry range [0, 12], which must map back to the room window [0, 10).
-            expect(Sections.args.updateVisibleRooms).toHaveBeenLastCalledWith(0, 10);
+            expect(Sections.composed.args.updateVisibleRooms).toHaveBeenLastCalledWith(0, 10);
         });
     });
 
     describe("drag and drop", () => {
+        /**
+         * The number of ArrowDown presses for a keyboard drag of `from` to bring its centre onto the centre of `to`.
+         * With the KeyboardSensor each press moves the drag position by KEYBOARD_DRAG_OFFSET px.
+         */
+        function pressesToReach(from: Element, to: Element): number {
+            const fromRect = from.getBoundingClientRect();
+            const toRect = to.getBoundingClientRect();
+            const distance = toRect.top + toRect.height / 2 - (fromRect.top + fromRect.height / 2);
+            return Math.round(distance / KEYBOARD_DRAG_OFFSET);
+        }
+
         beforeEach(() => {
             // Storybook fn() spies are shared across tests; vi.clearAllMocks() may not
             // reach them, so explicitly reset call history for the spies under test.
-            (Sections.args.changeRoomSection as any).mockClear?.();
-            (Sections.args.changeSectionOrder as any).mockClear?.();
-            (Sections.args.onSectionOrRoomDragStart as any).mockClear?.();
-            (Sections.args.onSectionOrRoomDragEnd as any).mockClear?.();
+            (Sections.composed.args.changeRoomSection as any).mockClear?.();
+            (Sections.composed.args.changeSectionOrder as any).mockClear?.();
+            (Sections.composed.args.onSectionOrRoomDragStart as any).mockClear?.();
+            (Sections.composed.args.onSectionOrRoomDragEnd as any).mockClear?.();
         });
 
         it("should call changeRoomSection when drag ends successfully", async () => {
-            // KeyboardSensor: Space=start, each ArrowDown moves the drag position by
-            // KEYBOARD_DRAG_OFFSET px, Space=drop. We need to travel ~150px down from "General"
-            // (room 0) so the drag position enters the target section header's droppable area;
-            // derive the keypress count from the offset so this stays correct if the offset changes.
-            const presses = Math.round(150 / KEYBOARD_DRAG_OFFSET);
+            // KeyboardSensor: Space=start, ArrowDown moves the drag position, Space=drop.
+            // Move "General" (room 0) down onto the "low-priority" section header.
             const user = userEvent.setup();
-            renderWithMockContext(<Sections />);
+            renderWithMockContext(<Sections.Component />);
 
             const roomButton = await screen.findByRole("button", { name: "Open room General" });
+            const targetHeader = await screen.findByLabelText("Toggle Low-priority section");
+            const presses = pressesToReach(roomButton, targetHeader);
             roomButton.focus();
 
             await user.keyboard(" "); // start drag
@@ -139,7 +146,7 @@ describe("<VirtualizedRoomListView />", () => {
             await user.keyboard(" "); // drop onto current target
 
             await waitFor(() => {
-                expect(Sections.args.changeRoomSection).toHaveBeenCalledWith("!room0:server", "low-priority");
+                expect(Sections.composed.args.changeRoomSection).toHaveBeenCalledWith("!room0:server", "low-priority");
             });
         });
 
@@ -148,7 +155,7 @@ describe("<VirtualizedRoomListView />", () => {
             // <button>, which VoiceOver reads as "selected" when a keyboard drag starts. We drop
             // that plugin, so the attribute must never appear (before or during a drag).
             const user = userEvent.setup();
-            renderWithMockContext(<Sections />);
+            renderWithMockContext(<Sections.Component />);
 
             const roomButton = await screen.findByRole("button", { name: "Open room General" });
             const sectionHeader = await screen.findByLabelText("Toggle Favourites section");
@@ -163,7 +170,7 @@ describe("<VirtualizedRoomListView />", () => {
 
         it("announces drag progress in a live region", async () => {
             const user = userEvent.setup();
-            renderWithMockContext(<Sections />);
+            renderWithMockContext(<Sections.Component />);
 
             const status = screen.getByRole("status");
             expect(status).toHaveTextContent("");
@@ -178,7 +185,7 @@ describe("<VirtualizedRoomListView />", () => {
         });
 
         it("exposes keyboard drag instructions referenced by draggable items", async () => {
-            renderWithMockContext(<Sections />);
+            renderWithMockContext(<Sections.Component />);
 
             // The plugin creates a hidden instructions element and wires draggables to it.
             const instructions = screen.getByText(
@@ -189,16 +196,15 @@ describe("<VirtualizedRoomListView />", () => {
         });
 
         it("should reorder sections via keyboard", async () => {
-            // KeyboardSensor: Space=start, each ArrowDown moves the drag position by
-            // KEYBOARD_DRAG_OFFSET px, Space=drop. We need to travel ~200px down from the
-            // "Favourites" section header to land on the "low-priority" section header — a valid
-            // section reorder; derive the keypress count from the offset so this stays correct
-            // if the offset changes.
-            const presses = Math.round(200 / KEYBOARD_DRAG_OFFSET);
+            // KeyboardSensor: Space=start, ArrowDown moves the drag position, Space=drop.
+            // Move the "Favourites" section header down onto the "low-priority" section header,
+            // a valid section reorder.
             const user = userEvent.setup();
-            renderWithMockContext(<Sections />);
+            renderWithMockContext(<Sections.Component />);
 
             const favouritesHeader = await screen.findByLabelText("Toggle Favourites section");
+            const targetHeader = await screen.findByLabelText("Toggle Low-priority section");
+            const presses = pressesToReach(favouritesHeader, targetHeader);
             favouritesHeader.focus();
 
             await user.keyboard(" "); // start drag
@@ -210,16 +216,16 @@ describe("<VirtualizedRoomListView />", () => {
             await user.keyboard(" "); // drop
 
             await waitFor(() => {
-                expect(Sections.args.changeSectionOrder).toHaveBeenCalledWith("favourites", "low-priority");
+                expect(Sections.composed.args.changeSectionOrder).toHaveBeenCalledWith("favourites", "low-priority");
             });
-            expect(Sections.args.onSectionOrRoomDragStart).toHaveBeenCalled();
-            expect(Sections.args.onSectionOrRoomDragEnd).toHaveBeenCalled();
+            expect(Sections.composed.args.onSectionOrRoomDragStart).toHaveBeenCalled();
+            expect(Sections.composed.args.onSectionOrRoomDragEnd).toHaveBeenCalled();
         });
     });
 
     describe("pointer drag activation", () => {
         beforeEach(() => {
-            (Sections.args.changeRoomSection as any).mockClear?.();
+            (Sections.composed.args.changeRoomSection as any).mockClear?.();
         });
 
         it("does not start a drag when a finger moves (touch scrolling the list)", async () => {
@@ -227,7 +233,7 @@ describe("<VirtualizedRoomListView />", () => {
             // it so the list scrolls instead of dragging a room. Simulate a finger press that moves
             // immediately (as when scrolling) and assert no drag ever starts.
             const user = userEvent.setup();
-            renderWithMockContext(<Sections />);
+            renderWithMockContext(<Sections.Component />);
 
             const status = screen.getByRole("status");
             const roomButton = await screen.findByRole("button", { name: "Open room General" });
@@ -239,14 +245,14 @@ describe("<VirtualizedRoomListView />", () => {
             ]);
 
             expect(status).toHaveTextContent("");
-            expect(Sections.args.changeRoomSection).not.toHaveBeenCalled();
+            expect(Sections.composed.args.changeRoomSection).not.toHaveBeenCalled();
         });
 
         it("starts a drag when the mouse moves past the activation distance", async () => {
             // For mouse, dragging activates as soon as the pointer moves past 5px, so the same
             // press-and-move gesture that scrolls on touch drags the room into another section.
             const user = userEvent.setup();
-            renderWithMockContext(<Sections />);
+            renderWithMockContext(<Sections.Component />);
 
             const status = screen.getByRole("status");
             const roomButton = await screen.findByRole("button", { name: "Open room General" });
@@ -262,7 +268,9 @@ describe("<VirtualizedRoomListView />", () => {
 
             await user.pointer({ keys: "[/MouseLeft]" }); // release to drop
 
-            await waitFor(() => expect(Sections.args.changeRoomSection).toHaveBeenCalledWith("!room0:server", "chats"));
+            await waitFor(() =>
+                expect(Sections.composed.args.changeRoomSection).toHaveBeenCalledWith("!room0:server", "chats"),
+            );
         });
     });
 
@@ -273,7 +281,7 @@ describe("<VirtualizedRoomListView />", () => {
                 spaceId: "!space:server",
                 scrollToSectionTag: "nonexistent",
             };
-            renderWithMockContext(<Sections roomListState={roomListState} />);
+            renderWithMockContext(<Sections.Component roomListState={roomListState} />);
             expect(screen.getByRole("treegrid", { name: "Room list" })).toBeInTheDocument();
         });
 
@@ -285,7 +293,7 @@ describe("<VirtualizedRoomListView />", () => {
                 spaceId: "!space:server",
                 scrollToSectionTag: "chats",
             };
-            renderWithMockContext(<Sections roomListState={roomListState} />);
+            renderWithMockContext(<Sections.Component roomListState={roomListState} />);
             expect(screen.getByRole("treegrid", { name: "Room list" })).toBeInTheDocument();
         });
     });

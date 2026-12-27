@@ -5,10 +5,9 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../../.storybook/preview";
 import React, { type JSX } from "react";
 import { fn } from "storybook/test";
-
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useMockedViewModel } from "../../../core/viewmodel";
 import avatarUrl from "../../../../static/element.png";
 import { withViewDocs } from "../../../../.storybook/withViewDocs";
@@ -26,7 +25,7 @@ const RoomAvatarViewWrapperImpl = ({ onClick, ...snapshotProps }: WrapperProps):
 
 const RoomAvatarViewWrapper = withViewDocs(RoomAvatarViewWrapperImpl, RoomAvatarView);
 
-const meta = {
+const meta = preview.meta({
     title: "Room/RoomAvatar",
     component: RoomAvatarViewWrapper,
     tags: ["autodocs"],
@@ -38,38 +37,35 @@ const meta = {
         type: "round",
         isClickable: false,
     },
-} satisfies Meta<typeof RoomAvatarViewWrapper>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const WithAvatar: Story = {
+export const WithAvatar = meta.story({
     args: {
         urls: [avatarUrl],
     },
-};
+});
 
-export const SpaceRoom: Story = {
+export const SpaceRoom = meta.story({
     args: {
         type: "square",
         name: "My Space",
         idName: "!space:example.com",
     },
-};
+});
 
-export const Clickable: Story = {
+export const Clickable = meta.story({
     args: {
         isClickable: true,
         urls: [avatarUrl],
     },
-};
+});
 
-export const LargeAvatar: Story = {
+export const LargeAvatar = meta.story({
     args: {
         size: "80px",
         name: "Big Room",
         idName: "!bigroom:example.com",
     },
-};
+});

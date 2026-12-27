@@ -6,11 +6,17 @@
  */
 
 import React from "react";
-import { composeStories } from "@storybook/react-vite";
 import { fireEvent, render, screen } from "@test-utils";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import {
+    DownloadingAttachment,
+    DecryptingAttachment,
+    PinnedMessage,
+    ExpandedReplyChain,
+    DisabledThreadReply,
+} from "./ActionBarView.stories.tsx";
 import * as stories from "./ActionBarView.stories.tsx";
 import {
     ActionBarAction,
@@ -20,20 +26,15 @@ import {
 } from "./ActionBarView.tsx";
 import { MockViewModel } from "../../../../../core/viewmodel/MockViewModel.ts";
 
-const composedStories = composeStories(stories);
-
-const { DownloadingAttachment, DecryptingAttachment, PinnedMessage, ExpandedReplyChain, DisabledThreadReply } =
-    composedStories;
-
 describe("ActionBarView", () => {
     afterEach(() => {
         vi.clearAllMocks();
     });
 
     describe("story snapshots", () => {
-        for (const [storyName, Story] of Object.entries(composedStories)) {
+        for (const [storyName, Story] of Object.entries(stories)) {
             it(`renders ${storyName}`, () => {
-                const { container } = render(<Story />);
+                const { container } = render(<Story.Component />);
 
                 expect(screen.getByRole("toolbar")).toBeInTheDocument();
                 expect(container).toMatchSnapshot();
@@ -61,35 +62,35 @@ describe("ActionBarView", () => {
     });
 
     it("renders a loading download action with the downloading label", () => {
-        render(<DownloadingAttachment />);
+        render(<DownloadingAttachment.Component />);
 
         const button = screen.getByRole("button", { name: /downloading/i });
         expect(button).toBeDisabled();
     });
 
     it("renders a loading download action with the decrypting label for encrypted media", () => {
-        render(<DecryptingAttachment />);
+        render(<DecryptingAttachment.Component />);
 
         const button = screen.getByRole("button", { name: /decrypting/i });
         expect(button).toBeDisabled();
     });
 
     it("renders the pinned message state with an unpin action", () => {
-        render(<PinnedMessage />);
+        render(<PinnedMessage.Component />);
 
         expect(screen.getByRole("button", { name: /unpin/i })).toBeInTheDocument();
         expect(screen.queryByRole("button", { name: /^pin$/i })).not.toBeInTheDocument();
     });
 
     it("renders the expanded reply chain state with a collapse action", () => {
-        render(<ExpandedReplyChain />);
+        render(<ExpandedReplyChain.Component />);
 
         expect(screen.getByRole("button", { name: /collapse/i })).toBeInTheDocument();
         expect(screen.queryByRole("button", { name: /expand/i })).not.toBeInTheDocument();
     });
 
     it("renders a disabled thread reply button when thread reply is not allowed", () => {
-        render(<DisabledThreadReply />);
+        render(<DisabledThreadReply.Component />);
 
         const threadButton = screen.getByRole("button", { name: /reply in thread/i });
         expect(threadButton).toHaveAttribute("aria-disabled", "true");

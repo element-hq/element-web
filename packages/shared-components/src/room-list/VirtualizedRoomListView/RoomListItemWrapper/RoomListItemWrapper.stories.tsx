@@ -5,14 +5,14 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../../.storybook/preview";
 import React from "react";
 import { fn } from "storybook/test";
 
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { RoomListItemWrapper } from "./RoomListItemWrapper";
 import { createMockRoomItemViewModel, renderAvatar } from "../../story-mocks";
 
-const meta = {
+const meta = preview.meta({
     title: "Room List/RoomListItemWrapper",
     component: RoomListItemWrapper,
     tags: ["autodocs"],
@@ -35,12 +35,8 @@ const meta = {
             </div>
         ),
     ],
-} satisfies Meta<typeof RoomListItemWrapper>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const FlatList: Story = {
+});
+export const FlatList = meta.story({
     args: {
         isInFlatList: true,
     },
@@ -51,9 +47,9 @@ export const FlatList: Story = {
             </div>
         ),
     ],
-};
+});
 
-export const Sections: Story = {
+export const Sections = meta.story({
     args: {
         isInFlatList: false,
     },
@@ -64,4 +60,4 @@ export const Sections: Story = {
             </div>
         ),
     ],
-};
+});

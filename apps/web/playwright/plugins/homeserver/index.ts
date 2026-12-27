@@ -37,5 +37,3 @@ export interface HomeserverInstance {
      */
     setThreepid(userId: string, medium: string, address: string): Promise<void>;
 }
-
-export type HomeserverType = "synapse" | "dendrite" | "pinecone";

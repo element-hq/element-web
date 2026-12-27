@@ -5,9 +5,8 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../../../../.storybook/preview";
 import React, { type JSX } from "react";
-
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useMockedViewModel } from "../../../../../core/viewmodel";
 import { withViewDocs } from "../../../../../../.storybook/withViewDocs";
 import { MJitsiWidgetEventView, type MJitsiWidgetEventViewSnapshot } from "./MJitsiWidgetEventView";
@@ -27,7 +26,7 @@ const MJitsiWidgetEventViewWrapperImpl = ({
 
 const MJitsiWidgetEventViewWrapper = withViewDocs(MJitsiWidgetEventViewWrapperImpl, MJitsiWidgetEventView);
 
-const meta = {
+const meta = preview.meta({
     title: "Timeline/Timeline Event/MJitsiWidgetEventView",
     component: MJitsiWidgetEventViewWrapper,
     tags: ["autodocs"],
@@ -37,37 +36,34 @@ const meta = {
         subtitle: "Join the conference at the top of this room",
         className: "",
     },
-} satisfies Meta<typeof MJitsiWidgetEventViewWrapper>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Started = meta.story();
 
-export const Started: Story = {};
-
-export const Updated: Story = {
+export const Updated = meta.story({
     args: {
         title: "Video conference updated by Alice",
         subtitle: "Join the conference from the room information card on the right",
     },
-};
+});
 
-export const Ended: Story = {
+export const Ended = meta.story({
     args: {
         title: "Video conference ended by Alice",
         subtitle: null,
     },
-};
+});
 
-export const Hidden: Story = {
+export const Hidden = meta.story({
     args: {
         isVisible: false,
         title: "",
         subtitle: null,
     },
-};
+});
 
-export const WithTimestamp: Story = {
+export const WithTimestamp = meta.story({
     args: {
         timestamp: <span>14:56</span>,
     },
-};
+});

@@ -5,10 +5,10 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../../../../.storybook/preview";
 import React, { type ComponentProps, type JSX } from "react";
 import { fn } from "storybook/test";
 
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { withViewDocs } from "../../../../../../.storybook/withViewDocs";
 import { useMockedViewModel } from "../../../../../core/viewmodel";
 import { TileErrorView, type TileErrorViewActions, type TileErrorViewSnapshot } from "./TileErrorView";
@@ -33,7 +33,7 @@ const TileErrorViewWrapperImpl = ({
 
 const TileErrorViewWrapper = withViewDocs(TileErrorViewWrapperImpl, TileErrorView);
 
-const meta = {
+const meta = preview.meta({
     title: "Timeline/Timeline Event/TileErrorView",
     component: TileErrorViewWrapper,
     tags: ["autodocs"],
@@ -50,22 +50,18 @@ const meta = {
         bugReportCtaLabel: "Submit debug logs",
         viewSourceCtaLabel: "View source",
     },
-} satisfies Meta<typeof TileErrorViewWrapper>;
+});
+export const Default = meta.story();
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
-
-export const BubbleLayout: Story = {
+export const BubbleLayout = meta.story({
     globals: {
         eventLayout: "bubble",
     },
-};
+});
 
-export const WithoutActions: Story = {
+export const WithoutActions = meta.story({
     args: {
         bugReportCtaLabel: undefined,
         viewSourceCtaLabel: undefined,
     },
-};
+});

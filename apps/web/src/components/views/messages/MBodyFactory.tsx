@@ -95,6 +95,10 @@ interface PreviewFileBodyProps {
 function PreviewFileBody({ mxEvent, mediaEventHelper }: PreviewFileBodyProps): JSX.Element {
     const vm = useCreateAutoDisposedViewModel(() => new MBodyTileViewModel(mxEvent, mediaEventHelper));
 
+    useEffect(() => {
+        vm.setEvent(mxEvent, mediaEventHelper);
+    }, [mxEvent, mediaEventHelper, vm]);
+
     return (
         <div className="mx_EventTile_content">
             <MediaPreviewGroupPreview vm={vm} />

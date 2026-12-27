@@ -52,14 +52,13 @@
             "matchDepNames": ["@tanstack/react-virtual", "@tanstack/virtual-core"]
         },
         {
-            "description": "Update Element Call together once a week",
+            "description": "Update Element Call together as soon as it is released",
             "groupName": "Element Call",
             "groupSlug": "element-call",
             "matchDepNames": ["@element-hq/element-call-component", "@element-hq/element-call-embedded"],
             "dependencyDashboardApproval": false,
             "minimumReleaseAge": null,
-            "schedule": ["* 0-3 * * 2"],
-            "updateNotScheduled": false,
+            "schedule": ["at any time"],
             "prConcurrentLimit": 0,
             "draftPR": false
         }

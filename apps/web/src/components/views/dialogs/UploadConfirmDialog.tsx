@@ -62,14 +62,14 @@ function computePreviewContent(mimeType: string, fileName: string, objectUrl?: s
         case "image":
             return {
                 type: "image",
-                imageSize: "tallbanner",
+                imageSize: "full",
                 image: objectUrl,
                 imageAlt: fileName,
             };
         case "video":
             return {
                 type: "video",
-                videoSize: "tallbanner",
+                videoSize: "full",
                 video: objectUrl,
             };
         case "audio":

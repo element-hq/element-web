@@ -86,7 +86,6 @@ test.describe("Integration Manager: Read Events", () => {
 
         await page.addInitScript(
             ({ token, integrationManagerUrl }) => {
-                window.localStorage.setItem("mx_scalar_token", token);
                 window.localStorage.setItem(`mx_scalar_token_at_${integrationManagerUrl}`, token);
             },
             {

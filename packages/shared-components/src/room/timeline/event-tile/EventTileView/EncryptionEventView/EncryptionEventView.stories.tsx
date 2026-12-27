@@ -5,9 +5,8 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../../../../.storybook/preview";
 import React, { type JSX } from "react";
-
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { EncryptionEventView, EncryptionEventState, type EncryptionEventViewSnapshot } from "./EncryptionEventView";
 import { useMockedViewModel } from "../../../../../core/viewmodel/useMockedViewModel";
 import { withViewDocs } from "../../../../../../.storybook/withViewDocs";
@@ -24,7 +23,7 @@ const EncryptionEventViewWrapperImpl = ({
 };
 const EncryptionEventViewWrapper = withViewDocs(EncryptionEventViewWrapperImpl, EncryptionEventView);
 
-const meta = {
+const meta = preview.meta({
     title: "Timeline/Timeline Event/EncryptionEventView",
     component: EncryptionEventViewWrapper,
     tags: ["autodocs"],
@@ -41,47 +40,44 @@ const meta = {
         userName: "Alice",
         className: "",
     },
-} satisfies Meta<typeof EncryptionEventViewWrapper>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const ParametersChanged: Story = {
+export const ParametersChanged = meta.story({
     args: {
         state: EncryptionEventState.CHANGED,
     },
-};
+});
 
-export const DisableAttempt: Story = {
+export const DisableAttempt = meta.story({
     args: {
         state: EncryptionEventState.DISABLE_ATTEMPT,
     },
-};
+});
 
-export const EnabledDirectMessage: Story = {
+export const EnabledDirectMessage = meta.story({
     args: {
         state: EncryptionEventState.ENABLED_DM,
         userName: "Alice",
     },
-};
+});
 
-export const EnabledLocalRoom: Story = {
+export const EnabledLocalRoom = meta.story({
     args: {
         state: EncryptionEventState.ENABLED_LOCAL,
     },
-};
+});
 
-export const Unsupported: Story = {
+export const Unsupported = meta.story({
     args: {
         state: EncryptionEventState.UNSUPPORTED,
     },
-};
+});
 
-export const WithTimestamp: Story = {
+export const WithTimestamp = meta.story({
     args: {
         state: EncryptionEventState.ENABLED,
         timestamp: <span>14:56</span>,
     },
-};
+});

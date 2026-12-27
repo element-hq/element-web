@@ -9,13 +9,10 @@ Please see LICENSE files in the repository root for full details.
 /* See readme.md for tips on writing these tests. */
 
 import { noNotificationRotation, test } from ".";
-import { isDendrite } from "../../plugins/homeserver/dendrite";
 
 test.use(noNotificationRotation);
 
 test.describe("Read receipts", { tag: "@mergequeue" }, () => {
-    test.skip(isDendrite, "due to Dendrite bug https://github.com/element-hq/dendrite/issues/2970");
-
     test.describe("redactions", () => {
         test.describe("thread roots", () => {
             test("Redacting a thread root after it was read leaves the room read", async ({
@@ -46,11 +43,7 @@ test.describe("Read receipts", { tag: "@mergequeue" }, () => {
                 await util.assertStillRead(room2);
             });
 
-            /*
-             * Disabled for the same reason as "A thread with a read redaction is still read after restart"
-             * above
-             */
-            test.skip("Redacting a thread root still allows us to read the thread", async ({
+            test("Redacting a thread root still allows us to read the thread", async ({
                 roomAlpha: room1,
                 roomBeta: room2,
                 util,
@@ -68,17 +61,20 @@ test.describe("Read receipts", { tag: "@mergequeue" }, () => {
                 // When someone redacts the thread root
                 await util.receiveMessages(room2, [msg.redactionOf("Root")]);
 
-                // Then the room is still unread
-                await util.assertUnread(room2, 1);
-
-                // And I can open the thread and read it
-                await util.goTo(room2);
+                // Then the room is read, because only the main timeline counts towards it and the root was
+                // the only unread message there...
                 await util.assertRead(room2);
+
+                // ...but the thread itself is still unread
+                await util.goTo(room2);
+                await util.openThreadList();
+                await util.assertUnreadThread("Message deleted");
+
                 // The redacted message gets collapsed into, "foo was invited, joined and removed a message"
                 await util.openCollapsedMessage(1);
                 await util.openThread("Message deleted");
                 await util.assertRead(room2);
-                await util.assertReadThread("Root");
+                await util.assertReadThread("Message deleted");
             });
 
             test("Sending a threaded message onto a redacted thread root leaves the room unread", async ({
@@ -185,6 +181,8 @@ test.describe("Read receipts", { tag: "@mergequeue" }, () => {
                 await util.openThread("Root");
                 await util.assertRead(room2);
                 await util.assertReadThread("Root");
+                // Leave the room, so that the reply below is not read as soon as it arrives
+                await util.goTo(room1);
                 await util.receiveMessages(room2, [msg.redactionOf("Root")]);
 
                 // When I reply to the old root
@@ -213,6 +211,8 @@ test.describe("Read receipts", { tag: "@mergequeue" }, () => {
                 await util.openThread("Root");
                 await util.assertRead(room2);
                 await util.assertReadThread("Root");
+                // Leave the room, so that the reply below is not read as soon as it arrives
+                await util.goTo(room1);
                 await util.receiveMessages(room2, [msg.redactionOf("Root")]);
                 await util.assertStillRead(room2);
                 await util.receiveMessages(room2, [msg.replyTo("Root", "Reply!")]);

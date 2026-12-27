@@ -11,7 +11,14 @@ import type { ViewModel } from "../../../core/viewmodel/ViewModel";
 // ─── Timeline item: one renderable row ─────────────────────────────
 
 /** Discriminated union of every row kind the timeline can render. */
-export type TimelineItemKind = "event" | "date-separator" | "read-marker" | "loading" | "gap";
+export type TimelineItemKind =
+    | "event"
+    | "date-separator"
+    | "read-marker"
+    | "loading"
+    | "gap"
+    | "room-intro"
+    | "history-unavailable";
 
 /**
  * Opaque type representing an event object from the parent application
@@ -62,12 +69,29 @@ export interface GapTimelineItem {
     kind: "gap";
 }
 
+/** The introduction to the room, shown after the event that created it. */
+export interface RoomIntroTimelineItem {
+    key: string;
+    kind: "room-intro";
+}
+
+/**
+ * Shown above the first loaded event when nothing older can be fetched but the room's start is
+ * not loaded either, usually because the room's history visibility hides earlier messages.
+ */
+export interface HistoryUnavailableTimelineItem {
+    key: string;
+    kind: "history-unavailable";
+}
+
 export type TimelineItem =
     | EventTimelineItem
     | DateSeparatorTimelineItem
     | ReadMarkerTimelineItem
     | LoadingTimelineItem
-    | GapTimelineItem;
+    | GapTimelineItem
+    | RoomIntroTimelineItem
+    | HistoryUnavailableTimelineItem;
 
 /**
  * Stable keys for the edge loading spinners. The ViewModel assigns one of these as the

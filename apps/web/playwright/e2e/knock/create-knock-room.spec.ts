@@ -11,10 +11,8 @@ import { rejectToast } from "@element-hq/element-web-playwright-common";
 import { test, expect } from "../../element-web-test";
 import { waitForRoom } from "../utils";
 import { Filter } from "../../pages/Spotlight";
-import { isDendrite } from "../../plugins/homeserver/dendrite";
 
 test.describe("Create Knock Room", () => {
-    test.skip(isDendrite, "Dendrite does not have support for knocking");
     test.use({
         displayName: "Alice",
         labsFlags: ["feature_ask_to_join"],
@@ -34,7 +32,7 @@ test.describe("Create Knock Room", () => {
         const roomId = await app.getCurrentRoomIdFromUrl();
 
         // Room should have a knock join rule
-        await waitForRoom(page, app.client, roomId, (room) => {
+        await waitForRoom(app.client, roomId, (room) => {
             const events = room.getLiveTimeline().getEvents();
             return events.some((e) => e.getType() === "m.room.join_rules" && e.getContent().join_rule === "knock");
         });
@@ -58,7 +56,7 @@ test.describe("Create Knock Room", () => {
         await settingsGroup.getByText("Ask to join").click();
 
         // Room should have a knock join rule
-        await waitForRoom(page, app.client, roomId, (room) => {
+        await waitForRoom(app.client, roomId, (room) => {
             const events = room.getLiveTimeline().getEvents();
             return events.some((e) => e.getType() === "m.room.join_rules" && e.getContent().join_rule === "knock");
         });
@@ -79,7 +77,7 @@ test.describe("Create Knock Room", () => {
         const roomId = await app.getCurrentRoomIdFromUrl();
 
         // Room should have a knock join rule
-        await waitForRoom(page, app.client, roomId, (room) => {
+        await waitForRoom(app.client, roomId, (room) => {
             const events = room.getLiveTimeline().getEvents();
             return events.some((e) => e.getType() === "m.room.join_rules" && e.getContent().join_rule === "knock");
         });

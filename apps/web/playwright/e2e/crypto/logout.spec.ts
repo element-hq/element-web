@@ -8,10 +8,8 @@ Please see LICENSE files in the repository root for full details.
 
 import { test, expect } from "../../element-web-test";
 import { createRoom, enableKeyBackup, logIntoElement, sendMessageInCurrentRoom } from "./utils";
-import { isDendrite } from "../../plugins/homeserver/dendrite";
 
 test.describe("Logout tests", () => {
-    test.skip(isDendrite, "Dendrite lacks support for MSC3967 so requires additional auth here");
     test.beforeEach(async ({ page, homeserver, credentials }) => {
         await logIntoElement(page, credentials);
     });
@@ -104,10 +102,8 @@ test.describe("Logout tests", () => {
             .locator("#mx_Dialog_Container")
             .getByTestId("dialog-background")
             .click({ position: { x: 10, y: 10 } });
-        await page.waitForTimeout(500);
-        await expect(dialog.getByText("Save your recovery key somewhere safe")).toBeVisible();
 
-        // The Cancel button still works and returns to the start screen
+        // The dialog is still there: its Cancel button works and returns to the start screen
         await dialog.getByRole("button", { name: "Cancel" }).click();
         await expect(dialog.getByRole("button", { name: "Create recovery key" })).toBeVisible();
     });

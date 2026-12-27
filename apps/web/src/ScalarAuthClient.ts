@@ -12,7 +12,6 @@ import { SERVICE_TYPES, type Room, type IOpenIDToken } from "matrix-js-sdk/src/m
 import SettingsStore from "./settings/SettingsStore";
 import { Service, startTermsFlow, type TermsInteractionCallback, TermsNotSignedError } from "./Terms";
 import { MatrixClientPeg } from "./MatrixClientPeg";
-import SdkConfig from "./SdkConfig";
 import { type WidgetType } from "./widgets/WidgetType";
 import { parseUrl } from "./utils/UrlUtils";
 
@@ -24,7 +23,6 @@ const imApiVersion = "1.1";
 export default class ScalarAuthClient {
     private scalarToken: string | null;
     private termsInteractionCallback?: TermsInteractionCallback;
-    private isDefaultManager: boolean;
 
     public constructor(
         private apiUrl: string,
@@ -34,30 +32,14 @@ export default class ScalarAuthClient {
         // `undefined` to allow `startTermsFlow` to fallback to a default
         // callback if this is unset.
         this.termsInteractionCallback = undefined;
-
-        // We try and store the token on a per-manager basis, but need a fallback
-        // for the default manager.
-        const configApiUrl = SdkConfig.get("integrations_rest_url");
-        const configUiUrl = SdkConfig.get("integrations_ui_url");
-        this.isDefaultManager = apiUrl === configApiUrl && configUiUrl === uiUrl;
     }
 
     private writeTokenToStore(): void {
         window.localStorage.setItem("mx_scalar_token_at_" + this.apiUrl, this.scalarToken ?? "");
-        if (this.isDefaultManager) {
-            // We remove the old token from storage to migrate upwards. This is safe
-            // to do because even if the user switches to /app when this is on /develop
-            // they'll at worst register for a new token.
-            window.localStorage.removeItem("mx_scalar_token"); // no-op when not present
-        }
     }
 
     private readTokenFromStore(): string | null {
-        let token = window.localStorage.getItem("mx_scalar_token_at_" + this.apiUrl);
-        if (!token && this.isDefaultManager) {
-            token = window.localStorage.getItem("mx_scalar_token");
-        }
-        return token;
+        return window.localStorage.getItem("mx_scalar_token_at_" + this.apiUrl);
     }
 
     private readToken(): string | null {

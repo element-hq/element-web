@@ -69,6 +69,19 @@ describe("<SecurityUserSettingsTab />", () => {
         expect(container).toMatchSnapshot();
     });
 
+    it("shows widget permissions when the platform supports it", async () => {
+        mockPlatformPeg({ supportsWidgetMediaPermissions: () => true, getWidgetMediaPermissions: async () => ({}) });
+        render(getComponent());
+
+        await expect(screen.findByRole("heading", { name: "Widget permission" })).resolves.toBeInTheDocument();
+    });
+
+    it("hides widget permissions when the platform does not support it", () => {
+        render(getComponent());
+
+        expect(screen.queryByRole("heading", { name: "Widget permission" })).not.toBeInTheDocument();
+    });
+
     it("renders ignored users", () => {
         getIgnoredUsers.mockReturnValue(["@bob:example.org"]);
         const { getByRole } = render(getComponent());

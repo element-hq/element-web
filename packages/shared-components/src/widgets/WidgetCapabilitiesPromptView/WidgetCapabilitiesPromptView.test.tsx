@@ -6,20 +6,17 @@
  */
 
 import { render, screen } from "@test-utils";
-import { composeStories } from "@storybook/react-vite";
 import React from "react";
 import userEvent from "@testing-library/user-event";
 import { describe, it, vi, afterEach, expect } from "vitest";
 
-import * as stories from "./WidgetCapabilitiesPromptView.stories";
+import { Default, SomeDeclined, NotRemembered } from "./WidgetCapabilitiesPromptView.stories";
 import {
     WidgetCapabilitiesPromptView,
     type WidgetCapabilitiesPromptViewActions,
     type WidgetCapabilitiesPromptViewSnapshot,
 } from "./WidgetCapabilitiesPromptView";
 import { MockViewModel } from "../../core/viewmodel/MockViewModel";
-
-const { Default, SomeDeclined, NotRemembered } = composeStories(stories);
 
 describe("WidgetCapabilitiesPromptView", () => {
     afterEach(() => {
@@ -28,17 +25,17 @@ describe("WidgetCapabilitiesPromptView", () => {
 
     describe("Storybook snapshots", () => {
         it("renders the default state", () => {
-            const { container } = render(<Default />);
+            const { container } = render(<Default.Component />);
             expect(container).toMatchSnapshot();
         });
 
         it("renders some capabilities declined", () => {
-            const { container } = render(<SomeDeclined />);
+            const { container } = render(<SomeDeclined.Component />);
             expect(container).toMatchSnapshot();
         });
 
         it("renders without remembering the selection", () => {
-            const { container } = render(<NotRemembered />);
+            const { container } = render(<NotRemembered.Component />);
             expect(container).toMatchSnapshot();
         });
     });
@@ -74,6 +71,18 @@ describe("WidgetCapabilitiesPromptView", () => {
             const second = screen.getByRole("checkbox", { name: "Do the second thing" });
             expect(second).not.toBeChecked();
             expect(second).toHaveAccessibleDescription("with detail");
+        });
+
+        it("shows the given intro and remember label in place of the defaults", () => {
+            render(
+                <WidgetCapabilitiesPromptView
+                    vm={new TestViewModel({ ...snapshot, intro: "Custom intro", rememberLabel: "Custom remember" })}
+                />,
+            );
+
+            expect(screen.getByText("Custom intro")).toBeInTheDocument();
+            expect(screen.queryByText("This widget would like to:")).not.toBeInTheDocument();
+            expect(screen.getByRole("switch", { name: "Custom remember" })).toBeInTheDocument();
         });
 
         it("should call toggleCapability when a capability is clicked", async () => {

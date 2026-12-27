@@ -5,13 +5,12 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../../../../.storybook/preview";
 import React from "react";
 import { LockSolidIcon, ErrorSolidIcon } from "@vector-im/compound-design-tokens/assets/web/icons";
-
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { EventTileBubble } from "./EventTileBubble";
 
-const meta = {
+const meta = preview.meta({
     title: "Timeline/Timeline Event/EventTileBubble",
     component: EventTileBubble,
     tags: ["autodocs"],
@@ -21,33 +20,30 @@ const meta = {
         subtitle: "Subtitle goes here",
         className: "custom-class",
     },
-} satisfies Meta<typeof EventTileBubble>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const HasLockSolidIcon: Story = {
+export const HasLockSolidIcon = meta.story({
     args: {
         className: undefined,
         icon: <LockSolidIcon />,
         children: undefined,
     },
-};
+});
 
-export const HasChildren: Story = {
+export const HasChildren = meta.story({
     args: {
         className: undefined,
         children: <div>children</div>,
     },
-};
+});
 
-export const IsCryptoEventBubble: Story = {
+export const IsCryptoEventBubble = meta.story({
     args: {
         className: undefined,
         icon: <LockSolidIcon />,
         title: "Encryption enabled",
         subtitle: "Messages here are end-to-end encrypted. Verify XYZ in their profile - tap on their profile picture.",
     },
-};
+});

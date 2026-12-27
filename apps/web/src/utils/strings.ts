@@ -16,18 +16,6 @@ export function selectText(target: Element): void {
 }
 
 /**
- * Copy rich text to user's clipboard
- * It will overwrite user's selection range
- * In certain browsers it may only work if triggered by a user action or may ask user for permissions
- * @param ref pointer to the node to copy
- */
-export function copyNode(ref?: Element | null): boolean {
-    if (!ref) return false;
-    selectText(ref);
-    return document.execCommand("copy");
-}
-
-/**
  * Returns text which has been selected by the user
  * @returns the selected text
  */

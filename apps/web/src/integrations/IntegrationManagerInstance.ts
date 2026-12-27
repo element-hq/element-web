@@ -6,17 +6,20 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
-import { type ComponentProps } from "react";
+import { type ComponentProps, lazy } from "react";
 import { logger } from "matrix-js-sdk/src/logger";
 
 import type { Room } from "matrix-js-sdk/src/matrix";
 import ScalarAuthClient from "../ScalarAuthClient";
 import { dialogTermsInteractionCallback, TermsNotSignedError } from "../Terms";
-import Modal from "../Modal";
+import Modal, { type IHandle } from "../Modal";
 import SettingsStore from "../settings/SettingsStore";
-import IntegrationManager from "../components/views/settings/IntegrationManager";
 import { IntegrationManagers } from "./IntegrationManagers";
 import { parseUrl } from "../utils/UrlUtils";
+
+// Loaded only once a manager is opened. The dialog handles the manager's requests, which reach most of the app,
+// whereas this file is loaded by low-level widget code which must not depend on all of that.
+const IntegrationManager = lazy(() => import("../components/views/settings/IntegrationManager"));
 
 export enum Kind {
     Account = "account",
@@ -25,6 +28,10 @@ export enum Kind {
 }
 
 export class IntegrationManagerInstance {
+    // The integration manager dialog which is open, if any. Shared by every instance, as only one manager's
+    // requests are handled at a time.
+    private static openDialog?: IHandle<typeof IntegrationManager>;
+
     // Per the spec: UI URL is optional.
     public constructor(
         public readonly kind: string,
@@ -70,6 +77,7 @@ export class IntegrationManagerInstance {
                 newProps["connected"] = false;
             } else {
                 newProps["url"] = client.getScalarInterfaceUrlForRoom(room, screen, integrationId);
+                newProps["roomId"] = room.roomId;
             }
         } catch (e) {
             if (e instanceof TermsNotSignedError) {
@@ -81,8 +89,23 @@ export class IntegrationManagerInstance {
             newProps["connected"] = false;
         }
 
-        // Close the old dialog and open a new one
+        // Close the loading dialog and open the manager in its place, as the static modal so that it stays mounted
+        // underneath the dialogs its requests open, such as the invite confirmation. Otherwise its iframe would be
+        // reloaded and never receive the responses.
         dialog.close();
-        Modal.createDialog(IntegrationManager, newProps, "mx_IntegrationManager");
+        // Only one manager's requests are handled at a time, so replace a manager which is already open.
+        IntegrationManagerInstance.openDialog?.close();
+        // Like any static modal, this takes the place of one which is already open, such as Settings.
+        const newDialog = Modal.createDialog(
+            IntegrationManager,
+            newProps,
+            "mx_IntegrationManager",
+            false,
+            /*isStatic=*/ true,
+        );
+        IntegrationManagerInstance.openDialog = newDialog;
+        void newDialog.finished.then(() => {
+            if (IntegrationManagerInstance.openDialog === newDialog) IntegrationManagerInstance.openDialog = undefined;
+        });
     }
 }

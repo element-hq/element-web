@@ -460,8 +460,8 @@ export default class Notifier extends TypedEventEmitter<keyof EmittedEvents, Emi
         hideNotificationsToast();
 
         // update the info to localStorage for persistent settings
-        if (persistent && global.localStorage) {
-            global.localStorage.setItem("notifications_hidden", String(hidden));
+        if (persistent && window.localStorage) {
+            window.localStorage.setItem("notifications_hidden", String(hidden));
         }
         this.emit(NotifierEvent.NotificationHiddenChange, hidden);
     }
@@ -484,8 +484,8 @@ export default class Notifier extends TypedEventEmitter<keyof EmittedEvents, Emi
 
     private isPromptHidden(): boolean {
         // Check localStorage for any such meta data
-        if (global.localStorage) {
-            return global.localStorage.getItem("notifications_hidden") === "true";
+        if (window.localStorage) {
+            return window.localStorage.getItem("notifications_hidden") === "true";
         }
 
         return !!this.toolbarHidden;

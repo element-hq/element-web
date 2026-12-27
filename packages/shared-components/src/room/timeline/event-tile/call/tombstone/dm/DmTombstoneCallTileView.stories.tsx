@@ -5,9 +5,8 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../../../../../.storybook/preview";
 import React from "react";
-
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { DmTombstoneCallTileView, type DmTombstoneCallTileViewSnapshot } from "./DmTombstoneCallTileView";
 import { useMockedViewModel } from "../../../../../../core/viewmodel";
 import { withViewDocs } from "../../../../../../../.storybook/withViewDocs";
@@ -20,7 +19,7 @@ const RoomTombstoneCallTileViewWrapperImpl = (snapshot: DmTombstoneCallTileViewS
 
 const RoomTombstoneCallTileViewWrapper = withViewDocs(RoomTombstoneCallTileViewWrapperImpl, DmTombstoneCallTileView);
 
-const meta = {
+const meta = preview.meta({
     title: "Timeline/Timeline Event/Call/Tombstone/DmTombstoneCallTileView",
     component: RoomTombstoneCallTileViewWrapper,
     tags: ["autodocs"],
@@ -50,53 +49,50 @@ const meta = {
             url: "https://www.figma.com/design/rTaQE2nIUSLav4Tg3nozq7/Compound-Web-Components?node-id=11217-3905&t=iEfhUcFrV01fQeyQ-4",
         },
     },
-} satisfies Meta<typeof RoomTombstoneCallTileViewWrapper>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const VoiceEnded: Story = {
+export const VoiceEnded = meta.story({
     args: {
         type: CallType.Voice,
     },
-};
+});
 
-export const VideoEnded: Story = {
+export const VideoEnded = meta.story({
     args: {
         type: CallType.Video,
     },
-};
+});
 
-export const IncomingVoiceDeclined: Story = {
+export const IncomingVoiceDeclined = meta.story({
     args: {
         type: CallType.Voice,
         callDirection: CallDirection.Incoming,
         isCallDeclined: true,
     },
-};
+});
 
-export const IncomingVideoDeclined: Story = {
+export const IncomingVideoDeclined = meta.story({
     args: {
         type: CallType.Video,
         callDirection: CallDirection.Incoming,
         isCallDeclined: true,
     },
-};
+});
 
-export const OutgoingVoiceDeclined: Story = {
+export const OutgoingVoiceDeclined = meta.story({
     args: {
         type: CallType.Voice,
         callDirection: CallDirection.Outgoing,
         isCallDeclined: true,
     },
-};
+});
 
-export const OutgoingVideoDeclined: Story = {
+export const OutgoingVideoDeclined = meta.story({
     args: {
         type: CallType.Video,
         callDirection: CallDirection.Outgoing,
         isCallDeclined: true,
     },
-};
+});

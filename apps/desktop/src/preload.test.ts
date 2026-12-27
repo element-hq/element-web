@@ -25,7 +25,6 @@ describe("preload x509 ipc", () => {
     let x509: X509Api;
 
     beforeAll(async () => {
-        // @ts-ignore `tsc` complains about needing to enable `allowImportingTsExtensions`, but vitest is happy to import this.
         await import("./preload.cts");
         x509 = (exposed.get("electron") as { x509: X509Api }).x509;
     });
@@ -81,7 +80,6 @@ describe("preload x509 ipc", () => {
 
 describe("preload getMainProcessLogs", () => {
     it("invokes getMainProcessLogs and returns its result", async () => {
-        // @ts-ignore `tsc` complains about needing to enable `allowImportingTsExtensions`, but vitest is happy to import this.
         await import("./preload.cts");
         const electron = exposed.get("electron") as { getMainProcessLogs(): Promise<string> };
         invoke.mockResolvedValueOnce("line 1\n");

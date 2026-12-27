@@ -778,12 +778,6 @@
             "heading": "以下其中一項可能會受到威脅：",
             "title": "您的訊息不安全"
         },
-        "new_recovery_method_detected": {
-            "description_1": "偵測到新的安全密語以及安全訊息金鑰。",
-            "description_2": "此工作階段正在使用新的復原方法加密歷史。",
-            "title": "新復原方法",
-            "warning": "如果您沒有設定新的復原方法，攻擊者可能會嘗試存取您的帳號。在設定中立刻變更您的密碼並設定新的復原方法。"
-        },
         "recovery_method_removed": {
             "description_1": "此工作階段偵測到您的安全密語以及安全訊息金鑰已被移除。",
             "description_2": "如果您不小心這樣做了，您可以在此工作階段上設定安全訊息，這將會以新的復原方法重新加密此工作階段的訊息歷史。",
@@ -791,7 +785,6 @@
             "warning": "如果您沒有移除復原方法，攻擊者可能會試圖存取您的帳號。請立刻在設定中變更您帳號的密碼並設定新的復原方式。"
         },
         "set_up_recovery": "設定復原",
-        "set_up_toast_title": "設定安全備份",
         "turn_on_key_storage_description": "在伺服器安全地儲存您的加密身分及訊息金鑰。如此一來，您便能在任何新裝置上檢視訊息歷史紀錄。",
         "unable_to_setup_keys_error": "無法設定金鑰",
         "verification": {
@@ -1450,7 +1443,6 @@
     "powered_by_matrix": "由Matrix支持",
     "presence": {
         "away": "離開",
-        "busy": "忙碌",
         "idle": "閒置",
         "idle_for": "已閒置 %(duration)s",
         "offline": "離線",
@@ -1489,8 +1481,6 @@
         "count_of_successfully_restored_keys": "成功復原 %(sessionCount)s 金鑰",
         "enter_key_description": "透過輸入您的安全金鑰來存取您的安全訊息歷史並設定安全訊息。",
         "enter_key_title": "輸入安全金鑰",
-        "incorrect_security_phrase_dialog": "無法使用此安全密語解密備份：請確認您是否輸入了正確的安全密語。",
-        "incorrect_security_phrase_title": "不正確的安全密語",
         "key_backup_warning": "<b>警告</b>：您應該只從信任的電腦設定金鑰備份。",
         "key_fetch_in_progress": "正在取得來自伺服器的金鑰…",
         "key_forgotten_text": "如果您忘了安全金鑰，您可以<button>設定新的復原選項</button>",
@@ -1500,8 +1490,6 @@
         "load_error_content": "無法載入備份狀態",
         "load_keys_progress": "%(total)s 中的 %(completed)s 金鑰已復原",
         "no_backup_error": "找不到備份！",
-        "recovery_key_mismatch_description": "無法使用此安全金鑰解密備份：請確認您是否輸入了正確的安全金鑰。",
-        "recovery_key_mismatch_title": "安全金鑰不相符",
         "restore_failed_error": "無法復原備份"
     },
     "right_panel": {
@@ -2121,34 +2109,6 @@
         "inline_url_previews_default": "預設啟用行內網址預覽",
         "insert_trailing_colon_mentions": "在使用者於訊息開頭提及之後插入跟隨冒號",
         "jump_to_bottom_on_send": "傳送訊息時，跳到時間軸底部",
-        "key_backup": {
-            "setup_secure_backup": {
-                "backup_setup_success_description": "您已備份此裝置的金鑰。",
-                "backup_setup_success_title": "安全備份成功",
-                "cancel_warning": "如果您現在取消，只要失去登入的存取權，就可能遺失加密訊息與資料。",
-                "confirm_security_phrase": "確認您的安全密語",
-                "description": "透過備份您伺服器上的加密金鑰，來防止失去對加密訊息與資料的存取權。",
-                "download_or_copy": "%(downloadButton)s 或 %(copyButton)s",
-                "enter_phrase_description": "輸入僅有您知道的安全密語，因為其用於保護您的資料。為了安全起見，您不應重複使用您的帳號密碼。",
-                "enter_phrase_title": "輸入安全密語",
-                "enter_phrase_to_confirm": "再次輸入您的安全密語以確認。",
-                "generate_security_key_description": "我們將為您產生一把安全金鑰。請將其儲存在安全的地方，例如密碼管理員或保險箱。",
-                "generate_security_key_title": "產生一把加密金鑰",
-                "pass_phrase_match_failed": "不相符。",
-                "pass_phrase_match_success": "相符！",
-                "phrase_strong_enough": "很好！此安全密語看起來夠強。",
-                "secret_storage_query_failure": "無法查詢秘密儲存空間狀態",
-                "security_key_safety_reminder": "由於安全金鑰是用來保護您的加密資料，請將其儲存在安全的地方，例如密碼管理員或保險箱等。",
-                "set_phrase_again": "返回重新設定。",
-                "settings_reminder": "您也可以在設定中設定安全備份並管理您的金鑰。",
-                "title_confirm_phrase": "確認安全密語",
-                "title_save_key": "儲存您的安全金鑰",
-                "title_set_phrase": "設定安全密語",
-                "unable_to_setup": "無法設定秘密資訊儲存空間",
-                "use_different_passphrase": "使用不同的安全密語？",
-                "use_phrase_only_you_know": "使用僅有您知道的安全密語，也可再儲存安全金鑰作為備份。"
-            }
-        },
         "key_export_import": {
             "confirm_passphrase": "確認安全密語",
             "enter_passphrase": "輸入安全密語",

@@ -1133,7 +1133,6 @@ describe("RoomView", () => {
             const roomViewRef = createRef<RoomView>();
             const { container, getByText, findByLabelText } = await mountRoomView(roomViewRef);
             await waitFor(() => expect(roomViewRef.current).toBeTruthy());
-            // @ts-ignore - triggering a search organically is a lot of work
             act(() =>
                 roomViewRef.current!.setState({
                     search: {
@@ -1203,7 +1202,6 @@ describe("RoomView", () => {
             const roomViewRef = createRef<RoomView>();
             const { container, getByText, findByLabelText } = await mountRoomView(roomViewRef);
             await waitFor(() => expect(roomViewRef.current).toBeTruthy());
-            // @ts-ignore - triggering a search organically is a lot of work
             act(() =>
                 roomViewRef.current!.setState({
                     search: {

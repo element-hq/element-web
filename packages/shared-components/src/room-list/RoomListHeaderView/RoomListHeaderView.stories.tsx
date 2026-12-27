@@ -5,10 +5,10 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../.storybook/preview";
 import React, { type JSX } from "react";
 import { fn } from "storybook/test";
 
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
     RoomListHeaderView,
     type RoomListHeaderViewActions,
@@ -53,7 +53,7 @@ const RoomListHeaderViewWrapperImpl = ({
 };
 const RoomListHeaderViewWrapper = withViewDocs(RoomListHeaderViewWrapperImpl, RoomListHeaderView);
 
-const meta = {
+const meta = preview.meta({
     title: "Room List/RoomListHeaderView",
     component: RoomListHeaderViewWrapper,
     tags: ["autodocs"],
@@ -78,20 +78,16 @@ const meta = {
             url: "https://www.figma.com/design/vlmt46QDdE4dgXDiyBJXqp/ER-33-Left-Panel?node-id=2925-19173",
         },
     },
-} satisfies Meta<typeof RoomListHeaderViewWrapper>;
+});
+export const Default = meta.story();
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
-
-export const NoSpaceMenu: Story = {
+export const NoSpaceMenu = meta.story({
     args: {
         displaySpaceMenu: false,
     },
-};
+});
 
-export const LongTitle: Story = {
+export const LongTitle = meta.story({
     decorators: [
         (Story) => (
             <div style={{ width: "200px" }}>
@@ -102,21 +98,21 @@ export const LongTitle: Story = {
     args: {
         title: "Loooooooooooooooooooooooooooooooooooooong title",
     },
-};
+});
 
-export const CollapseSections: Story = {
+export const CollapseSections = meta.story({
     args: {
         collapseSections: "collapse",
     },
-};
+});
 
-export const ExpandSections: Story = {
+export const ExpandSections = meta.story({
     args: {
         collapseSections: "expand",
     },
-};
+});
 
-export const DisplaySectionReleaseAnnouncement: Story = {
+export const DisplaySectionReleaseAnnouncement = meta.story({
     decorators: [
         (Story) => (
             <div style={{ width: "300px" }}>
@@ -141,18 +137,18 @@ export const DisplaySectionReleaseAnnouncement: Story = {
             },
         },
     },
-};
+});
 
-export const SectionsDisabled: Story = {
+export const SectionsDisabled = meta.story({
     args: {
         areSectionsEnabled: false,
     },
-};
+});
 
-export const NoComposeMenu: Story = {
+export const NoComposeMenu = meta.story({
     args: {
         canCreateRoom: false,
         canCreateVideoRoom: false,
         areSectionsEnabled: false,
     },
-};
+});

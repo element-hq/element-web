@@ -14,7 +14,11 @@ import {
 import { type Capability, isTimelineCapability, type WidgetKind } from "matrix-widget-api";
 import { lexicographicCompare } from "matrix-js-sdk/src/utils";
 
-import { type CapabilityLimitedMatrixClient, CapabilityText } from "../../widgets/CapabilityText";
+import {
+    type CapabilityLimitedMatrixClient,
+    CapabilityText,
+    type TranslatedCapabilityText,
+} from "../../widgets/CapabilityText";
 
 /** The user's answer to the widget capabilities prompt. */
 export interface WidgetCapabilitiesPromptResult {
@@ -41,6 +45,18 @@ interface WidgetCapabilitiesPromptViewModelProps {
      * The client, used to look up rooms named by the capabilities.
      */
     client: CapabilityLimitedMatrixClient;
+    /**
+     * Replaces the default text introducing the list of capabilities.
+     */
+    description?: string;
+    /**
+     * Describes each capability, defaults to {@link CapabilityText.for}.
+     */
+    getCapabilityText?: (capability: Capability) => TranslatedCapabilityText;
+    /**
+     * Replaces the default label of the toggle to remember the user's choice.
+     */
+    rememberLabel?: string;
 }
 
 /**
@@ -68,10 +84,15 @@ export class WidgetCapabilitiesPromptViewModel
         const capabilities = [...props.requestedCapabilities]
             .sort(compareCapabilities)
             .map((id): WidgetCapabilitiesPromptCapability => {
-                const text = CapabilityText.for(id, props.widgetKind, props.client);
+                const text = props.getCapabilityText?.(id) ?? CapabilityText.for(id, props.widgetKind, props.client);
                 return { id, label: text.primary, description: text.byline ?? undefined, approved: true };
             });
-        super(props, { capabilities, rememberSelection: true });
+        super(props, {
+            capabilities,
+            rememberSelection: true,
+            intro: props.description,
+            rememberLabel: props.rememberLabel,
+        });
     }
 
     public toggleCapability = (id: string): void => {

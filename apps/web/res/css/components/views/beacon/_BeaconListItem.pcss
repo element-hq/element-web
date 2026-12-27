@@ -19,18 +19,25 @@ Please see LICENSE files in the repository root for full details.
 }
 
 .mx_BeaconListItem_avatarIcon {
-    flex: 0 0;
+    flex: 0 0 auto;
     height: 32px;
     width: 32px;
+    margin-right: var(--cpd-space-2x);
 }
 
 .mx_BeaconListItem_avatar {
-    flex: 0 0;
+    flex: 0 0 auto;
     box-sizing: border-box;
 
     margin-right: var(--cpd-space-2x);
     border: 2px solid $location-live-color;
     border-radius: 50%;
+
+    /* Compound sizes the photo to the whole avatar, so fit it inside the ring */
+    > img {
+        inline-size: 100%;
+        block-size: 100%;
+    }
 }
 
 .mx_BeaconListItem_info {

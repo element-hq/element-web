@@ -35,6 +35,8 @@ const CHANNELS = [
     "homeserverUrl",
     "serverSupportedVersions",
     "showToast",
+    "widgetPermissionRequest",
+    "widgetPermissionResponse",
 ];
 
 contextBridge.exposeInMainWorld("electron", {

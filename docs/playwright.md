@@ -41,7 +41,7 @@ You can either:
 
 ### Element Web E2E Tests
 
-Our main Playwright tests run against a full Element Web instance with Synapse/Dendrite homeservers.
+Our main Playwright tests run against a full Element Web instance with a Synapse homeserver.
 
 **Run all E2E tests:**
 
@@ -80,15 +80,14 @@ See the [Shared Components README](../packages/shared-components/README.md#visua
 
 ### Projects
 
-By default, Playwright runs tests against all "Projects": Chrome, Firefox, "Safari" (Webkit), Dendrite and Picone.
-
-- Chrome, Firefox, Safari run against Synapse
-- Dendrite and Picone run against Chrome
+By default, Playwright runs tests against all "Projects": Chrome, Firefox and "Safari" (Webkit). All of them run
+against Synapse.
 
 Misc:
 
-- **Pull Request CI:** Tests run only against Chrome
-- **Merge Queue:** Tests run against all projects
+- **Pull Request CI:** Tests run only against Chrome, without the `@mergequeue` tests
+- **Merge Queue:** Tests run only against Chrome, including the `@mergequeue` tests
+- **Nightly, or a pull request with the `X-Run-All-Tests` label:** All tests run against all projects
 - Some tests are excluded from certain browsers due to incompatibilities (see [Test Tags](#test-tags))
 
 ## How the Tests Work
@@ -98,14 +97,14 @@ Misc:
 **Element Web tests** are located in the `playwright/` subdirectory:
 
 - `playwright/e2e/` - E2E test files
-- `playwright/testcontainers/` - Testcontainers for Synapse/Dendrite instances
+- `playwright/testcontainers/` - Testcontainers for Synapse and related services
 - `playwright/snapshots/` - Visual regression test screenshots
 - `playwright/pages/` - Page object models
 - `playwright/plugins/` - Custom Playwright plugins
 
 ### Homeserver Setup
 
-Homeservers (Synapse or Dendrite) are launched by Playwright workers and reused for all tests matching the worker configuration.
+A Synapse homeserver is launched by each Playwright worker and reused for all tests matching the worker configuration.
 
 **Configure Synapse options:**
 
@@ -160,7 +159,7 @@ Use the `homeserver` fixture to acquire a Homeserver instance:
 
 ```typescript
 test("should do something", async ({ homeserver }) => {
-    // homeserver is a ready-to-use Synapse/Dendrite instance
+    // homeserver is a ready-to-use Synapse instance
 });
 ```
 
@@ -342,6 +341,9 @@ test("should render message list", { tag: "@screenshot" }, async ({ page }) => {
 - Allows running only screenshot tests via `test:playwright:screenshots`
 - Speeds up screenshot test runs and updates
 
+Only tag tests which take a screenshot. `toMatchScreenshot` fails in a test without the tag, and CI fails for a
+tagged test which passes without calling `toMatchScreenshot`, as it would be run for nothing on every update.
+
 ### Taking Screenshots
 
 Use the custom `toMatchScreenshot` assertion (not the native `toHaveScreenshot`):
@@ -405,11 +407,20 @@ Test tags categorize tests for efficient subset execution.
 
 - **`@no-firefox`**: Tests unsupported in Firefox
     - Automatically skipped in Firefox project
-    - Common reason: Service worker required (disabled in Playwright Firefox for routing)
+    - Common reasons: no WebGL in headless Firefox, `.ogg` files being reported as video
+    - Write the reason in a comment above the test
 
 - **`@no-webkit`**: Tests unsupported in Webkit
     - Automatically skipped in Webkit project
-    - Common reasons: Service worker required, microphone functionality unavailable
+    - Common reason: the test needs both the service worker and a mocked request (see below)
+    - Write the reason in a comment above the test
+
+WebKit runs with service workers blocked, because Playwright cannot mock the requests of a page which a service worker
+controls there. A test which needs the service worker to load authenticated media, and mocks nothing, can turn it back
+on with `test.use({ serviceWorkers: "allow" })`.
+
+Without a service worker Element shows a "Failed to load service worker" toast. The `page` fixture dismisses it, but
+a page the test opens itself (for example with `createNewInstance`) needs `dismissServiceWorkerToast(page)`.
 
 ### Running All Tests in a PR
 

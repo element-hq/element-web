@@ -24,8 +24,8 @@
         "vite": "catalog:"
     },
     "dependencies": {
-        "@vector-im/compound-design-tokens": "^11.0.0",
-        "@vector-im/compound-web": "^10.0.0",
+        "@vector-im/compound-design-tokens": "catalog:",
+        "@vector-im/compound-web": "catalog:",
         "styled-components": "^6.1.18",
         "zod": "^4.0.0"
     }

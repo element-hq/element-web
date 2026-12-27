@@ -9,7 +9,7 @@ import React, { createRef } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 
-import { fireEvent, render, screen } from "@test-utils";
+import { act, fireEvent, render, screen } from "@test-utils";
 import type { EventLayout } from "../../EventPresentation";
 import {
     EventTileView,
@@ -20,6 +20,7 @@ import {
 } from "./index";
 import styles from "./EventTileView.module.css";
 import { MockViewModel } from "../../../../core/viewmodel";
+import { RovingTabIndexProvider } from "../../../../core/roving";
 import { ReactionsRowView, type ReactionsRowViewSnapshot } from "../reactions/ReactionsRow";
 import reactionStyles from "../reactions/ReactionsRow/ReactionsRow.module.css";
 
@@ -731,6 +732,233 @@ describe("EventTileView", () => {
 
         expect(container.firstElementChild?.tagName).toBe("ARTICLE");
         expect(rootRef.current).toBe(container.firstElementChild);
+    });
+});
+
+describe("EventTileView selection", () => {
+    const selecting = (
+        selection: Partial<NonNullable<EventTileViewProps["root"]["selection"]>> = {},
+        overrides: Partial<EventTileViewProps> = {},
+    ): EventTileViewProps =>
+        createProps({
+            root: { ...renderState, selection: { selectable: true, selected: false, centered: false, ...selection } },
+            slots: {
+                body: (
+                    <a data-testid="body" href="https://example.org">
+                        Body link
+                    </a>
+                ),
+                avatar: <span data-testid="avatar">Avatar</span>,
+            },
+            ...overrides,
+        });
+
+    it("shows no checkbox and nothing inert while the timeline isn't selecting", () => {
+        const { container } = render(<EventTileView {...createProps()} />);
+
+        expect(container.querySelector('input[type="checkbox"]')).toBeNull();
+        expect(container.querySelector("[inert]")).toBeNull();
+    });
+
+    it("shows a checkbox that reflects whether the message is selected", () => {
+        const { container, rerender } = render(<EventTileView {...selecting({ selected: false })} />);
+        const checkbox = (): HTMLInputElement => container.querySelector('input[type="checkbox"]')!;
+        expect(checkbox().checked).toBe(false);
+
+        rerender(<EventTileView {...selecting({ selected: true })} />);
+        expect(checkbox().checked).toBe(true);
+    });
+
+    it("marks the tile as selected only while its message is selected", () => {
+        const { rerender } = render(<EventTileView {...selecting({ selected: false })} />);
+        const tile = screen.getByTestId("event-tile");
+        expect(tile).not.toHaveClass(styles.stateSelectionSelected);
+
+        rerender(<EventTileView {...selecting({ selected: true })} />);
+        expect(tile).toHaveClass(styles.stateSelectionSelected);
+        // Distinct from the existing state for a focused message.
+        expect(tile).not.toHaveClass(styles.stateSelected);
+    });
+
+    it("hides the checkbox from assistive technology and the tab order", () => {
+        const { container } = render(<EventTileView {...selecting()} />);
+        const checkbox = container.querySelector('input[type="checkbox"]')!;
+
+        expect(checkbox).toHaveAttribute("aria-hidden", "true");
+        expect(checkbox).toHaveAttribute("tabindex", "-1");
+    });
+
+    it("shows no checkbox on a message that can't be selected", () => {
+        const { container } = render(<EventTileView {...selecting({ selectable: false })} />);
+
+        expect(container.querySelector('input[type="checkbox"]')).toBeNull();
+    });
+
+    it("makes the content inert so a click on a link toggles the message instead", async () => {
+        const onToggleSelection = vi.fn();
+        render(<EventTileView {...selecting({}, { onToggleSelection })} />);
+
+        expect(screen.getByTestId("event-tile-line")).toHaveAttribute("inert");
+        await userEvent.click(screen.getByTestId("event-tile-slot-avatar"), { force: true });
+        expect(onToggleSelection).toHaveBeenCalledOnce();
+    });
+
+    it.each(["Room", "Card", "Thread"] as const)(
+        "makes every direct child of the root inert in the %s shape, but not the root",
+        (shape) => {
+            const props = selecting();
+            render(<EventTileView {...props} root={{ ...props.root, shape }} />);
+            const root = screen.getByTestId("event-tile");
+
+            expect(root).not.toHaveAttribute("inert");
+            expect(root.children.length).toBeGreaterThan(0);
+            for (const child of Array.from(root.children)) expect(child).toHaveAttribute("inert");
+        },
+    );
+
+    it("keeps the message mounted when selection starts and stops, so media doesn't reload", () => {
+        const notSelecting = selecting();
+        const { rerender } = render(
+            <EventTileView {...notSelecting} root={{ ...notSelecting.root, selection: undefined }} />,
+        );
+        const body = screen.getByTestId("body");
+
+        rerender(<EventTileView {...selecting()} />);
+        expect(screen.getByTestId("body")).toBe(body);
+
+        rerender(<EventTileView {...notSelecting} root={{ ...notSelecting.root, selection: undefined }} />);
+        expect(screen.getByTestId("body")).toBe(body);
+    });
+
+    it("toggles when the tile is clicked", () => {
+        const onToggleSelection = vi.fn();
+        const { container } = render(<EventTileView {...selecting({}, { onToggleSelection })} />);
+
+        fireEvent.click(container.firstElementChild!);
+
+        expect(onToggleSelection).toHaveBeenCalledOnce();
+    });
+
+    it("ignores clicks on a message that can't be selected", () => {
+        const onToggleSelection = vi.fn();
+        const { container } = render(<EventTileView {...selecting({ selectable: false }, { onToggleSelection })} />);
+
+        fireEvent.click(container.firstElementChild!);
+
+        expect(onToggleSelection).not.toHaveBeenCalled();
+    });
+
+    it("isn't an option while the timeline isn't selecting", () => {
+        render(<EventTileView {...createProps()} />);
+        const tile = screen.getByTestId("event-tile");
+
+        expect(tile).not.toHaveAttribute("role");
+        expect(tile).not.toHaveAttribute("aria-selected");
+    });
+
+    it("is an option that tells assistive technology whether it is selected", () => {
+        const { rerender } = render(<EventTileView {...selecting({ selected: false })} />);
+        const tile = screen.getByRole("option");
+        expect(tile).toHaveAttribute("aria-selected", "false");
+        expect(tile).not.toHaveAttribute("aria-disabled");
+
+        rerender(<EventTileView {...selecting({ selected: true })} />);
+        expect(tile).toHaveAttribute("aria-selected", "true");
+    });
+
+    it("is a disabled option when its message can't be selected", () => {
+        render(<EventTileView {...selecting({ selectable: false })} />);
+
+        expect(screen.getByRole("option")).toHaveAttribute("aria-disabled", "true");
+    });
+
+    it("is named by its label, as browsers leave its inert content out of the name", () => {
+        const props = selecting({ label: "Alice: Hello" });
+        render(<EventTileView {...props} slots={{ ...props.slots, sender: <span>Alice</span> }} />);
+
+        expect(screen.getByRole("option")).toHaveAccessibleName("Alice: Hello");
+    });
+
+    it("keeps passing its root element to the application's ref", () => {
+        const ref = createRef<HTMLElement>();
+        const notSelecting = selecting();
+        const { rerender } = render(
+            <EventTileView
+                {...notSelecting}
+                root={{ ...notSelecting.root, selection: undefined }}
+                refs={{ root: ref }}
+            />,
+        );
+        const tile = screen.getByTestId("event-tile");
+        expect(ref.current).toBe(tile);
+
+        rerender(<EventTileView {...selecting()} refs={{ root: ref }} />);
+        expect(ref.current).toBe(tile);
+    });
+
+    describe("in a roving group", () => {
+        /** Two tiles, "a" and "b", in a roving group like the timeline's. */
+        const tiles = (isSelecting: boolean): React.JSX.Element => (
+            <RovingTabIndexProvider handleUpDown>
+                {({ onKeyDownHandler }) => (
+                    <ul onKeyDown={onKeyDownHandler}>
+                        {["a", "b"].map((id) => {
+                            const props = selecting();
+                            const selection = isSelecting ? props.root.selection : undefined;
+                            return (
+                                <EventTileView
+                                    key={id}
+                                    {...props}
+                                    root={{ ...props.root, id, eventId: id, selection }}
+                                />
+                            );
+                        })}
+                    </ul>
+                )}
+            </RovingTabIndexProvider>
+        );
+        const tile = (id: string): HTMLElement =>
+            screen.getAllByTestId("event-tile").find((el) => el.dataset.eventId === id)!;
+
+        it("makes the messages one stop in the Tab order while selecting", () => {
+            render(tiles(true));
+
+            expect(tile("a")).toHaveAttribute("tabindex", "0");
+            expect(tile("b")).toHaveAttribute("tabindex", "-1");
+        });
+
+        it("makes a focused message the Tab stop", () => {
+            render(tiles(true));
+
+            act(() => tile("b").focus());
+
+            expect(tile("a")).toHaveAttribute("tabindex", "-1");
+            expect(tile("b")).toHaveAttribute("tabindex", "0");
+        });
+
+        it("moves focus between messages with the arrow keys", () => {
+            render(tiles(true));
+            act(() => tile("a").focus());
+
+            fireEvent.keyDown(tile("a"), { key: "ArrowDown" });
+
+            expect(tile("b")).toHaveFocus();
+        });
+
+        it("joins the group only while selecting", () => {
+            const { rerender } = render(tiles(false));
+            // The Room shape's own tab index: focusable from script, not in the Tab order.
+            expect(tile("a")).toHaveAttribute("tabindex", "-1");
+
+            rerender(tiles(true));
+            expect(tile("a")).toHaveAttribute("tabindex", "0");
+
+            rerender(tiles(false));
+            expect(tile("a")).toHaveAttribute("tabindex", "-1");
+            act(() => tile("a").focus());
+            fireEvent.keyDown(tile("a"), { key: "ArrowDown" });
+            expect(tile("a")).toHaveFocus();
+        });
     });
 });
 

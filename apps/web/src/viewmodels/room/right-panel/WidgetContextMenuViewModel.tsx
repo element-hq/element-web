@@ -8,7 +8,7 @@
 import React, { useContext, useMemo, useEffect, type ReactElement, type ReactNode } from "react";
 import { logger } from "matrix-js-sdk/src/logger";
 import { type Room, type MatrixClient } from "matrix-js-sdk/src/matrix";
-import { type IWidget, MatrixCapabilities } from "matrix-widget-api";
+import { WidgetKind, type IWidget, MatrixCapabilities } from "matrix-widget-api";
 import {
     BaseViewModel,
     type WidgetContextMenuViewSnapshot,
@@ -29,7 +29,8 @@ import { WidgetMessagingStore } from "../../../stores/widgets/WidgetMessagingSto
 import { isAppWidget } from "../../../stores/WidgetStore";
 import WidgetUtils from "../../../utils/WidgetUtils";
 import { WidgetType } from "../../../widgets/WidgetType";
-import { type WidgetMessaging } from "../../../stores/widgets/WidgetMessaging";
+import { ElementWidget, type WidgetMessaging } from "../../../stores/widgets/WidgetMessaging";
+import { SDKContextClass } from "../../../contexts/SDKContextClass";
 import dis from "../../../dispatcher/dispatcher";
 
 const checkRevokeButtonState = (
@@ -38,11 +39,18 @@ const checkRevokeButtonState = (
     app: IWidget,
     userWidget: boolean | undefined,
 ): boolean => {
-    const isAllowedWidget =
-        (isAppWidget(app) &&
-            app.eventId !== undefined &&
-            (SettingsStore.getValue("allowedWidgets", roomId)[app.eventId] ?? false)) ||
-        app.creatorUserId === cli?.getUserId();
+    // Only a remembered permission can be revoked: Jitsi widgets need none, and the user's own widgets are removed
+    let isAllowedWidget = false;
+    try {
+        isAllowedWidget = SDKContextClass.instance.widgetPermissionStore.isLoadPermissionRemembered(
+            new ElementWidget(app),
+            WidgetKind.Room,
+            // The permission is remembered for the room the widget is in, which may not be the one being viewed
+            isAppWidget(app) ? app.roomId : roomId,
+        );
+    } catch {
+        // Not a widget which can be loaded, so it has no permission to revoke
+    }
 
     const isLocalWidget = WidgetType.JITSI.matches(app.type);
     return !userWidget && !isLocalWidget && isAllowedWidget;
@@ -130,16 +138,12 @@ export class WidgetContextMenuViewModel
 
     public get onRevokeClick(): () => void {
         return () => {
-            const eventId = isAppWidget(this._app) ? this._app.eventId : undefined;
-            logger.info("Revoking permission for widget to load: " + eventId);
-            const current = SettingsStore.getValue("allowedWidgets", this._roomId);
-            if (eventId !== undefined) current[eventId] = false;
-            const level = SettingsStore.firstSupportedLevel("allowedWidgets");
-            if (!level) throw new Error("level must be defined");
-            SettingsStore.setValue("allowedWidgets", this._roomId ?? null, level, current).catch((err) => {
-                logger.error(err);
-                // We don't really need to do anything about this - the user will just hit the button again.
-            });
+            logger.info("Revoking permission for widget to load: " + this._app.id);
+            SDKContextClass.instance.widgetPermissionStore.revokeLoadPermission(
+                new ElementWidget(this._app),
+                WidgetKind.Room,
+                isAppWidget(this._app) ? this._app.roomId : this._roomId,
+            );
             this.props.onFinished();
         };
     }

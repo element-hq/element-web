@@ -5,30 +5,27 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
-import { composeStories } from "@storybook/react-vite";
 import { render } from "@test-utils";
 import React from "react";
 import userEvent from "@testing-library/user-event";
 import { fn } from "storybook/test";
 import { describe, it, expect } from "vitest";
 
-import * as stories from "./PlayPauseButton.stories.tsx";
-
-const { Default, Playing, Disabled } = composeStories(stories);
+import { Default, Playing, Disabled } from "./PlayPauseButton.stories.tsx";
 
 describe("PlayPauseButton", () => {
     it("renders the button in default state", () => {
-        const { container } = render(<Default />);
+        const { container } = render(<Default.Component />);
         expect(container).toMatchSnapshot();
     });
 
     it("renders the button in playing state", () => {
-        const { container } = render(<Playing />);
+        const { container } = render(<Playing.Component />);
         expect(container).toMatchSnapshot();
     });
 
     it("renders the button in disabled state", () => {
-        const { container } = render(<Disabled />);
+        const { container } = render(<Disabled.Component />);
         expect(container).toMatchSnapshot();
     });
 
@@ -36,13 +33,13 @@ describe("PlayPauseButton", () => {
         const user = userEvent.setup();
         const togglePlay = fn();
 
-        const { getByRole } = render(<Default togglePlay={togglePlay} />);
+        const { getByRole } = render(<Default.Component togglePlay={togglePlay} />);
         await user.click(getByRole("button"));
         expect(togglePlay).toHaveBeenCalled();
     });
 
     it("preserves consumer class names alongside shared styles", () => {
-        const { getByRole } = render(<Default className="custom-play-pause-button" />);
+        const { getByRole } = render(<Default.Component className="custom-play-pause-button" />);
         const button = getByRole("button");
 
         expect(button).toHaveClass("custom-play-pause-button");

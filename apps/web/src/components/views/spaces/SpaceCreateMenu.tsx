@@ -80,7 +80,9 @@ export const createSpace = async (
         createOpts: {
             preset: isPublic ? Preset.PublicChat : Preset.PrivateChat,
             visibility:
-                isPublic && (await client.doesServerSupportUnstableFeature("org.matrix.msc3827.stable"))
+                isPublic &&
+                ((await client.isVersionSupported("v1.4")) ||
+                    (await client.doesServerSupportUnstableFeature("org.matrix.msc3827.stable")))
                     ? Visibility.Public
                     : Visibility.Private,
             power_level_content_override: {

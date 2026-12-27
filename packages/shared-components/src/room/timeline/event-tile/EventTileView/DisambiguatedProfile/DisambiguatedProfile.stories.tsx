@@ -5,10 +5,9 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../../../../.storybook/preview";
 import React, { type JSX, type ReactNode } from "react";
 import { fn } from "storybook/test";
-
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
     DisambiguatedProfileView,
     type DisambiguatedProfileViewSnapshot,
@@ -24,7 +23,10 @@ const DisambiguatedProfileViewWrapperImpl = ({
     className,
     children,
     ...rest
-}: DisambiguatedProfileProps & { className?: string; children?: ReactNode }): JSX.Element => {
+}: DisambiguatedProfileProps & {
+    className?: string;
+    children?: ReactNode;
+}): JSX.Element => {
     const vm = useMockedViewModel(rest, { onClick });
     return (
         <DisambiguatedProfileView vm={vm} className={className}>
@@ -34,7 +36,7 @@ const DisambiguatedProfileViewWrapperImpl = ({
 };
 const DisambiguatedProfileViewWrapper = withViewDocs(DisambiguatedProfileViewWrapperImpl, DisambiguatedProfileView);
 
-const meta = {
+const meta = preview.meta({
     title: "Timeline/Timeline Event/DisambiguatedProfile",
     component: DisambiguatedProfileViewWrapper,
     tags: ["autodocs"],
@@ -55,43 +57,40 @@ const meta = {
         emphasizeDisplayName: true,
         onClick: fn(),
     },
-} satisfies Meta<typeof DisambiguatedProfileViewWrapper>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const WithMxid: Story = {
+export const WithMxid = meta.story({
     args: {
         displayName: "Alice",
         displayIdentifier: "@alice:example.org",
         colorClass: "mx_Username_color1",
     },
-};
+});
 
-export const WithColorClass: Story = {
+export const WithColorClass = meta.story({
     args: {
         displayName: "Bob",
         colorClass: "mx_Username_color3",
     },
-};
+});
 
-export const Emphasized: Story = {
+export const Emphasized = meta.story({
     args: {
         displayName: "Charlie",
         emphasizeDisplayName: true,
     },
-};
+});
 
-export const WithTooltip: Story = {
+export const WithTooltip = meta.story({
     args: {
         displayName: "Diana",
         title: "Diana (@diana:example.org)",
     },
-};
+});
 
-export const WithUserStatus: Story = {
+export const WithUserStatus = meta.story({
     args: {
         displayName: "Eve",
         title: "Eve (@eve:matrix.org)",
@@ -100,15 +99,15 @@ export const WithUserStatus: Story = {
             text: "On holiday",
         },
     },
-};
+});
 
-export const WithDecoration: Story = {
+export const WithDecoration = meta.story({
     args: {
         children: <span style={{ color: "var(--cpd-color-text-badge-info)" }}>Guest</span>,
     },
-};
+});
 
-export const FullExample: Story = {
+export const FullExample = meta.story({
     args: {
         displayName: "Eve",
         displayIdentifier: "@eve:matrix.org",
@@ -120,4 +119,4 @@ export const FullExample: Story = {
             text: "On holiday",
         },
     },
-};
+});

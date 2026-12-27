@@ -7,7 +7,6 @@ Please see LICENSE files in the repository root for full details.
 */
 
 import { test, expect } from "../../element-web-test";
-import { isDendrite } from "../../plugins/homeserver/dendrite";
 import {
     autoJoin,
     createBot,
@@ -33,8 +32,6 @@ test.use({
 });
 
 test.describe("Dehydration", () => {
-    test.skip(isDendrite, "does not yet support dehydration v2");
-
     test("Verify device and reset creates dehydrated device", async ({ page, user, credentials, app }, workerInfo) => {
         // Verify the device by resetting the identity key, and then set up recovery (which will create SSSS, and dehydrated device)
 
@@ -79,8 +76,8 @@ test.describe("Dehydration", () => {
         // ... and dehydration
         await botClient.evaluate(async (client) => await client.getCrypto()!.startDehydration());
 
-        const initialDehydratedDeviceIds = await getDehydratedDeviceIds(botClient);
-        expect(initialDehydratedDeviceIds.length).toBe(1);
+        // poll, because the it will take a sync request to come back before we see the result
+        await expect.poll(async () => (await getDehydratedDeviceIds(botClient)).length).toEqual(1);
 
         await botClient.evaluate(async (client) => client.stopClient());
 

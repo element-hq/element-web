@@ -6,7 +6,6 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
-import { lazy } from "react";
 import { type SecretStorage } from "matrix-js-sdk/src/matrix";
 import { deriveRecoveryKeyFromPassphrase, decodeRecoveryKey, type CryptoCallbacks } from "matrix-js-sdk/src/crypto-api";
 import { logger as rootLogger } from "matrix-js-sdk/src/logger";
@@ -131,7 +130,12 @@ async function getSecretStorageKey(
     return [keyId, key];
 }
 
-function cacheSecretStorageKey(
+/**
+ * Cache a 4S key, so that the user is not prompted for it again during the current operation.
+ *
+ * Does nothing unless called from within {@link withSecretStorageKeyCache}.
+ */
+export function cacheSecretStorageKey(
     keyId: string,
     keyInfo: SecretStorage.SecretStorageKeyDescription,
     key: Uint8Array<ArrayBuffer>,
@@ -177,14 +181,6 @@ export async function withSecretStorageKeyCache<T>(func: () => Promise<T>): Prom
     }
 }
 
-export interface AccessSecretStorageOpts {
-    /**
-     * Reset secret storage even if it's already set up.
-     * @deprecated send the user to the Encryption settings tab to reset secret storage
-     */
-    forceReset?: boolean;
-}
-
 /**
  * This helper should be used whenever you need to access secret storage. It
  * ensures that secret storage (and also cross-signing since they each depend on
@@ -192,31 +188,25 @@ export interface AccessSecretStorageOpts {
  * provided function.
  *
  * Bootstrapping secret storage may take one of these paths:
- * 1. (Only if `opts.forceReset` is set) create secret storage from a passphrase
- *    and store cross-signing keys in secret storage.
- * 2. Access existing secret storage by requesting passphrase and accessing
+ * 1. Access existing secret storage by requesting passphrase and accessing
  *    cross-signing keys as needed.
- * 3. All keys are loaded and there's nothing to do.
+ * 2. All keys are loaded and there's nothing to do.
  *
  * Additionally, the secret storage keys are cached during the scope of this function
  * to ensure the user is prompted only once for their secret storage
  * passphrase. The cache is then cleared once the provided function completes.
  *
- * Throws an error if secret storage is not set up (and `opts.forceReset` is not set)
+ * Throws an error if secret storage is not set up.
  *
  * @param {Function} [func] An operation to perform once secret storage has been
  * bootstrapped. Optional.
- * @param [opts] The options to use when accessing secret storage.
  */
-export async function accessSecretStorage(
-    func = async (): Promise<void> => {},
-    opts: AccessSecretStorageOpts = {},
-): Promise<void> {
-    await withSecretStorageKeyCache(() => doAccessSecretStorage(func, opts));
+export async function accessSecretStorage(func = async (): Promise<void> => {}): Promise<void> {
+    await withSecretStorageKeyCache(() => doAccessSecretStorage(func));
 }
 
 /** Helper for {@link #accessSecretStorage} */
-async function doAccessSecretStorage(func: () => Promise<void>, opts: AccessSecretStorageOpts): Promise<void> {
+async function doAccessSecretStorage(func: () => Promise<void>): Promise<void> {
     try {
         const cli = MatrixClientPeg.safeGet();
         const crypto = cli.getCrypto();
@@ -224,22 +214,7 @@ async function doAccessSecretStorage(func: () => Promise<void>, opts: AccessSecr
             throw new Error("End-to-end encryption is disabled - unable to access secret storage.");
         }
 
-        if (opts.forceReset) {
-            logger.debug("accessSecretStorage: resetting 4S");
-            // This dialog calls bootstrap itself after guiding the user through
-            // passphrase creation.
-            const { finished } = Modal.createDialog(
-                lazy(() => import("./async-components/views/dialogs/security/CreateSecretStorageDialog")),
-                opts,
-                undefined,
-                /* priority = */ false,
-                /* static = */ true,
-            );
-            const [confirmed] = await finished;
-            if (!confirmed) {
-                throw new Error("Secret storage creation canceled");
-            }
-        } else if (!(await cli.secretStorage.hasKey())) {
+        if (!(await cli.secretStorage.hasKey())) {
             logger.debug("accessSecretStorage: no 4S key configured");
             throw new Error("Secret storage has not been created yet.");
         } else {

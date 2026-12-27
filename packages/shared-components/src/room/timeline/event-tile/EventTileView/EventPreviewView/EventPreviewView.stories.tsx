@@ -5,9 +5,8 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../../../../.storybook/preview";
 import React, { type JSX } from "react";
-
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useMockedViewModel } from "../../../../../core/viewmodel";
 import { withViewDocs } from "../../../../../../.storybook/withViewDocs";
 import { EventPreviewView, type EventPreviewViewSnapshot } from "./EventPreviewView";
@@ -24,7 +23,7 @@ const EventPreviewViewWrapperImpl = ({ className, ...snapshotProps }: WrapperPro
 
 const EventPreviewViewWrapper = withViewDocs(EventPreviewViewWrapperImpl, EventPreviewView);
 
-const meta = {
+const meta = preview.meta({
     title: "Timeline/EventTile/EventPreviewView",
     component: EventPreviewViewWrapper,
     tags: ["autodocs"],
@@ -33,14 +32,11 @@ const meta = {
         previewContent: "A short text message preview",
         previewTooltip: "A short text message preview",
     },
-} satisfies Meta<typeof EventPreviewViewWrapper>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const WithPrefix: Story = {
+export const WithPrefix = meta.story({
     args: {
         previewContent: (
             <>
@@ -49,10 +45,10 @@ export const WithPrefix: Story = {
         ),
         previewTooltip: undefined,
     },
-};
+});
 
-export const Hidden: Story = {
+export const Hidden = meta.story({
     args: {
         isVisible: false,
     },
-};
+});

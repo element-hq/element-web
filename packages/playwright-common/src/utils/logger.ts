@@ -8,8 +8,8 @@ Please see LICENSE files in the repository root for full details.
 import { type BrowserContext, type Page, type TestInfo } from "@playwright/test";
 import { type Readable } from "node:stream";
 import { mkdir, writeFile } from "node:fs/promises";
+import { stripVTControlCharacters } from "node:util";
 import path from "node:path";
-import stripAnsi from "strip-ansi";
 
 /**
  * Environment variable which, when set to any non-empty value, captures logs for every test rather than only for
@@ -90,7 +90,7 @@ export class Logger {
     public async attachLogs(testInfo: TestInfo, inline = true) {
         for (const id in this.logs) {
             if (!this.logs[id]) continue;
-            const body = stripAnsi(this.logs[id]);
+            const body = stripVTControlCharacters(this.logs[id]);
 
             if (!inline && !id.startsWith("page-")) {
                 const logPath = testInfo.outputPath(`${id}.log`);

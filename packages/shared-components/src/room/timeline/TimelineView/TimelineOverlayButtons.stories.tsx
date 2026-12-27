@@ -5,9 +5,9 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../../.storybook/preview";
 import React, { type JSX } from "react";
 import { fn } from "storybook/test";
-import type { Meta, StoryObj } from "@storybook/react-vite";
 
 import { TimelineOverlayButtons } from "./TimelineOverlayButtons";
 import type { ImmediateScroll, TimelineViewActions, TimelineViewSnapshot } from "./types";
@@ -44,7 +44,7 @@ const TimelineOverlayButtonsWrapper = ({
     return <TimelineOverlayButtons snapshot={snapshot} vm={vm} scrollNow={scrollNow} />;
 };
 
-const meta = {
+const meta = preview.meta({
     title: "Timeline/TimelineOverlayButtons",
     component: TimelineOverlayButtonsWrapper,
     tags: ["autodocs"],
@@ -73,35 +73,38 @@ const meta = {
     // The overlay absolutely fills its positioned parent; give it a sized box to sit in.
     decorators: [
         (Story) => (
-            <div style={{ position: "relative", width: "360px", height: "260px", border: "1px solid #ccc" }}>
+            <div
+                style={{
+                    position: "relative",
+                    width: "360px",
+                    height: "260px",
+                    border: "1px solid #ccc",
+                }}
+            >
                 <Story />
             </div>
         ),
     ],
-} satisfies Meta<typeof TimelineOverlayButtonsWrapper>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
-
+});
 /** Scrolled up off the live end: the jump-to-bottom button, no unread. */
-export const JumpToBottom: Story = {};
+export const JumpToBottom = meta.story();
 
 /** Jump-to-bottom carrying an unread-message badge. */
-export const JumpToBottomWithUnread: Story = {
+export const JumpToBottomWithUnread = meta.story({
     args: { numUnreadMessages: 5 },
-};
+});
 
 /** Jump-to-bottom with the highlight (mention/keyword) colouring. */
-export const JumpToBottomWithHighlight: Story = {
+export const JumpToBottomWithHighlight = meta.story({
     args: { numUnreadMessages: 3, hasHighlights: true },
-};
+});
 
 /** Read marker sits above the viewport: scroll-up + mark-as-read bar (top-right). */
-export const UnreadMarkerAbove: Story = {
+export const UnreadMarkerAbove = meta.story({
     args: { atLiveEnd: true, isAtBottom: true, canJumpToReadMarker: "above" },
-};
+});
 
 /** Read marker sits below the viewport: scroll-down + mark-as-read bar. */
-export const UnreadMarkerBelow: Story = {
+export const UnreadMarkerBelow = meta.story({
     args: { atLiveEnd: true, isAtBottom: true, canJumpToReadMarker: "below" },
-};
+});

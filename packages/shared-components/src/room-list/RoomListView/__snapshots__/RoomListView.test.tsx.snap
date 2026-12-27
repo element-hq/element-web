@@ -8870,16 +8870,16 @@ exports[`<RoomListView /> > renders Toast story 1`] = `
           </div>
         </div>
         <div
-          class="_toast-container_1op7q_8 RoomListToast-module_toast"
+          class="_toast-container_6tpy4_8 RoomListToast-module_toast"
         >
           <div
-            class="_typography_6v6n8_153 _font-body-sm-medium_6v6n8_41 _content_1op7q_73"
+            class="_typography_6v6n8_153 _font-body-sm-medium_6v6n8_41 _content_6tpy4_73"
           >
             Section created
           </div>
           <button
             aria-labelledby="react-use-id-2"
-            class="_button_1op7q_28"
+            class="_button_6tpy4_28"
           >
             <svg
               aria-hidden="true"

@@ -5,13 +5,13 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "../../../../../../.storybook/preview";
 import { withViewDocs } from "../../../../../../.storybook/withViewDocs";
 import { UnknownBodyView } from "./UnknownBodyView";
 
 const UnknownBodyViewWrapper = withViewDocs(UnknownBodyView, UnknownBodyView);
 
-const meta = {
+const meta = preview.meta({
     title: "Timeline/Timeline Body/UnknownBodyView",
     component: UnknownBodyViewWrapper,
     tags: ["autodocs"],
@@ -19,15 +19,12 @@ const meta = {
         text: "Unsupported message body",
         className: "",
     },
-} satisfies Meta<typeof UnknownBodyViewWrapper>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const Multiline: Story = {
+export const Multiline = meta.story({
     args: {
         text: "Unsupported message body\nwith preserved line breaks",
     },
-};
+});

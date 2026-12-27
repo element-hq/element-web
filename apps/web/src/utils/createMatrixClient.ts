@@ -20,7 +20,6 @@ import {
 import { VerificationMethod } from "matrix-js-sdk/src/types";
 import { logger } from "matrix-js-sdk/src/logger";
 
-import indexeddbWorkerFactory from "../workers/indexeddbWorkerFactory";
 import SettingsStore from "../settings/SettingsStore";
 import { crossSigningCallbacks } from "../SecurityManager";
 import IdentityAuthClient from "../IdentityAuthClient";
@@ -149,7 +148,7 @@ export function createClientWithCreds(creds: IMatrixClientCreds, oauthClientId?:
         roomNameGenerator,
     };
 
-    const newCli = createMatrixClient(opts);
+    const newCli = createMatrixClient(opts, creds.pickleKey);
     newCli.setGuest(Boolean(creds.guest));
 
     const notifTimelineSet = new EventTimelineSet(undefined, {
@@ -169,10 +168,12 @@ export function createClientWithCreds(creds: IMatrixClientCreds, oauthClientId?:
  *
  * @param opts - options to pass to Matrix.createClient. This will be
  *    extended with `store` and `useAuthorizationHeader` members.
+ * @param pickleKey - the session's pickle key, used to encrypt the unsent messages persisted to local storage. Without
+ *    it, they are stored unencrypted.
  *
  * @returns the newly-created MatrixClient
  */
-export function createMatrixClient(opts: ICreateClientOpts): MatrixClient {
+export function createMatrixClient(opts: ICreateClientOpts, pickleKey?: string): MatrixClient {
     const storeOpts: Partial<ICreateClientOpts> = {
         useAuthorizationHeader: true,
     };
@@ -182,7 +183,15 @@ export function createMatrixClient(opts: ICreateClientOpts): MatrixClient {
             indexedDB: indexedDB,
             dbName: "riot-web-sync",
             localStorage,
-            workerFactory: indexeddbWorkerFactory,
+            workerFactory: () =>
+                new Worker(
+                    /* webpackChunkName: "indexeddb.worker" */ new URL(
+                        "../workers/indexeddb.worker.ts",
+                        import.meta.url,
+                    ),
+                    { type: "module" },
+                ),
+            pendingEventsKey: pickleKey ? new TextEncoder().encode(pickleKey) : undefined,
         });
     } else if (localStorage) {
         storeOpts.store = new MemoryStore({ localStorage });

@@ -285,7 +285,11 @@ export class ModalManager extends TypedEventEmitter<ModalManagerEvent, HandlerMa
                 if (this.staticModal === modal) {
                     this.staticModal = null;
 
-                    // XXX: This is destructive
+                    // XXX: This is destructive. Settle the removed modals as dismissed, so that callers
+                    // waiting for them are not left waiting forever.
+                    for (const removed of this.modals) {
+                        removed.deferred?.resolve([]);
+                    }
                     this.modals = [];
                 }
 

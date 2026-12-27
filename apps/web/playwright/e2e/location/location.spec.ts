@@ -9,6 +9,7 @@ Please see LICENSE files in the repository root for full details.
 import { type Locator, type Page } from "@playwright/test";
 
 import { test, expect } from "../../element-web-test";
+import { readSampleFileSync } from "../../sample-files";
 
 // Firefox headless lacks WebGL support https://bugzilla.mozilla.org/show_bug.cgi?id=1375585
 test.describe("Location sharing", { tag: "@no-firefox" }, () => {
@@ -109,6 +110,82 @@ test.describe("Location sharing", { tag: "@no-firefox" }, () => {
             ]);
             await expect(axe).toHaveNoViolations();
             await expect(menu).toMatchScreenshot("location-live-share-dialog.png");
+        },
+    );
+
+    test(
+        "shows who is sharing their live location in the list and in your own sharing status",
+        { tag: "@screenshot" },
+        async ({ page, context, user, app, bot }) => {
+            // Your live location comes from your device, and your share ends if it can't be read
+            await context.grantPermissions(["geolocation"]);
+            await context.setGeolocation({ latitude: 51.5007, longitude: -0.1246 });
+
+            const { content_uri: avatarUrl } = await app.client.uploadContent(readSampleFileSync("element.png", null), {
+                type: "image/png",
+            });
+            await app.client.setAvatarUrl(avatarUrl);
+
+            const roomId = await app.client.createRoom({
+                invite: [bot.credentials!.userId],
+                // The raw API leaves sharing a live location to moderators
+                power_level_content_override: { events: { "org.matrix.msc3672.beacon_info": 0 } },
+            });
+            await bot.joinRoom(roomId);
+
+            // Bob shares the live location of a place rather than his own, so it shows an icon instead of his avatar
+            const timestamp = Date.now();
+            const { event_id: beaconInfoId } = await bot.sendStateEvent(
+                roomId,
+                "org.matrix.msc3672.beacon_info",
+                {
+                    "description": "Meeting point",
+                    "live": true,
+                    "timeout": 60 * 60 * 1000,
+                    "org.matrix.msc3488.ts": timestamp,
+                    "org.matrix.msc3488.asset": { type: "m.pin" },
+                },
+                bot.credentials!.userId,
+            );
+            await bot.sendEvent(roomId, null, "org.matrix.msc3672.beacon", {
+                "org.matrix.msc3488.location": { uri: "geo:51.5081,-0.0759" },
+                "org.matrix.msc3488.ts": timestamp,
+                "m.relates_to": { rel_type: "m.reference", event_id: beaconInfoId },
+            });
+
+            await app.viewRoomById(roomId);
+            const composerOptions = await app.openMessageComposerOptions();
+            await composerOptions.getByRole("menuitem", { name: "Location", exact: true }).click();
+            const menu = page.locator(".mx_LocationShareMenu");
+            await menu.getByRole("button", { name: "My live location" }).click();
+            await menu.getByLabel("Enable live location sharing").check();
+            await menu.getByRole("button", { name: "OK", exact: true }).click();
+            await submitShareLocation(page);
+
+            await page.getByLabel("Map marker").first().click();
+            const dialog = page.getByRole("dialog");
+            await dialog.getByRole("button", { name: "View list" }).click();
+
+            const list = dialog.getByRole("list");
+            await expect(list.getByRole("listitem")).toHaveCount(2);
+            const ownStatus = dialog.locator(".mx_DialogOwnBeaconStatus");
+            await expect(ownStatus.getByText("Live location enabled")).toBeVisible();
+            const photos = [
+                list.getByRole("listitem").filter({ hasText: "Tom" }).locator("img"),
+                ownStatus.locator("img"),
+            ];
+            for (const photo of photos) {
+                await expect.poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+            }
+
+            // Hide the times, which move on as the test runs, and the map, whose tiles come from the network
+            const css = `
+                .mx_BeaconStatus_expiryTime, .mx_LiveTimeRemaining, .mx_BeaconListItem_lastUpdated, .maplibregl-map {
+                    visibility: hidden !important;
+                }
+            `;
+            await expect(list).toMatchScreenshot("location-live-share-list.png", { css });
+            await expect(ownStatus).toMatchScreenshot("location-live-share-own-status.png", { css });
         },
     );
 });

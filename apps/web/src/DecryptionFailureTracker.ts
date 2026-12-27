@@ -327,12 +327,8 @@ export class DecryptionFailureTracker {
 
         const crypto = client.getCrypto();
         if (crypto) {
-            const version = crypto.getVersion();
-            if (version.startsWith("Rust SDK")) {
-                baseProperties.cryptoSDK = "Rust";
-            } else {
-                baseProperties.cryptoSDK = "Legacy";
-            }
+            // Rust is the only crypto backend
+            baseProperties.cryptoSDK = "Rust";
             this.userTrustsOwnIdentity = (
                 await crypto.getUserVerificationStatus(client.getUserId()!)
             ).isCrossSigningVerified();

@@ -145,6 +145,8 @@ export function createTestClient(): MatrixClient {
             }),
             bootstrapSecretStorage: vi.fn(),
             isDehydrationSupported: vi.fn().mockResolvedValue(false),
+            isDehydrationKeyCached: vi.fn().mockResolvedValue(false),
+            getNextScheduledDehydration: vi.fn().mockReturnValue(undefined),
             restoreKeyBackup: vi.fn(),
             restoreKeyBackupWithPassphrase: vi.fn(),
             loadSessionBackupPrivateKeyFromSecretStorage: vi.fn(),

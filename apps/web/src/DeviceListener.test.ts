@@ -340,7 +340,6 @@ describe("DeviceListener", () => {
         it("shows no error if key backup is disabled", async () => {
             // Given backup is disabled but recovery is not disabled
 
-            // @ts-ignore implementing a function with complex return type
             mockClient!.getAccountDataFromServer.mockImplementation(async (key) => {
                 if (key === ACCOUNT_DATA_KEY_M_KEY_BACKUP_DISABLED_UNSTABLE) {
                     return { disabled: true };

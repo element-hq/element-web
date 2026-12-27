@@ -677,7 +677,7 @@ export default (env: string, argv: Record<string, any>): webpack.Configuration =
             // This allows users who loaded an older version of the application to continue to
             // access assets even after the app is redeployed.
             //
-            // See `scripts/deploy.py` for a script which manages the deployment in this way.
+            // See `.github/workflows/deploy.yml`, which deploys Element in this way.
             filename: "bundles/[fullhash]/[name].js",
             chunkFilename: "bundles/[fullhash]/[name].js",
             webassemblyModuleFilename: "bundles/[fullhash]/[modulehash].wasm",

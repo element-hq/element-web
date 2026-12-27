@@ -5,7 +5,7 @@ scripts which are dynamically loaded at runtime by Element-Web.
 
 A number of modules are included in the [element-web git
 repository](../modules). Custom
-modules can be developed using the [#module-api].
+modules can be developed using the [Module API](#module-api).
 
 ## Configuration
 
@@ -46,5 +46,9 @@ This can then be enabled with the following in `config.json`:
 # History
 
 There was an earlier implementation of extensions known as
-[Customisations](https://github.com/element-hq/element-web/blob/1cb068a91efbd659254388da41cd64bf5b5cf943/docs/customisations.md). This
-is no longer supported.
+[Customisations](https://github.com/element-hq/element-web/blob/1cb068a91efbd659254388da41cd64bf5b5cf943/docs/customisations.md).
+
+This was followed by an [older type of module](https://github.com/element-hq/element-web/blob/v1.12.29/docs/deprecated-modules.md),
+which needed to be installed at build time.
+
+Neither of these older systems are supported today.

@@ -20,8 +20,7 @@ export const legacyOAuthHomeserver: Fixtures = {
         },
         { scope: "worker" },
     ],
-    context: async ({ homeserverType, context, oAuthServer }, use, testInfo) => {
-        testInfo.skip(homeserverType !== "synapse", "does not yet support OIDC");
+    context: async ({ context, oAuthServer }, use, testInfo) => {
         oAuthServer!.onTestStarted(testInfo);
         await use(context);
     },

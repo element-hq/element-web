@@ -41,7 +41,7 @@ exports[`<UploadConfirmDialog /> > should display image preview 1`] = `
               class="_tile"
             >
               <div
-                class="_image _tallBannerImage"
+                class="_image _fullImage"
               >
                 <img
                   alt="image.png"

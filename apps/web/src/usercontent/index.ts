@@ -23,7 +23,6 @@ function remoteRender(event: MessageEvent): void {
     a.id = "a";
     a.rel = "noreferrer noopener";
     a.download = data.download;
-    // @ts-ignore
     a.style = data.style;
     a.style.fontFamily = "Arial, Helvetica, Sans-Serif";
     a.href = window.URL.createObjectURL(data.blob);
@@ -33,7 +32,6 @@ function remoteRender(event: MessageEvent): void {
     // Apply image style after so we can steal the anchor's colour.
     // Style copied from a rendered version of mx_MFileBody_download_icon
     if (data.imgStyle) {
-        // @ts-ignore
         img.style = data.imgStyle;
     } else {
         img.style.width = "20px";

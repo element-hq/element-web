@@ -5,7 +5,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
-import { type Meta, type StoryFn } from "@storybook/react-vite";
+import preview from "../../../.storybook/preview";
 import React, { type JSX } from "react";
 import { fn } from "storybook/test";
 
@@ -17,7 +17,15 @@ type WidgetPipViewProps = WidgetPipViewSnapshot & WidgetPipViewActions;
 
 // Helper components that are provided outside of this storybook
 const RoomAvatarMock: React.FC<{ className?: string; size: string }> = ({ className, size }) => (
-    <div className={className} style={{ width: size, height: size, borderRadius: "50%", backgroundColor: "grey" }} />
+    <div
+        className={className}
+        style={{
+            width: size,
+            height: size,
+            borderRadius: "50%",
+            backgroundColor: "grey",
+        }}
+    />
 );
 const PersistentAppMock: React.FC = () => <div style={{ backgroundColor: "grey", flexGrow: 1 }} />;
 
@@ -37,7 +45,7 @@ const WidgetPipViewWrapperImpl = ({
 
 const WidgetPipViewWrapper = withViewDocs(WidgetPipViewWrapperImpl, WidgetPipView);
 
-export default {
+const meta = preview.meta({
     title: "Room/WidgetPipView",
     component: WidgetPipViewWrapper,
     tags: ["autodocs"],
@@ -56,40 +64,66 @@ export default {
             url: "https://www.figma.com/design/aOEkaJtaBmPy058V7uoqVr/Element-Call-Updates---Q1-2026--New-?node-id=21-31333&p=f&t=zBuFi63PKdQ0Nhab-0",
         },
     },
-} satisfies Meta<typeof WidgetPipViewWrapper>;
-
-const Template: StoryFn<typeof WidgetPipViewWrapper> = (args) => <WidgetPipViewWrapper {...args} />;
+});
 
 /**
  * Rendered when using a widget with just a grey background.
  */
-export const Default = Template.bind({});
-Default.args = {};
+export const Default = meta.story({
+    args: {},
+});
 
 /**
  * Rendered with a long name that should be ellipsised.
  */
-export const WithLongName = Template.bind({});
-WithLongName.args = { roomName: "Looooooooooooooooooooooooooooooong room name" };
+export const WithLongName = meta.story({
+    args: { roomName: "Looooooooooooooooooooooooooooooong room name" },
+});
 
 /**
  * Rendered when using a transparent background widget like Element Call.
  */
-export const WithElementCallWidgetMock = Template.bind({});
-const CallPill: React.FC = () => (
-    <div style={{ borderRadius: "50%", width: "50px", height: "50px", backgroundColor: "grey" }} />
-);
-WithElementCallWidgetMock.args = {
-    roomName: "Element Call Room",
-    persistentAppComponent: () => (
-        <div style={{ flexGrow: 1, display: "flex", flexDirection: "column" }}>
-            <div style={{ flexGrow: 4, backgroundColor: "gray", borderRadius: "24px" }} />
-            <div style={{ display: "flex", justifyContent: "space-between", margin: "10px" }}>
-                <CallPill />
-                <CallPill />
-                <CallPill />
-                <CallPill />
+export const WithElementCallWidgetMock = meta.story({
+    args: {
+        roomName: "Element Call Room",
+        persistentAppComponent: () => (
+            <div
+                style={{
+                    flexGrow: 1,
+                    display: "flex",
+                    flexDirection: "column",
+                }}
+            >
+                <div
+                    style={{
+                        flexGrow: 4,
+                        backgroundColor: "gray",
+                        borderRadius: "24px",
+                    }}
+                />
+                <div
+                    style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        margin: "10px",
+                    }}
+                >
+                    <CallPill />
+                    <CallPill />
+                    <CallPill />
+                    <CallPill />
+                </div>
             </div>
-        </div>
-    ),
-};
+        ),
+    },
+});
+const CallPill: React.FC = () => (
+    <div
+        style={{
+            borderRadius: "50%",
+            width: "50px",
+            height: "50px",
+            backgroundColor: "grey",
+        }}
+    />
+);

@@ -26,7 +26,7 @@ import SettingsStore from "../../settings/SettingsStore";
 import { type ImageSize, suggestedSize as suggestedImageSize } from "../../settings/enums/ImageSize";
 import { presentableTextForFile } from "../../utils/FileUtils";
 import { type MediaEventHelper } from "../../utils/MediaEventHelper";
-import { blobIsAnimated, mayBeAnimated } from "../../utils/Image";
+import { blobIsAnimated, getIsAnimated, mayBeAnimated } from "../../utils/Image";
 import { type RoomPermalinkCreator } from "../../utils/permalinks/Permalinks";
 import { createReconnectedListener } from "../../utils/connection";
 import { DecryptError, DownloadError } from "../../utils/DecryptFile";
@@ -376,7 +376,7 @@ export class ImageBodyViewModel
 
         const content = this.props.mxEvent.getContent<ImageContent>();
         let generatedThumbnailUrl: string | null = null;
-        let isAnimated = content.info?.["org.matrix.msc4230.is_animated"];
+        let isAnimated = getIsAnimated(content.info);
         if (isAnimated === undefined) {
             isAnimated = mayBeAnimated(content.info?.mimetype);
         }
@@ -407,7 +407,7 @@ export class ImageBodyViewModel
 
                 try {
                     if (
-                        content.info?.["org.matrix.msc4230.is_animated"] === false ||
+                        getIsAnimated(content.info) === false ||
                         (this.props.mediaEventHelper &&
                             (await blobIsAnimated(await this.props.mediaEventHelper.sourceBlob.value)) === false)
                     ) {

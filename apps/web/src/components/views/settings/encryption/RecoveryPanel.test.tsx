@@ -24,17 +24,15 @@ describe("<RecoveryPanel />", () => {
         matrixClient = createTestClient();
     });
 
-    function renderRecoverPanel(onChangeRecoveryKeyClick = vi.fn()) {
+    function renderRecoverPanel(onChangeRecoveryKeyClick: (setupNewKey: boolean) => void, hasRecoveryKey?: boolean) {
         return render(
-            <RecoveryPanel onChangeRecoveryKeyClick={onChangeRecoveryKeyClick} />,
+            <RecoveryPanel onChangeRecoveryKeyClick={onChangeRecoveryKeyClick} hasRecoveryKey={hasRecoveryKey} />,
             withClientContextRenderOptions(matrixClient),
         );
     }
 
     it("should be in loading state when checking the recovery key and the cached keys", () => {
-        vi.spyOn(matrixClient.secretStorage, "getDefaultKeyId").mockImplementation(() => new Promise(() => {}));
-
-        const { asFragment } = renderRecoverPanel();
+        const { asFragment } = renderRecoverPanel(vi.fn(), undefined);
         expect(screen.getByLabelText("Loading…")).toBeInTheDocument();
         expect(asFragment()).toMatchSnapshot();
     });
@@ -43,7 +41,7 @@ describe("<RecoveryPanel />", () => {
         const user = userEvent.setup();
 
         const onChangeRecoveryKeyClick = vi.fn();
-        const { asFragment } = renderRecoverPanel(onChangeRecoveryKeyClick);
+        const { asFragment } = renderRecoverPanel(onChangeRecoveryKeyClick, false);
 
         await waitFor(() => screen.getByRole("button", { name: "Create recovery key" }));
         expect(asFragment()).toMatchSnapshot();
@@ -53,20 +51,10 @@ describe("<RecoveryPanel />", () => {
     });
 
     it("should allow to change the recovery key when everything is good", async () => {
-        vi.spyOn(matrixClient.secretStorage, "getDefaultKeyId").mockResolvedValue("default key");
-        vi.spyOn(matrixClient.getCrypto()!, "getCrossSigningStatus").mockResolvedValue({
-            privateKeysInSecretStorage: true,
-            publicKeysOnDevice: true,
-            privateKeysCachedLocally: {
-                masterKey: true,
-                selfSigningKey: true,
-                userSigningKey: true,
-            },
-        });
         const user = userEvent.setup();
 
         const onChangeRecoveryKeyClick = vi.fn();
-        const { asFragment } = renderRecoverPanel(onChangeRecoveryKeyClick);
+        const { asFragment } = renderRecoverPanel(onChangeRecoveryKeyClick, true);
         await waitFor(() => screen.getByRole("button", { name: "Change recovery key" }));
         expect(asFragment()).toMatchSnapshot();
 

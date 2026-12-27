@@ -5,10 +5,9 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../../../../.storybook/preview";
 import React, { type JSX } from "react";
 import { expect, userEvent, within } from "storybook/test";
-
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useMockedViewModel } from "../../../../../core/viewmodel";
 import { withViewDocs } from "../../../../../../.storybook/withViewDocs";
 import { RedactedBodyView, type RedactedBodyViewSnapshot } from "./RedactedBodyView";
@@ -26,7 +25,7 @@ const RedactedBodyViewWrapperImpl = ({
 
 const RedactedBodyViewWrapper = withViewDocs(RedactedBodyViewWrapperImpl, RedactedBodyView);
 
-const meta = {
+const meta = preview.meta({
     title: "Timeline/Timeline Body/RedactedBodyView",
     component: RedactedBodyViewWrapper,
     tags: ["autodocs"],
@@ -35,28 +34,25 @@ const meta = {
         tooltip: "This message was deleted on Thu, 17 Nov 2022, 4:58:32 pm",
         className: "",
     },
-} satisfies Meta<typeof RedactedBodyViewWrapper>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await userEvent.hover(canvas.getByText("Message deleted"));
         await expect(within(canvasElement.ownerDocument.body).findByRole("tooltip")).resolves.toBeInTheDocument();
     },
-};
+});
 
-export const SelfRedaction: Story = {
+export const SelfRedaction = meta.story({
     args: {
         text: "Message deleted",
         tooltip: undefined,
     },
-};
+});
 
-export const RedactedByAnotherUser: Story = {
+export const RedactedByAnotherUser = meta.story({
     args: {
         text: "Message deleted by Alice",
     },
-};
+});

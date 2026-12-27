@@ -187,6 +187,8 @@ export function TimelineView({ vm, renderItem, ref }: TimelineViewProps): JSX.El
             if (phaseRef.current !== "live" || snapshotRef.current.pendingAnchor !== null) return;
             const itemCount = itemsRef.current.length;
             const visibleRange = v.range;
+            const scrollOffset = v.scrollOffset ?? 0;
+            const viewportHeight = v.scrollRect?.height ?? 0;
 
             // Which rows are on screen, given as positions in the items array.
             if (
@@ -201,8 +203,6 @@ export function TimelineView({ vm, renderItem, ref }: TimelineViewProps): JSX.El
             // Are we scrolled to the bottom? Worked out from figures TanStack already holds
             // (how far we have scrolled, the viewport height, the total height) rather than
             // measuring the DOM, which would force the browser to redo layout on every call.
-            const scrollOffset = v.scrollOffset ?? 0;
-            const viewportHeight = v.scrollRect?.height ?? 0;
             const totalSize = v.getTotalSize();
             const atBottom = viewportHeight > 0 && scrollOffset + viewportHeight >= totalSize - AT_BOTTOM_THRESHOLD_PX;
             if (atBottom !== lastAtBottomRef.current) {
@@ -307,14 +307,17 @@ export function TimelineView({ vm, renderItem, ref }: TimelineViewProps): JSX.El
     );
     // ─── First load: scroll to the starting message while hidden, then reveal ──
     // Runs once, as soon as the first batch of messages arrives.
-    // Holds the pending animation frame from the settle loop below, so it can be cancelled
-    // if the panel goes away while that loop is still running — switching room part-way
-    // through the first load, for example. Without this the callback would carry on and
-    // update state on a component that no longer exists, and call a disposed view model.
-    const coldRafRef = useRef<number | undefined>(undefined);
+    // The reveal timeout below, and whether the panel has gone away. Both stop a scroll
+    // that ends after an unmount (switching room part-way through the first load, for
+    // example) from updating a component that no longer exists and calling a disposed
+    // view model.
+    const revealTimerRef = useRef<number | undefined>(undefined);
+    const unmountedRef = useRef(false);
     useEffect(() => {
+        unmountedRef.current = false;
         return () => {
-            if (coldRafRef.current !== undefined) cancelAnimationFrame(coldRafRef.current);
+            unmountedRef.current = true;
+            window.clearTimeout(revealTimerRef.current);
         };
     }, []);
     useLayoutEffect(() => {
@@ -329,31 +332,25 @@ export function TimelineView({ vm, renderItem, ref }: TimelineViewProps): JSX.El
         let idx = anchor ? list.findIndex((i) => i.key === anchor.targetKey) : -1;
         if (idx < 0) idx = list.length - 1;
         const align: AnchorAlign = anchor?.align ?? "end";
-        // Let TanStack carry out this scroll: it keeps correcting the target as rows are
-        // measured and their real heights become known. We must not set the scroll position
-        // ourselves as well — two things moving the viewport at once end up fighting.
-        if (idx >= 0) virtualizer.scrollToIndex(idx, { align, behavior: "auto" });
-        // Now watch each frame until that row actually reaches the position it was heading
-        // for, and reveal the timeline once it has. requestAnimationFrame passes the frame's
-        // timestamp, so we can measure how long we have been waiting in real time and give up
-        let startedAt: number | undefined;
-        const tick = (now: number): void => {
-            startedAt ??= now;
-            const info = virtualizer.getOffsetForIndex(idx, align);
-            const offset = virtualizer.scrollOffset ?? 0;
-            const landed = info !== undefined && Math.abs(info[0] - offset) <= 1.5;
-            if (landed || now - startedAt >= REVEAL_TIMEOUT_MS) {
-                phaseRef.current = "live";
-                if (!revealedRef.current) {
-                    revealedRef.current = true;
-                    setRevealed(true);
-                }
-                vm.onAnchorReached();
-                return;
+        // Reveals the timeline and starts reporting what is on screen. Called when the scroll
+        // below is over, or by the timeout if that comes first.
+        const finishPlacing = (): void => {
+            if (unmountedRef.current || phaseRef.current !== "placing") return;
+            window.clearTimeout(revealTimerRef.current);
+            phaseRef.current = "live";
+            if (!revealedRef.current) {
+                revealedRef.current = true;
+                setRevealed(true);
             }
-            coldRafRef.current = requestAnimationFrame(tick);
+            vm.onAnchorReached();
         };
-        coldRafRef.current = requestAnimationFrame(tick);
+        // Let TanStack carry out this scroll: it keeps correcting the target as rows are
+        // measured and their real heights become known, and calls `onSettled` once the row has
+        // settled where it was heading (or something else ended the scroll). We must not set
+        // the scroll position ourselves as well — two things moving the viewport at once end
+        // up fighting.
+        if (idx >= 0) virtualizer.scrollToIndex(idx, { align, behavior: "auto", onSettled: finishPlacing });
+        revealTimerRef.current = window.setTimeout(finishPlacing, REVEAL_TIMEOUT_MS);
     }, [items.length, virtualizer, vm]);
 
     // ─── Later jumps: scroll to a message the view model has asked for ─────────
@@ -380,12 +377,31 @@ export function TimelineView({ vm, renderItem, ref }: TimelineViewProps): JSX.El
         if (lastPlacedAnchorKeyRef.current !== anchor.targetKey) {
             const target = offsetForKey(anchor.targetKey, anchor.align);
             if (target !== null) {
-                virtualizer.scrollToOffset(target);
                 lastPlacedAnchorKeyRef.current = anchor.targetKey;
                 lastPlacedAnchorAlignRef.current = anchor.align;
-                vm.onAnchorReached();
+                // The jump is over when TanStack says so, not as soon as we ask for it: until
+                // then its figures still describe where the jump started. A jump replaced by
+                // another ends as well, so check this anchor is still the one being placed.
+                virtualizer.scrollToOffset(target, {
+                    onSettled: () => {
+                        if (unmountedRef.current) return;
+                        if (snapshotRef.current.pendingAnchor?.targetKey === anchor.targetKey) vm.onAnchorReached();
+                    },
+                });
             }
         }
+    });
+
+    // reportVisibleState is skipped while the first load or a jump is being placed, and a room
+    // that fits on screen does not scroll afterwards to prompt it, so call it once placing ends.
+    const wasPlacingRef = useRef(true);
+    useLayoutEffect(() => {
+        const placing = phaseRef.current !== "live" || snapshot.pendingAnchor !== null;
+        if (!placing && wasPlacingRef.current) {
+            lastVisibleRangeRef.current = null;
+            reportVisibleState(virtualizer);
+        }
+        wasPlacingRef.current = placing;
     });
 
     // Handed to the overlay buttons, and through them to the view model, so it can scroll

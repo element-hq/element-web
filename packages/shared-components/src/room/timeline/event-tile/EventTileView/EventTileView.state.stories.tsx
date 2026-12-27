@@ -5,10 +5,10 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../../../.storybook/preview";
 import React from "react";
-import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import layoutMeta from "./EventTileView.stories";
+import { storyHelpers } from "./EventTileView.stories";
 
 const {
     bubbleGlobals,
@@ -35,9 +35,9 @@ const {
     StoryThreadListActionBar,
     StoryThreadListInfo,
     shapeDescriptionParameters,
-} = layoutMeta.storyHelpers;
+} = storyHelpers;
 
-const meta = {
+const meta = preview.meta({
     title: "Timeline/EventTileView/States",
     component: EventTileViewStory,
     tags: ["autodocs"],
@@ -78,10 +78,7 @@ const meta = {
         state: {},
         ...eventTileStoryDefaults,
     },
-} satisfies Meta<typeof EventTileViewStory>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const interactiveTags = ["skip-test", "!snapshot"];
 const visualTags = ["!dev", "!autodocs", "snapshot"];
@@ -104,13 +101,17 @@ const searchStateSlots = {
     timestamp: <StoryLinkedTimestamp />,
 };
 
-export const HighlightedThread: Story = {
+export const HighlightedThread = meta.story({
     tags: interactiveTags,
     ...shapeDescriptionParameters("Thread", "State variant: the event is highlighted for search or navigation focus."),
-    args: { shape: "Thread", state: { highlighted: true }, slots: threadStateSlots },
-};
+    args: {
+        shape: "Thread",
+        state: { highlighted: true },
+        slots: threadStateSlots,
+    },
+});
 
-export const HighlightedSearch: Story = {
+export const HighlightedSearch = meta.story({
     tags: interactiveTags,
     ...shapeDescriptionParameters("Search", "State variant: the matching search event is highlighted."),
     args: {
@@ -118,15 +119,19 @@ export const HighlightedSearch: Story = {
         state: { highlighted: true },
         slots: { ...searchStateSlots, body: <StoryHighlightedBody /> },
     },
-};
+});
 
-export const SelectedThread: Story = {
+export const SelectedThread = meta.story({
     tags: interactiveTags,
     ...shapeDescriptionParameters("Thread", "State variant: the event is selected."),
-    args: { shape: "Thread", state: { selected: true }, slots: threadStateSlots },
-};
+    args: {
+        shape: "Thread",
+        state: { selected: true },
+        slots: threadStateSlots,
+    },
+});
 
-export const SelectedRoom: Story = {
+export const SelectedRoom = meta.story({
     tags: interactiveTags,
     ...shapeDescriptionParameters("Room", "State variant: the event is selected in the room timeline."),
     args: {
@@ -135,9 +140,9 @@ export const SelectedRoom: Story = {
         state: { selected: true, hasReply: false },
         slots: { ...minimalRoomSlots, body: <StoryEditedMessageBody /> },
     },
-};
+});
 
-export const ActionBarFocused: Story = {
+export const ActionBarFocused = meta.story({
     tags: interactiveTags,
     ...shapeDescriptionParameters("Room", "State variant: keyboard focus keeps the action bar visible."),
     args: {
@@ -152,9 +157,9 @@ export const ActionBarFocused: Story = {
             actionBar: eventTileStoryDefaults.slots.actionBar,
         },
     },
-};
+});
 
-export const PreviewClamped: Story = {
+export const PreviewClamped = meta.story({
     tags: interactiveTags,
     ...shapeDescriptionParameters(
         "ThreadsList",
@@ -173,9 +178,9 @@ export const PreviewClamped: Story = {
             actionBar: <StoryThreadListActionBar />,
         },
     },
-};
+});
 
-export const Informational: Story = {
+export const Informational = meta.story({
     tags: interactiveTags,
     ...shapeDescriptionParameters("Room", "State variant: an informational event uses the textual-event body."),
     args: {
@@ -184,9 +189,9 @@ export const Informational: Story = {
         state: { hasReply: false },
         slots: { body: <StoryInformationalBody /> },
     },
-};
+});
 
-export const EncryptionFailure: Story = {
+export const EncryptionFailure = meta.story({
     tags: interactiveTags,
     ...shapeDescriptionParameters("Room", "State variant: the event shows a decryption failure body and padlock."),
     args: {
@@ -198,20 +203,24 @@ export const EncryptionFailure: Story = {
             padlock: <StoryDecryptionFailurePadlock />,
         },
     },
-};
+});
 
-export const ReplyChain: Story = {
+export const ReplyChain = meta.story({
     tags: interactiveTags,
     ...shapeDescriptionParameters("Room", "State variant: the event includes the reply-chain slot."),
     args: {
         shape: "Room",
         roomMessages: "alice",
         state: { hasReply: true },
-        slots: { ...minimalRoomSlots, padlock: <StoryPadlock />, replyChain: <StoryReplyChain /> },
+        slots: {
+            ...minimalRoomSlots,
+            padlock: <StoryPadlock />,
+            replyChain: <StoryReplyChain />,
+        },
     },
-};
+});
 
-export const BubbleContainer: Story = {
+export const BubbleContainer = meta.story({
     tags: interactiveTags,
     globals: bubbleGlobals,
     ...shapeDescriptionParameters("Room", "Layout variant: the Room event is rendered as a bubble container."),
@@ -220,11 +229,13 @@ export const BubbleContainer: Story = {
         roomMessages: "bob",
         showSenderAndAvatar: false,
         state: { bubbleContainer: true, hasReply: false },
-        slots: { body: <StoryInformationalBody>Security verification event.</StoryInformationalBody> },
+        slots: {
+            body: <StoryInformationalBody>Security verification event.</StoryInformationalBody>,
+        },
     },
-};
+});
 
-export const BubbleBoundaries: Story = {
+export const BubbleBoundaries = meta.story({
     tags: interactiveTags,
     globals: bubbleGlobals,
     ...shapeDescriptionParameters("Room", "Layout variant: the Room story shows bubble grouping boundaries."),
@@ -234,9 +245,9 @@ export const BubbleBoundaries: Story = {
         state: { hasReply: false },
         slots: { body: <StoryShortBody /> },
     },
-};
+});
 
-export const LeftAlignedBubble: Story = {
+export const LeftAlignedBubble = meta.story({
     tags: interactiveTags,
     globals: bubbleGlobals,
     ...shapeDescriptionParameters("Room", "Layout variant: the Room event is aligned to the left bubble edge."),
@@ -245,11 +256,13 @@ export const LeftAlignedBubble: Story = {
         roomMessages: "bob",
         showSenderAndAvatar: false,
         state: { leftAlignedBubble: true, hasReply: false },
-        slots: { body: <StoryInformationalBody>Alex started a voice call.</StoryInformationalBody> },
+        slots: {
+            body: <StoryInformationalBody>Alex started a voice call.</StoryInformationalBody>,
+        },
     },
-};
+});
 
-export const LeftAlignedBubbleCallTile: Story = {
+export const LeftAlignedBubbleCallTile = meta.story({
     tags: interactiveTags,
     globals: bubbleGlobals,
     ...shapeDescriptionParameters(
@@ -267,9 +280,9 @@ export const LeftAlignedBubbleCallTile: Story = {
         hideTimestamp: true,
         slots: { body: <StoryOngoingCallBody /> },
     },
-};
+});
 
-export const AlignedBetweenBubbles: Story = {
+export const AlignedBetweenBubbles = meta.story({
     tags: interactiveTags,
     globals: bubbleGlobals,
     ...shapeDescriptionParameters("Room", "Layout variant: the Room event is aligned between message bubbles."),
@@ -279,9 +292,9 @@ export const AlignedBetweenBubbles: Story = {
         state: { hasReply: false },
         slots: { body: <StoryShortBody /> },
     },
-};
+});
 
-export const NoSender: Story = {
+export const NoSender = meta.story({
     tags: interactiveTags,
     ...shapeDescriptionParameters("Room", "State variant: the sender and avatar presentation is suppressed."),
     args: {
@@ -290,9 +303,9 @@ export const NoSender: Story = {
         state: { noSender: true, hasReply: false },
         slots: minimalRoomSlots,
     },
-};
+});
 
-export const Editing: Story = {
+export const Editing = meta.story({
     tags: interactiveTags,
     ...shapeDescriptionParameters("Room", "State variant: the event body is replaced by the message composer."),
     args: {
@@ -301,9 +314,9 @@ export const Editing: Story = {
         state: { editing: true, hasReply: false },
         slots: { ...minimalRoomSlots, body: <StoryMessageComposer /> },
     },
-};
+});
 
-export const Emote: Story = {
+export const Emote = meta.story({
     tags: interactiveTags,
     ...shapeDescriptionParameters("Room", "State variant: the body is presented as an emote without a bubble."),
     args: {
@@ -313,9 +326,9 @@ export const Emote: Story = {
         state: { emote: true, noBubble: true, hasReply: false },
         slots: { ...minimalRoomSlots, body: <StoryEmoteBody /> },
     },
-};
+});
 
-export const Media: Story = {
+export const Media = meta.story({
     tags: interactiveTags,
     ...shapeDescriptionParameters("Room", "State variant: the body renders an image event."),
     args: {
@@ -325,9 +338,9 @@ export const Media: Story = {
         state: { hasReply: false },
         slots: { ...minimalRoomSlots, body: <StoryMediaBody /> },
     },
-};
+});
 
-export const Sticker: Story = {
+export const Sticker = meta.story({
     tags: interactiveTags,
     ...shapeDescriptionParameters("Room", "State variant: the body renders a sticker event."),
     args: {
@@ -337,242 +350,242 @@ export const Sticker: Story = {
         state: { hasReply: false },
         slots: { ...minimalRoomSlots, body: <StoryStickerBody /> },
     },
-};
+});
 
-export const HighlightedThreadGroup: Story = {
+export const HighlightedThreadGroup = meta.story({
     name: "Highlighted thread - Group - Default",
     tags: visualTags,
     globals: groupGlobals,
-    parameters: HighlightedThread.parameters,
-    args: HighlightedThread.args,
-};
+    parameters: HighlightedThread.input.parameters,
+    args: HighlightedThread.input.args,
+});
 
-export const SelectedThreadGroup: Story = {
+export const SelectedThreadGroup = meta.story({
     name: "Selected thread - Group - Default",
     tags: visualTags,
     globals: groupGlobals,
-    parameters: SelectedThread.parameters,
-    args: SelectedThread.args,
-};
+    parameters: SelectedThread.input.parameters,
+    args: SelectedThread.input.args,
+});
 
-export const HighlightedSearchGroup: Story = {
+export const HighlightedSearchGroup = meta.story({
     name: "Highlighted search - Group - Default",
     tags: visualTags,
     globals: groupGlobals,
-    parameters: HighlightedSearch.parameters,
-    args: HighlightedSearch.args,
-};
+    parameters: HighlightedSearch.input.parameters,
+    args: HighlightedSearch.input.args,
+});
 
-export const SelectedRoomGroup: Story = {
+export const SelectedRoomGroup = meta.story({
     name: "Selected room - Group - Default",
     tags: visualTags,
     globals: groupGlobals,
-    parameters: SelectedRoom.parameters,
-    args: SelectedRoom.args,
-};
+    parameters: SelectedRoom.input.parameters,
+    args: SelectedRoom.input.args,
+});
 
-export const ActionBarFocusedGroup: Story = {
+export const ActionBarFocusedGroup = meta.story({
     name: "Action bar focused - Group - Default",
     tags: visualTags,
     globals: groupGlobals,
-    parameters: ActionBarFocused.parameters,
-    args: ActionBarFocused.args,
-};
+    parameters: ActionBarFocused.input.parameters,
+    args: ActionBarFocused.input.args,
+});
 
-export const PreviewClampedGroup: Story = {
+export const PreviewClampedGroup = meta.story({
     name: "Preview clamped - Group",
     tags: visualTags,
     globals: groupGlobals,
-    parameters: PreviewClamped.parameters,
-    args: PreviewClamped.args,
-};
+    parameters: PreviewClamped.input.parameters,
+    args: PreviewClamped.input.args,
+});
 
-export const InformationalBubble: Story = {
+export const InformationalBubble = meta.story({
     name: "Informational - Bubble - Default",
     tags: visualTags,
     globals: bubbleGlobals,
-    parameters: Informational.parameters,
-    args: Informational.args,
-};
+    parameters: Informational.input.parameters,
+    args: Informational.input.args,
+});
 
-export const InformationalGroup: Story = {
+export const InformationalGroup = meta.story({
     name: "Informational - Group - Default",
     tags: visualTags,
     globals: groupGlobals,
-    parameters: Informational.parameters,
-    args: Informational.args,
-};
+    parameters: Informational.input.parameters,
+    args: Informational.input.args,
+});
 
-export const InformationalIrc: Story = {
+export const InformationalIrc = meta.story({
     name: "Informational - IRC - Default",
     tags: visualTags,
     globals: ircGlobals,
-    parameters: Informational.parameters,
-    args: Informational.args,
-};
+    parameters: Informational.input.parameters,
+    args: Informational.input.args,
+});
 
-export const EncryptionFailureBubble: Story = {
+export const EncryptionFailureBubble = meta.story({
     name: "Encryption failure - Bubble - Default",
     tags: visualTags,
     globals: bubbleGlobals,
-    parameters: EncryptionFailure.parameters,
-    args: EncryptionFailure.args,
-};
+    parameters: EncryptionFailure.input.parameters,
+    args: EncryptionFailure.input.args,
+});
 
-export const EncryptionFailureGroup: Story = {
+export const EncryptionFailureGroup = meta.story({
     name: "Encryption failure - Group - Default",
     tags: visualTags,
     globals: groupGlobals,
-    parameters: EncryptionFailure.parameters,
-    args: EncryptionFailure.args,
-};
+    parameters: EncryptionFailure.input.parameters,
+    args: EncryptionFailure.input.args,
+});
 
-export const ReplyChainBubble: Story = {
+export const ReplyChainBubble = meta.story({
     name: "Reply chain - Bubble - Default",
     tags: visualTags,
     globals: bubbleGlobals,
-    parameters: ReplyChain.parameters,
-    args: ReplyChain.args,
-};
+    parameters: ReplyChain.input.parameters,
+    args: ReplyChain.input.args,
+});
 
-export const ReplyChainGroup: Story = {
+export const ReplyChainGroup = meta.story({
     name: "Reply chain - Group - Default",
     tags: visualTags,
     globals: groupGlobals,
-    parameters: ReplyChain.parameters,
-    args: ReplyChain.args,
-};
+    parameters: ReplyChain.input.parameters,
+    args: ReplyChain.input.args,
+});
 
-export const BubbleContainerBubble: Story = {
+export const BubbleContainerBubble = meta.story({
     name: "Bubble container - Bubble - Default",
     tags: visualTags,
     globals: bubbleGlobals,
-    parameters: BubbleContainer.parameters,
-    args: BubbleContainer.args,
-};
+    parameters: BubbleContainer.input.parameters,
+    args: BubbleContainer.input.args,
+});
 
-export const BubbleBoundariesBubble: Story = {
+export const BubbleBoundariesBubble = meta.story({
     name: "Bubble boundaries - Bubble - Default",
     tags: visualTags,
     globals: bubbleGlobals,
-    parameters: BubbleBoundaries.parameters,
-    args: BubbleBoundaries.args,
-};
+    parameters: BubbleBoundaries.input.parameters,
+    args: BubbleBoundaries.input.args,
+});
 
-export const BubbleContainerGroup: Story = {
+export const BubbleContainerGroup = meta.story({
     name: "Bubble container - Group - Default",
     tags: visualTags,
     globals: groupGlobals,
-    parameters: BubbleContainer.parameters,
-    args: BubbleContainer.args,
-};
+    parameters: BubbleContainer.input.parameters,
+    args: BubbleContainer.input.args,
+});
 
-export const BubbleContainerIrc: Story = {
+export const BubbleContainerIrc = meta.story({
     name: "Bubble container - IRC - Default",
     tags: visualTags,
     globals: ircGlobals,
-    parameters: BubbleContainer.parameters,
-    args: BubbleContainer.args,
-};
+    parameters: BubbleContainer.input.parameters,
+    args: BubbleContainer.input.args,
+});
 
-export const LeftAlignedBubbleVisual: Story = {
+export const LeftAlignedBubbleVisual = meta.story({
     name: "Left-aligned bubble - Bubble - Default",
     tags: visualTags,
     globals: bubbleGlobals,
-    parameters: LeftAlignedBubble.parameters,
-    args: LeftAlignedBubble.args,
-};
+    parameters: LeftAlignedBubble.input.parameters,
+    args: LeftAlignedBubble.input.args,
+});
 
-export const LeftAlignedBubbleCallTileVisual: Story = {
+export const LeftAlignedBubbleCallTileVisual = meta.story({
     name: "Left-aligned bubble call tile - Bubble - Default",
     tags: visualTags,
     globals: bubbleGlobals,
-    parameters: LeftAlignedBubbleCallTile.parameters,
-    args: LeftAlignedBubbleCallTile.args,
-};
+    parameters: LeftAlignedBubbleCallTile.input.parameters,
+    args: LeftAlignedBubbleCallTile.input.args,
+});
 
-export const AlignedBetweenBubblesVisual: Story = {
+export const AlignedBetweenBubblesVisual = meta.story({
     name: "Aligned between bubbles - Bubble - Default",
     tags: visualTags,
     globals: bubbleGlobals,
-    parameters: AlignedBetweenBubbles.parameters,
-    args: AlignedBetweenBubbles.args,
-};
+    parameters: AlignedBetweenBubbles.input.parameters,
+    args: AlignedBetweenBubbles.input.args,
+});
 
-export const NoSenderVisual: Story = {
+export const NoSenderVisual = meta.story({
     name: "No sender - Bubble - Default",
     tags: visualTags,
     globals: bubbleGlobals,
-    parameters: NoSender.parameters,
-    args: NoSender.args,
-};
+    parameters: NoSender.input.parameters,
+    args: NoSender.input.args,
+});
 
-export const EditingBubble: Story = {
+export const EditingBubble = meta.story({
     name: "Editing - Bubble - Default",
     tags: visualTags,
     globals: bubbleGlobals,
-    parameters: Editing.parameters,
-    args: Editing.args,
-};
+    parameters: Editing.input.parameters,
+    args: Editing.input.args,
+});
 
-export const EditingGroup: Story = {
+export const EditingGroup = meta.story({
     name: "Editing - Group - Default",
     tags: visualTags,
     globals: groupGlobals,
-    parameters: Editing.parameters,
-    args: Editing.args,
-};
+    parameters: Editing.input.parameters,
+    args: Editing.input.args,
+});
 
-export const EditingIrc: Story = {
+export const EditingIrc = meta.story({
     name: "Editing - IRC - Default",
     tags: visualTags,
     globals: ircGlobals,
-    parameters: Editing.parameters,
-    args: Editing.args,
-};
+    parameters: Editing.input.parameters,
+    args: Editing.input.args,
+});
 
-export const EmoteBubble: Story = {
+export const EmoteBubble = meta.story({
     name: "Emote - Bubble - Default",
     tags: visualTags,
     globals: bubbleGlobals,
-    parameters: Emote.parameters,
-    args: Emote.args,
-};
+    parameters: Emote.input.parameters,
+    args: Emote.input.args,
+});
 
-export const EmoteIrc: Story = {
+export const EmoteIrc = meta.story({
     name: "Emote - IRC - Default",
     tags: visualTags,
     globals: ircGlobals,
-    parameters: Emote.parameters,
-    args: Emote.args,
-};
+    parameters: Emote.input.parameters,
+    args: Emote.input.args,
+});
 
-export const MediaBubble: Story = {
+export const MediaBubble = meta.story({
     name: "Media - Bubble - Default",
     tags: visualTags,
     globals: bubbleGlobals,
-    parameters: Media.parameters,
-    args: Media.args,
-};
+    parameters: Media.input.parameters,
+    args: Media.input.args,
+});
 
-export const MediaGroup: Story = {
+export const MediaGroup = meta.story({
     name: "Media - Group - Default",
     tags: visualTags,
     globals: groupGlobals,
-    args: Media.args,
-};
+    args: Media.input.args,
+});
 
-export const MediaIrc: Story = {
+export const MediaIrc = meta.story({
     name: "Media - IRC - Default",
     tags: visualTags,
     globals: ircGlobals,
-    args: Media.args,
-};
+    args: Media.input.args,
+});
 
-export const StickerBubble: Story = {
+export const StickerBubble = meta.story({
     name: "Sticker - Bubble - Default",
     tags: visualTags,
     globals: bubbleGlobals,
-    parameters: Sticker.parameters,
-    args: Sticker.args,
-};
+    parameters: Sticker.input.parameters,
+    args: Sticker.input.args,
+});

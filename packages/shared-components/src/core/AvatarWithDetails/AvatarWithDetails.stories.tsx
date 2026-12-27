@@ -5,22 +5,28 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../.storybook/preview";
 import React from "react";
-import { type Meta, type StoryObj } from "@storybook/react-vite";
 
 import { AvatarWithDetails } from "./AvatarWithDetails";
 
-const meta = {
+const meta = preview.meta({
     title: "Core/AvatarWithDetails",
     component: AvatarWithDetails,
     tags: ["autodocs"],
     args: {
-        avatar: <div style={{ width: 40, height: 40, backgroundColor: "#888", borderRadius: "50%" }} />,
+        avatar: (
+            <div
+                style={{
+                    width: 40,
+                    height: 40,
+                    backgroundColor: "#888",
+                    borderRadius: "50%",
+                }}
+            />
+        ),
         details: "Details about the avatar go here",
         title: "Room Name",
     },
-} satisfies Meta<typeof AvatarWithDetails>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
-export const Default: Story = {};
+});
+export const Default = meta.story();
