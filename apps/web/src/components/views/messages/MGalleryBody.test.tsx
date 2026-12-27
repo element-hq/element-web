@@ -278,6 +278,42 @@ describe("MGalleryBody", () => {
         expect(screen.getByText("Can't load this message")).toBeInTheDocument();
     });
 
+    it("updates when the gallery is edited", async () => {
+        const gallery = mkGallery({ itemtypes: [image("a.png"), image("b.png")] });
+        const { rerender } = renderEvent(gallery);
+        expect(screen.getAllByTestId("image-body")).toHaveLength(2);
+
+        // An edit that turns the gallery into a list of files, as m.replace does: same event, new content
+        const edit = new MatrixEvent({
+            type: "m.room.message",
+            event_id: "$edit",
+            room_id: room.roomId,
+            sender: "@alice:server",
+            content: {
+                "msgtype": "dm.filament.gallery",
+                "body": "* Edited",
+                "m.new_content": {
+                    msgtype: "dm.filament.gallery",
+                    body: "Edited",
+                    itemtypes: [image("a.png"), { itemtype: "m.file", body: "c.pdf", url: "mxc://server/c" }],
+                },
+                "m.relates_to": { rel_type: "m.replace", event_id: "$gallery" },
+            },
+        });
+        gallery.makeReplaced(edit);
+        rerender(
+            <MatrixClientContext.Provider value={client}>
+                <MessageEvent mxEvent={gallery} replacingEventId="$edit" />
+            </MatrixClientContext.Provider>,
+        );
+
+        await screen.findByTestId("file-body");
+        expect(screen.getAllByTestId("image-body")).toHaveLength(1);
+        expect(screen.getByTestId("textual-body")).toHaveTextContent("Edited");
+        // The layout follows the new items: a list rather than a grid
+        expect(document.querySelector(".mx_MGalleryBody_tile")).toBeNull();
+    });
+
     it("updates when the gallery is replaced", () => {
         const { rerender } = renderEvent(mkGallery({ itemtypes: [image("a.png")] }));
         expect(screen.getAllByTestId("image-body")).toHaveLength(1);

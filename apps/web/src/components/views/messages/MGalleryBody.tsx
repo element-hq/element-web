@@ -47,9 +47,11 @@ function GalleryBody(props: Readonly<IBodyProps>): JSX.Element {
     // An export is a static page, so it shows every item rather than a button to show them
     const vm = useCreateAutoDisposedViewModel(() => new GalleryBodyViewModel({ mxEvent, expanded: props.forExport }));
 
+    // An edit replaces the content of the same event, so follow the content as well as the event
+    const content = mxEvent.getContent();
     useEffect(() => {
         vm.setEvent(mxEvent);
-    }, [mxEvent, vm]);
+    }, [mxEvent, content, props.replacingEventId, vm]);
 
     const items = getGalleryItemEvents(mxEvent);
     const maxImageHeight = items.length > 1 ? GALLERY_IMAGE_HEIGHT : props.maxImageHeight;
