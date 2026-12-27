@@ -9,14 +9,20 @@ import preview from "../../../../../../.storybook/preview";
 import React, { type JSX } from "react";
 import { useMockedViewModel } from "../../../../../core/viewmodel";
 import { withViewDocs } from "../../../../../../.storybook/withViewDocs";
-import { GalleryBodyView, GalleryBodyViewLayout, type GalleryBodyViewSnapshot } from "./GalleryBodyView";
+import { fn } from "storybook/test";
+import {
+    GalleryBodyView,
+    GalleryBodyViewLayout,
+    type GalleryBodyViewActions,
+    type GalleryBodyViewSnapshot,
+} from "./GalleryBodyView";
 import elementImage from "../../../../../../static/element.png";
 import tallImage from "../../../../../../static/tallImage.png";
 import wideImage from "../../../../../../static/wideImage.png";
 
 const images = [wideImage, tallImage, elementImage];
 
-type GalleryBodyViewProps = GalleryBodyViewSnapshot & { caption?: string };
+type GalleryBodyViewProps = GalleryBodyViewSnapshot & Partial<GalleryBodyViewActions> & { caption?: string };
 
 /** Stands in for the image bodies the app renders in each tile, filling the tile like they do. */
 function renderImage(index: number): JSX.Element {
@@ -34,8 +40,8 @@ function renderFile(index: number): JSX.Element {
     return <div style={{ padding: "8px", border: "1px solid currentcolor" }}>{`file-${index + 1}.pdf`}</div>;
 }
 
-const GalleryBodyViewWrapperImpl = ({ caption, ...snapshot }: GalleryBodyViewProps): JSX.Element => {
-    const vm = useMockedViewModel(snapshot, {});
+const GalleryBodyViewWrapperImpl = ({ caption, expand, ...snapshot }: GalleryBodyViewProps): JSX.Element => {
+    const vm = useMockedViewModel(snapshot, { expand: expand ?? fn() });
     const renderItem = snapshot.layout === GalleryBodyViewLayout.GRID ? renderImage : renderFile;
 
     return (
@@ -57,10 +63,12 @@ const meta = preview.meta({
             control: { type: "select" },
         },
         itemCount: { control: { type: "number", min: 0 } },
+        expanded: { control: "boolean" },
     },
     args: {
         layout: GalleryBodyViewLayout.GRID,
         itemCount: 3,
+        expanded: false,
         caption: "Photos from the weekend",
     },
 });
@@ -77,4 +85,8 @@ export const FiveItems = meta.story({ args: { itemCount: 5, caption: undefined }
 
 export const MoreItemsThanTiles = meta.story({ args: { itemCount: 8 } });
 
+export const Expanded = meta.story({ args: { itemCount: 10, expanded: true } });
+
 export const List = meta.story({ args: { layout: GalleryBodyViewLayout.LIST, itemCount: 3 } });
+
+export const ListWithMoreItems = meta.story({ args: { layout: GalleryBodyViewLayout.LIST, itemCount: 8 } });

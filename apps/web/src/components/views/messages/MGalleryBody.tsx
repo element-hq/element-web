@@ -44,7 +44,8 @@ export function MGalleryBody(props: Readonly<IBodyProps>): JSX.Element {
 
 function GalleryBody(props: Readonly<IBodyProps>): JSX.Element {
     const { mxEvent } = props;
-    const vm = useCreateAutoDisposedViewModel(() => new GalleryBodyViewModel({ mxEvent }));
+    // An export is a static page, so it shows every item rather than a button to show them
+    const vm = useCreateAutoDisposedViewModel(() => new GalleryBodyViewModel({ mxEvent, expanded: props.forExport }));
 
     useEffect(() => {
         vm.setEvent(mxEvent);

@@ -6,6 +6,7 @@ Please see LICENSE in the repository root for full details.
 */
 
 import { render, screen } from "@test-utils";
+import userEvent from "@testing-library/user-event";
 import React from "react";
 import { describe, expect, it, vi } from "vitest";
 
@@ -13,13 +14,17 @@ import { MockViewModel } from "../../../../../core/viewmodel";
 import {
     GalleryBodyView,
     GalleryBodyViewLayout,
-    type GalleryBodyViewModel,
+    type GalleryBodyViewActions,
     type GalleryBodyViewSnapshot,
 } from "./GalleryBodyView";
-import { Default, List, MoreItemsThanTiles } from "./GalleryBodyView.stories";
+import { Default, Expanded, List, ListWithMoreItems, MoreItemsThanTiles } from "./GalleryBodyView.stories";
 
-function mkViewModel(snapshot: GalleryBodyViewSnapshot): GalleryBodyViewModel {
-    return new MockViewModel<GalleryBodyViewSnapshot>(snapshot) as GalleryBodyViewModel;
+class TestViewModel extends MockViewModel<GalleryBodyViewSnapshot> implements GalleryBodyViewActions {
+    public expand = vi.fn();
+}
+
+function mkViewModel(snapshot: Partial<GalleryBodyViewSnapshot> & { itemCount: number }): TestViewModel {
+    return new TestViewModel({ layout: GalleryBodyViewLayout.GRID, expanded: false, ...snapshot });
 }
 
 describe("GalleryBodyView", () => {
@@ -38,12 +43,23 @@ describe("GalleryBodyView", () => {
         expect(screen.getAllByRole("listitem")).toHaveLength(3);
     });
 
+    it("renders an expanded grid and a list with more items", () => {
+        const { container, unmount } = render(<Expanded.Component />);
+        expect(container).toMatchSnapshot();
+        expect(screen.getAllByRole("listitem")).toHaveLength(10);
+        unmount();
+
+        render(<ListWithMoreItems.Component />);
+        expect(screen.getAllByRole("listitem")).toHaveLength(5);
+        expect(screen.getByRole("button", { name: "Show 3 more" })).toBeInTheDocument();
+    });
+
     it("counts the items that do not fit in the grid on its last tile", () => {
         render(<MoreItemsThanTiles.Component />);
 
         const tiles = screen.getAllByRole("listitem");
         expect(tiles).toHaveLength(5);
-        expect(tiles[4]).toHaveTextContent("+3");
+        expect(screen.getByRole("button", { name: "Show 3 more" })).toHaveTextContent("+3");
         expect(screen.getByRole("img", { name: "Item 5" })).toBeInTheDocument();
         expect(screen.queryByRole("img", { name: "Item 6" })).not.toBeInTheDocument();
     });
@@ -55,12 +71,7 @@ describe("GalleryBodyView", () => {
         [4, ["half", "half", "half", "half"]],
         [5, ["half", "half", "third short", "third short", "third short"]],
     ])("lays out %i items", (itemCount, expected) => {
-        render(
-            <GalleryBodyView
-                vm={mkViewModel({ layout: GalleryBodyViewLayout.GRID, itemCount })}
-                renderItem={(index) => <span>{index}</span>}
-            />,
-        );
+        render(<GalleryBodyView vm={mkViewModel({ itemCount })} renderItem={(index) => <span>{index}</span>} />);
 
         const tiles = screen.getAllByRole("listitem");
         expect(tiles).toHaveLength(itemCount);
@@ -73,25 +84,58 @@ describe("GalleryBodyView", () => {
         });
     });
 
-    it("renders every item of a list", () => {
+    it("shows the first five items of a list, and a button that shows the others", async () => {
+        const vm = mkViewModel({ layout: GalleryBodyViewLayout.LIST, itemCount: 7 });
         const renderItem = vi.fn((index: number) => <span>{`file ${index}`}</span>);
-        render(
-            <GalleryBodyView
-                vm={mkViewModel({ layout: GalleryBodyViewLayout.LIST, itemCount: 7 })}
-                renderItem={renderItem}
-            />,
+        render(<GalleryBodyView vm={vm} renderItem={renderItem} />);
+
+        expect(screen.getAllByRole("listitem")).toHaveLength(5);
+        // Items that are not shown are not rendered, so their media is not fetched
+        expect(renderItem).toHaveBeenCalledTimes(5);
+        await userEvent.click(screen.getByRole("button", { name: "Show 2 more" }));
+        expect(vm.expand).toHaveBeenCalled();
+    });
+
+    it("shows a button on the last tile of the grid that shows the other items", async () => {
+        const vm = mkViewModel({ itemCount: 9 });
+        const renderItem = vi.fn((index: number) => <span>{`image ${index}`}</span>);
+        render(<GalleryBodyView vm={vm} renderItem={renderItem} />);
+
+        expect(renderItem).toHaveBeenCalledTimes(5);
+        await userEvent.click(screen.getByRole("button", { name: "Show 4 more" }));
+        expect(vm.expand).toHaveBeenCalled();
+    });
+
+    it.each([
+        [6, "short"],
+        [7, "half short"],
+        [8, "third short"],
+    ])("shows all %i items once expanded, the last one as %s", (itemCount, lastKind) => {
+        const vm = mkViewModel({ itemCount, expanded: true });
+        render(<GalleryBodyView vm={vm} renderItem={(index) => <span>{index}</span>} />);
+
+        const tiles = screen.getAllByRole("listitem");
+        expect(tiles).toHaveLength(itemCount);
+        const kinds = ["half", "third", "short"].filter((kind) =>
+            [...tiles[itemCount - 1].classList].some((name) => name.toLowerCase().includes(`tile${kind}`)),
         );
+        expect(kinds.join(" ")).toBe(lastKind);
+        expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    });
+
+    it("shows every item of an expanded list", () => {
+        const vm = mkViewModel({ layout: GalleryBodyViewLayout.LIST, itemCount: 7, expanded: true });
+        render(<GalleryBodyView vm={vm} renderItem={(index) => <span>{index}</span>} />);
 
         expect(screen.getAllByRole("listitem")).toHaveLength(7);
-        expect(renderItem).toHaveBeenCalledTimes(7);
-        expect(screen.queryByText(/^\+/)).not.toBeInTheDocument();
+        expect(screen.queryByRole("button")).not.toBeInTheDocument();
     });
 
     it("applies the class names, ID and ref", () => {
         const ref = React.createRef<HTMLDivElement>();
         const { container } = render(
             <GalleryBodyView
-                vm={mkViewModel({ layout: GalleryBodyViewLayout.GRID, itemCount: 2 })}
+                vm={mkViewModel({ itemCount: 2 })}
                 renderItem={(index) => <span>{index}</span>}
                 className="custom-root"
                 tileClassName="custom-tile"

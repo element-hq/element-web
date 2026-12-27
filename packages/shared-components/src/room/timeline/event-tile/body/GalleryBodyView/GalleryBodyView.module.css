@@ -59,11 +59,31 @@ Please see LICENSE in the repository root for full details.
     display: flex;
     align-items: center;
     justify-content: center;
+    padding: var(--cpd-space-0x);
+    border: none;
     background-color: rgb(0 0 0 / 0.6);
     color: #fff;
     font: var(--cpd-font-heading-sm-medium);
-    /* Let clicks reach the item underneath, so it still opens */
-    pointer-events: none;
+    cursor: pointer;
+}
+
+.hiddenCount:focus-visible {
+    outline: 2px solid var(--cpd-color-border-focused);
+    outline-offset: -2px;
+}
+
+.showMore {
+    align-self: flex-start;
+    padding: var(--cpd-space-0x);
+    border: none;
+    background: none;
+    color: var(--cpd-color-text-action-accent);
+    font: var(--cpd-font-body-md-semibold);
+    cursor: pointer;
+}
+
+.showMore:hover {
+    text-decoration: underline;
 }
 
 .list {

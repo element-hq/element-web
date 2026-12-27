@@ -9,6 +9,7 @@ import classNames from "classnames";
 import React, { type JSX, type ReactNode, type Ref } from "react";
 
 import { type ViewModel, useViewModel } from "../../../../../core/viewmodel";
+import { useI18n } from "../../../../../core/i18n/i18nContext";
 import styles from "./GalleryBodyView.module.css";
 
 /**
@@ -21,8 +22,8 @@ export const enum GalleryBodyViewLayout {
     LIST = "LIST",
 }
 
-/** The most tiles the grid shows. Any further items are counted on the last tile. */
-const MAX_GALLERY_TILES = 5;
+/** The most items shown until the gallery is expanded. */
+const COLLAPSED_ITEM_COUNT = 5;
 
 export interface GalleryBodyViewSnapshot {
     /**
@@ -33,9 +34,20 @@ export interface GalleryBodyViewSnapshot {
      * Number of items in the gallery.
      */
     itemCount: number;
+    /**
+     * Whether every item is shown. Otherwise only the first five are, with a button to show the others.
+     */
+    expanded: boolean;
 }
 
-export type GalleryBodyViewModel = ViewModel<GalleryBodyViewSnapshot>;
+export interface GalleryBodyViewActions {
+    /**
+     * Show every item of the gallery.
+     */
+    expand: () => void;
+}
+
+export type GalleryBodyViewModel = ViewModel<GalleryBodyViewSnapshot, GalleryBodyViewActions>;
 
 interface GalleryBodyViewProps {
     /**
@@ -43,7 +55,7 @@ interface GalleryBodyViewProps {
      */
     vm: GalleryBodyViewModel;
     /**
-     * Renders the item at the given position in the gallery.
+     * Renders the item at the given position in the gallery. Only called for the items that are shown.
      */
     renderItem: (index: number) => ReactNode;
     /**
@@ -75,38 +87,45 @@ interface GridTile {
     short: boolean;
 }
 
-/**
- * The tiles of the grid for a number of items, in order. This follows the gallery layout of the mobile apps:
- * one or two items each take a full-width row, three items put one on top of two, four items make two rows of
- * two, and five or more put two on top of three smaller ones.
- */
-function getGridTiles(itemCount: number): GridTile[] {
-    const full: GridTile = { columns: 6, short: false };
-    const half: GridTile = { columns: 3, short: false };
-    const third: GridTile = { columns: 2, short: true };
+const FULL: GridTile = { columns: 6, short: false };
+const HALF: GridTile = { columns: 3, short: false };
+const THIRD: GridTile = { columns: 2, short: true };
 
-    switch (itemCount) {
+/**
+ * The tiles of the grid for a number of tiles, in order. This follows the gallery layout of the mobile apps:
+ * one or two items each take a full-width row, three items put one on top of two, four items make two rows of
+ * two, and five put two on top of three smaller ones. Any further tiles, once the gallery is expanded, follow in
+ * rows of three, with a last row of one or two spread over its width.
+ */
+function getGridTiles(tileCount: number): GridTile[] {
+    switch (tileCount) {
         case 0:
             return [];
         case 1:
-            return [full];
+            return [FULL];
         case 2:
-            return [full, full];
+            return [FULL, FULL];
         case 3:
-            return [full, half, half];
+            return [FULL, HALF, HALF];
         case 4:
-            return [half, half, half, half];
-        default:
-            return [half, half, third, third, third];
+            return [HALF, HALF, HALF, HALF];
     }
+
+    const tiles = [HALF, HALF, THIRD, THIRD, THIRD];
+    for (let remaining = tileCount - tiles.length; remaining > 0; remaining -= 3) {
+        if (remaining >= 3) tiles.push(THIRD, THIRD, THIRD);
+        else if (remaining === 2) tiles.push({ ...HALF, short: true }, { ...HALF, short: true });
+        else tiles.push({ ...FULL, short: true });
+    }
+    return tiles;
 }
 
 /**
  * Renders the body of a gallery message: its items, followed by its caption.
  *
- * Images and videos are shown as a grid of cropped tiles of at most {@link MAX_GALLERY_TILES}, whose last
- * tile counts the items that do not fit. Any other gallery lists its items, one per row. The items
- * themselves come from `renderItem`.
+ * Images and videos are shown as a grid of cropped tiles, any other gallery as a list with one item per row.
+ * At first only five items are shown: the last tile of the grid, or a button under the list, shows how many
+ * more there are and shows them all when pressed. The items themselves come from `renderItem`.
  */
 export function GalleryBodyView({
     vm,
@@ -117,12 +136,16 @@ export function GalleryBodyView({
     id,
     ref,
 }: Readonly<GalleryBodyViewProps>): JSX.Element {
-    const { layout, itemCount } = useViewModel(vm);
+    const { translate: _t } = useI18n();
+    const { layout, itemCount, expanded } = useViewModel(vm);
+
+    const shownCount = expanded ? itemCount : Math.min(itemCount, COLLAPSED_ITEM_COUNT);
+    const hiddenCount = itemCount - shownCount;
+    const showMoreLabel = _t("timeline|gallery|show_more", { count: hiddenCount });
 
     let items: JSX.Element;
     if (layout === GalleryBodyViewLayout.GRID) {
-        const hiddenCount = Math.max(0, itemCount - MAX_GALLERY_TILES);
-        const tiles = getGridTiles(itemCount);
+        const tiles = getGridTiles(shownCount);
         items = (
             <ul className={styles.grid}>
                 {tiles.map((tile, index) => (
@@ -138,7 +161,14 @@ export function GalleryBodyView({
                     >
                         {renderItem(index)}
                         {hiddenCount > 0 && index === tiles.length - 1 && (
-                            <span className={styles.hiddenCount}>+{hiddenCount}</span>
+                            <button
+                                type="button"
+                                className={styles.hiddenCount}
+                                aria-label={showMoreLabel}
+                                onClick={vm.expand}
+                            >
+                                +{hiddenCount}
+                            </button>
                         )}
                     </li>
                 ))}
@@ -146,13 +176,20 @@ export function GalleryBodyView({
         );
     } else {
         items = (
-            <ul className={styles.list}>
-                {Array.from({ length: itemCount }, (_, index) => (
-                    <li key={index} className={styles.row}>
-                        {renderItem(index)}
-                    </li>
-                ))}
-            </ul>
+            <>
+                <ul className={styles.list}>
+                    {Array.from({ length: shownCount }, (_, index) => (
+                        <li key={index} className={styles.row}>
+                            {renderItem(index)}
+                        </li>
+                    ))}
+                </ul>
+                {hiddenCount > 0 && (
+                    <button type="button" className={styles.showMore} onClick={vm.expand}>
+                        {showMoreLabel}
+                    </button>
+                )}
+            </>
         );
     }
 

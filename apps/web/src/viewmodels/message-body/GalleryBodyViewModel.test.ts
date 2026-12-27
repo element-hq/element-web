@@ -30,7 +30,7 @@ describe("GalleryBodyViewModel", () => {
             new GalleryBodyViewModel({ mxEvent: mkGallery([item("m.image"), item("m.video"), item("m.image")]) }),
         );
 
-        expect(vm.getSnapshot()).toEqual({ layout: GalleryBodyViewLayout.GRID, itemCount: 3 });
+        expect(vm.getSnapshot()).toEqual({ layout: GalleryBodyViewLayout.GRID, itemCount: 3, expanded: false });
     });
 
     it.each(["m.audio", "m.file", "org.example.unknown"])("shows a gallery with a %s item as a list", (itemtype) => {
@@ -38,7 +38,7 @@ describe("GalleryBodyViewModel", () => {
             new GalleryBodyViewModel({ mxEvent: mkGallery([item("m.image"), item(itemtype)]) }),
         );
 
-        expect(vm.getSnapshot()).toEqual({ layout: GalleryBodyViewLayout.LIST, itemCount: 2 });
+        expect(vm.getSnapshot()).toEqual({ layout: GalleryBodyViewLayout.LIST, itemCount: 2, expanded: false });
     });
 
     it("has no items when the content has no list of items", () => {
@@ -57,6 +57,21 @@ describe("GalleryBodyViewModel", () => {
 
         vm.setEvent(mkGallery([item("m.image"), item("m.file")]));
         expect(listener).toHaveBeenCalledTimes(1);
-        expect(vm.getSnapshot()).toEqual({ layout: GalleryBodyViewLayout.LIST, itemCount: 2 });
+        expect(vm.getSnapshot()).toEqual({ layout: GalleryBodyViewLayout.LIST, itemCount: 2, expanded: false });
+    });
+
+    it("shows every item once expanded, or from the start when asked to", () => {
+        const items = Array.from({ length: 8 }, () => item("m.image"));
+        const vm = tearDownAfterTest(new GalleryBodyViewModel({ mxEvent: mkGallery(items) }));
+        expect(vm.getSnapshot().expanded).toBe(false);
+
+        vm.expand();
+        expect(vm.getSnapshot().expanded).toBe(true);
+        // Stays expanded when the event updates
+        vm.setEvent(mkGallery(items));
+        expect(vm.getSnapshot().expanded).toBe(true);
+
+        const exported = tearDownAfterTest(new GalleryBodyViewModel({ mxEvent: mkGallery(items), expanded: true }));
+        expect(exported.getSnapshot().expanded).toBe(true);
     });
 });

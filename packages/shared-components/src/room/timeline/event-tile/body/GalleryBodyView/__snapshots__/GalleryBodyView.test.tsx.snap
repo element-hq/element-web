@@ -85,3 +85,109 @@ exports[`GalleryBodyView > renders a list 1`] = `
   </div>
 </div>
 `;
+
+exports[`GalleryBodyView > renders an expanded grid and a list with more items 1`] = `
+<div>
+  <div
+    class="GalleryBodyView-module_root"
+  >
+    <ul
+      class="GalleryBodyView-module_grid"
+    >
+      <li
+        class="GalleryBodyView-module_tile GalleryBodyView-module_tileHalf"
+      >
+        <img
+          alt="Item 1"
+          src="/static/wideImage.png"
+          style="display: block; width: 100%; height: 100%; object-fit: cover;"
+        />
+      </li>
+      <li
+        class="GalleryBodyView-module_tile GalleryBodyView-module_tileHalf"
+      >
+        <img
+          alt="Item 2"
+          src="/static/tallImage.png"
+          style="display: block; width: 100%; height: 100%; object-fit: cover;"
+        />
+      </li>
+      <li
+        class="GalleryBodyView-module_tile GalleryBodyView-module_tileThird GalleryBodyView-module_tileShort"
+      >
+        <img
+          alt="Item 3"
+          src="/static/element.png"
+          style="display: block; width: 100%; height: 100%; object-fit: cover;"
+        />
+      </li>
+      <li
+        class="GalleryBodyView-module_tile GalleryBodyView-module_tileThird GalleryBodyView-module_tileShort"
+      >
+        <img
+          alt="Item 4"
+          src="/static/wideImage.png"
+          style="display: block; width: 100%; height: 100%; object-fit: cover;"
+        />
+      </li>
+      <li
+        class="GalleryBodyView-module_tile GalleryBodyView-module_tileThird GalleryBodyView-module_tileShort"
+      >
+        <img
+          alt="Item 5"
+          src="/static/tallImage.png"
+          style="display: block; width: 100%; height: 100%; object-fit: cover;"
+        />
+      </li>
+      <li
+        class="GalleryBodyView-module_tile GalleryBodyView-module_tileThird GalleryBodyView-module_tileShort"
+      >
+        <img
+          alt="Item 6"
+          src="/static/element.png"
+          style="display: block; width: 100%; height: 100%; object-fit: cover;"
+        />
+      </li>
+      <li
+        class="GalleryBodyView-module_tile GalleryBodyView-module_tileThird GalleryBodyView-module_tileShort"
+      >
+        <img
+          alt="Item 7"
+          src="/static/wideImage.png"
+          style="display: block; width: 100%; height: 100%; object-fit: cover;"
+        />
+      </li>
+      <li
+        class="GalleryBodyView-module_tile GalleryBodyView-module_tileThird GalleryBodyView-module_tileShort"
+      >
+        <img
+          alt="Item 8"
+          src="/static/tallImage.png"
+          style="display: block; width: 100%; height: 100%; object-fit: cover;"
+        />
+      </li>
+      <li
+        class="GalleryBodyView-module_tile GalleryBodyView-module_tileHalf GalleryBodyView-module_tileShort"
+      >
+        <img
+          alt="Item 9"
+          src="/static/element.png"
+          style="display: block; width: 100%; height: 100%; object-fit: cover;"
+        />
+      </li>
+      <li
+        class="GalleryBodyView-module_tile GalleryBodyView-module_tileHalf GalleryBodyView-module_tileShort"
+      >
+        <img
+          alt="Item 10"
+          src="/static/wideImage.png"
+          style="display: block; width: 100%; height: 100%; object-fit: cover;"
+        />
+      </li>
+    </ul>
+    <span>
+      Photos from the weekend
+    </span>
+  </div>
+</div>
+`;

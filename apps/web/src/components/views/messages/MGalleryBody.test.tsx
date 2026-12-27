@@ -10,6 +10,7 @@ Please see LICENSE in the repository root for full details.
 import React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, type RenderResult } from "test-utils-rtl";
+import userEvent from "@testing-library/user-event";
 import { type MatrixClient, MatrixEvent, type Room } from "matrix-js-sdk/src/matrix";
 import { mkRoom, stubClient } from "test-utils";
 
@@ -197,7 +198,7 @@ describe("MGalleryBody", () => {
         expect(screen.queryByRole("list")).not.toBeInTheDocument();
     });
 
-    it("shows at most five images, counting the others on the last tile", () => {
+    it("shows the first five images, and the others once asked to", async () => {
         renderEvent(mkGallery({ itemtypes: ["a", "b", "c", "d", "e", "f", "g"].map((n) => image(`${n}.png`)) }));
 
         const tiles = screen.getAllByRole("listitem");
@@ -210,6 +211,39 @@ describe("MGalleryBody", () => {
             "d.png",
             "e.png",
         ]);
+
+        await userEvent.click(screen.getByRole("button", { name: "Show 2 more" }));
+        expect(screen.getAllByRole("listitem")).toHaveLength(7);
+        expect(screen.getAllByTestId("image-body")).toHaveLength(7);
+    });
+
+    it("shows the first five items of a list, and only renders those", async () => {
+        const audio = (name: string): Record<string, unknown> => ({
+            itemtype: "m.audio",
+            body: name,
+            url: `mxc://server/${name}`,
+            info: { mimetype: "audio/ogg" },
+        });
+        renderEvent(mkGallery({ itemtypes: Array.from({ length: 300 }, (_, i) => audio(`${i}.ogg`)) }));
+
+        expect(screen.getAllByTestId("audio-body")).toHaveLength(5);
+        await userEvent.click(screen.getByRole("button", { name: "Show 95 more" }));
+        // Galleries are cut to their first hundred items
+        expect(screen.getAllByTestId("audio-body")).toHaveLength(100);
+    });
+
+    it("shows every item when exporting", () => {
+        render(
+            <MatrixClientContext.Provider value={client}>
+                <MessageEvent
+                    mxEvent={mkGallery({ itemtypes: ["a", "b", "c", "d", "e", "f"].map((n) => image(`${n}.png`)) })}
+                    forExport={true}
+                />
+            </MatrixClientContext.Provider>,
+        );
+
+        expect(screen.getAllByRole("listitem")).toHaveLength(6);
+        expect(screen.queryByRole("button", { name: /more/ })).not.toBeInTheDocument();
     });
 
     it("shows images and videos as tiles, and lists galleries with other items", () => {
