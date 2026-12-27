@@ -26,6 +26,21 @@ type BlobFile = {
     blob: Blob;
 };
 
+/** What became of an attachment when adding it to an export. */
+export type AttachmentResult =
+    /** The file was added, at this path. `mxc` is the MXC URI the media was fetched from. */
+    | { status: "added"; filePath: string; mxc?: string }
+    /** The file was left out, as it did not fit within the maximum size of the export. */
+    | { status: "too_large" }
+    /** The file could not be fetched or decrypted. */
+    | { status: "failed" };
+
+/** An item of a gallery, and what became of its attachment. */
+export interface GalleryItemAttachment {
+    item: MatrixEvent;
+    result: AttachmentResult;
+}
+
 type FileDetails = {
     directory: string;
     eventId: string;
@@ -343,32 +358,66 @@ export default abstract class Exporter {
     }
 
     /**
+     * Whether a file of the given size still fits within the maximum size of the export.
+     */
+    protected fitsInExport(size: number): boolean {
+        return this.totalSize + size <= this.exportOptions.maxSize;
+    }
+
+    /**
+     * Fetch the media of an event and add it to the export, if it fits.
+     *
+     * @param event - An event with media.
+     * @returns What became of the media.
+     */
+    protected async tryAddAttachment(event: MatrixEvent): Promise<AttachmentResult> {
+        let blob: Blob;
+        try {
+            blob = await this.getMediaBlob(event);
+        } catch (e) {
+            logger.log("Error fetching media for the export", e);
+            return { status: "failed" };
+        }
+        if (!this.fitsInExport(blob.size)) return { status: "too_large" };
+
+        this.totalSize += blob.size;
+        const filePath = this.getFilePath(event);
+        this.addFile(filePath, blob);
+        if (this.totalSize == this.exportOptions.maxSize) {
+            this.exportOptions.attachmentsIncluded = false;
+        }
+        return { status: "added", filePath, mxc: this.getMediaMxc(event) };
+    }
+
+    /**
+     * The MXC URI that {@link getMediaBlob} fetches the media of an event from.
+     */
+    private getMediaMxc(event: MatrixEvent): string | undefined {
+        const content = event.getContent<MediaEventContent>();
+        const isEncrypted = getGalleryEventOfItem(event).isEncrypted();
+        if (isEncrypted && content.file && event.getType() !== "m.sticker") return content.file.url;
+        // As mediaFromContent picks it
+        return content.url ?? content.file?.url;
+    }
+
+    /**
      * Fetch the media of each item of a gallery and add the files that fit in the export.
      *
      * @param mxEv - A gallery event.
-     * @returns The path of each added file, by the MXC URI its item refers to it with.
+     * @returns Each item with what became of its media, in order. Once the export is full, the remaining items
+     *     are left out for their size. Items after a cancellation are left out of the list.
      */
-    protected async addGalleryFiles(mxEv: MatrixEvent): Promise<Map<string, string>> {
-        const filePaths = new Map<string, string>();
+    protected async addGalleryFiles(mxEv: MatrixEvent): Promise<GalleryItemAttachment[]> {
+        const attachments: GalleryItemAttachment[] = [];
         for (const item of getGalleryItemEvents(mxEv)) {
-            if (this.cancelled || !this.exportOptions.attachmentsIncluded) break;
-            try {
-                const blob = await this.getMediaBlob(item);
-                if (this.totalSize + blob.size > this.exportOptions.maxSize) continue;
-                this.totalSize += blob.size;
-                const filePath = this.getFilePath(item);
-                this.addFile(filePath, blob);
-                const content = item.getContent<MediaEventContent>();
-                const mxc = content.url ?? content.file?.url;
-                if (mxc) filePaths.set(mxc, filePath);
-                if (this.totalSize == this.exportOptions.maxSize) {
-                    this.exportOptions.attachmentsIncluded = false;
-                }
-            } catch (e) {
-                logger.log("Error fetching the media of a gallery item", e);
+            if (this.cancelled) break;
+            if (!this.exportOptions.attachmentsIncluded) {
+                attachments.push({ item, result: { status: "too_large" } });
+                continue;
             }
+            attachments.push({ item, result: await this.tryAddAttachment(item) });
         }
-        return filePaths;
+        return attachments;
     }
 
     protected getRelationsForEvent = (

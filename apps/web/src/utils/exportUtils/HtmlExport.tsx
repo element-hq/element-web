@@ -410,7 +410,10 @@ export default class HTMLExporter extends Exporter {
         try {
             if (isGalleryEvent(mxEv)) {
                 if (this.exportOptions.attachmentsIncluded) {
-                    const galleryFilePaths = await this.addGalleryFiles(mxEv);
+                    const galleryFilePaths = new Map<string, string>();
+                    for (const { result } of await this.addGalleryFiles(mxEv)) {
+                        if (result.status === "added" && result.mxc) galleryFilePaths.set(result.mxc, result.filePath);
+                    }
                     eventTile = await this.getEventTileMarkup(mxEv, joined, undefined, galleryFilePaths);
                 } else {
                     eventTile = await this.getEventTileMarkup(

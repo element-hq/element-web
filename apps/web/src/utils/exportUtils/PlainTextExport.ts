@@ -78,11 +78,10 @@ export default class PlainTextExporter extends Exporter {
         let mediaText = "";
         if (isGalleryEvent(mxEv)) {
             if (this.exportOptions.attachmentsIncluded) {
-                const filePaths = await this.addGalleryFiles(mxEv);
-                mediaText =
-                    filePaths.size > 0
-                        ? " (" + _t("export_chat|file_attached") + ")"
-                        : " (" + _t("export_chat|error_fetching_file") + ")";
+                const attachments = await this.addGalleryFiles(mxEv);
+                mediaText = attachments.some(({ result }) => result.status === "added")
+                    ? " (" + _t("export_chat|file_attached") + ")"
+                    : " (" + _t("export_chat|error_fetching_file") + ")";
             } else mediaText = ` (${this.mediaOmitText})`;
         } else if (this.isAttachment(mxEv)) {
             if (this.exportOptions.attachmentsIncluded) {

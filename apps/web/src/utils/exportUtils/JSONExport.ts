@@ -51,6 +51,11 @@ export default class JSONExporter extends Exporter {
         return JSON.stringify(jsonObject, null, 2);
     }
 
+    /** Like the attachments of other messages, a gallery item that would reach the maximum size is left out. */
+    protected fitsInExport(size: number): boolean {
+        return this.totalSize + size < this.exportOptions.maxSize;
+    }
+
     protected async getJSONString(mxEv: MatrixEvent): Promise<IEvent> {
         if (this.exportOptions.attachmentsIncluded && isGalleryEvent(mxEv)) {
             await this.addGalleryFiles(mxEv);

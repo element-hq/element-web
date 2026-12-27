@@ -15,6 +15,7 @@ import { MatrixEvent } from "matrix-js-sdk/src/matrix";
 
 import { ExportType, type IExportOptions } from "./exportUtils";
 import JSONExporter from "./JSONExport";
+import { type GalleryItemAttachment } from "./Exporter";
 import * as DecryptFile from "../DecryptFile";
 
 describe("JSONExport", () => {
@@ -50,15 +51,41 @@ describe("JSONExport", () => {
             () => {},
         );
 
-        const paths = await exporter.addFilesOf(gallery);
+        const attachments = await exporter.addFilesOf(gallery);
 
         expect(decryptFile).toHaveBeenCalledTimes(2);
-        expect([...paths.keys()]).toEqual(["mxc://example.org/a", "mxc://example.org/b"]);
-        expect(new Set(paths.values()).size).toBe(2);
+        const results = attachments.map(({ result }) => result);
+        expect(results).toEqual([
+            { status: "added", filePath: expect.any(String), mxc: "mxc://example.org/a" },
+            { status: "added", filePath: expect.any(String), mxc: "mxc://example.org/b" },
+        ]);
+        expect(new Set(results.map((result) => result.status === "added" && result.filePath)).size).toBe(2);
         expect(await Promise.all(exporter.addedFiles.map((f) => f.blob.text()))).toEqual([
             "decrypted mxc://example.org/a",
             "decrypted mxc://example.org/b",
         ]);
+    });
+
+    it("tells which gallery items were left out for their size or failed", async () => {
+        const client = createTestClient();
+        const room = mkStubRoom("!myroom:example.org", "Room", client);
+        vi.spyOn(DecryptFile, "decryptFile").mockImplementation(async (file) => {
+            if (file?.url === "mxc://example.org/broken") throw new Error("Cannot decrypt");
+            // The big one would fill the export exactly, together with the first one
+            return new Blob([file?.url === "mxc://example.org/big" ? "x".repeat(1024 * 1024 - 5) : "small"]);
+        });
+        const exporter = new GalleryTestExporter(
+            room,
+            ExportType.Timeline,
+            // Like other attachments in JSON, a file that would reach the maximum size is too large
+            { attachmentsIncluded: true, maxSize: 1024 * 1024 },
+            () => {},
+        );
+
+        const attachments = await exporter.addFilesOf(mkEncryptedGallery(room.roomId, ["a", "big", "broken", "b"]));
+
+        expect(attachments.map(({ result }) => result.status)).toEqual(["added", "too_large", "failed", "added"]);
+        expect(exporter.addedFiles).toHaveLength(2);
     });
 
     it("stops fetching the media of gallery items once the export is cancelled", async () => {
@@ -107,7 +134,7 @@ function mkEncryptedGallery(roomId: string, names: string[]): MatrixEvent {
 
 /** Exposes the gallery handling of the exporter. */
 class GalleryTestExporter extends JSONExporter {
-    public addFilesOf(event: MatrixEvent): Promise<Map<string, string>> {
+    public addFilesOf(event: MatrixEvent): Promise<GalleryItemAttachment[]> {
         return this.addGalleryFiles(event);
     }
     public get addedFiles(): typeof this.files {
