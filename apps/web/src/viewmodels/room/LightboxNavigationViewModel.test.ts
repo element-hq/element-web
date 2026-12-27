@@ -14,12 +14,14 @@ import {
     type EventTimeline,
     type EventTimelineSet,
     type MatrixClient,
-    type MatrixEvent,
+    MatrixEvent,
     type Room,
+    type Thread,
 } from "matrix-js-sdk/src/matrix";
 import { getMockClientWithEventEmitter } from "test-utils";
 
 import { LightboxNavigationViewModel } from "./LightboxNavigationViewModel";
+import { getGalleryItemEvents } from "../../utils/media/galleryEvents";
 
 const { urlsByEvent, helperInstances } = vi.hoisted(() => ({
     // URLs per event id; events without an entry resolve to the default source URL
@@ -382,6 +384,76 @@ describe("LightboxNavigationViewModel", () => {
         expect(vm.getSnapshot()).toMatchObject({ currentEvent: img2, canGoToNext: false });
         await vm.goToPrevious();
         expect(vm.getSnapshot().currentEvent).toBe(img1);
+    });
+
+    it("navigates through the images of a gallery in order, skipping its other items", async () => {
+        const img1 = mkImageEvent("$img1", "first");
+        const gallery = new MatrixEvent({
+            type: "m.room.message",
+            event_id: "$gallery",
+            room_id: roomId,
+            sender: "@alice:server",
+            content: {
+                msgtype: "dm.filament.gallery",
+                body: "",
+                itemtypes: [
+                    { itemtype: "m.image", body: "a.png" },
+                    { itemtype: "m.video", body: "b.mp4" },
+                    { itemtype: "m.image", body: "c.png" },
+                ],
+            },
+        });
+        const img2 = mkImageEvent("$img2", "second");
+        mockRoomTimeline([img1, gallery, img2]);
+        const [itemA, , itemC] = getGalleryItemEvents(gallery);
+
+        const vm = createViewModel(itemC);
+        await loaded(vm);
+        expect(vm.getSnapshot()).toMatchObject({ currentEvent: itemC, name: "c.png", canGoToNext: true });
+
+        await vm.goToPrevious();
+        expect(vm.getSnapshot()).toMatchObject({ currentEvent: itemA, name: "a.png" });
+        await vm.goToPrevious();
+        expect(vm.getSnapshot().currentEvent).toBe(img1);
+        await vm.goToNext();
+        await vm.goToNext();
+        expect(vm.getSnapshot().currentEvent).toBe(itemC);
+        await vm.goToNext();
+        expect(vm.getSnapshot()).toMatchObject({ currentEvent: img2, canGoToNext: false });
+    });
+
+    it("navigates the thread's images when opened from a gallery inside a thread", async () => {
+        const roomTimeline = mkTimeline([mkImageEvent("$roomimg", "room image")]);
+        mockClient.getRoom.mockReturnValue(mkRoom(mkTimelineSet(roomTimeline)));
+
+        const threadTimelineSet = mkTimelineSet();
+        const gallery = new MatrixEvent({
+            type: "m.room.message",
+            event_id: "$gallery",
+            room_id: roomId,
+            sender: "@alice:server",
+            content: {
+                msgtype: "m.gallery",
+                body: "",
+                itemtypes: [
+                    { itemtype: "m.image", body: "a.png" },
+                    { itemtype: "m.image", body: "b.png" },
+                ],
+            },
+        });
+        vi.spyOn(gallery, "getThread").mockReturnValue({ timelineSet: threadTimelineSet } as unknown as Thread);
+        const threadTimeline = mkTimeline([gallery]);
+        mockClient.getEventTimeline.mockImplementation(async (set) =>
+            set === threadTimelineSet ? threadTimeline : roomTimeline,
+        );
+        const [itemA, itemB] = getGalleryItemEvents(gallery);
+
+        const vm = createViewModel(itemA);
+        await loaded(vm);
+
+        expect(mockClient.getEventTimeline).toHaveBeenCalledWith(threadTimelineSet, "$gallery");
+        await vm.goToNext();
+        expect(vm.getSnapshot()).toMatchObject({ currentEvent: itemB, canGoToNext: false, canGoToPrevious: true });
     });
 
     it("shows an unencrypted SVG through its http URL", async () => {

@@ -26,6 +26,12 @@ import { _t } from "../../languageHandler";
 import { MediaEventHelper } from "../../utils/MediaEventHelper";
 import { isMimeTypeAllowed } from "../../utils/blobs";
 import { shouldImageFallbackToFileBody } from "../../utils/media/imageEvents";
+import {
+    getGalleryEventOfItem,
+    getGalleryItemEvents,
+    getMediaEventKey,
+    isGalleryEvent,
+} from "../../utils/media/galleryEvents";
 
 /**
  * How many pages of history to fetch, at most, per "Previous" or "Next" when looking for an older or
@@ -89,8 +95,9 @@ function eventToName(ev: MatrixEvent): string {
  *
  * The collection navigated is the images of the timeline the event was opened from: the room's
  * main timeline, or, for a reply inside a thread, that thread. Only `m.image` events are included
- * (an image thread root opened from the main timeline navigates the room's images). Videos, files
- * and other media are not part of the collection as they never open in the lightbox.
+ * (an image thread root opened from the main timeline navigates the room's images), along with the
+ * image items of gallery messages. Videos, files and other media are not part of the collection as
+ * they never open in the lightbox.
  */
 export class LightboxNavigationViewModel
     extends BaseViewModel<LightboxNavigationViewModelSnapshot, LightboxNavigationViewModelProps>
@@ -198,9 +205,11 @@ export class LightboxNavigationViewModel
 
         // A reply inside a thread lives in the thread's timeline, not the room's, so navigate
         // the thread's images. A thread root is part of the main timeline and navigates the room.
-        const thread = initialEvent.getThread();
+        // A gallery item is not part of any timeline itself, so look at its gallery instead.
+        const timelineEvent = getGalleryEventOfItem(initialEvent);
+        const thread = timelineEvent.getThread();
         const timelineSet =
-            thread && !initialEvent.isThreadRoot ? thread.timelineSet : room?.getUnfilteredTimelineSet();
+            thread && !timelineEvent.isThreadRoot ? thread.timelineSet : room?.getUnfilteredTimelineSet();
 
         let timeline: EventTimeline | null = null;
         if (timelineSet && eventId) {
@@ -295,10 +304,11 @@ export class LightboxNavigationViewModel
         return this.timelines().at(-1);
     }
 
-    /** The images of {@link timelines}, oldest first. */
+    /** The images of {@link timelines}, oldest first, with the images of each gallery in gallery order. */
     private readImages(): MatrixEvent[] {
         return this.timelines()
             .flatMap((timeline) => timeline.getEvents())
+            .flatMap((ev) => (isGalleryEvent(ev) ? getGalleryItemEvents(ev) : [ev]))
             .filter(isImageEvent);
     }
 
@@ -311,7 +321,9 @@ export class LightboxNavigationViewModel
      * @returns The index of the event, or -1 if it is not among the images.
      */
     private indexOfEvent(event: MatrixEvent, images: MatrixEvent[] = this.images): number {
-        return images.findIndex((ev) => ev.getId() === event.getId());
+        // Items of a gallery share its event ID, so compare their keys instead
+        const key = getMediaEventKey(event);
+        return images.findIndex((ev) => getMediaEventKey(ev) === key);
     }
 
     private showImage(event: MatrixEvent): void {
@@ -362,7 +374,7 @@ export class LightboxNavigationViewModel
         // Ignore the result if another image was shown meanwhile, or the lightbox was closed
         if (this.mediaHelper !== helper) return;
         // The initial URL only shows the initial image, so any other image shows an error instead
-        const isInitial = event.getId() === this.props.initialEvent.getId();
+        const isInitial = getMediaEventKey(event) === getMediaEventKey(this.props.initialEvent);
         this.snapshot.merge({ src: src ?? (isInitial ? this.props.initialSrc : null) });
     }
 }
