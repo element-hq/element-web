@@ -764,7 +764,7 @@ export default class ContentMessages {
                 dis.dispatch<UploadErrorPayload>({ action: Action.UploadFailed, upload, error });
             }
         } finally {
-            removeElement(this.inprogress, (e) => e.promise === upload.promise);
+            removeElement(this.inprogress, (e) => e === upload);
         }
     }
 

@@ -7,11 +7,9 @@ Please see LICENSE files in the repository root for full details.
 */
 
 import { type IEventRelation, type UploadProgress } from "matrix-js-sdk/src/matrix";
-import { type EncryptedFile } from "matrix-js-sdk/src/types";
 
 export class RoomUpload {
     public readonly abortController = new AbortController();
-    public promise?: Promise<{ url?: string; file?: EncryptedFile }>;
     private uploaded = 0;
 
     public constructor(

@@ -458,6 +458,20 @@ describe("ContentMessages", () => {
             expect(uploads[0].fileName).toEqual("file2");
             await Promise.all([p1, p2]);
         });
+
+        it("should keep the other uploads when one finishes before them", async () => {
+            const first = Promise.withResolvers<UploadResponse>();
+            vi.mocked(client.uploadContent)
+                .mockReturnValueOnce(first.promise)
+                .mockResolvedValueOnce({ content_uri: "mxc://server/file2" });
+            const p1 = contentMessages.sendContentToRoom(file1, roomId, undefined, client, undefined);
+            await contentMessages.sendContentToRoom(file2, roomId, undefined, client, undefined);
+
+            expect(contentMessages.getCurrentUploads().map((upload) => upload.fileName)).toEqual(["file1"]);
+            first.resolve({ content_uri: "mxc://server/file1" });
+            await p1;
+            expect(contentMessages.getCurrentUploads()).toEqual([]);
+        });
     });
 
     describe("cancelUpload", () => {
