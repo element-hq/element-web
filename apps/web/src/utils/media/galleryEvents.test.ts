@@ -86,6 +86,11 @@ describe("galleryEvents", () => {
             ]);
         });
 
+        it("reads at most the first hundred items", () => {
+            const items = getGalleryItems({ itemtypes: Array.from({ length: 1500 }, () => image) });
+            expect(items).toHaveLength(100);
+        });
+
         it("skips malformed items", () => {
             expect(getGalleryItems({ itemtypes: [null, 3, "m.image", [image], image] })).toHaveLength(1);
         });

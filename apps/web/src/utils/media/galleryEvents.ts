@@ -21,6 +21,12 @@ export const UNSTABLE_GALLERY_MSGTYPE = "dm.filament.gallery";
 /** Item types a gallery item can have, each rendered like a message of the same msgtype. */
 const KNOWN_ITEM_TYPES: string[] = [MsgType.Image, MsgType.Video, MsgType.Audio, MsgType.File];
 
+/**
+ * The most items read from a gallery. MSC4274 expects galleries of up to about 60 items, given the size limit of
+ * an event, so this leaves room while keeping a crafted event from making every viewer render and fetch thousands.
+ */
+const MAX_GALLERY_ITEMS = 100;
+
 /** Item types shown as tiles in a grid rather than as rows. */
 const VISUAL_ITEM_TYPES: string[] = [MsgType.Image, MsgType.Video];
 
@@ -50,7 +56,7 @@ export function hasGalleryCaption(content: IContent): boolean {
 /**
  * Read the items of gallery message content, as message content for each item: the item content with its
  * `itemtype` turned into a `msgtype`. Items of an unknown type are shown as files if they have media and
- * skipped otherwise. Malformed items are skipped.
+ * skipped otherwise. Malformed items are skipped, and only the first {@link MAX_GALLERY_ITEMS} usable items are read.
  *
  * The gallery has a single caption, its own `body`, so an item with a `filename` gets that filename as its
  * `body` too. Otherwise its `body` would be shown as a caption of its own under the item.
@@ -64,6 +70,7 @@ export function getGalleryItems(content: IContent): IContent[] | null {
 
     const items: IContent[] = [];
     for (const item of itemtypes) {
+        if (items.length >= MAX_GALLERY_ITEMS) break;
         if (!item || typeof item !== "object" || Array.isArray(item)) continue;
         const { itemtype, ...rest } = item as IContent;
 
