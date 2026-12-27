@@ -31,8 +31,23 @@ Please see LICENSE in the repository root for full details.
     }
 
     .mx_ImageBody > a {
+        position: relative;
         width: 100%;
         height: 100%;
+    }
+
+    /* The tile clips anything drawn outside it, so draw the keyboard focus ring over the inside of the tile */
+    .mx_ImageBody > a:focus-visible {
+        outline: none;
+    }
+
+    .mx_ImageBody > a:focus-visible::after {
+        content: "";
+        position: absolute;
+        inset: var(--cpd-space-0x);
+        z-index: 1;
+        border: 2px solid var(--cpd-color-border-focused);
+        pointer-events: none;
     }
 
     .mx_ImageBody_container,
