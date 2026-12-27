@@ -40,10 +40,11 @@ Please see LICENSE in the repository root for full details.
     position: absolute;
     inset-block-end: var(--cpd-space-2x);
     inset-inline-start: var(--cpd-space-2x);
-    inline-size: 20px;
-    block-size: 20px;
+    inline-size: var(--cpd-space-5x);
+    block-size: var(--cpd-space-5x);
     color: var(--cpd-color-icon-on-solid-primary);
-    filter: drop-shadow(0 0 2px rgb(0 0 0 / 60%));
+    /* Keep the icon visible on light and dark images */
+    filter: drop-shadow(0 0 var(--cpd-space-0-5x) var(--cpd-color-bg-action-primary-rest));
 }
 
 .remove {
@@ -54,7 +55,7 @@ Please see LICENSE in the repository root for full details.
 }
 
 .note {
-    margin: 0;
+    margin: var(--cpd-space-0x);
     color: var(--cpd-color-text-secondary);
 }
 

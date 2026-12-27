@@ -62,9 +62,11 @@ import { doMaybeLocalRoomAction } from "./utils/local-room";
 import { blobIsAnimated, blobIsHiDpiPng } from "./utils/Image.ts";
 import { PosthogAnalytics } from "./PosthogAnalytics.ts";
 import { cacheUploadedMedia, fitsUploadedMediaCache, inMemoryBlob } from "./utils/UploadedMediaCache";
-import { stripFileMetadata } from "./utils/media/stripFileMetadata";
+import { canStripFileMetadata, stripFileMetadata } from "./utils/media/stripFileMetadata";
 import { MetadataStripError } from "./utils/media/MetadataStripError";
 import { askToRetryGalleryUpload } from "./utils/media/askToRetryGalleryUpload";
+import { type GalleryUploadChoice, GalleryUploadViewModel } from "./viewmodels/room/GalleryUploadViewModel";
+import { LocalRoom } from "./models/LocalRoom";
 import {
     canSendInGallery,
     contentSize,
@@ -584,12 +586,13 @@ export default class ContentMessages {
                 const [shouldContinue, shouldUploadAll, shouldStripMetadata, sendAsGallery] = await finished;
                 if (!shouldContinue) break;
                 if (sendAsGallery) {
-                    const { finished: galleryFinished } = Modal.createDialog(UploadGalleryDialog, {
-                        files: galleryFiles,
-                        otherFileCount: toConfirm.length - i - galleryFiles.length,
-                        stripMetadata: shouldStripMetadata,
-                    });
-                    const [choice] = await galleryFinished;
+                    const choice = await this.previewGallery(
+                        galleryFiles,
+                        toConfirm.length - i - galleryFiles.length,
+                        shouldStripMetadata,
+                        roomId,
+                        matrixClient,
+                    );
                     if (!choice) break;
                     if (choice !== "back") {
                         if (choice.stripMetadata !== undefined) stripMetadata = choice.stripMetadata;
@@ -683,6 +686,51 @@ export default class ContentMessages {
             action: Action.FocusSendMessageComposer,
             context,
         });
+    }
+
+    /**
+     * Shows the preview of images and videos about to be sent as one gallery, where the user can remove any of them
+     * and add a caption.
+     *
+     * @param files - The images and videos, in order.
+     * @param otherFileCount - How many other attached files are sent as messages of their own.
+     * @param stripMetadata - Whether the user chose to remove metadata before, if they were offered the choice.
+     * @param roomId - The ID of the room the gallery is sent to.
+     * @param matrixClient - The client to send with.
+     * @returns What to send, `"back"` to send the files one by one, or undefined if the user cancelled.
+     */
+    private async previewGallery(
+        files: File[],
+        otherFileCount: number,
+        stripMetadata: boolean | undefined,
+        roomId: string,
+        matrixClient: MatrixClient,
+    ): Promise<GalleryUploadChoice | "back" | undefined> {
+        const offerMetadataChoice =
+            SettingsStore.getValue("feature_strip_upload_metadata") &&
+            files.some((file) => canStripFileMetadata(file.type));
+        const room = matrixClient.getRoom(roomId);
+        // A room that isn't created yet knows whether it will be encrypted
+        const encrypted =
+            room instanceof LocalRoom
+                ? room.encrypted
+                : !!(await matrixClient.getCrypto()?.isEncryptionEnabledInRoom(roomId));
+
+        // The view model outlives the dialog, which is unmounted while another dialog is shown on top of it
+        const vm = new GalleryUploadViewModel({
+            files,
+            otherFileCount,
+            stripMetadata: offerMetadataChoice ? (stripMetadata ?? true) : undefined,
+            encrypted,
+            onFinished: (choice) => modal.close(choice),
+        });
+        const modal = Modal.createDialog(UploadGalleryDialog, { vm });
+        try {
+            const [choice] = await modal.finished;
+            return choice;
+        } finally {
+            vm.dispose();
+        }
     }
 
     public getCurrentUploads(relation?: IEventRelation): RoomUpload[] {

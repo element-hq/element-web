@@ -444,7 +444,7 @@
         },
         "gallery_split": {
             "one": "This is sent as %(count)s gallery.",
-            "other": "These are sent as %(count)s galleries, as a gallery holds up to 60 items."
+            "other": "These are sent as %(count)s galleries, as there are too many for one."
         },
         "strip_metadata": "Remove location and other metadata"
     },

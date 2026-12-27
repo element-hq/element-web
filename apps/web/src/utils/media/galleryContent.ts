@@ -13,8 +13,8 @@ import { htmlSerializeFromMdIfNeeded } from "../../editor/serialize";
 import SettingsStore from "../../settings/SettingsStore";
 
 /**
- * The most items sent in one gallery, the same as the most media Element X lets you pick for one. MSC4274 expects
- * the event size limit to allow about this many.
+ * The most items sent in one gallery, the same as the most media Element X lets you pick for one. Fewer fit in one
+ * event in an encrypted room, where a gallery is also split by size.
  */
 export const MAX_GALLERY_SEND_ITEMS = 60;
 
@@ -173,10 +173,30 @@ function splitEvenly<T>(items: T[], count: number): T[][] {
 }
 
 /**
- * The number of galleries the given number of items is sent as, if their size does not force any more.
- *
- * @param itemCount - The number of items.
+ * About how many bytes an image or video takes up in a gallery, besides its file name: its size, dimensions,
+ * thumbnail and blurhash, as measured for photos taken on a phone.
  */
-export function galleryCountFor(itemCount: number): number {
-    return Math.ceil(itemCount / MAX_GALLERY_SEND_ITEMS);
+const ESTIMATED_ITEM_BYTES = 355;
+
+/**
+ * About how many bytes an image or video takes up in a gallery in an encrypted room, besides its file name, which
+ * includes the keys to decrypt the file and its thumbnail.
+ */
+const ESTIMATED_ENCRYPTED_ITEM_BYTES = 840;
+
+/**
+ * Estimate how many galleries images and videos are sent as, before they are uploaded, by estimating the size of
+ * each item.
+ *
+ * @param fileNames - The names of the files, in order.
+ * @param caption - The caption as typed, which the first gallery carries.
+ * @param encrypted - Whether the room is encrypted.
+ */
+export function estimateGalleryCount(fileNames: string[], caption: string, encrypted: boolean): number {
+    const itemBytes = encrypted ? ESTIMATED_ENCRYPTED_ITEM_BYTES : ESTIMATED_ITEM_BYTES;
+    const textBytes = (text: string): number => new TextEncoder().encode(JSON.stringify(text)).length;
+    const maxSize = maxGalleryContentSize(encrypted) - textBytes(caption.trim());
+    const fits = (group: string[]): boolean =>
+        group.reduce((size, name) => size + itemBytes + textBytes(name), 0) <= maxSize;
+    return splitGalleryItems(fileNames, fits).length;
 }

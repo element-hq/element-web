@@ -5,7 +5,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
 Please see LICENSE in the repository root for full details.
 */
 
-import React, { type JSX, useId } from "react";
+import React, { type JSX, useEffect, useId, useRef } from "react";
 import {
     Button,
     CheckboxInput,
@@ -94,6 +94,24 @@ export function GalleryUploadView({ vm }: Readonly<GalleryUploadViewProps>): JSX
     // Removing every item would leave nothing to send
     const canRemove = items.length > 1;
 
+    const removeButtons = useRef(new Map<string, HTMLButtonElement>());
+    const captionRef = useRef<HTMLInputElement>(null);
+    // The item whose remove button to focus once the item before or after it is removed
+    const focusAfterRemove = useRef<string | undefined>(undefined);
+    useEffect(() => {
+        const id = focusAfterRemove.current;
+        if (id === undefined) return;
+        focusAfterRemove.current = undefined;
+        // Once one item is left it can't be removed, so focus the caption instead
+        (removeButtons.current.get(id) ?? captionRef.current)?.focus();
+    }, [items]);
+
+    const removeItem = (id: string): void => {
+        const index = items.findIndex((item) => item.id === id);
+        focusAfterRemove.current = (items[index + 1] ?? items[index - 1])?.id;
+        vm.removeItem(id);
+    };
+
     return (
         <Root
             className={styles.form}
@@ -127,7 +145,13 @@ export function GalleryUploadView({ vm }: Readonly<GalleryUploadViewProps>): JSX
                                 kind="secondary"
                                 aria-label={_t("upload_file|gallery_remove_item", { name: item.name })}
                                 tooltip={_t("upload_file|gallery_remove_item", { name: item.name })}
-                                onClick={() => vm.removeItem(item.id)}
+                                onClick={() => removeItem(item.id)}
+                                ref={(button) => {
+                                    if (button) removeButtons.current.set(item.id, button);
+                                    return () => {
+                                        removeButtons.current.delete(item.id);
+                                    };
+                                }}
                             >
                                 <CloseIcon />
                             </IconButton>
@@ -137,7 +161,13 @@ export function GalleryUploadView({ vm }: Readonly<GalleryUploadViewProps>): JSX
             </ul>
             <Field name="caption">
                 <Label>{_t("upload_file|gallery_caption")}</Label>
-                <TextControl value={caption} onChange={(e) => vm.setCaption(e.target.value)} />
+                {/* Focus the caption first, so that Enter sends the gallery rather than removing an item */}
+                <TextControl
+                    ref={captionRef}
+                    value={caption}
+                    onChange={(e) => vm.setCaption(e.target.value)}
+                    autoFocus
+                />
             </Field>
             {galleryCount > 1 && (
                 <Text size="sm" className={styles.note}>

@@ -12,7 +12,7 @@ import {
     type GalleryUploadViewModel as GalleryUploadViewModelInterface,
 } from "@element-hq/web-shared-components";
 
-import { galleryCountFor } from "../../utils/media/galleryContent";
+import { estimateGalleryCount } from "../../utils/media/galleryContent";
 
 /**
  * What the user chose to send from the preview of a gallery.
@@ -39,6 +39,10 @@ interface GalleryUploadViewModelProps {
      * Whether to remove metadata from the files at first, or undefined to not offer the choice.
      */
     stripMetadata?: boolean;
+    /**
+     * Whether the room is encrypted, which leaves room for fewer items in one gallery.
+     */
+    encrypted: boolean;
     /**
      * Called with what to send when the user sends the gallery, or with `"back"` when they go back to sending the
      * files one by one.
@@ -76,7 +80,11 @@ export class GalleryUploadViewModel
             items,
             caption: "",
             otherFileCount: props.otherFileCount,
-            galleryCount: galleryCountFor(items.length),
+            galleryCount: estimateGalleryCount(
+                items.map((item) => item.name),
+                "",
+                props.encrypted,
+            ),
             stripMetadata: props.stripMetadata,
         });
 
@@ -95,11 +103,14 @@ export class GalleryUploadViewModel
         URL.revokeObjectURL(removed.url);
         this.files.delete(id);
         const remaining = items.filter((item) => item !== removed);
-        this.snapshot.merge({ items: remaining, galleryCount: galleryCountFor(remaining.length) });
+        this.snapshot.merge({
+            items: remaining,
+            galleryCount: this.galleryCount(remaining, this.snapshot.current.caption),
+        });
     };
 
     public setCaption = (caption: string): void => {
-        this.snapshot.merge({ caption });
+        this.snapshot.merge({ caption, galleryCount: this.galleryCount(this.snapshot.current.items, caption) });
     };
 
     public setStripMetadata = (stripMetadata: boolean): void => {
@@ -118,4 +129,13 @@ export class GalleryUploadViewModel
     public back = (): void => {
         this.props.onFinished("back");
     };
+
+    /** Estimates how many galleries the items are sent as, with the caption on the first. */
+    private galleryCount(items: GalleryUploadItem[], caption: string): number {
+        return estimateGalleryCount(
+            items.map((item) => item.name),
+            caption,
+            this.props.encrypted,
+        );
+    }
 }

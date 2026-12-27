@@ -18,7 +18,12 @@ import {
     WithMetadataChoice,
     WithOtherFiles,
 } from "./GalleryUploadView.stories";
-import { GalleryUploadView, type GalleryUploadViewActions, type GalleryUploadViewSnapshot } from "./GalleryUploadView";
+import {
+    GalleryUploadView,
+    type GalleryUploadViewActions,
+    type GalleryUploadViewModel,
+    type GalleryUploadViewSnapshot,
+} from "./GalleryUploadView";
 import { MockViewModel } from "../../../core/viewmodel/MockViewModel";
 
 describe("GalleryUploadView", () => {
@@ -56,7 +61,7 @@ describe("GalleryUploadView", () => {
             render(<SeveralGalleries.Component />);
             expect(screen.getAllByRole("listitem")).toHaveLength(70);
             expect(
-                screen.getByText("These are sent as 2 galleries, as a gallery holds up to 60 items."),
+                screen.getByText("These are sent as 2 galleries, as there are too many for one."),
             ).toBeInTheDocument();
         });
     });
@@ -103,6 +108,64 @@ describe("GalleryUploadView", () => {
 
             await user.click(screen.getByRole("button", { name: "Remove second.mp4" }));
             expect(removeItem).toHaveBeenCalledWith("b");
+        });
+
+        it("focuses the caption first, so that Enter sends rather than removes an item", () => {
+            render(<GalleryUploadView vm={new TestViewModel(snapshot)} />);
+
+            expect(screen.getByRole("textbox", { name: "Caption (optional)" })).toHaveFocus();
+        });
+
+        describe("after removing an item", () => {
+            /** Removes items as the real view model does. */
+            class RemovingViewModel implements GalleryUploadViewModel {
+                private listeners = new Set<() => void>();
+                public constructor(private snapshot: GalleryUploadViewSnapshot) {}
+                public getSnapshot = (): GalleryUploadViewSnapshot => this.snapshot;
+                public subscribe = (listener: () => void): (() => void) => {
+                    this.listeners.add(listener);
+                    return () => this.listeners.delete(listener);
+                };
+                public removeItem = (id: string): void => {
+                    this.snapshot = { ...this.snapshot, items: this.snapshot.items.filter((item) => item.id !== id) };
+                    this.listeners.forEach((listener) => listener());
+                };
+                public setCaption = setCaption;
+                public setStripMetadata = setStripMetadata;
+                public send = send;
+                public back = back;
+            }
+
+            const threeItems: GalleryUploadViewSnapshot = {
+                ...snapshot,
+                items: [...snapshot.items, { id: "c", name: "third.png", kind: "image", url: "blob:third" }],
+            };
+
+            it("focuses the item after it", async () => {
+                const user = userEvent.setup();
+                render(<GalleryUploadView vm={new RemovingViewModel(threeItems)} />);
+
+                await user.click(screen.getByRole("button", { name: "Remove first.png" }));
+                expect(screen.getByRole("button", { name: "Remove second.mp4" })).toHaveFocus();
+            });
+
+            it("focuses the item before it if it was the last", async () => {
+                const user = userEvent.setup();
+                render(<GalleryUploadView vm={new RemovingViewModel(threeItems)} />);
+
+                await user.click(screen.getByRole("button", { name: "Remove third.png" }));
+                expect(screen.getByRole("button", { name: "Remove second.mp4" })).toHaveFocus();
+            });
+
+            it("focuses the caption once one item is left", async () => {
+                const user = userEvent.setup();
+                render(<GalleryUploadView vm={new RemovingViewModel(snapshot)} />);
+
+                screen.getByRole("button", { name: "Remove first.png" }).focus();
+                await user.keyboard("{Enter}");
+                expect(screen.queryByRole("button", { name: /Remove/ })).not.toBeInTheDocument();
+                expect(screen.getByRole("textbox", { name: "Caption (optional)" })).toHaveFocus();
+            });
         });
 
         it("does not offer to remove the last item", () => {

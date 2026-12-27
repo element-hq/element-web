@@ -11,7 +11,7 @@ Please see LICENSE files in the repository root for full details.
 
 import { vi, describe, it, expect, beforeEach, afterEach } from "vitest";
 import "vitest-canvas-mock";
-import { type ReactElement } from "react";
+import { type ComponentProps, type ReactElement } from "react";
 import {
     type IContent,
     type ISendEventResponse,
@@ -43,6 +43,7 @@ import { type GalleryItemContent } from "./utils/media/galleryContent";
 import { type GalleryRetryChoice } from "./utils/media/askToRetryGalleryUpload";
 import dis from "./dispatcher/dispatcher";
 import { Action } from "./dispatcher/actions";
+import { type GalleryUploadChoice, type GalleryUploadViewModel } from "./viewmodels/room/GalleryUploadViewModel";
 
 vi.mock("matrix-encrypt-attachment", () => ({ default: { encryptAttachment: vi.fn().mockResolvedValue({}) } }));
 
@@ -1348,18 +1349,30 @@ describe("sendContentListToRoom galleries", () => {
     const roomId = "!roomId:server";
     let client: MatrixClient;
     let contentMessages: ContentMessages;
-    let confirmAnswers: unknown[][];
-    let galleryAnswers: unknown[];
+    let confirmAnswers: Parameters<ComponentProps<typeof UploadConfirmDialog>["onFinished"]>[];
+    let galleryAnswers: (GalleryUploadChoice | "back" | undefined)[];
 
     const image = (name: string): File => new File(["i"], name, { type: "image/png" });
     const video = (name: string): File => new File(["v"], name, { type: "video/mp4" });
     const pdf = (name: string): File => new File(["p"], name, { type: "application/pdf" });
 
-    function dialogCalls(component: unknown): any[] {
+    function confirmDialogProps(): ComponentProps<typeof UploadConfirmDialog>[] {
         return vi
             .mocked(Modal.createDialog)
-            .mock.calls.filter((call) => call[0] === component)
-            .map((call) => call[1]);
+            .mock.calls.filter((call) => call[0] === UploadConfirmDialog)
+            .map((call) => call[1] as ComponentProps<typeof UploadConfirmDialog>);
+    }
+
+    /** The view models of the gallery dialogs that were opened. */
+    function galleryVms(): GalleryUploadViewModel[] {
+        return vi
+            .mocked(Modal.createDialog)
+            .mock.calls.filter((call) => call[0] === UploadGalleryDialog)
+            .map((call) => (call[1] as ComponentProps<typeof UploadGalleryDialog>).vm);
+    }
+
+    function fakeModal(finished: Promise<unknown>): ReturnType<typeof Modal.createDialog> {
+        return { finished, close: vi.fn() } as unknown as ReturnType<typeof Modal.createDialog>;
     }
 
     beforeEach(async () => {
@@ -1368,6 +1381,8 @@ describe("sendContentListToRoom galleries", () => {
         vi.mocked(doMaybeLocalRoomAction).mockImplementation(
             <T>(roomId: string, fn: (actualRoomId: string) => Promise<T>) => fn(roomId),
         );
+        vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:preview");
+        vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
         contentMessages = new ContentMessages();
         vi.spyOn(contentMessages, "sendContentToRoom").mockResolvedValue(undefined);
         vi.spyOn(contentMessages, "sendGalleryToRoom").mockResolvedValue(undefined);
@@ -1376,12 +1391,12 @@ describe("sendContentListToRoom galleries", () => {
         galleryAnswers = [];
         vi.spyOn(Modal, "createDialog").mockImplementation((component: unknown) => {
             if (component === UploadConfirmDialog) {
-                return { finished: Promise.resolve(confirmAnswers.shift() ?? [true, true]) } as any;
+                return fakeModal(Promise.resolve(confirmAnswers.shift() ?? [true, true]));
             }
             if (component === UploadGalleryDialog) {
-                return { finished: Promise.resolve([galleryAnswers.shift()]) } as any;
+                return fakeModal(Promise.resolve([galleryAnswers.shift()]));
             }
-            return { finished: new Promise(() => {}), close: vi.fn() } as any;
+            return fakeModal(new Promise(() => {}));
         });
         await SettingsStore.setValue("feature_send_galleries", null, SettingLevel.DEVICE, true);
     });
@@ -1389,13 +1404,14 @@ describe("sendContentListToRoom galleries", () => {
     afterEach(async () => {
         vi.restoreAllMocks();
         await SettingsStore.setValue("feature_send_galleries", null, SettingLevel.DEVICE, null);
+        await SettingsStore.setValue("feature_strip_upload_metadata", null, SettingLevel.DEVICE, null);
     });
 
     it("does not offer a gallery when the labs feature is disabled", async () => {
         await SettingsStore.setValue("feature_send_galleries", null, SettingLevel.DEVICE, null);
         await contentMessages.sendContentListToRoom([image("a"), image("b")], roomId, undefined, undefined, client);
 
-        expect(dialogCalls(UploadConfirmDialog)[0].galleryFileCount).toBe(0);
+        expect(confirmDialogProps()[0].galleryFileCount).toBe(0);
     });
 
     it("offers a gallery of the images and videos from the file shown on", async () => {
@@ -1413,7 +1429,7 @@ describe("sendContentListToRoom galleries", () => {
             client,
         );
 
-        expect(dialogCalls(UploadConfirmDialog).map((props) => props.galleryFileCount)).toEqual([3, 0, 2, 1]);
+        expect(confirmDialogProps().map((props) => props.galleryFileCount)).toEqual([3, 0, 2, 1]);
     });
 
     it("sends the chosen images and videos as a gallery, and the other files as before", async () => {
@@ -1426,9 +1442,9 @@ describe("sendContentListToRoom galleries", () => {
         const relation = { rel_type: RelationType.Thread, event_id: "$thread" };
         await contentMessages.sendContentListToRoom(files, roomId, relation, undefined, client);
 
-        expect(dialogCalls(UploadGalleryDialog)).toEqual([
-            expect.objectContaining({ files: [files[0], files[2], files[3]], otherFileCount: 1 }),
-        ]);
+        const [vm] = galleryVms();
+        expect(vm.getSnapshot().items.map((item) => item.name)).toEqual(["a", "c", "d"]);
+        expect(vm.getSnapshot().otherFileCount).toBe(1);
         expect(contentMessages.sendGalleryToRoom).toHaveBeenCalledWith(
             [files[0], files[3]],
             roomId,
@@ -1440,12 +1456,47 @@ describe("sendContentListToRoom galleries", () => {
             "Hi",
         );
         // The video removed from the gallery is not sent, and the PDF is confirmed on its own
-        expect(dialogCalls(UploadConfirmDialog).map((props) => props.file)).toEqual([files[0], files[1]]);
-        expect(dialogCalls(UploadConfirmDialog)[1]).toEqual(
+        expect(confirmDialogProps().map((props) => props.file)).toEqual([files[0], files[1]]);
+        expect(confirmDialogProps()[1]).toEqual(
             expect.objectContaining({ currentIndex: 0, totalFiles: 1, galleryFileCount: 0 }),
         );
         expect(contentMessages.sendContentToRoom).toHaveBeenCalledTimes(1);
         expect(vi.mocked(contentMessages.sendContentToRoom).mock.calls[0][0]).toBe(files[1]);
+    });
+
+    it("keeps the preview of the gallery until its dialog closes", async () => {
+        const gallery = Promise.withResolvers<[GalleryUploadChoice | "back" | undefined]>();
+        vi.mocked(Modal.createDialog).mockImplementation((component: unknown) => {
+            if (component === UploadConfirmDialog) return fakeModal(Promise.resolve([true, false, undefined, true]));
+            if (component === UploadGalleryDialog) return fakeModal(gallery.promise);
+            return fakeModal(new Promise(() => {}));
+        });
+        const prom = contentMessages.sendContentListToRoom(
+            [image("a"), image("b")],
+            roomId,
+            undefined,
+            undefined,
+            client,
+        );
+        await vi.waitFor(() => expect(galleryVms()).toHaveLength(1));
+
+        const [vm] = galleryVms();
+        expect(vm.isDisposed).toBe(false);
+        gallery.resolve([undefined]);
+        await prom;
+        expect(vm.isDisposed).toBe(true);
+    });
+
+    it("offers to remove metadata as chosen before, and counts galleries for an encrypted room", async () => {
+        await SettingsStore.setValue("feature_strip_upload_metadata", null, SettingLevel.DEVICE, true);
+        vi.spyOn(client.getCrypto()!, "isEncryptionEnabledInRoom").mockResolvedValue(true);
+        confirmAnswers = [[true, false, false, true]];
+        galleryAnswers = [undefined];
+        const files = Array.from({ length: 55 }, (_, i) => image(`PXL_20261227_${153012345 + i}.jpg`));
+        await contentMessages.sendContentListToRoom(files, roomId, undefined, undefined, client);
+
+        const [vm] = galleryVms();
+        expect(vm.getSnapshot()).toEqual(expect.objectContaining({ stripMetadata: false, galleryCount: 2 }));
     });
 
     it("counts only the files sent in analytics", async () => {
@@ -1468,7 +1519,7 @@ describe("sendContentListToRoom galleries", () => {
         galleryAnswers = ["back"];
         await contentMessages.sendContentListToRoom(files, roomId, undefined, undefined, client);
 
-        expect(dialogCalls(UploadConfirmDialog).map((props) => props.file)).toEqual([files[0], files[0]]);
+        expect(confirmDialogProps().map((props) => props.file)).toEqual([files[0], files[0]]);
         expect(contentMessages.sendGalleryToRoom).not.toHaveBeenCalled();
         expect(contentMessages.sendContentToRoom).toHaveBeenCalledTimes(2);
     });

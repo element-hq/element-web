@@ -8,13 +8,15 @@ Please see LICENSE in the repository root for full details.
 // @vitest-environment happy-dom
 
 import React from "react";
-import { render, screen } from "test-utils-rtl";
+import { act, render, screen, waitFor } from "test-utils-rtl";
+import { flushPromises } from "test-utils";
 import userEvent from "@testing-library/user-event";
-import { vi, describe, it, expect, beforeEach, afterEach } from "vitest";
+import { vi, describe, it, expect, beforeEach, afterEach, type Mock } from "vitest";
 
 import { UploadGalleryDialog } from "./UploadGalleryDialog";
-import SettingsStore from "../../../settings/SettingsStore";
-import { SettingLevel } from "../../../settings/SettingLevel";
+import { GalleryUploadViewModel } from "../../../viewmodels/room/GalleryUploadViewModel";
+import Modal from "../../../Modal";
+import ErrorDialog from "./ErrorDialog";
 
 describe("<UploadGalleryDialog />", () => {
     const files = [
@@ -22,25 +24,44 @@ describe("<UploadGalleryDialog />", () => {
         new File(["b"], "second.png", { type: "image/png" }),
         new File(["c"], "third.webm", { type: "video/webm" }),
     ];
+    let vm: GalleryUploadViewModel;
+    let onFinished: Mock;
+
+    function createVm(stripMetadata?: boolean): GalleryUploadViewModel {
+        // Pass the choice from the view model on to the dialog, as whoever opens the dialog does
+        return new GalleryUploadViewModel({
+            files,
+            otherFileCount: 1,
+            stripMetadata,
+            encrypted: false,
+            onFinished: (choice) => onFinished(choice),
+        });
+    }
 
     beforeEach(() => {
         let count = 0;
         vi.spyOn(URL, "createObjectURL").mockImplementation(() => `blob:preview-${count++}`);
         vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
+        onFinished = vi.fn();
+        vm = createVm();
     });
 
     afterEach(async () => {
+        await act(async () => {
+            Modal.forceCloseAllModals();
+            await flushPromises();
+        });
+        vm.dispose();
         vi.restoreAllMocks();
-        await SettingsStore.setValue("feature_strip_upload_metadata", null, SettingLevel.DEVICE, null);
     });
 
     it("previews the items, removes one, and sends the rest with a caption", async () => {
-        const onFinished = vi.fn();
-        render(<UploadGalleryDialog files={files} otherFileCount={1} onFinished={onFinished} />);
+        render(<UploadGalleryDialog vm={vm} onFinished={onFinished} />);
 
         expect(screen.getByRole("dialog", { name: "Send as one gallery" })).toBeInTheDocument();
         expect(screen.getByRole("img", { name: "first.jpg" })).toHaveAttribute("src", "blob:preview-0");
         expect(screen.getByText("1 other file will be sent as a message of its own.")).toBeInTheDocument();
+        expect(screen.getByRole("textbox", { name: "Caption (optional)" })).toHaveFocus();
 
         await userEvent.click(screen.getByRole("button", { name: "Remove second.png" }));
         expect(screen.queryByRole("img", { name: "second.png" })).toBeNull();
@@ -56,26 +77,42 @@ describe("<UploadGalleryDialog />", () => {
         });
     });
 
+    it("keeps the changes while another dialog is shown on top of it", async () => {
+        Modal.createDialog(UploadGalleryDialog, { vm });
+        await userEvent.click(await screen.findByRole("button", { name: "Remove second.png" }));
+        await userEvent.type(screen.getByRole("textbox", { name: "Caption (optional)" }), "Our trip");
+
+        // Only the dialog on top is shown
+        const error = Modal.createDialog(ErrorDialog, { title: "Upload Failed", description: "Failed" });
+        await waitFor(() => expect(screen.queryByRole("img", { name: "first.jpg" })).toBeNull());
+        await act(async () => {
+            error.close();
+            await flushPromises();
+        });
+
+        expect(await screen.findByRole("img", { name: "first.jpg" })).toBeInTheDocument();
+        expect(screen.queryByRole("img", { name: "second.png" })).toBeNull();
+        expect(screen.getByRole("textbox", { name: "Caption (optional)" })).toHaveValue("Our trip");
+    });
+
     it("goes back to sending the files one by one", async () => {
-        const onFinished = vi.fn();
-        render(<UploadGalleryDialog files={files} otherFileCount={0} onFinished={onFinished} />);
+        render(<UploadGalleryDialog vm={vm} onFinished={onFinished} />);
 
         await userEvent.click(screen.getByRole("button", { name: "Back" }));
         expect(onFinished).toHaveBeenCalledWith("back");
     });
 
     it("cancels when closed", async () => {
-        const onFinished = vi.fn();
-        render(<UploadGalleryDialog files={files} otherFileCount={0} onFinished={onFinished} />);
+        render(<UploadGalleryDialog vm={vm} onFinished={onFinished} />);
 
         await userEvent.click(screen.getByRole("button", { name: "Close dialog" }));
         expect(onFinished).toHaveBeenCalledWith();
     });
 
-    it("offers to remove metadata when the labs feature is enabled, as chosen before", async () => {
-        await SettingsStore.setValue("feature_strip_upload_metadata", null, SettingLevel.DEVICE, true);
-        const onFinished = vi.fn();
-        render(<UploadGalleryDialog files={files} otherFileCount={0} stripMetadata={false} onFinished={onFinished} />);
+    it("sends the choice about metadata", async () => {
+        vm.dispose();
+        vm = createVm(false);
+        render(<UploadGalleryDialog vm={vm} onFinished={onFinished} />);
 
         const checkbox = screen.getByRole("checkbox", { name: "Remove location and other metadata" });
         expect(checkbox).not.toBeChecked();

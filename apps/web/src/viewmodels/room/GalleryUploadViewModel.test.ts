@@ -24,9 +24,16 @@ describe("GalleryUploadViewModel", () => {
         vi.restoreAllMocks();
     });
 
-    function createVm(files: File[], stripMetadata?: boolean): [GalleryUploadViewModel, ReturnType<typeof vi.fn>] {
+    function createVm(
+        files: File[],
+        stripMetadata?: boolean,
+        encrypted = false,
+    ): [GalleryUploadViewModel, ReturnType<typeof vi.fn>] {
         const onFinished = vi.fn();
-        return [new GalleryUploadViewModel({ files, otherFileCount: 2, stripMetadata, onFinished }), onFinished];
+        return [
+            new GalleryUploadViewModel({ files, otherFileCount: 2, stripMetadata, encrypted, onFinished }),
+            onFinished,
+        ];
     }
 
     it("previews each file", () => {
@@ -50,6 +57,20 @@ describe("GalleryUploadViewModel", () => {
         expect(vm.getSnapshot().galleryCount).toBe(2);
 
         vm.removeItem("0");
+        expect(vm.getSnapshot().galleryCount).toBe(1);
+    });
+
+    it("counts fewer items to a gallery in an encrypted room", () => {
+        const files = Array.from({ length: 55 }, (_, i) => image(`PXL_20261227_${153012345 + i}.jpg`));
+        expect(createVm(files, undefined, false)[0].getSnapshot().galleryCount).toBe(1);
+        expect(createVm(files, undefined, true)[0].getSnapshot().galleryCount).toBe(2);
+    });
+
+    it("counts the caption, which the first gallery carries", () => {
+        const [vm] = createVm([image("a.png"), image("b.png")]);
+        vm.setCaption("a".repeat(70_000));
+        expect(vm.getSnapshot().galleryCount).toBe(2);
+        vm.setCaption("Hello");
         expect(vm.getSnapshot().galleryCount).toBe(1);
     });
 
