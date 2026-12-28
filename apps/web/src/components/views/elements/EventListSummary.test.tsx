@@ -28,6 +28,8 @@ import MatrixClientContext from "../../../contexts/MatrixClientContext";
 import * as languageSettings from "../../../i18n/settings";
 import { ModuleApi } from "../../../modules/Api.ts";
 import { CustomComponentsApi } from "../../../modules/customComponentApi.ts";
+import { MultiSelectContext } from "../../../contexts/MultiSelectContext";
+import { MultiSelect } from "../../../models/MultiSelect";
 
 describe("EventListSummary", function () {
     const spiesToRestore: Array<{ mockRestore: () => void }> = [];
@@ -177,6 +179,42 @@ describe("EventListSummary", function () {
         expect(renderInfoSpy).not.toHaveBeenCalled();
     });
 
+    it("makes its messages options of the timeline while the timeline is selecting", function () {
+        const events = generateEvents([
+            { userId: "@user_1:some.domain", prevMembership: KnownMembership.Leave, membership: KnownMembership.Join },
+            { userId: "@user_1:some.domain", prevMembership: KnownMembership.Join, membership: KnownMembership.Leave },
+        ]);
+        const props = { events, children: generateTiles(events), summaryLength: 1, avatarsMaxLength: 5 };
+        const renderSummary = (threshold: number, selecting: boolean): RenderResult =>
+            render(
+                <MatrixClientContext.Provider value={mockClient}>
+                    <MultiSelectContext.Provider
+                        value={{ instance: selecting ? MultiSelect.create() : null, startSelection: vi.fn() }}
+                    >
+                        <EventListSummary {...defaultProps} {...props} threshold={threshold} />
+                    </MultiSelectContext.Provider>
+                </MatrixClientContext.Provider>,
+            );
+
+        // Fewer events than the threshold: the summary only lists them.
+        let { container, unmount } = renderSummary(3, true);
+        expect(container.querySelector(".mx_GenericEventListSummary")).toHaveAttribute("role", "none");
+        expect(container.querySelector(".mx_GenericEventListSummary_unstyledList")).toHaveAttribute("role", "none");
+        unmount();
+
+        // A summary that the user expanded.
+        ({ container, unmount } = renderSummary(2, true));
+        fireEvent.click(container.querySelector(".mx_GenericEventListSummary_toggle")!);
+        expect(container.querySelector(".mx_GenericEventListSummary")).toHaveAttribute("role", "none");
+        expect(container.querySelector(".mx_GenericEventListSummary_unstyledList")).toHaveAttribute("role", "none");
+        unmount();
+
+        // Not selecting: the summary is a plain list item with a plain list.
+        ({ container } = renderSummary(3, false));
+        expect(container.querySelector(".mx_GenericEventListSummary")).not.toHaveAttribute("role");
+        expect(container.querySelector(".mx_GenericEventListSummary_unstyledList")).not.toHaveAttribute("role");
+    });
+
     it("includes custom and built-in descriptions in one summary", function () {
         const api = new CustomComponentsApi();
         api.registerMessageRenderer("com.example.notice", () => <span>Notice</span>, {
@@ -214,6 +252,52 @@ describe("EventListSummary", function () {
         expect(summary).toHaveTextContent("left");
         expect(summary.textContent!.indexOf("joined")).toBeLessThan(summary.textContent!.indexOf("left"));
         expect(summary.textContent!.indexOf("left")).toBeLessThan(summary.textContent!.indexOf("shared"));
+    });
+
+    it("shows an avatar for each sender when they have no uploaded avatar", function () {
+        const events = generateEvents([
+            { userId: "@user_1:some.domain", membership: KnownMembership.Join },
+            { userId: "@user_2:some.domain", membership: KnownMembership.Join },
+            { userId: "@user_1:some.domain", membership: KnownMembership.Leave },
+        ]);
+        for (const event of events) {
+            vi.spyOn(event.target!, "getMxcAvatarUrl").mockReturnValue(undefined);
+        }
+
+        const { container } = renderComponent({ events });
+        expect(container.querySelectorAll(".mx_GenericEventListSummary_avatars .mx_BaseAvatar")).toHaveLength(2);
+    });
+
+    it("keeps renderers with matching grouping keys in separate summaries", function () {
+        const api = new CustomComponentsApi();
+        for (const kind of ["first", "second", "explicit-empty"]) {
+            api.registerMessageRenderer(`com.example.${kind}`, () => <span>Notice</span>, {
+                renderGroupSummary: {
+                    getKey: kind === "explicit-empty" ? () => "" : undefined,
+                    getSummary: (events) => `${kind}: ${events.length} events`,
+                },
+            });
+        }
+        trackSpy(
+            vi
+                .spyOn(ModuleApi.instance.customComponents, "getMessageRenderInfo")
+                .mockImplementation(api.getMessageRenderInfo.bind(api)),
+        );
+        const events = ["first", "second", "explicit-empty", "first", "second", "explicit-empty"].map((kind) =>
+            mkEvent({
+                event: true,
+                type: `com.example.${kind}`,
+                room: roomId,
+                user: "@user:some.domain",
+                content: {},
+            }),
+        );
+
+        const { container } = renderComponent({ events });
+        const summary = container.querySelector(".mx_GenericEventListSummary_summary")!;
+        expect(summary).toHaveTextContent("first: 2 events");
+        expect(summary).toHaveTextContent("second: 2 events");
+        expect(summary).toHaveTextContent("explicit-empty: 2 events");
     });
 
     it("looks up custom summaries only while collapsed", function () {

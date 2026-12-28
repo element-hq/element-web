@@ -5,13 +5,20 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 import type { ViewModel } from "../../../core/viewmodel/ViewModel";
 
 // ─── Timeline item: one renderable row ─────────────────────────────
 
 /** Discriminated union of every row kind the timeline can render. */
-export type TimelineItemKind = "event" | "date-separator" | "read-marker" | "loading" | "gap";
+export type TimelineItemKind =
+    | "event"
+    | "date-separator"
+    | "read-marker"
+    | "loading"
+    | "gap"
+    | "room-intro"
+    | "history-unavailable";
 
 /**
  * Opaque type representing an event object from the parent application
@@ -62,12 +69,29 @@ export interface GapTimelineItem {
     kind: "gap";
 }
 
+/** The introduction to the room, shown after the event that created it. */
+export interface RoomIntroTimelineItem {
+    key: string;
+    kind: "room-intro";
+}
+
+/**
+ * Shown above the first loaded event when nothing older can be fetched but the room's start is
+ * not loaded either, usually because the room's history visibility hides earlier messages.
+ */
+export interface HistoryUnavailableTimelineItem {
+    key: string;
+    kind: "history-unavailable";
+}
+
 export type TimelineItem =
     | EventTimelineItem
     | DateSeparatorTimelineItem
     | ReadMarkerTimelineItem
     | LoadingTimelineItem
-    | GapTimelineItem;
+    | GapTimelineItem
+    | RoomIntroTimelineItem
+    | HistoryUnavailableTimelineItem;
 
 /**
  * Stable keys for the edge loading spinners. The ViewModel assigns one of these as the
@@ -98,6 +122,29 @@ export interface NavigationAnchor {
  * the current items snapshot to resolve the target.
  */
 export type ImmediateScroll = (anchor: NavigationAnchor) => void;
+
+/**
+ * Controls the view exposes through its `ref`: paging for the app's page up/down shortcuts,
+ * and the immediate scroll that the view model's jump actions take. Everything here only
+ * moves the viewport over what is already loaded; fetching more history stays with the view
+ * model, which the view asks in the usual way once the scroll reaches an end.
+ *
+ * Moving between messages one at a time (arrow up/down, home/end) is not here: the view
+ * handles those keys itself.
+ */
+export interface TimelineViewHandle {
+    /**
+     * Move by a page of messages: `-1` towards older messages, `1` towards newer ones. A
+     * page is as many rows as are currently on screen.
+     */
+    scrollByPage(direction: -1 | 1): void;
+    /**
+     * Scroll to a loaded row straight away. This is the same handle the view gives the view
+     * model's actions, so an outside caller can drive those actions too, e.g.
+     * `vm.onJumpToLive(handle.scrollNow)`.
+     */
+    scrollNow: ImmediateScroll;
+}
 
 // ─── Timeline view model contract ──────────────────────────────────
 
@@ -191,6 +238,16 @@ export interface TimelineViewActions {
     onMarkAllAsRead(): void;
 
     /**
+     * Navigate to the start of the room.
+     *
+     * `scrollNow` is invoked synchronously when the window already reaches the start.
+     * Otherwise the VM reloads the window at the start and the scroll happens via
+     * `pendingAnchor` after the load. If the start cannot be loaded, the VM goes to the
+     * top of the loaded window instead.
+     */
+    onJumpToStart(scrollNow: ImmediateScroll): void;
+
+    /**
      * Navigate to the live end of the timeline.
      *
      * `scrollNow` is invoked synchronously when the window already reaches
@@ -213,4 +270,7 @@ export interface TimelineViewProps {
      * The shared container calls this for every visible item.
      */
     renderItem: (item: TimelineItem) => ReactNode;
+
+    /** Receives the view's {@link TimelineViewHandle} once it has mounted. */
+    ref?: Ref<TimelineViewHandle>;
 }

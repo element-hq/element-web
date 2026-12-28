@@ -17,7 +17,6 @@ import {
     type User,
     UserEvent,
 } from "matrix-js-sdk/src/matrix";
-import { UnstableValue } from "matrix-js-sdk/src/NamespacedValue";
 import { Tooltip } from "@vector-im/compound-web";
 import { PublicIcon } from "@vector-im/compound-design-tokens/assets/web/icons";
 
@@ -54,8 +53,6 @@ interface IState {
     icon: Icon;
 }
 
-const BUSY_PRESENCE_NAME = new UnstableValue("busy", "org.matrix.msc3026.busy");
-
 enum Icon {
     // Note: the names here are used in CSS class names
     None = "NONE", // ... except this one
@@ -63,7 +60,6 @@ enum Icon {
     PresenceOnline = "ONLINE",
     PresenceAway = "AWAY",
     PresenceOffline = "OFFLINE",
-    PresenceBusy = "BUSY",
 }
 
 function tooltipText(variant: Icon): string | undefined {
@@ -76,8 +72,6 @@ function tooltipText(variant: Icon): string | undefined {
             return _t("presence|away");
         case Icon.PresenceOffline:
             return _t("presence|offline");
-        case Icon.PresenceBusy:
-            return _t("presence|busy");
     }
 }
 
@@ -150,9 +144,7 @@ export default class DecoratedRoomAvatar extends React.PureComponent<IProps, ISt
         let icon = Icon.None;
 
         const isOnline = this.dmUser.currentlyActive || this.dmUser.presence === "online";
-        if (BUSY_PRESENCE_NAME.matches(this.dmUser.presence)) {
-            icon = Icon.PresenceBusy;
-        } else if (isOnline) {
+        if (isOnline) {
             icon = Icon.PresenceOnline;
         } else if (this.dmUser.presence === "offline") {
             icon = Icon.PresenceOffline;

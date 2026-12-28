@@ -26,7 +26,8 @@ export interface UserStatusIconViewSnapshot {
  */
 export type UserStatusIconViewModel = ViewModel<UserStatusIconViewSnapshot>;
 
-interface UserStatusIconViewProps {
+/** Props for {@link UserStatusIconView}. */
+export interface UserStatusIconViewProps {
     /**
      * The view model for the user status icon.
      */

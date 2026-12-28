@@ -5,10 +5,9 @@ SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
 Please see LICENSE in the repository root for full details.
 */
 
+import preview from "../../../../.storybook/preview";
 import React, { type JSX } from "react";
 import { fn } from "storybook/test";
-
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { MarkdownViewerView, type MarkdownViewerViewProps } from "./MarkdownViewerView";
 
 /** What a renderer produces for a typical README, already sanitized. */
@@ -48,7 +47,7 @@ function MarkdownViewerStory(props: MarkdownViewerViewProps): JSX.Element {
     );
 }
 
-const meta = {
+const meta = preview.meta({
     title: "Room/Right Panel/MarkdownViewerView",
     component: MarkdownViewerStory,
     tags: ["autodocs"],
@@ -66,22 +65,19 @@ const meta = {
         html: "",
         onContentClick: fn(),
     },
-} satisfies Meta<typeof MarkdownViewerStory>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Loading = meta.story();
 
-export const Loading: Story = {};
-
-export const Ready: Story = {
+export const Ready = meta.story({
     args: {
         status: "ready",
         html: sampleHtml,
     },
-};
+});
 
-export const ErrorState: Story = {
+export const ErrorState = meta.story({
     args: {
         status: "error",
     },
-};
+});

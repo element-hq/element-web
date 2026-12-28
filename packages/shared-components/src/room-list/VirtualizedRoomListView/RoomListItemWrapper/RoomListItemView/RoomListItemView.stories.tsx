@@ -5,10 +5,10 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../../../.storybook/preview";
 import React, { type JSX, useEffect } from "react";
 import { fn } from "storybook/test";
 
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
     type Room,
     RoomListItemView,
@@ -82,7 +82,7 @@ const RoomListItemWrapperImpl = ({
 };
 const RoomListItemWrapper = withViewDocs(RoomListItemWrapperImpl, RoomListItemView);
 
-const meta = {
+const meta = preview.meta({
     title: "Room List/RoomListItemView",
     component: RoomListItemWrapper,
     tags: ["autodocs"],
@@ -109,34 +109,30 @@ const meta = {
             url: "https://www.figma.com/design/rTaQE2nIUSLav4Tg3nozq7/Compound-Web-Components?node-id=10800-21153&t=gFDc2D7TMEffSSCo-0",
         },
     },
-} satisfies Meta<typeof RoomListItemWrapper>;
+});
+export const Default = meta.story();
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
-
-export const LongContent: Story = {
+export const LongContent = meta.story({
     args: {
         name: "Loooooooooooooooooooooooooooooooooooooong name",
         messagePreview: "Loooooooooooooooooooooooooooooooooooooong preview",
     },
-};
+});
 
-export const Selected: Story = {
+export const Selected = meta.story({
     args: {
         isSelected: true,
     },
-};
+});
 
-export const Bold: Story = {
+export const Bold = meta.story({
     args: {
         isBold: true,
         name: "Team Updates",
     },
-};
+});
 
-export const WithNotification: Story = {
+export const WithNotification = meta.story({
     args: {
         isBold: true,
         notification: {
@@ -151,9 +147,9 @@ export const WithNotification: Story = {
             muted: false,
         },
     },
-};
+});
 
-export const WithMention: Story = {
+export const WithMention = meta.story({
     args: {
         isBold: true,
         notification: {
@@ -168,9 +164,9 @@ export const WithMention: Story = {
             muted: false,
         },
     },
-};
+});
 
-export const WithVoiceCall: Story = {
+export const WithVoiceCall = meta.story({
     args: {
         isBold: true,
         notification: {
@@ -186,9 +182,9 @@ export const WithVoiceCall: Story = {
             callType: "voice",
         },
     },
-};
+});
 
-export const WithVideoCall: Story = {
+export const WithVideoCall = meta.story({
     args: {
         isBold: true,
         notification: {
@@ -204,9 +200,9 @@ export const WithVideoCall: Story = {
             callType: "video",
         },
     },
-};
+});
 
-export const Invitation: Story = {
+export const Invitation = meta.story({
     args: {
         name: "Secret Project",
         messagePreview: "Bob invited you",
@@ -222,9 +218,9 @@ export const Invitation: Story = {
             muted: false,
         },
     },
-};
+});
 
-export const UnsentMessage: Story = {
+export const UnsentMessage = meta.story({
     args: {
         messagePreview: "Failed to send message",
         notification: {
@@ -239,27 +235,27 @@ export const UnsentMessage: Story = {
             muted: false,
         },
     },
-};
+});
 
-export const NoMessagePreview: Story = {
+export const NoMessagePreview = meta.story({
     args: {
         messagePreview: undefined,
     },
-};
+});
 
-export const WithHoverMenu: Story = {
+export const WithHoverMenu = meta.story({
     args: {
         showMoreOptionsMenu: true,
     },
-};
+});
 
-export const WithoutHoverMenu: Story = {
+export const WithoutHoverMenu = meta.story({
     args: {
         showMoreOptionsMenu: false,
     },
-};
+});
 
-export const WithLargeFont: Story = {
+export const WithLargeFont = meta.story({
     args: {
         isSelected: true,
     },
@@ -268,7 +264,7 @@ export const WithLargeFont: Story = {
         docs: {
             story: {
                 inline: false,
-                iframeHeight: 170,
+                iframeHeight: "170px",
             },
         },
     },
@@ -284,9 +280,9 @@ export const WithLargeFont: Story = {
             return <Story />;
         },
     ],
-};
+});
 
-export const WithZoom: Story = {
+export const WithZoom = meta.story({
     args: {
         isSelected: true,
     },
@@ -297,33 +293,33 @@ export const WithZoom: Story = {
             </div>
         ),
     ],
-};
+});
 
-export const FirstItem: Story = {
+export const FirstItem = meta.story({
     args: {
         isFirstItem: true,
         isSelected: true,
     },
-};
+});
 
-export const LastItem: Story = {
+export const LastItem = meta.story({
     args: {
         isLastItem: true,
         isSelected: true,
     },
-};
+});
 
-export const SectionDisabled: Story = {
+export const SectionDisabled = meta.story({
     args: {
         areSectionsEnabled: false,
     },
-};
+});
 
-export const WithUserStatus: Story = {
+export const WithUserStatus = meta.story({
     args: {
         userStatus: {
             emoji: "🌭",
             text: "Hot",
         },
     },
-};
+});

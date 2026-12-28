@@ -4,5 +4,12 @@
         "types": ["node", "modernizr", "@vitest/browser/matchers"]
     },
     "exclude": [],
-    "include": ["./src/**/*.test.browser.ts", "./src/@types/png.d.ts", "./src/@types/vitest-browser.d.ts"]
+    "include": [
+        "./node_modules/matrix-js-sdk/src/@types/*.d.ts",
+        "./src/**/*.test.browser.ts",
+        "./src/@types/css.d.ts",
+        "./src/@types/pcss.d.ts",
+        "./src/@types/png.d.ts",
+        "./src/@types/vitest-browser.d.ts"
+    ]
 }

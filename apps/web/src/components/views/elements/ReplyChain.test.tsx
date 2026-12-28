@@ -17,7 +17,7 @@ import ReplyChain from "./ReplyChain";
 
 describe("ReplyChain", () => {
     it("should call setQuoteExpanded if chain is longer than 2 lines", async () => {
-        // Jest/JSDOM won't set clientHeight/scrollHeight for us so we have to synthesise it
+        // happy-dom won't set clientHeight/scrollHeight for us so we have to synthesise it
         vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(100);
         vi.spyOn(HTMLElement.prototype, "scrollHeight", "get").mockReturnValue(150);
 
@@ -68,7 +68,7 @@ describe("ReplyChain", () => {
     });
 
     it("keeps long edited reply quotes collapsible", async () => {
-        // Jest/JSDOM won't set clientHeight/scrollHeight for us so we have to synthesise it
+        // happy-dom won't set clientHeight/scrollHeight for us so we have to synthesise it
         vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(100);
         vi.spyOn(HTMLElement.prototype, "scrollHeight", "get").mockReturnValue(150);
 

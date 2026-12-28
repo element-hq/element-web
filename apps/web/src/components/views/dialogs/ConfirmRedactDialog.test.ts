@@ -59,4 +59,18 @@ describe("ConfirmRedactDialog", () => {
             `cannot redact event ${mxEvent.getId()} without room ID`,
         );
     });
+
+    it("should redact only the event itself once confirmed", async () => {
+        mxEvent = mkEvent({
+            event: true,
+            type: "m.room.message",
+            room: roomId,
+            content: {},
+            user: client.getSafeUserId(),
+        });
+        await confirmDeleteVoiceBroadcastStartedEvent();
+        await flushPromises();
+
+        expect(client.redactEvent).toHaveBeenCalledWith(roomId, mxEvent.getId(), undefined, {});
+    });
 });

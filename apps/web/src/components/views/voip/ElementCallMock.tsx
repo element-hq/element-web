@@ -19,6 +19,7 @@
 
 import React, { type JSX, useEffect, useImperativeHandle } from "react";
 import { ElementCallMockView, useCreateAutoDisposedViewModel } from "@element-hq/web-shared-components";
+import { PortalRoot } from "@vector-im/compound-web";
 
 import { ElementCallMockViewModel } from "../../../viewmodels/voip/ElementCallMockViewModel";
 import {
@@ -40,21 +41,26 @@ export async function initializeElementCall(config: ConfigOptions = {}): Promise
 
 const NO_HOST: ElementCallHostBridge = {};
 
+/**
+ * A mocked version of the element call component. It tries to be as simple as
+ * possible to mock the lifecycle in of element-call in element web.
+ */
 const ElementCallMock = ({
     client,
-    roomId,
+    room,
     intent = UserIntent.JoinExistingCall,
     config,
     hostBridge = NO_HOST,
     ref,
     theme,
     language,
+    portalRoot,
 }: ElementCallProps): JSX.Element => {
     const vm = useCreateAutoDisposedViewModel(
         () =>
             new ElementCallMockViewModel({
                 client,
-                roomId,
+                room,
                 intent,
                 config,
                 hostBridge,
@@ -76,7 +82,10 @@ const ElementCallMock = ({
 
     useImperativeHandle(ref, () => vm.handle, [vm]);
 
-    return <ElementCallMockView vm={vm} />;
+    // As the real component does: whatever Compound floats over the mock goes where the host says.
+    // With no root at all it goes into the document body, unwrapped; `null` is Compound's "not yet".
+    const view = <ElementCallMockView vm={vm} />;
+    return portalRoot === undefined ? view : <PortalRoot root={portalRoot}>{view}</PortalRoot>;
 };
 
 /**
@@ -88,4 +97,6 @@ const ElementCallMock = ({
  *
  * Not to be confused with the `ElementCall` widget model in `models/Call.ts`.
  */
-export const ElementCall = (props: ElementCallProps): JSX.Element => <ElementCallMock key={props.roomId} {...props} />;
+export const ElementCall = (props: ElementCallProps): JSX.Element => (
+    <ElementCallMock key={props.room.roomId} {...props} />
+);

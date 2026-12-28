@@ -7,17 +7,14 @@
 
 import React from "react";
 import { render, screen } from "@test-utils";
-import { composeStories } from "@storybook/react-vite";
 import { describe, it, expect } from "vitest";
 
-import * as stories from "./RoomListItemDragOverlayView.stories";
+import { Default } from "./RoomListItemDragOverlayView.stories";
 import { defaultSnapshot } from "../RoomListItemWrapper/RoomListItemView/default-snapshot";
-
-const { Default } = composeStories(stories);
 
 describe("<RoomListItemDragOverlayView />", () => {
     it("renders the room name from the view model", () => {
-        render(<Default />);
+        render(<Default.Component />);
         expect(screen.getByTestId("room-name")).toHaveTextContent(defaultSnapshot.name);
     });
 });

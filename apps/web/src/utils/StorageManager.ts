@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
-import { IndexedDBStore, IndexedDBCryptoStore } from "matrix-js-sdk/src/matrix";
+import { IndexedDBStore } from "matrix-js-sdk/src/matrix";
 import { logger } from "matrix-js-sdk/src/logger";
 
 import { getIDBFactory } from "./StorageAccess";
@@ -160,6 +160,18 @@ export async function checkConsistency(): Promise<{
     };
 }
 
+/**
+ * Check whether an IndexedDB database with the given name exists, without creating it.
+ *
+ * @param idb - The IndexedDB factory to look in.
+ * @param dbName - The full name of the database.
+ * @returns true if the database exists.
+ */
+async function databaseExists(idb: IDBFactory, dbName: string): Promise<boolean> {
+    const databases = await idb.databases();
+    return databases.some((db) => db.name === dbName);
+}
+
 interface StoreCheck {
     exists: boolean;
     healthy: boolean;
@@ -180,7 +192,7 @@ async function checkSyncStore(): Promise<StoreCheck> {
 
 async function checkCryptoStore(): Promise<StoreCheck> {
     try {
-        const rustDbExists = await IndexedDBCryptoStore.exists(getIDBFactory()!, RUST_CRYPTO_STORE_NAME);
+        const rustDbExists = await databaseExists(getIDBFactory()!, RUST_CRYPTO_STORE_NAME);
         log(`Rust Crypto store using IndexedDB contains data? ${rustDbExists}`);
 
         // No need to check local storage or memory as the rust stack doesn't support them.
@@ -207,9 +219,9 @@ export async function hasUnmigratedLegacyCryptoStore(): Promise<boolean> {
     if (!idb) return false;
 
     try {
-        if (await IndexedDBCryptoStore.exists(idb, RUST_CRYPTO_STORE_NAME)) return false;
+        if (await databaseExists(idb, RUST_CRYPTO_STORE_NAME)) return false;
 
-        const legacyDbExists = await IndexedDBCryptoStore.exists(idb, LEGACY_CRYPTO_STORE_NAME);
+        const legacyDbExists = await databaseExists(idb, LEGACY_CRYPTO_STORE_NAME);
         log(`Legacy crypto store using IndexedDB contains data? ${legacyDbExists}`);
         return legacyDbExists;
     } catch (e) {

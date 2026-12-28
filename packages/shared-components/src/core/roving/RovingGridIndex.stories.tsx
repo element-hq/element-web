@@ -5,9 +5,8 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
-import React, { useState, type JSX } from "react";
-
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import preview from "../../../.storybook/preview";
+import React, { useState, type ComponentProps, type JSX } from "react";
 import { withViewDocs } from "../../../.storybook/withViewDocs";
 import { RovingGridIndexProvider, useRovingTabIndex } from ".";
 
@@ -170,12 +169,12 @@ function MultipleGridExample({
 
 const RovingGridIndexWrapper = withViewDocs(GridExample, RovingGridIndexProvider);
 
-const meta = {
+const meta = preview.meta({
     title: "Core/RovingGridIndex",
     component: RovingGridIndexWrapper,
     tags: ["autodocs", "skip-test"],
     args: {
-        rows: [],
+        rows: [] as string[][],
         handleHomeEnd: true,
         handleLoop: true,
     },
@@ -205,13 +204,9 @@ const meta = {
             },
         },
     },
-} satisfies Meta<typeof RovingGridIndexWrapper>;
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const DefaultGrid: Story = {
+export const DefaultGrid = meta.story({
     args: {
         rows: [
             ["A1", "A2", "A3", "A4"],
@@ -220,9 +215,9 @@ export const DefaultGrid: Story = {
         ],
         handleHomeEnd: true,
     },
-};
+});
 
-export const RaggedRows: Story = {
+export const RaggedRows = meta.story({
     args: {
         rows: [
             ["A1", "A2", "A3", "A4"],
@@ -231,9 +226,9 @@ export const RaggedRows: Story = {
         ],
         handleHomeEnd: true,
     },
-};
+});
 
-export const VirtualFocus: Story = {
+export const VirtualFocus = meta.story({
     args: {
         rows: [
             ["A1", "A2", "A3"],
@@ -244,9 +239,9 @@ export const VirtualFocus: Story = {
         moveFocus: false,
         withInput: true,
     },
-};
+});
 
-export const LoopingGrid: Story = {
+export const LoopingGrid = meta.story({
     args: {
         rows: [
             ["A1", "A2", "A3"],
@@ -255,9 +250,9 @@ export const LoopingGrid: Story = {
         handleHomeEnd: true,
         handleLoop: true,
     },
-};
+});
 
-export const MultipleGrids: StoryObj<typeof MultipleGridExample> = {
+export const MultipleGrids = meta.type<{ args: Pick<ComponentProps<typeof MultipleGridExample>, "grids"> }>().story({
     render: (args) => <MultipleGridExample {...args} />,
     args: {
         grids: [
@@ -278,4 +273,4 @@ export const MultipleGrids: StoryObj<typeof MultipleGridExample> = {
         ],
         handleHomeEnd: true,
     },
-};
+});

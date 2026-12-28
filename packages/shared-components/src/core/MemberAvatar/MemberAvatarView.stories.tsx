@@ -5,9 +5,8 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../.storybook/preview";
 import React from "react";
-
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type MemberAvatarViewSnapshot, MemberAvatarView } from "./MemberAvatarView";
 import { withViewDocs } from "../../../.storybook/withViewDocs";
 import profile from "../../../static/profile-pics/profile3.png";
@@ -20,7 +19,7 @@ const MemberAvatarViewWrapperImpl = (snapshot: MemberAvatarViewSnapshot): React.
 
 const MemberAvatarViewWrapper = withViewDocs(MemberAvatarViewWrapperImpl, MemberAvatarView);
 
-const meta = {
+const meta = preview.meta({
     title: "Core/MemberAvatarView",
     component: MemberAvatarViewWrapper,
     tags: ["autodocs"],
@@ -36,9 +35,6 @@ const meta = {
         title: "@bob:m.org",
         url: profile,
     },
-} satisfies Meta<typeof MemberAvatarViewWrapper>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
+export const Default = meta.story();

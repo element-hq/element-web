@@ -5,9 +5,8 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../../../../.storybook/preview";
 import React, { type JSX, type PropsWithChildren } from "react";
-
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useMockedViewModel } from "../../../../../core/viewmodel";
 import { withViewDocs } from "../../../../../../.storybook/withViewDocs";
 import {
@@ -26,7 +25,7 @@ const ReactionsRowButtonTooltipViewWrapper = withViewDocs(
     ReactionsRowButtonTooltipView,
 );
 
-const meta = {
+const meta = preview.meta({
     title: "Timeline/Timeline Reaction/ReactionsRowButtonTooltip",
     component: ReactionsRowButtonTooltipViewWrapper,
     tags: ["autodocs"],
@@ -37,41 +36,38 @@ const meta = {
     args: {
         children: <button>👍 3</button>,
     },
-} satisfies Meta<typeof ReactionsRowButtonTooltipViewWrapper>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
     args: {
         formattedSenders: "Alice, Bob and Charlie",
         caption: ":thumbsup:",
         tooltipOpen: true,
     },
-};
+});
 
-export const ManySenders: Story = {
+export const ManySenders = meta.story({
     args: {
         formattedSenders: "Alice, Bob, Charlie, David, Eve, Frank and 2 others",
         caption: ":heart:",
         children: <button>❤️ 8</button>,
         tooltipOpen: true,
     },
-};
+});
 
-export const WithoutCaption: Story = {
+export const WithoutCaption = meta.story({
     args: {
         formattedSenders: "Alice and Bob",
         caption: undefined,
         children: <button>🎉 2</button>,
         tooltipOpen: true,
     },
-};
+});
 
-export const NoTooltip: Story = {
+export const NoTooltip = meta.story({
     args: {
         formattedSenders: undefined,
         caption: undefined,
         children: <button>👍 1</button>,
     },
-};
+});

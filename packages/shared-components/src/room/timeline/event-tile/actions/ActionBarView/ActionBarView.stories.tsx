@@ -5,10 +5,9 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../../../../.storybook/preview";
 import React, { type JSX } from "react";
 import { fn } from "storybook/test";
-
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ActionBarAction, ActionBarView, type ActionBarViewActions, type ActionBarViewSnapshot } from "./ActionBarView";
 import { useMockedViewModel } from "../../../../../core/viewmodel";
 import { withViewDocs } from "../../../../../../.storybook/withViewDocs";
@@ -57,7 +56,7 @@ const ActionBarViewWrapperImpl = ({ ...snapshotAndActions }: ActionBarProps): JS
 };
 const ActionBarViewWrapper = withViewDocs(ActionBarViewWrapperImpl, ActionBarView);
 
-const meta = {
+const meta = preview.meta({
     title: "Timeline/Timeline Action/ActionBarView",
     component: ActionBarViewWrapper,
     tags: ["autodocs"],
@@ -92,14 +91,11 @@ const meta = {
         isQuoteExpanded: false,
         isThreadReplyAllowed: true,
     },
-} satisfies Meta<typeof ActionBarViewWrapper>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const AllIconActions = meta.story();
 
-export const AllIconActions: Story = {};
-
-export const AllLabelActions: Story = {
+export const AllLabelActions = meta.story({
     args: {
         actions: [
             ActionBarAction.Hide,
@@ -120,9 +116,9 @@ export const AllLabelActions: Story = {
         ],
         presentation: "label",
     },
-};
+});
 
-export const DownloadingAttachment: Story = {
+export const DownloadingAttachment = meta.story({
     args: {
         actions: [ActionBarAction.Download, ActionBarAction.Options],
         isDownloadLoading: true,
@@ -135,11 +131,11 @@ export const DownloadingAttachment: Story = {
             },
         },
     },
-};
+});
 
-export const DecryptingAttachment: Story = {
+export const DecryptingAttachment = meta.story({
     args: {
-        ...DownloadingAttachment.args,
+        ...DownloadingAttachment.input.args,
         isDownloadEncrypted: true,
     },
     parameters: {
@@ -149,9 +145,9 @@ export const DecryptingAttachment: Story = {
             },
         },
     },
-};
+});
 
-export const PinnedMessage: Story = {
+export const PinnedMessage = meta.story({
     args: {
         actions: [ActionBarAction.React, ActionBarAction.Reply, ActionBarAction.Pin, ActionBarAction.Options],
         isPinned: true,
@@ -163,9 +159,9 @@ export const PinnedMessage: Story = {
             },
         },
     },
-};
+});
 
-export const ExpandedReplyChain: Story = {
+export const ExpandedReplyChain = meta.story({
     args: {
         actions: [ActionBarAction.Reply, ActionBarAction.Expand, ActionBarAction.Options],
         isQuoteExpanded: true,
@@ -177,9 +173,9 @@ export const ExpandedReplyChain: Story = {
             },
         },
     },
-};
+});
 
-export const DisabledThreadReply: Story = {
+export const DisabledThreadReply = meta.story({
     args: {
         actions: [ActionBarAction.React, ActionBarAction.Reply, ActionBarAction.ReplyInThread, ActionBarAction.Options],
         isThreadReplyAllowed: false,
@@ -191,4 +187,4 @@ export const DisabledThreadReply: Story = {
             },
         },
     },
-};
+});

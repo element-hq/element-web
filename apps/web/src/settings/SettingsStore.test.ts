@@ -37,7 +37,7 @@ const SETTING_NAME_WITH_CONFIG_OVERRIDE = "feature_msc3531_hide_messages_pending
 describe("SettingsStore", () => {
     let platformSettings: Record<string, any>;
 
-    beforeAll(() => {
+    beforeAll(async () => {
         vi.clearAllMocks();
         platformSettings = {};
         mockPlatformPeg({
@@ -52,9 +52,9 @@ describe("SettingsStore", () => {
             reload: vi.fn(),
         } as unknown as BasePlatform);
 
-        TEST_DATA.forEach((d) => {
-            SettingsStore.setValue(d.name, null, d.level, d.value);
-        });
+        for (const d of TEST_DATA) {
+            await SettingsStore.setValue(d.name, null, d.level, d.value);
+        }
     });
 
     beforeEach(() => {
@@ -291,6 +291,54 @@ describe("SettingsStore", () => {
                 client.emit(ClientEvent.Sync, SyncState.Prepared, null);
                 expect(client.setAccountData).not.toHaveBeenCalled();
             });
+        });
+    });
+
+    describe("registerModuleSettings", () => {
+        it("should return the default value of a registered setting", () => {
+            SettingsStore.registerModuleSettings({
+                "module.test.withDefault": { default: true, supportedLevels: [SettingLevel.DEVICE] },
+            });
+            expect(SettingsStore.getValue("module.test.withDefault" as SettingKey)).toBe(true);
+            expect(SettingsStore.getValue("module.test.withDefault" as SettingKey, null, true)).toBeNull();
+        });
+
+        it.each(["language", "module.noSettingName", "module..emptyModuleName", "module.emptySettingName."])(
+            "should reject the badly formed name %s",
+            (settingName) => {
+                expect(() =>
+                    SettingsStore.registerModuleSettings({
+                        [settingName]: { default: "xx", supportedLevels: [SettingLevel.DEVICE] },
+                    }),
+                ).toThrow(`Module setting "${settingName}" must be named "module.<module name>.<setting name>"`);
+            },
+        );
+
+        it("should not register anything when a name is badly formed", () => {
+            expect(() =>
+                SettingsStore.registerModuleSettings({
+                    "module.test.valid": { default: "valid", supportedLevels: [SettingLevel.DEVICE] },
+                    "language": { default: "xx", supportedLevels: [SettingLevel.DEVICE] },
+                }),
+            ).toThrow();
+            expect(SettingsStore.getValue("language")).not.toBe("xx");
+            // The valid name wasn't registered either, so it can still be registered.
+            expect(() =>
+                SettingsStore.registerModuleSettings({
+                    "module.test.valid": { default: "valid", supportedLevels: [SettingLevel.DEVICE] },
+                }),
+            ).not.toThrow();
+        });
+
+        it("should reject settings that are already registered", () => {
+            SettingsStore.registerModuleSettings({
+                "module.test.duplicate": { default: 1, supportedLevels: [SettingLevel.DEVICE] },
+            });
+            expect(() =>
+                SettingsStore.registerModuleSettings({
+                    "module.test.duplicate": { default: 2, supportedLevels: [SettingLevel.DEVICE] },
+                }),
+            ).toThrow('Setting "module.test.duplicate" is already registered');
         });
     });
 });

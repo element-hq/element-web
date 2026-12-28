@@ -57,6 +57,7 @@ export function PillInput({
     const hasChildren = Children.toArray(children).length > 0;
 
     return (
+        // oxlint-disable-next-line jsx-a11y/click-events-have-key-events -- clicking focuses the input, which keyboard users can focus directly
         <Flex
             {...props}
             gap="var(--cpd-space-2x)"

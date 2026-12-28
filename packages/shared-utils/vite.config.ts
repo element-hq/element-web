@@ -10,6 +10,12 @@ import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 import dts from "unplugin-dts/vite";
 
+import packageJson from "./package.json" with { type: "json" };
+
+// Leave dependencies for the consumer to resolve, so a consumer which also uses them directly
+// (e.g. Element Web and sanitize-html) bundles a single copy rather than one per package.
+const dependencies = Object.keys(packageJson.dependencies ?? {});
+
 export default defineConfig({
     build: {
         lib: {
@@ -20,6 +26,15 @@ export default defineConfig({
         outDir: "lib",
         target: "esnext",
         sourcemap: true,
+        rolldownOptions: {
+            external: (id) => dependencies.some((dep) => id === dep || id.startsWith(`${dep}/`)),
+            output: {
+                // Globals for the externalised dependencies in the UMD build
+                globals: {
+                    "sanitize-html": "sanitizeHtml",
+                },
+            },
+        },
     },
     plugins: [
         dts({

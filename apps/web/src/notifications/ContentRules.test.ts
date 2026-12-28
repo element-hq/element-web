@@ -10,7 +10,7 @@ Please see LICENSE files in the repository root for full details.
 import { describe, it, expect } from "vitest";
 import { TweakName, PushRuleActionName, type TweakHighlight, type TweakSound } from "matrix-js-sdk/src/matrix";
 
-import { ContentRules, PushRuleVectorState } from ".";
+import { ContentRules, VectorState } from ".";
 
 const NORMAL_RULE = {
     actions: [PushRuleActionName.Notify, { set_tweak: TweakName.Highlight, value: false } as TweakHighlight],
@@ -50,7 +50,7 @@ describe("ContentRules", function () {
             const rules = { global: { content: [USERNAME_RULE] } };
             const parsed = ContentRules.parseContentRules(rules);
             expect(parsed.rules).toEqual([]);
-            expect(parsed.vectorState).toEqual(PushRuleVectorState.ON);
+            expect(parsed.vectorState).toEqual(VectorState.On);
             expect(parsed.externalRules).toEqual([]);
         });
 
@@ -60,7 +60,7 @@ describe("ContentRules", function () {
             const parsed = ContentRules.parseContentRules(rules);
             expect(parsed.rules).toHaveLength(1);
             expect(parsed.rules[0]).toEqual(NORMAL_RULE);
-            expect(parsed.vectorState).toEqual(PushRuleVectorState.ON);
+            expect(parsed.vectorState).toEqual(VectorState.On);
             expect(parsed.externalRules).toEqual([]);
         });
 
@@ -70,7 +70,7 @@ describe("ContentRules", function () {
             const parsed = ContentRules.parseContentRules(rules);
             expect(parsed.rules).toHaveLength(1);
             expect(parsed.rules[0]).toEqual(LOUD_RULE);
-            expect(parsed.vectorState).toEqual(PushRuleVectorState.LOUD);
+            expect(parsed.vectorState).toEqual(VectorState.Loud);
             expect(parsed.externalRules).toEqual([]);
         });
 
@@ -80,7 +80,7 @@ describe("ContentRules", function () {
             const parsed = ContentRules.parseContentRules(rules);
             expect(parsed.rules).toHaveLength(1);
             expect(parsed.rules[0]).toEqual(LOUD_RULE);
-            expect(parsed.vectorState).toEqual(PushRuleVectorState.LOUD);
+            expect(parsed.vectorState).toEqual(VectorState.Loud);
             expect(parsed.externalRules).toHaveLength(1);
             expect(parsed.externalRules[0]).toEqual(NORMAL_RULE);
         });

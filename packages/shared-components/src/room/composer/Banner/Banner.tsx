@@ -22,7 +22,8 @@ import InfoIcon from "@vector-im/compound-design-tokens/assets/web/icons/info";
 import styles from "./Banner.module.css";
 import { _t } from "../../../core/i18n/i18n";
 
-interface BannerProps {
+/** Props for {@link Banner}. */
+export interface BannerProps {
     /**
      * The type of the status banner.
      */

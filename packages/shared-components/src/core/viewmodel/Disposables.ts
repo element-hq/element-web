@@ -5,7 +5,13 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
-import type { EventEmitter } from "events";
+/**
+ * An event emitter that listeners can be added to and removed from, such as Node's `EventEmitter`.
+ */
+export interface ListenableEmitter {
+    on(event: string | symbol, callback: (...args: unknown[]) => void): unknown;
+    off(event: string | symbol, callback: (...args: unknown[]) => void): unknown;
+}
 
 /**
  * Something that needs to be eventually disposed. This can be:
@@ -49,7 +55,11 @@ export class Disposables {
     /**
      * Add an event listener that will be removed on dispose
      */
-    public trackListener(emitter: EventEmitter, event: string | symbol, callback: (...args: unknown[]) => void): void {
+    public trackListener(
+        emitter: ListenableEmitter,
+        event: string | symbol,
+        callback: (...args: unknown[]) => void,
+    ): void {
         this.throwIfDisposed();
         emitter.on(event, callback);
         this.track(() => {

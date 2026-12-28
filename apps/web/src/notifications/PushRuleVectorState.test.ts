@@ -10,7 +10,7 @@ Please see LICENSE files in the repository root for full details.
 import { describe, it, expect } from "vitest";
 import { PushRuleActionName, type TweakHighlight, TweakName, type TweakSound } from "matrix-js-sdk/src/matrix";
 
-import { PushRuleVectorState } from "./PushRuleVectorState";
+import { PushRuleVectorState, VectorState } from "./PushRuleVectorState";
 
 describe("PushRuleVectorState", function () {
     describe("contentRuleVectorStateKind", function () {
@@ -22,7 +22,7 @@ describe("PushRuleVectorState", function () {
                 rule_id: "1",
             };
 
-            expect(PushRuleVectorState.contentRuleVectorStateKind(rule)).toEqual(PushRuleVectorState.ON);
+            expect(PushRuleVectorState.contentRuleVectorStateKind(rule)).toEqual(VectorState.On);
         });
 
         it("should handle loud notifications", function () {
@@ -37,7 +37,7 @@ describe("PushRuleVectorState", function () {
                 rule_id: "1",
             };
 
-            expect(PushRuleVectorState.contentRuleVectorStateKind(rule)).toEqual(PushRuleVectorState.LOUD);
+            expect(PushRuleVectorState.contentRuleVectorStateKind(rule)).toEqual(VectorState.Loud);
         });
 
         it("should understand missing highlight.value", function () {
@@ -52,7 +52,7 @@ describe("PushRuleVectorState", function () {
                 rule_id: "1",
             };
 
-            expect(PushRuleVectorState.contentRuleVectorStateKind(rule)).toEqual(PushRuleVectorState.LOUD);
+            expect(PushRuleVectorState.contentRuleVectorStateKind(rule)).toEqual(VectorState.Loud);
         });
     });
 });

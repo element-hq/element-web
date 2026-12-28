@@ -617,7 +617,7 @@ describe("WysiwygComposer", () => {
         function select(selection: SubSelection) {
             return act(async () => {
                 await setSelection(selection);
-                // the event is not automatically fired by jest
+                // the event is not automatically fired by happy-dom
                 document.dispatchEvent(new CustomEvent("selectionchange"));
             });
         }

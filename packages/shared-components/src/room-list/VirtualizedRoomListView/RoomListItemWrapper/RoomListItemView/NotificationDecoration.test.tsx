@@ -7,12 +7,9 @@
 
 import React from "react";
 import { render } from "@test-utils";
-import { composeStories } from "@storybook/react-vite";
 import { describe, it, expect } from "vitest";
 
-import * as stories from "./NotificationDecoration.stories";
-
-const {
+import {
     NoNotification,
     UnsentMessage,
     VideoCall,
@@ -23,57 +20,57 @@ const {
     NotificationWithCount,
     ActivityIndicator,
     Muted,
-} = composeStories(stories);
+} from "./NotificationDecoration.stories";
 
 describe("<NotificationDecoration />", () => {
     describe("snapshots", () => {
         it("renders NoNotification story", () => {
-            const { container } = render(<NoNotification />);
+            const { container } = render(<NoNotification.Component />);
             expect(container).toMatchSnapshot();
         });
 
         it("renders UnsentMessage story", () => {
-            const { container } = render(<UnsentMessage />);
+            const { container } = render(<UnsentMessage.Component />);
             expect(container).toMatchSnapshot();
         });
 
         it("renders VideoCall story", () => {
-            const { container } = render(<VideoCall />);
+            const { container } = render(<VideoCall.Component />);
             expect(container).toMatchSnapshot();
         });
 
         it("renders VoiceCall story", () => {
-            const { container } = render(<VoiceCall />);
+            const { container } = render(<VoiceCall.Component />);
             expect(container).toMatchSnapshot();
         });
 
         it("renders Invited story", () => {
-            const { container } = render(<Invited />);
+            const { container } = render(<Invited.Component />);
             expect(container).toMatchSnapshot();
         });
 
         it("renders Mention story", () => {
-            const { container } = render(<Mention />);
+            const { container } = render(<Mention.Component />);
             expect(container).toMatchSnapshot();
         });
 
         it("renders MentionWithCount story", () => {
-            const { container } = render(<MentionWithCount />);
+            const { container } = render(<MentionWithCount.Component />);
             expect(container).toMatchSnapshot();
         });
 
         it("renders NotificationWithCount story", () => {
-            const { container } = render(<NotificationWithCount />);
+            const { container } = render(<NotificationWithCount.Component />);
             expect(container).toMatchSnapshot();
         });
 
         it("renders ActivityIndicator story", () => {
-            const { container } = render(<ActivityIndicator />);
+            const { container } = render(<ActivityIndicator.Component />);
             expect(container).toMatchSnapshot();
         });
 
         it("renders Muted story", () => {
-            const { container } = render(<Muted />);
+            const { container } = render(<Muted.Component />);
             expect(container).toMatchSnapshot();
         });
     });

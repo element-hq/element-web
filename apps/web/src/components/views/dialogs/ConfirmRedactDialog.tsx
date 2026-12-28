@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
-import { type IRedactOpts, type MatrixEvent } from "matrix-js-sdk/src/matrix";
+import { type MatrixEvent } from "matrix-js-sdk/src/matrix";
 import React from "react";
 
 import { _t } from "../../../languageHandler";
@@ -64,14 +64,9 @@ export function createRedactEventDialog({
         if (!proceed) return;
 
         const cli = MatrixClientPeg.safeGet();
-        const withRelTypes: Pick<IRedactOpts, "with_rel_types"> = {};
-
         try {
             onCloseDialog?.();
-            await cli.redactEvent(roomId, eventId, undefined, {
-                ...(reason ? { reason } : {}),
-                ...withRelTypes,
-            });
+            await cli.redactEvent(roomId, eventId, undefined, reason ? { reason } : {});
         } catch (e: any) {
             const code = e.errcode || e.statusCode;
             // only show the dialog if failing for something other than a network error

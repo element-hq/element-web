@@ -116,6 +116,12 @@ describe("StorageManager", () => {
             await expect(StorageManager.hasUnmigratedLegacyCryptoStore()).resolves.toBe(false);
         });
 
+        it("should not create the crypto stores when checking for them", async () => {
+            await StorageManager.hasUnmigratedLegacyCryptoStore();
+
+            await expect(indexedDB.databases()).resolves.toEqual([]);
+        });
+
         it("should be false if indexeddb is inaccessible", async () => {
             vi.spyOn(logger, "error").mockImplementation(() => {});
             indexedDB = {} as IDBFactory;

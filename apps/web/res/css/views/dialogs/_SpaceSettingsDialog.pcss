@@ -9,56 +9,10 @@ Please see LICENSE files in the repository root for full details.
 .mx_SpaceSettingsDialog {
     color: $primary-content;
 
-    .mx_SpaceSettings_errorText {
-        font-weight: var(--cpd-font-weight-semibold);
-        font-size: $font-12px;
-        line-height: $font-15px;
-        color: $alert;
-        margin-bottom: 28px;
-    }
-
     .mx_ToggleSwitch {
         display: inline-block;
         vertical-align: middle;
         margin-left: 16px;
-    }
-
-    .mx_SettingsTab_section {
-        .mx_SettingsTab_section_caption {
-            margin-top: 12px;
-            margin-bottom: 20px;
-        }
-
-        .mx_StyledRadioButton {
-            margin-top: 8px;
-            margin-bottom: 4px;
-
-            .mx_StyledRadioButton_content {
-                font-weight: var(--cpd-font-weight-semibold);
-                line-height: $font-18px;
-                color: $primary-content;
-            }
-
-            & + span {
-                font-size: $font-15px;
-                line-height: $font-18px;
-                color: $secondary-content;
-                margin-left: 26px;
-            }
-        }
-    }
-
-    .mx_SpaceSettingsDialog_buttons {
-        display: flex;
-        margin-top: 64px;
-
-        .mx_AccessibleButton {
-            display: inline-block;
-        }
-
-        .mx_AccessibleButton_kind_link {
-            margin-left: auto;
-        }
     }
 
     .mx_AccessibleButton_hasKind {

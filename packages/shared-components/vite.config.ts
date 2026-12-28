@@ -45,6 +45,9 @@ function layerCssAssets(): Plugin {
     };
 }
 
+/** The `declare global` block from src/@types/i18n.d.ts, as unplugin-dts appends it to the bundled typings. */
+const TRANSLATION_KEY_GLOBAL = /\n+declare global \{\s*type TranslationKey = [^}]*\}\n?/;
+
 export default defineConfig({
     build: {
         lib: {
@@ -64,6 +67,11 @@ export default defineConfig({
             fileName: (format, entryName) => `${entryName}.${format === "es" ? "js" : "umd.cjs"}`,
         },
         outDir: "dist",
+        // In watch mode (`nx start`) consumers such as the element-web webpack dev server compile against
+        // `dist/` concurrently. Emptying it on every rebuild makes the CSS/JS briefly disappear and the
+        // consumer build fails with "Failed to find '@element-hq/web-shared-components/dist/...'".
+        // Overwriting in place keeps the files present at all times; a plain `vite build` still starts clean.
+        emptyOutDir: !process.argv.includes("--watch"),
         rolldownOptions: {
             // make sure to externalize deps that shouldn't be bundled
             // into your library
@@ -73,6 +81,8 @@ export default defineConfig({
                 "@vector-im/compound-web",
                 "react-virtuoso",
                 "react-resizable-panels",
+                "react/jsx-runtime",
+                "html-react-parser",
             ],
             plugins: [
                 esmExternalRequirePlugin({
@@ -98,6 +108,9 @@ export default defineConfig({
         layerCssAssets(),
         dts({
             bundleTypes: {
+                // shared-types is a private workspace package, so inline its types rather than
+                // leaving an import that consumers cannot resolve.
+                bundledPackages: ["shared-types"],
                 invokeOptions: {
                     localBuild: !!process.env.CI,
                     // oxlint-disable-next-line unicorn/prefer-module
@@ -105,8 +118,20 @@ export default defineConfig({
                 },
             },
             include: ["src/**/*.{ts,tsx}"],
-            exclude: ["src/**/*.test.{ts,tsx}", "src/**/*.stories.{ts,tsx}"],
+            exclude: [
+                "src/**/*.test.{ts,tsx}",
+                "src/**/*.stories.{ts,tsx}",
+                // Test helpers, including their vitest module augmentations, are not part of the package.
+                "src/test/**",
+            ],
             copyDtsFiles: false,
+            // Our global TranslationKey is internal: the published typings reference TranslationKey as a free
+            // global that each consumer declares. src/@types/i18n.d.ts has to stay in the build so the types
+            // check, but since unplugin-dts 1.1 its `declare global` block gets appended to the bundle without
+            // its imports, which breaks consumers' type checks. Remove it from the written files.
+            beforeWriteFile: (_filePath, content) => ({
+                content: content.replace(TRANSLATION_KEY_GLOBAL, "\n"),
+            }),
         }),
     ],
 });

@@ -16,6 +16,7 @@ import BaseTool, { DevtoolsContext, type IDevtoolsProps } from "./BaseTool";
 import MatrixClientContext from "../../../../contexts/MatrixClientContext";
 import withValidation from "../../elements/Validation";
 import SyntaxHighlight from "../../elements/SyntaxHighlight";
+import { BUNDLED_URL_PREVIEWS, UNSTABLE_BUNDLED_URL_PREVIEWS } from "../../../../utils/bundledUrlPreviews";
 
 export const stringify = (object: object): string => {
     return JSON.stringify(object, null, 2);
@@ -186,21 +187,29 @@ export const TimelineEventEditor: React.FC<IEditorProps> = ({ mxEvent, onBack })
 
     if (mxEvent) {
         const originalContent = mxEvent.getContent();
-        // prefill an edit-message event, keep only the `body` and `msgtype` fields of originalContent
+        // prefill an edit-message event, keeping the body, msgtype and any HTML formatting of the original
         const bodyToStartFrom = originalContent["m.new_content"]?.body ?? originalContent.body; // prefill the last edit body, to start editing from there
+        // take the HTML from the last edit too, so it stays in step with the body
+        const { format, formatted_body: formattedBody } = originalContent["m.new_content"] ?? originalContent;
+        const hasHtml = !!format && !!formattedBody;
         const newContent = {
             "body": ` * ${bodyToStartFrom}`,
             "msgtype": originalContent.msgtype,
+            ...(hasHtml ? { format, formatted_body: `* ${formattedBody}` } : {}),
             "m.new_content": {
                 body: bodyToStartFrom,
                 msgtype: originalContent.msgtype,
+                ...(hasHtml ? { format, formatted_body: formattedBody } : {}),
             },
             "m.relates_to": {
                 rel_type: "m.replace",
                 event_id: getBaseEventId(mxEvent),
             },
-            ...("com.beeper.linkpreviews" in originalContent
-                ? { "com.beeper.linkpreviews": originalContent["com.beeper.linkpreviews"] }
+            ...(BUNDLED_URL_PREVIEWS in originalContent
+                ? { [BUNDLED_URL_PREVIEWS]: originalContent[BUNDLED_URL_PREVIEWS] }
+                : {}),
+            ...(UNSTABLE_BUNDLED_URL_PREVIEWS in originalContent
+                ? { [UNSTABLE_BUNDLED_URL_PREVIEWS]: originalContent[UNSTABLE_BUNDLED_URL_PREVIEWS] }
                 : {}),
         };
 

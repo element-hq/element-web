@@ -59,6 +59,7 @@ import { type ViewRoomPayload } from "../../dispatcher/payloads/ViewRoomPayload"
 import Modal from "../../Modal";
 import ErrorDialog from "../../components/views/dialogs/ErrorDialog";
 import { SDKContextClass } from "../../contexts/SDKContextClass";
+import { WidgetPermissionStore } from "./WidgetPermissionStore";
 import { UPDATE_EVENT } from "../AsyncStore";
 
 // TODO: Purge this code of its overgrown hacks and compatibility shims.
@@ -66,8 +67,18 @@ import { UPDATE_EVENT } from "../AsyncStore";
 // TODO: Don't use this. We should avoid overriding/mocking matrix-widget-api
 // behavior and instead strive to use widgets in more transparent ways.
 export class ElementWidget extends Widget {
-    public constructor(private rawDefinition: IWidget) {
+    /**
+     * @param rawDefinition - the widget's definition, as given by its state event or account data
+     */
+    public constructor(public readonly rawDefinition: IWidget) {
         super(rawDefinition);
+    }
+
+    /**
+     * The widget's data as given in its definition, without the values Element adds to it, such as the theme.
+     */
+    public get definitionData(): IWidgetData {
+        return super.rawData;
     }
 
     public get templateUrl(): string {
@@ -203,7 +214,11 @@ export class WidgetMessaging extends TypedEventEmitter<WidgetMessagingEvent, Wid
         this.client = MatrixClientPeg.safeGet();
         this.roomId = options.room?.roomId;
         this.kind = options.userWidget ? WidgetKind.Account : WidgetKind.Room; // probably
-        this.virtual = isAppWidget(options.app) && options.app.eventId === undefined;
+        // A widget from the room missing its event ID must not be mistaken for one this client made up itself
+        this.virtual =
+            isAppWidget(options.app) &&
+            options.app.eventId === undefined &&
+            WidgetPermissionStore.isTrustedDefinition(options.app);
         this.stickyPromise = options.stickyPromise;
     }
 
@@ -217,6 +232,13 @@ export class WidgetMessaging extends TypedEventEmitter<WidgetMessagingEvent, Wid
      */
     public get widgetApi(): ClientWidgetApi | null {
         return this._widgetApi;
+    }
+
+    /**
+     * The definition of the widget this messaging was created for.
+     */
+    public get widgetDefinition(): IWidget {
+        return this.widget.rawDefinition;
     }
 
     /**
@@ -481,8 +503,8 @@ export class WidgetMessaging extends TypedEventEmitter<WidgetMessagingEvent, Wid
     }
 
     /**
-     * Stops the widget messaging for if it is started. Skips stopping if it is an active
-     * widget.
+     * Stops the widget messaging if it is started. Skips stopping if it is a persistent
+     * widget whose iframe is still in the document.
      * @param opts
      */
     public stop(opts = { forceDestroy: false }): void {
@@ -497,7 +519,12 @@ export class WidgetMessaging extends TypedEventEmitter<WidgetMessagingEvent, Wid
             // at a page that is reasonably safe to use in the event the iframe
             // doesn't wink away.
             this.iframe.src = "about:blank";
-        } else if (ActiveWidgetStore.instance.getWidgetPersistence(this.widget.id, this.roomId ?? null)) {
+        } else if (
+            // Persistence keeps a widget running while its iframe is on the page. Once the iframe has been
+            // removed (as AppTile does when it replaces one) there is nothing left to keep running.
+            this.iframe.isConnected &&
+            ActiveWidgetStore.instance.getWidgetPersistence(this.widget.id, this.roomId ?? null)
+        ) {
             logger.log("Skipping destroy - persistent widget");
             return;
         }

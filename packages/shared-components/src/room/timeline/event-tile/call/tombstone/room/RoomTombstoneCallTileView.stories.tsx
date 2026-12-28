@@ -5,9 +5,8 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../../../../../.storybook/preview";
 import React from "react";
-
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { RoomTombstoneCallTileView, type RoomTombstoneCallTileViewSnapshot } from "./RoomTombstoneCallTileView";
 import { useMockedViewModel } from "../../../../../../core/viewmodel";
 import { withViewDocs } from "../../../../../../../.storybook/withViewDocs";
@@ -19,7 +18,7 @@ const RoomTombstoneCallTileViewWrapperImpl = ({ ...rest }: RoomTombstoneCallTile
 
 const RoomTombstoneCallTileViewWrapper = withViewDocs(RoomTombstoneCallTileViewWrapperImpl, RoomTombstoneCallTileView);
 
-const meta = {
+const meta = preview.meta({
     title: "Timeline/Timeline Event/Call/Tombstone/RoomTombstoneCallTileView",
     component: RoomTombstoneCallTileViewWrapper,
     tags: ["autodocs"],
@@ -37,9 +36,6 @@ const meta = {
             url: "https://www.figma.com/design/rTaQE2nIUSLav4Tg3nozq7/Compound-Web-Components?node-id=11217-3902&t=oRWAGiwV5pUV4OFF-4",
         },
     },
-} satisfies Meta<typeof RoomTombstoneCallTileViewWrapper>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
+export const Default = meta.story();

@@ -3,7 +3,7 @@
 ## Checklist
 
 - [ ] I have read through [review guidelines](https://github.com/element-hq/element-web/blob/develop/docs/review.md) and [CONTRIBUTING.md](https://github.com/element-hq/element-web/blob/develop/CONTRIBUTING.md).
-- [ ] I have linked the PR to an issue that describes what needs changing.
+- [ ] I have linked the PR to an issue that describes what needs changing. For a feature, that is an element-meta issue labelled `X-Accepting-PRs` or `X-Accepting-PoC-PRs`, linked with `Part of element-hq/element-meta#N` ([process](https://github.com/element-hq/element-meta/blob/develop/docs/process/feature-requests.md)).
 - [ ] I have written tests for new code (and old code if feasible).
 - [ ] I have ensured new or updated `public`/`exported` symbols have accurate [TSDoc](https://tsdoc.org/) documentation.
 - [ ] I have confirmed linter and other CI checks pass.

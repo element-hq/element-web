@@ -8,40 +8,9 @@ Please see LICENSE files in the repository root for full details.
 
 import { describe, it, expect } from "vitest";
 
-import { objectClone, objectDiff, objectHasDiff, objectKeyChanges, objectShallowClone } from "./objects";
+import { objectClone, objectDiff, objectHasDiff, objectKeyChanges } from "./objects";
 
 describe("objects", () => {
-    describe("objectShallowClone", () => {
-        it("should create a new object", () => {
-            const input = { test: 1 };
-            const result = objectShallowClone(input);
-            expect(result).toBeDefined();
-            expect(result).not.toBe(input);
-            expect(result).toMatchObject(input);
-        });
-
-        it("should only clone the top level properties", () => {
-            const input = { a: 1, b: { c: 2 } };
-            const result = objectShallowClone(input);
-            expect(result).toBeDefined();
-            expect(result).toMatchObject(input);
-            expect(result.b).toBe(input.b);
-        });
-
-        it("should support custom clone functions", () => {
-            const input = { a: 1, b: 2 };
-            const output = { a: 4, b: 8 };
-            const result = objectShallowClone(input, (k, v) => {
-                // XXX: inverted expectation for ease of assertion
-                expect(Object.keys(input)).toContain(k);
-
-                return v * 4;
-            });
-            expect(result).toBeDefined();
-            expect(result).toMatchObject(output);
-        });
-    });
-
     describe("objectHasDiff", () => {
         it("should return false for the same pointer", () => {
             const a = {};

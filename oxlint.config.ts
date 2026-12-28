@@ -32,6 +32,17 @@ const defaultRestrictedGlobals = [
     },
 ];
 
+/**
+ * Libraries whose default export bundles every function, so importing it defeats tree-shaking.
+ * Restricting `default` also catches `import * as`, `export *` and `export { default }` from them.
+ * Spread into every `no-restricted-imports` config, as an override replaces the list rather than merging with it.
+ */
+const treeShakingRestrictedImportPaths = ["lodash", "lodash-es"].map((name) => ({
+    name,
+    importNames: ["default"],
+    message: `This pulls in all of ${name}. Use named imports, e.g. \`import { debounce } from "${name}"\`.`,
+}));
+
 export default defineConfig({
     $schema: "./node_modules/oxlint/configuration_schema.json",
     plugins: [
@@ -47,7 +58,7 @@ export default defineConfig({
         "react-perf",
         "jsx-a11y",
     ],
-    jsPlugins: ["eslint-plugin-element-call"],
+    jsPlugins: ["eslint-plugin-element-call", "eslint-plugin-react-web-api", "eslint-plugin-element-web"],
     categories: {
         correctness: "error",
         perf: "error",
@@ -69,17 +80,14 @@ export default defineConfig({
         "**/node_modules",
         "**/coverage",
         "apps/web/src/vector/modernizr.cjs",
-        // Legacy skinning file that some people might still have
-        "apps/web/src/component-index.js",
         // Auto-generated files
-        "apps/web/src/modules.ts",
         "apps/web/src/modules.js",
         // Test result files
         "**/test-results",
         "**/html-report",
         // Shared components generated files
         "/packages/shared-components/dist/",
-        "/packages/shared-components/src/i18n/i18nKeys.d.ts",
+        "/packages/shared-components/src/i18nKeys.d.ts",
         "/packages/shared-components/typedoc/",
     ],
     settings: {
@@ -102,14 +110,28 @@ export default defineConfig({
         },
         "jsx-a11y": {
             components: {
-                Button: "button",
-                IconButton: "button",
-                AccessibleButton: "button",
-                RovingAccessibleButton: "button",
-                ContextMenuButton: "button",
-                ContextMenuTooltipButton: "button",
+                "Button": "button",
+                "IconButton": "button",
+                "AccessibleButton": "button",
+                "RovingAccessibleButton": "button",
+                "ContextMenuButton": "button",
+                "ContextMenuTooltipButton": "button",
+                "MenuItem": "button",
+                "MenuItemCheckbox": "button",
+                "MenuItemRadio": "button",
+                "Flex": "div",
+                "Box": "button",
+                "Form.Root": "form",
+                "Dropdown": "input",
+                "Field": "input",
+                "PillInput": "input",
+                "StyledRadioButton": "input",
+                "RadioMenuItem": "input",
+                "StyledCheckbox": "input",
+                "Checkbox": "input",
+                "SeekBar": "input",
             },
-            // polymorphicPropName: "as", // Would be good to enable in the future
+            polymorphicPropName: "as",
         },
         "react": {
             componentWrapperFunctions: ["withMatrixClientHOC"],
@@ -179,12 +201,26 @@ export default defineConfig({
         "unicorn/no-instanceof-array": "error",
         "no-restricted-globals": ["error", ...defaultRestrictedGlobals],
         "no-restricted-properties": ["error", ...defaultRestrictedProperties],
+        "no-restricted-imports": ["error", { paths: treeShakingRestrictedImportPaths }],
         "import/no-duplicates": ["error"],
 
         "element-call/copyright-header": [
             "error",
             "/*\nCopyright %%CURRENT_YEAR%% Element Creations Ltd.\n\nSPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial\nPlease see LICENSE in the repository root for full details.\n*/\n\n",
         ],
+
+        // Catch work which outlives the component, hook or disposable class which started it
+        "element-web/require-lodash-cancel": "error",
+        "element-web/no-subscribe-after-await": "error",
+        "element-web/no-leaked-class-timer": "error",
+        "element-web/no-leaked-emitter-listener": "error",
+        "element-web/no-leaked-subscription": "error",
+        "react-web-api/no-leaked-event-listener": "error",
+        "react-web-api/no-leaked-fetch": "error",
+        "react-web-api/no-leaked-intersection-observer": "error",
+        "react-web-api/no-leaked-interval": "error",
+        "react-web-api/no-leaked-resize-observer": "error",
+        "react-web-api/no-leaked-timeout": "error",
 
         // Allow the use of underscore to show args are not used.
         // This is helpful for seeing that a function implements
@@ -247,6 +283,7 @@ export default defineConfig({
         "typescript/no-duplicate-type-constituents": "off",
         "typescript/no-implied-eval": "off",
         "typescript/no-misused-spread": "off",
+        "typescript/no-unsafe-enum-assignment": "off",
         "promise/valid-params": "off",
         "react-perf/jsx-no-new-function-as-prop": "off",
         "react-perf/jsx-no-new-object-as-prop": "off",
@@ -334,24 +371,13 @@ export default defineConfig({
                                 name: "@testing-library/react",
                                 message: "Please use @test-utils instead",
                             },
+                            ...treeShakingRestrictedImportPaths,
                         ],
                     },
                 ],
 
                 // This would be good to apply globally in the future
-                "react/forbid-elements": [
-                    "error",
-                    {
-                        forbid: [
-                            { element: "h1", message: "Use Compound <Heading> instead" },
-                            { element: "h2", message: "Use Compound <Heading> instead" },
-                            { element: "h3", message: "Use Compound <Heading> instead" },
-                            { element: "h4", message: "Use Compound <Heading> instead" },
-                            { element: "h5", message: "Use Compound <Heading> instead" },
-                            { element: "h6", message: "Use Compound <Heading> instead" },
-                        ],
-                    },
-                ],
+                "element-web/no-raw-heading": "error",
             },
         },
         {
@@ -435,6 +461,19 @@ export default defineConfig({
                                 message:
                                     "This regex doesn't actually test for emoji. See the docs at https://emojibase.dev/docs/regex/ and prefer our own EMOJI_REGEX from HtmlUtils.",
                             },
+                            {
+                                name: "maplibre-gl",
+                                allowTypeImports: true,
+                                message:
+                                    "Please use utils/location/maplibre instead, it points maplibre at the bundled worker.",
+                            },
+                            {
+                                name: "@sentry/browser",
+                                importNames: ["logger"],
+                                allowTypeImports: true,
+                                message: "Please use the logger from matrix-js-sdk/src/logger instead.",
+                            },
+                            ...treeShakingRestrictedImportPaths,
                         ],
                         patterns: [
                             {
@@ -528,8 +567,10 @@ export default defineConfig({
         {
             files: [
                 "{packages,apps,modules}/*/src/**/*.{test,stories}.{ts,tsx}",
+                "{packages,apps,modules}/*/scripts/**/*.test.ts",
                 "{packages,apps,modules}/*/src/{tests,test}/**/*.{ts,tsx}",
                 "{packages,apps,modules}/*/src/**/__mocks__/*.{ts,tsx}",
+                "{packages,apps,modules}/*/src/**/*-{mock,mocks}.{ts,tsx}",
                 "{packages,apps,modules}/*/{test,playwright,e2e}/**/*",
                 "{packages,apps,modules}/*/playwright.config.ts",
                 "{packages,apps,modules}/*/.storybook/**/*",
@@ -543,7 +584,6 @@ export default defineConfig({
                 "no-unsafe-optional-chaining": "off",
                 "typescript/no-empty-object-type": "off",
                 "typescript/unbound-method": "off",
-                "typescript/no-floating-promises": "off",
                 "vitest/require-mock-type-parameters": "off",
                 "vitest/no-disabled-tests": "off",
                 "vitest/no-conditional-expect": "off",
@@ -584,12 +624,14 @@ export default defineConfig({
 
                 "react/jsx-no-constructed-context-values": "off",
                 "react/no-array-index-key": "off",
-                "react/forbid-elements": "off",
+                "element-web/no-raw-heading": "off",
                 "typescript/no-extraneous-class": "off",
                 "no-new": "off",
                 "react/iframe-missing-sandbox": "off",
                 "promise/no-promise-in-callback": "off",
                 "react/globals": "off",
+                // Tests stand in partial object literals for class instances
+                "typescript/no-unsafe-class-instance-assignment": "off",
 
                 // This would be good to enable in the future
                 "typescript/await-thenable": "off",
@@ -615,6 +657,7 @@ export default defineConfig({
                 "storybook/use-storybook-testing-library": "error",
                 "storybook/no-uninstalled-addons": "error",
                 "jsx-filename-extension": ["error", { allow: "always", extensions: ["tsx"] }],
+                "jsx-a11y/no-noninteractive-tabindex": "off",
             },
         },
         {
@@ -627,10 +670,27 @@ export default defineConfig({
             },
         },
         {
-            files: ["apps/web/test/**/*-test.*"],
+            files: ["apps/web/src/**/*.test.{ts,tsx}"],
             rules: {
-                // Jest is still CommonJS
-                "unicorn/prefer-module": "off",
+                // Stores and view models register on long-lived singletons, so any a test leaves behind
+                // stay reachable, and keep reacting, for the rest of the test file.
+                // Test doubles, named Mock* or Test*, are excluded, as are stores which subscribe to nothing.
+                "element-web/require-test-teardown": [
+                    "error",
+                    {
+                        classes:
+                            "^(?!Mock|Test)\\w*(Store|StoreClass|ViewModel|Tracker|Watcher|Platform|NotificationState)$|^(SDKContextClass|PosthogAnalytics)$",
+                        ignore: [
+                            "InitialCryptoSetupStore",
+                            "MemberListStore",
+                            "ToastStore",
+                            "TypingStore",
+                            "UserProfilesStore",
+                            "WidgetPermissionStore",
+                        ],
+                        helpers: ["tearDownAfterTest"],
+                    },
+                ],
             },
         },
         {

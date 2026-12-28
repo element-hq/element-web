@@ -72,8 +72,14 @@ export const Commands = [
         command: "spoiler",
         args: "<message>",
         description: _td("slash_command|spoiler"),
-        runFn: function (cli, roomId, threadId, message = "") {
-            return successSync(ContentHelpers.makeHtmlMessage(message, `<span data-mx-spoiler>${message}</span>`));
+        runFn: function (cli, roomId, threadId, message) {
+            if (!message?.trim()) {
+                return reject(this.getUsage());
+            }
+            // forceHTML ensures we always get an HTML string even for plain text,
+            // so the spoiler span is never left with unescaped content.
+            const htmlMessage = htmlSerializeFromMdIfNeeded(message, { forceHTML: true });
+            return successSync(ContentHelpers.makeHtmlMessage(message, `<span data-mx-spoiler>${htmlMessage}</span>`));
         },
         category: CommandCategories.messages,
     }),
@@ -580,6 +586,11 @@ export const Commands = [
                     widgetUrl = WidgetUtils.getLocalJitsiWrapperUrl();
                 }
 
+                // The user is adding this widget themselves, so need not be asked whether to load it
+                SDKContextClass.instance.widgetPermissionStore.markCreatedLocally(
+                    { id: widgetId, type: type.legacy, url: widgetUrl, data },
+                    roomId,
+                );
                 return success(WidgetUtils.setRoomWidget(cli, roomId, widgetId, type, widgetUrl, name, data));
             } else {
                 return reject(new UserFriendlyError("slash_command|addwidget_no_permissions"));
@@ -676,6 +687,7 @@ export const Commands = [
             dis.dispatch<ViewUserPayload>({
                 action: Action.ViewUser,
                 // XXX: We should be using a real member object and not assuming what the receiver wants.
+                // oxlint-disable-next-line typescript/no-unsafe-class-instance-assignment
                 member: member || ({ userId } as User),
             });
             return success();

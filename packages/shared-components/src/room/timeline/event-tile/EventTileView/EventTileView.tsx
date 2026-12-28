@@ -7,8 +7,11 @@
 
 import React, { type JSX } from "react";
 import classNames from "classnames";
+import { useMergeRefs } from "react-merge-refs";
+import { CheckboxInput } from "@vector-im/compound-web";
 
 import { useEventPresentation } from "../../EventPresentation";
+import { useRovingTabIndex } from "../../../../core/roving";
 import type { EventTileViewClassNames, EventTileViewProps, EventTileViewSlots } from "./EventTileView.types";
 import styles from "./EventTileView.module.css";
 
@@ -35,9 +38,30 @@ export function EventTileView({
     onContextMenu,
     onPermalinkClick,
     onPermalinkContextMenu,
+    onToggleSelection,
 }: Readonly<EventTileViewProps>): JSX.Element {
     const Root = root.as ?? "li";
     const { layout, density } = useEventPresentation();
+
+    const selection = root.selection;
+    // While selecting, the timeline's messages are one stop in the Tab order and arrow keys move between them. Tiles
+    // join the timeline's roving group only while selecting, so outside selection mode nothing changes.
+    const [onRovingFocus, isRovingActive, rovingRef] = useRovingTabIndex<HTMLElement>();
+    const isSelecting = !!selection;
+    const rootRef = useMergeRefs([refs?.root, isSelecting ? rovingRef : null]);
+    const onRootFocus = (ev: React.FocusEvent<HTMLElement>): void => {
+        if (isSelecting) onRovingFocus();
+        onFocus?.(ev);
+    };
+
+    /**
+     * Common attributes for every direct child of the root. Not applied to notification, file and thread-list shape.
+     */
+    const getCommonAttributes = (): Pick<React.HTMLAttributes<HTMLElement>, "inert"> => ({
+        // When in selection mode, no interaction on the tile content is allowed.
+        inert: selection ? true : undefined,
+    });
+
     const isRenderableSlot = (content: React.ReactNode): boolean =>
         content !== null && content !== undefined && typeof content !== "boolean";
 
@@ -45,6 +69,25 @@ export function EventTileView({
         if (!isRenderableSlot(content)) return null;
         // The application context menu is portalled; its wrapper would become an empty flex item.
         if (slotName === "contextMenu") return <React.Fragment key={slotName}>{content}</React.Fragment>;
+        // The checkbox is positioned against the body, so it lines up with the message itself rather than with a
+        // reply's quote above it or a thread summary below it.
+        const checkbox = slotName === "body" && selection?.selectable && (
+            <span
+                className={classNames(styles.selectionCheckbox, {
+                    // This is necessary because for text tiles, the checkbox should be at the
+                    // start of the first line (even if the message is long and wraps into many lines).
+                    // For other messages, the checkbox should be vertically center.
+                    [styles.selectionCheckboxCentered]: selection.centered,
+                })}
+            >
+                {/*
+                 * Hidden from assistive technology: the tile itself will carry the selected state. The
+                 * tile's click handler toggles it, so the input ignores changes. Compound greys out
+                 * `readOnly` checkboxes, so a no-op handler stands in for it.
+                 */}
+                <CheckboxInput checked={selection.selected} onChange={() => {}} tabIndex={-1} aria-hidden />
+            </span>
+        );
 
         const slotConfig: Record<EventTileSlotName, { style: string; className: keyof EventTileViewClassNames }> = {
             avatar: { style: styles.slotAvatar, className: "slotAvatar" },
@@ -70,7 +113,9 @@ export function EventTileView({
                 key={slotName}
                 data-testid={`event-tile-slot-${slotName}`}
                 className={classNames(style, classNameOverrides?.[className])}
+                {...getCommonAttributes()}
             >
+                {checkbox}
                 {content}
             </div>
         );
@@ -88,13 +133,15 @@ export function EventTileView({
         [styles.lineImage]: lineState?.image,
     });
 
+    const selectionClickHandler = selection?.selectable ? (): void => onToggleSelection?.() : undefined;
+
     const renderRoot = (
         children: React.ReactNode,
         rootClickHandler: React.MouseEventHandler<HTMLElement> | undefined,
         rootTabIndex?: number,
     ): JSX.Element => (
         <Root
-            ref={refs?.root}
+            ref={rootRef}
             className={classNames(styles.root, classNameOverrides?.root, {
                 [styles.stateOwnEvent]: root.state.isOwnEvent,
                 [styles.hasReceiptSlot]: hasReceiptSlot,
@@ -125,18 +172,30 @@ export function EventTileView({
                 [styles.shapeSearch]: root.shape === "Search",
                 [styles.shapeFile]: root.shape === "File",
                 [styles.shapeNotification]: root.shape === "Notification",
+                [styles.stateSelecting]: !!selection,
+                [styles.stateSelectable]: selection?.selectable,
+                // Not `stateSelected`, which is the existing state for a focused message.
+                [styles.stateSelectionSelected]: selection?.selected,
             })}
             aria-live={root.ariaLive}
             aria-atomic={true}
+            {...(selection && {
+                // An option in the timeline's list of messages. The content is inert while selecting, and browsers
+                // leave inert content out of the option's name, so the name is given as text.
+                "role": "option",
+                "aria-selected": selection.selected,
+                "aria-disabled": selection.selectable ? undefined : true,
+                "aria-label": selection.label,
+            })}
             data-scroll-tokens={root.scrollToken}
             data-event-id={root.eventId}
             data-testid="event-tile"
-            tabIndex={rootTabIndex}
+            tabIndex={selection ? (isRovingActive ? 0 : -1) : rootTabIndex}
             onMouseEnter={onMouseEnter}
             onMouseLeave={onMouseLeave}
-            onFocus={onFocus}
+            onFocus={onRootFocus}
             onBlur={onBlur}
-            onClick={rootClickHandler}
+            onClick={selection ? selectionClickHandler : rootClickHandler}
         >
             {children}
         </Root>
@@ -146,10 +205,19 @@ export function EventTileView({
     if (root.shape === "Thread") {
         return renderRoot(
             <>
-                <div className={classNames(styles.senderDetails, classNameOverrides?.senderDetails)}>
+                <div
+                    className={classNames(styles.senderDetails, classNameOverrides?.senderDetails)}
+                    {...getCommonAttributes()}
+                >
                     {renderSlots("avatar", "sender")}
                 </div>
-                <div id={root.id} data-testid="event-tile-line" className={lineClassName} onContextMenu={onContextMenu}>
+                <div
+                    id={root.id}
+                    data-testid="event-tile-line"
+                    className={lineClassName}
+                    onContextMenu={onContextMenu}
+                    {...getCommonAttributes()}
+                >
                     {renderSlots("contextMenu", "replyChain", "body", "actionBar", "timestamp", "receipt")}
                 </div>
                 {renderSlot("footer")}
@@ -226,7 +294,13 @@ export function EventTileView({
         return renderRoot(
             <>
                 {renderSlots("timestamp", "padlock", "avatar", "sender")}
-                <div id={root.id} data-testid="event-tile-line" className={lineClassName} onContextMenu={onContextMenu}>
+                <div
+                    id={root.id}
+                    data-testid="event-tile-line"
+                    className={lineClassName}
+                    onContextMenu={onContextMenu}
+                    {...getCommonAttributes()}
+                >
                     {renderSlots("contextMenu", "replyChain", "body", "actionBar", "footer", "threadInfo")}
                 </div>
                 {renderSlot("receipt")}
@@ -240,7 +314,13 @@ export function EventTileView({
     return renderRoot(
         <>
             {renderSlots("sender", "avatar")}
-            <div id={root.id} data-testid="event-tile-line" className={lineClassName} onContextMenu={onContextMenu}>
+            <div
+                id={root.id}
+                data-testid="event-tile-line"
+                className={lineClassName}
+                onContextMenu={onContextMenu}
+                {...getCommonAttributes()}
+            >
                 {renderSlots("contextMenu", "timestamp", "padlock", "replyChain", "body", "actionBar")}
             </div>
             {renderSlots("footer", "threadInfo", "receipt")}

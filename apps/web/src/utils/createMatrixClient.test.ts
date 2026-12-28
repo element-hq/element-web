@@ -7,8 +7,9 @@ Please see LICENSE files in the repository root for full details.
 
 // @vitest-environment happy-dom
 
+import "fake-indexeddb/auto";
 import { vi, describe, beforeEach, it, expect } from "vitest";
-import { type MatrixClient, RoomNameType } from "matrix-js-sdk/src/matrix";
+import { type IndexedDBStore, type MatrixClient, RoomNameType } from "matrix-js-sdk/src/matrix";
 import { mockPlatformPeg } from "test-utils";
 
 import { createClientWithCreds } from "./createMatrixClient";
@@ -28,6 +29,25 @@ describe("createMatrixClient", () => {
             homeserverUrl: "https://test.dummy",
             userId: "@user:test.dummy",
             accessToken: "access_token",
+        });
+    });
+
+    describe("pending events", () => {
+        // The options the store was created with
+        const storeOpts = (cli: MatrixClient): IndexedDBStore["opts"] => (cli.store as IndexedDBStore)["opts"];
+
+        it("gives the store the pickle key to encrypt the unsent messages it persists", () => {
+            const clientWithPickleKey = createClientWithCreds({
+                homeserverUrl: "https://test.dummy",
+                userId: "@user:test.dummy",
+                accessToken: "access_token",
+                pickleKey: "pickle key",
+            });
+            expect(storeOpts(clientWithPickleKey).pendingEventsKey).toEqual(new TextEncoder().encode("pickle key"));
+        });
+
+        it("gives the store no key without a pickle key", () => {
+            expect(storeOpts(client).pendingEventsKey).toBeUndefined();
         });
     });
 

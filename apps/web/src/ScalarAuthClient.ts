@@ -12,7 +12,6 @@ import { SERVICE_TYPES, type Room, type IOpenIDToken } from "matrix-js-sdk/src/m
 import SettingsStore from "./settings/SettingsStore";
 import { Service, startTermsFlow, type TermsInteractionCallback, TermsNotSignedError } from "./Terms";
 import { MatrixClientPeg } from "./MatrixClientPeg";
-import SdkConfig from "./SdkConfig";
 import { type WidgetType } from "./widgets/WidgetType";
 import { parseUrl } from "./utils/UrlUtils";
 
@@ -24,7 +23,6 @@ const imApiVersion = "1.1";
 export default class ScalarAuthClient {
     private scalarToken: string | null;
     private termsInteractionCallback?: TermsInteractionCallback;
-    private isDefaultManager: boolean;
 
     public constructor(
         private apiUrl: string,
@@ -34,30 +32,14 @@ export default class ScalarAuthClient {
         // `undefined` to allow `startTermsFlow` to fallback to a default
         // callback if this is unset.
         this.termsInteractionCallback = undefined;
-
-        // We try and store the token on a per-manager basis, but need a fallback
-        // for the default manager.
-        const configApiUrl = SdkConfig.get("integrations_rest_url");
-        const configUiUrl = SdkConfig.get("integrations_ui_url");
-        this.isDefaultManager = apiUrl === configApiUrl && configUiUrl === uiUrl;
     }
 
     private writeTokenToStore(): void {
         window.localStorage.setItem("mx_scalar_token_at_" + this.apiUrl, this.scalarToken ?? "");
-        if (this.isDefaultManager) {
-            // We remove the old token from storage to migrate upwards. This is safe
-            // to do because even if the user switches to /app when this is on /develop
-            // they'll at worst register for a new token.
-            window.localStorage.removeItem("mx_scalar_token"); // no-op when not present
-        }
     }
 
     private readTokenFromStore(): string | null {
-        let token = window.localStorage.getItem("mx_scalar_token_at_" + this.apiUrl);
-        if (!token && this.isDefaultManager) {
-            token = window.localStorage.getItem("mx_scalar_token");
-        }
-        return token;
+        return window.localStorage.getItem("mx_scalar_token_at_" + this.apiUrl);
     }
 
     private readToken(): string | null {
@@ -206,7 +188,7 @@ export default class ScalarAuthClient {
     }
 
     public async getScalarPageTitle(url: string): Promise<string> {
-        const scalarPageLookupUrl = new URL(this.getStarterLink(this.apiUrl + "/widgets/title_lookup"));
+        const scalarPageLookupUrl = new URL(this.appendScalarToken(this.apiUrl + "/widgets/title_lookup"));
         scalarPageLookupUrl.searchParams.set("curl", encodeURIComponent(url));
 
         const res = await fetch(scalarPageLookupUrl, {
@@ -230,7 +212,7 @@ export default class ScalarAuthClient {
      * @returns {Promise}           Resolves on completion
      */
     public async disableWidgetAssets(widgetType: WidgetType, widgetId: string): Promise<void> {
-        const url = new URL(this.getStarterLink(this.apiUrl + "/widgets/set_assets_state"));
+        const url = new URL(this.appendScalarToken(this.apiUrl + "/widgets/set_assets_state"));
         url.searchParams.set("widget_type", widgetType.preferred);
         url.searchParams.set("widget_id", widgetId);
         url.searchParams.set("state", "disable");
@@ -266,8 +248,13 @@ export default class ScalarAuthClient {
         return url;
     }
 
-    public getStarterLink(starterLinkUrl: string): string {
-        if (!this.scalarToken) return starterLinkUrl;
-        return starterLinkUrl + "?scalar_token=" + encodeURIComponent(this.scalarToken);
+    /**
+     * Add the scalar token, if we have one, as the query string of an integration manager API URL.
+     * @param url - URL without an existing query string.
+     * @returns The URL with the token appended.
+     */
+    public appendScalarToken(url: string): string {
+        if (!this.scalarToken) return url;
+        return url + "?scalar_token=" + encodeURIComponent(this.scalarToken);
     }
 }

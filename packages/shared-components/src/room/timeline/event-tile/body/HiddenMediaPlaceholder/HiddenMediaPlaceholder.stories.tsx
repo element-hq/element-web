@@ -5,16 +5,16 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../../../../.storybook/preview";
 import React from "react";
 import { fn } from "storybook/test";
 
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { withViewDocs } from "../../../../../../.storybook/withViewDocs";
 import { HiddenMediaPlaceholder } from "./HiddenMediaPlaceholder";
 
 const HiddenMediaPlaceholderWrapper = withViewDocs(HiddenMediaPlaceholder, HiddenMediaPlaceholder);
 
-const meta = {
+const meta = preview.meta({
     title: "Timeline/Timeline Body/HiddenMediaPlaceholder",
     component: HiddenMediaPlaceholderWrapper,
     tags: ["autodocs"],
@@ -30,9 +30,5 @@ const meta = {
             </div>
         ),
     ],
-} satisfies Meta<typeof HiddenMediaPlaceholderWrapper>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
+});
+export const Default = meta.story();

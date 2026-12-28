@@ -220,6 +220,7 @@ export function ReadReceiptPerson({
                         // The ViewUser action leads to the RightPanelStore, and RightPanelStoreIPanelState defines the
                         // member property of IRightPanelCardState as `RoomMember | User`, so we’re fine for now, but we
                         // should definitely clean this up later
+                        // oxlint-disable-next-line typescript/no-unsafe-class-instance-assignment
                         member: roomMember ?? ({ userId } as User),
                         push: false,
                     });

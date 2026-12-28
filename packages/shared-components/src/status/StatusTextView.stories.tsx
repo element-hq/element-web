@@ -5,29 +5,26 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
-import { type Meta, type StoryObj } from "@storybook/react-vite";
+import preview from "../../.storybook/preview";
 
 import { StatusTextView } from "./StatusTextView";
 
-const meta = {
+const meta = preview.meta({
     title: "Status/StatusTextView",
     component: StatusTextView,
     tags: ["autodocs"],
     args: {
         status: { emoji: "🦩", text: "Flamboyant" },
     },
-} satisfies Meta<typeof StatusTextView>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const WithLongText: Story = {
+export const WithLongText = meta.story({
     args: {
         status: {
             emoji: "🐈",
             text: "This is a very long status text in order to test that the component truncates it appropriately when it inevitably overflows the available space on account of being really unnecessary verbose, to the extent that one might think it will never end.",
         },
     },
-};
+});

@@ -26,7 +26,7 @@ test.describe("Recovery section in Encryption tab", () => {
 
     test(
         "should change the recovery key",
-        { tag: ["@screenshot", "@no-webkit"] },
+        { tag: "@screenshot" },
         async ({ page, app, homeserver, credentials, util, context }) => {
             await verifySession(app, recoveryKey.encodedPrivateKey!);
             const dialog = await util.openEncryptionTab();
@@ -45,22 +45,23 @@ test.describe("Recovery section in Encryption tab", () => {
             await dialog.getByRole("button", { name: "Copy" }).click();
             await dialog.getByRole("button", { name: "Continue" }).click();
 
-            // Confirm the recovery key
+            // Confirm the recovery key; a confirmation screen is shown
             await util.confirmRecoveryKey(
                 "Enter your new recovery key",
                 "Confirm new recovery key",
                 "change-key-2-encryption-tab.png",
+                "Your new recovery key is now active",
             );
         },
     );
 
-    test("should set up the recovery key", { tag: ["@screenshot", "@no-webkit"] }, async ({ page, app, util }) => {
+    test("should set up the recovery key", { tag: "@screenshot" }, async ({ page, app, util }) => {
         await verifySession(app, recoveryKey.encodedPrivateKey!);
         await util.removeSecretStorageDefaultKeyId();
 
         // The key backup is deleted and the user needs to set it up
         const dialog = await util.openEncryptionTab();
-        const setupButton = dialog.getByRole("button", { name: "Get recovery key" });
+        const setupButton = dialog.getByRole("button", { name: "Create recovery key" });
         await expect(setupButton).toBeVisible();
         await expect(util.getEncryptionRecoverySection()).toMatchScreenshot("set-up-recovery.png");
         await setupButton.click();
@@ -73,14 +74,15 @@ test.describe("Recovery section in Encryption tab", () => {
         await dialog.getByRole("button", { name: "Copy" }).click();
         await dialog.getByRole("button", { name: "Continue" }).click();
 
-        // Confirm the recovery key
+        // Confirm the recovery key; a confirmation screen is shown
         await util.confirmRecoveryKey(
             "Enter your recovery key to confirm",
             "Finish set up",
             "set-up-key-3-encryption-tab.png",
+            "Your backup is now fully set up",
         );
 
-        // The recovery key is now set up and the user can change it
+        // The user can now change the recovery key
         await expect(dialog.getByRole("button", { name: "Change recovery key" })).toBeVisible();
 
         // Check that the current device is connected to key backup and the backup version is the expected one

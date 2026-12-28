@@ -38,16 +38,18 @@ describe("<PresenceIconView/>", () => {
         expect(container2).toMatchSnapshot();
     });
 
-    it("renders correctly for presence=busy", () => {
-        const { container } = render(<AvatarPresenceIconView presenceState="busy" />);
-        expect(container.querySelector(".mx_PresenceIconView_dnd")).toBeDefined();
-        expect(container).toMatchSnapshot();
-    });
+    it.each(["busy", "org.matrix.msc3026.busy", "something-unknown"])(
+        "renders nothing for an unknown presence=%s",
+        (presenceState) => {
+            const { container } = render(<AvatarPresenceIconView presenceState={presenceState} />);
+            expect(container).toBeEmptyDOMElement();
+        },
+    );
 
     it("renders the tooltip", async () => {
         const user = userEvent.setup();
 
-        const { container, asFragment } = render(<AvatarPresenceIconView presenceState="busy" />);
+        const { container, asFragment } = render(<AvatarPresenceIconView presenceState="offline" />);
 
         const presence = container.querySelector(".mx_PresenceIconView")!;
         expect(presence).toBeVisible();
@@ -59,7 +61,7 @@ describe("<PresenceIconView/>", () => {
             expect(tooltip).toBeVisible();
             return tooltip;
         });
-        expect(tooltip).toHaveTextContent("Busy");
+        expect(tooltip).toHaveTextContent("Offline");
 
         expect(asFragment()).toMatchSnapshot();
     });

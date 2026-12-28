@@ -5,19 +5,16 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../../../../.storybook/preview";
 import { MediaBody } from "./MediaBody";
-import type { Meta, StoryObj } from "@storybook/react-vite";
 
-const meta = {
+const meta = preview.meta({
     title: "Timeline/Timeline Body/MediaBody",
     component: MediaBody,
     tags: ["autodocs"],
     args: {
         children: "Media content goes here",
     },
-} satisfies Meta<typeof MediaBody>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
+export const Default = meta.story();

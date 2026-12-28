@@ -5,7 +5,7 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
-import { type Meta, type StoryObj } from "@storybook/react-vite";
+import preview from "../../../../.storybook/preview";
 import React from "react";
 
 import { GroupedVirtualizedList, type GroupedVirtualizedListProps } from "./GroupedVirtualizedList";
@@ -16,13 +16,17 @@ import { getContainerAccessibleProps, getGroupHeaderAccessibleProps, getItemAcce
 // Calculate total rows for ARIA props (group headers + items)
 const totalRows = groups.reduce((total, group) => total + 1 + group.items.length, 0);
 
-const meta = {
-    title: "Core/GroupedVirtualizedList",
-    component: GroupedVirtualizedList<SimpleGroupHeader, SimpleItemComponent, undefined>,
-    parameters: {
-        docs: {
-            description: {
-                component: `
+const meta = preview
+    .type<{
+        args: GroupedVirtualizedListProps<SimpleGroupHeader, SimpleItemComponent, undefined>;
+    }>()
+    .meta({
+        title: "Core/GroupedVirtualizedList",
+        component: GroupedVirtualizedList<SimpleGroupHeader, SimpleItemComponent, undefined>,
+        parameters: {
+            docs: {
+                description: {
+                    component: `
 A grouped virtualized list that renders large datasets organised into labelled sections
 efficiently using [react-virtuoso](https://virtuoso.dev/), while exposing full keyboard
 navigation for both group headers and child items.
@@ -157,62 +161,61 @@ getItemComponent={(_, item, context, onFocus, groupIndex) => {
 }}
 \`\`\`
                 `,
+                },
             },
         },
-    },
-    args: {
-        groups,
-        "getItemComponent": (
-            _index: number,
-            item: SimpleItemComponent,
-            context: VirtualizedListContext<undefined>,
-            onFocus: (item: SimpleItemComponent, e: React.FocusEvent) => void,
-            groupIndex: number,
-        ) => {
-            const group = groups[groupIndex];
-            const indexInGroup = group.items.findIndex((i) => i.id === item.id);
-            const index = groups.slice(0, groupIndex).reduce((sum, g) => sum + 1 + g.items.length, indexInGroup + 1);
+        args: {
+            groups,
+            "getItemComponent": (
+                _index: number,
+                item: SimpleItemComponent,
+                context: VirtualizedListContext<undefined>,
+                onFocus: (item: SimpleItemComponent, e: React.FocusEvent) => void,
+                groupIndex: number,
+            ) => {
+                const group = groups[groupIndex];
+                const indexInGroup = group.items.findIndex((i) => i.id === item.id);
+                const index = groups
+                    .slice(0, groupIndex)
+                    .reduce((sum, g) => sum + 1 + g.items.length, indexInGroup + 1);
 
-            return (
-                <SimpleItemComponent
-                    key={item.id}
-                    item={item}
-                    context={context}
-                    onFocus={onFocus}
-                    {...getItemAccessibleProps("treegrid", index, indexInGroup)}
-                />
-            );
+                return (
+                    <SimpleItemComponent
+                        key={item.id}
+                        item={item}
+                        context={context}
+                        onFocus={onFocus}
+                        {...getItemAccessibleProps("treegrid", index, indexInGroup)}
+                    />
+                );
+            },
+            "getGroupHeaderComponent": (
+                groupIndex: number,
+                header: SimpleGroupHeader,
+                context: VirtualizedListContext<undefined>,
+                onFocus: (header: SimpleGroupHeader, e: React.FocusEvent) => void,
+            ) => {
+                const index = groups.slice(0, groupIndex).reduce((sum, g) => sum + 1 + g.items.length, 0);
+                const groupSize = groups[groupIndex].items.length;
+
+                return (
+                    <GroupHeaderComponent
+                        key={header.id}
+                        header={header}
+                        context={context}
+                        onFocus={onFocus}
+                        {...getGroupHeaderAccessibleProps(index, groupIndex, groupSize)}
+                    />
+                );
+            },
+            "isItemFocusable": () => true,
+            "isGroupHeaderFocusable": () => true,
+            "getItemKey": (item) => item.id,
+            "getHeaderKey": (header) => header.id,
+            "style": { height: "400px" },
+            "aria-label": "Grouped virtualized list",
+            ...getContainerAccessibleProps("treegrid", totalRows),
         },
-        "getGroupHeaderComponent": (
-            groupIndex: number,
-            header: SimpleGroupHeader,
-            context: VirtualizedListContext<undefined>,
-            onFocus: (header: SimpleGroupHeader, e: React.FocusEvent) => void,
-        ) => {
-            const index = groups.slice(0, groupIndex).reduce((sum, g) => sum + 1 + g.items.length, 0);
-            const groupSize = groups[groupIndex].items.length;
+    });
 
-            return (
-                <GroupHeaderComponent
-                    key={header.id}
-                    header={header}
-                    context={context}
-                    onFocus={onFocus}
-                    {...getGroupHeaderAccessibleProps(index, groupIndex, groupSize)}
-                />
-            );
-        },
-        "isItemFocusable": () => true,
-        "isGroupHeaderFocusable": () => true,
-        "getItemKey": (item) => item.id,
-        "getHeaderKey": (header) => header.id,
-        "style": { height: "400px" },
-        "aria-label": "Grouped virtualized list",
-        ...getContainerAccessibleProps("treegrid", totalRows),
-    },
-} satisfies Meta<GroupedVirtualizedListProps<SimpleGroupHeader, SimpleItemComponent, undefined>>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
+export const Default = meta.story();

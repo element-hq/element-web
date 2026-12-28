@@ -147,8 +147,8 @@ function clearCustomTheme(): void {
     }
 
     // remove the custom style sheets
-    document.querySelector("head > style[title='custom-theme-font-faces']")?.remove();
-    document.querySelector("head > style[title='custom-theme-compound']")?.remove();
+    document.querySelector("head > style[data-mx-custom-theme='font-faces']")?.remove();
+    document.querySelector("head > style[data-mx-custom-theme='compound']")?.remove();
 }
 
 const allowedFontFaceProps = [
@@ -281,7 +281,7 @@ function setCustomThemeVars(customTheme: CustomTheme): void {
         if (fonts.faces) {
             const css = generateCustomFontFaceCSS(fonts.faces);
             const style = document.createElement("style");
-            style.setAttribute("title", "custom-theme-font-faces");
+            style.setAttribute("data-mx-custom-theme", "font-faces");
             style.setAttribute("type", "text/css");
             style.appendChild(document.createTextNode(css));
             document.head.appendChild(style);
@@ -296,7 +296,7 @@ function setCustomThemeVars(customTheme: CustomTheme): void {
     if (customTheme.compound) {
         const css = generateCustomCompoundCSS(customTheme.compound);
         const style = document.createElement("style");
-        style.setAttribute("title", "custom-theme-compound");
+        style.setAttribute("data-mx-custom-theme", "compound");
         style.setAttribute("type", "text/css");
         style.appendChild(document.createTextNode(css));
         document.head.appendChild(style);
@@ -389,7 +389,7 @@ export async function setTheme(theme?: string): Promise<void> {
                 if (a == styleSheet) return;
                 a.disabled = true;
             });
-            const bodyStyles = global.getComputedStyle(document.body);
+            const bodyStyles = window.getComputedStyle(document.body);
             if (bodyStyles.backgroundColor) {
                 const metaElement = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!;
                 metaElement.content = bodyStyles.backgroundColor;
@@ -408,23 +408,17 @@ export async function setTheme(theme?: string): Promise<void> {
                 return;
             }
 
-            let counter = 0;
-
             // In case of theme toggling (white => black => white)
-            // Chrome doesn't fire the `load` event when the white theme is selected the second times
+            // Chrome doesn't fire the `load` event when the white theme is selected the second time
+            //
+            // Keep checking for as long as the stylesheet is loading: `onerror` reports a failed load. Giving up
+            // after a fixed time made a slow load, such as a cold start or a slow connection, fail the app start.
             const intervalId = window.setInterval(() => {
                 if (isStyleSheetLoaded()) {
                     clearInterval(intervalId);
                     styleSheet.onload = null;
                     styleSheet.onerror = null;
                     switchTheme();
-                }
-
-                // Avoid to be stuck in an endless loop if there is an issue in the stylesheet loading
-                counter++;
-                if (counter === 10) {
-                    clearInterval(intervalId);
-                    reject();
                 }
             }, 200);
 

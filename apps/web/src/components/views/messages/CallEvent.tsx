@@ -192,5 +192,7 @@ export const CallEvent = ({ mxEvent, ref }: CallEventProps): JSX.Element => {
         );
     }
 
+    // Calls with an event tile are always Element calls
+    // oxlint-disable-next-line typescript/no-unsafe-class-instance-assignment
     return <ActiveLoadedCallEvent mxEvent={mxEvent} call={call as ElementCall} ref={ref} />;
 };

@@ -87,6 +87,11 @@ export interface MediaPreviewEntryButton {
     icon: JSX.Element;
     onClick: () => void;
     label: string;
+    /**
+     * Identifies the button among its siblings. Defaults to `label`; set it when buttons come from
+     * several sources that may use the same label.
+     */
+    id?: string;
 }
 
 export interface MediaPreviewIcon {

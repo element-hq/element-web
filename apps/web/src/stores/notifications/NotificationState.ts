@@ -43,10 +43,17 @@ export abstract class NotificationState
 
     private watcherReferences: string[] = [];
 
+    /**
+     * The value of the `feature_hidebold` setting, kept up to date by a watcher.
+     */
+    protected hideBold: boolean;
+
     public constructor() {
         super();
+        this.hideBold = SettingsStore.getValue("feature_hidebold");
         this.watcherReferences.push(
             SettingsStore.watchSetting("feature_hidebold", null, () => {
+                this.hideBold = SettingsStore.getValue("feature_hidebold");
                 this.emit(NotificationStateEvents.Update);
             }),
         );
@@ -92,8 +99,7 @@ export abstract class NotificationState
         if (this.level > NotificationLevel.Activity) {
             return true;
         } else {
-            const hideBold = SettingsStore.getValue("feature_hidebold");
-            return this.level === NotificationLevel.Activity && !hideBold;
+            return this.level === NotificationLevel.Activity && !this.hideBold;
         }
     }
 

@@ -98,7 +98,13 @@ export async function clearRoomNotification(room: Room, client: MatrixClient): P
             const receiptType = SettingsStore.getValue("sendReadReceipts", room.roomId)
                 ? ReceiptType.Read
                 : ReceiptType.ReadPrivate;
-            return await client.sendReadReceipt(lastEvent, receiptType, true);
+            const [receiptResponse] = await Promise.all([
+                client.sendReadReceipt(lastEvent, receiptType, true),
+                // Also move the fully read marker, otherwise "Jump to first unread message"
+                // still takes the user back to where they last read the room.
+                client.setRoomReadMarkers(room.roomId, lastEvent.getId()!),
+            ]);
+            return receiptResponse;
         } else {
             return {};
         }

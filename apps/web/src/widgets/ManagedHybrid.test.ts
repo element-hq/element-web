@@ -18,6 +18,9 @@ import { addManagedHybridWidget, isManagedHybridWidgetEnabled } from "./ManagedH
 import SdkConfig from "../SdkConfig";
 import WidgetUtils from "../utils/WidgetUtils";
 import { WidgetLayoutStore } from "../stores/widgets/WidgetLayoutStore";
+import { ElementWidget } from "../stores/widgets/WidgetMessaging";
+import { SDKContextClass } from "../contexts/SDKContextClass";
+import { WidgetKind } from "matrix-widget-api";
 
 vi.mock("../utils/room/getJoinedNonFunctionalMembers", () => ({
     getJoinedNonFunctionalMembers: vi.fn().mockReturnValue([1, 2]),
@@ -80,7 +83,7 @@ describe("addManagedHybridWidget", () => {
     it("should add the widget successfully", async () => {
         fetchMock.get("https://widget-build-url/?roomId=!room:server", {
             widget_id: "WIDGET_ID",
-            widget: { key: "value" },
+            widget: { key: "value", type: "m.custom", url: "https://hybrid.example/" },
         });
         vi.spyOn(WidgetUtils, "canUserModifyWidgets").mockReturnValue(true);
         vi.spyOn(WidgetLayoutStore.instance, "canCopyLayoutToRoom").mockReturnValue(true);
@@ -93,7 +96,19 @@ describe("addManagedHybridWidget", () => {
         expect(fetchMock).toHaveFetched("https://widget-build-url?roomId=!room:server");
         expect(setRoomWidgetContentSpy).toHaveBeenCalledWith(room.client, room.roomId, "WIDGET_ID", {
             "key": "value",
+            "type": "m.custom",
+            "url": "https://hybrid.example/",
             "io.element.managed_hybrid": true,
         });
+        // The widget was added by this client, so the user is not asked whether to load it
+        const widget = new ElementWidget({
+            id: "WIDGET_ID",
+            creatorUserId: "@other:server",
+            type: "m.custom",
+            url: "https://hybrid.example/",
+        });
+        expect(
+            SDKContextClass.instance.widgetPermissionStore.hasLoadPermission(widget, WidgetKind.Room, room.roomId),
+        ).toBe(true);
     });
 });

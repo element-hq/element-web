@@ -10,10 +10,37 @@ import { configure, Plugin, type Plugins } from "@dnd-kit/abstract";
 import { Accessibility, type Draggable, type DragDropManager, type Droppable } from "@dnd-kit/dom";
 
 import { useI18n } from "../../core/i18n/i18nContext";
+import { _td } from "../../core/i18n/i18n";
 import { isSectionDragData, type RoomListDragData } from "./dragAndDrop";
 import type { RoomListViewModel } from "../RoomListView";
 
 type Manager = DragDropManager;
+
+/** Translation keys for where a dragged section or room is, or ended up, relative to its drop target. */
+interface DragPositionKeys {
+    /** No target: the section or room stays where it started. */
+    original: TranslationKey;
+    /** A section placed before the target section. */
+    before: TranslationKey;
+    /** A section placed after the target section. */
+    after: TranslationKey;
+    /** A room placed in the target section. */
+    onto: TranslationKey;
+}
+
+const DRAG_OVER_KEYS: DragPositionKeys = {
+    original: _td("room_list|a11y|drag_over_original"),
+    before: _td("room_list|a11y|drag_over_before"),
+    after: _td("room_list|a11y|drag_over_after"),
+    onto: _td("room_list|a11y|drag_over"),
+};
+
+const DRAG_END_KEYS: DragPositionKeys = {
+    original: _td("room_list|a11y|drag_end_original"),
+    before: _td("room_list|a11y|drag_end_before"),
+    after: _td("room_list|a11y|drag_end_after"),
+    onto: _td("room_list|a11y|drag_end"),
+};
 
 /** Shape of the dnd-kit monitor event passed to the announcement getters. */
 export type A11yData = {
@@ -212,6 +239,31 @@ export function useRoomListAccessibilityPlugin(
         [vm],
     );
 
+    // Describe where the source is, or ended up, relative to the target, using `dragover` or `dragend` wording.
+    // Returns undefined if the source can't be resolved.
+    const describePosition = useCallback(
+        (
+            source: Draggable<RoomListDragData>,
+            target: Droppable<RoomListDragData> | null,
+            keys: DragPositionKeys,
+        ): string | undefined => {
+            const sourceName = getDragSourceName(source);
+            if (sourceName === undefined) return;
+            // With no target, a drop leaves the section or room where it started: a section dragged over a
+            // non-droppable area (favourites/low-priority or its own original slot), or a room dragged off every
+            // section. Say so, rather than leaving the last target announced when there no longer is one.
+            if (!target) return _t(keys.original, { source: sourceName });
+
+            const targetTitle = vm.getSectionHeaderViewModel(target.id as string).getSnapshot().title;
+            if (isSectionDragData(source.data) && isSectionDragData(target.data)) {
+                const droppedBefore = source.data.index > target.data.index;
+                return _t(droppedBefore ? keys.before : keys.after, { source: sourceName, target: targetTitle });
+            }
+            return _t(keys.onto, { source: sourceName, target: targetTitle });
+        },
+        [vm, _t, getDragSourceName],
+    );
+
     const announcements = useMemo(
         () => ({
             dragstart: ({ operation: { source } }: A11yData) => {
@@ -222,45 +274,15 @@ export function useRoomListAccessibilityPlugin(
             },
             dragover: ({ operation: { source, target } }: A11yData) => {
                 if (!source) return;
-                const sourceName = getDragSourceName(source);
-                if (sourceName === undefined) return;
-                // A section dragged over a non-droppable area (favourites/low-priority or its own original slot) has no target and snaps back to where it started.
-                if (isSectionDragData(source.data) && !target) {
-                    return _t("room_list|a11y|drag_over_original", { source: sourceName });
-                }
-                if (!target) return;
-                const targetTitle = vm.getSectionHeaderViewModel(target.id as string).getSnapshot().title;
-                if (isSectionDragData(source.data) && isSectionDragData(target.data)) {
-                    const droppedBefore = source.data.index > target.data.index;
-
-                    return droppedBefore
-                        ? _t("room_list|a11y|drag_over_before", { source: sourceName, target: targetTitle })
-                        : _t("room_list|a11y|drag_over_after", { source: sourceName, target: targetTitle });
-                }
-                return _t("room_list|a11y|drag_over", { source: sourceName, target: targetTitle });
+                return describePosition(source, target, DRAG_OVER_KEYS);
             },
             dragend: ({ operation: { source, target }, canceled }: A11yData) => {
                 if (!source) return;
                 if (canceled) return _t("room_list|a11y|drag_cancelled");
-                const sourceName = getDragSourceName(source);
-                if (sourceName === undefined) return;
-                // A section dragged over a non-droppable area (favourites/low-priority or its own original slot) has no target and snaps back to where it started.
-                if (isSectionDragData(source.data) && !target) {
-                    return _t("room_list|a11y|drag_end_original", { source: sourceName });
-                }
-
-                if (!target) return;
-                const targetTitle = vm.getSectionHeaderViewModel(target.id as string).getSnapshot().title;
-                if (isSectionDragData(source.data) && isSectionDragData(target.data)) {
-                    const droppedBefore = source.data.index > target.data.index;
-                    return droppedBefore
-                        ? _t("room_list|a11y|drag_end_before", { source: sourceName, target: targetTitle })
-                        : _t("room_list|a11y|drag_end_after", { source: sourceName, target: targetTitle });
-                }
-                return _t("room_list|a11y|drag_end", { source: sourceName, target: targetTitle });
+                return describePosition(source, target, DRAG_END_KEYS);
             },
         }),
-        [vm, _t, getDragSourceName],
+        [_t, getDragSourceName, describePosition],
     );
 
     const instructions = _t("room_list|a11y|drag_instructions");

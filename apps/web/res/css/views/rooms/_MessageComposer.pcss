@@ -51,17 +51,6 @@ Please see LICENSE files in the repository root for full details.
     gap: 6px;
 }
 
-.mx_MessageComposer {
-    .mx_MessageComposer_avatar {
-        position: absolute;
-        left: 26px;
-
-        .mx_BaseAvatar {
-            display: block;
-        }
-    }
-}
-
 .mx_MessageComposer_e2eIconWrapper {
     height: 12px; /* Match the height of the E2E icon for alignment */
     width: 12px;
@@ -86,52 +75,6 @@ Please see LICENSE files in the repository root for full details.
     display: flex;
     align-items: center;
     justify-content: center;
-}
-
-.mx_MessageComposer_input {
-    flex: 1;
-    vertical-align: middle;
-    display: flex;
-    flex-direction: column;
-    min-height: 60px;
-    justify-content: flex-start;
-    align-items: flex-start;
-    font: var(--cpd-font-body-md-regular);
-    margin-right: 6px;
-
-    pre {
-        background-color: $rte-code-bg-color;
-        border-radius: 3px;
-        padding: 10px;
-    }
-
-    textarea {
-        display: block;
-        width: 100%;
-        padding: 0px;
-        margin-top: 6px;
-        margin-bottom: 6px;
-        border: 0px;
-        resize: none;
-        outline: none;
-        box-shadow: none;
-        color: $primary-content;
-        background-color: $background;
-        font: var(--cpd-font-body-md-regular);
-        max-height: 120px;
-        overflow: auto;
-
-        /* hack for FF as vertical alignment of custom placeholder text is broken */
-        &::-moz-placeholder {
-            line-height: 100%;
-            color: $accent;
-            opacity: 1;
-        }
-
-        &::-webkit-input-placeholder {
-            color: $accent;
-        }
-    }
 }
 
 .mx_MessageComposer_button_highlight {
@@ -230,10 +173,6 @@ Please see LICENSE files in the repository root for full details.
 }
 
 .mx_MatrixChat_useCompactLayout {
-    .mx_MessageComposer_input {
-        min-height: 50px;
-    }
-
     .mx_MessageComposer_noperm_error {
         height: 50px;
     }

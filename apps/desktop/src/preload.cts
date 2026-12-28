@@ -35,6 +35,8 @@ const CHANNELS = [
     "homeserverUrl",
     "serverSupportedVersions",
     "showToast",
+    "widgetPermissionRequest",
+    "widgetPermissionResponse",
 ];
 
 contextBridge.exposeInMainWorld("electron", {
@@ -77,6 +79,11 @@ contextBridge.exposeInMainWorld("electron", {
     },
     async getSettingValue(settingName: string): Promise<any> {
         return ipcRenderer.invoke("getSettingValue", settingName);
+    },
+
+    // Logs
+    async getMainProcessLogs(): Promise<string> {
+        return ipcRenderer.invoke("getMainProcessLogs");
     },
 
     // X.509 hardware-key IPC

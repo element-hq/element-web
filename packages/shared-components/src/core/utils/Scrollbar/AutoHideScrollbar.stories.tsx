@@ -5,9 +5,8 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../../.storybook/preview";
 import React from "react";
-
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { AutoHideScrollbar } from "./AutoHideScrollbar";
 
 const containerStyle: React.CSSProperties = {
@@ -16,7 +15,7 @@ const containerStyle: React.CSSProperties = {
     height: "150px",
 };
 
-const meta = {
+const meta = preview.meta({
     title: "Core/AutoHideScrollbar",
     component: AutoHideScrollbar,
     tags: ["autodocs", "skip-test"],
@@ -38,14 +37,11 @@ const meta = {
             </ul>
         ),
     },
-} satisfies Meta<typeof AutoHideScrollbar>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const NoOverflowY: Story = {
+export const NoOverflowY = meta.story({
     args: {
         children: (
             <ul>
@@ -55,9 +51,9 @@ export const NoOverflowY: Story = {
             </ul>
         ),
     },
-};
+});
 
-export const NoOverflowX: Story = {
+export const NoOverflowX = meta.story({
     args: {
         children: (
             <ul>
@@ -73,4 +69,4 @@ export const NoOverflowX: Story = {
             </ul>
         ),
     },
-};
+});

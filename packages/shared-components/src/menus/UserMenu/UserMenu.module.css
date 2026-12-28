@@ -26,6 +26,21 @@
         padding-block: 0;
         --cpd-menu-padding-block-end: 0;
     }
+    /*
+     * Make the user status dropdown overflow the menu which is otherwise clipped.
+     */
+    [role="listbox"] {
+        position: fixed;
+        inset-block-start: auto;
+        margin-block-start: var(--cpd-space-2x);
+        inline-size: max-content;
+    }
+    /*
+     * Fix the user menu border bottom being drawn over the user status dropdown when it is open.
+     */
+    section.profile > :has([role="listbox"]) {
+        z-index: 2;
+    }
     section.profile {
         margin-left: var(--cpd-space-6x);
         margin-right: var(--cpd-space-6x);
@@ -88,6 +103,10 @@
     isolation: isolate;
 }
 
+.avatarWithStatus {
+    box-shadow: 0 0 0 2px var(--cpd-color-bg-canvas-default);
+}
+
 .iconStatusEmoji {
     position: relative;
     z-index: -1;
@@ -124,7 +143,8 @@
     }
     margin-left: var(--cpd-space-3x);
     margin-right: var(--cpd-space-2x);
-    padding-inline-start: var(--cpd-space-1-5x);
+    /* Centers the 36px avatar on the same axis as the space panel's 32px space avatars */
+    padding-inline-start: var(--cpd-space-1x);
 }
 
 .displayName {

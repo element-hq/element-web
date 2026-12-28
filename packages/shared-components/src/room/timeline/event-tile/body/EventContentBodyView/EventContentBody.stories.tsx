@@ -5,9 +5,8 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
+import preview from "../../../../../../.storybook/preview";
 import React, { type JSX } from "react";
-
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useMockedViewModel } from "../../../../../core/viewmodel/useMockedViewModel";
 import { EventContentBodyView, type EventContentBodyViewSnapshot } from "./EventContentBodyView";
 import styles from "./EventContentBody.module.css";
@@ -23,7 +22,7 @@ const EventContentBodyWrapperImpl = ({ as, ...snapshot }: EventContentBodyStoryP
 };
 const EventContentBodyWrapper = withViewDocs(EventContentBodyWrapperImpl, EventContentBodyView);
 
-const meta = {
+const meta = preview.meta({
     title: "Timeline/Timeline Body/EventContentBody",
     component: EventContentBodyWrapper,
     tags: ["autodocs"],
@@ -32,19 +31,16 @@ const meta = {
         className: styles.EventTile_body,
         dir: "auto",
     },
-} satisfies Meta<typeof EventContentBodyWrapper>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const PlainText: Story = {
+export const PlainText = meta.story({
     args: {
         body: "Hello, this is a plain text message.",
         className: styles.EventTile_body,
     },
-};
+});
 
-export const BigEmoji: Story = {
+export const BigEmoji = meta.story({
     args: {
         body: [
             <span key="wave" className={styles.Emoji} title=":wave:">
@@ -56,37 +52,37 @@ export const BigEmoji: Story = {
         ],
         className: `${styles.EventTile_body} ${styles.EventTile_bigEmoji}`,
     },
-};
+});
 
-export const HtmlContent: Story = {
+export const HtmlContent = meta.story({
     args: {
         body: "This is bold and italic text with a link.",
         formattedBody:
             "<p>This is <strong>bold</strong> and <em>italic</em> text with a <a href='https://matrix.org'>link</a>.</p>",
         className: `${styles.EventTile_body} ${styles.markdownBody}`,
     },
-};
+});
 
-export const CodeBlock: Story = {
+export const CodeBlock = meta.story({
     args: {
         body: 'function hello() {\n  console.log("Hello, world!");\n}',
         formattedBody: '<pre><code>function hello() {\n  console.log("Hello, world!");\n}</code></pre>',
         className: `${styles.EventTile_body} ${styles.markdownBody}`,
     },
-};
+});
 
-export const AsSpan: Story = {
+export const AsSpan = meta.story({
     args: {
         as: "span",
         body: "This is rendered as a span element.",
         className: styles.EventTile_body,
     },
-};
+});
 
-export const WithHighlight: Story = {
+export const WithHighlight = meta.story({
     args: {
         body: "Message with a highlighted word.",
         formattedBody: `Message with a <span class="${styles.EventTile_searchHighlight}">highlighted</span> word.`,
         className: styles.EventTile_body,
     },
-};
+});

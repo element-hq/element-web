@@ -23,6 +23,7 @@ import {
     untilDispatch,
     untilEmission,
     TestSDKContext,
+    tearDownAfterTest,
 } from "test-utils";
 
 import { RoomViewStore } from "./RoomViewStore";
@@ -208,8 +209,15 @@ describe("RoomViewStore", function () {
             writable: true,
             configurable: true,
         });
-        roomViewStore = new RoomViewStore(dis, stores);
+        roomViewStore = tearDownAfterTest(new RoomViewStore(dis, stores));
         stores._RoomViewStore = roomViewStore;
+    });
+
+    it("stops reacting to dispatches once destroyed", async () => {
+        roomViewStore.destroy();
+        dis.dispatch({ action: Action.ViewRoom, room_id: roomId }, true);
+        await flushPromises();
+        expect(roomViewStore.getRoomId()).toBeNull();
     });
 
     it("can be used to view a room by ID and join", async () => {
@@ -414,6 +422,45 @@ describe("RoomViewStore", function () {
         expect(roomViewStore.getRoomSummary()).toBeUndefined();
     });
 
+    describe("initial event", () => {
+        it("restores where the user was when switching to a room without an event", async () => {
+            stores.roomScrollStateStore.setScrollState(roomId2, { focussedEvent: "$saved", pixelOffset: 42 });
+            dis.dispatch({ action: Action.ViewRoom, room_id: roomId });
+            await untilDispatch(Action.ActiveRoomChanged, dis);
+
+            dis.dispatch({ action: Action.ViewRoom, room_id: roomId2 });
+            await untilDispatch(Action.ActiveRoomChanged, dis);
+
+            expect(roomViewStore.getInitialEventId()).toBe("$saved");
+            expect(roomViewStore.getInitialEventPixelOffset()).toBe(42);
+        });
+
+        it("prefers the given event over where the user was", async () => {
+            stores.roomScrollStateStore.setScrollState(roomId, { focussedEvent: "$saved", pixelOffset: 42 });
+
+            dis.dispatch({ action: Action.ViewRoom, room_id: roomId, event_id: "$permalink" });
+            await untilDispatch(Action.ActiveRoomChanged, dis);
+
+            expect(roomViewStore.getInitialEventId()).toBe("$permalink");
+            expect(roomViewStore.getInitialEventPixelOffset()).toBeNull();
+        });
+
+        // See https://github.com/element-hq/element-web/issues/27312
+        it("clears the event when viewing the current room again without an event", async () => {
+            stores.roomScrollStateStore.setScrollState(roomId, { focussedEvent: "$saved", pixelOffset: 42 });
+            dis.dispatch({ action: Action.ViewRoom, room_id: roomId, event_id: "$permalink", highlighted: true });
+            await untilDispatch(Action.ActiveRoomChanged, dis);
+
+            // As jumping to the bottom does
+            dis.dispatch({ action: Action.ViewRoom, room_id: roomId }, true);
+            await flushPromises();
+
+            expect(roomViewStore.getInitialEventId()).toBeNull();
+            expect(roomViewStore.getInitialEventPixelOffset()).toBeNull();
+            expect(roomViewStore.isInitialEventHighlighted()).toBe(false);
+        });
+    });
+
     it("removes the roomId on ViewHomePage", async () => {
         dis.dispatch({ action: Action.ViewRoom, room_id: roomId });
         await untilDispatch(Action.ActiveRoomChanged, dis);
@@ -463,6 +510,7 @@ describe("RoomViewStore", function () {
             presented: false,
             connectionState: ConnectionState.Disconnected,
             widget: { id: "!widget:example.org" },
+            participants: new Map(),
             start: vi.fn(),
         } as unknown as Call;
         vi.spyOn(CallStore.instance, "getCall").mockReturnValue(call);
@@ -483,6 +531,60 @@ describe("RoomViewStore", function () {
         expect(persistenceSpy).toHaveBeenCalledWith("!widget:example.org", roomId, true);
         expect(call.start).toHaveBeenCalledWith(expect.objectContaining({ voiceOnly: true }));
         // ...but the room is not switched to the maximised call view.
+        expect(roomViewStore.isViewingCall()).toEqual(false);
+    });
+
+    it("opens a voice-intent call maximised when the call is already in progress", async () => {
+        const call = {
+            presented: false,
+            connectionState: ConnectionState.Disconnected,
+            widget: { id: "!widget:example.org" },
+            participants: new Map([[{ userId: "@alice:example.org" }, new Set(["DEVICE"])]]),
+            start: vi.fn(),
+        } as unknown as Call;
+        vi.spyOn(CallStore.instance, "getCall").mockReturnValue(call);
+        const persistenceSpy = vi.spyOn(ActiveWidgetStore.instance, "setWidgetPersistence");
+        await setupAsyncStoreWithClient(CallStore.instance, MatrixClientPeg.safeGet());
+
+        dis.dispatch<ViewRoomPayload>({
+            action: Action.ViewRoom,
+            room_id: roomId,
+            view_call: true,
+            voiceOnly: true,
+            metricsTrigger: undefined,
+        });
+        await untilDispatch(Action.ViewRoom, dis);
+
+        expect(call.presented).toEqual(true);
+        expect(persistenceSpy).not.toHaveBeenCalled();
+        expect(roomViewStore.isViewingCall()).toEqual(true);
+    });
+
+    it("opens a voice-intent call in PiP when the call is already in progress but the lobby is skipped", async () => {
+        const call = {
+            presented: false,
+            connectionState: ConnectionState.Disconnected,
+            widget: { id: "!widget:example.org" },
+            participants: new Map([[{ userId: "@alice:example.org" }, new Set(["DEVICE"])]]),
+            start: vi.fn(),
+        } as unknown as Call;
+        vi.spyOn(CallStore.instance, "getCall").mockReturnValue(call);
+        const persistenceSpy = vi.spyOn(ActiveWidgetStore.instance, "setWidgetPersistence");
+        await setupAsyncStoreWithClient(CallStore.instance, MatrixClientPeg.safeGet());
+
+        // As dispatched by the incoming call toast's Join button
+        dis.dispatch<ViewRoomPayload>({
+            action: Action.ViewRoom,
+            room_id: roomId,
+            view_call: true,
+            skipLobby: true,
+            voiceOnly: true,
+            metricsTrigger: undefined,
+        });
+        await untilDispatch(Action.ViewRoom, dis);
+
+        expect(call.presented).toEqual(true);
+        expect(persistenceSpy).toHaveBeenCalledWith("!widget:example.org", roomId, true);
         expect(roomViewStore.isViewingCall()).toEqual(false);
     });
 
@@ -598,6 +700,21 @@ describe("RoomViewStore", function () {
             await untilDispatch(Action.ActiveRoomChanged, dis);
             expect(roomViewStore.getRoomId()).toBe(subscribedRoomId);
             expect(setRoomVisible).toHaveBeenCalledWith(subscribedRoomId);
+        });
+
+        it("restores where the user was when switching to a room without an event", async () => {
+            vi.spyOn(slidingSyncManager, "setRoomVisible").mockReturnValue(Promise.resolve());
+            stores.roomScrollStateStore.setScrollState(roomId2, { focussedEvent: "$saved", pixelOffset: 42 });
+
+            dis.dispatch({ action: Action.ViewRoom, room_id: roomId2 });
+            // Sliding sync views the room once it has subscribed to it
+            await vi.waitFor(() => {
+                expect(roomViewStore.getRoomId()).toBe(roomId2);
+                expect(roomViewStore.isRoomLoading()).toBe(false);
+            });
+
+            expect(roomViewStore.getInitialEventId()).toBe("$saved");
+            expect(roomViewStore.getInitialEventPixelOffset()).toBe(42);
         });
 
         // Previously a regression test for an in-the-wild bug where rooms would rapidly switch forever in sliding sync mode

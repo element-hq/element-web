@@ -8,7 +8,7 @@ Please see LICENSE files in the repository root for full details.
 
 import { type Page } from "@playwright/test";
 import { type Visibility } from "matrix-js-sdk/src/matrix";
-import { closeReleaseAnnouncementIfExists, rejectToast } from "@element-hq/element-web-playwright-common";
+import { rejectToast } from "@element-hq/element-web-playwright-common";
 
 import { test, expect } from "../../element-web-test";
 import { type ElementAppPage } from "../../pages/ElementAppPage";
@@ -22,9 +22,6 @@ test.describe("Room Header", () => {
         // The toasts are displayed above the search section
         await rejectToast(page, "Verify this device");
         await rejectToast(page, "Notifications");
-
-        // Close the release announcement about the new room list sections
-        await closeReleaseAnnouncementIfExists(page, "Introducing Sections");
     });
 
     test.describe("with feature_notifications enabled", () => {
@@ -151,22 +148,28 @@ test.describe("Room Header", () => {
             );
         });
 
-        test("should render a working chat button which opens the timeline on a right panel", async ({
+        test("should open the timeline on a right panel by default and toggle it with the chat button", async ({
             page,
             app,
             user,
         }) => {
             await createVideoRoom(page, app);
 
-            await page.locator(".mx_RoomHeader").getByRole("button", { name: "Chat" }).click();
+            const gels = page
+                .locator(".mx_RightPanel .mx_TimelineCard")
+                .getByText("Sakura created and configured the room.");
+            const chatButton = page.locator(".mx_RoomHeader").getByRole("button", { name: "Chat" });
 
-            // Assert that the call view is still visible
+            // The timeline is open by default, next to the call view
             await expect(page.locator(".mx_CallView")).toBeVisible();
+            await expect(gels).toBeVisible();
 
-            // Assert that GELS is visible
-            await expect(
-                page.locator(".mx_RightPanel .mx_TimelineCard").getByText("Sakura created and configured the room."),
-            ).toBeVisible();
+            await chatButton.click();
+            await expect(gels).not.toBeVisible();
+
+            await chatButton.click();
+            await expect(gels).toBeVisible();
+            await expect(page.locator(".mx_CallView")).toBeVisible();
         });
     });
 });

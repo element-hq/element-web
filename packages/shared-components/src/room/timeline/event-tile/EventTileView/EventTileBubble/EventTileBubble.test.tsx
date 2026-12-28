@@ -6,32 +6,29 @@
  */
 
 import { render } from "@test-utils";
-import { composeStories } from "@storybook/react-vite";
 import { describe, it, expect } from "vitest";
 import React from "react";
 
-import * as stories from "./EventTileBubble.stories.tsx";
-
-const { Default, HasLockSolidIcon, HasChildren, IsCryptoEventBubble } = composeStories(stories);
+import { Default, HasLockSolidIcon, HasChildren, IsCryptoEventBubble } from "./EventTileBubble.stories.tsx";
 
 describe("EventTileBubble", () => {
     it("renders the event tile bubble", () => {
-        const { container } = render(<Default />);
+        const { container } = render(<Default.Component />);
         expect(container).toMatchSnapshot();
     });
 
     it("renders the event tile bubble with icon", () => {
-        const { container } = render(<HasLockSolidIcon />);
+        const { container } = render(<HasLockSolidIcon.Component />);
         expect(container).toMatchSnapshot();
     });
 
     it("renders the event tile bubble with children", () => {
-        const { container } = render(<HasChildren />);
+        const { container } = render(<HasChildren.Component />);
         expect(container).toMatchSnapshot();
     });
 
     it("renders the event tile bubble as crypto event bubble", () => {
-        const { container } = render(<IsCryptoEventBubble />);
+        const { container } = render(<IsCryptoEventBubble.Component />);
         expect(container).toMatchSnapshot();
     });
 });

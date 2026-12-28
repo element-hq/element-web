@@ -5,10 +5,10 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../../../../.storybook/preview";
 import React, { type ReactNode } from "react";
 import { expect, userEvent, within } from "storybook/test";
 
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { withViewDocs } from "../../../../../../.storybook/withViewDocs";
 import { ImageReplyBodyView, ImageReplyBodyViewPlaceholder, type ImageReplyBodyViewProps } from "./ImageReplyBodyView";
 import imageSrc from "../../../../../../static/image-body/install-spinner.png";
@@ -25,7 +25,7 @@ const ImageReplyBodyViewWrapperImpl = (props: ImageReplyBodyViewWrapperProps): R
 
 const ImageReplyBodyViewWrapper = withViewDocs(ImageReplyBodyViewWrapperImpl, ImageReplyBodyView);
 
-const meta = {
+const meta = preview.meta({
     title: "Timeline/Timeline Body/ImageReplyBodyView",
     component: ImageReplyBodyViewWrapper,
     tags: ["autodocs"],
@@ -47,14 +47,10 @@ const meta = {
             </div>
         ),
     ],
-} satisfies Meta<typeof ImageReplyBodyViewWrapper>;
+});
+export const Default = meta.story();
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
-
-export const WithBanner: Story = {
+export const WithBanner = meta.story({
     args: {
         bannerLabel: "image.png",
     },
@@ -63,15 +59,15 @@ export const WithBanner: Story = {
         await userEvent.hover(canvas.getByRole("img", { name: "Reply preview" }));
         await expect(canvas.findByText("image.png")).resolves.toBeInTheDocument();
     },
-};
+});
 
-export const LoadingWithSpinner: Story = {
+export const LoadingWithSpinner = meta.story({
     args: {
         placeholder: ImageReplyBodyViewPlaceholder.SPINNER,
     },
-};
+});
 
-export const LoadingWithBlurhash: Story = {
+export const LoadingWithBlurhash = meta.story({
     args: {
         placeholder: ImageReplyBodyViewPlaceholder.BLURHASH,
     },
@@ -82,11 +78,11 @@ export const LoadingWithBlurhash: Story = {
             failureThreshold: 100,
         },
     },
-};
+});
 
-export const AnimatedPreview: Story = {
+export const AnimatedPreview = meta.story({
     args: {
         showAnimatedContentOnHover: true,
         gifLabel: "GIF",
     },
-};
+});

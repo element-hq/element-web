@@ -20,6 +20,7 @@ import {
     Device,
     ProfileKeyTimezone,
     ProfileKeyMSC4175Timezone,
+    SyncState,
 } from "matrix-js-sdk/src/matrix";
 import { EventEmitter } from "node:events";
 import {
@@ -130,6 +131,7 @@ beforeEach(() => {
         credentials: {},
         setPowerLevel: vi.fn(),
         getCrypto: vi.fn().mockReturnValue(mockCrypto),
+        getSyncState: vi.fn().mockReturnValue(SyncState.Syncing),
     } as unknown as MatrixClient);
     sdkContext = new TestSDKContext();
     sdkContext._client = mockClient;

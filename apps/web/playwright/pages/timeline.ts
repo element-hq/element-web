@@ -27,7 +27,13 @@ export class Timeline {
             .evaluate((scrollPanel) => scrollPanel.scrollTo(0, scrollPanel.scrollHeight));
     }
 
-    // Find the event tile matching the given sender & body
+    /**
+     * Find the event tile matching the given sender & body.
+     *
+     * This reads the timeline once, when called, and returns `undefined` if the tile is not rendered yet. It is
+     * therefore incompatible with auto-retrying assertions such as `toBeAttached()`, which need a locator to
+     * re-evaluate: retry the call itself instead, for example with `expect(...).toPass()`.
+     */
     async findEventTile(sender: string, body: string): Promise<Locator | undefined> {
         const locators = await this.page.locator(".mx_RoomView_MessageList .mx_EventTile").all();
         let latestSender: string | undefined;

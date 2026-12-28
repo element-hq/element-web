@@ -89,6 +89,16 @@ describe("buildTitleBarCss", () => {
         expect(css).not.toContain(".mx_SpacePanel");
     });
 
+    it("lays dialogs out below the title bar band", () => {
+        // The dialog wrapper is fixed to the window, so the body padding does not move it, and a
+        // dialog at its maximum height would otherwise reach up into the band.
+        const wrapper = ruleBlock(css, ".mx_Dialog_wrapper:not(.mx_Dialog_lightbox)");
+        expect(wrapper).toMatch(new RegExp(`top:\\s*${TITLE_BAR_HEIGHT_PX}px`));
+        expect(wrapper).toMatch(new RegExp(`height:\\s*calc\\(100%\\s*-\\s*${TITLE_BAR_HEIGHT_PX}px\\)`));
+        // The lightbox is meant to cover the band, so it must not be moved down with other dialogs
+        expect(css).not.toMatch(/\.mx_Dialog_wrapper\s*\{/);
+    });
+
     it("keeps the lightbox sender info clear of the traffic lights", () => {
         expect(ruleBlock(css, ".mx_ImageView_info_wrapper")).toMatch(
             new RegExp(`margin-top:\\s*${TITLE_BAR_HEIGHT_PX}px`),

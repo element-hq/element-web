@@ -5,29 +5,26 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
-import { composeStories } from "@storybook/react-vite";
 import { describe, expect, it } from "vitest";
 import React from "react";
 import { render } from "@test-utils";
 
-import * as Stories from "./RoomOngoingCallTileView.stories";
-
-const { RoomCallIgnored, RoomCallJoined, RoomCallWithoutOtherParticipants } = composeStories(Stories);
+import { RoomCallIgnored, RoomCallJoined, RoomCallWithoutOtherParticipants } from "./RoomOngoingCallTileView.stories";
 
 describe("RoomOngoingCallTileView", () => {
     describe("renders the tile", () => {
         it("RoomCallIgnored", () => {
-            const { container } = render(<RoomCallIgnored />);
+            const { container } = render(<RoomCallIgnored.Component />);
             expect(container).toMatchSnapshot();
         });
 
         it("RoomCallJoined", () => {
-            const { container } = render(<RoomCallJoined />);
+            const { container } = render(<RoomCallJoined.Component />);
             expect(container).toMatchSnapshot();
         });
 
         it("RoomCallWithoutOtherParticipants", () => {
-            const { container } = render(<RoomCallWithoutOtherParticipants />);
+            const { container } = render(<RoomCallWithoutOtherParticipants.Component />);
             expect(container).toMatchSnapshot();
         });
     });

@@ -5,10 +5,9 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import preview from "../../../.storybook/preview";
 import React, { type JSX } from "react";
 import { fn } from "storybook/test";
-
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { SectionCreationView } from "./SectionCreationView";
 import { useMockedViewModel } from "../../core/viewmodel";
 import { withViewDocs } from "../../../.storybook/withViewDocs";
@@ -38,7 +37,7 @@ const SectionCreationViewWrapperImpl = ({
 };
 const SectionCreationViewWrapper = withViewDocs(SectionCreationViewWrapperImpl, SectionCreationView);
 
-const meta = {
+const meta = preview.meta({
     title: "Room List/SectionCreationView",
     component: SectionCreationViewWrapper,
     tags: ["autodocs"],
@@ -86,7 +85,14 @@ const meta = {
         search: fn(),
         unSelectLastRoom: fn(),
         renderRoomAvatar: (room: RoomOfRoomPickerView, size: string): JSX.Element => (
-            <div style={{ width: size, height: size, backgroundColor: "#ccc", borderRadius: "50%" }} />
+            <div
+                style={{
+                    width: size,
+                    height: size,
+                    backgroundColor: "#ccc",
+                    borderRadius: "50%",
+                }}
+            />
         ),
     },
     parameters: {
@@ -95,34 +101,31 @@ const meta = {
             url: "hhttps://www.figma.com/design/qurBlLqjf3mRNpyZ1ffamm/ER-213---Sections?node-id=1442-38764&t=XDtseNZTt6iPX8S6-4",
         },
     },
-} satisfies Meta<typeof SectionCreationViewWrapper>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 /**
  * Creation mode: no existing section name, so the explanatory description is shown
  * and the text field starts empty.
  */
-export const Default: Story = {};
+export const Default = meta.story();
 
 /**
  * Editing mode: the field is pre-filled with the existing section name and the
  * description is hidden.
  */
-export const Edition: Story = {
+export const Edition = meta.story({
     args: {
         value: "My section",
         step: "editing",
     },
-};
+});
 
 /**
  * Add rooms mode: the field is pre-filled with the existing section name.
  */
-export const AddRooms: Story = {
+export const AddRooms = meta.story({
     args: {
         value: "My section",
         step: "add_rooms",
     },
-};
+});

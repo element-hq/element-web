@@ -161,7 +161,11 @@ export class ElementAppPage {
     }
 
     public async viewRoomById(roomId: string): Promise<void> {
-        await this.page.goto(`/#/room/${roomId}`);
+        const hash = `#/room/${roomId}`;
+        // WebKit reloads the page when asked to go to the URL it is already at, which Chrome and Firefox do not.
+        // A reload restarts the app, and destroys any bot client living in the page.
+        if (new URL(this.page.url()).hash === hash) return;
+        await this.page.goto(`/${hash}`);
     }
 
     /**
@@ -281,13 +285,10 @@ export class ElementAppPage {
                     type,
                 });
                 clipboardData.items.add(file);
-                element.dispatchEvent(
-                    new ClipboardEvent("paste", {
-                        clipboardData,
-                        bubbles: true,
-                        cancelable: true,
-                    }),
-                );
+                // Firefox empties a DataTransfer passed to the constructor, so attach it afterwards
+                const event = new ClipboardEvent("paste", { bubbles: true, cancelable: true });
+                Object.defineProperty(event, "clipboardData", { value: clipboardData });
+                element.dispatchEvent(event);
             },
             [buffer.toString("base64"), name, type],
         );

@@ -6,20 +6,17 @@
  */
 
 import { render, screen } from "@test-utils";
-import { composeStories } from "@storybook/react-vite";
 import React from "react";
 import userEvent from "@testing-library/user-event";
 import { describe, it, vi, afterEach, expect } from "vitest";
 
-import * as stories from "./RoomListSearchView.stories";
+import { Default, WithDialPad, WithoutExplore, AllButtons } from "./RoomListSearchView.stories";
 import {
     RoomListSearchView,
     type RoomListSearchViewActions,
     type RoomListSearchViewSnapshot,
 } from "./RoomListSearchView";
 import { MockViewModel } from "../../core/viewmodel/MockViewModel";
-
-const { Default, WithDialPad, WithoutExplore, AllButtons } = composeStories(stories);
 
 describe("RoomListSearchView", () => {
     afterEach(() => {
@@ -28,22 +25,22 @@ describe("RoomListSearchView", () => {
 
     describe("Storybook snapshots", () => {
         it("renders the default state", () => {
-            const { container } = render(<Default />);
+            const { container } = render(<Default.Component />);
             expect(container).toMatchSnapshot();
         });
 
         it("renders with dial pad button", () => {
-            const { container } = render(<WithDialPad />);
+            const { container } = render(<WithDialPad.Component />);
             expect(container).toMatchSnapshot();
         });
 
         it("renders without explore button", () => {
-            const { container } = render(<WithoutExplore />);
+            const { container } = render(<WithoutExplore.Component />);
             expect(container).toMatchSnapshot();
         });
 
         it("renders with all buttons visible", () => {
-            const { container } = render(<AllButtons />);
+            const { container } = render(<AllButtons.Component />);
             expect(container).toMatchSnapshot();
         });
     });
