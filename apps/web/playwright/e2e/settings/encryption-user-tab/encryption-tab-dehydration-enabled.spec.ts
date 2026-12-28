@@ -108,7 +108,7 @@ test.describe("Encryption tab with dehydration enabled", () => {
                 });
 
                 const input = content2.getByTitle("Enter recovery key");
-                input.fill(recoveryKey.encodedPrivateKey!);
+                await input.fill(recoveryKey.encodedPrivateKey!);
                 await content2.getByRole("button", { name: "Activate offline device" }).click();
 
                 // We should see the success screen
@@ -141,7 +141,7 @@ test.describe("Encryption tab with dehydration enabled", () => {
                 // Given key storage is on but we have no recovery key
                 const dialog = await util.openEncryptionTab();
                 const content = util.getEncryptionTabContent();
-                content.getByRole("switch", { name: "Allow key storage" }).click();
+                await content.getByRole("switch", { name: "Allow key storage" }).click();
 
                 // Prevent flakiness by scrolling to top of the tab
                 await dialog.getByRole("heading", { name: "Key storage" }).scrollIntoViewIfNeeded();
