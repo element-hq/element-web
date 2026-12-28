@@ -106,6 +106,15 @@ describe("I18nApi", () => {
             expect(i18n.translate("outer|inner|greeting")).toBe("Hello, nested");
         });
 
+        it("nests pipe-separated keys under the namespace", () => {
+            const i18n = new I18nApi();
+            const moduleApi = i18n.namespaced("module.pipe");
+            moduleApi.register({ "group|greeting": { en: "Hello from a group" } });
+
+            expect(moduleApi.translate("group|greeting")).toBe("Hello from a group");
+            expect(i18n.translate("module.pipe|group|greeting")).toBe("Hello from a group");
+        });
+
         it("interpolates variables and tags", () => {
             const moduleApi = new I18nApi().namespaced("module.tags");
             moduleApi.register({ greeting: { en: "Hello, <Bold>%(name)s</Bold>" } });
