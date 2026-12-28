@@ -39,7 +39,7 @@ export class I18nApi implements II18nApi {
      * Register translations for the module, may override app's existing translations
      */
     public register = (translations: Partial<Translations>): void => {
-        const langs: Record<string, Record<string, string>> = {};
+        const langs: Record<string, LanguageTranslations> = {};
 
         for (const key in translations) {
             for (const lang in translations[key]) {
