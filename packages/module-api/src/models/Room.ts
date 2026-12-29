@@ -7,6 +7,7 @@
  */
 
 import { type Watchable } from "../api/watchable";
+import { type MatrixEvent } from "./event";
 import { type RoomStateEvent } from "./RoomStateEvent";
 
 /**
@@ -35,6 +36,15 @@ export interface Room {
      * @alpha
      */
     getStateEvents(eventType: string): Watchable<RoomStateEvent[]>;
+    /**
+     * Find an event in this room by its ID.
+     * Only events that have already been loaded, including those in threads, can be found. Nothing is
+     * fetched from the homeserver.
+     * @param eventId - The ID of the event to find.
+     * @returns The event, or `null` if it is not loaded.
+     * @alpha
+     */
+    findEventById(eventId: string): MatrixEvent | null;
     /**
      * Get the timestamp of the last message in this room.
      * @returns last active timestamp

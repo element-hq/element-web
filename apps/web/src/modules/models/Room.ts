@@ -6,12 +6,14 @@
  */
 
 import {
+    type MatrixEvent as ModuleMatrixEvent,
     type Room as IRoom,
     type RoomStateEvent as ModuleRoomStateEvent,
     Watchable,
 } from "@element-hq/element-web-module-api";
 import { EventType, type MatrixEvent, RoomEvent, RoomStateEvent, type Room as SdkRoom } from "matrix-js-sdk/src/matrix";
 import { logger } from "matrix-js-sdk/src/logger";
+import { getModuleMatrixEvent } from "./Event";
 import { RoomStateEventWatchable } from "./RoomStateEventWatchable";
 
 export class Room implements IRoom {
@@ -36,6 +38,12 @@ export class Room implements IRoom {
             this.stateWatchables.set(eventType, watchable);
         }
         return watchable;
+    }
+
+    /** Find a loaded event in this room by its ID. */
+    public findEventById(eventId: string): ModuleMatrixEvent | null {
+        const mxEvent = this.sdkRoom.findEventById(eventId);
+        return mxEvent ? getModuleMatrixEvent(mxEvent) : null;
     }
 
     public get id(): string {
