@@ -32,10 +32,11 @@ export interface MatrixEvent {
      * The content of the event as it was sent to the homeserver.
      * If the event was encrypted, this is the content of the `m.room.encrypted` event, including any
      * fields that were sent outside the encrypted payload.
+     * If the event has been edited, this is the content of the latest edit event.
      */
     wireContent: Record<string, unknown>;
     /**
-     * Whether this event is encrypted.
+     * Whether this event is encrypted. If the event has been edited, this is whether the latest edit is encrypted.
      * This is `false` for a local echo that has not been encrypted yet, even in an encrypted room.
      */
     isEncrypted: boolean;
