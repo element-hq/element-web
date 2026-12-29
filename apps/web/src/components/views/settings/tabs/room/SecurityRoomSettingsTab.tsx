@@ -43,6 +43,7 @@ import SdkConfig from "../../../../../SdkConfig";
 import { shouldForceDisableEncryption } from "../../../../../utils/crypto/shouldForceDisableEncryption";
 import { Caption } from "../../../typography/Caption";
 import { MEGOLM_ENCRYPTION_ALGORITHM } from "../../../../../utils/crypto";
+import { ModuleApi } from "../../../../../modules/Api";
 
 interface IProps {
     room: Room;
@@ -533,6 +534,12 @@ export default class SecurityRoomSettingsTab extends React.Component<IProps, ISt
 
         const historySection = this.renderHistory();
 
+        const moduleSettings = ModuleApi.instance.extras.roomSettingsSecurityCallbacks.map((cb, index) => (
+            // Callbacks are only ever appended, so the index is stable
+            // oxlint-disable-next-line react/no-array-index-key
+            <React.Fragment key={index}>{cb(room.roomId)}</React.Fragment>
+        ));
+
         return (
             <SettingsTab>
                 <Form.Root
@@ -568,6 +575,7 @@ export default class SecurityRoomSettingsTab extends React.Component<IProps, ISt
                                 </>
                             )}
                         </SettingsFieldset>
+                        {moduleSettings}
                         {this.renderJoinRule()}
                         {historySection}
                     </SettingsSection>

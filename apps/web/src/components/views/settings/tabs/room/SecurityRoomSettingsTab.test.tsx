@@ -9,7 +9,7 @@ Please see LICENSE files in the repository root for full details.
 // @vitest-environment happy-dom
 
 import React from "react";
-import { vi, describe, it, expect, beforeEach } from "vitest";
+import { vi, describe, it, expect, beforeEach, onTestFinished } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "test-utils-rtl";
 import { clearAllModals, flushPromises, stubClient } from "test-utils";
 import { EventType, GuestAccess, HistoryVisibility, JoinRule, MatrixEvent, Room } from "matrix-js-sdk/src/matrix";
@@ -20,6 +20,7 @@ import SecurityRoomSettingsTab from "./SecurityRoomSettingsTab";
 import MatrixClientContext from "../../../../../contexts/MatrixClientContext";
 import SettingsStore from "../../../../../settings/SettingsStore";
 import { filterBoolean } from "../../../../../utils/arrays";
+import { ModuleApi } from "../../../../../modules/Api";
 
 describe("<SecurityRoomSettingsTab />", () => {
     const userId = "@alice:server.org";
@@ -83,6 +84,21 @@ describe("<SecurityRoomSettingsTab />", () => {
         vi.spyOn(SettingsStore, "getValue").mockRestore();
 
         await clearAllModals();
+    });
+
+    it("renders settings added by modules for the room", () => {
+        const { extras } = ModuleApi.instance;
+        extras.addRoomSettingsSecurityCallback((roomId) => <div>Module settings for {roomId}</div>);
+        extras.addRoomSettingsSecurityCallback(() => undefined);
+        onTestFinished(() => {
+            extras.roomSettingsSecurityCallbacks = [];
+        });
+        const room = new Room(roomId, client, userId);
+        setRoomStateEvents(room);
+
+        getComponent(room);
+
+        expect(screen.getByText(`Module settings for ${roomId}`)).toBeInTheDocument();
     });
 
     describe("join rule", () => {
