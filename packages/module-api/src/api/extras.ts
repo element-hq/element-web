@@ -53,6 +53,32 @@ export interface SpacePanelItemProps {
 export type RoomHeaderButtonsCallback = (roomId: string) => JSX.Element | undefined;
 
 /**
+ * A callback that returns a JSX element representing a banner to show below the room header.
+ *
+ * @alpha
+ * @param roomId - The ID of the room for which the banner is being rendered.
+ * @returns A JSX element representing the banner, or undefined if no banner should be rendered.
+ */
+export type RoomBannerCallback = (roomId: string) => JSX.Element | undefined;
+
+/**
+ * A callback that returns a JSX element to show in the "Security & Privacy" tab of the room settings.
+ *
+ * @alpha
+ * @param roomId - The ID of the room whose settings are being rendered.
+ * @returns A JSX element to be rendered in the tab, or undefined if nothing should be rendered.
+ */
+export type RoomSettingsSecurityCallback = (roomId: string) => JSX.Element | undefined;
+
+/**
+ * A callback that returns a JSX element to show in the "Security & Privacy" tab of the user settings.
+ *
+ * @alpha
+ * @returns A JSX element to be rendered in the tab, or undefined if nothing should be rendered.
+ */
+export type AppSettingsSecurityCallback = () => JSX.Element | undefined;
+
+/**
  * API for inserting extra UI into Element Web.
  * @alpha Subject to change.
  */
@@ -93,4 +119,29 @@ export interface ExtrasApi {
      * @param render - A function returning the content of the entry.
      */
     setCreditsAttribution(attributionId: string, render: () => JSX.Element): void;
+
+    /**
+     * Adds a callback to get a banner to show below the room header (which can vary depending on the room being displayed).
+     * Banners from multiple callbacks are shown in the order in which the callbacks were added.
+     *
+     * @param cb - A callback that returns a JSX element representing the banner (see {@link RoomBannerCallback}).
+     */
+    addRoomBannerCallback(cb: RoomBannerCallback): void;
+
+    /**
+     * Adds a callback to get extra content for the "Security & Privacy" tab of the room settings, shown below the
+     * encryption settings. The content is rendered inside a form, so it must not contain a form of its own.
+     *
+     * @param cb - A callback that returns a JSX element (see {@link RoomSettingsSecurityCallback}).
+     */
+    addRoomSettingsSecurityCallback(cb: RoomSettingsSecurityCallback): void;
+
+    /**
+     * Adds a callback to get extra content for the "Security & Privacy" tab of the user settings.
+     * Content from all callbacks is shown in a single "Modules" section below the encryption settings, in the order in
+     * which the callbacks were added.
+     *
+     * @param cb - A callback that returns a JSX element (see {@link AppSettingsSecurityCallback}).
+     */
+    addAppSettingsSecurityCallback(cb: AppSettingsSecurityCallback): void;
 }
