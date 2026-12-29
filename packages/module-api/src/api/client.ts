@@ -106,6 +106,38 @@ export interface AccountDataApi {
 }
 
 /**
+ * Describes an event that is about to be sent, for an {@link EventContentTransformCallback}.
+ * @alpha Subject to change.
+ */
+export interface EventContentTransformInput {
+    /**
+     * The ID of the room the event is being sent to.
+     */
+    readonly roomId: string;
+    /**
+     * The type of the event, such as `m.room.message` or `m.reaction`. For encrypted events, this is the type from
+     * before encryption.
+     */
+    readonly type: string;
+    /**
+     * The content that is about to be sent. Each transform gets its own copy, so it may be modified.
+     */
+    readonly content: Record<string, unknown>;
+}
+
+/**
+ * A callback that can replace the content of an event before it is sent.
+ *
+ * It is called for every type of event, including reactions, which are not encrypted even in encrypted rooms. Check
+ * the type if it should only apply to some of them.
+ *
+ * @param event - The event that is about to be sent.
+ * @returns The content to send instead.
+ * @alpha Subject to change.
+ */
+export type EventContentTransformCallback = (event: EventContentTransformInput) => Record<string, unknown>;
+
+/**
  * Access some limited functionality from the SDK.
  * @public
  */
@@ -154,6 +186,43 @@ export interface ClientApi {
      * @returns A promise that resolves once the client has started.
      */
     waitForClientStarted(): Promise<void>;
+
+    /**
+     * Register a transform for the content of outgoing events. It runs before encryption, so in encrypted rooms
+     * its changes are encrypted.
+     *
+     * It does not run for state events, redactions, delayed events or sticky events, nor when an event is resent.
+     *
+     * Transforms run in the order they were registered, each receiving the result of the previous one. If one throws,
+     * the event is not sent.
+     *
+     * This can be called before the user has logged in, and the transform stays registered across logout and login.
+     *
+     * @param transform - The transform to apply. See {@link EventContentTransformCallback}.
+     * @returns A function that unregisters the transform.
+     * @alpha Subject to change.
+     */
+    registerEventContentTransform(transform: EventContentTransformCallback): () => void;
+
+    /**
+     * Register a transform for the `m.room.encrypted` content of outgoing events, run after encryption. Use this to add
+     * fields alongside the ciphertext.
+     *
+     * **Warning:** anything added here is **not** encrypted, so it is readable by the homeserver. Transforms should keep
+     * the existing fields, without which recipients cannot decrypt the event.
+     *
+     * It does not run for state events, or for events which are sent unencrypted.
+     *
+     * Transforms run in the order they were registered, each receiving the result of the previous one. If one throws,
+     * the event is not sent.
+     *
+     * This can be called before the user has logged in, and the transform stays registered across logout and login.
+     *
+     * @param transform - The transform to apply. See {@link EventContentTransformCallback}.
+     * @returns A function that unregisters the transform.
+     * @alpha Subject to change.
+     */
+    registerEncryptedEventContentTransform(transform: EventContentTransformCallback): () => void;
 }
 
 /**
