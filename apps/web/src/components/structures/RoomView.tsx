@@ -2782,6 +2782,13 @@ export class RoomView extends React.Component<IRoomProps, IRoomState> {
             if (b) extraButtons.push(b);
         }
 
+        const { roomId } = this.state.room;
+        const roomBanners = ModuleApi.instance.extras.roomBannerCallbacks.map((cb, index) => (
+            // Callbacks are only ever appended, so the index is stable
+            // oxlint-disable-next-line react/no-array-index-key
+            <React.Fragment key={index}>{cb(roomId)}</React.Fragment>
+        ));
+
         return (
             <ScopedRoomContextProvider {...this.state} roomViewStore={this.roomViewStore}>
                 <div
@@ -2809,6 +2816,7 @@ export class RoomView extends React.Component<IRoomProps, IRoomState> {
                                 {!this.props.hideHeader && (
                                     <RoomHeader room={this.state.room} extraButtons={<>{extraButtons}</>} />
                                 )}
+                                {roomBanners}
                                 {mainSplitBody}
                             </div>
                         </MainSplit>
