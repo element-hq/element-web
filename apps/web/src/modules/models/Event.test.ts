@@ -47,7 +47,37 @@ describe("getModuleMatrixEvent", () => {
             stateKey: undefined,
             type: "m.room.message",
             unsigned: { age: 5 },
+            wireContent: { msgtype: "m.text", body: "hello" },
+            isEncrypted: false,
         });
+    });
+
+    it("should include both the decrypted and the wire content of an encrypted event", () => {
+        const mxEvent = mkEvent(
+            {
+                event_id: "$event:example.org",
+                type: "m.room.message",
+                room_id: "!room:example.org",
+                sender: "@alice:example.org",
+                content: { msgtype: "m.text", body: "hello" },
+            },
+            "@alice:example.org",
+        );
+        const wireContent = {
+            "algorithm": "m.megolm.v1.aes-sha2",
+            "ciphertext": "secret",
+            "org.example.outer": "outer",
+        };
+        mxEvent.makeEncrypted("m.room.encrypted", wireContent, "curve25519", "ed25519");
+
+        expect(getModuleMatrixEvent(mxEvent)).toEqual(
+            expect.objectContaining({
+                type: "m.room.message",
+                content: { msgtype: "m.text", body: "hello" },
+                wireContent,
+                isEncrypted: true,
+            }),
+        );
     });
 
     it("should include the state key of a state event", () => {
