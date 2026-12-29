@@ -35,6 +35,8 @@ import { DiscoverySettings } from "../../discovery/DiscoverySettings";
 import SetIntegrationManager from "../../SetIntegrationManager";
 import { WidgetMediaPermissionsSettings } from "../../WidgetMediaPermissionsSettings";
 import PlatformPeg from "../../../../../PlatformPeg";
+import { ModuleApi } from "../../../../../modules/Api";
+import { filterBoolean } from "../../../../../utils/arrays";
 
 interface IIgnoredUserProps {
     userId: string;
@@ -354,12 +356,31 @@ export default class SecurityUserSettingsTab extends React.Component<EmptyObject
             );
         }
 
+        // Assign the keys before filtering, so that they don't change when another module's settings appear or disappear.
+        const moduleSettings = filterBoolean(
+            ModuleApi.instance.extras.appSettingsSecurityCallbacks.map((cb, index) => {
+                const settings = cb();
+                // Callbacks are only ever appended, so the index is stable
+                // oxlint-disable-next-line react/no-array-index-key
+                return settings && <React.Fragment key={index}>{settings}</React.Fragment>;
+            }),
+        );
+        let modulesSection;
+        if (moduleSettings.length > 0) {
+            modulesSection = (
+                <SettingsSection heading={_t("settings|security|modules_section_title")}>
+                    {moduleSettings}
+                </SettingsSection>
+            );
+        }
+
         return (
             <SettingsTab>
                 {warning}
                 <SetIntegrationManager />
                 {PlatformPeg.get()?.supportsWidgetMediaPermissions() && <WidgetMediaPermissionsSettings />}
                 <SettingsSection heading={_t("settings|security|encryption_section")}>{eventIndex}</SettingsSection>
+                {modulesSection}
                 {privacySection}
                 {advancedSection}
             </SettingsTab>
