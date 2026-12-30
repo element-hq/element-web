@@ -86,8 +86,13 @@ Please see LICENSE files in the repository root for full details.
         /* Override all keyframes in reduced-motion */
     }
 
+    /* Highlight the dialog's outline instead of scaling it, so that the ignored click is still acknowledged without
+       motion. There are no 0% and 100% keyframes, so it fades from and back to the outline the dialog already has. */
     @keyframes mx_Dialog_borderPulse_keyframes {
-        /* Override all keyframes in reduced-motion */
+        30%,
+        70% {
+            outline: 3px solid var(--cpd-color-border-interactive-hovered);
+        }
     }
 
     .mx_rtg--fade-enter-active {
