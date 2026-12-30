@@ -11,6 +11,8 @@ import PlatformPeg from "../../PlatformPeg";
 import { type SettingLevel } from "../SettingLevel";
 
 export default class ReloadOnChangeController extends SettingController {
+    public override readonly forceReload = true;
+
     public onChange(level: SettingLevel, roomId: string, newValue: any): void {
         PlatformPeg.get()?.reload();
     }

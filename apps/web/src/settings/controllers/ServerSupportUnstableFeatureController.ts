@@ -41,7 +41,7 @@ export default class ServerSupportUnstableFeatureController extends MatrixClient
         private readonly disabledMessage?: TranslationKey,
         private readonly forcedValue: any = false,
         private readonly defaultEnabled = false,
-        private readonly forceReload = false,
+        public override readonly forceReload = false,
     ) {
         super();
     }

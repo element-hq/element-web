@@ -20,6 +20,7 @@ import SettingsStore from "./SettingsStore";
 import { SETTINGS, type SettingKey } from "./Settings.tsx";
 import MatrixClientBackedController from "./controllers/MatrixClientBackedController.ts";
 import SettingController from "./controllers/SettingController.ts";
+import ReloadOnChangeController from "./controllers/ReloadOnChangeController.ts";
 
 const TEST_DATA = [
     {
@@ -87,6 +88,20 @@ describe("SettingsStore", () => {
         });
     });
 
+    describe("requiresReload", () => {
+        it.each([
+            ["feature_new_timeline", true],
+            ["feature_simplified_sliding_sync", true],
+            ["feature_user_status", true],
+            ["feature_retention", true],
+            ["feature_jump_to_date", false],
+            ["feature_element_call_document_pip", false],
+            ["feature_bridge_state", false],
+        ] as const)("checks the reload behaviour of %s", (setting, expected) => {
+            expect(SettingsStore.requiresReload(setting)).toBe(expected);
+        });
+    });
+
     describe("multiple controllers", () => {
         /**
          * An existing device-level boolean setting which has no controller of its own, so the
@@ -129,6 +144,11 @@ describe("SettingsStore", () => {
 
         afterEach(() => {
             SETTINGS[SETTING_NAME].controller = undefined;
+        });
+
+        it("reports a reload even when a later controller triggers it", () => {
+            setControllers(new TestController(), new ReloadOnChangeController());
+            expect(SettingsStore.requiresReload(SETTING_NAME)).toBe(true);
         });
 
         it("uses the first override given, and does not consult the controllers after it", () => {
