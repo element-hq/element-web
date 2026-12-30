@@ -128,6 +128,10 @@ export default class EditHistoryMessage extends React.PureComponent<IProps, ISta
                 },
             },
             "mx_Dialog_confirmredact",
+            false,
+            false,
+            // The dialog must stay open while the redaction is in progress, see ConfirmAndWaitRedactDialog
+            { blockBackgroundClick: true },
         );
     };
 
