@@ -20,6 +20,7 @@ import {
     Room,
     RoomEvent,
     RoomStateEvent,
+    TimelineWindow,
     type EventTimeline,
     type IEventRelation,
     type MatrixClient,
@@ -249,6 +250,132 @@ describe("RoomTimelineViewModel", () => {
             const markerIndex = items.findIndex((i) => i.kind === "read-marker");
             expect(markerIndex).toBeGreaterThan(-1);
             expect(items[markerIndex - 1].key).toBe("$b");
+        });
+    });
+
+    describe("start of the room", () => {
+        /** The event that created the room, as it appears in the timeline. */
+        const makeCreateEvent = (): MatrixEvent =>
+            new MatrixEvent({
+                type: EventType.RoomCreate,
+                state_key: "",
+                event_id: "$create",
+                room_id: ROOM_ID,
+                sender: USER_ID,
+                content: { room_version: "11" },
+                origin_server_ts: Date.now(),
+            });
+
+        it("puts the room intro after the create event", async () => {
+            seedTimeline([makeCreateEvent(), makeMessage("$a"), makeMessage("$b")]);
+
+            const vm = await createStartedViewModel();
+
+            const items = vm.getSnapshot().items;
+            const introIndex = indexOfKey(items, "room-intro");
+            expect(items[introIndex]?.kind).toBe("room-intro");
+            expect(introIndex).toBeLessThan(indexOfKey(items, "$a"));
+            // The date separator for the room's first day comes before the intro.
+            expect(items[0].kind).toBe("date-separator");
+            expect(kinds(items)).not.toContain("history-unavailable");
+        });
+
+        /** A state event sent by the room's creator. */
+        const makeStateEvent = (id: string, type: string, content: object, stateKey = ""): MatrixEvent =>
+            new MatrixEvent({
+                type,
+                state_key: stateKey,
+                event_id: id,
+                room_id: ROOM_ID,
+                sender: USER_ID,
+                content,
+                origin_server_ts: Date.now(),
+            });
+        const makeEncryptionEvent = (): MatrixEvent =>
+            makeStateEvent("$encryption", EventType.RoomEncryption, { algorithm: "m.megolm.v1.aes-sha2" });
+
+        it("shows encryption being turned on during setup above the intro, as the old timeline does", async () => {
+            seedTimeline([
+                makeCreateEvent(),
+                makeStateEvent("$topic", EventType.RoomTopic, { topic: "Topic" }),
+                makeEncryptionEvent(),
+                makeStateEvent("$name", EventType.RoomName, { name: "Room" }),
+                makeMessage("$a"),
+            ]);
+
+            const vm = await createStartedViewModel();
+
+            const keys = vm.getSnapshot().items.map((item) => item.key);
+            expect(keys.filter((key) => !key.startsWith("date-"))).toEqual([
+                "$encryption",
+                "room-intro",
+                "$topic",
+                "$name",
+                "$a",
+            ]);
+        });
+
+        it("keeps the read marker at the encryption event's position in the timeline, not above the intro", async () => {
+            seedTimeline([
+                makeCreateEvent(),
+                makeStateEvent("$topic", EventType.RoomTopic, { topic: "Topic" }),
+                makeEncryptionEvent(),
+                makeMessage("$a"),
+            ]);
+            room.addAccountData([
+                new MatrixEvent({ type: EventType.FullyRead, room_id: ROOM_ID, content: { event_id: "$encryption" } }),
+            ]);
+
+            const vm = await createStartedViewModel();
+
+            const keys = vm.getSnapshot().items.map((item) => item.key);
+            expect(keys.filter((key) => !key.startsWith("date-"))).toEqual([
+                "$encryption",
+                "room-intro",
+                "$topic",
+                "read-marker",
+                "$a",
+            ]);
+        });
+
+        it("leaves encryption turned on after setup at its position in the timeline", async () => {
+            seedTimeline([
+                makeCreateEvent(),
+                makeStateEvent("$topic", EventType.RoomTopic, { topic: "Topic" }),
+                // Anyone else's membership ends the setup.
+                makeStateEvent("$invite", EventType.RoomMember, { membership: KnownMembership.Invite }, OTHER_USER_ID),
+                makeEncryptionEvent(),
+            ]);
+
+            const vm = await createStartedViewModel();
+
+            const keys = vm.getSnapshot().items.map((item) => item.key);
+            expect(keys.filter((key) => !key.startsWith("date-"))).toEqual([
+                "room-intro",
+                "$topic",
+                "$invite",
+                "$encryption",
+            ]);
+        });
+
+        it("explains that earlier messages can't be seen when the start of the room is out of reach", async () => {
+            // Nothing older to fetch, yet no create event: the server stopped short of the start.
+            seedTimeline([makeMessage("$a"), makeMessage("$b")]);
+
+            const vm = await createStartedViewModel();
+
+            expect(kinds(vm.getSnapshot().items)).toEqual(["date-separator", "history-unavailable", "event", "event"]);
+        });
+
+        it("shows neither while older messages can still be fetched", async () => {
+            vi.spyOn(TimelineWindow.prototype, "canPaginate").mockImplementation(
+                (direction) => direction === Direction.Backward,
+            );
+            seedTimeline([makeMessage("$a"), makeMessage("$b")]);
+
+            const vm = await createStartedViewModel();
+
+            expect(kinds(vm.getSnapshot().items)).toEqual(["event", "event"]);
         });
     });
 
@@ -900,6 +1027,34 @@ describe("RoomTimelineViewModel", () => {
             await new Promise((r) => setTimeout(r, 700));
 
             expect(vi.mocked(client.sendReadReceipt).mock.calls.length).toBe(callsAfterBottom);
+        });
+
+        it("moves on to a later message that has an earlier timestamp", async () => {
+            // Servers' clocks differ, so a message can arrive after one with a later timestamp.
+            seedTimeline([makeMessage("$a", { ts: 2000 }), makeMessage("$b", { ts: 1000 })]);
+            const vm = await createStartedViewModel();
+            vm.onAnchorReached();
+            const items = vm.getSnapshot().items;
+            vm.onVisibleRangeChanged(0, indexOfKey(items, "$a"));
+            await flushReceiptDebounce();
+
+            vm.onVisibleRangeChanged(0, indexOfKey(items, "$b"));
+
+            await vi.waitFor(() => expect(client.sendReadReceipt).toHaveBeenCalledTimes(2), { timeout: 2000 });
+            expect(vi.mocked(client.sendReadReceipt).mock.calls[1][0]?.getId()).toBe("$b");
+        });
+
+        it("sends a receipt still waiting when the room is left", async () => {
+            seedTimeline([makeMessage("$a"), makeMessage("$b")]);
+            const vm = await createStartedViewModel();
+            vm.onAnchorReached();
+            vm.onVisibleRangeChanged(0, vm.getSnapshot().items.length - 1);
+
+            // Left straight away, before the receipt's timer runs out.
+            vm.dispose();
+
+            expect(client.sendReadReceipt).toHaveBeenCalledTimes(1);
+            expect(vi.mocked(client.sendReadReceipt).mock.calls[0][0]?.getId()).toBe("$b");
         });
     });
 

@@ -6,7 +6,7 @@
  */
 
 import React, { type JSX, type Ref, type HTMLAttributes } from "react";
-import { IconButton, Text } from "@vector-im/compound-web";
+import { IconButton, MenuItemSlot, Text } from "@vector-im/compound-web";
 import { CloseIcon } from "@vector-im/compound-design-tokens/assets/web/icons";
 
 import { _t, type UserStatus } from "..";
@@ -21,8 +21,12 @@ export const StatusPillView: React.FC<
         status: UserStatus;
         clearStatus: () => void;
         ref?: Ref<HTMLDivElement>;
+        /**
+         * A ref to the button that clears the status.
+         */
+        clearButtonRef?: Ref<HTMLButtonElement>;
     } & HTMLAttributes<HTMLDivElement>
-> = ({ status, clearStatus, ref, ...props }): JSX.Element => {
+> = ({ status, clearStatus, ref, clearButtonRef, ...props }): JSX.Element => {
     return (
         <div ref={ref} {...props} className={styles.statusPill}>
             <Text as="span" className={styles.menuStatusEmoji}>
@@ -31,14 +35,19 @@ export const StatusPillView: React.FC<
             <Text as="span" className={styles.menuStatusText}>
                 {status.text}
             </Text>
-            <IconButton
-                onClick={clearStatus}
-                aria-label={_t("menus|user_menu|clear_status")}
-                tooltip={_t("menus|user_menu|clear_status")}
-                size="28px"
-            >
-                <CloseIcon />
-            </IconButton>
+            {/* Inside a menu, make the button one of its items so the arrow keys reach it. The menu stays
+                open, as it does when the button is clicked. Outside a menu, the button is left as it is. */}
+            <MenuItemSlot onSelect={(e) => e.preventDefault()}>
+                <IconButton
+                    ref={clearButtonRef}
+                    onClick={clearStatus}
+                    aria-label={_t("menus|user_menu|clear_status")}
+                    tooltip={_t("menus|user_menu|clear_status")}
+                    size="28px"
+                >
+                    <CloseIcon />
+                </IconButton>
+            </MenuItemSlot>
         </div>
     );
 };

@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
-import React, { type JSX, useEffect, useMemo, useState } from "react";
+import React, { type JSX, useContext, useEffect, useMemo, useState } from "react";
 import classnames from "classnames";
 import {
     type IContent,
@@ -250,6 +250,50 @@ const transformEvent = (event: MatrixEvent, cli: MatrixClient): { type: string; 
     return { type, content };
 };
 
+/** Props for {@link ForwardSearchBox}. */
+interface ForwardSearchBoxProps {
+    /** The current query. */
+    query: string;
+    /** Called with the new query as the user types. */
+    onSearch: (query: string) => void;
+    /** The keyboard handler of the list of rooms. */
+    onKeyDown: (ev: React.KeyboardEvent) => void;
+}
+
+/**
+ * The search box for the rooms to forward to.
+ */
+function ForwardSearchBox({ query, onSearch, onKeyDown }: ForwardSearchBoxProps): JSX.Element {
+    const { state, dispatch } = useContext(RovingTabIndexContext);
+    // When the query changes, the tiles shown in the truncated list also changes.
+    // We want to switch focus to the first tile when this happens.
+    // But we should only do that after the new tiles have registered.
+    // We know this is the case when first node has changed, hence the useEffect below.
+    const firstRoom = state.nodes[0];
+    useEffect(() => {
+        if (!firstRoom) return;
+        dispatch({
+            type: RovingStateActionType.SetFocus,
+            payload: { node: firstRoom },
+        });
+        firstRoom.scrollIntoView?.({
+            block: "nearest",
+        });
+    }, [query, firstRoom, dispatch]);
+
+    return (
+        <SearchBox
+            className="mx_textinput_icon mx_textinput_search"
+            placeholder={_t("forward|filter_placeholder")}
+            onSearch={onSearch}
+            autoFocus={true}
+            onKeyDown={onKeyDown}
+            aria-activedescendant={state.activeNode?.id}
+            aria-owns="mx_ForwardDialog_resultsList"
+        />
+    );
+}
+
 const ForwardDialog: React.FC<IProps> = ({ matrixClient: cli, event, permalinkCreator, onFinished }) => {
     const userId = cli.getSafeUserId();
     const [profileInfo, setProfileInfo] = useState<any>({});
@@ -366,33 +410,7 @@ const ForwardDialog: React.FC<IProps> = ({ matrixClient: cli, event, permalinkCr
             >
                 {({ onKeyDownHandler }) => (
                     <div className="mx_ForwardList" id="mx_ForwardList">
-                        <RovingTabIndexContext.Consumer>
-                            {(context) => (
-                                <SearchBox
-                                    className="mx_textinput_icon mx_textinput_search"
-                                    placeholder={_t("forward|filter_placeholder")}
-                                    onSearch={(query: string): void => {
-                                        setQuery(query);
-                                        setTimeout(() => {
-                                            const node = context.state.nodes[0];
-                                            if (node) {
-                                                context.dispatch({
-                                                    type: RovingStateActionType.SetFocus,
-                                                    payload: { node },
-                                                });
-                                                node?.scrollIntoView?.({
-                                                    block: "nearest",
-                                                });
-                                            }
-                                        });
-                                    }}
-                                    autoFocus={true}
-                                    onKeyDown={onKeyDownHandler}
-                                    aria-activedescendant={context.state.activeNode?.id}
-                                    aria-owns="mx_ForwardDialog_resultsList"
-                                />
-                            )}
-                        </RovingTabIndexContext.Consumer>
+                        <ForwardSearchBox query={query} onSearch={setQuery} onKeyDown={onKeyDownHandler} />
                         <AutoHideScrollbar className="mx_AutoHideScrollbar mx_ForwardList_content">
                             {rooms.length > 0 ? (
                                 <div className="mx_ForwardList_results">

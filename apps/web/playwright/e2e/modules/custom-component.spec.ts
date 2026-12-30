@@ -90,64 +90,67 @@ test.describe("Custom Component API", () => {
                 page.getByRole("toolbar", { name: "Message Actions" }).getByRole("button", { name: "Edit" }),
             ).not.toBeVisible();
         });
-        test("should disallow downloading media when the allowDownloading hint is set to false", async ({
-            page,
-            room,
-            app,
-        }) => {
-            await app.viewRoomById(room.roomId);
-            await app.viewRoomById(room.roomId);
-            const upload = await app.client.uploadContent(IMAGE_FILE, { name: "bad.png", type: "image/png" });
-            await app.client.sendEvent(room.roomId, null, "m.room.message", {
-                msgtype: "m.image",
-                body: "bad.png",
-                url: upload.content_uri,
-            });
+        // Needs the service worker to load the media, and a mocked request to load the module: WebKit cannot have
+        // both at once (see playwright.config.ts).
+        test(
+            "should disallow downloading media when the allowDownloading hint is set to false",
+            { tag: "@no-webkit" },
+            async ({ page, room, app }) => {
+                await app.viewRoomById(room.roomId);
+                await app.viewRoomById(room.roomId);
+                const upload = await app.client.uploadContent(IMAGE_FILE, { name: "bad.png", type: "image/png" });
+                await app.client.sendEvent(room.roomId, null, "m.room.message", {
+                    msgtype: "m.image",
+                    body: "bad.png",
+                    url: upload.content_uri,
+                });
 
-            await app.timeline.scrollToBottom();
-            const imgTile = page.locator(".mx_ImageBody").first();
-            await expect(imgTile).toBeVisible();
-            const image = imgTile.getByRole("img", { name: "bad.png" });
-            await expect(image).toBeVisible();
-            await imgTile.hover();
-            await expect(page.getByRole("button", { name: "Download" })).not.toBeVisible();
-            await image.click();
-            const imageView = page.getByLabel("Image view");
-            await expect(imageView).toBeVisible();
-            await expect(imageView.getByLabel("Download")).not.toBeVisible();
-        });
-        test("should allow downloading media when the allowDownloading hint is set to true", async ({
-            page,
-            room,
-            app,
-        }) => {
-            await app.viewRoomById(room.roomId);
-            await app.viewRoomById(room.roomId);
-            const upload = await app.client.uploadContent(IMAGE_FILE, { name: "good.png", type: "image/png" });
-            await app.client.sendEvent(room.roomId, null, "m.room.message", {
-                msgtype: "m.image",
-                body: "good.png",
-                url: upload.content_uri,
-            });
+                await app.timeline.scrollToBottom();
+                const imgTile = page.locator(".mx_ImageBody").first();
+                await expect(imgTile).toBeVisible();
+                const image = imgTile.getByRole("img", { name: "bad.png" });
+                await expect(image).toBeVisible();
+                await imgTile.hover();
+                await expect(page.getByRole("button", { name: "Download" })).not.toBeVisible();
+                await image.click();
+                const imageView = page.getByLabel("Image view");
+                await expect(imageView).toBeVisible();
+                await expect(imageView.getByLabel("Download")).not.toBeVisible();
+            },
+        );
+        // Needs the service worker to load the media, and a mocked request to load the module: WebKit cannot have
+        // both at once (see playwright.config.ts).
+        test(
+            "should allow downloading media when the allowDownloading hint is set to true",
+            { tag: "@no-webkit" },
+            async ({ page, room, app }) => {
+                await app.viewRoomById(room.roomId);
+                await app.viewRoomById(room.roomId);
+                const upload = await app.client.uploadContent(IMAGE_FILE, { name: "good.png", type: "image/png" });
+                await app.client.sendEvent(room.roomId, null, "m.room.message", {
+                    msgtype: "m.image",
+                    body: "good.png",
+                    url: upload.content_uri,
+                });
 
-            await app.timeline.scrollToBottom();
-            const imgTile = page.locator(".mx_ImageBody").first();
-            await expect(imgTile).toBeVisible();
-            const image = imgTile.getByRole("img", { name: "good.png" });
-            await expect(image).toBeVisible();
-            await imgTile.hover();
-            await expect(page.getByRole("button", { name: "Download" })).toBeVisible();
-            await image.click();
-            const imageView = page.getByLabel("Image view");
-            await expect(imageView).toBeVisible();
-            await expect(imageView.getByLabel("Download")).toBeVisible();
-        });
+                await app.timeline.scrollToBottom();
+                const imgTile = page.locator(".mx_ImageBody").first();
+                await expect(imgTile).toBeVisible();
+                const image = imgTile.getByRole("img", { name: "good.png" });
+                await expect(image).toBeVisible();
+                await imgTile.hover();
+                await expect(page.getByRole("button", { name: "Download" })).toBeVisible();
+                await image.click();
+                const imageView = page.getByLabel("Image view");
+                await expect(imageView).toBeVisible();
+                await expect(imageView.getByLabel("Download")).toBeVisible();
+            },
+        );
         test("should hide sender profile when the renderAsInfoMessage hint is set to true", async ({
             page,
             room,
             app,
         }) => {
-            await app.viewRoomById(room.roomId);
             await app.viewRoomById(room.roomId);
             await app.client.sendMessage(room.roomId, "Render as informational message");
 
@@ -247,7 +250,6 @@ test.describe("Custom Component API", () => {
             room,
             app,
         }) => {
-            await app.viewRoomById(room.roomId);
             await app.viewRoomById(room.roomId);
             await app.client.sendMessage(room.roomId, "Render without sender profile");
 

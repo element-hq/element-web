@@ -773,19 +773,12 @@
             "heading": "Ny iray amin'ireto manaraka ireto dia mety ho simba:",
             "title": "Tsy azo antoka ny hafatrao"
         },
-        "new_recovery_method_detected": {
-            "description_1": "Nisy andian-teny fiarovana vaovao sy fanalahidy hoany fiarovana dia hita.",
-            "description_2": "Ity fotoam-pivoriana ity dia manasivana tantara amin'ny alalany fomba fanarenana vaovao.",
-            "title": "Fomba fanarenana vaovao",
-            "warning": "Raha tsy nametraka ny fomba fanarenana vaovao ianao dia mety manandrana miditra amin'ny kaontinao ny mpanafika. Hanova ny tenimiafiny kaontinao ary mametraha fomba fanarenana vaovao avy hatrany ao aminy fanitsiana."
-        },
         "recovery_method_removed": {
             "description_1": "Ity fotoam-pivoriana ity dia nahita fa nesorina ny fehezan-teny fiarovana sy ny fanalahidy hoany fiarovana hafatra.",
             "description_2": "Raha nanao izany tsy nahy ianao dia azonao atao ny manangana fiarovana zotra amin'ity zotra ity izay hanasivana indray ny tantarany hafatra amin'ity zotra ity miaraka amin'ny fomba fanarenana vaovao.",
             "title": "Nesorina ny fomba fanarenana",
             "warning": "Raha tsy nesorinao ny fomba fanarenana, dia mety hanandrana hiditra aminy kaontinao ny mpanafika. Hanova ny tenimiafiny kaontinao ary mametraha fomba fanarenana vaovao avy hatrany ao amin'ny fanitsiana."
         },
-        "set_up_toast_title": "Hanitsy angona voaharo",
         "unable_to_setup_keys_error": "Tsy afaka nanangana fanalahidy",
         "verification": {
             "accepting": "Manaiky…",
@@ -2103,34 +2096,6 @@
         "inline_url_previews_default": "Alefaso ny fijerena URL an-tserasera aminy alàlan'ny default",
         "insert_trailing_colon_mentions": "Ampidiro tsangambato aoriana aorian'ny fiteny mpampiasa eo am-piandohany hafatra",
         "jump_to_bottom_on_send": "Mankanesa any amin'ny farany fandaharam-potoana rehefa mandefa hafatra ianao",
-        "key_backup": {
-            "setup_secure_backup": {
-                "backup_setup_success_description": "Averina averina amin'ity fitaovana ity izao ny fanalahidinao.",
-                "backup_setup_success_title": "Nahomby ny fiarovana vakorakitra",
-                "cancel_warning": "Raha manafoana izao ianao dia mety ho very ny hafatra sy angon-drakitra voafefy raha toa ka very ny fidirana amin'ny fidiranao.",
-                "confirm_security_phrase": "Hamafiso ny fehezan-teny fiarovana anao",
-                "description": "Arovy amin'ny fahaverezan'ny fidirana amin'ny hafatra sy angon-drakitra voatahiry amin'ny alàlan'ny fanohanana ny fanalahidin'ny fanafenana amin&#39;ny mpizaranao.",
-                "download_or_copy": "%(downloadButton)sna%(copyButton)s",
-                "enter_phrase_description": "Ampidiro fehezan-teny momba ny fiarovana ihany no fantatrao, satria ampiasaina amin'ny fiarovana ny angonao. Mba ho azo antoka dia tsy tokony hampiasainao indray ny tenimiafinao.",
-                "enter_phrase_title": "Ampidiro fehezanteny fiarovana",
-                "enter_phrase_to_confirm": "Ampidiro fanindroany ny fehezan-teny fiarovana anao hanamafisana izany.",
-                "generate_security_key_description": "Hamorona fanalahidin'ny vakorakitra izahay mba hitahirizanao any amin'ny toerana azo antoka, toy ny mpitantana ny tenimiafina na ny fitehirizana.",
-                "generate_security_key_title": "Mamorona fanalahidin'ny vakorakitra",
-                "pass_phrase_match_failed": "Tsy mifanentana izany.",
-                "pass_phrase_match_success": "Mifanaraka izany!",
-                "phrase_strong_enough": "Mahafinaritra! Ity fehezan-teny fiarovana ity dia toa matanjaka.",
-                "secret_storage_query_failure": "Tsy afaka manontany sata fitahirizana miafina",
-                "security_key_safety_reminder": "Tehirizo any amin'ny toerana azo antoka ny Key Security-nao, toy ny mpitantana ny tenimiafina na ny arofenitra, satria ampiasaina amin'ny fiarovana ny angona voarakotra.",
-                "set_phrase_again": "Miverena hametraka azy indray.",
-                "settings_reminder": "Azonao atao koa ny manangana fanalahidin'ny vakorakitra ny mitantana ny fanalahidinao ao amin'ny fanitsiana.",
-                "title_confirm_phrase": "Hamafiso ny fehezan-teny fiarovana",
-                "title_save_key": "Tehirizo ny lakilen'ny fiarovanao",
-                "title_set_phrase": "Mametraha fehezanteny fiarovana",
-                "unable_to_setup": "Tsy afaka nanangana fitahirizana miafina",
-                "use_different_passphrase": "Mampiasa fehezanteny hafa?",
-                "use_phrase_only_you_know": "Mampiasà andian-teny miafina izay fantatrao ihany, ary raha tsy izany dia mitahiry fanalahidin'ny vakorakitra ampiasaina amin'ny vakorakitra."
-            }
-        },
         "key_export_import": {
             "confirm_passphrase": "Hamafiso ny fehezan-teny",
             "enter_passphrase": "Ampidiro fehezanteny",

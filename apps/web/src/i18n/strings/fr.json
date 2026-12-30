@@ -986,12 +986,6 @@
             "heading": "Un des éléments suivants est peut-être compromis :",
             "title": "Vos messages ne sont pas sécurisés"
         },
-        "new_recovery_method_detected": {
-            "description_1": "Une nouvelle phrase et clé de sécurité pour les messages sécurisés ont été détectées.",
-            "description_2": "Cet appareil chiffre l'historique à l'aide de la nouvelle méthode de récupération.",
-            "title": "Nouvelle méthode de récupération",
-            "warning": "Si vous n’avez pas activé de nouvelle méthode de récupération, un attaquant essaye peut-être d’accéder à votre compte. Changez immédiatement le mot de passe de votre compte et configurez une nouvelle méthode de récupération dans les paramètres."
-        },
         "pinned_identity_changed": "L'identité numérique de %(displayName)s (<b>%(userId)s</b> a été réinitialisée. <a>En savoir plus</a>",
         "pinned_identity_changed_no_displayname": "L' identité numérique de <b>%(userId)s</b> a été réinitialisée. <a>En savoir plus</a>",
         "recovery_key_description": "Vos discussions sont automatiquement sauvegardées avec un chiffrement de bout en bout. Pour restaurer cette sauvegarde et conserver votre identité numérique en cas de perte d'accès à tous vos appareils, vous aurez besoin de votre clé de récupération.",
@@ -1002,7 +996,6 @@
             "warning": "Si vous n’avez pas supprimé la méthode de récupération, un attaquant peut être en train d’essayer d’accéder à votre compte. Modifiez le mot de passe de votre compte et configurez une nouvelle méthode de récupération dans les réglages."
         },
         "set_up_recovery": "Sauvegardez vos discussions",
-        "set_up_toast_title": "Configurer la sauvegarde sécurisée",
         "turn_on_key_storage": "Activer le stockage des clés",
         "turn_on_key_storage_description": "Cela vous permettra de consulter votre historique de conversations sur tous vos nouveaux appareils et est nécessaire pour la sauvegarde de vos discussions et de votre identité numérique.",
         "unable_to_setup_keys_error": "Impossible de configurer les clés",
@@ -2689,34 +2682,6 @@
             "default_label": "Autoriser les utilisateurs à vous inviter dans les salons"
         },
         "jump_to_bottom_on_send": "Sauter en bas du fil de discussion lorsque vous envoyez un message",
-        "key_backup": {
-            "setup_secure_backup": {
-                "backup_setup_success_description": "Vos clés sont maintenant sauvegardées depuis cet appareil.",
-                "backup_setup_success_title": "Sauvegarde sécurisée réalisée avec succès",
-                "cancel_warning": "Si vous annulez maintenant, vous pourriez perdre vos messages et données chiffrés si vous perdez l’accès à vos identifiants.",
-                "confirm_security_phrase": "Confirmez votre phrase de sécurité",
-                "description": "Protection afin d’éviter de perdre l’accès aux messages et données chiffrés en sauvegardant les clés de chiffrement sur votre serveur.",
-                "download_or_copy": "%(downloadButton)s ou %(copyButton)s",
-                "enter_phrase_description": "Saisissez une phrase de sécurité connue de vous seul·e car elle est utilisée pour protéger vos données. Pour plus de sécurité, vous ne devriez pas réutiliser le mot de passe de votre compte.",
-                "enter_phrase_title": "Saisir une phrase de sécurité",
-                "enter_phrase_to_confirm": "Saisissez à nouveau votre phrase de sécurité pour la confirmer.",
-                "generate_security_key_description": "Nous allons générer une clé de récupération que vous devrez conserver dans un endroit sûr, comme un gestionnaire de mots de passe ou un coffre.",
-                "generate_security_key_title": "Générer une clé de récupération",
-                "pass_phrase_match_failed": "Ça ne correspond pas.",
-                "pass_phrase_match_success": "Ça correspond !",
-                "phrase_strong_enough": "Super ! Cette phrase de sécurité a l’air assez robuste.",
-                "secret_storage_query_failure": "Impossible de vérifier le statut du coffre secret",
-                "security_key_safety_reminder": "Conservez votre clé de récupération dans un endroit sûr, comme un gestionnaire de mots de passe ou un coffre. Elle est utilisée pour protéger vos données chiffrées.",
-                "set_phrase_again": "Retournez en arrière pour la redéfinir.",
-                "settings_reminder": "Vous pouvez aussi configurer la sauvegarde sécurisée et gérer vos clés depuis les paramètres.",
-                "title_confirm_phrase": "Confirmer la phrase de sécurité",
-                "title_save_key": "Enregistrer votre clé de récupération",
-                "title_set_phrase": "Définir une phrase de sécurité",
-                "unable_to_setup": "Impossible de configurer le stockage des clés",
-                "use_different_passphrase": "Utiliser une phrase secrète différente ?",
-                "use_phrase_only_you_know": "Utilisez une phrase secrète uniquement connue de vous et enregistrez éventuellement une clé de récupération à utiliser pour vos sauvegardes."
-            }
-        },
         "key_export_import": {
             "confirm_passphrase": "Confirmer le mot de passe",
             "enter_passphrase": "Saisir le mot de passe",

@@ -11,7 +11,7 @@ Please see LICENSE files in the repository root for full details.
 import { describe, it, expect, beforeAll, afterAll, beforeEach, afterEach, vi, type MockInstance } from "vitest";
 import React from "react";
 import { Room, type MatrixClient } from "matrix-js-sdk/src/matrix";
-import { type IWidget, MatrixWidgetType } from "matrix-widget-api";
+import { type IWidget, MatrixWidgetType, WidgetKind } from "matrix-widget-api";
 import { act, render, waitForElementToBeRemoved, waitFor } from "test-utils-rtl";
 import userEvent from "@testing-library/user-event";
 import { clientAndSDKContextRenderOptions, stubClient, TestSDKContext } from "test-utils";
@@ -63,6 +63,11 @@ describe("AppTile", () => {
     const resizeNotifier = new ResizeNotifier();
     let app1: IApp;
     let app2: IApp;
+
+    /** Remembers that the user allowed a room widget to load. */
+    const allowToLoad = (app: IApp): void => {
+        sdkContext.widgetPermissionStore.grantLoadPermission(new ElementWidget(app), WidgetKind.Room, app.roomId);
+    };
 
     beforeAll(async () => {
         stubClient();
@@ -121,8 +126,12 @@ describe("AppTile", () => {
     beforeEach(async () => {
         // Do not carry across settings from previous tests
         SettingsStore.reset();
+        localStorage.clear();
         sdkContext = new TestSDKContext();
         sdkContext._client = cli;
+        // The user has allowed the widgets to load, unless a test says otherwise
+        allowToLoad(app1);
+        allowToLoad(app2);
         // @ts-ignore
         await WidgetMessagingStore.instance.onReady();
 
@@ -138,6 +147,9 @@ describe("AppTile", () => {
 
     afterEach(async () => {
         vi.spyOn(SettingsStore, "getValue").mockRestore();
+        // A module approving of widgets in one test must not do so in the next
+        vi.spyOn(ModuleApi.instance.widgetLifecycle, "preapprovePreload").mockRestore();
+        vi.spyOn(ActiveWidgetStore.instance, "getWidgetPersistence").mockRestore();
         // @ts-ignore
         await WidgetLayoutStore.instance.onNotReady();
         // @ts-ignore
@@ -541,7 +553,7 @@ describe("AppTile", () => {
         });
 
         it("should render permission request", async () => {
-            // userId and creatorUserId are different
+            localStorage.clear(); // the user has not allowed the widget to load
             const { container, asFragment, queryByRole } = render(
                 <AppTile key={app1.id} app={app1} room={r1} userId="@user1" creatorUserId="@userAnother" />,
                 clientAndSDKContextRenderOptions(cli, sdkContext),
@@ -551,7 +563,183 @@ describe("AppTile", () => {
             expect(asFragment()).toMatchSnapshot();
         });
 
+        it("should request permission again when an approved widget is edited", async () => {
+            // The victim has approved the widget as it is now
+            const approvedApp = { ...app1, url: "https://trusted.example/widget" };
+            allowToLoad(approvedApp);
+            const { queryByRole, rerender } = render(
+                <AppTile
+                    key={app1.id}
+                    app={approvedApp}
+                    room={r1}
+                    userId="@victim:example.org"
+                    creatorUserId="@attacker:example.org"
+                />,
+                clientAndSDKContextRenderOptions(cli, sdkContext),
+            );
+            expect(queryByRole("button", { name: "Continue" })).not.toBeInTheDocument();
+
+            // Someone else replaces the widget's state event, keeping its state key
+            const editedApp = { ...approvedApp, eventId: "edited", url: "https://attacker.example/widget" };
+            rerender(
+                <AppTile
+                    key={app1.id}
+                    app={editedApp}
+                    room={r1}
+                    userId="@victim:example.org"
+                    creatorUserId="@attacker:example.org"
+                />,
+            );
+
+            await waitFor(() => expect(queryByRole("button", { name: "Continue" })).toBeInTheDocument());
+            const iframeUrls = [...document.querySelectorAll("iframe")].map((iframe) => iframe.src);
+            expect(iframeUrls.some((url) => url.startsWith("https://attacker.example"))).toBe(false);
+        });
+
+        it("should load the edited URL once the user approves the edited widget", async () => {
+            allowToLoad({ ...app1, url: "https://first.example/widget" });
+            const props = { room: r1, userId: "@victim:example.org", creatorUserId: "@editor:example.org" };
+            const { getByRole, queryByRole, rerender } = render(
+                <AppTile key={app1.id} app={{ ...app1, url: "https://first.example/widget" }} {...props} />,
+                clientAndSDKContextRenderOptions(cli, sdkContext),
+            );
+            rerender(
+                <AppTile
+                    key={app1.id}
+                    app={{ ...app1, eventId: "edited", url: "https://second.example/widget" }}
+                    {...props}
+                />,
+            );
+
+            await userEvent.click(await waitFor(() => getByRole("button", { name: "Continue" })));
+
+            await waitFor(() => {
+                const iframeUrls = [...document.querySelectorAll("iframe")].map((iframe) => iframe.src);
+                expect(iframeUrls).toEqual([expect.stringMatching(/^https:\/\/second\.example\/widget/)]);
+            });
+            expect(queryByRole("button", { name: "Continue" })).not.toBeInTheDocument();
+        });
+
+        it("should not load a widget just because its event says the user added it", async () => {
+            localStorage.clear(); // the user has not allowed the widget to load
+            const userId = cli.getSafeUserId();
+            const { findByRole } = render(
+                <AppTile
+                    key={app1.id}
+                    app={{ ...app1, creatorUserId: userId }}
+                    room={r1}
+                    userId={userId}
+                    creatorUserId={userId}
+                />,
+                clientAndSDKContextRenderOptions(cli, sdkContext),
+            );
+
+            await findByRole("button", { name: "Continue" });
+            expect(document.querySelector("iframe")).toBeNull();
+        });
+
+        it("should ask before loading one of the user's own account widgets", async () => {
+            localStorage.clear(); // the user has not allowed the widget to load
+            const userId = cli.getSafeUserId();
+            const { findByRole, container } = render(
+                <AppTile key={app1.id} app={app1} room={r1} userId={userId} creatorUserId={userId} userWidget={true} />,
+                clientAndSDKContextRenderOptions(cli, sdkContext),
+            );
+
+            const button = await findByRole("button", { name: "Continue" });
+            expect(document.querySelector("iframe")).toBeNull();
+            // Who added the widget is not known, so is not claimed
+            expect(container).not.toHaveTextContent("Widget added by");
+
+            await userEvent.click(button);
+            await waitFor(() => expect(document.querySelector("iframe")?.src).toMatch(/^https:\/\/example\.com/));
+            // It is remembered for the user's account, not for the room it happens to be shown in
+            const store = sdkContext.widgetPermissionStore;
+            expect(store.hasLoadPermission(new ElementWidget(app1), WidgetKind.Account, "!other:room")).toBe(true);
+            expect(store.hasLoadPermission(new ElementWidget(app1), WidgetKind.Room, r1.roomId)).toBe(false);
+        });
+
+        it("should reload a widget the user edited using this client to its new URL without asking", async () => {
+            const props = { room: r1, userId: "@user:example.org", creatorUserId: "@user:example.org" };
+            allowToLoad({ ...app1, url: "https://first.example/widget" });
+            sdkContext.widgetPermissionStore.markCreatedLocally(
+                { id: app1.id, type: app1.type, url: "https://second.example/widget" },
+                r1.roomId,
+            );
+            const { rerender } = render(
+                <AppTile key={app1.id} app={{ ...app1, url: "https://first.example/widget" }} {...props} />,
+                clientAndSDKContextRenderOptions(cli, sdkContext),
+            );
+            await waitFor(() => expect(document.querySelector("iframe")?.src).toMatch(/^https:\/\/first\.example/));
+
+            rerender(
+                <AppTile
+                    key={app1.id}
+                    app={{ ...app1, eventId: "edited", url: "https://second.example/widget" }}
+                    {...props}
+                />,
+            );
+
+            await waitFor(() => {
+                const iframeUrls = [...document.querySelectorAll("iframe")].map((iframe) => iframe.src);
+                expect(iframeUrls).toEqual([expect.stringMatching(/^https:\/\/second\.example\/widget/)]);
+            });
+        });
+
+        describe("when the widget was edited while its tile was unmounted", () => {
+            const props = (): { room: Room; userId: string; creatorUserId: string } => ({
+                room: r1,
+                userId: "@victim:example.org",
+                creatorUserId: "@editor:example.org",
+            });
+            const trustedApp = (): IApp => ({ ...app1, eventId: "v1", url: "https://trusted.example/widget" });
+            const editedApp = (): IApp => ({ ...app1, eventId: "v2", url: "https://attacker.example/widget" });
+            const iframeUrls = (): string[] => [...document.querySelectorAll("iframe")].map((iframe) => iframe.src);
+
+            it("should ask about the edited widget, not the one shown before", async () => {
+                // The victim sees the permission prompt, but leaves without approving
+                const before = render(
+                    <AppTile key={app1.id} app={trustedApp()} {...props()} />,
+                    clientAndSDKContextRenderOptions(cli, sdkContext),
+                );
+                await waitFor(() => before.getByRole("button", { name: "Continue" }));
+                before.unmount();
+
+                const { getByRole, container } = render(
+                    <AppTile key={app1.id} app={editedApp()} {...props()} />,
+                    clientAndSDKContextRenderOptions(cli, sdkContext),
+                );
+
+                await waitFor(() => getByRole("button", { name: "Continue" }));
+                expect(container).toHaveTextContent("attacker.example");
+                expect(container).not.toHaveTextContent("trusted.example");
+            });
+
+            it("should stop a running widget and ask about the edited one", async () => {
+                // The victim approves the widget, which keeps running when its tile unmounts, as if in PiP
+                allowToLoad(trustedApp());
+                vi.spyOn(ActiveWidgetStore.instance, "getWidgetPersistence").mockReturnValue(true);
+                const before = render(
+                    <AppTile key={app1.id} app={trustedApp()} {...props()} />,
+                    clientAndSDKContextRenderOptions(cli, sdkContext),
+                );
+                await waitFor(() => expect(iframeUrls()).toEqual([expect.stringMatching(/^https:\/\/trusted/)]));
+                before.unmount();
+                vi.spyOn(ActiveWidgetStore.instance, "getWidgetPersistence").mockRestore();
+
+                const { getByRole, container } = render(
+                    <AppTile key={app1.id} app={editedApp()} {...props()} />,
+                    clientAndSDKContextRenderOptions(cli, sdkContext),
+                );
+
+                await waitFor(() => getByRole("button", { name: "Continue" }));
+                expect(container).toHaveTextContent("attacker.example");
+                await waitFor(() => expect(iframeUrls()).toEqual([]));
+            });
+        });
+
         it("should auto-approve preload via new widget lifecycle API", async () => {
+            localStorage.clear(); // the user has not allowed the widget to load
             // New API approves preload
             vi.spyOn(ModuleApi.instance.widgetLifecycle, "preapprovePreload").mockResolvedValue(true);
 

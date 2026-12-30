@@ -26,7 +26,7 @@ import {
 import { type RoomJoinRulesEventContent } from "matrix-js-sdk/src/types";
 import { logger } from "matrix-js-sdk/src/logger";
 import { throttle } from "lodash";
-import { CryptoEvent, type KeyBackupInfo } from "matrix-js-sdk/src/crypto-api";
+import { CryptoEvent } from "matrix-js-sdk/src/crypto-api";
 import { TooltipProvider } from "@vector-im/compound-web";
 // what-input helps improve keyboard accessibility
 import "what-input";
@@ -890,12 +890,11 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
                 this.onLoggedOut();
                 break;
             case Action.WillStartClient:
-                this.setState({ ready: false }, () => {
-                    // if the client is about to start, we are, by definition, not ready.
-                    // Set ready to false now, then it'll be set to true when the sync
-                    // listener we set below fires.
-                    this.onWillStartClient();
-                });
+                // if the client is about to start, we are, by definition, not ready.
+                this.setState({ ready: false });
+                // Add the sync listener now: the client can emit its first sync states, such as `Prepared` from the
+                // cached sync, before React applies the state above.
+                this.onWillStartClient();
                 break;
             case Action.ClientStarted:
                 // No need to make this handler async to wait for the result of this
@@ -1745,36 +1744,22 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
                 room.setBlacklistUnverifiedDevices(blacklistEnabled);
             }
         });
-        cli.on(CryptoEvent.KeyBackupFailed, async (errcode): Promise<void> => {
-            let haveNewVersion: boolean | undefined;
-            let newVersionInfo: KeyBackupInfo | null = null;
-            const keyBackupEnabled = Boolean(
-                cli.getCrypto() && (await cli.getCrypto()?.getActiveSessionBackupVersion()) !== null,
+        cli.on(CryptoEvent.KeyBackupFailed, async (): Promise<void> => {
+            // If key backup is still enabled, or the server has a new backup, there is
+            // nothing to show here. DeviceListener prompts the user when this device
+            // cannot use the new backup.
+            const crypto = cli.getCrypto();
+            if (crypto && (await crypto.getActiveSessionBackupVersion()) !== null) return;
+            try {
+                if (await crypto?.getKeyBackupInfo()) return;
+            } catch (e) {
+                logger.error("Saw key backup error but failed to check backup version!", e);
+                return;
+            }
+
+            Modal.createDialog(
+                lazy(() => import("../../async-components/views/dialogs/security/RecoveryMethodRemovedDialog")),
             );
-
-            // if key backup is still enabled, there must be a new backup in place
-            if (keyBackupEnabled) {
-                haveNewVersion = true;
-            } else {
-                // otherwise check the server to see if there's a new one
-                try {
-                    newVersionInfo = (await cli.getCrypto()?.getKeyBackupInfo()) ?? null;
-                    if (newVersionInfo !== null) haveNewVersion = true;
-                } catch (e) {
-                    logger.error("Saw key backup error but failed to check backup version!", e);
-                    return;
-                }
-            }
-
-            if (haveNewVersion) {
-                Modal.createDialog(
-                    lazy(() => import("../../async-components/views/dialogs/security/NewRecoveryMethodDialog")),
-                );
-            } else {
-                Modal.createDialog(
-                    lazy(() => import("../../async-components/views/dialogs/security/RecoveryMethodRemovedDialog")),
-                );
-            }
         });
 
         cli.on(CryptoEvent.VerificationRequestReceived, (request) => {
@@ -1841,9 +1826,9 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
             this.initPosthogAnalyticsToast();
         }
 
-        this.setState({
-            ready: true,
-        });
+        // Wait for React to apply this, and with it any view set before the client started (such as
+        // PENDING_CLIENT_START from `onLoggedIn`), so that `this.state.view` below is current.
+        await new Promise<void>((resolve) => this.setState({ ready: true }, resolve));
 
         // If the view is PENDING_CLIENT_START, that means we recovered the session from localstorage, or from
         // soft-logout: we can now transition to the logged-in view.

@@ -66,4 +66,23 @@ describe("WidgetCapabilitiesPromptDialog", () => {
 
         expect(onFinished).toHaveBeenCalledWith({ approved: [], remember: false });
     });
+
+    it("should use the given description, capability text and remember label", () => {
+        render(
+            <WidgetCapabilitiesPromptDialog
+                requestedCapabilities={new Set(["camera"])}
+                widgetKind={WidgetKind.Room}
+                description="Custom description"
+                getCapabilityText={(capability) => ({ primary: `Custom ${capability}` })}
+                rememberLabel="Custom remember"
+                client={client}
+                onFinished={onFinished}
+            />,
+        );
+
+        expect(screen.getByText("Custom description")).toBeInTheDocument();
+        expect(screen.queryByText("This widget would like to:")).not.toBeInTheDocument();
+        expect(screen.getByText("Custom camera")).toBeInTheDocument();
+        expect(screen.getByRole("switch", { name: "Custom remember" })).toBeInTheDocument();
+    });
 });

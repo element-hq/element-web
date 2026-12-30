@@ -923,12 +923,6 @@
             "heading": "Salah satu dari berikut ini dapat dikompromikan:",
             "title": "Pesan-pesan Anda tidak aman"
         },
-        "new_recovery_method_detected": {
-            "description_1": "Sebuah Frasa Keamanan dan kunci untuk Pesan Aman telah terdeteksi.",
-            "description_2": "Sesi ini mengenkripsi riwayat menggunakan metode pemulihan yang baru.",
-            "title": "Metode Pemulihan Baru",
-            "warning": "Jika Anda tidak menyetel metode pemulihan yang baru, sebuah penyerang mungkin mencoba mengakses akun Anda. Ubah kata sandi akun Anda dan segera tetapkan metode pemulihan yang baru di Pengaturan."
-        },
         "pinned_identity_changed": "Identitas (<b>%(userId)s</b>) %(displayName)s tampaknya telah berubah. <a>Pelajari lebih lanjut</a>",
         "pinned_identity_changed_no_displayname": "Identitas <b>%(userId)s</b> tampaknya telah berubah. <a>Pelajari lebih lanjut</a>",
         "recovery_method_removed": {
@@ -938,7 +932,6 @@
             "warning": "Jika Anda tidak menghapus metode pemulihan, sebuah penyerang mungkin mencoba mengakses akun Anda. Ubah kata sandi akun Anda dan segera tetapkan metode pemulihan baru di Pengaturan."
         },
         "set_up_recovery": "Siapkan pemulihan",
-        "set_up_toast_title": "Siapkan Cadangan Aman",
         "turn_on_key_storage": "Aktifkan penyimpanan kunci",
         "turn_on_key_storage_description": "Simpan identitas kriptografi dan kunci pesan Anda secara aman di server. Ini akan memungkinkan Anda untuk melihat riwayat pesan Anda di perangkat baru mana pun.",
         "unable_to_setup_keys_error": "Tidak dapat mengatur kunci-kunci",
@@ -2514,34 +2507,6 @@
             "default_label": "Izinkan pengguna mengundang Anda ke ruangan"
         },
         "jump_to_bottom_on_send": "Pergi ke bawah lini masa ketika Anda mengirim pesan",
-        "key_backup": {
-            "setup_secure_backup": {
-                "backup_setup_success_description": "Kunci Anda sekarang dicadangkan dari perangkat ini.",
-                "backup_setup_success_title": "Pencadangan Aman berhasil",
-                "cancel_warning": "Jika Anda batalkan sekarang, Anda mungkin kehilangan pesan & data terenkripsi jika Anda kehilangan akses ke login Anda.",
-                "confirm_security_phrase": "Konfirmasi Frasa Keamanan Anda",
-                "description": "Amankan dari kehilangan akses ke pesan & data terenkripsi dengan mencadangkan kunci enkripsi ke server Anda.",
-                "download_or_copy": "-%(downloadButton)s atau %(copyButton)s",
-                "enter_phrase_description": "Masukkan frasa keamanan yang hanya Anda tahu, yang digunakan untuk mengamankan data Anda. Supaya aman, jangan menggunakan ulang kata sandi akun Anda.",
-                "enter_phrase_title": "Masukkan sebuah Frasa Keamanan",
-                "enter_phrase_to_confirm": "Masukkan Frasa Keamanan sekali lagi untuk mengkonfirmasinya.",
-                "generate_security_key_description": "Kami akan membuat Kunci Pemulihan untuk Anda simpan di tempat yang aman, seperti pengelola kata sandi atau brankas.",
-                "generate_security_key_title": "Buat Kunci Pemulihan",
-                "pass_phrase_match_failed": "Itu tidak cocok.",
-                "pass_phrase_match_success": "Mereka cocok!",
-                "phrase_strong_enough": "Hebat! Frasa Keamanan ini kelihatannya kuat.",
-                "secret_storage_query_failure": "Tidak dapat menanyakan status penyimpanan rahasia",
-                "security_key_safety_reminder": "Simpan Kunci Pemulihan Anda di tempat yang aman, seperti pengelola kata sandi atau brankas, karena digunakan untuk melindungi data terenkripsi Anda.",
-                "set_phrase_again": "Pergi kembali untuk menyiapkannya lagi.",
-                "settings_reminder": "Anda juga dapat menyiapkan Cadangan Aman & kelola kunci Anda di Pengaturan.",
-                "title_confirm_phrase": "Konfirmasi Frasa Keamanan",
-                "title_save_key": "Simpan Kunci Keamanan Anda",
-                "title_set_phrase": "Atur sebuah Frasa Keamanan",
-                "unable_to_setup": "Tidak dapat menyiapkan penyimpanan rahasia",
-                "use_different_passphrase": "Gunakan frasa sandi yang berbeda?",
-                "use_phrase_only_you_know": "Gunakan frasa rahasia yang hanya Anda ketahui, dan secara opsional simpan Kunci Pemulihan untuk digunakan untuk cadangan."
-            }
-        },
         "key_export_import": {
             "confirm_passphrase": "Konfirmasi frasa sandi",
             "enter_passphrase": "Masukkan frasa sandi",

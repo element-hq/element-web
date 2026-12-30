@@ -8,18 +8,23 @@ If you're not sure where to start, make sure you read
 [Setting up a dev environment](../developer_guide.md#setting-up-a-dev-environment)
 sections of the developer guide.
 
-Maybe you've got something specific you'd like to work on? If so, make sure you
-create an issue and
+Maybe you've got something specific you'd like to work on? If it is a bug, make
+sure there is an issue for it here and
 [discuss it with the developers](https://matrix.to/#/#element-dev:matrix.org)
-before you put a lot of time into it.
+before you put a lot of time into it. If it is a feature or a change to how
+Element works, file a
+[feature request in element-meta](https://github.com/element-hq/element-meta/issues/new?template=enhancement.yml)
+and wait for an answer first: see
+[Feature requests](https://github.com/element-hq/element-meta/blob/develop/docs/process/feature-requests.md).
 
 If you're looking for inspiration on where to start, keep reading!
 
 ## Finding a good first issue
 
-All the issues for Element Web live in the
+Bugs and engineering tasks for Element Web live in the
 [element-web](https://github.com/element-hq/element-web) repository, including
-issues that actually need fixing in one of the related repos.
+issues that actually need fixing in one of the related repos. Feature requests
+live in [element-meta](https://github.com/element-hq/element-meta/issues).
 
 The first place to look is for
 [issues tagged with "good first issue"](https://github.com/element-hq/element-web/issues?q=is%3Aopen+is%3Aissue+label%3A%22good+first+issue%22).
@@ -35,10 +40,9 @@ issue a **GOOD** choice:
 - It is a problem or feature you care about.
 - It concerns a type of code you know a little about.
 - You think you can understand what's needed.
-- It already has approval from Element Web's designers (look for comments from
-  members of the
-  [Product](https://github.com/orgs/element-hq/teams/product/members) or
-  [Design](https://github.com/orgs/element-hq/teams/design/members) teams).
+- For a feature, it is accepted: the element-meta issue has the
+  `X-Accepting-PRs` or `X-Accepting-PoC-PRs` label
+  ([list](https://github.com/element-hq/element-meta/issues?q=is%3Aissue%20is%3Aopen%20label%3AX-Accepting-PRs%2CX-Accepting-PoC-PRs)).
 
 Here are some things that might make it a **BAD** choice:
 
@@ -60,9 +64,9 @@ you may also find the
 label useful.
 
 Note that the same comment applies as in the previous section: if you want to
-work in areas that require Design or Product approval, you should look to join
-existing work that is already designed, as getting approval for your random
-change will take a very long time.
+work in areas that require Design or Product approval, look for feature requests
+in element-meta that are already accepting PRs rather than starting from an
+idea of your own.
 
 So you should **always avoid issues tagged with `X-Needs-Design` or
 `X-Needs-Product`**.

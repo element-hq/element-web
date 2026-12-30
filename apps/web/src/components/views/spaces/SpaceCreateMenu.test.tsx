@@ -10,7 +10,7 @@ Please see LICENSE files in the repository root for full details.
 
 import { vi, describe, it, expect, beforeEach, afterEach, type MockedObject } from "vitest";
 import React from "react";
-import { render, cleanup } from "test-utils-rtl";
+import { render, cleanup, waitFor } from "test-utils-rtl";
 import {
     HistoryVisibility,
     MatrixError,
@@ -71,6 +71,7 @@ describe("<SpaceCreateMenu />", () => {
         await userEvent.type(getByLabelText("Description"), "A description");
         await userEvent.click(getByText("Create"));
         expect(onFinished).toHaveBeenCalledTimes(1);
+        await waitFor(() => expect(client.createRoom).toHaveBeenCalled());
         expect(client.createRoom).toHaveBeenCalledWith({
             creation_content: { type: "m.space" },
             initial_state: [
@@ -107,6 +108,7 @@ describe("<SpaceCreateMenu />", () => {
         await userEvent.type(getByLabelText("Description"), "A description");
         await userEvent.click(getByText("Create"));
         expect(onFinished).toHaveBeenCalledTimes(1);
+        await waitFor(() => expect(client.createRoom).toHaveBeenCalled());
         expect(client.createRoom).toHaveBeenCalledWith({
             creation_content: { type: "m.space" },
             initial_state: [
@@ -154,6 +156,21 @@ describe("<SpaceCreateMenu />", () => {
 
         expect(createRoomSpy.mock.calls[0][1]?.createOpts).not.toHaveProperty("name");
         expect(createRoomSpy.mock.calls[0][1]?.createOpts).not.toHaveProperty("topic");
+    });
+
+    it.each([
+        ["spec v1.4", true, false],
+        ["the unstable MSC3827 feature", false, true],
+    ])("should publish a public space to the directory when the server supports %s", async (_, v14, unstable) => {
+        const createRoomSpy = vi.spyOn(createRoomModule, "default").mockResolvedValue("!room:id");
+        client.isVersionSupported.mockImplementation(async (version) => v14 && version === "v1.4");
+        client.doesServerSupportUnstableFeature.mockImplementation(
+            async (feature) => unstable && feature === "org.matrix.msc3827.stable",
+        );
+
+        await createSpace(client, "My Name", true, "#my-namefoobar:server");
+
+        expect(createRoomSpy.mock.calls[0][1]?.createOpts?.visibility).toBe(Visibility.Public);
     });
 
     it.each([

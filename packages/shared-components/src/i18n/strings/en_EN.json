@@ -14,6 +14,7 @@
         "download": "Download",
         "edit": "Edit",
         "explore_rooms": "Explore rooms",
+        "forward": "Forward",
         "go": "Go",
         "hide": "Hide",
         "invite": "Invite",
@@ -115,6 +116,13 @@
             "description": "%(brand)s was updated from a very old version and cannot migrate your encryption store to a new format.",
             "title": "This device cannot be used"
         }
+    },
+    "integration_manager": {
+        "invite_and_share_history": "Invite and share history",
+        "invite_description": "Integration manager wants to invite %(userId)s to <b>%(roomName)s</b>.",
+        "invite_history_warning_description": "It may be able to invite accounts to the room that can also read messages.",
+        "invite_history_warning_encrypted": "%(userId)s may be able to read the room’s encrypted messages before it joined.",
+        "invite_history_warning_unencrypted": "%(userId)s may be able to read the room’s messages before it joined."
     },
     "keyboard": {
         "shift": "Shift"
@@ -395,6 +403,12 @@
         "message_timestamp_sent_at": "Sent at: %(dateTime)s",
         "mjolnir": {
             "message_hidden": "You have ignored this user, so their message is hidden. <a>Show anyway.</a>"
+        },
+        "multi_select": {
+            "n_selected": {
+                "one": "%(count)s <suffix>selected</suffix>",
+                "other": "%(count)s <suffix>selected</suffix>"
+            }
         },
         "pending_moderation": "Message pending moderation",
         "pending_moderation_reason": "Message pending moderation: %(reason)s",

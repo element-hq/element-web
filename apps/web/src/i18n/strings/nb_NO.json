@@ -924,12 +924,6 @@
             "heading": "Ett av følgende kan være kompromittert:",
             "title": "Dine meldinger er ikke sikre"
         },
-        "new_recovery_method_detected": {
-            "description_1": "En ny sikkerhetsfrase og nøkkel for sikre meldinger er oppdaget.",
-            "description_2": "Denne sesjonen krypterer historikken ved hjelp av den nye gjenopprettingsmetoden.",
-            "title": "Ny gjenopprettingsmetode",
-            "warning": "Hvis du ikke har angitt den nye gjenopprettingsmetoden, kan det hende at en hacker prøver å få tilgang til kontoen din. Du må øyeblikkelig endre passordet for kontoen din og angi en ny gjenopprettingsmetode i Innstillinger."
-        },
         "pinned_identity_changed": "%(displayName)ss (<b>%(userId)s</b>) identitet ser ut til å ha endret seg. <a>Finn ut mer</a>",
         "pinned_identity_changed_no_displayname": "<b>%(userId)s</b>s identitet ble tilbakestilt. <a>Finn ut mer</a>",
         "recovery_method_removed": {
@@ -939,7 +933,6 @@
             "warning": "Hvis det ikke var deg som fjernet gjenopprettingsmetoden, kan det være en hacker som prøver å få tilgang til kontoen din. Bytt passordet for kontoen din og angi en ny gjenopprettingsmetode øyeblikkelig i Innstillinger."
         },
         "set_up_recovery": "Sett opp gjenoppretting",
-        "set_up_toast_title": "Sett opp sikker sikkerhetskopiering",
         "turn_on_key_storage": "Slå på nøkkeloppbevaring",
         "turn_on_key_storage_description": "Lagre din kryptografiske identitet og nøkler til meldinger sikkert på serveren. Dette gjør at du kan se historikken for meldinger på alle nye enheter.",
         "unable_to_setup_keys_error": "Kan ikke sette opp nøkler",
@@ -2525,34 +2518,6 @@
             "default_label": "Tillat brukere å invitere deg til rom"
         },
         "jump_to_bottom_on_send": "Gå til bunnen av tidslinjen når du vil sende en melding",
-        "key_backup": {
-            "setup_secure_backup": {
-                "backup_setup_success_description": "Nøklene dine blir nå sikkerhetskopiert fra denne enheten.",
-                "backup_setup_success_title": "Sikker sikkerhetskopiering vellykket",
-                "cancel_warning": "Hvis du avbryter nå, kan du miste krypterte meldinger og data hvis du mister tilgang til påloggingene dine.",
-                "confirm_security_phrase": "Bekreft sikkerhetsfrasen din",
-                "description": "Beskytt deg mot å miste tilgang til krypterte meldinger og data ved å sikkerhetskopiere krypteringsnøkler på serveren din.",
-                "download_or_copy": "%(downloadButton)s eller %(copyButton)s",
-                "enter_phrase_description": "Skriv inn en sikkerhetsfrase som bare du kjenner, da den brukes til å beskytte dataene dine. For å være sikker, bør du ikke bruke kontopassordet ditt på nytt.",
-                "enter_phrase_title": "Skriv inn en sikkerhetsfrase",
-                "enter_phrase_to_confirm": "Skriv inn sikkerhetsfrasen en gang til for å bekrefte den.",
-                "generate_security_key_description": "Vi genererer en sikkerhetsnøkkel som du kan lagre et trygt sted, for eksempel en passordbehandling eller en safe.",
-                "generate_security_key_title": "Generer en gjenopprettingsnøkkel",
-                "pass_phrase_match_failed": "Det samsvarer ikke.",
-                "pass_phrase_match_success": "Det samsvarer!",
-                "phrase_strong_enough": "Flott! Denne sikkerhetsfrasen ser sterk nok ut.",
-                "secret_storage_query_failure": "Kan ikke spørre om hemmelig lagringsstatus",
-                "security_key_safety_reminder": "Lagre sikkerhetsnøkkelen et trygt sted, for eksempel en passordbehandling eller en safe, da den brukes til å beskytte dine krypterte data.",
-                "set_phrase_again": "Gå tilbake for å velge på nytt.",
-                "settings_reminder": "Du kan også konfigurere Sikker sikkerhetskopiering og administrere nøklene dine i Innstillinger.",
-                "title_confirm_phrase": "Bekreft sikkerhetsfrasen",
-                "title_save_key": "Lagre gjenopprettingsnøkkelen din",
-                "title_set_phrase": "Angi en sikkerhetsfrase",
-                "unable_to_setup": "Kan ikke sette opp hemmelig lagring",
-                "use_different_passphrase": "Vil du bruke en annen passfrase?",
-                "use_phrase_only_you_know": "Bruk en hemmelig frase som bare du kjenner, og lagre eventuelt en sikkerhetsnøkkel som du kan bruke til sikkerhetskopiering."
-            }
-        },
         "key_export_import": {
             "confirm_passphrase": "Bekreft passfrasen",
             "enter_passphrase": "Skriv inn passordfrase",

@@ -11,6 +11,9 @@ import { readSampleFileSync } from "../../sample-files";
 const IMAGE_FILE = readSampleFileSync("riot.png", null);
 
 test.describe("Image view", () => {
+    // These tests load authenticated media, which needs the service worker. WebKit runs without one unless a
+    // test asks for it (see playwright.config.ts).
+    test.use({ serviceWorkers: "allow" });
     test.use({
         displayName: "Alice",
     });

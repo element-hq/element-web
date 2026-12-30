@@ -935,12 +935,6 @@
             "heading": "다음 중 하나가 손상되었을 수 있습니다:",
             "title": "귀하의 메시지는 안전하지 않습니다"
         },
-        "new_recovery_method_detected": {
-            "description_1": "보안 메시지를 위한 새로운 보안 문구와 키가 감지되었습니다.",
-            "description_2": "이 세션은 새로운 복구 방법을 사용하여 기록을 암호화하고 있습니다.",
-            "title": "새 복구 방식",
-            "warning": "새 복구 방식을 설정하지 않으면, 공격자가 계정에 접근을 시도할 지도 모릅니다. 설정에서 계정 비밀번호를 바꾸고 즉시 새 복구 방식을 설정하세요."
-        },
         "pinned_identity_changed": "%(displayName)s(<b>%(userId)s</b>)님의 디지털 신원이 초기화되었습니다. <a>자세히 보기</a>",
         "pinned_identity_changed_no_displayname": "<b>%(userId)s</b>님의 디지털 신원이 초기화되었습니다. <a>자세히 보기</a>",
         "recovery_method_removed": {
@@ -950,7 +944,6 @@
             "warning": "이 복구 방식을 제거하지 않으면, 공격자가 계정에 접근을 시도할 지도 모릅니다. 설정에서 계정 비밀번호를 바꾸고 즉시 새 복구 방식을 설정하세요."
         },
         "set_up_recovery": "대화 백업하기",
-        "set_up_toast_title": "보안 백업 설정",
         "turn_on_key_storage": "키 저장 기능 켜기",
         "turn_on_key_storage_description": "이 설정을 통해 새로운 기기에서도 대화 기록을 확인할 수 있으며, 대화 및 디지털 신원 백업에 반드시 필요합니다.",
         "unable_to_setup_keys_error": "키 설정이 불가능합니다",
@@ -2524,34 +2517,6 @@
             "default_label": "사용자가 방에 초대할 수 있도록 허용"
         },
         "jump_to_bottom_on_send": "메시지를 보낼 때 타임라인 맨 아래로 이동합니다",
-        "key_backup": {
-            "setup_secure_backup": {
-                "backup_setup_success_description": "현재 이 기기에서 키가 백업 중입니다.",
-                "backup_setup_success_title": "보안 백업 성공",
-                "cancel_warning": "지금 취소하면 로그인 정보에 접근할 수 없게 되어 암호화된 메시지와 데이터를 잃을 수 있습니다.",
-                "confirm_security_phrase": "보안 문구를 확인하세요",
-                "description": "암호화된 메시지와 데이터에 대한 접근 권한을 잃지 않도록 서버에 암호화 키를 백업하여 보호하십시오.",
-                "download_or_copy": "%(downloadButton)s 또는 %(copyButton)s",
-                "enter_phrase_description": "보안을 위해 본인만 알고 있는 보안 문구를 입력하세요. 이 문구는 데이터 보호에 사용됩니다. 보안을 위해 계정 비밀번호를 재사용하지 마십시오.",
-                "enter_phrase_title": "보안 문구를 입력하세요",
-                "enter_phrase_to_confirm": "보안 문구를 다시 한 번 입력하여 확인하십시오.",
-                "generate_security_key_description": "복구 키를 생성해 드리겠습니다. 비밀번호 관리자나 금고 같은 안전한 곳에 보관하시기 바랍니다.",
-                "generate_security_key_title": "복구 키 생성",
-                "pass_phrase_match_failed": "맞지 않습니다.",
-                "pass_phrase_match_success": "맞습니다!",
-                "phrase_strong_enough": "좋아요! 이 보안 문구는 충분히 강력해 보입니다.",
-                "secret_storage_query_failure": "비밀 저장소 상태를 쿼리할 수 없음",
-                "security_key_safety_reminder": "복구 키는 암호화된 데이터를 보호하는 데 사용되므로, 비밀번호 관리 프로그램이나 금고와 같은 안전한 장소에 보관하십시오.",
-                "set_phrase_again": "돌아가서 다시 설정하기.",
-                "settings_reminder": "보안 백업을 설정하고 키를 관리하려면 설정에서 가능합니다.",
-                "title_confirm_phrase": "보안 문구 확인",
-                "title_save_key": "복구 키를 저장하세요",
-                "title_set_phrase": "보안 문구 설정",
-                "unable_to_setup": "비밀 저장소 설정 불가",
-                "use_different_passphrase": "다른 암호를 사용하시겠습니까?",
-                "use_phrase_only_you_know": "자신만 아는 비밀 문구를 사용하고, 선택적으로 백업용 복구 키를 저장하세요."
-            }
-        },
         "key_export_import": {
             "confirm_passphrase": "암호 확인",
             "enter_passphrase": "암호 입력",

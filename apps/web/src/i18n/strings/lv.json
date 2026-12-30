@@ -815,19 +815,12 @@
             "heading": "Kāds no sarakstā esošajiem faktoriem var būt kompromitēts:",
             "title": "Jūsu ziņas nav drošas"
         },
-        "new_recovery_method_detected": {
-            "description_1": "Ir atklāta jauna drošības frāze un atslēga drošajām ziņām.",
-            "description_2": "Šajā sesijā vēsture tiek šifrēta, izmantojot jauno atkopšanas metodi.",
-            "title": "Jauna atkopšanas metode",
-            "warning": "Ja neiestatīji jaunu atkopšanas veidu, var būt, ka uzbrucējs mēģina piekļūt Tavam kontam. Nekavējoties iestatījumos jānomaina sava konta parole un jāiestata jauns atkopšanas veids."
-        },
         "recovery_method_removed": {
             "description_1": "Šajā sesijā tika konstatēts, ka jūsu drošības frāze un drošo ziņojumu atslēga ir noņemta.",
             "description_2": "Ja to izdarījāt nejauši, šajā sesijā varat iestatīt drošas ziņas, kas atkārtoti šifrēs šīs sesijas ziņu vēsturi, izmantojot jaunu atkopšanas metodi.",
             "title": "Atkopšanas metode noņemta",
             "warning": "Ja nenoņēmi atkopšanas veidu, var būt, ka uzbrucējs mēģina piekļūt Tavam kontam. Nekavējoties jānomaina sava konta parole un jāiestata jauns atkopšanas veids."
         },
-        "set_up_toast_title": "Iestatīt drošu rezerves dublēšanu",
         "unable_to_setup_keys_error": "Nevar iestatīt atslēgas",
         "verification": {
             "accepting": "Apstiprina…",
@@ -2041,34 +2034,6 @@
         "inline_url_previews_default": "Iespējot URL priekšskatījumus pēc noklusējuma",
         "insert_trailing_colon_mentions": "Jāievieto beigu kols pēc lietotāja pieminēšanas ziņas sākumā",
         "jump_to_bottom_on_send": "Nosūtot ziņu, pāriet uz laika skalas beigām",
-        "key_backup": {
-            "setup_secure_backup": {
-                "backup_setup_success_description": "Tagad jūsu atslēgas tiek dublētas no šīs ierīces.",
-                "backup_setup_success_title": "Droša dublējuma izveide ir veiksmīga",
-                "cancel_warning": "Ja tagad atcelsiet, gadījumā, ja zaudēsiet piekļuvi saviem pierakstīšanās datiem, varat zaudēt šifrētās ziņas un datus.",
-                "confirm_security_phrase": "Apstiprināt savu drošības vārdkopu",
-                "description": "Nodrošinieties pret piekļuves zaudēšanu šifrētām ziņām un datiem, dublējot šifrēšanas atslēgas savā serverī.",
-                "download_or_copy": "%(downloadButton)s vai %(copyButton)s",
-                "enter_phrase_description": "Ievadiet tikai jums zināmu drošības frāzi, jo tā tiks izmantota jūsu datu aizsardzībai. Drošības nolūkos neizmantojiet sava konta paroli kā drošības frāzi.",
-                "enter_phrase_title": "Ievadiet slepeno frāzi",
-                "enter_phrase_to_confirm": "Ievadiet savu drošības frāzi otro reizi, lai to apstiprinātu.",
-                "generate_security_key_description": "Mēs izveidosim drošības atslēgu, ko varat uzglabāt drošā vietā, piemēram, paroļu pārvaldniekā vai seifā.",
-                "generate_security_key_title": "Ģenerēt drošības atslēgu",
-                "pass_phrase_match_failed": "Nesakrīt.",
-                "pass_phrase_match_success": "Sakrīt!",
-                "phrase_strong_enough": "Lieliski! Šī slepenā frāze šķiet pietiekami sarežgīta.",
-                "secret_storage_query_failure": "Neizdodas pieprasīt slepenās glabātuves statusu",
-                "security_key_safety_reminder": "Glabājiet drošības atslēgu drošā vietā, piemēram, paroļu pārvaldniekā vai seifā, jo tā tiek izmantota jūsu šifrēto datu aizsardzībai.",
-                "set_phrase_again": "Atgriezties, lai iestatītu atkārtoti.",
-                "settings_reminder": "Varat arī iestatīt drošu dublēšanu un pārvaldīt atslēgas sadaļā Iestatījumi.",
-                "title_confirm_phrase": "Apstiprināt drošības vārdkopu",
-                "title_save_key": "Saglabājiet savu drošības atslēgu",
-                "title_set_phrase": "Iestatiet slepeno frāzi",
-                "unable_to_setup": "Nevar iestatīt slepeno krātuvi",
-                "use_different_passphrase": "Izmantot citu frāzveida paroli?",
-                "use_phrase_only_you_know": "Izmanto tikai sev zināmu slepeno frāzi un pēc izvēles saglabā drošības atslēgu, lai to izmantotu rezerves kopijām."
-            }
-        },
         "key_export_import": {
             "confirm_passphrase": "Apstiprināt paroles vārdkopu",
             "enter_passphrase": "Ievadiet frāzveida paroli",

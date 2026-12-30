@@ -1,0 +1,56 @@
+/*
+Copyright 2026 Element Creations Ltd.
+
+SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
+Please see LICENSE in the repository root for full details.
+*/
+
+.description {
+    margin: 0;
+    color: var(--cpd-color-text-primary);
+}
+
+.invitee {
+    /* As tall as the avatar, so that the tile keeps its height while loading */
+    min-block-size: 44px;
+    padding: var(--cpd-space-4x);
+    border: 1px solid var(--cpd-color-border-interactive-secondary);
+    border-radius: var(--cpd-space-3x);
+}
+
+.inviteeDetails {
+    min-width: 0;
+}
+
+.inviteeName,
+.inviteeUserId {
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.inviteeName {
+    color: var(--cpd-color-text-primary);
+}
+
+.inviteeUserId {
+    color: var(--cpd-color-text-secondary);
+}
+
+/* The alert takes the colour of the text around it, which in a dialog in the app is too faint to read on its
+   background */
+.warning {
+    color: var(--cpd-color-text-primary);
+}
+
+.buttons {
+    margin-top: var(--cpd-space-2x);
+
+    /* The buttons share the row equally, but never squeeze their labels onto two lines: when both labels do not fit,
+       e.g. in a narrow window or a longer translation, the buttons stack instead. */
+    > * {
+        flex: 1 1 0;
+        min-inline-size: max-content;
+    }
+}

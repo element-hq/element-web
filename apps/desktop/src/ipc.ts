@@ -12,6 +12,7 @@ import { randomArray } from "./utils.js";
 import { consumeDisplayMediaCallback } from "./displayMediaCallback.js";
 import Store, { clearData } from "./store.js";
 import { getConfig } from "./config.js";
+import { getWidgetMediaPermissions, setWidgetMediaPermission } from "./media-permissions.js";
 import { mainProcessLog } from "./main-process-log.js";
 
 let focusHandlerAttached = false;
@@ -170,6 +171,19 @@ ipcMain.on("ipcCall", async function (_ev: IpcMainEvent, payload) {
             break;
         case "callDisplayMediaCallback":
             consumeDisplayMediaCallback()?.({ video: args[0] });
+            ret = null;
+            break;
+
+        case "getWidgetMediaPermissions":
+            ret = getWidgetMediaPermissions();
+            break;
+        case "setWidgetMediaPermission":
+            // args: origin, permission, and true/false to always/never allow or null to ask again
+            if (typeof args[0] !== "string" || (typeof args[2] !== "boolean" && args[2] != null)) {
+                error = "Invalid arguments";
+                break;
+            }
+            setWidgetMediaPermission(args[0], args[1], args[2] ?? undefined);
             ret = null;
             break;
 

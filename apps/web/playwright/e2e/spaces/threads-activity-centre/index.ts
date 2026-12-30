@@ -8,12 +8,13 @@ Please see LICENSE files in the repository root for full details.
 
 import { type JSHandle, type Locator, type Page } from "@playwright/test";
 
-import type { MatrixEvent, IContent, Room, Preset } from "matrix-js-sdk/src/matrix";
+import type { MatrixEvent, IContent, Room, Preset, ISendEventResponse } from "matrix-js-sdk/src/matrix";
 import { test as base, expect } from "../../../element-web-test";
 import { type Bot } from "../../../pages/bot";
 import { type Client } from "../../../pages/client";
 import { type ElementAppPage } from "../../../pages/ElementAppPage";
 import { type Credentials } from "../../../plugins/homeserver";
+import { waitForEvent } from "../../utils";
 
 type RoomRef = { name: string; roomId: string };
 
@@ -186,19 +187,17 @@ export class Helpers {
         expect(room).toBeTruthy();
 
         for (const message of messages) {
+            let response: ISendEventResponse | undefined;
             if (typeof message === "string") {
-                await cli.sendMessage(roomId, { body: message, msgtype: "m.text" });
+                response = await cli.sendMessage(roomId, { body: message, msgtype: "m.text" });
             } else if (message instanceof MessageContentSpec) {
-                await cli.sendMessage(roomId, await message.getContent(room));
+                response = await cli.sendMessage(roomId, await message.getContent(room));
             }
-            // TODO: without this wait, some tests that send lots of messages flake
-            // from time to time. I (andyb) have done some investigation, but it
-            // needs more work to figure out. The messages do arrive over sync, but
-            // they never appear in the timeline, and they never fire a
-            // Room.timeline event. I think this only happens with events that refer
-            // to other events (e.g. replies), so it might be caused by the
-            // referring event arriving before the referred-to event.
-            await this.page.waitForTimeout(100);
+            if (!response) continue;
+            // Wait for the event to reach the app's timeline before sending the next one. Without this, some
+            // tests that send lots of messages flake: events that refer to other events (e.g. replies) can be
+            // lost if they arrive before the event they refer to has been processed.
+            await waitForEvent(this.app.client, roomId, response.event_id);
         }
     }
 
@@ -237,9 +236,8 @@ export class Helpers {
 
     /**
      * Get the threads activity centre button
-     * @private
      */
-    private getTacButton(): Locator {
+    getTacButton(): Locator {
         return this.page.getByRole("navigation", { name: "Spaces" }).getByLabel("Threads");
     }
 

@@ -143,6 +143,7 @@ describe("ContentMessages", () => {
                 expect.objectContaining({
                     url: "mxc://server/file",
                     msgtype: "m.image",
+                    info: expect.objectContaining({ is_animated: false }),
                 }),
             );
         });

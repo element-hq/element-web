@@ -586,6 +586,11 @@ export const Commands = [
                     widgetUrl = WidgetUtils.getLocalJitsiWrapperUrl();
                 }
 
+                // The user is adding this widget themselves, so need not be asked whether to load it
+                SDKContextClass.instance.widgetPermissionStore.markCreatedLocally(
+                    { id: widgetId, type: type.legacy, url: widgetUrl, data },
+                    roomId,
+                );
                 return success(WidgetUtils.setRoomWidget(cli, roomId, widgetId, type, widgetUrl, name, data));
             } else {
                 return reject(new UserFriendlyError("slash_command|addwidget_no_permissions"));

@@ -992,12 +992,6 @@
             "heading": "Moguće je da je ugroženo jedno od sljedećeg:",
             "title": "Vaše poruke nisu zaštićene"
         },
-        "new_recovery_method_detected": {
-            "description_1": "Otkriven je novi sigurnosni izraz i ključ za zaštićene poruke.",
-            "description_2": "Ovaj uređaj šifrira povijest služeći se novim načinom oporavka.",
-            "title": "Nov način oporavka",
-            "warning": "Ako niste postavili nov način oporavka, napadač možda pokušava pristupiti vašem računu. Odmah u postavkama promijenite zaporku računa i postavite nov način oporavka."
-        },
         "pinned_identity_changed": "Poništen je digitalni identitet %(displayName)s (<b>%(userId)s</b>). <a>Saznajte više</a>",
         "pinned_identity_changed_no_displayname": "Poništen je digitalni identitet korisnika <b>%(userId)s</b>. <a>Saznajte više</a>",
         "recovery_key_description": "Vaši se razgovori automatski sigurnosno kopiraju sveobuhvatnim šifriranjem. Da biste vratili ovu sigurnosnu kopiju i zadržali svoj digitalni identitet kada izgubite pristup svim svojim uređajima, trebat će vam ključ za oporavak.",
@@ -1008,7 +1002,6 @@
             "warning": "Ako niste uklonili način oporavka, napadač možda pokušava pristupiti vašem računu. Odmah u postavkama promijenite zaporku računa i postavite nov način oporavka."
         },
         "set_up_recovery": "Napravite sigurnosnu kopiju svojih razgovora",
-        "set_up_toast_title": "Postavljanje zaštićene sigurnosne kopije",
         "turn_on_key_storage": "Uključi pohranu ključeva",
         "turn_on_key_storage_description": "To će vam omogućiti pregled povijesti razgovora na bilo kojem novom uređaju i potrebno je za sigurnosno kopiranje razgovora i digitalnog identiteta.",
         "unable_to_setup_keys_error": "Nije moguće postaviti ključeve",
@@ -2708,34 +2701,6 @@
             "default_label": "Dopustite korisnicima da vas pozovu u sobe"
         },
         "jump_to_bottom_on_send": "Skoči na dno vremenske trake prilikom slanja poruke",
-        "key_backup": {
-            "setup_secure_backup": {
-                "backup_setup_success_description": "Vaši se ključevi sada sigurnosno kopiraju s ovog uređaja.",
-                "backup_setup_success_title": "Uspjela je izrada zaštićene sigurnosne kopije",
-                "cancel_warning": "Ako sada otkažete, mogli biste izgubiti šifrirane poruke i podatke ako izgubite pristup svojim prijavama.",
-                "confirm_security_phrase": "Potvrdite svoj sigurnosni izraz",
-                "description": "Zaštitite se od gubitka pristupa šifriranim porukama i podatcima izradom sigurnosnih kopija ključeva za šifriranje na svom poslužitelju.",
-                "download_or_copy": "%(downloadButton)s ili %(copyButton)s",
-                "enter_phrase_description": "Unesite sigurnosni izraz koji samo vi znate jer će se upotrebljavati za zaštitu vaših podataka. Radi sigurnosti ne biste trebali izabrati zaporku koju upotrebljavate za račun.",
-                "enter_phrase_title": "Unesite sigurnosni izraz",
-                "enter_phrase_to_confirm": "Još jednom unesite sigurnosni izraz kako biste ga potvrdili.",
-                "generate_security_key_description": "Generirat ćemo ključ za oporavak koji možete spremiti na sigurno mjesto, poput upravitelja zaporki ili sefa.",
-                "generate_security_key_title": "Generiraj ključ za oporavak",
-                "pass_phrase_match_failed": "To se ne poklapa.",
-                "pass_phrase_match_success": "To se poklapa!",
-                "phrase_strong_enough": "Odlično! Ovaj je sigurnosni izraz dovoljno jak.",
-                "secret_storage_query_failure": "Nije moguće provjeriti status pohrane ključeva",
-                "security_key_safety_reminder": "Ključ za oporavak spremite na sigurno mjesto, poput upravitelja zaporki ili sefa, jer se upotrebljava za zaštitu vaših šifriranih podataka.",
-                "set_phrase_again": "Vrati se da ga ponovno postaviš.",
-                "settings_reminder": "Također možete postaviti zaštićenu sigurnosnu kopiju i upravljati svojim ključevima u postavkama.",
-                "title_confirm_phrase": "Potvrdi sigurnosni izraz",
-                "title_save_key": "Spremi ključ za oporavak",
-                "title_set_phrase": "Postavi sigurnosni izraz",
-                "unable_to_setup": "Nije moguće postaviti pohranu ključeva",
-                "use_different_passphrase": "Želite li upotrijebiti drugi pristupni izraz?",
-                "use_phrase_only_you_know": "Upotrijebite tajni izraz koju samo vi znate, a po želji spremite i ključ za oporavak za potrebe sigurnosne kopije."
-            }
-        },
         "key_export_import": {
             "confirm_passphrase": "Potvrdi pristupni izraz",
             "enter_passphrase": "Unesi pristupni izraz",

@@ -16,6 +16,7 @@ import { _t } from "../../../languageHandler";
 import { useStateToggle } from "../../../hooks/useStateToggle";
 import AccessibleButton from "./AccessibleButton";
 import { Layout } from "../../../settings/enums/Layout";
+import { useMultiSelectContext } from "../../../contexts/MultiSelectContext";
 
 interface IProps {
     // An array of member events to summarise
@@ -49,6 +50,9 @@ const GenericEventListSummary: React.FC<IProps> = ({
     "data-testid": testId,
 }) => {
     const [expanded, toggleExpanded] = useStateToggle(startExpanded);
+    // While selecting, the timeline's list is a list box of messages. The summary's list item and its list have no
+    // role then, so its messages are counted as options of the list box like any other message.
+    const role = useMultiSelectContext()?.instance ? "none" : undefined;
 
     // Whenever expanded changes call onToggle
     useEffect(() => {
@@ -64,11 +68,14 @@ const GenericEventListSummary: React.FC<IProps> = ({
         return (
             <li
                 className="mx_GenericEventListSummary"
+                role={role}
                 data-scroll-tokens={eventIds}
                 data-expanded={true}
                 data-layout={layout}
             >
-                <ol className="mx_GenericEventListSummary_unstyledList">{children}</ol>
+                <ol className="mx_GenericEventListSummary_unstyledList" role={role}>
+                    {children}
+                </ol>
             </li>
         );
     }
@@ -78,7 +85,9 @@ const GenericEventListSummary: React.FC<IProps> = ({
         body = (
             <React.Fragment>
                 <div className="mx_GenericEventListSummary_spacer">&nbsp;</div>
-                <ol className="mx_GenericEventListSummary_unstyledList">{children}</ol>
+                <ol className="mx_GenericEventListSummary_unstyledList" role={role}>
+                    {children}
+                </ol>
             </React.Fragment>
         );
     } else {
@@ -114,6 +123,7 @@ const GenericEventListSummary: React.FC<IProps> = ({
     return (
         <li
             className="mx_GenericEventListSummary"
+            role={role}
             data-scroll-tokens={eventIds}
             data-expanded={expanded + ""}
             data-layout={layout}

@@ -58,7 +58,6 @@ test.describe("Retention", () => {
         });
         // When the bot joins the room=
         await bot.joinRoom(roomId);
-        await app.viewRoomByName("Test");
         await checkRetentionInRoom({ app, bot, page }, roomId);
     });
 

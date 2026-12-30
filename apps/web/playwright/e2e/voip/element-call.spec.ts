@@ -676,6 +676,12 @@ test.describe("Element Call", () => {
                 "should show the header buttons for taking the call out of the room view",
                 { tag: "@screenshot" },
                 async ({ page, user, room, app }) => {
+                    // The React embedding's header button opens the browser's picture-in-picture window
+                    test.skip(
+                        embedding === "react" && !(await page.evaluate(() => "documentPictureInPicture" in window)),
+                        "This browser has no Document Picture-in-Picture API",
+                    );
+
                     await app.viewRoomById(room.roomId);
                     await expect(page.getByText("Bob and one other were invited and joined")).toBeVisible();
                     const header = page.locator(".mx_RoomHeader");
@@ -920,7 +926,7 @@ test.describe("Element Call", () => {
         });
     });
 
-    test.describe("Document Picture-in-Picture (React component)", { tag: ["@no-firefox", "@no-webkit"] }, () => {
+    test.describe("Document Picture-in-Picture (React component)", () => {
         test.use({
             room: async ({ app, bot }, use) => {
                 const roomId = await app.client.createRoom({
@@ -997,64 +1003,72 @@ test.describe("Element Call", () => {
             await expect(mock.getByRole("list", { name: "HostBridge log" })).toContainText("→ setAlwaysOnScreen(true)");
         });
 
-        test("keeps a call that was just joined in the browser window", async ({ page, user, room, app }) => {
-            // This test can only work if the browser supports it.
-            // Only the most recent versions of FF and chrome support this api.
-            test.skip(
-                !(await page.evaluate(() => "documentPictureInPicture" in window)),
-                "This browser has no Document Picture-in-Picture API",
-            );
-            const mock = page.getByRole("region", { name: "Element Call (mock)" });
+        // Playwright cannot close a Firefox context while its Picture-in-Picture window is open: it fails with
+        // a protocol error ("can't access property _maybeDontRestoreTabs") once the test itself has passed.
+        test(
+            "keeps a call that was just joined in the browser window",
+            { tag: "@no-firefox" },
+            async ({ page, user, room, app }) => {
+                // This test can only work if the browser supports it.
+                // Only the most recent versions of FF and chrome support this api.
+                test.skip(
+                    !(await page.evaluate(() => "documentPictureInPicture" in window)),
+                    "This browser has no Document Picture-in-Picture API",
+                );
+                const mock = page.getByRole("region", { name: "Element Call (mock)" });
 
-            // Element Web treats the element call component as joined based on the target state.
-            // (clicking join button -> treat the call as joined)
-            // But the RTCSession joined state only appears after the event has been synced:
-            //  - EC loads
-            //  - EC initialisez
-            //  - EC send membership event
-            //  - hs syncs memberhsip event
-            //
-            // On a first call, while the component is still being downloaded, there is a high chance, the user can open the window in
-            // that gap. (first download can take >2-3s)
-            // This has resulted in a broken expecience. This regression test reproduces this condition
-            // by holding back sync responses to construct: open pip while in this "gap".
-            let releaseSync!: () => void;
-            const syncHeld = new Promise<void>((resolve) => (releaseSync = resolve));
-            let holdSync = false;
-            await page.route(/\/_matrix\/client\/v3\/sync\b/, async (route) => {
-                const response = await route.fetch({ timeout: 0 });
-                if (holdSync) await syncHeld;
-                await route.fulfill({ response });
-            });
+                // Element Web treats the element call component as joined based on the target state.
+                // (clicking join button -> treat the call as joined)
+                // But the RTCSession joined state only appears after the event has been synced:
+                //  - EC loads
+                //  - EC initialisez
+                //  - EC send membership event
+                //  - hs syncs memberhsip event
+                //
+                // On a first call, while the component is still being downloaded, there is a high chance, the user can open the window in
+                // that gap. (first download can take >2-3s)
+                // This has resulted in a broken expecience. This regression test reproduces this condition
+                // by holding back sync responses to construct: open pip while in this "gap".
+                let releaseSync!: () => void;
+                const syncHeld = new Promise<void>((resolve) => (releaseSync = resolve));
+                let holdSync = false;
+                await page.route(/\/_matrix\/client\/v3\/sync\b/, async (route) => {
+                    const response = await route.fetch({ timeout: 0 });
+                    if (holdSync) await syncHeld;
+                    await route.fulfill({ response });
+                });
 
-            await app.viewRoomById(room.roomId);
-            await page.getByRole("button", { name: "Video call" }).click();
-            await page.getByRole("menuitem", { name: "Element Call" }).click();
-            await expect(mock).toBeVisible();
+                await app.viewRoomById(room.roomId);
+                await page.getByRole("button", { name: "Video call" }).click();
+                await page.getByRole("menuitem", { name: "Element Call" }).click();
+                await expect(mock).toBeVisible();
 
-            holdSync = true;
-            await mock.getByRole("button", { name: "notifyJoined" }).click();
-            await mock.getByRole("button", { name: "setAlwaysOnScreen(true)" }).click();
-            await page.getByTestId("document-pip-button").click();
+                holdSync = true;
+                await mock.getByRole("button", { name: "notifyJoined" }).click();
+                await mock.getByRole("button", { name: "setAlwaysOnScreen(true)" }).click();
+                await page.getByTestId("document-pip-button").click();
 
-            // The call is in the window, and the room shows the timeline rather than a lobby
-            await expect.poll(() => page.evaluate(() => window.documentPictureInPicture!.window !== null)).toBe(true);
-            await expect(mock).toHaveCount(0);
-            await expect(page.getByRole("button", { name: "Bring call back into this window" })).toBeVisible();
-            await expect(page.getByRole("button", { name: "Close lobby" })).toHaveCount(0);
+                // The call is in the window, and the room shows the timeline rather than a lobby
+                await expect
+                    .poll(() => page.evaluate(() => window.documentPictureInPicture!.window !== null))
+                    .toBe(true);
+                await expect(mock).toHaveCount(0);
+                await expect(page.getByRole("button", { name: "Bring call back into this window" })).toBeVisible();
+                await expect(page.getByRole("button", { name: "Close lobby" })).toHaveCount(0);
 
-            // ...and stays there once the membership arrives
-            releaseSync();
-            await expect(page.getByRole("button", { name: "Bring call back into this window" })).toBeVisible();
-            await expect(page.getByRole("button", { name: "Close lobby" })).toHaveCount(0);
-            expect(await page.evaluate(() => window.documentPictureInPicture!.window !== null)).toBe(true);
+                // ...and stays there once the membership arrives
+                releaseSync();
+                await expect(page.getByRole("button", { name: "Bring call back into this window" })).toBeVisible();
+                await expect(page.getByRole("button", { name: "Close lobby" })).toHaveCount(0);
+                expect(await page.evaluate(() => window.documentPictureInPicture!.window !== null)).toBe(true);
 
-            // Sync long-polls still waiting on the server would otherwise fail once the test ends
-            await page.unrouteAll({ behavior: "ignoreErrors" });
-        });
+                // Sync long-polls still waiting on the server would otherwise fail once the test ends
+                await page.unrouteAll({ behavior: "ignoreErrors" });
+            },
+        );
     });
 
-    test.describe("Widget leak bug reproduction", { tag: ["@no-firefox", "@no-webkit"] }, () => {
+    test.describe("Widget leak bug reproduction", () => {
         test.use({
             config: {
                 features: {

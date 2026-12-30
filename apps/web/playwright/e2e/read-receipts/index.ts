@@ -7,11 +7,19 @@ Please see LICENSE files in the repository root for full details.
 */
 
 import type { JSHandle, Locator, Page } from "@playwright/test";
-import type { MatrixEvent, Room, IndexedDBStore, ReceiptType } from "matrix-js-sdk/src/matrix";
+import type {
+    MatrixEvent,
+    Room,
+    IndexedDBStore,
+    ReceiptType,
+    ISendEventResponse,
+    NotificationCountType,
+} from "matrix-js-sdk/src/matrix";
 import { test as base, expect, type Fixtures } from "../../element-web-test";
 import { type Bot } from "../../pages/bot";
 import { type Client } from "../../pages/client";
 import { type ElementAppPage } from "../../pages/ElementAppPage";
+import { waitForEvent } from "../utils";
 
 type RoomRef = { name: string; roomId: string };
 
@@ -239,14 +247,14 @@ export class MessageBuilder {
      */
     reactionTo(targetMessage: string, reaction: string): BotActionSpec {
         return new (class extends BotActionSpec {
-            public async performAction(bot: Bot, room: JSHandle<Room>): Promise<void> {
+            public async performAction(bot: Bot, room: JSHandle<Room>): Promise<ISendEventResponse> {
                 const ev = await this.messageFinder.getMessage(room, targetMessage, true);
                 const { id, threadId } = await ev.evaluate((ev) => ({
                     id: ev.getId()!,
                     threadId: !ev.isThreadRoot ? ev.threadRootId : undefined,
                 }));
                 const roomId = await room.evaluate((room) => room.roomId);
-                await bot.reactToMessage(roomId, threadId ?? null, id, reaction);
+                return bot.reactToMessage(roomId, threadId ?? null, id, reaction);
             }
         })(this);
     }
@@ -257,14 +265,14 @@ export class MessageBuilder {
      */
     redactionOf(targetMessage: string): BotActionSpec {
         return new (class extends BotActionSpec {
-            public async performAction(bot: Bot, room: JSHandle<Room>): Promise<void> {
+            public async performAction(bot: Bot, room: JSHandle<Room>): Promise<ISendEventResponse> {
                 const ev = await this.messageFinder.getMessage(room, targetMessage, true);
                 const { id, threadId } = await ev.evaluate((ev) => ({
                     id: ev.getId()!,
                     threadId: !ev.isThreadRoot ? ev.threadRootId : undefined,
                 }));
                 const roomId = await room.evaluate((room) => room.roomId);
-                await bot.redactEvent(roomId, threadId!, id);
+                return bot.redactEvent(roomId, threadId!, id);
             }
         })(this);
     }
@@ -315,9 +323,9 @@ export class MessageBuilder {
      */
     customEvent(eventType: string, content: Record<string, any>): BotActionSpec {
         return new (class extends BotActionSpec {
-            public async performAction(cli: Client, room: JSHandle<Room>): Promise<void> {
+            public async performAction(cli: Client, room: JSHandle<Room>): Promise<ISendEventResponse> {
                 const roomId = await room.evaluate((room) => room.roomId);
-                await cli.sendEvent(roomId, null, eventType, content);
+                return cli.sendEvent(roomId, null, eventType, content);
             }
         })(this);
     }
@@ -345,7 +353,7 @@ export abstract class MessageContentSpec {
 export abstract class BotActionSpec {
     constructor(public readonly messageFinder: MessageBuilder) {}
 
-    public abstract performAction(client: Client, room: JSHandle<Room>): Promise<void>;
+    public abstract performAction(client: Client, room: JSHandle<Room>): Promise<ISendEventResponse>;
 }
 
 /**
@@ -371,21 +379,18 @@ class Helpers {
         expect(room).toBeTruthy();
 
         for (const message of messages) {
+            let response: ISendEventResponse;
             if (typeof message === "string") {
-                await cli.sendMessage(roomId, { body: message, msgtype: "m.text" });
+                response = await cli.sendMessage(roomId, { body: message, msgtype: "m.text" });
             } else if (message instanceof MessageContentSpec) {
-                await cli.sendMessage(roomId, await message.getContent(room));
+                response = await cli.sendMessage(roomId, await message.getContent(room));
             } else {
-                await message.performAction(cli, room);
+                response = await message.performAction(cli, room);
             }
-            // TODO: without this wait, some tests that send lots of messages flake
-            // from time to time. I (andyb) have done some investigation, but it
-            // needs more work to figure out. The messages do arrive over sync, but
-            // they never appear in the timeline, and they never fire a
-            // Room.timeline event. I think this only happens with events that refer
-            // to other events (e.g. replies), so it might be caused by the
-            // referring event arriving before the referred-to event.
-            await this.page.waitForTimeout(100);
+            // Wait for the event to reach the app's client before sending the next one. Tests that send lots
+            // of messages in quick succession used to flake, with some events (possibly ones that refer to
+            // other events, like replies) never appearing in the timeline.
+            await waitForEvent(this.app.client, roomId, response.event_id);
         }
     }
 
@@ -458,6 +463,20 @@ class Helpers {
     }
 
     /**
+     * Keep scrolling the messages panel up until the message containing the supplied text has loaded.
+     * Scrolling is repeated because each scroll only loads one more batch of older messages.
+     */
+    async pageUpUntilMessageLoaded(messagePart: string) {
+        const message = this.page.getByTestId("event-tile-slot-body").getByText(messagePart);
+        await expect
+            .poll(async () => {
+                await this.pageUp();
+                return message.isVisible();
+            })
+            .toBe(true);
+    }
+
+    /**
      * Scroll the messages panel up 1000 pixels.
      */
     async pageUp() {
@@ -491,12 +510,50 @@ class Helpers {
 
     /**
      * Assert that this room remains read, when it was previously read.
-     * (In practice, this just waits a short while to allow any unread marker to
-     * appear, and then asserts that the room is read.)
+     *
+     * This proves something only because the events that could have made it unread have already
+     * reached the app: {@link receiveMessages} waits for each event it sends, and {@link saveAndReload}
+     * waits for the first sync from the server. What is left is for the room list to draw the change,
+     * which it does without delay, so wait for the app to render before looking.
      */
     async assertStillRead(room: RoomRef) {
-        await this.page.waitForTimeout(200);
+        await this.waitForRender();
         await this.assertRead(room);
+    }
+
+    /**
+     * Wait for the app to draw whatever it has already been told to. Two animation frames, as an update
+     * scheduled during the first is drawn by the second.
+     */
+    private async waitForRender() {
+        await this.page.evaluate(
+            () =>
+                new Promise<void>((resolve) => {
+                    requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+                }),
+        );
+    }
+
+    /**
+     * Wait until the homeserver has told us that the room has no unread notifications, in the main
+     * timeline or in any thread - for example after our read receipts have been processed.
+     */
+    async waitForServerToCountRoomAsRead(room: RoomRef) {
+        await expect
+            .poll(() =>
+                this.app.client.evaluate((cli, roomId) => {
+                    const r = cli.getRoom(roomId)!;
+                    return (
+                        r.getUnreadNotificationCount("total" as NotificationCountType) === 0 &&
+                        r
+                            .getThreads()
+                            .every(
+                                (t) => r.getThreadUnreadNotificationCount(t.id, "total" as NotificationCountType) === 0,
+                            )
+                    );
+                }, room.roomId),
+            )
+            .toBe(true);
     }
 
     /**
@@ -556,16 +613,15 @@ class Helpers {
      * Click the "Threads" or "Back" button if needed to get to the threads list.
      */
     async openThreadList() {
-        // If we've just entered the room, the threads panel takes a while to decide
-        // whether it's open or not - wait here to give it a chance to settle.
-        await this.page.waitForTimeout(200);
-
         const threadPanel = this.page.locator(".mx_ThreadPanel");
-        const isThreadPanelOpen = (await threadPanel.count()) !== 0;
-        if (!isThreadPanelOpen) {
-            await this.page.locator(".mx_RoomHeader").getByLabel("Threads").click();
-        }
-        await expect(threadPanel).toBeVisible();
+        // Just after entering a room, the right panel may still be switching to that room's saved state, so it can
+        // open or close on its own. The Threads button toggles the panel, so retry until it settles on open.
+        await expect(async () => {
+            if (!(await threadPanel.isVisible())) {
+                await this.page.locator(".mx_RoomHeader").getByLabel("Threads").click();
+            }
+            await expect(threadPanel).toBeVisible({ timeout: 1000 });
+        }).toPass({ timeout: 10000 });
         await threadPanel.evaluate(($panel) => {
             const $button = $panel.querySelector<HTMLElement>('[data-testid="base-card-back-button"]');
             const title = $panel.querySelector<HTMLElement>(".mx_BaseCard_header_title")?.textContent;
@@ -617,6 +673,9 @@ class Helpers {
         await this.page.reload();
         // Wait for the app to reload
         await expect(this.page.locator(".mx_RoomView")).toBeVisible();
+        // and for its first sync from the server, so that the room list reflects everything the server has sent.
+        // The state is "PREPARED" once the saved sync has been loaded, and only "SYNCING" after a real one.
+        await expect.poll(() => this.app.client.evaluate((cli) => cli.getSyncState())).toBe("SYNCING");
     }
 
     /**

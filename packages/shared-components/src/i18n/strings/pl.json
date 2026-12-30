@@ -3,6 +3,7 @@
         "seek_bar_label": "Pasek wyszukiwania audio"
     },
     "action": {
+        "approve": "Zatwierdź",
         "back": "Wróć",
         "cancel": "Anuluj",
         "click": "Kliknij",
@@ -51,14 +52,21 @@
         "url_preview": {
             "clear_all": "Wyczyść wszystko",
             "collapse": "Zwiń podglądy adresów URL",
-            "failed": "Nie udało się pobrać podglądu",
+            "expand": "Rozwiń podglądy adresów URL",
+            "failed": "Brak podglądu",
             "loading": "Wczytywanie podglądu…",
             "n_links": {
                 "one": "%(count)s link",
                 "few": "%(count)s linki",
                 "many": "%(count)s linków"
             },
-            "remove": "Usuń podgląd adresu URL"
+            "remove": "Usuń podgląd",
+            "show_fewer": "Pokaż mniej podglądów",
+            "show_n_more": {
+                "one": "Pokaż %(count)s dodatkowy podgląd",
+                "few": "Pokaż %(count)s dodatkowe podglądy",
+                "many": "Pokaż %(count)s dodatkowych podglądów"
+            }
         }
     },
     "devtools": {
@@ -435,6 +443,11 @@
         }
     },
     "widget": {
+        "capabilities_dialog": {
+            "content_starting_text": "Ten widżet chciałby:",
+            "decline_all_permission": "Odrzuć wszystko",
+            "remember_selection": "Zapamiętaj mój wybór dla tego widżetu"
+        },
         "context_menu": {
             "move_left": "Przenieś w lewo",
             "move_right": "Przenieś w prawo",

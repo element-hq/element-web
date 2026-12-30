@@ -43,7 +43,7 @@ test.describe("Room Status Bar", () => {
         await expect(banner).toMatchScreenshot("connectivity_lost.png");
     });
     test("should NOT an error when a resource limit is hit", async ({ page, user, app, room, axe }) => {
-        await app.viewRoomById(room.roomId);
+        // The room fixture has already opened the room; a second goto to the identical URL hangs in WebKit.
         await page.route("**/_matrix/client/*/sync*", async (route, req) => {
             await route.fulfill({
                 status: 400,

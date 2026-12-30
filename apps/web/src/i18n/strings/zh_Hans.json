@@ -791,6 +791,18 @@
             "master_private_key_cached_status": "主私钥：",
             "not_found": "未找到",
             "not_found_locally": "本地未找到",
+            "not_found_remotely": "在远端未能找到",
+            "offline_device": "离线设备",
+            "offline_device_dehydration_key": "脱水密钥",
+            "offline_device_dehydration_key_cached_locally": "已在本地缓存",
+            "offline_device_dehydration_key_cached_remotely": "已在服务器侧缓存",
+            "offline_device_id": "离线设备 ID",
+            "offline_device_id_none": "无",
+            "offline_device_next_scheduled_dehydration": "脱水设备下次计划刷新",
+            "offline_device_next_scheduled_dehydration_none": "尚未计划",
+            "offline_device_status": "离线设备状态：",
+            "offline_device_status_server_disabled": "服务器侧已禁用",
+            "offline_device_status_server_enabled": "已在服务器侧启用",
             "secret_storage_not_ready": "未就绪",
             "secret_storage_ready": "就绪",
             "secret_storage_status": "秘密存储：",
@@ -982,12 +994,6 @@
             "heading": "下列中的某项可能已泄露：",
             "title": "你的消息传递不安全"
         },
-        "new_recovery_method_detected": {
-            "description_1": "已检测到用于安全信息的新安全口令与密钥。",
-            "description_2": "此设备正在使用新的恢复方法加密消息历史。",
-            "title": "新的恢复方法",
-            "warning": "如果你未设置新的恢复方法，攻击者可能正在尝试访问你的账户。请立即在“设置”中更改你的账户密码并设置新的恢复方法。"
-        },
         "pinned_identity_changed": "%(displayName)s (<b>%(userId)s</b>) 的数字身份已重置。<a>了解更多</a>",
         "pinned_identity_changed_no_displayname": "<b>%(userId)s</b>的数字身份已重置。<a>了解更多</a>",
         "recovery_key_description": "你的聊天已被端到端加密自动备份。如果你无法访问所有设备，则需要使用恢复密钥恢复备份并保留数字身份。",
@@ -998,7 +1004,6 @@
             "warning": "如果你未移除恢复方法，攻击者可能正在尝试访问你的账户。请立即在“设置”中更改你的账户密码并设置新的恢复方法。"
         },
         "set_up_recovery": "备份聊天",
-        "set_up_toast_title": "设置安全备份",
         "turn_on_key_storage": "启用密钥存储",
         "turn_on_key_storage_description": "这将允许你在新设备上查看聊天历史， 这是备份聊天与数字身份所必需的。",
         "unable_to_setup_keys_error": "无法设置密钥",
@@ -1343,6 +1348,7 @@
         "error_connecting": "集成管理器处于离线状态或其无法连接到你的主服务器。",
         "error_connecting_heading": "无法连接到集成管理器",
         "explainer": "集成管理器可接收配置数据， 并可以代表你修改小部件、发送房间邀请与设置权力级别。",
+        "invite_dialog_title": "邀请 %(userId)s 到此房间？",
         "manage_title": "管理集成",
         "toggle_label": "启用集成管理器",
         "use_im": "使用集成管理器管理机器人、小部件与贴纸包。",
@@ -2406,6 +2412,9 @@
     "room_summary_card_back_action_label": "房间信息",
     "scalar": {
         "error_create": "无法创建小部件。",
+        "error_invalid_user_id": "请求中的 “user_id” 无效",
+        "error_invite_declined": "邀请已被拒绝。",
+        "error_invite_pending": "有另一邀请等待确认。",
         "error_membership": "你不在此房间。",
         "error_missing_room_id": "缺少房间 ID.",
         "error_missing_room_id_request": "请求中缺少“room_id”",
@@ -2547,10 +2556,18 @@
                 "title": "密钥存储"
             },
             "offline_device": {
+                "activate": "激活",
+                "activate_offline_device": "激活离线设备",
+                "create_recovery_key_to_activate": "创建恢复密钥以激活离线设备。",
+                "enter_your_recovery_key": "输入恢复密钥",
+                "need_to_enter_recovery_key": "你需要输入恢复密钥。",
                 "offline_device_active": "活跃",
                 "offline_device_description": "即使你未在任何设备登录，离线设备功能也能让你接收加密消息。",
                 "offline_device_not_available": "不可用",
-                "title": "离线设备"
+                "title": "离线设备",
+                "you_can_now_receive": "现在即使未登录任何设备也可以接收加密消息。",
+                "your_offline_device_is_activated": "离线设备已激活",
+                "your_recovery_key_is_needed_to_activate_offline_device": "你需要使用恢复密钥激活离线设备。如果忘记恢复密钥，请返回上一屏幕更改恢复密钥。"
             },
             "recovery": {
                 "backup_set_up_hint": "转到<b>“设置”→“加密”→“备份”</b>以更改恢复密钥。",
@@ -2680,34 +2697,6 @@
             "default_label": "允许用户邀请你到房间"
         },
         "jump_to_bottom_on_send": "发送消息后跳转到时间线末尾",
-        "key_backup": {
-            "setup_secure_backup": {
-                "backup_setup_success_description": "你的密钥正在从此设备备份。",
-                "backup_setup_success_title": "安全备份成功",
-                "cancel_warning": "如果你现在取消，在无法访问登录信息的情况下，可能会丢失加密消息与数据。",
-                "confirm_security_phrase": "确认安全口令",
-                "description": "通过在服务器上备份加密密钥，防止丢失对加密消息和数据的访问权。",
-                "download_or_copy": "%(downloadButton)s 或 %(copyButton)s",
-                "enter_phrase_description": "输入只有你知道的安全口令用于保护你的数据。为了安全起见，请勿重复使用账户密码。",
-                "enter_phrase_title": "输入安全口令",
-                "enter_phrase_to_confirm": "再次输入安全口令以确认。",
-                "generate_security_key_description": "我们将为你生成一个恢复密钥，以便你将其存储在安全的地方，例如密码管理器或保险箱。",
-                "generate_security_key_title": "生成恢复密钥",
-                "pass_phrase_match_failed": "不匹配",
-                "pass_phrase_match_success": "匹配！",
-                "phrase_strong_enough": "很好！此口令看起来足够强。",
-                "secret_storage_query_failure": "无法查询密钥存储状态",
-                "security_key_safety_reminder": "请将恢复密钥存储在安全的地方，例如密码管理器或保险箱，因为它用于保护你的加密数据。",
-                "set_phrase_again": "返回以再次设置。",
-                "settings_reminder": "你还可以在“设置”中设置安全备份与管理密钥。",
-                "title_confirm_phrase": "确认安全口令",
-                "title_save_key": "保存恢复密钥",
-                "title_set_phrase": "设置安全口令",
-                "unable_to_setup": "无法设置密钥存储",
-                "use_different_passphrase": "使用不同的口令？",
-                "use_phrase_only_you_know": "使用只有你知道的密码，并可选择保存恢复密钥以用于备份。"
-            }
-        },
         "key_export_import": {
             "confirm_passphrase": "确认口令",
             "enter_passphrase": "输入口令",
@@ -2857,7 +2846,7 @@
             "message_search_pending_rooms": "等待索引的房间：%(pendingRooms)s 个",
             "message_search_room_progress": "%(doneRooms)s 个房间中的 %(totalRooms)s 个",
             "message_search_section": "消息搜索",
-            "message_search_sleep_time": "消息下载速度",
+            "message_search_sleep_time": "消息下载时应该有多慢（毫秒为延迟时间单位，值越大速度越慢）。",
             "message_search_space_used": "已使用空间：",
             "message_search_unsupported": "%(brand)s 缺少一些在本地安全缓存加密消息所需的组件。如果你想试用此功能，请构建一个自定义的 %(brand)s 桌面，并添加<nativeLink>搜索组件</nativeLink>。",
             "message_search_unsupported_web": "%(brand)s 在 Web 浏览器中运行时无法安全地在本地缓存加密消息。请使用 <desktopLink>%(brand)s Desktop</desktopLink> 使加密消息出现在搜索结果中。",
@@ -2869,7 +2858,13 @@
             "tokenizer_mode_language": "基于语言",
             "tokenizer_mode_language_description": "仅支持基于用户界面语言的单一语言。目前仅支持部分语言（例如英文、德文等）。",
             "tokenizer_mode_ngram": "N-gram",
-            "tokenizer_mode_ngram_description": "支持包括不含单词边界的语言在内的所有语言。同样支持混合语言。"
+            "tokenizer_mode_ngram_description": "支持包括不含单词边界的语言在内的所有语言。同样支持混合语言。",
+            "widget_media_permissions_allow": "始终允许",
+            "widget_media_permissions_ask": "始终询问",
+            "widget_media_permissions_block": "绝不允许",
+            "widget_media_permissions_empty": "你尚未允许或阻止任何小部件使用摄像头或麦克风。",
+            "widget_media_permissions_reset": "重置权限",
+            "widget_media_permissions_section": "小部件权限"
         },
         "send_read_receipts": "发送已读回执",
         "send_read_receipts_unsupported": "你的服务器不支持禁用发送已读回执。",
@@ -4076,7 +4071,11 @@
             "switch_room": "更改你正在查看的房间",
             "switch_room_message_user": "更改正在查看的房间、消息或用户",
             "upload_file": "上传文件到媒体仓库",
-            "user_directory_search": "搜索用户目录"
+            "use_camera": "使用摄像头",
+            "use_microphone": "使用麦克风",
+            "user_directory_search": "搜索用户目录",
+            "vote_in_polls_active_room": "代表你在你的活跃房间投票",
+            "vote_in_polls_this_room": "代表你在此房间投票"
         },
         "close_to_view_right_panel": "关闭此小部件以在此面板查看",
         "context_menu": {
@@ -4093,6 +4092,10 @@
         "error_need_to_be_logged_in": "你需要登录。",
         "error_unable_start_audio_stream_description": "无法开始音频串流。",
         "error_unable_start_audio_stream_title": "无法开始直播",
+        "media_permissions_dialog": {
+            "description": "%(host)s 希望：",
+            "remember": "记住我对此站点的选择"
+        },
         "modal_data_warning": "以下数据将分享给 %(widgetDomain)s",
         "modal_title_default": "模态窗口小部件",
         "no_name": "未知 App",

@@ -25,6 +25,9 @@ test.use({
 test.describe("Registration", () => {
     test.beforeEach(async ({ page }) => {
         await page.goto("/#/register");
+        // Wait for the checks against the invalid default server to finish. Their errors render above the "Edit"
+        // button and move it, which can make a click on it land elsewhere.
+        await expect(page.getByText("Unable to query for supported registration methods.")).toBeVisible();
     });
 
     test(

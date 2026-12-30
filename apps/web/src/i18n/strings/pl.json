@@ -993,12 +993,6 @@
             "heading": "Mogło dojść do naruszenia bezpieczeństwa na którymś z wymienionych:",
             "title": "Twoje wiadomości nie są bezpieczne"
         },
-        "new_recovery_method_detected": {
-            "description_1": "Wykryto nową frazę bezpieczeństwa i klucz dla bezpiecznych wiadomości.",
-            "description_2": "To urządzenie szyfruje historię za pomocą nowej metody odzyskiwania.",
-            "title": "Nowy sposób odzyskiwania",
-            "warning": "Jeżeli nie ustawiłeś nowej metody odzyskiwania, atakujący może uzyskać dostęp do Twojego konta. Zmień hasło konta i natychmiast ustaw nową metodę odzyskiwania w Ustawieniach."
-        },
         "pinned_identity_changed": "Tożsamość cyfrowa %(displayName)s (<b>%(userId)s</b>) została zresetowana. <a>Dowiedz się więcej</a>",
         "pinned_identity_changed_no_displayname": "Cyfrowa tożsamość <b>%(userId)s</b> została zresetowana. <a>Dowiedz się więcej</a>",
         "recovery_key_description": "Twoje czaty są automatycznie archiwizowane za pomocą szyfrowania end-to-end. Aby przywrócić kopię zapasową i swoją tożsamość cyfrową, wymagany będzie klucz przywracania.",
@@ -1009,7 +1003,6 @@
             "warning": "Jeśli nie usunąłeś metody odzyskiwania, atakujący może próbować dostać się na Twoje konto. Zmień hasło konta i natychmiast ustaw nową metodę odzyskiwania w Ustawieniach."
         },
         "set_up_recovery": "Utwórz kopię zapasową swoich czatów",
-        "set_up_toast_title": "Skonfiguruj bezpieczną kopię zapasową",
         "turn_on_key_storage": "Włącz magazyn kluczy",
         "turn_on_key_storage_description": "Dzięki temu będziesz mógł przeglądać historię czatów na nowych urządzeniach. Jest to również wymagane do tworzenia kopii zapasowych i tożsamości cyfrowej.",
         "unable_to_setup_keys_error": "Nie można ustawić kluczy",
@@ -1550,6 +1543,9 @@
         "experimental_description": "Chcesz poeksperymentować? Wypróbuj nasze najnowsze pomysły w trakcie rozwoju. Przedstawione funkcje nie zostały w pełni ukończone; mogą być niestabilne; mogą się zmienić lub zostać kompletnie porzucone. <a>Dowiedz się więcej</a>.",
         "experimental_section": "Wczesny podgląd",
         "extended_profiles_msc_support": "Wymaga, aby Twój serwer obsługiwał MSC4133",
+        "feature_element_call_document_pip": "Otwórz Element Call na pływającym oknie przeglądarki",
+        "feature_element_call_document_pip_description": "Wykorzystuje funkcję \"Obrazu w obrazie\" wbudowaną w przeglądarce.",
+        "feature_element_call_document_pip_requires_react": "Wymaga renderowania Element Call jako komponentu React.",
         "feature_element_call_react": "Renderuj Element Call jako komponent React zamiast widżetu",
         "feature_matrixrtc_slots": "Wymagaj otwartych slotów MatrixRTC dla połączeń Element Call",
         "feature_matrixrtc_slots_description": "Umożliwia rozpoczęcie połączenia Element Call lub dołączenie do niego tylko wtedy, gdy pokój zawiera prawidłowe zdarzenie slotu.",
@@ -1589,7 +1585,9 @@
         "login_with_qr": "Zaloguj się kodem QR",
         "mjolnir": "Nowe sposoby na ignorowanie osób",
         "msc3531_hide_messages_pending_moderation": "Daj moderatorom ukrycie wiadomości które są sprawdzane.",
+        "multi_select_forward": "Wybierz i przekaż dalej wiele wiadomości jednocześnie",
         "new_timeline": "Ulepszone przewijanie i nawigacja na osi czasu",
+        "not_available_on_desktop": "Jeszcze niedostępne w wersji %(brand)s Desktop.",
         "notification_settings": "Ustawienia nowych powiadomień",
         "notification_settings_beta_caption": "Przedstawiamy prostszy sposób zmiany ustawień powiadomień. Dostosuj %(brand)s wedle swojego upodobania.",
         "notification_settings_beta_title": "Ustawienia powiadomień",
@@ -2720,34 +2718,6 @@
             "default_label": "Zezwól użytkownikom na zapraszanie Cię do pokojów"
         },
         "jump_to_bottom_on_send": "Przejdź na dół osi czasu po wysłaniu wiadomości",
-        "key_backup": {
-            "setup_secure_backup": {
-                "backup_setup_success_description": "Twoje klucze są właśnie przywracane z tego urządzenia.",
-                "backup_setup_success_title": "Wykonanie bezpiecznej kopii zapasowej powiodło się",
-                "cancel_warning": "Jeśli anulujesz teraz, możesz stracić wiadomości szyfrowane i dane, jeśli stracisz dostęp do loginu i hasła.",
-                "confirm_security_phrase": "Potwierdź swoje hasło bezpieczeństwa",
-                "description": "Zabezpiecz się przed utratą dostępu do szyfrowanych wiadomości i danych, tworząc kopię zapasową kluczy szyfrowania na naszym serwerze.",
-                "download_or_copy": "%(downloadButton)s lub %(copyButton)s",
-                "enter_phrase_description": "Wprowadź frazę bezpieczeństwa, którą znasz tylko Ty, ponieważ wykorzystamy ją ochrony Twoich danych. Ze względów bezpieczeństwa, nie wprowadzaj tutaj swojego hasła.",
-                "enter_phrase_title": "Wprowadź hasło bezpieczeństwa",
-                "enter_phrase_to_confirm": "Wprowadź hasło bezpieczeństwa ponownie, aby potwierdzić.",
-                "generate_security_key_description": "Wygenerujemy dla Ciebie klucz przywracania, który możesz przechowywać w bezpiecznym miejscu, np. w menedżerze haseł lub sejfie.",
-                "generate_security_key_title": "Wygeneruj klucz przywracania",
-                "pass_phrase_match_failed": "To się nie zgadza.",
-                "pass_phrase_match_success": "Zgadza się!",
-                "phrase_strong_enough": "Wspaniale! Hasło bezpieczeństwa wygląda na silne.",
-                "secret_storage_query_failure": "Nie można sprawdzić stanu magazynu kluczy",
-                "security_key_safety_reminder": "Przechowuj swój klucz przywracania w bezpiecznym miejscu, takim jak menedżer haseł lub sejf, ponieważ jest on używany do ochrony zaszyfrowanych danych.",
-                "set_phrase_again": "Wróć, aby skonfigurować to ponownie.",
-                "settings_reminder": "W ustawieniach możesz również skonfigurować bezpieczną kopię zapasową i zarządzać swoimi kluczami.",
-                "title_confirm_phrase": "Potwierdź hasło bezpieczeństwa",
-                "title_save_key": "Zapisz klucz przywracania",
-                "title_set_phrase": "Ustaw hasło bezpieczeństwa",
-                "unable_to_setup": "Nie można skonfigurować magazynu kluczy",
-                "use_different_passphrase": "Użyć innego hasła?",
-                "use_phrase_only_you_know": "Użyj sekretnej frazy, którą znasz tylko Ty, i opcjonalnie zapisz klucz przywracania do tworzenia kopii zapasowych."
-            }
-        },
         "key_export_import": {
             "confirm_passphrase": "Potwierdź hasło szyfrujące",
             "enter_passphrase": "Wpisz frazę",

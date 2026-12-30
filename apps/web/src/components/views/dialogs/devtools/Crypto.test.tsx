@@ -9,8 +9,8 @@
 
 import React from "react";
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import { type MatrixClient } from "matrix-js-sdk/src/matrix";
-import { render, screen, waitFor } from "test-utils-rtl";
+import { Device, type MatrixClient } from "matrix-js-sdk/src/matrix";
+import { render, screen, waitFor, within } from "test-utils-rtl";
 import { type KeyBackupInfo } from "matrix-js-sdk/src/crypto-api";
 import { createTestClient, withClientContextRenderOptions } from "test-utils";
 
@@ -92,6 +92,61 @@ describe("<Crypto />", () => {
             renderComponent();
             await waitFor(() => expect(screen.getByRole("table", { name: "Cross-signing" })).toBeInTheDocument());
             expect(screen.getByRole("table", { name: "Cross-signing" })).toMatchSnapshot();
+        });
+    });
+
+    describe("<OfflineDevice />", () => {
+        it.each([
+            { local: false, remote: false, expected: "not found locally, not found remotely" },
+            { local: true, remote: false, expected: "cached locally, not found remotely" },
+            { local: false, remote: true, expected: "not found locally, cached server-side" },
+            { local: true, remote: true, expected: "cached locally, cached server-side" },
+        ])("should display dehydration key status: $expected", async ({ local, remote, expected }) => {
+            vi.spyOn(matrixClient.getCrypto()!, "isDehydrationSupported").mockResolvedValue(true);
+            vi.spyOn(matrixClient.getCrypto()!, "isDehydrationKeyCached").mockResolvedValue(local);
+            vi.spyOn(matrixClient.secretStorage, "isStored").mockResolvedValue(remote ? {} : null);
+
+            renderComponent();
+            await waitFor(() => expect(screen.getByRole("table", { name: "Offline Device" })).toBeInTheDocument());
+
+            expect(within(screen.getByRole("row", { name: /Dehydration key/ })).getByRole("cell")).toHaveTextContent(
+                expected,
+            );
+        });
+
+        it("should display the dehydrated device ID", async () => {
+            const userId = matrixClient.getSafeUserId();
+            const deviceId = "DEHYDRATED";
+            const device = new Device({ deviceId, userId, algorithms: [], keys: new Map(), dehydrated: true });
+            vi.spyOn(matrixClient.getCrypto()!, "getUserDeviceInfo").mockResolvedValue(
+                new Map([[userId, new Map([[deviceId, device]])]]),
+            );
+
+            renderComponent();
+
+            // <Crypto/> uses the `useOwnDevices` hook which updates after the first render, so we wait
+            // on the assertion rather than the first render.
+            await waitFor(() =>
+                expect(
+                    within(screen.getByRole("row", { name: /Offline device ID/ })).getByRole("cell"),
+                ).toHaveTextContent(deviceId),
+            );
+        });
+
+        it.each([
+            { name: "not scheduled", timestamp: null },
+            { name: "scheduled", timestamp: new Date(0) },
+        ])("should display the next scheduled dehydration: $name", async ({ timestamp }) => {
+            vi.spyOn(matrixClient.getCrypto()!, "getNextScheduledDehydration").mockReturnValue(timestamp);
+            // Locale-dependent, so do a quick inline localisation.
+            const expected = timestamp?.toLocaleString() ?? "not scheduled";
+
+            renderComponent();
+            await waitFor(() => expect(screen.getByRole("table", { name: "Offline Device" })).toBeInTheDocument());
+
+            expect(
+                within(screen.getByRole("row", { name: /Next scheduled dehydrated device refresh/ })).getByRole("cell"),
+            ).toHaveTextContent(expected);
         });
     });
 });

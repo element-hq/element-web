@@ -21,12 +21,10 @@ import { SettingLevel } from "../SettingLevel";
 import { type WatchManager } from "../WatchManager";
 import { MEDIA_PREVIEW_ACCOUNT_DATA_TYPE } from "../../@types/media_preview";
 
-const ALLOWED_WIDGETS_EVENT_TYPE = "im.vector.setting.allowed_widgets";
 const DEFAULT_SETTINGS_EVENT_TYPE = "im.vector.web.settings";
 
 declare module "matrix-js-sdk/src/types" {
     interface RoomAccountDataEvents {
-        [ALLOWED_WIDGETS_EVENT_TYPE]: { [eventId: string]: boolean };
         [DEFAULT_SETTINGS_EVENT_TYPE]: Record<string, any>;
         "org.matrix.room.preview_urls": { disable: boolean };
     }
@@ -68,19 +66,12 @@ export default class RoomAccountSettingsHandler extends MatrixClientBackedSettin
                 const val = event.getContent()[settingName];
                 this.watchers.notifyUpdate(settingName, roomId, SettingLevel.ROOM_ACCOUNT, val);
             }
-        } else if (event.getType() === ALLOWED_WIDGETS_EVENT_TYPE) {
-            this.watchers.notifyUpdate("allowedWidgets", roomId, SettingLevel.ROOM_ACCOUNT, event.getContent());
         } else if (event.getType() === MEDIA_PREVIEW_ACCOUNT_DATA_TYPE) {
             this.watchers.notifyUpdate("mediaPreviewConfig", roomId, SettingLevel.ROOM_ACCOUNT, event.getContent());
         }
     };
 
     public getValue(settingName: string, roomId: string): any {
-        // Special case allowed widgets
-        if (settingName === "allowedWidgets") {
-            return this.getSettings(roomId, ALLOWED_WIDGETS_EVENT_TYPE);
-        }
-
         const settings = this.getSettings(roomId) || {};
         return settings[settingName];
     }
@@ -121,9 +112,6 @@ export default class RoomAccountSettingsHandler extends MatrixClientBackedSettin
             case "urlPreviewsEnabled":
                 return this.setRoomAccountData(roomId, "org.matrix.room.preview_urls", "disable", !newValue);
 
-            // Special case allowed widgets
-            case "allowedWidgets":
-                return this.setRoomAccountData(roomId, ALLOWED_WIDGETS_EVENT_TYPE, null, newValue);
             case "mediaPreviewConfig":
                 // Handled in MediaPreviewConfigController.
                 return;

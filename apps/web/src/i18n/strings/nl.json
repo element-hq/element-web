@@ -672,19 +672,12 @@
             "heading": "Eén van volgende onderdelen kan gecompromitteerd zijn:",
             "title": "Jouw berichten zijn niet veilig"
         },
-        "new_recovery_method_detected": {
-            "description_1": "Er is een nieuwe veiligheidswachtwoord en -sleutel voor versleutelde berichten gedetecteerd.",
-            "description_2": "Deze sessie versleutelt je geschiedenis aan de hand van de nieuwe herstelmethode.",
-            "title": "Nieuwe herstelmethode",
-            "warning": "Als je deze nieuwe herstelmethode niet hebt ingesteld, is het mogelijk dat een aanvaller toegang tot jouw account probeert te krijgen. Wijzig onmiddellijk je wachtwoord en stel bij instellingen een nieuwe herstelmethode in."
-        },
         "recovery_method_removed": {
             "description_1": "Deze sessie heeft ontdekt dat je veiligheidswachtwoord en -sleutel voor versleutelde berichten zijn verwijderd.",
             "description_2": "Als je dit per ongeluk hebt gedaan, kan je beveiligde berichten op deze sessie instellen, waarmee de berichtgeschiedenis van deze sessie opnieuw zal versleuteld worden aan de hand van een nieuwe herstelmethode.",
             "title": "Herstelmethode verwijderd",
             "warning": "Als je de herstelmethode niet hebt verwijderd, is het mogelijk dat er een aanvaller toegang tot jouw account probeert te verkrijgen. Wijzig onmiddellijk je wachtwoord en stel bij instellingen een nieuwe herstelmethode in."
         },
-        "set_up_toast_title": "Beveiligde back-up instellen",
         "unable_to_setup_keys_error": "Kan geen sleutels instellen",
         "verification": {
             "accepting": "Toestaan…",
@@ -1807,31 +1800,6 @@
         "inline_url_previews_default": "Inline URL-voorvertoning standaard inschakelen",
         "insert_trailing_colon_mentions": "Voeg een dubbele punt in nadat de persoon het aan het begin van een bericht heeft vermeld",
         "jump_to_bottom_on_send": "Naar de onderkant van de tijdlijn springen wanneer je een bericht verstuurd",
-        "key_backup": {
-            "setup_secure_backup": {
-                "cancel_warning": "Als je nu annuleert, kan je versleutelde berichten en gegevens verliezen als je geen toegang meer hebt tot je login.",
-                "confirm_security_phrase": "Bevestig je veiligheidswachtwoord",
-                "description": "Bescherm je server tegen toegangsverlies tot versleutelde berichten en gegevens door een back-up te maken van de versleutelingssleutels.",
-                "download_or_copy": "%(downloadButton)s of %(copyButton)s",
-                "enter_phrase_title": "Veiligheidswachtwoord invoeren",
-                "enter_phrase_to_confirm": "Voer je veiligheidswachtwoord een tweede keer in om het te bevestigen.",
-                "generate_security_key_description": "Wij maken een veiligheidssleutel voor je aan die je ergens veilig kunt opbergen, zoals in een wachtwoordmanager of een kluis.",
-                "generate_security_key_title": "Genereer een veiligheidssleutel",
-                "pass_phrase_match_failed": "Dat komt niet overeen.",
-                "pass_phrase_match_success": "Dat komt overeen!",
-                "phrase_strong_enough": "Geweldig. Dit veiligheidswachtwoord ziet er sterk genoeg uit.",
-                "secret_storage_query_failure": "Kan status sleutelopslag niet opvragen",
-                "security_key_safety_reminder": "Bewaar je veiligheidssleutel op een veilige plaats, zoals in een wachtwoordmanager of een kluis, aangezien hiermee je versleutelde gegevens zijn beveiligd.",
-                "set_phrase_again": "Ga terug om het opnieuw in te stellen.",
-                "settings_reminder": "Je kan ook een beveiligde back-up instellen en je sleutels beheren via instellingen.",
-                "title_confirm_phrase": "Veiligheidswachtwoord bevestigen",
-                "title_save_key": "Jouw veiligheidssleutel opslaan",
-                "title_set_phrase": "Een veiligheidswachtwoord instellen",
-                "unable_to_setup": "Kan sleutelopslag niet instellen",
-                "use_different_passphrase": "Gebruik een ander wachtwoord?",
-                "use_phrase_only_you_know": "Gebruik een veiligheidswachtwoord die alleen jij kent, en sla optioneel een veiligheidssleutel op om te gebruiken als back-up."
-            }
-        },
         "key_export_import": {
             "confirm_passphrase": "Wachtwoord bevestigen",
             "enter_passphrase": "Wachtwoord invoeren",

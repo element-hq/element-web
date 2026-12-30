@@ -991,12 +991,6 @@
             "heading": "Una dintre următoarele poate fi compromisă:",
             "title": "Mesajele dvs. nu sunt securizate"
         },
-        "new_recovery_method_detected": {
-            "description_1": "Au fost detectate o nouă frază de securitate și o nouă cheie pentru mesaje securizate.",
-            "description_2": "Acest dispozitiv criptează istoricul utilizând noua metodă de recuperare.",
-            "title": "Nouă metodă de recuperare",
-            "warning": "Dacă nu ați setat noua metodă de recuperare, este posibil ca un atacator să încerce să vă acceseze contul. Schimbați parola contului și setați imediat o nouă metodă de recuperare în Setări."
-        },
         "pinned_identity_changed": "Identitatea digitală a lui %(displayName)s (<b>%(userId)s</b>) a fost resetată. <a>Aflați mai multe</a>",
         "pinned_identity_changed_no_displayname": "Identitatea digitală a lui <b>%(userId)s</b> a fost resetată. <a>Aflați mai multe</a>",
         "recovery_key_description": "Conversațiile dvs. au backup automat cu criptare end-to-end. Pentru a restabili acest backup și a vă păstra identitatea digitală atunci când pierdeți accesul la toate dispozitivele, veți avea nevoie de cheia de recuperare.",
@@ -1007,7 +1001,6 @@
             "warning": "Dacă nu ați eliminat metoda de recuperare, este posibil ca un atacator să încerce să vă acceseze contul. Schimbați-vă parola contului și configurați imediat o nouă metodă de recuperare în Setări."
         },
         "set_up_recovery": "Faceți un backup al conversațiilor",
-        "set_up_toast_title": "Configurați Backupul securizat",
         "turn_on_key_storage": "Activați backupul cheilor",
         "turn_on_key_storage_description": "Astfel veți putea să vizualizați istoricul conversațiilor pe orice dispozitiv nou și este necesar pentru backupul conversațiilor și al identității digitale.",
         "unable_to_setup_keys_error": "Nu se pot configura cheile",
@@ -2707,34 +2700,6 @@
             "default_label": "Permiteți utilizatorilor să vă invite în camere"
         },
         "jump_to_bottom_on_send": "Mergeți la sfârșitul cronologiei când trimiteți un mesaj",
-        "key_backup": {
-            "setup_secure_backup": {
-                "backup_setup_success_description": "Se face backup cheilor dvs. de pe acest dispozitiv.",
-                "backup_setup_success_title": "Backup securizat realizat cu succes",
-                "cancel_warning": "Dacă anulați acum, puteți pierde mesajele și datele criptate în cazul în care vă pierdeți accesul la datele de autentificare.",
-                "confirm_security_phrase": "Confirmați fraza de securitate",
-                "description": "Protejați-vă împotriva pierderii accesului la mesajele și datele criptate făcând backup cheilor de criptare pe serverul dvs.",
-                "download_or_copy": "%(downloadButton)s sau %(copyButton)s",
-                "enter_phrase_description": "Introduceți o frază de securitate pe care numai dvs. o cunoașteți, deoarece aceasta este utilizată pentru a vă proteja datele. Pentru siguranță, nu ar trebui să reutilizați parola contului dvs.",
-                "enter_phrase_title": "Introduceți o frază de securitate",
-                "enter_phrase_to_confirm": "Introduceți fraza de securitate a doua oară pentru a o confirma.",
-                "generate_security_key_description": "Vom genera o cheie de recuperare pe care o puteți păstra într-un loc sigur, cum ar fi un manager de parole sau un seif.",
-                "generate_security_key_title": "Generați o cheie de recuperare",
-                "pass_phrase_match_failed": "Nu se potrivește.",
-                "pass_phrase_match_success": "Se potrivește!",
-                "phrase_strong_enough": "Excelent! Această frază de securitate pare suficient de puternică.",
-                "secret_storage_query_failure": "Nu se poate verifica starea backupului cheilor",
-                "security_key_safety_reminder": "Păstrați cheia de recuperare într-un loc sigur, cum ar fi un manager de parole sau un seif, deoarece aceasta este utilizată pentru a vă proteja datele criptate.",
-                "set_phrase_again": "Reveniți pentru a o seta din nou.",
-                "settings_reminder": "De asemenea, puteți configura Backupul securizat și gestiona cheile din Setări.",
-                "title_confirm_phrase": "Confirmare frază de securitate",
-                "title_save_key": "Salvați cheia de recuperare",
-                "title_set_phrase": "Setați o frază de securitate",
-                "unable_to_setup": "Nu s-a putut configura backupul cheilor",
-                "use_different_passphrase": "Doriți să folosiți altă frază de acces?",
-                "use_phrase_only_you_know": "Utilizați o frază secretă pe care numai dumneavoastră o cunoașteți și, opțional, salvați o cheie de recuperare pe care să o utilizați pentru backup."
-            }
-        },
         "key_export_import": {
             "confirm_passphrase": "Confirmați fraza de acces",
             "enter_passphrase": "Introduceți fraza de acces",

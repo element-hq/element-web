@@ -652,13 +652,9 @@
             "heading": "Eitt af eftirfarandi gæti verið berskjaldað:",
             "title": "Skilaboðin þín eru ekki örugg"
         },
-        "new_recovery_method_detected": {
-            "title": "Ný endurheimtuaðferð"
-        },
         "recovery_method_removed": {
             "title": "Endurheimtuaðferð fjarlægð"
         },
-        "set_up_toast_title": "Setja upp varið öryggisafrit",
         "unable_to_setup_keys_error": "Tókst ekki að setja upp lykla",
         "verification": {
             "accepting": "Samþykki…",
@@ -1698,31 +1694,6 @@
         "inline_url_previews_default": "Sjálfgefið virkja forskoðun innfelldra vefslóða",
         "insert_trailing_colon_mentions": "Setja tvípunkt á eftir þar sem minnst er á notanda í upphafi skilaboða",
         "jump_to_bottom_on_send": "Hoppa neðst á tímalínuna þegar þú sendir skilaboð",
-        "key_backup": {
-            "setup_secure_backup": {
-                "cancel_warning": "Ef þú hættir við núna, geturðu tapað dulrituðum skilaboðum og gögnum ef þú missir aðgang að innskráningum þínum.",
-                "confirm_security_phrase": "Staðfestu öryggisfrasann þinn",
-                "description": "Tryggðu þig gegn því að missa aðgang að dulrituðum skilaboðum og gögnum með því að taka öryggisafrit af dulritunarlyklunum á netþjóninum þinum.",
-                "download_or_copy": "%(downloadButton)s eða %(copyButton)s",
-                "enter_phrase_title": "Settu inn öryggisfrasa",
-                "enter_phrase_to_confirm": "Settu aftur inn öryggisfrasann þinn til að staðfesta hann.",
-                "generate_security_key_description": "Við munum útbúa öryggislykil fyrir þig til að geyma á öruggum stað, eins og í lykilorðastýringu eða jafnvel í peningaskáp.",
-                "generate_security_key_title": "Útbúa öryggislykil",
-                "pass_phrase_match_failed": "Þetta stemmir ekki.",
-                "pass_phrase_match_success": "Þetta passar!",
-                "phrase_strong_enough": "Frábært! Þessi öryggisfrasi virðist vera nógu sterkur.",
-                "secret_storage_query_failure": "Tókst ekki að finna stöðu á leynigeymslu",
-                "security_key_safety_reminder": "Geymdu öryggislykilinn þinn á öruggum stað, eins og í lykilorðastýringu eða jafnvel í peningaskáp, þar sem hann er notaður til að verja gögnin þín.",
-                "set_phrase_again": "Farðu til baka til að setja hann aftur.",
-                "settings_reminder": "Þú getur líka sett upp varið öryggisafrit og sýslað með dulritunarlykla í stillingunum.",
-                "title_confirm_phrase": "Staðfestu öryggisfrasa",
-                "title_save_key": "Vista öryggislykilinn þinn",
-                "title_set_phrase": "Setja öryggisfrasa",
-                "unable_to_setup": "Tókst ekki að setja upp leynigeymslu",
-                "use_different_passphrase": "Nota annan lykilfrasa?",
-                "use_phrase_only_you_know": "Notaðu leynilegan frasa eða setningu sem aðeins þú þekkir, og útbúðu öryggislykil fyrir öryggisafrit."
-            }
-        },
         "key_export_import": {
             "confirm_passphrase": "Staðfestu lykilfrasa",
             "enter_passphrase": "Settu inn lykilfrasann",

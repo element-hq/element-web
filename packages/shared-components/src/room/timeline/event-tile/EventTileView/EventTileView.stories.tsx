@@ -705,6 +705,7 @@ const TimelineStoryFrame = ({
     containerWidth,
     rightPanel = false,
     presentationNotice,
+    listAttributes,
     children,
 }: React.PropsWithChildren<{
     density: string;
@@ -713,6 +714,8 @@ const TimelineStoryFrame = ({
     containerWidth?: number;
     rightPanel?: boolean;
     presentationNotice?: StoryPresentationResolution["notice"];
+    /** Extra attributes for the message list, as the application adds while selecting messages. */
+    listAttributes?: React.HTMLAttributes<HTMLOListElement>;
 }>): React.ReactElement => {
     const frameRef = React.useRef<HTMLDivElement>(null);
     const [availableWidth, setAvailableWidth] = React.useState(0);
@@ -818,6 +821,7 @@ const TimelineStoryFrame = ({
                                         className={styles.messageList}
                                         data-story-boundary={messageListBoundary}
                                         data-event-density={density}
+                                        {...listAttributes}
                                     >
                                         {children}
                                     </ol>
@@ -1300,15 +1304,18 @@ function EventTileViewStoryContent({
 
         if (roomMessages === "selecting") {
             // Mirrors the multi-select design: a mix of message kinds with some selected, and a room event that
-            // can't be selected. Clicking a tile toggles it.
+            // can't be selected. Clicking a tile toggles it. The labels stand in for the text the application gives
+            // each message, which names it while its content is inert.
             const selectable = (
                 suffix: string,
                 selected: boolean,
+                label: string,
                 centered = false,
             ): EventTileViewProps["root"]["selection"] => ({
                 selectable: true,
                 selected: toggledSelections[suffix] ?? selected,
                 centered,
+                label,
             });
             return (
                 <>
@@ -1320,7 +1327,7 @@ function EventTileViewStoryContent({
                         undefined,
                         undefined,
                         { body: <StoryShortBody /> },
-                        selectable("selecting-text", false),
+                        selectable("selecting-text", false, "Bob: Short text message."),
                     )}
                     {renderTile(
                         false,
@@ -1330,7 +1337,7 @@ function EventTileViewStoryContent({
                         undefined,
                         undefined,
                         { body: <StoryShortBody /> },
-                        selectable("selecting-continuation", false),
+                        selectable("selecting-continuation", false, "Bob: Short text message."),
                     )}
                     {renderTile(
                         true,
@@ -1341,7 +1348,7 @@ function EventTileViewStoryContent({
                         undefined,
                         // The add-reaction button is hidden while selecting, so it isn't forced visible here.
                         { body: <StoryShortBody />, footer: <StoryFooter addReactionButtonVisible={false} /> },
-                        selectable("selecting-reactions", true),
+                        selectable("selecting-reactions", true, "Alice: Short text message."),
                     )}
                     {renderTile(
                         false,
@@ -1351,7 +1358,7 @@ function EventTileViewStoryContent({
                         undefined,
                         undefined,
                         { body: <StoryInformationalBody>Alex joined the room.</StoryInformationalBody> },
-                        { selectable: false, selected: false, centered: false },
+                        { selectable: false, selected: false, centered: false, label: "Alex joined the room." },
                     )}
                     {renderTile(
                         false,
@@ -1361,7 +1368,7 @@ function EventTileViewStoryContent({
                         undefined,
                         undefined,
                         { body: <StoryMediaBody size="medium" /> },
-                        selectable("selecting-media", true, true),
+                        selectable("selecting-media", true, "Bob sent an image.", true),
                     )}
                     {renderTile(
                         false,
@@ -1371,7 +1378,7 @@ function EventTileViewStoryContent({
                         undefined,
                         undefined,
                         { body: <StoryShortBody />, replyChain: <StoryReplyChain /> },
-                        selectable("selecting-reply", true),
+                        selectable("selecting-reply", true, "Bob: Short text message."),
                     )}
                     {renderTile(
                         false,
@@ -1381,7 +1388,7 @@ function EventTileViewStoryContent({
                         undefined,
                         undefined,
                         { body: <StoryEmoteBody /> },
-                        selectable("selecting-emote", true),
+                        selectable("selecting-emote", true, "* Bob waves hello to the room"),
                         { line: { emote: true }, hideSender: true },
                     )}
                     {renderTile(
@@ -1392,7 +1399,7 @@ function EventTileViewStoryContent({
                         undefined,
                         undefined,
                         { body: <StoryShortBody />, threadInfo: <StoryThreadInfo /> },
-                        selectable("selecting-thread", false),
+                        selectable("selecting-thread", false, "Alice: Short text message."),
                     )}
                 </>
             );
@@ -1699,6 +1706,16 @@ function EventTileViewStoryContent({
                 containerWidth={containerWidth}
                 rightPanel={rightPanel}
                 presentationNotice={presentation.notice}
+                listAttributes={
+                    // While selecting, the application makes the list a listbox of the selectable messages.
+                    shape === "Room" && roomMessages === "selecting"
+                        ? {
+                              "role": "listbox",
+                              "aria-multiselectable": true,
+                              "aria-label": "Select messages to forward",
+                          }
+                        : undefined
+                }
             >
                 {renderTiles()}
             </TimelineStoryFrame>

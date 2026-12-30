@@ -304,7 +304,6 @@ export interface Settings {
     "SpotlightSearch.showNsfwPublicRooms": IBaseSetting<boolean>;
     "room_directory_servers": IBaseSetting<string[]>;
     "integrationProvisioning": IBaseSetting<boolean>;
-    "allowedWidgets": IBaseSetting<{ [eventId: string]: boolean }>;
     "analyticsOptIn": IBaseSetting<boolean>;
     "pseudonymousAnalyticsOptIn": IBaseSetting<boolean | null>;
     "deviceClientInformationOptIn": IBaseSetting<boolean>;
@@ -868,7 +867,7 @@ export const SETTINGS: Settings = {
             "userTimezonePublish",
             defaultWatchManager,
             [[UNSTABLE_MSC4133_EXTENDED_PROFILES], [STABLE_MSC4133_EXTENDED_PROFILES]],
-            undefined,
+            "v1.16",
             _td("labs|extended_profiles_msc_support"),
         ),
     },
@@ -1092,12 +1091,6 @@ export const SETTINGS: Settings = {
         supportedLevels: [SettingLevel.ACCOUNT],
         default: true,
     },
-    "allowedWidgets": {
-        supportedLevels: [SettingLevel.ROOM_ACCOUNT, SettingLevel.ROOM_DEVICE],
-        supportedLevelsAreOrdered: true,
-        default: {}, // none allowed
-        shouldExportToRageshake: false,
-    },
     // Legacy, kept around for transitionary purposes
     "analyticsOptIn": {
         supportedLevels: LEVELS_DEVICE_ONLY_SETTINGS_WITH_CONFIG,
@@ -1214,6 +1207,7 @@ export const SETTINGS: Settings = {
         displayName: _td("settings|prompt_invite"),
         default: true,
     },
+    // Legacy, only read by WidgetPermissionStore to carry over choices remembered by older versions
     "widgetOpenIDPermissions": {
         supportedLevels: LEVELS_DEVICE_ONLY_SETTINGS,
         default: {

@@ -526,17 +526,11 @@
             "heading": "Gali būti pažeistas vienas iš šių:",
             "title": "Jūsų žinutės nėra saugios"
         },
-        "new_recovery_method_detected": {
-            "description_2": "Šis seansas šifruoja istoriją naudodamas naują atgavimo metodą.",
-            "title": "Naujas atgavimo metodas",
-            "warning": "Jei jūs nenustatėte naujo paskyros atgavimo metodo, gali būti, kad užpuolikas bando patekti į jūsų paskyrą. Nedelsiant nustatymuose pakeiskite savo paskyros slaptažodį ir nustatykite naują atgavimo metodą."
-        },
         "recovery_method_removed": {
             "description_2": "Jei tai padarėte netyčia, šiame seanse galite nustatyti saugias žinutes, kurios pakartotinai užšifruos šio seanso žinučių istoriją nauju atgavimo metodu.",
             "title": "Atgavimo Metodas Pašalintas",
             "warning": "Jei jūs nepašalinote paskyros atgavimo metodo, gali būti, kad užpuolikas bando patekti į jūsų paskyrą. Nedelsiant nustatymuose pakeiskite savo paskyros slaptažodį ir nustatykite naują atgavimo metodą."
         },
-        "set_up_toast_title": "Nustatyti Saugią Atsarginę Kopiją",
         "unable_to_setup_keys_error": "Nepavyksta nustatyti raktų",
         "verification": {
             "accepting": "Priimama…",
@@ -1443,25 +1437,6 @@
         "inline_url_previews_default": "Įjungti peržiūras",
         "insert_trailing_colon_mentions": "Įterpti dvitaškį po naudotojo paminėjimų žinutės pradžioje",
         "jump_to_bottom_on_send": "Peršokti į laiko juostos apačią, kai siunčiate žinutę",
-        "key_backup": {
-            "setup_secure_backup": {
-                "confirm_security_phrase": "Patvirtinkite savo Saugumo Frazę",
-                "enter_phrase_title": "Įveskite Slaptafrazę",
-                "generate_security_key_title": "Generuoti Saugumo Raktą",
-                "pass_phrase_match_failed": "Tai nesutampa.",
-                "pass_phrase_match_success": "Tai sutampa!",
-                "phrase_strong_enough": "Puiku! Ši Saugumo Frazė atrodo pakankamai stipri.",
-                "secret_storage_query_failure": "Slaptos saugyklos būsenos užklausa neįmanoma",
-                "set_phrase_again": "Grįžti atgal, kad nustatyti iš naujo.",
-                "settings_reminder": "Jūs taip pat galite nustatyti Saugią Atsarginę Kopiją ir tvarkyti savo raktus Nustatymuose.",
-                "title_confirm_phrase": "Patvirtinkite Slaptafrazę",
-                "title_save_key": "Išsaugoti savo Saugumo Raktą",
-                "title_set_phrase": "Nustatyti Slaptafrazę",
-                "unable_to_setup": "Neįmanoma nustatyti slaptos saugyklos",
-                "use_different_passphrase": "Naudoti kitą slaptafrazę?",
-                "use_phrase_only_you_know": "Naudokite slaptafrazę, kurią žinote tik jūs ir pasirinktinai išsaugokite Apsaugos Raktą, naudoti kaip atsarginę kopiją."
-            }
-        },
         "key_export_import": {
             "confirm_passphrase": "Patvirtinkite slaptafrazę",
             "enter_passphrase": "Įveskite slaptafrazę",

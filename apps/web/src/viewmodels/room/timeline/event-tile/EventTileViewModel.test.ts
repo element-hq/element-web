@@ -8,7 +8,7 @@
 // @vitest-environment happy-dom
 
 import { vi, describe, it, expect } from "vitest";
-import { mkEvent, stubClient } from "test-utils";
+import { mkEvent, mkMessage, stubClient } from "test-utils";
 import { type MatrixEvent } from "matrix-js-sdk/src/matrix";
 
 import { TimelineRenderingType } from "../../../../contexts/RoomContext";
@@ -173,11 +173,34 @@ describe("EventTileViewModel", () => {
             const { multiSelect, mxEvent } = selecting();
             const vm = new EventTileViewModel({ ...makeDependencies(mxEvent), multiSelect }, makeProps());
 
-            expect(vm.getSnapshot().root.selection).toEqual({ selectable: true, selected: true, centered: false });
+            expect(vm.getSnapshot().root.selection).toMatchObject({
+                selectable: true,
+                selected: true,
+                centered: false,
+            });
 
             multiSelect.unselect(mxEvent.getId()!);
             vm.setInputs({ ...makeDependencies(mxEvent), multiSelect }, makeProps());
             expect(vm.getSnapshot().root.selection?.selected).toBe(false);
+            vm.dispose();
+        });
+
+        it("names the event as text, with its sender, as its content is inert while selecting", () => {
+            const mxEvent = mkMessage({
+                event: true,
+                room: "!room:example.org",
+                user: "@alice:example.org",
+                msg: "Hello",
+            });
+            const multiSelect = MultiSelect.create();
+            multiSelect.start({ action: MultiSelectAction.Forward, compareEvents: () => 0, initialEvent: mxEvent });
+            // A message that continues a run from its sender doesn't show the sender, but still names them.
+            const vm = new EventTileViewModel(
+                { ...makeDependencies(mxEvent), multiSelect },
+                makeProps({ display: { continuation: true } }),
+            );
+
+            expect(vm.getSnapshot().root.selection?.label).toBe("@alice:example.org: Hello");
             vm.dispose();
         });
 
@@ -240,7 +263,15 @@ describe("EventTileViewModel", () => {
             });
             const vm = new EventTileViewModel({ ...makeDependencies(roomEvent), multiSelect }, makeProps());
 
-            expect(vm.getSnapshot().root.selection).toEqual({ selectable: false, selected: false, centered: false });
+            expect(vm.getSnapshot().root.selection).toMatchObject({
+                selectable: false,
+                selected: false,
+                centered: false,
+            });
+            // Focus can still land on it, so it has a name too.
+            expect(vm.getSnapshot().root.selection?.label).toBe(
+                "@alice:example.org changed the room name to New name.",
+            );
             vm.dispose();
         });
 

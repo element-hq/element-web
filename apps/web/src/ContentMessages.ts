@@ -144,7 +144,9 @@ async function infoForImageFile(matrixClient: MatrixClient, roomId: string, imag
 
     const isAnimated = await isAnimatedPromise;
     if (isAnimated !== undefined) {
-        imageInfo["org.matrix.msc4230.is_animated"] = await isAnimatedPromise;
+        imageInfo.is_animated = isAnimated;
+        // Also send the unstable field from MSC4230 for clients which do not read the stable one yet
+        imageInfo["org.matrix.msc4230.is_animated"] = isAnimated;
     }
 
     // For lesser supported image types, always include the thumbnail even if it is larger
@@ -581,7 +583,7 @@ export default class ContentMessages {
     /**
      * Uploads a file and sends it to a room as a message.
      *
-     * @param stripMetadata - whether to remove metadata such as location from images and audio first.
+     * @param stripMetadata - whether to remove metadata such as location from images, video and audio first.
      *     If it cannot be removed then the file is not sent. Defaults to whether the labs feature is enabled.
      */
     public async sendContentToRoom(

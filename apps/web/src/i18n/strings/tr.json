@@ -867,12 +867,6 @@
             "heading": "Aşağıdakilerden biri tehlikeye girmiş olabilir:",
             "title": "Mesajlarınız korunmuyor"
         },
-        "new_recovery_method_detected": {
-            "description_1": "Güvenli Mesajlar için yeni bir Güvenlik İfadesi ve anahtarı tespit edildi.",
-            "description_2": "Bu oturumda yeni kurtarma yöntemi kullanılarak geçmiş şifreleniyor.",
-            "title": "Yeni Kurtarma Yöntemi",
-            "warning": "Yeni kurtarma yöntemini ayarlamadıysanız, bir saldırgan hesabınıza erişmeye çalışıyor olabilir. Hesap parolanızı değiştirin ve Ayarlar'da hemen yeni bir kurtarma yöntemi ayarlayın."
-        },
         "pinned_identity_changed": "%(displayName)s'ın (<b>%(userId)s</b>) kimliği değişmiş gibi görünüyor. <a>Daha fazla bilgi </a>",
         "pinned_identity_changed_no_displayname": "<b>%(userId)s</b>'ın kimliği değişmiş gibi görünüyor. <a>Daha fazla bilgi </a>",
         "recovery_method_removed": {
@@ -882,7 +876,6 @@
             "warning": "Kurtarma yöntemini kaldırmadıysanız, bir saldırgan hesabınıza erişmeye çalışıyor olabilir. Hesap parolanızı değiştirin ve Ayarlar'da hemen yeni bir kurtarma yöntemi belirleyin."
         },
         "set_up_recovery": "Kurtarmayı ayarlayın",
-        "set_up_toast_title": "Güvenli Yedekleme kur",
         "unable_to_setup_keys_error": "Anahtarlar ayarlanamıyor",
         "verification": {
             "accepting": "Kabul ediyorum…",
@@ -2365,34 +2358,6 @@
         "inline_url_previews_default": "Varsayılan olarak satır içi URL önizlemeleri aç",
         "insert_trailing_colon_mentions": "Mesajın başında kullanıcı etiketlerinden sonra iki nokta üst üste ekle",
         "jump_to_bottom_on_send": "Mesaj gönderdiğinizde zaman çizelgesinin en sonuna atla",
-        "key_backup": {
-            "setup_secure_backup": {
-                "backup_setup_success_description": "Anahtarlarınız artık bu cihazdan yedekleniyor.",
-                "backup_setup_success_title": "Güvenli Yedekleme başarılı",
-                "cancel_warning": "Şimdi iptal ederseniz, oturum açma bilgilerinize erişiminizi kaybetmeniz durumunda şifrelenmiş mesajlarınızı ve verilerinizi kaybedebilirsiniz.",
-                "confirm_security_phrase": "Güvenlik İfadenizi Onaylayın",
-                "description": "Şifrelenmiş mesajlarınıza ve verilerinize erişiminizi kaybetmemek için şifreleme anahtarlarınızı sunucunuzda yedekleyin.",
-                "download_or_copy": "%(downloadButton)s ya da %(copyButton)s",
-                "enter_phrase_description": "Verilerinizi korumak için kullanıldığından yalnızca sizin bildiğiniz bir Güvenlik İfadesi girin. Güvende olmak için hesap şifrenizi tekrar kullanmamalısınız.",
-                "enter_phrase_title": "Bir Güvenlik İfadesi Girin",
-                "enter_phrase_to_confirm": "Onaylamak için Güvenlik İfadenizi ikinci kez girin.",
-                "generate_security_key_description": "Şifre yöneticisi veya kasa gibi güvenli bir yerde saklamanız için bir Güvenlik Anahtarı oluşturacağız.",
-                "generate_security_key_title": "Güvenlik Anahtarı Oluştur",
-                "pass_phrase_match_failed": "Eşleşmiyor.",
-                "pass_phrase_match_success": "Eşleşti!",
-                "phrase_strong_enough": "Harika! Bu Güvenlik İfadesi yeterince güçlü görünüyor.",
-                "secret_storage_query_failure": "Gizli depolama durumu sorgulanamıyor",
-                "security_key_safety_reminder": "Şifrelenmiş verilerinizi korumak için kullanıldığı için Güvenlik Anahtarınızı bir şifre yöneticisi veya kasa gibi güvenli bir yerde saklayın.",
-                "set_phrase_again": "Tekrar ayarlamak için geri dönün.",
-                "settings_reminder": "Ayrıca Ayarlar'da Güvenli Yedekleme'yi ayarlayabilir ve anahtarlarınızı yönetebilirsiniz.",
-                "title_confirm_phrase": "Güvenlik İfadesini Onayla",
-                "title_save_key": "Güvenlik Anahtarını Kaydet",
-                "title_set_phrase": "Güvenlik İfadesi Ayarla",
-                "unable_to_setup": "Gizli depolama ayarlanamıyor",
-                "use_different_passphrase": "Farklı bir şifre kullan?",
-                "use_phrase_only_you_know": "Yalnızca sizin bildiğiniz gizli bir ifade kullanın ve isteğe bağlı olarak yedekleme için kullanmak üzere bir Güvenlik Anahtarı kaydedin."
-            }
-        },
         "key_export_import": {
             "confirm_passphrase": "Şifreyi onayla",
             "enter_passphrase": "Parolayı girin",

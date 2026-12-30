@@ -1,0 +1,72 @@
+/*
+Copyright 2026 Element Creations Ltd.
+
+SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
+Please see LICENSE files in the repository root for full details.
+*/
+
+.mx_WidgetMediaPermissionsSettings {
+    .mx_WidgetMediaPermissionsSettings_entry {
+        display: flex;
+        flex-direction: column;
+        gap: var(--cpd-space-4x);
+    }
+
+    .mx_WidgetMediaPermissionsSettings_header {
+        display: flex;
+        align-items: center;
+        gap: var(--cpd-space-3x);
+        width: 100%;
+        font: var(--cpd-font-body-md-medium);
+        color: var(--cpd-color-text-primary);
+    }
+
+    .mx_WidgetMediaPermissionsSettings_name {
+        flex: 1;
+        min-width: 0;
+        text-align: start;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .mx_WidgetMediaPermissionsSettings_chevron {
+        flex-shrink: 0;
+        width: 24px;
+        height: 24px;
+        color: var(--cpd-color-icon-secondary);
+    }
+
+    .mx_WidgetMediaPermissionsSettings_permissions {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--cpd-space-4x);
+    }
+
+    .mx_WidgetMediaPermissionsSettings_permission {
+        display: flex;
+        align-items: center;
+        gap: var(--cpd-space-3x);
+        width: 100%;
+
+        > svg {
+            flex-shrink: 0;
+            width: 24px;
+            height: 24px;
+            color: var(--cpd-color-icon-secondary);
+        }
+
+        label {
+            flex: 1;
+            font: var(--cpd-font-body-md-regular);
+            color: var(--cpd-color-text-primary);
+        }
+
+        .mx_Field {
+            flex-shrink: 0;
+            width: 160px;
+            margin: 0;
+        }
+    }
+}

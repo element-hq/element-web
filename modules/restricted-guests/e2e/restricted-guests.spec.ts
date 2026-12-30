@@ -269,16 +269,16 @@ for (const auth of ["mas", "legacy"] as const) {
 
                 if (guestsEnabled) {
                     // The screenshots between the two auth type tests for guests should be identical.
-                    test(
-                        "should show the default room preview bar for logged in users",
-                        { tag: ["@screenshot"] },
-                        async ({ page, user, testRoomId }) => {
-                            // Go to a room we are not a member of
-                            await page.goto(`/#/room/${testRoomId}`);
-                            const button = page.getByRole("button", { name: "Join the discussion" });
-                            await expect(button).toBeVisible();
-                        },
-                    );
+                    test("should show the default room preview bar for logged in users", async ({
+                        page,
+                        user,
+                        testRoomId,
+                    }) => {
+                        // Go to a room we are not a member of
+                        await page.goto(`/#/room/${testRoomId}`);
+                        const button = page.getByRole("button", { name: "Join the discussion" });
+                        await expect(button).toBeVisible();
+                    });
 
                     test(
                         "should show the module's room preview bar for guests",

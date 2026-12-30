@@ -868,12 +868,6 @@
             "heading": "Um dos seguintes elementos pode estar comprometido:",
             "title": "As tuas mensagens não são seguras"
         },
-        "new_recovery_method_detected": {
-            "description_1": "Foi detectada uma nova frase de segurança e uma nova chave para as mensagens seguras.",
-            "description_2": "Esta sessão está a encriptar o histórico utilizando o novo método de recuperação.",
-            "title": "Novo método de recuperação",
-            "warning": "Se não tiveres definido o novo método de recuperação, um atacante pode estar a tentar aceder à tua conta. Altera a palavra-passe da tua conta e define imediatamente um novo método de recuperação nas Definições."
-        },
         "pinned_identity_changed": "A identidade de %(displayName)s (<b>%(userId)s</b> ) foi alterada. <a> Saber mais</a>",
         "pinned_identity_changed_no_displayname": "A identidade de <b>%(userId)s</b> foi alterada. <a>Saber mais</a>",
         "recovery_method_removed": {
@@ -883,7 +877,6 @@
             "warning": "Se não tiveres removido o método de recuperação, um atacante pode estar a tentar aceder à tua conta. Altera a palavra-passe da tua conta e define imediatamente um novo método de recuperação nas Definições."
         },
         "set_up_recovery": "Configurar a recuperação",
-        "set_up_toast_title": "Configura uma cópia de segurança segura",
         "unable_to_setup_keys_error": "Não é possível configurar as chaves",
         "verification": {
             "accepting": "Aceitando...",
@@ -2374,34 +2367,6 @@
         "inline_url_previews_default": "Ativar pré-visualizações de URL embutidas por predefinição",
         "insert_trailing_colon_mentions": "Insere dois pontos após as menções do utilizador no início de uma mensagem",
         "jump_to_bottom_on_send": "Salta para o fundo da linha de tempo quando enviar uma mensagem",
-        "key_backup": {
-            "setup_secure_backup": {
-                "backup_setup_success_description": "As tuas chaves estão agora a ser copiadas a partir deste dispositivo.",
-                "backup_setup_success_title": "Backup seguro bem-sucedido",
-                "cancel_warning": "Se cancelares agora, podes perder mensagens e dados encriptados se perderes o acesso aos teus logins.",
-                "confirm_security_phrase": "Confirma a tua frase de segurança",
-                "description": "Protege-te contra a perda de acesso a mensagens e dados encriptados fazendo uma cópia de segurança das chaves de encriptação no teu servidor.",
-                "download_or_copy": "%(downloadButton)s ou %(copyButton)s",
-                "enter_phrase_description": "Introduz uma frase de segurança que só tu conheças, pois é utilizada para proteger os teus dados. Para estares seguro, não deves reutilizar a palavra-passe da tua conta.",
-                "enter_phrase_title": "Introduzir uma frase de segurança",
-                "enter_phrase_to_confirm": "Introduz a tua frase de segurança uma segunda vez para a confirmar.",
-                "generate_security_key_description": "Iremos gerar uma chave de recuperação para guardares num local seguro, como um gestor de palavras-passe ou um cofre.",
-                "generate_security_key_title": "Gerar uma chave de recuperação",
-                "pass_phrase_match_failed": "Isso não combina.",
-                "pass_phrase_match_success": "Isso combina!",
-                "phrase_strong_enough": "Ótimo! Esta frase de segurança parece suficientemente forte.",
-                "secret_storage_query_failure": "Não é possível consultar o estado do armazenamento secreto",
-                "security_key_safety_reminder": "Guarda a tua chave de recuperação num local seguro, como um gestor de palavras-passe ou um cofre, uma vez que é utilizada para proteger os teus dados encriptados.",
-                "set_phrase_again": "Volta atrás para o definir novamente.",
-                "settings_reminder": "Também podes configurar a Cópia de segurança segura e gerir as tuas chaves nas Definições.",
-                "title_confirm_phrase": "Confirma a frase de segurança",
-                "title_save_key": "Guarda a tua chave de recuperação",
-                "title_set_phrase": "Define uma frase de segurança",
-                "unable_to_setup": "Não é possível configurar o armazenamento secreto",
-                "use_different_passphrase": "Utiliza uma frase-chave diferente?",
-                "use_phrase_only_you_know": "Utiliza uma frase secreta que só tu sabes e, opcionalmente, guarda uma chave de recuperação para utilizar como cópia de segurança."
-            }
-        },
         "key_export_import": {
             "confirm_passphrase": "Confirmar frase-passe",
             "enter_passphrase": "Introduza a frase-passe",

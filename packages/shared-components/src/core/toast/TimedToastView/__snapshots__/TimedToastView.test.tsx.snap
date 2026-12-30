@@ -1,0 +1,15 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`TimedToastView > renders the default state 1`] = `
+<div>
+  <div
+    class="_toast-container_6tpy4_8"
+  >
+    <div
+      class="_typography_6v6n8_153 _font-body-sm-medium_6v6n8_41 _content_6tpy4_73"
+    >
+      Maximum messages selected
+    </div>
+  </div>
+</div>
+`;

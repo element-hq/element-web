@@ -815,19 +815,12 @@
             "heading": "Et af følgende kan være kompromitteret:",
             "title": "Dine beskeder er ikke sikre"
         },
-        "new_recovery_method_detected": {
-            "description_1": "En ny sikkerhedsfrase og -nøgle til sikre beskeder er blevet fundet.",
-            "description_2": "Denne session krypterer historikken ved hjælp af den nye gendannelsesmetode.",
-            "title": "Ny gendannelsesmetode",
-            "warning": "Hvis du ikke har angivet en ny gendannelsesmetode, kan det være en hacker forsøger at få adgang til din konto. Skift adgangskoden og angiv straks en ny gendannelsesmetode under Indstillinger."
-        },
         "recovery_method_removed": {
             "description_1": "Denne session har registreret, at din sikkerhedssætning og nøgle til sikre beskeder er blevet fjernet.",
             "description_2": "Hvis du gjorde dette ved et uheld, kan du opsætte sikre beskeder i denne session, hvilket vil kryptere sessionens beskedhistorik med en ny gendannelsesmetode.",
             "title": "Gendannelsesmetode fjernet",
             "warning": "Hvis du ikke har fjernet gendannelsesmetoden, kan det være en hacker forsøger at få adgang til din konto. Skift din kontos adgangskode og indstil straks en ny gendannelsesmetode under Indstillinger."
         },
-        "set_up_toast_title": "Opsæt sikkerhedskopiering",
         "unable_to_setup_keys_error": "Nøgler kunne ikke konfigureres",
         "verification": {
             "accepting": "Accepterer…",
@@ -2166,34 +2159,6 @@
         "inline_url_previews_default": "Aktivér forhåndsvisninger",
         "insert_trailing_colon_mentions": "Indsæt et afsluttende kolon efter brugeromtaler i starten af en meddelelse",
         "jump_to_bottom_on_send": "Gå til bunden af tidslinjen, når du sender en besked",
-        "key_backup": {
-            "setup_secure_backup": {
-                "backup_setup_success_description": "Dine krypteringsnøgler på denne enhed bliver nu sikkerhedskopieret.",
-                "backup_setup_success_title": "Sikker backup gennemført",
-                "cancel_warning": "Hvis du annullerer nu, kan du miste krypterede beskeder og data, hvis du mister adgangen til dine logins.",
-                "confirm_security_phrase": "Bekræft din sikkerhedsfrase",
-                "description": "Beskyt dig mod at miste adgangen til krypterede meddelelser og data ved at sikkerhedskopiere krypteringsnøgler på din server.",
-                "download_or_copy": "%(downloadButton)s eller %(copyButton)s",
-                "enter_phrase_description": "Indtast en sikkerhedsfrase, som kun du kender, da den bruges til at beskytte dine data. For at være sikker bør du ikke genbruge adgangskoden til din konto.",
-                "enter_phrase_title": "Indtast en sikkerhedsfrase",
-                "enter_phrase_to_confirm": "Indtast din sikkerhedsfrase een gang til for at bekræfte den.",
-                "generate_security_key_description": "Vi genererer en gendannelsesnøgle, som du kan gemme et sikkert sted, f.eks. i en password manager eller et pengeskab.",
-                "generate_security_key_title": "Generer en gendannelsesnøgle",
-                "pass_phrase_match_failed": "Det stemmer ikke overens.",
-                "pass_phrase_match_success": "Det matcher!",
-                "phrase_strong_enough": "Fantastisk! Denne sikkerhedsfrase ser stærk nok ud.",
-                "secret_storage_query_failure": "Kan ikke forespørge om status for hemmelig lagring",
-                "security_key_safety_reminder": "Opbevar din gendannelsesnøgle et sikkert sted, f.eks. i en password manager eller et pengeskab, da den bruges til at beskytte dine krypterede data.",
-                "set_phrase_again": "Gå tilbage for at indtaste det igen.",
-                "settings_reminder": "Du kan også konfigurere sikker backup og administrere dine nøgler under Indstillinger.",
-                "title_confirm_phrase": "Bekræft sikkerhedsfrase",
-                "title_save_key": "Gem din gendannelsesnøgle",
-                "title_set_phrase": "Angiv en sikkerhedsfrase",
-                "unable_to_setup": "Kunne ikke oprette hemmelig lagring",
-                "use_different_passphrase": "Brug en anden adgangskode?",
-                "use_phrase_only_you_know": "Brug en hemmelig sætning, som kun du kender, og gem eventuelt en gendannelsesnøgle til brug som backup."
-            }
-        },
         "key_export_import": {
             "confirm_passphrase": "Bekræft adgangskode",
             "enter_passphrase": "Indtast kodeord",

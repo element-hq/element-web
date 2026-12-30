@@ -31,6 +31,8 @@ import type { RoomPermalinkCreator } from "../../utils/permalinks/Permalinks";
 import type EditorStateTransfer from "../../utils/EditorStateTransfer";
 import { DateSeparatorWrapper } from "./DateSeparatorWrapper";
 import type { IReadReceiptPosition } from "../views/rooms/ReadReceiptMarker";
+import NewRoomIntro from "../views/rooms/NewRoomIntro";
+import HistoryTile from "../views/rooms/HistoryTile";
 
 /**
  * Lets a parent component drive the timeline imperatively. The method names match
@@ -131,6 +133,12 @@ function renderTimelineItem(item: TimelineItem, ctx: RenderItemContext): ReactNo
                     <InlineSpinner size={32} aria-label={_t("common|loading")} role="progressbar" />
                 </div>
             );
+        // The same components the old timeline draws at the start of the room.
+        case "room-intro":
+            // A div, because the timeline already puts each row in its own list item.
+            return <NewRoomIntro key={item.key} as="div" />;
+        case "history-unavailable":
+            return <HistoryTile key={item.key} />;
         // Nothing produces gap rows yet. The old timeline draws nothing for a break in
         // history either, so until there is a design for one, neither do we.
         case "gap":

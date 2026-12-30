@@ -130,24 +130,27 @@ test.describe("Account user settings tab", () => {
         await expect(page.getByRole("tooltip")).toHaveText("Account");
     });
 
-    test("should support adding and removing a profile picture", async ({ uut, page, browserName }) => {
-        // Firefox and WebKit block service workers (see playwright.config.ts), so the avatar thumbnail is
-        // requested without the access token, which the test homeserver rejects with a 404.
-        test.skip(browserName !== "chromium", "needs the service worker to load authenticated media");
+    test.describe("with the service worker", () => {
+        // The avatar is authenticated media, which needs the service worker. WebKit runs without one unless a
+        // test asks for it (see playwright.config.ts), and the rest of this file mocks requests, which WebKit
+        // cannot do while a service worker is in control.
+        test.use({ serviceWorkers: "allow" });
 
-        const profileSettings = uut.locator(".mx_UserProfileSettings");
-        // Upload a picture
-        await profileSettings.getByAltText("Upload").setInputFiles(getSampleFilePath("riot.png"));
+        test("should support adding and removing a profile picture", async ({ uut, page }) => {
+            const profileSettings = uut.locator(".mx_UserProfileSettings");
+            // Upload a picture
+            await profileSettings.getByAltText("Upload").setInputFiles(getSampleFilePath("riot.png"));
 
-        // Image should be visible
-        await expect(profileSettings.locator(".mx_AvatarSetting_avatar img")).toBeVisible();
+            // Image should be visible
+            await expect(profileSettings.locator(".mx_AvatarSetting_avatar img")).toBeVisible();
 
-        // Open the menu & click remove
-        await profileSettings.getByRole("button", { name: "Profile Picture" }).click();
-        await page.getByRole("menuitem", { name: "Remove" }).click();
+            // Open the menu & click remove
+            await profileSettings.getByRole("button", { name: "Profile Picture" }).click();
+            await page.getByRole("menuitem", { name: "Remove" }).click();
 
-        // Assert that the image disappeared
-        await expect(profileSettings.locator(".mx_AvatarSetting_avatar img")).not.toBeVisible();
+            // Assert that the image disappeared
+            await expect(profileSettings.locator(".mx_AvatarSetting_avatar img")).not.toBeVisible();
+        });
     });
 
     test("should set a country calling code based on default_country_code", async ({ uut }) => {

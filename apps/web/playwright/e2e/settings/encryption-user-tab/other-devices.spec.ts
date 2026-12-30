@@ -16,6 +16,10 @@ import { createRoom, sendMessageInCurrentRoom, verifyApp } from "../../crypto/ut
 import { type CredentialsOptionalAccessToken } from "../../../pages/bot";
 
 test.describe("Other people's devices section in Encryption tab", () => {
+    // Each extra app instance shows a "Failed to load service worker" toast where service workers are blocked,
+    // on top of the toast these tests wait for. WebKit runs without one unless a test asks for it (see
+    // playwright.config.ts).
+    test.use({ serviceWorkers: "allow" });
     test.use({
         displayName: "alice",
     });

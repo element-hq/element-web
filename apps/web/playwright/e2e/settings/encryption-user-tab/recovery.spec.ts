@@ -26,7 +26,7 @@ test.describe("Recovery section in Encryption tab", () => {
 
     test(
         "should change the recovery key",
-        { tag: ["@screenshot", "@no-webkit"] },
+        { tag: "@screenshot" },
         async ({ page, app, homeserver, credentials, util, context }) => {
             await verifySession(app, recoveryKey.encodedPrivateKey!);
             const dialog = await util.openEncryptionTab();
@@ -55,7 +55,7 @@ test.describe("Recovery section in Encryption tab", () => {
         },
     );
 
-    test("should set up the recovery key", { tag: ["@screenshot", "@no-webkit"] }, async ({ page, app, util }) => {
+    test("should set up the recovery key", { tag: "@screenshot" }, async ({ page, app, util }) => {
         await verifySession(app, recoveryKey.encodedPrivateKey!);
         await util.removeSecretStorageDefaultKeyId();
 

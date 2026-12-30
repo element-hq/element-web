@@ -11,7 +11,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { blobIsAnimated, blobIsHiDpiPng, mayBeAnimated } from "./Image";
+import { blobIsAnimated, blobIsHiDpiPng, getIsAnimated, mayBeAnimated } from "./Image";
 import { concatBytes, dataView } from "./media/bytes";
 import { PNG_SIGNATURE } from "./media/png";
 
@@ -134,5 +134,20 @@ describe("Image", () => {
         it("returns false for a blob which is not a PNG", async () => {
             expect(await blobIsHiDpiPng(new Blob(["not a png"], { type: "image/png" }))).toBe(false);
         });
+    });
+});
+
+describe("getIsAnimated", () => {
+    it.each([
+        ["nothing is set", {}, undefined],
+        ["only the stable field is set", { is_animated: true }, true],
+        ["only the unstable field is set", { "org.matrix.msc4230.is_animated": true }, true],
+        ["both are set", { "is_animated": false, "org.matrix.msc4230.is_animated": true }, false],
+    ])("reads the flag when %s", (_, info, expected) => {
+        expect(getIsAnimated(info)).toBe(expected);
+    });
+
+    it("returns undefined when there is no info", () => {
+        expect(getIsAnimated(undefined)).toBeUndefined();
     });
 });

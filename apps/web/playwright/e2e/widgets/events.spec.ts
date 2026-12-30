@@ -10,6 +10,7 @@ Please see LICENSE files in the repository root for full details.
 
 import { test } from "../../element-web-test";
 import { waitForRoom } from "../utils";
+import { allowWidgetToLoad } from "./utils";
 
 const DEMO_WIDGET_ID = "demo-widget-id";
 const DEMO_WIDGET_NAME = "Demo Widget";
@@ -111,6 +112,7 @@ test.describe("Widget Events", () => {
 
         // open the room
         await app.viewRoomByName(ROOM_NAME);
+        await allowWidgetToLoad(page);
 
         // approve capabilities
         await page.locator(".mx_WidgetCapabilitiesPromptDialog").getByRole("button", { name: "Approve" }).click();

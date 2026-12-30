@@ -112,6 +112,9 @@
             "title": "Seda seadet ei saa kasutada"
         }
     },
+    "integration_manager": {
+        "invite_and_share_history": "Saada kutse ja jaga ajalugu"
+    },
     "keyboard": {
         "shift": "Shift"
     },

@@ -37,23 +37,29 @@ test.describe("Soft logout with SSO user", () => {
         },
     });
 
-    test("shows the soft-logout page when a request fails, and allows a re-login", async ({ page, user }) => {
-        await expect(page.getByRole("heading", { name: "Welcome Alice", exact: true })).toBeVisible();
+    // Synapse sets its OIDC session cookie as Secure, and WebKit on Linux drops Secure cookies set over plain http,
+    // even for localhost, so the callback fails with "No session cookie found". macOS WebKit keeps them.
+    test(
+        "shows the soft-logout page when a request fails, and allows a re-login",
+        { tag: "@no-webkit" },
+        async ({ page, user }) => {
+            await expect(page.getByRole("heading", { name: "Welcome Alice", exact: true })).toBeVisible();
 
-        await interceptRequestsWithSoftLogout(page, user);
+            await interceptRequestsWithSoftLogout(page, user);
 
-        await expect(page.getByText("You're signed out")).toBeVisible();
-        await page.getByRole("button", { name: "Continue with OAuth test" }).click();
+            await expect(page.getByText("You're signed out")).toBeVisible();
+            await page.getByRole("button", { name: "Continue with OAuth test" }).click();
 
-        // click the submit button
-        await page.getByRole("button", { name: "Submit" }).click();
+            // click the submit button
+            await page.getByRole("button", { name: "Submit" }).click();
 
-        // Synapse prompts us to grant permission to Element
-        await expect(page.getByRole("heading", { name: "Continue to your account" })).toBeVisible();
-        await page.getByRole("link", { name: "Continue" }).click();
+            // Synapse prompts us to grant permission to Element
+            await expect(page.getByRole("heading", { name: "Continue to your account" })).toBeVisible();
+            await page.getByRole("link", { name: "Continue" }).click();
 
-        // back to the welcome page
-        await expect(page).toHaveURL(/\/#\/home$/);
-        await expect(page.getByRole("heading", { name: "Welcome Alice", exact: true })).toBeVisible();
-    });
+            // back to the welcome page
+            await expect(page).toHaveURL(/\/#\/home$/);
+            await expect(page.getByRole("heading", { name: "Welcome Alice", exact: true })).toBeVisible();
+        },
+    );
 });

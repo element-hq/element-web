@@ -76,8 +76,8 @@ test.describe("Dehydration", () => {
         // ... and dehydration
         await botClient.evaluate(async (client) => await client.getCrypto()!.startDehydration());
 
-        const initialDehydratedDeviceIds = await getDehydratedDeviceIds(botClient);
-        expect(initialDehydratedDeviceIds.length).toBe(1);
+        // poll, because the it will take a sync request to come back before we see the result
+        await expect.poll(async () => (await getDehydratedDeviceIds(botClient)).length).toEqual(1);
 
         await botClient.evaluate(async (client) => client.stopClient());
 

@@ -777,19 +777,12 @@
             "heading": "Uno dei seguenti potrebbe essere compromesso:",
             "title": "I tuoi messaggi non sono sicuri"
         },
-        "new_recovery_method_detected": {
-            "description_1": "Sono state rilevate una nuova password di sicurezza e una chiave per i messaggi sicuri.",
-            "description_2": "Questa sessione sta cifrando la cronologia usando il nuovo metodo di recupero.",
-            "title": "Nuovo metodo di recupero",
-            "warning": "Se non hai impostato il nuovo metodo di recupero, un aggressore potrebbe tentare di accedere al tuo account. Cambia la password del tuo account e imposta immediatamente un nuovo metodo di recupero nelle impostazioni."
-        },
         "recovery_method_removed": {
             "description_1": "Questa sessione ha rilevato che la tua password di sicurezza e la chiave per i messaggi sicuri sono state rimosse.",
             "description_2": "Se l'hai fatto accidentalmente, puoi configurare Messaggi Sicuri su questa sessione che cripterà nuovamente la cronologia dei messaggi con un nuovo metodo di recupero.",
             "title": "Metodo di ripristino rimosso",
             "warning": "Se non hai rimosso il metodo di ripristino, è possibile che un aggressore stia cercando di accedere al tuo account. Cambia la password del tuo account e imposta immediatamente un nuovo metodo di recupero nelle impostazioni."
         },
-        "set_up_toast_title": "Imposta il Backup Sicuro",
         "unable_to_setup_keys_error": "Impossibile impostare le chiavi",
         "verification": {
             "accepting": "Accettazione…",
@@ -2118,34 +2111,6 @@
         "inline_url_previews_default": "Attiva le anteprime URL in modo predefinito",
         "insert_trailing_colon_mentions": "Inserisci dei due punti dopo le citazioni degli utenti all'inizio di un messaggio",
         "jump_to_bottom_on_send": "Salta in fondo alla linea temporale quando invii un messaggio",
-        "key_backup": {
-            "setup_secure_backup": {
-                "backup_setup_success_description": "Viene ora fatto il backup delle tue chiavi da questo dispositivo.",
-                "backup_setup_success_title": "Backup Sicuro completato",
-                "cancel_warning": "Se annulli ora, potresti perdere i messaggi e dati cifrati in caso tu perda l'accesso ai tuoi login.",
-                "confirm_security_phrase": "Conferma password di sicurezza",
-                "description": "Proteggiti contro la perdita dell'accesso ai messaggi e dati cifrati facendo un backup delle chiavi crittografiche sul tuo server.",
-                "download_or_copy": "%(downloadButton)s o %(copyButton)s",
-                "enter_phrase_description": "Inserisci una frase di sicurezza che conosci solo tu, dato che è usata per proteggere i tuoi dati. Per sicurezza, non dovresti riutilizzare la password dell'account.",
-                "enter_phrase_title": "Inserisci una frase di sicurezza",
-                "enter_phrase_to_confirm": "Inserisci di nuovo la password di sicurezza per confermarla.",
-                "generate_security_key_description": "Genereremo per te una Chiave di Recupero da conservare in un posto sicuro, come un gestore di password o una cassaforte.",
-                "generate_security_key_title": "Genera una Chiave di Recupero",
-                "pass_phrase_match_failed": "Non corrisponde.",
-                "pass_phrase_match_success": "Corrisponde!",
-                "phrase_strong_enough": "Ottimo! Questa password di sicurezza sembra abbastanza robusta.",
-                "secret_storage_query_failure": "Impossibile rilevare lo stato dell'archivio segreto",
-                "security_key_safety_reminder": "Conserva la chiave di sicurezza in un posto sicuro, come in un gestore di password o in una cassaforte, dato che è usata per proteggere i tuoi dati cifrati.",
-                "set_phrase_again": "Torna per reimpostare.",
-                "settings_reminder": "Puoi anche impostare il Backup Sicuro e gestire le tue chiavi nelle impostazioni.",
-                "title_confirm_phrase": "Conferma frase di sicurezza",
-                "title_save_key": "Salva la tua chiave di sicurezza",
-                "title_set_phrase": "Imposta una frase di sicurezza",
-                "unable_to_setup": "Impossibile impostare un archivio segreto",
-                "use_different_passphrase": "Usare una password diversa?",
-                "use_phrase_only_you_know": "Usa una frase segreta che conosci solo tu e salva facoltativamente una chiave di sicurezza da usare come backup."
-            }
-        },
         "key_export_import": {
             "confirm_passphrase": "Conferma password",
             "enter_passphrase": "Inserisci password",
