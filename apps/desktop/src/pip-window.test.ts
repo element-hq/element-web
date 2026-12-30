@@ -9,19 +9,52 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { EventEmitter } from "node:events";
 import { type BrowserWindow, type WebContents } from "electron";
 
-import { isPipWindowRequest, PIP_WINDOW_NAME, setupPipWindow } from "./pip-window.js";
+import { createPipWindowName, isOpenedByMainFrame, setupPipWindow, takePipWindowRequest } from "./pip-window.js";
 
-describe("isPipWindowRequest", () => {
-    it("accepts an empty window with the Picture-in-Picture name", () => {
-        expect(isPipWindowRequest({ url: "about:blank", frameName: PIP_WINDOW_NAME })).toBe(true);
+describe("takePipWindowRequest", () => {
+    it("accepts an empty window with the name made for it, once", () => {
+        const frameName = createPipWindowName();
+        expect(takePipWindowRequest({ url: "about:blank", frameName })).toBe(true);
+        expect(takePipWindowRequest({ url: "about:blank", frameName })).toBe(false);
     });
 
-    it.each([
-        { url: "about:blank", frameName: "" },
-        { url: "https://example.org/", frameName: PIP_WINDOW_NAME },
-        { url: "vector://vector/webapp/", frameName: PIP_WINDOW_NAME },
-    ])("rejects $url named '$frameName'", (details) => {
-        expect(isPipWindowRequest(details)).toBe(false);
+    it("makes a new name for every window", () => {
+        expect(createPipWindowName()).not.toBe(createPipWindowName());
+    });
+
+    it("accepts the newest name only", () => {
+        const replaced = createPipWindowName();
+        const frameName = createPipWindowName();
+        expect(takePipWindowRequest({ url: "about:blank", frameName: replaced })).toBe(false);
+        expect(takePipWindowRequest({ url: "about:blank", frameName })).toBe(true);
+    });
+
+    it("rejects a window that loads a URL", () => {
+        const frameName = createPipWindowName();
+        expect(takePipWindowRequest({ url: "https://example.org/", frameName })).toBe(false);
+        expect(takePipWindowRequest({ url: "vector://vector/webapp/", frameName })).toBe(false);
+    });
+
+    it.each(["", "element-call-pip", "element-call-pip-"])(
+        "rejects the name '%s' and keeps the right one usable",
+        (guess) => {
+            const frameName = createPipWindowName();
+            expect(takePipWindowRequest({ url: "about:blank", frameName: guess })).toBe(false);
+            expect(takePipWindowRequest({ url: "about:blank", frameName })).toBe(true);
+        },
+    );
+});
+
+describe("isOpenedByMainFrame", () => {
+    const mainFrame = { name: "main" };
+    const opener = { mainFrame } as unknown as WebContents;
+
+    it("accepts a window opened by the opener's top-level frame", () => {
+        expect(isOpenedByMainFrame({ opener: mainFrame } as unknown as WebContents, opener)).toBe(true);
+    });
+
+    it.each([{ name: "widget" }, null])("rejects a window opened by %o", (frame) => {
+        expect(isOpenedByMainFrame({ opener: frame } as unknown as WebContents, opener)).toBe(false);
     });
 });
 

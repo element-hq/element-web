@@ -93,12 +93,6 @@ function getUpdateCheckStatus(status: boolean | string): UpdateStatus {
     }
 }
 
-/**
- * The name of the Picture-in-Picture window opened for a call. Element Desktop allows a `window.open`
- * with this name only: it must match `PIP_WINDOW_NAME` in the desktop app's `pip-window.ts`.
- */
-const PIP_WINDOW_NAME = "element-call-pip";
-
 export default class ElectronPlatform extends BasePlatform {
     private readonly ipc = new IPCManager("ipcCall", "ipcReply");
     private readonly eventIndexManager: BaseEventIndexManager = new SeshatIndexManager();
@@ -502,7 +496,10 @@ export default class ElectronPlatform extends BasePlatform {
      * so this is an ordinary child window, which Element Desktop allows by its name and sets up.
      */
     public async requestPipWindow(size: { width: number; height: number }): Promise<Window> {
-        const pipWindow = window.open("about:blank", PIP_WINDOW_NAME, `width=${size.width},height=${size.height}`);
+        // Element Desktop makes up the name for each window and allows no other. It tells nobody but us,
+        // so that a widget, which can call `window.open` too, cannot open this window.
+        const name = await this.ipc.call("createPipWindowName");
+        const pipWindow = window.open("about:blank", name, `width=${size.width},height=${size.height}`);
         if (!pipWindow) throw new Error("Element Desktop did not open the Picture-in-Picture window");
         return pipWindow;
     }

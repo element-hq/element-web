@@ -156,19 +156,24 @@ describe("ElectronPlatform", () => {
             vi.mocked(window.open).mockRestore();
         });
 
-        it("opens an empty window with the name Element Desktop allows", async () => {
+        it("opens an empty window with the name Element Desktop made for it", async () => {
             const pipWindow = {} as Window;
             vi.spyOn(window, "open").mockReturnValue(pipWindow);
             const plat = tearDownAfterTest(new ElectronPlatform());
+            // @ts-ignore private
+            const ipcCall = vi.spyOn(plat.ipc, "call").mockResolvedValue("element-call-pip-secret");
 
             expect(plat.supportsPipWindow()).toBe(true);
             await expect(plat.requestPipWindow({ width: 640, height: 360 })).resolves.toBe(pipWindow);
-            expect(window.open).toHaveBeenCalledWith("about:blank", "element-call-pip", "width=640,height=360");
+            expect(ipcCall).toHaveBeenCalledWith("createPipWindowName");
+            expect(window.open).toHaveBeenCalledWith("about:blank", "element-call-pip-secret", "width=640,height=360");
         });
 
         it("fails when Element Desktop does not open the window", async () => {
             vi.spyOn(window, "open").mockReturnValue(null);
             const plat = tearDownAfterTest(new ElectronPlatform());
+            // @ts-ignore private
+            vi.spyOn(plat.ipc, "call").mockResolvedValue("element-call-pip-secret");
 
             await expect(plat.requestPipWindow({ width: 640, height: 360 })).rejects.toThrow();
         });

@@ -5,6 +5,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
 Please see LICENSE in the repository root for full details.
 */
 
+import { randomUUID } from "node:crypto";
 import {
     type BrowserWindow,
     type BrowserWindowConstructorOptions,
@@ -14,18 +15,44 @@ import {
     type WebContentsDidStartNavigationEventParams,
 } from "electron";
 
-/**
- * The name Element Web gives the Picture-in-Picture window it opens for a call with `window.open`.
- * Must match `PIP_WINDOW_NAME` in Element Web's `ElectronPlatform`.
- */
-export const PIP_WINDOW_NAME = "element-call-pip";
+/** What the name of every Picture-in-Picture window starts with. A one-time secret follows it. */
+const PIP_WINDOW_NAME_PREFIX = "element-call-pip-";
+
+/** The name of the one Picture-in-Picture window that may be opened next, if Element Web asked for one. */
+let pipWindowName: string | null = null;
 
 /**
- * Whether a `window.open` call asks for the Picture-in-Picture window: an empty window with our name.
- * Element Web fills it by moving the call's DOM into it, so it never needs to load a URL.
+ * Makes the name under which the next Picture-in-Picture window may be opened with `window.open`.
+ *
+ * A widget in a room can call `window.open` as well, and the request does not show which frame made
+ * it. So the name holds a secret that only Element Web gets, over IPC, which a widget cannot reach.
+ * Asking again replaces the name, and with it a request that was never made.
  */
-export function isPipWindowRequest(details: Pick<HandlerDetails, "url" | "frameName">): boolean {
-    return details.url === "about:blank" && details.frameName === PIP_WINDOW_NAME;
+export function createPipWindowName(): string {
+    pipWindowName = PIP_WINDOW_NAME_PREFIX + randomUUID();
+    return pipWindowName;
+}
+
+/**
+ * Whether a `window.open` call asks for the Picture-in-Picture window that Element Web was given the
+ * name for: an empty window with that name. Element Web fills it by moving the call's DOM into it, so
+ * it never needs to load a URL.
+ *
+ * The name is good for one window, so a matching request uses it up. Other requests leave it alone,
+ * so that a widget cannot take Element Web's window away by asking for windows of its own.
+ */
+export function takePipWindowRequest(details: Pick<HandlerDetails, "url" | "frameName">): boolean {
+    if (pipWindowName === null || details.url !== "about:blank" || details.frameName !== pipWindowName) return false;
+    pipWindowName = null;
+    return true;
+}
+
+/**
+ * Whether a new window was opened by the top-level frame of `opener`, which is Element Web itself,
+ * rather than by a frame inside it such as a widget.
+ */
+export function isOpenedByMainFrame(newContents: Pick<WebContents, "opener">, opener: WebContents): boolean {
+    return newContents.opener !== null && newContents.opener === opener.mainFrame;
 }
 
 /**

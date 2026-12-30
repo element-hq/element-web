@@ -14,6 +14,7 @@ import Store, { clearData } from "./store.js";
 import { getConfig } from "./config.js";
 import { getWidgetMediaPermissions, setWidgetMediaPermission } from "./media-permissions.js";
 import { mainProcessLog } from "./main-process-log.js";
+import { createPipWindowName } from "./pip-window.js";
 
 let focusHandlerAttached = false;
 ipcMain.on("loudNotification", function (): void {
@@ -48,7 +49,7 @@ ipcMain.on("app_onAction", function (_ev: IpcMainEvent, payload) {
     }
 });
 
-ipcMain.on("ipcCall", async function (_ev: IpcMainEvent, payload) {
+ipcMain.on("ipcCall", async function (ev: IpcMainEvent, payload) {
     const store = Store.instance;
     if (!global.mainWindow || !store) return;
 
@@ -65,6 +66,14 @@ ipcMain.on("ipcCall", async function (_ev: IpcMainEvent, payload) {
             break;
         case "getAppVersion":
             ret = app.getVersion();
+            break;
+        case "createPipWindowName":
+            // Only Element Web's own top-level frame may ask, never a widget or another window
+            if (ev.sender === global.mainWindow.webContents && ev.senderFrame?.parent === null) {
+                ret = createPipWindowName();
+            } else {
+                error = "Only the main window may open the Picture-in-Picture window";
+            }
             break;
         case "focusWindow":
             if (global.mainWindow.isMinimized()) {
