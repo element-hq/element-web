@@ -1120,6 +1120,13 @@
             padding: 0;
             background: transparent;
         }
+
+        /* The row's end margin includes the line's here. Take that back out
+           for the receipts, so that they end in the same column as on other
+           rows. Informational rows set their own end margin. */
+        &:not(.stateInfo) > .slotReceipt {
+            margin-inline-end: calc(-1 * var(--event-tile-bubble-line-margin-inline-end));
+        }
     }
 
     /* Informational bubble rows are metadata rows, not message bubbles. */

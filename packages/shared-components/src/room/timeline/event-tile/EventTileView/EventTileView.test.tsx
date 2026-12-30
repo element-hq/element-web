@@ -1049,6 +1049,60 @@ describe("EventTileView bubble layout reactions", () => {
     });
 });
 
+describe("EventTileView bubble layout receipts", () => {
+    // The states the application sets on the tile of a call (m.rtc.notification).
+    const callState = { leftAlignedBubble: true, alignedBetweenBubbles: true };
+
+    const renderReceiptEnds = (
+        shape: EventTileViewProps["root"]["shape"],
+        dir: "ltr" | "rtl",
+        states: Partial<EventTileViewRootState>[],
+    ): number[] => {
+        const { getAllByTestId } = render(
+            <div dir={dir} style={{ width: "600px" }}>
+                {states.map((state, i) => (
+                    <EventTileView
+                        key={i}
+                        root={{ ...renderState, shape, state: { isOwnEvent: false, hasReply: false, ...state } }}
+                        slots={{
+                            body: <span>Body</span>,
+                            receipt: <span style={{ display: "block", width: "24px", height: "24px" }} />,
+                        }}
+                    />
+                ))}
+            </div>,
+            { presentation: { layout: "bubble" } },
+        );
+
+        return getAllByTestId("event-tile-slot-receipt").map((receipt) => {
+            const { left, right } = receipt.getBoundingClientRect();
+            return dir === "rtl" ? left : right;
+        });
+    };
+
+    it.each([
+        ["Room", "ltr"],
+        ["Room", "rtl"],
+        ["Card", "ltr"],
+        ["Card", "rtl"],
+    ] as const)("ends the receipt on a call tile in the same column as on a message (%s, %s)", (shape, dir) => {
+        const [message, call, ownCall] = renderReceiptEnds(shape, dir, [
+            {},
+            callState,
+            { ...callState, isOwnEvent: true },
+        ]);
+
+        expect(call).toBe(message);
+        expect(ownCall).toBe(message);
+    });
+
+    it("keeps the receipt on a hidden call event in the same column as on a message", () => {
+        const [message, hiddenCall] = renderReceiptEnds("Room", "ltr", [{}, { ...callState, info: true }]);
+
+        expect(hiddenCall).toBe(message);
+    });
+});
+
 describe("EventTileView bubble layout in a thread", () => {
     const threadTile = (id: string, isOwnEvent: boolean, body: string): React.JSX.Element => (
         <EventTileView
