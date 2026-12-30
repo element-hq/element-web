@@ -8,6 +8,7 @@
 // @vitest-environment happy-dom
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import fetchMock from "@fetch-mock/vitest";
 import { TypedEventEmitter } from "matrix-js-sdk/src/matrix";
 
 import { DocumentPipStore, DocumentPipStoreEvent } from "./DocumentPipStore";
@@ -101,6 +102,71 @@ describe("DocumentPipStore", () => {
 
         style.remove();
         document.body.className = "";
+    });
+
+    describe("stylesheets", () => {
+        const href = "https://example.org/bundles/abc/bundle.css";
+        let links: HTMLLinkElement[];
+
+        const addLink = (url: string, disabled = false): void => {
+            const link = document.createElement("link");
+            // happy-dom has no `disabled` on links
+            Object.defineProperty(link, "disabled", { value: disabled });
+            link.rel = "stylesheet";
+            link.href = url;
+            document.head.append(link);
+            links.push(link);
+        };
+        const inWindow = (selector: string): Element[] =>
+            Array.from(pipWindow.document.head.querySelectorAll(selector));
+
+        beforeEach(() => {
+            links = [];
+            fetchMock.mockReset();
+            fetchMock.mockGlobal();
+        });
+
+        afterEach(() => {
+            links.forEach((link) => link.remove());
+            fetchMock.unmockGlobal();
+        });
+
+        it("writes the loaded text into the window, with its URLs resolved", async () => {
+            const dataUrl = `url("data:image/svg+xml,<svg mask='url(%23a)'/>")`;
+            fetchMock.get(
+                href,
+                `.a { background: url(../../img/a.png) } .b { mask: ${dataUrl}; filter: url("#blur") }`,
+            );
+            addLink(href);
+            await store.loadStylesheets();
+            await store.open(call);
+
+            expect(inWindow("link")).toEqual([]);
+            expect(inWindow("style").map((s) => s.textContent)).toContain(
+                `.a { background: url("https://example.org/img/a.png") } .b { mask: ${dataUrl}; filter: url("#blur") }`,
+            );
+        });
+
+        it("loads each stylesheet once, and only those in use", async () => {
+            fetchMock.get(href, ".a {}");
+            addLink(href);
+            addLink("https://example.org/bundles/abc/theme-dark.css", true);
+            await store.loadStylesheets();
+            await store.loadStylesheets();
+            await store.open(call);
+
+            expect(fetchMock.callHistory.calls()).toHaveLength(1);
+            expect(inWindow("link")).toEqual([]);
+        });
+
+        it("has the window load a stylesheet whose text could not be loaded", async () => {
+            fetchMock.get(href, 404);
+            addLink(href);
+            await store.loadStylesheets();
+            await store.open(call);
+
+            expect(inWindow("link").map((link) => (link as HTMLLinkElement).href)).toEqual([href]);
+        });
     });
 
     it("does nothing when the call has nothing rendered", async () => {

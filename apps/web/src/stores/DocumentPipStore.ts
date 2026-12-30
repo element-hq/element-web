@@ -74,6 +74,8 @@ export class DocumentPipStore extends TypedEventEmitter<DocumentPipStoreEvent, E
      * meantime by another `open` or by `close` must not install itself once its window arrives.
      */
     private openCloseRequestIndex = 0;
+    /** The text of this document's stylesheets by URL, see `loadStylesheets`. */
+    private readonly stylesheets = new Map<string, string>();
 
     /** The call currently shown in a Picture-in-Picture window, if any. */
     public get call(): ElementCall | null {
@@ -95,6 +97,31 @@ export class DocumentPipStore extends TypedEventEmitter<DocumentPipStoreEvent, E
             this.documentPipState !== null &&
             this.documentPipState.call.widget.id === widgetId &&
             this.documentPipState.call.roomId === roomId
+        );
+    }
+
+    /**
+     * Gets the text of the stylesheets this document uses, for `open` to write into the window. Loading them
+     * again from there would show the call unstyled at first, and for good if a newer version of Element Web
+     * has been deployed in the meantime without this version's bundles.
+     *
+     * To be called once a call has rendered, as its stylesheet comes with it, and again when the theme changes.
+     */
+    public async loadStylesheets(): Promise<void> {
+        if (!DocumentPipStore.isSupported) return;
+        const links = document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]');
+        const missing = Array.from(links).filter((link) => !link.disabled && !this.stylesheets.has(link.href));
+        await Promise.all(
+            missing.map(async ({ href }) => {
+                try {
+                    // The document has just loaded it, so the cached copy is the right one however old it is
+                    const response = await fetch(href, { cache: "force-cache" });
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    this.stylesheets.set(href, resolveCssUrls(await response.text(), href));
+                } catch (e) {
+                    logger.warn(`Could not load ${href} ahead of opening a Picture-in-Picture window`, e);
+                }
+            }),
         );
     }
 
@@ -132,7 +159,7 @@ export class DocumentPipStore extends TypedEventEmitter<DocumentPipStoreEvent, E
         const roomViewStore = this.sdkContext.roomViewStore;
         const fromPipView = !(roomViewStore.isViewingCall() && roomViewStore.getRoomId() === call.roomId);
 
-        prepareDocument(pipWindow.document);
+        prepareDocument(pipWindow.document, this.stylesheets);
         PersistedElement.detach(persistKey, pipWindow.document.body);
         this.documentPipState = { call, persistKey, pipWindow, fromPipView };
 
@@ -224,12 +251,23 @@ export class DocumentPipStore extends TypedEventEmitter<DocumentPipStoreEvent, E
  * Gives the Picture-in-Picture document what the call's DOM tree expects of its page: Element Web's
  * stylesheets (the component's own is among them once a call has rendered), the theme classes, and a
  * body the tree can fill.
+ *
+ * @param stylesheets - The text of Element Web's stylesheets, by URL.
  */
-function prepareDocument(target: Document): void {
-    // Copies of the elements rather than the parsed sheets: a `<link>` is fetched again by the new
-    // document (from cache), and a `<style>` is cloned with its text.
-    for (const node of document.querySelectorAll('link[rel="stylesheet"], style')) {
-        target.head.appendChild(target.importNode(node, true));
+function prepareDocument(target: Document, stylesheets: ReadonlyMap<string, string>): void {
+    for (const node of document.querySelectorAll<HTMLLinkElement | HTMLStyleElement>('link[rel="stylesheet"], style')) {
+        // The themes not in use
+        if (node.disabled) continue;
+        const css = "href" in node ? stylesheets.get(node.href) : undefined;
+        if (css === undefined) {
+            // A `<style>`, cloned with its text, or a `<link>` whose text is not there (yet), which the
+            // window then loads itself
+            target.head.appendChild(target.importNode(node, true));
+        } else {
+            const style = target.createElement("style");
+            style.textContent = css;
+            target.head.appendChild(style);
+        }
     }
 
     const { documentElement, body } = target;
@@ -246,4 +284,14 @@ function prepareDocument(target: Document): void {
         position: "relative",
     });
     target.title = document.title;
+}
+
+/** Makes the relative `url()`s in some CSS absolute, so that it can move out of the stylesheet at `base`. */
+function resolveCssUrls(css: string, base: string): string {
+    // Matches a quoted URL as a whole, as a `data:` URL can hold a `url()` of its own
+    return css.replace(/url\(\s*("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|[^"')\s]+)\s*\)/g, (match, quoted: string) => {
+        const url = quoted.replace(/^["']|["']$/g, "");
+        if (/^(data:|#)/.test(url) || !URL.canParse(url, base)) return match;
+        return `url("${new URL(url, base).href}")`;
+    });
 }

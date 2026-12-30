@@ -74,6 +74,20 @@ const MarkReadyOnMount = ({ call }: { call: ElementCallModel }): null => {
 };
 
 /**
+ * Has the stylesheets ready for a browser Picture-in-Picture window before one is opened. Rendered beside
+ * the (lazily loaded) Element Call component, whose own stylesheet is in the document once this mounts.
+ */
+const LoadPipStylesheets = ({ theme }: { theme: string }): null => {
+    const { documentPipStore } = useContext(SDKContext);
+    const enabled = useSettingValue("feature_element_call_document_pip");
+    useEffect(() => {
+        if (enabled) void documentPipStore.loadStylesheets();
+        // The theme decides which stylesheets the document uses
+    }, [documentPipStore, enabled, theme]);
+    return null;
+};
+
+/**
  * Wraps the Element Call component and constructs everything ElementCall needs from the call and
  * the client and SDK contexts.
  * Rendered inside the persisted root, where it lives for the whole call regardless of which tile
@@ -131,6 +145,7 @@ export const WrappedElementCallComponent: FC<{
                 portalRoot={portalRoot}
             />
             <MarkReadyOnMount call={call} />
+            <LoadPipStylesheets theme={theme} />
         </Suspense>
     );
 };
