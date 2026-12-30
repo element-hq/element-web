@@ -26,7 +26,8 @@
       // media-src: * for user-specified homeservers, blob: for encrypted media. data: for audio & video messages.
       // child-src: see worker-src / frame-src but for backwards compat
       // worker-src: blob for element call e2e worker
-      // frame-src: for loading widgets which can be from anywhere
+      // frame-src: for loading widgets which can be from anywhere. blob: is for
+        // attachment downloads initiated by the sandboxed usercontent iframe in Firefox
       // form-actions are not used in Element Web so are completely disallowed.
       // base-uri is set to 'none' as we dont use this feature either.
     %>
@@ -40,7 +41,7 @@
         media-src * blob: data:;
         child-src * blob: data:;
         worker-src 'self' blob: <%= csp_extra_source %>;
-        frame-src * data:;
+        frame-src * blob: data:;
         form-action 'none';
         manifest-src 'self' <%= csp_extra_source %>;
         base-uri 'none';
