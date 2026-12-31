@@ -709,7 +709,13 @@ export class ElementCall extends Call {
         client: MatrixClient,
         roomId: string,
         { voiceOnly }: WidgetGenerationParameters,
-    ): { intent?: ElementCallIntent; returnToLobby?: boolean; skipLobby?: boolean } {
+    ): {
+        intent?: ElementCallIntent;
+        returnToLobby?: boolean;
+        skipLobby?: boolean;
+        startAudioMuted?: boolean;
+        startVideoMuted?: boolean;
+    } {
         const room = client.getRoom(roomId);
         if (!room) {
             // If the room isn't known then skip setting an intent.
@@ -722,6 +728,9 @@ export class ElementCall extends Call {
                 returnToLobby: true,
                 // Never skip the lobby, we always want to give the caller a chance to explicitly join.
                 skipLobby: false,
+                // Joining a video room should not turn on the user's microphone or camera by itself.
+                startAudioMuted: true,
+                startVideoMuted: true,
             };
         }
 
@@ -750,7 +759,11 @@ export class ElementCall extends Call {
         roomId: string,
         opts: WidgetGenerationParameters,
     ): { intent?: UserIntent; config: ElementCallConfiguration } {
-        const { intent, returnToLobby, skipLobby } = ElementCall.getRoomIntent(client, roomId, opts);
+        const { intent, returnToLobby, skipLobby, startAudioMuted, startVideoMuted } = ElementCall.getRoomIntent(
+            client,
+            roomId,
+            opts,
+        );
         const config: ElementCallConfiguration = {
             // on EW we do not want the gradient EC background.
             background: BackgroundStyle.Solid,
@@ -759,6 +772,8 @@ export class ElementCall extends Call {
             noiseSuppression: SettingsStore.getValue("webrtc_audio_noiseSuppression"),
         };
         if (returnToLobby !== undefined) config.returnToLobby = returnToLobby;
+        if (startAudioMuted !== undefined) config.startAudioMuted = startAudioMuted;
+        if (startVideoMuted !== undefined) config.startVideoMuted = startVideoMuted;
         // The room's rule (e.g. video rooms never skip the lobby) wins over what the caller asked for.
         const effectiveSkipLobby = skipLobby ?? opts.skipLobby;
         if (typeof effectiveSkipLobby === "boolean") config.skipLobby = effectiveSkipLobby;
@@ -917,6 +932,8 @@ export class ElementCall extends Call {
         if (intent !== undefined) params.append("intent", intent);
         if (config.returnToLobby !== undefined) params.append("returnToLobby", config.returnToLobby.toString());
         if (config.skipLobby !== undefined) params.append("skipLobby", config.skipLobby.toString());
+        if (config.startAudioMuted !== undefined) params.append("startAudioMuted", config.startAudioMuted.toString());
+        if (config.startVideoMuted !== undefined) params.append("startVideoMuted", config.startVideoMuted.toString());
 
         const rageshakeSubmitUrl = SdkConfig.get("bug_report_endpoint_url");
         if (rageshakeSubmitUrl && rageshakeSubmitUrl !== BugReportEndpointURLLocal) {
