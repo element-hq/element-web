@@ -7,20 +7,43 @@ Please see LICENSE files in the repository root for full details.
 */
 
 import React from "react";
+import { createPortal } from "react-dom";
 import classNames from "classnames";
 import { IconButton, Text } from "@vector-im/compound-web";
-import { type EmptyObject } from "matrix-js-sdk/src/matrix";
 import { CloseIcon } from "@vector-im/compound-design-tokens/assets/web/icons";
 
 import ToastStore, { type IToast } from "../../stores/ToastStore";
 import { _t } from "../../languageHandler";
 
+const TOAST_CONTAINER_ID = "mx_Toast_Container";
+
+/**
+ * Toasts are rendered outside of `#matrixchat` so that they can be stacked above persisted elements (e.g. calls).
+ */
+function getOrCreateContainer(): HTMLElement {
+    let container = document.getElementById(TOAST_CONTAINER_ID);
+    if (!container) {
+        container = document.createElement("div");
+        container.id = TOAST_CONTAINER_ID;
+        document.body.appendChild(container);
+    }
+
+    return container;
+}
+
+interface IProps {
+    /**
+     * Whether to hide the toasts from assistive technologies, e.g. while a dialog is open.
+     */
+    hideToSRUsers?: boolean;
+}
+
 interface IState {
     toasts: IToast<any>[];
 }
 
-export default class ToastContainer extends React.Component<EmptyObject, IState> {
-    public constructor(props: EmptyObject) {
+export default class ToastContainer extends React.Component<IProps, IState> {
+    public constructor(props: IProps) {
         super(props);
         this.state = {
             toasts: ToastStore.sharedInstance().getToasts(),
@@ -96,10 +119,13 @@ export default class ToastContainer extends React.Component<EmptyObject, IState>
                 mx_ToastContainer_stacked: isStacked,
             });
         }
-        return toast ? (
-            <div className={containerClasses} role="alert">
-                {toast}
-            </div>
-        ) : null;
+        return toast
+            ? createPortal(
+                  <div className={containerClasses} role="alert" aria-hidden={this.props.hideToSRUsers}>
+                      {toast}
+                  </div>,
+                  getOrCreateContainer(),
+              )
+            : null;
     }
 }
