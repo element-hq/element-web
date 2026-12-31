@@ -53,6 +53,21 @@ describe("BasicMessageComposer", () => {
         expect(screen.getByText(testUrl)).toBeInTheDocument();
     });
 
+    it.each([
+        ["numbered list", "Apple\nBanana", "<ol><li>Apple</li><li>Banana</li></ol>", "1. Apple\n2. Banana"],
+        ["custom start", "Apple\nBanana", '<ol start="3"><li>Apple</li><li>Banana</li></ol>', "3. Apple\n4. Banana"],
+        ["ordinary HTML", "Apple", "<strong>Apple</strong>", "Apple"],
+    ])("should preserve paste behavior for %s", async (_name, plain, html, expected) => {
+        const model = new EditorModel([], pc, renderer);
+        render(<BasicMessageComposer model={model} room={room} />, {
+            wrapper: ({ children }) => (
+                <SDKContext.Provider value={SDKContextClass.instance}>{children}</SDKContext.Provider>
+            ),
+        });
+        await userEvent.paste(generateMockDataTransferForString(plain, html));
+        expect(model.parts.map((part) => part.text).join("")).toBe(expected);
+    });
+
     it("should replaceEmoticons properly", async () => {
         vi.spyOn(SettingsStore, "getValue").mockImplementation((settingName: string) => {
             return settingName === "MessageComposerInput.autoReplaceEmoji";
@@ -263,11 +278,13 @@ describe("BasicMessageComposer", () => {
     });
 });
 
-function generateMockDataTransferForString(string: string): DataTransfer {
+function generateMockDataTransferForString(string: string, html?: string): DataTransfer {
     return {
         getData: (type) => {
             if (type === "text/plain") {
                 return string;
+            } else if (type === "text/html") {
+                return html ?? "";
             }
             return "";
         },
