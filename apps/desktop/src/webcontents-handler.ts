@@ -26,6 +26,7 @@ import path from "node:path";
 import { _t } from "./language-helper.js";
 import { saveImageToFile } from "./save-image.js";
 import { getConfig } from "./config.js";
+import { isOpenedByMainFrame, PIP_WINDOW_OPTIONS, setupPipWindow, takePipWindowRequest } from "./pip-window.js";
 
 const MAILTO_PREFIX = "mailto:";
 
@@ -286,8 +287,31 @@ ipcMain.on("userDownloadAction", async function (ev: IpcMainEvent, { id, open = 
 
 export default (webContents: WebContents): void => {
     webContents.setWindowOpenHandler((details) => {
+        // The one window Element Web may open in the app: the Picture-in-Picture window for a call.
+        // It is known by a name that only Element Web was told, so a widget cannot ask for it.
+        if (takePipWindowRequest(details)) {
+            return { action: "allow", overrideBrowserWindowOptions: PIP_WINDOW_OPTIONS };
+        }
         safeOpenURL(details.url);
         return { action: "deny" };
+    });
+
+    // The handler above allows no other window, so any window created is the Picture-in-Picture window
+    webContents.on("did-create-window", (pipWindow) => {
+        // The request did not say which frame made it, the new window does. Only Element Web knows the
+        // window's name, so this is a second check that no frame inside it, such as a widget, opened it.
+        if (!isOpenedByMainFrame(pipWindow.webContents, webContents)) {
+            pipWindow.destroy();
+            return;
+        }
+        // Links in the call open in the system browser, as they do from the main window: the window must
+        // never open or load anything else itself.
+        pipWindow.webContents.setWindowOpenHandler(({ url }) => {
+            safeOpenURL(url);
+            return { action: "deny" };
+        });
+        pipWindow.webContents.on("will-navigate", onWindowOrNavigate);
+        setupPipWindow(pipWindow, webContents);
     });
 
     webContents.on("will-navigate", (ev: Event, target: string): void => {

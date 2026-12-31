@@ -8,7 +8,7 @@ Please see LICENSE files in the repository root for full details.
 
 // @vitest-environment happy-dom
 
-import { vi, describe, it, expect, afterAll, beforeEach } from "vitest";
+import { vi, describe, it, expect, afterAll, afterEach, beforeEach } from "vitest";
 import fetchMock from "@fetch-mock/vitest";
 import { emitPromise } from "test-utils/utilities";
 import { tearDownAfterTest } from "test-utils";
@@ -43,6 +43,33 @@ describe("WebPlatform", () => {
     beforeEach(() => {
         activeServiceWorker.postMessage.mockClear();
         mockServiceWorkerContainer(activeServiceWorker);
+    });
+
+    describe("Picture-in-Picture window", () => {
+        afterEach(() => {
+            // @ts-expect-error deleting the fake API again
+            delete window.documentPictureInPicture;
+        });
+
+        it("is unsupported without the browser's Document Picture-in-Picture API", async () => {
+            const platform = tearDownAfterTest(new WebPlatform());
+            expect(platform.supportsPipWindow()).toBe(false);
+            await expect(platform.requestPipWindow({ width: 640, height: 360 })).rejects.toThrow();
+        });
+
+        it("opens the window through the browser's Document Picture-in-Picture API", async () => {
+            const pipWindow = {} as Window;
+            const requestWindow = vi.fn().mockResolvedValue(pipWindow);
+            Object.defineProperty(window, "documentPictureInPicture", {
+                configurable: true,
+                value: { window: null, requestWindow },
+            });
+            const platform = tearDownAfterTest(new WebPlatform());
+
+            expect(platform.supportsPipWindow()).toBe(true);
+            await expect(platform.requestPipWindow({ width: 640, height: 360 })).resolves.toBe(pipWindow);
+            expect(requestWindow).toHaveBeenCalledWith({ width: 640, height: 360 });
+        });
     });
 
     it("returns human readable name", () => {

@@ -105,7 +105,7 @@ function RoomHeaderButtons({ room, extraButtons }: { room: Room; extraButtons?: 
         </Tooltip>
     ) : undefined;
 
-    // ...and the browser's, a window of its own that can leave the browser. Only the Element Call React
+    // ...and a Picture-in-Picture window, which can leave Element Web's window. Only the Element Call React
     // component can be moved there, so this is only offered when the call is rendered that way.
     const documentPipButton = documentPip.available ? (
         <Tooltip label={documentPip.active ? _t("voip|document_pip_close") : _t("voip|document_pip_open")}>

@@ -58,9 +58,12 @@ vi.mock("./config.js", () => ({ getConfig: (): Record<string, never> => ({}) }))
 vi.mock("./save-image.js", () => ({ saveImageToFile: vi.fn() }));
 
 const registerWebContentsHandlers = (await import("./webcontents-handler.js")).default;
+const { createPipWindowName } = await import("./pip-window.js");
 
 interface MockWebContents {
     setWindowOpenHandler: Mock;
+    mainFrame: object;
+    opener: object | null;
     on: Mock;
     send: Mock;
     copyImageAt: Mock;
@@ -74,6 +77,8 @@ function makeWebContents(): MockWebContents {
     const sessionHandlers: Record<string, (...args: unknown[]) => void> = {};
     return {
         setWindowOpenHandler: vi.fn(),
+        mainFrame: {},
+        opener: null,
         on: vi.fn((ev: string, cb: (...args: unknown[]) => void): void => {
             handlers[ev] = cb;
         }),
@@ -121,6 +126,79 @@ function completeDownload(wc: MockWebContents, savePath: string): number {
     const completed = wc.send.mock.calls.find((c) => c[0] === "userDownloadCompleted");
     return (completed![1] as { id: number }).id;
 }
+
+describe("opening windows", () => {
+    let wc: MockWebContents;
+    let openHandler: (details: { url: string; frameName: string }) => unknown;
+
+    beforeEach(() => {
+        vi.clearAllMocks();
+        wc = makeWebContents();
+        registerWebContentsHandlers(wc as unknown as WebContents);
+        openHandler = wc.setWindowOpenHandler.mock.calls[0][0];
+    });
+
+    it("opens links in the system browser instead of a window", () => {
+        expect(openHandler({ url: "https://example.org/", frameName: "" })).toEqual({ action: "deny" });
+        expect(shell.openExternal).toHaveBeenCalledWith("https://example.org/");
+    });
+
+    it("allows the Picture-in-Picture window under the name made for Element Web, once", () => {
+        const frameName = createPipWindowName();
+        expect(openHandler({ url: "about:blank", frameName })).toEqual({
+            action: "allow",
+            overrideBrowserWindowOptions: expect.objectContaining({ alwaysOnTop: true }),
+        });
+        expect(shell.openExternal).not.toHaveBeenCalled();
+        expect(openHandler({ url: "about:blank", frameName })).toEqual({ action: "deny" });
+    });
+
+    it("denies a window under a name it did not make, as a widget's would be", () => {
+        createPipWindowName();
+        expect(openHandler({ url: "about:blank", frameName: "" })).toEqual({ action: "deny" });
+        expect(openHandler({ url: "about:blank", frameName: "element-call-pip" })).toEqual({ action: "deny" });
+        expect(shell.openExternal).not.toHaveBeenCalled();
+    });
+
+    it("denies a window that loads a URL under the Picture-in-Picture name", () => {
+        const frameName = createPipWindowName();
+        expect(openHandler({ url: "https://example.org/", frameName })).toEqual({ action: "deny" });
+    });
+
+    it("keeps the Picture-in-Picture window from opening or loading anything itself", () => {
+        const pipContents = makeWebContents();
+        pipContents.opener = wc.mainFrame;
+        const pipWindow = {
+            webContents: pipContents,
+            setAlwaysOnTop: vi.fn(),
+            removeMenu: vi.fn(),
+            once: vi.fn(),
+        };
+        wc.handlers["did-create-window"](pipWindow);
+
+        const pipOpenHandler = pipContents.setWindowOpenHandler.mock.calls[0][0];
+        expect(pipOpenHandler({ url: "https://example.org/" })).toEqual({ action: "deny" });
+        expect(shell.openExternal).toHaveBeenCalledWith("https://example.org/");
+
+        const event = { preventDefault: vi.fn() };
+        pipContents.handlers["will-navigate"](event, "https://example.com/");
+        expect(event.preventDefault).toHaveBeenCalled();
+        expect(shell.openExternal).toHaveBeenCalledWith("https://example.com/");
+        // ...and it is set up as a Picture-in-Picture window
+        expect(pipWindow.setAlwaysOnTop).toHaveBeenCalledWith(true, "floating");
+    });
+
+    it("closes a Picture-in-Picture window that a frame inside Element Web opened", () => {
+        const pipContents = makeWebContents();
+        // A widget's frame, not the main frame
+        pipContents.opener = {};
+        const pipWindow = { webContents: pipContents, setAlwaysOnTop: vi.fn(), destroy: vi.fn() };
+        wc.handlers["did-create-window"](pipWindow);
+
+        expect(pipWindow.destroy).toHaveBeenCalled();
+        expect(pipWindow.setAlwaysOnTop).not.toHaveBeenCalled();
+    });
+});
 
 describe("userDownloadAction handler", () => {
     let wc: MockWebContents;

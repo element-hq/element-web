@@ -16,6 +16,7 @@ import { UPDATE_EVENT } from "./AsyncStore";
 import defaultDispatcher from "../dispatcher/dispatcher";
 import { Action } from "../dispatcher/actions";
 import { type ViewRoomPayload } from "../dispatcher/payloads/ViewRoomPayload";
+import PlatformPeg from "../PlatformPeg";
 
 const logger = rootLogger.getChild("DocumentPipStore");
 
@@ -31,7 +32,7 @@ type EventHandlerMap = {
 /** The size a new Picture-in-Picture window opens at; the user can resize it from there. */
 const DEFAULT_WINDOW_SIZE = { width: 640, height: 360 };
 
-/** State of the OS Picture-in-Picture window right now, and where it came from. */
+/** State of the Picture-in-Picture window right now, and where it came from. */
 interface DocumentPiPState {
     call: ElementCall;
     /** reference back to the call's persistedElement DOM tree. */
@@ -45,15 +46,16 @@ interface DocumentPiPState {
 }
 
 /**
- * Shows an Element Call call in a browser Document Picture-in-Picture window: a small always-on-top
- * window the user can move outside the browser, which Element Web's own floating PiP cannot do.
+ * Shows an Element Call call in a Picture-in-Picture window: a small always-on-top window of its own,
+ * which the user can move outside Element Web's window, as Element Web's own floating PiP cannot.
  *
  * Only calls rendered through the Element Call React component can be shown this way, because what
  * moves into the window is the call's persisted DOM tree (see `PersistedElement.detach`). The React
  * tree keeps running in this document, so the call carries on uninterrupted; an iframe would reload if
  * it were moved. While a call is in the window, Element Web's floating PiP does not show it as well.
  *
- * Chromium only for now (`window.documentPictureInPicture`); see `isSupported`.
+ * The platform opens the window, where it can (`BasePlatform.supportsPipWindow`): a Document
+ * Picture-in-Picture window in a browser that has that API, a window of the app in Element Desktop.
  *
  * Constructed once by `SDKContextClass`; reach it through the SDK context rather than a global.
  */
@@ -62,15 +64,10 @@ export class DocumentPipStore extends TypedEventEmitter<DocumentPipStoreEvent, E
         super();
     }
 
-    /** Whether this browser has the Document Picture-in-Picture API. */
-    public static get isSupported(): boolean {
-        return typeof window !== "undefined" && window.documentPictureInPicture !== undefined;
-    }
-
     /** `null` means its current not shown. !== null -> the PiP window is shown */
     private documentPipState: DocumentPiPState | null = null;
     /**
-     * Counts requests to open a window. Opening waits for the browser, and a request overtaken in the
+     * Counts requests to open a window. Opening waits for the platform, and a request overtaken in the
      * meantime by another `open` or by `close` must not install itself once its window arrives.
      */
     private openCloseRequestIndex = 0;
@@ -99,11 +96,12 @@ export class DocumentPipStore extends TypedEventEmitter<DocumentPipStoreEvent, E
     }
 
     /**
-     * Moves the call into a Picture-in-Picture window. Must be called from a user gesture, as the browser
-     * requires one. A call already in the window is focused instead; any other call in it is replaced.
+     * Moves the call into a Picture-in-Picture window. Must be called from a user gesture, as browsers
+     * require one. A call already in the window is focused instead; any other call in it is replaced.
      */
     public async open(call: ElementCall): Promise<void> {
-        if (!DocumentPipStore.isSupported) return;
+        const platform = PlatformPeg.get();
+        if (!platform?.supportsPipWindow()) return;
         if (this.documentPipState?.call === call) {
             this.documentPipState.pipWindow.focus();
             return;
@@ -118,12 +116,12 @@ export class DocumentPipStore extends TypedEventEmitter<DocumentPipStoreEvent, E
         const requestIndex = ++this.openCloseRequestIndex;
         let pipWindow: Window;
         try {
-            pipWindow = await window.documentPictureInPicture!.requestWindow(DEFAULT_WINDOW_SIZE);
+            pipWindow = await platform.requestPipWindow(DEFAULT_WINDOW_SIZE);
         } catch (e) {
-            logger.warn("Could not open a Document Picture-in-Picture window", e);
+            logger.warn("Could not open a Picture-in-Picture window", e);
             return;
         }
-        // Overtaken while the browser was opening the window, or the call ended in the meantime
+        // Overtaken while the platform was opening the window, or the call ended in the meantime
         if (requestIndex !== this.openCloseRequestIndex || !PersistedElement.isMounted(persistKey)) {
             pipWindow.close();
             return;

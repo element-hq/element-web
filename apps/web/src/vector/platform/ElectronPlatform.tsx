@@ -487,6 +487,23 @@ export default class ElectronPlatform extends BasePlatform {
         return true;
     }
 
+    public supportsPipWindow(): boolean {
+        return true;
+    }
+
+    /**
+     * Opens an always-on-top window of the desktop app. Electron has no Document Picture-in-Picture API,
+     * so this is an ordinary child window, which Element Desktop allows by its name and sets up.
+     */
+    public async requestPipWindow(size: { width: number; height: number }): Promise<Window> {
+        // Element Desktop makes up the name for each window and allows no other. It tells nobody but us,
+        // so that a widget, which can call `window.open` too, cannot open this window.
+        const name = await this.ipc.call("createPipWindowName");
+        const pipWindow = window.open("about:blank", name, `width=${size.width},height=${size.height}`);
+        if (!pipWindow) throw new Error("Element Desktop did not open the Picture-in-Picture window");
+        return pipWindow;
+    }
+
     public async getWidgetMediaPermissions(): Promise<Record<string, WidgetMediaPermissionDecisions>> {
         return this.ipc.call("getWidgetMediaPermissions");
     }

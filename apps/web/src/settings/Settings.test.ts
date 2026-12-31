@@ -7,42 +7,44 @@ Please see LICENSE files in the repository root for full details.
 
 // @vitest-environment happy-dom
 
-import { describe, it, expect, afterEach, beforeEach } from "vitest";
+import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
+import { mockPlatformPeg, unmockPlatformPeg } from "test-utils";
 
 import { SettingLevel } from "./SettingLevel";
 import SettingsStore from "./SettingsStore";
-import SdkConfig from "../SdkConfig";
 
 describe("Settings", () => {
     describe("feature_element_call_document_pip", () => {
         beforeEach(async () => {
-            SdkConfig.add({ brand: "BrandedClient" });
+            mockPlatformPeg({ supportsPipWindow: () => true, reload: vi.fn() });
             await SettingsStore.setValue("feature_element_call_react", null, SettingLevel.DEVICE, true);
             await SettingsStore.setValue("feature_element_call_document_pip", null, SettingLevel.DEVICE, true);
         });
 
         afterEach(async () => {
-            window.electron = undefined;
             await SettingsStore.setValue("feature_element_call_document_pip", null, SettingLevel.DEVICE, null);
             await SettingsStore.setValue("feature_element_call_react", null, SettingLevel.DEVICE, null);
-            SdkConfig.reset();
+            unmockPlatformPeg();
         });
 
-        it("keeps the flag off and explains why in Element Desktop", () => {
-            window.electron = {} as Electron;
+        it("leaves the flag alone where the platform can open the window", () => {
+            expect(SettingsStore.getValue("feature_element_call_document_pip")).toBe(true);
+            expect(SettingsStore.canSetValue("feature_element_call_document_pip", null, SettingLevel.DEVICE)).toBe(
+                true,
+            );
+            expect(SettingsStore.disabledMessage("feature_element_call_document_pip")).toBeUndefined();
+        });
+
+        it("keeps the flag off and explains why where the platform cannot open the window", () => {
+            mockPlatformPeg({ supportsPipWindow: () => false, reload: vi.fn() });
 
             expect(SettingsStore.getValue("feature_element_call_document_pip")).toBe(false);
             expect(SettingsStore.canSetValue("feature_element_call_document_pip", null, SettingLevel.DEVICE)).toBe(
                 false,
             );
             expect(SettingsStore.disabledMessage("feature_element_call_document_pip")).toBe(
-                "Not available in BrandedClient Desktop yet.",
+                "Not supported by this browser.",
             );
-        });
-
-        it("leaves the flag alone in Element Web", () => {
-            expect(SettingsStore.getValue("feature_element_call_document_pip")).toBe(true);
-            expect(SettingsStore.disabledMessage("feature_element_call_document_pip")).toBeUndefined();
         });
 
         it("keeps the flag off and explains why without the React component", async () => {
@@ -57,12 +59,12 @@ describe("Settings", () => {
             );
         });
 
-        it("shows the Element Desktop reason when the React component is also off", async () => {
+        it("shows the platform's reason when the React component is also off", async () => {
             await SettingsStore.setValue("feature_element_call_react", null, SettingLevel.DEVICE, false);
-            window.electron = {} as Electron;
+            mockPlatformPeg({ supportsPipWindow: () => false, reload: vi.fn() });
 
             expect(SettingsStore.disabledMessage("feature_element_call_document_pip")).toBe(
-                "Not available in BrandedClient Desktop yet.",
+                "Not supported by this browser.",
             );
         });
     });

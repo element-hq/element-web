@@ -117,6 +117,17 @@ export default class WebPlatform extends BasePlatform {
         }
     };
 
+    /** Whether this browser has the Document Picture-in-Picture API. */
+    public supportsPipWindow(): boolean {
+        return window.documentPictureInPicture !== undefined;
+    }
+
+    /** Opens a browser Document Picture-in-Picture window. The browser requires a user gesture. */
+    public async requestPipWindow(size: { width: number; height: number }): Promise<Window> {
+        if (!window.documentPictureInPicture) return super.requestPipWindow(size);
+        return window.documentPictureInPicture.requestWindow(size);
+    }
+
     public getHumanReadableName(): string {
         return "Web Platform"; // no translation required: only used for analytics
     }

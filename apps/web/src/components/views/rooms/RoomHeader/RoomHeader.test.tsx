@@ -28,7 +28,7 @@ import { KnownMembership } from "matrix-js-sdk/src/types";
 import { CryptoEvent, UserVerificationStatus } from "matrix-js-sdk/src/crypto-api";
 import { act, getByLabelText, getByText, render, type RenderOptions, screen, waitFor } from "test-utils-rtl";
 import userEvent from "@testing-library/user-event";
-import { filterConsole, setupAsyncStoreWithClient, stubClient } from "test-utils";
+import { filterConsole, mockPlatformPeg, setupAsyncStoreWithClient, stubClient, unmockPlatformPeg } from "test-utils";
 
 import RoomHeader from "./RoomHeader";
 import DMRoomMap from "../../../../utils/DMRoomMap";
@@ -42,7 +42,6 @@ import SdkConfig from "../../../../SdkConfig";
 import dispatcher from "../../../../dispatcher/dispatcher";
 import { CallStore } from "../../../../stores/CallStore";
 import { type Call, ConnectionState, ElementCall } from "../../../../models/Call";
-import { DocumentPipStore } from "../../../../stores/DocumentPipStore";
 import * as ShieldUtils from "../../../../utils/ShieldUtils";
 import { WidgetLayoutStore } from "../../../../stores/widgets/WidgetLayoutStore";
 import MatrixClientContext from "../../../../contexts/MatrixClientContext";
@@ -470,10 +469,15 @@ describe("RoomHeader", () => {
                 mockRoomMembers(room, 3);
                 vi.spyOn(room.currentState, "mayClientSendStateEvent").mockReturnValue(true);
                 vi.spyOn(CallStore.instance, "getCall").mockReturnValue(connectedElementCall());
-                vi.spyOn(DocumentPipStore, "isSupported", "get").mockReturnValue(true);
+                // `reload` because changing `feature_element_call_react` asks the platform to reload
+                mockPlatformPeg({ supportsPipWindow: () => true, reload: vi.fn() });
                 // The widget transport by default; the settings persist across tests, so set them explicitly
                 await SettingsStore.setValue("feature_element_call_react", null, SettingLevel.DEVICE, false);
                 await SettingsStore.setValue("feature_element_call_document_pip", null, SettingLevel.DEVICE, true);
+            });
+
+            afterEach(() => {
+                unmockPlatformPeg();
             });
 
             it("offers minimising into PiP instead of starting a call", async () => {
@@ -547,7 +551,7 @@ describe("RoomHeader", () => {
 
             it("does not offer the browser window without browser support", async () => {
                 await SettingsStore.setValue("feature_element_call_react", null, SettingLevel.DEVICE, true);
-                vi.spyOn(DocumentPipStore, "isSupported", "get").mockReturnValue(false);
+                mockPlatformPeg({ supportsPipWindow: () => false, reload: vi.fn() });
                 render(<RoomHeader room={room} />, getWrapper());
                 expect(screen.queryByTestId("document-pip-button")).not.toBeInTheDocument();
                 expect(screen.getByRole("button", { name: "Maximise call" })).toBeInTheDocument();

@@ -132,7 +132,7 @@ export default class PersistedElement extends React.Component<IProps> {
 
     /**
      * Moves the persisted DOM tree of the given persistKey into another element, typically the body of a
-     * Document Picture-in-Picture window. While detached the tree fills its host and stays visible even
+     * Picture-in-Picture window. While detached the tree fills its host and stays visible even
      * when no PersistedElement for it is mounted; the placeholders' positions are ignored. The React
      * tree keeps running throughout: only the DOM moves.
      *
