@@ -147,7 +147,7 @@ describe("opening windows", () => {
         const frameName = createPipWindowName();
         expect(openHandler({ url: "about:blank", frameName })).toEqual({
             action: "allow",
-            overrideBrowserWindowOptions: expect.objectContaining({ alwaysOnTop: true }),
+            overrideBrowserWindowOptions: expect.objectContaining({ alwaysOnTop: true, frame: false }),
         });
         expect(shell.openExternal).not.toHaveBeenCalled();
         expect(openHandler({ url: "about:blank", frameName })).toEqual({ action: "deny" });

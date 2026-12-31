@@ -13,7 +13,9 @@ import { useMockedViewModel } from "../../core/viewmodel";
 import { WidgetPipView, type WidgetPipViewActions, type WidgetPipViewSnapshot } from "./WidgetPipView";
 import { withViewDocs } from "../../../.storybook/withViewDocs";
 
-type WidgetPipViewProps = WidgetPipViewSnapshot & WidgetPipViewActions;
+type WidgetPipViewProps = WidgetPipViewSnapshot &
+    WidgetPipViewActions &
+    Pick<React.ComponentProps<typeof WidgetPipView>, "variant">;
 
 // Helper components that are provided outside of this storybook
 const RoomAvatarMock: React.FC<{ className?: string; size: string }> = ({ className, size }) => (
@@ -33,6 +35,7 @@ const WidgetPipViewWrapperImpl = ({
     onBackClick,
     persistentAppComponent,
     onStartMoving,
+    variant,
     ...rest
 }: WidgetPipViewProps): JSX.Element => {
     const vm = useMockedViewModel(rest, {
@@ -40,7 +43,7 @@ const WidgetPipViewWrapperImpl = ({
         persistentAppComponent,
         onStartMoving,
     });
-    return <WidgetPipView vm={vm} RoomAvatar={RoomAvatarMock} />;
+    return <WidgetPipView vm={vm} RoomAvatar={RoomAvatarMock} variant={variant} />;
 };
 
 const WidgetPipViewWrapper = withViewDocs(WidgetPipViewWrapperImpl, WidgetPipView);

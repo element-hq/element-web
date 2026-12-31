@@ -76,6 +76,32 @@ describe("DocumentPipStore", () => {
         expect(store.call).toBeNull();
     });
 
+    it("moves the call into a frame of its own in a window without a title bar", async () => {
+        mockPlatformPeg({
+            supportsPipWindow: () => true,
+            requestPipWindow: requestWindow,
+            pipWindowIsFrameless: () => true,
+        });
+
+        await store.open(call);
+
+        const frame = store.frame!;
+        expect(frame.call).toBe(call);
+        expect(frame.root.parentElement).toBe(pipWindow.document.body);
+        expect(frame.content.parentElement).toBe(frame.root);
+        expect(PersistedElement.detach).toHaveBeenCalledWith(persistKey, frame.content);
+        // The same object until the window closes, so that what renders the header does not start over
+        expect(store.frame).toBe(frame);
+
+        store.close();
+        expect(store.frame).toBeNull();
+    });
+
+    it("has no frame in a window with a title bar", async () => {
+        await store.open(call);
+        expect(store.frame).toBeNull();
+    });
+
     it("moves the call's persisted tree into a new window", async () => {
         const style = document.createElement("style");
         style.textContent = ".mx_Test { color: red }";

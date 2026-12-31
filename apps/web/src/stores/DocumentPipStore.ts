@@ -32,12 +32,30 @@ type EventHandlerMap = {
 /** The size a new Picture-in-Picture window opens at; the user can resize it from there. */
 const DEFAULT_WINDOW_SIZE = { width: 640, height: 360 };
 
+/**
+ * What a Picture-in-Picture window without a title bar is filled with (see
+ * `BasePlatform.pipWindowIsFrameless`): a header rendered around the call, by `PipWindowFrame`.
+ */
+export interface DocumentPipFrame {
+    /** The call shown in the window. */
+    call: ElementCall;
+    /** The element in the window's document that the header and the call are rendered into. */
+    root: HTMLElement;
+    /**
+     * The element holding the call's DOM tree. It starts out in `root`; whatever renders the header moves
+     * it to where the call belongs in its layout.
+     */
+    content: HTMLElement;
+}
+
 /** State of the Picture-in-Picture window right now, and where it came from. */
 interface DocumentPiPState {
     call: ElementCall;
     /** reference back to the call's persistedElement DOM tree. */
     persistKey: string;
     pipWindow: Window;
+    /** Set if the window has no title bar. */
+    frame: DocumentPipFrame | null;
     /**
      * Whether the call was floating in Element Web's own PiP when it left for the window, as opposed to
      * filling the room's call view. It goes back to wherever it came from.
@@ -80,6 +98,14 @@ export class DocumentPipStore extends TypedEventEmitter<DocumentPipStoreEvent, E
     /** The Picture-in-Picture window, while a call is shown in one. */
     public get pipWindow(): Window | null {
         return this.documentPipState?.pipWindow ?? null;
+    }
+
+    /**
+     * What to render the window's header into, while a call is shown in a window without a title bar.
+     * The same object for as long as that window is open.
+     */
+    public get frame(): DocumentPipFrame | null {
+        return this.documentPipState?.frame ?? null;
     }
 
     public isShowing(call: Call | null): boolean {
@@ -131,8 +157,9 @@ export class DocumentPipStore extends TypedEventEmitter<DocumentPipStoreEvent, E
         const fromPipView = !(roomViewStore.isViewingCall() && roomViewStore.getRoomId() === call.roomId);
 
         prepareDocument(pipWindow.document);
-        PersistedElement.detach(persistKey, pipWindow.document.body);
-        this.documentPipState = { call, persistKey, pipWindow, fromPipView };
+        const frame = platform.pipWindowIsFrameless() ? createFrame(pipWindow.document, call) : null;
+        PersistedElement.detach(persistKey, frame?.content ?? pipWindow.document.body);
+        this.documentPipState = { call, persistKey, pipWindow, frame, fromPipView };
 
         pipWindow.addEventListener("pagehide", this.onWindowClosed);
         call.on(CallEvent.ConnectionState, this.onConnectionState);
@@ -216,6 +243,22 @@ export class DocumentPipStore extends TypedEventEmitter<DocumentPipStoreEvent, E
             });
         }
     }
+}
+
+/**
+ * Adds the elements of a `DocumentPipFrame` to the Picture-in-Picture document. Until a header is rendered
+ * the call fills the window, so that it is on screen straight away.
+ */
+function createFrame(target: Document, call: ElementCall): DocumentPipFrame {
+    const root = target.createElement("div");
+    Object.assign(root.style, { display: "flex", flexDirection: "column", height: "100%" });
+    const content = target.createElement("div");
+    // Takes the space its flex container has left, here and where the header's layout puts it. The
+    // detached tree is positioned absolutely, against this element.
+    Object.assign(content.style, { flex: "1", minWidth: "0", minHeight: "0", position: "relative" });
+    root.appendChild(content);
+    target.body.appendChild(root);
+    return { call, root, content };
 }
 
 /**
