@@ -9,6 +9,7 @@ import { describe, it, expect, vi } from "vitest";
 import React from "react";
 
 import { I18nApi } from "./I18nApi";
+import { getLocale, setLocale } from "./i18n";
 
 describe("I18nApi", () => {
     it("can register a translation and use it", () => {
@@ -37,6 +38,27 @@ describe("I18nApi", () => {
                 Hello, <strong>World!</strong>
             </span>,
         );
+    });
+
+    it("can register pipe-separated keys in multiple languages", () => {
+        const i18n = new I18nApi();
+        const key = "module_test|account|email.address" as TranslationKey;
+        const locale = getLocale();
+        i18n.register({
+            [key]: {
+                en: "Email address",
+                fr: "Adresse mail",
+            },
+        });
+
+        try {
+            setLocale("en");
+            expect(i18n.translate(key)).toBe("Email address");
+            setLocale("fr");
+            expect(i18n.translate(key)).toBe("Adresse mail");
+        } finally {
+            setLocale(locale);
+        }
     });
 
     describe("registerLanguage", () => {
@@ -82,6 +104,15 @@ describe("I18nApi", () => {
 
             expect(nested.translate("greeting")).toBe("Hello, nested");
             expect(i18n.translate("outer|inner|greeting")).toBe("Hello, nested");
+        });
+
+        it("nests pipe-separated keys under the namespace", () => {
+            const i18n = new I18nApi();
+            const moduleApi = i18n.namespaced("module.pipe");
+            moduleApi.register({ "group|greeting": { en: "Hello from a group" } });
+
+            expect(moduleApi.translate("group|greeting")).toBe("Hello from a group");
+            expect(i18n.translate("module.pipe|group|greeting")).toBe("Hello from a group");
         });
 
         it("interpolates variables and tags", () => {

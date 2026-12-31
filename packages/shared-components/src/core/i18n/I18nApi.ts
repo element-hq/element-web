@@ -12,6 +12,7 @@ import {
     type LanguageTranslations,
     type Tags,
 } from "@element-hq/element-web-module-api";
+import { set } from "lodash";
 
 import { humanizeTime } from "../utils/humanize";
 import { _t, getLocale, getNormalizedLanguageKeys, KEY_SEPARATOR, registerTranslations } from "./i18n";
@@ -38,12 +39,12 @@ export class I18nApi implements II18nApi {
      * Register translations for the module, may override app's existing translations
      */
     public register = (translations: Partial<Translations>): void => {
-        const langs: Record<string, Record<string, string>> = {};
+        const langs: Record<string, LanguageTranslations> = {};
 
         for (const key in translations) {
             for (const lang in translations[key]) {
                 langs[lang] = langs[lang] || {};
-                langs[lang][key] = translations[key][lang];
+                set(langs[lang], key.split(KEY_SEPARATOR), translations[key][lang]);
             }
         }
 
