@@ -54,6 +54,8 @@ export default {
                 // The scripts of the pages vite.config.ts builds, and its service worker. Knip only finds a Vite app's
                 // pages when they are its `index.html` or its build's inputs, and ours are neither.
                 "src/{vector,vector/jitsi,vector/mobile_guide,serviceworker,usercontent,usercontent/pdf}/index.ts!",
+                // Scripts index.html loads as they are, for browsers which cannot run the app
+                "src/vector/static/*.js!",
                 // The build's code, which vite.config.ts imports. `--production` leaves out the config itself.
                 "vite/*.ts!",
                 // Keep for now

@@ -80,6 +80,8 @@ declare global {
         mx_rage_initPromise?: Promise<void>;
         mx_rage_initStoragePromise?: Promise<void>;
         mx_rage_store?: IndexedDBLogStore;
+        // Set once the app's entry module runs, telling `static/incompatible-check.js` that the browser runs our code
+        mxAppCodeRuns?: boolean;
         mxSendRageshake: (text: string, withLogs?: boolean) => Promise<void>;
         matrixLogger: typeof logger;
         matrixChat?: MatrixChat;

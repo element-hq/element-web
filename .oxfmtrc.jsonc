@@ -26,8 +26,6 @@
         "/apps/web/src/modules.ts",
         "/apps/web/src/modules.js",
         "src/i18n/strings",
-        // Not formatted while it was a webpack template; formatting it is a change of its own
-        "/apps/web/src/vector/index.html",
         "/apps/web/src/vector/modernizr.cjs",
         "/docs/lib",
         "/book",
