@@ -1535,9 +1535,10 @@
         "experimental_description": "想体验实验性功能？试试我们正在开发的最新创意。这些功能尚未最终确定；它们可能不稳定，可能会改变，也可能被完全放弃。<a>了解更多</a>。",
         "experimental_section": "早期预览",
         "extended_profiles_msc_support": "需要服务器支持 MSC4133",
-        "feature_element_call_document_pip": "将 Element Call 移到可浮动浏览器窗口",
-        "feature_element_call_document_pip_description": "使用浏览器的画中画功能。",
+        "feature_element_call_document_pip": "可浮动浏览器窗口中打开 Element Call",
+        "feature_element_call_document_pip_description": "一个始终位于其他窗口之上的独立窗口。",
         "feature_element_call_document_pip_requires_react": "需要将 Element Call 渲染为 React 组件。",
+        "feature_element_call_document_pip_unsupported": "此浏览器不支持。",
         "feature_element_call_react": "将 Element Call 渲染为 React 组件而不是小部件。",
         "feature_matrixrtc_slots": "基于 Element Call 的通话需要打开 MatrixRTC 插槽。",
         "feature_matrixrtc_slots_description": "仅允许在房间中具有有效的插槽状态事件时开始或加入 Element Call 通话。",
@@ -1579,7 +1580,6 @@
         "msc3531_hide_messages_pending_moderation": "允许协管员隐藏等待审核的消息",
         "multi_select_forward": "一次性选择并转发多条消息",
         "new_timeline": "改进的时间线滚动与导航",
-        "not_available_on_desktop": "在 %(brand)s Desktop 中暂不可用。",
         "notification_settings": "新的通知设置",
         "notification_settings_beta_caption": "介绍一种更简单的方法来更改通知设置。就像你喜欢的那样定制 %(brand)s。",
         "notification_settings_beta_title": "通知设置",
@@ -3568,6 +3568,12 @@
             "updated_rule_rooms": "%(senderName)s 已更新一条与 %(glob)s 匹配的房间封禁规则，原因：%(reason)s",
             "updated_rule_servers": "%(senderName)s 已更新与 %(glob)s 匹配的服务器封禁规则，原因：%(reason)s。",
             "updated_rule_users": "%(senderName)s 已更新一条与 %(glob)s 匹配的用户封禁规则，原因：%(reason)s"
+        },
+        "multi_select": {
+            "limit_reached": "选择的消息已达到最大数量",
+            "list_labels": {
+                "forward": "选择要转发的消息"
+            }
         },
         "no_permission_messages_before_invite": "你无权查看你被邀请前的消息。",
         "no_permission_messages_before_join": "你无权查看你加入前的消息。",

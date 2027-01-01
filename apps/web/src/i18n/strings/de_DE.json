@@ -411,7 +411,7 @@
         "create_new_issue": "Bitte <newIssueLink>erstelle ein neues Issue</newIssueLink> auf GitHub damit wir diesen Fehler untersuchen können.",
         "description": "Fehlerberichte enthalten Nutzungsdaten der App, wie den Nutzernamen, die IDs und Namen von Chats, die du besucht hast, die kürzlich verwendeten Bedienelement im Interface und die Namen anderer Nutzer. Fehlerberichte enthalten keine Nachrichten.",
         "download_logs": "Protokolle herunterladen",
-        "downloading_logs": "Lade Protokolle herunter",
+        "downloading_logs": "Protokolle werden heruntergeladen",
         "error_empty": "Bitte teile uns mit, was schiefgelaufen ist – oder besser: beschreibe das Problem in einem GitHub-Issue.",
         "failed_download_logs": "Debug-Protokolle konnten nicht heruntergeladen werden: ",
         "failed_send_logs_causes": {
@@ -422,7 +422,7 @@
             "server_unknown_error": "Der Rageshake-Server hat einen unbekannten Fehler festgestellt und konnte den Bericht nicht verarbeiten.",
             "unknown_error": "Protokolle konnten nicht gesendet werden."
         },
-        "github_issue": "GitHub-Problem",
+        "github_issue": "GitHub-Issue",
         "introduction": "Wenn du uns einen Bug auf GitHub gemeldet hast, können uns Debug-Logs helfen, das Problem zu finden. ",
         "log_request": "Um uns zu helfen, dies in Zukunft zu vermeiden, <a>sende uns bitte die Protokolldateien</a>.",
         "logs_sent": "Protokolldateien gesendet",
@@ -502,9 +502,9 @@
         "homeserver": "Kontoanbieter",
         "identity_server": "Identitäts-Server",
         "image": "Bild",
-        "integration_manager": "Integrationsverwaltung",
+        "integration_manager": "Integrations-Manager",
         "joined": "Beigetreten",
-        "labs": "Labor",
+        "labs": "Labs",
         "legacy_voice_and_video_settings": "Legacy-Anrufe",
         "legal": "Rechtliches",
         "light": "Hell",
@@ -609,7 +609,7 @@
         "close_sticker_picker": "Sticker ausblenden",
         "edit_composer_label": "Nachricht bearbeiten",
         "format_bold": "Fett",
-        "format_code_block": "Quelltextblock",
+        "format_code_block": "Codeblock",
         "format_decrease_indent": "Einrückung verringern",
         "format_increase_indent": "Einrückung erhöhen",
         "format_inline_code": "Code",
@@ -794,6 +794,18 @@
             "master_private_key_cached_status": "Privater Hauptschlüssel:",
             "not_found": "nicht gefunden",
             "not_found_locally": "nicht lokal gefunden",
+            "not_found_remotely": "nicht serverseitig gefunden",
+            "offline_device": "Offline-Gerät",
+            "offline_device_dehydration_key": "Schlüssel des Offline-Geräts",
+            "offline_device_dehydration_key_cached_locally": "lokal zwischengespeichert",
+            "offline_device_dehydration_key_cached_remotely": "serverseitig zwischengespeichert",
+            "offline_device_id": "Offline-Geräte-ID",
+            "offline_device_id_none": "keine",
+            "offline_device_next_scheduled_dehydration": "Nächste geplante Aktualisierung des Offline-Geräts",
+            "offline_device_next_scheduled_dehydration_none": "nicht geplant",
+            "offline_device_status": "Status des Offline-Geräts:",
+            "offline_device_status_server_disabled": "serverseitig deaktiviert",
+            "offline_device_status_server_enabled": "serverseitig aktiviert",
             "secret_storage_not_ready": "nicht bereit",
             "secret_storage_ready": "bereit",
             "secret_storage_status": "Secret Storage:",
@@ -808,8 +820,8 @@
         },
         "developer_mode": "Entwicklermodus",
         "developer_tools": "Entwicklungswerkzeuge",
-        "device_dehydrated_no": "Dehydriert: Nein",
-        "device_dehydrated_yes": "Dehydriert: Ja",
+        "device_dehydrated_no": "Offline-Gerät: Nein",
+        "device_dehydrated_yes": "Offline-Gerät: Ja",
         "device_id": "Geräte-ID: %(deviceId)s",
         "device_keys": "Geräteschlüssel",
         "device_verification_status": {
@@ -1337,14 +1349,15 @@
     },
     "info_tooltip_title": "Information",
     "integration_manager": {
-        "connecting": "Verbindung zum Integrationsassistenten wird hergestellt …",
-        "error_connecting": "Der Integrationsassistent ist offline oder kann deinen Homeserver nicht erreichen.",
-        "error_connecting_heading": "Verbindung zum Integrationsassistenten fehlgeschlagen",
+        "connecting": "Verbindung zum Integrations-Manager wird hergestellt …",
+        "error_connecting": "Der Integrations-Manager ist offline oder kann deinen Homeserver nicht erreichen.",
+        "error_connecting_heading": "Verbindung zum Integrations-Manager fehlgeschlagen",
         "explainer": "Integrations-Manager erhalten Konfigurationsdaten, können Widgets modifizieren, Chat-Einladungen verschicken und in deinem Namen Berechtigungen setzen.",
+        "invite_dialog_title": "%(userId)s in diesen Chat einladen?",
         "manage_title": "Integrationen verwalten",
         "toggle_label": "Aktiviere den Integrations-Manager",
-        "use_im": "Verwende einen Integrations-Server, um Bots, Widgets und Sticker-Pakete zu verwalten.",
-        "use_im_default": "Nutze einen Integrations-Server <b>(%(serverName)s)</b>, um Bots, Widgets und Sticker-Pakete zu verwalten."
+        "use_im": "Verwende einen Integrations-Manager, um Bots, Widgets und Sticker-Pakete zu verwalten.",
+        "use_im_default": "Verwende einen Integrations-Manager <b>(%(serverName)s)</b>, um Bots, Widgets und Sticker-Pakete zu verwalten."
     },
     "integrations": {
         "disabled_dialog_description": "Aktiviere „%(manageIntegrations)s“ in den Einstellungen, um dies zu tun.",
@@ -1449,7 +1462,7 @@
         "composer_new_line": "Neue Zeile",
         "composer_redo": "Änderung wiederherstellen",
         "composer_toggle_bold": "Fett",
-        "composer_toggle_code_block": "Quelltextblock umschalten",
+        "composer_toggle_code_block": "Codeblock umschalten",
         "composer_toggle_italics": "Kursiv",
         "composer_toggle_link": "Linkformatierung umschalten",
         "composer_toggle_quote": "Zitat umschalten",
@@ -1510,7 +1523,7 @@
     },
     "labs": {
         "ask_to_join": "Beitrittsanfragen erlauben",
-        "beta_description": "Was passiert als nächstes in %(brand)s? Das Labor ist deine erste Anlaufstelle, um Funktionen früh zu erhalten, zu testen und mitzugestalten, bevor sie tatsächlich veröffentlicht werden.",
+        "beta_description": "Was passiert als Nächstes in %(brand)s? Labs ist deine erste Anlaufstelle, um Funktionen früh zu erhalten, zu testen und mitzugestalten, bevor sie tatsächlich veröffentlicht werden.",
         "beta_feature": "Dies ist eine Betafunktion",
         "beta_feedback_leave_button": "Du kannst die Beta in den Einstellungen deaktivieren.",
         "beta_feedback_title": "Feedback zur %(featureName)s-Beta",
@@ -1566,14 +1579,13 @@
         "latex_maths": "LaTeX-Matheformeln",
         "leave_beta": "Beta verlassen",
         "leave_beta_reload": "Das Verlassen der Beta wird %(brand)s neustarten.",
-        "location_share_live": "Echtzeit-Standortfreigabe",
+        "location_share_live": "Live-Standortfreigabe",
         "location_share_live_description": "Vorläufige Implementierung: Standorte verbleiben im Nachrichtenverlauf.",
         "login_with_qr": "Mit QR-Code anmelden",
         "mjolnir": "Neue Methoden, Personen zu ignorieren",
         "msc3531_hide_messages_pending_moderation": "Ermöglicht Moderatoren, Nachrichten auszublenden, die auf Moderation warten.",
         "multi_select_forward": "Mehrere Nachrichten auf einmal auswählen und weiterleiten",
         "new_timeline": "Verbessertes Scrollen und Navigieren im Verlauf",
-        "not_available_on_desktop": "Noch nicht in %(brand)s Desktop verfügbar.",
         "notification_settings": "Neue Benachrichtigungseinstellungen",
         "notification_settings_beta_caption": "Wir stellen einen einfacheren Weg vor, deine Benachrichtigungseinstellungen zu ändern. Passe %(brand)s genau so an, wie du möchtest.",
         "notification_settings_beta_title": "Benachrichtigungseinstellungen",
@@ -1656,12 +1668,12 @@
         "click_move_pin": "Wähle einen neuen Ort",
         "close_sidebar": "Seitenleiste schließen",
         "error_fetch_location": "Standort konnte nicht abgerufen werden",
-        "error_no_perms_description": "Du benötigst die entsprechenden Berechtigungen, um deinen Echtzeit-Standort in diesem Chat freizugeben.",
-        "error_no_perms_title": "Dir fehlt die Berechtigung, Echtzeit-Standorte freigeben zu dürfen",
+        "error_no_perms_description": "Du benötigst die entsprechenden Berechtigungen, um Standorte in diesem Chat zu teilen.",
+        "error_no_perms_title": "Du hast keine Berechtigung, Standorte zu teilen",
         "error_send_description": "%(brand)s konnte deinen Standort nicht senden. Bitte versuche es später erneut.",
         "error_send_title": "Wir konnten deinen Standort nicht senden",
-        "error_sharing_live_location": "Ein Fehler ist während des Teilens deines Echtzeit-Standorts aufgetreten",
-        "error_stopping_live_location": "Ein Fehler ist während des Beendens deines Echtzeit-Standorts aufgetreten",
+        "error_sharing_live_location": "Beim Teilen deines Live-Standorts ist ein Fehler aufgetreten",
+        "error_stopping_live_location": "Beim Beenden deines Live-Standorts ist ein Fehler aufgetreten",
         "expand_map": "Karte vergrößern",
         "failed_generic": "Standort konnte nicht abgerufen werden. Bitte versuche es später erneut.",
         "failed_load_map": "Karte kann nicht geladen werden",
@@ -1669,17 +1681,17 @@
         "failed_timeout": "Zeitüberschreitung beim Abrufen deines Standortes. Bitte versuche es später erneut.",
         "failed_unknown": "Beim Abruf deines Standortes ist ein unbekannter Fehler aufgetreten. Bitte versuche es später erneut.",
         "find_my_location": "Zeige meinen Standort",
-        "live_description": "Echtzeit-Standort von %(displayName)s",
-        "live_enable_description": "Bitte beachte: Dies ist eine experimentelle Funktion, die eine temporäre Implementierung nutzt. Das bedeutet, dass du deinen Standortverlauf nicht löschen kannst und erfahrene Nutzer ihn sehen können, selbst wenn du deinen Echtzeit-Standort nicht mehr mit diesem Chat teilst.",
-        "live_enable_heading": "Echtzeit-Standortfreigabe",
-        "live_location_active": "Du teilst deinen Echtzeit-Standort",
-        "live_location_enabled": "Echtzeit-Standort aktiviert",
-        "live_location_ended": "Echtzeit-Standort beendet",
-        "live_location_error": "Echtzeit-Standort-Fehler",
-        "live_locations_empty": "Keine Echtzeit-Standorte",
+        "live_description": "Live-Standort von %(displayName)s",
+        "live_enable_description": "Bitte beachte: Dies ist eine experimentelle Funktion, die eine temporäre Implementierung nutzt. Das bedeutet, dass du deinen Standortverlauf nicht löschen kannst und erfahrene Nutzer ihn sehen können, selbst wenn du deinen Live-Standort nicht mehr mit diesem Chat teilst.",
+        "live_enable_heading": "Live-Standortfreigabe",
+        "live_location_active": "Du teilst deinen Live-Standort",
+        "live_location_enabled": "Live-Standort aktiviert",
+        "live_location_ended": "Live-Standort beendet",
+        "live_location_error": "Fehler beim Live-Standort",
+        "live_locations_empty": "Keine Live-Standorte",
         "live_share_button": "Geteilt für %(duration)s",
-        "live_toggle_label": "Aktiviere Echtzeit-Standortfreigabe",
-        "live_until": "Echtzeit bis %(expiryTime)s",
+        "live_toggle_label": "Live-Standortfreigabe aktivieren",
+        "live_until": "Live bis %(expiryTime)s",
         "live_update_time": "%(humanizedUpdateTime)s aktualisiert",
         "loading_live_location": "Live-Standort wird geladen …",
         "location_not_available": "Standort nicht verfügbar",
@@ -1688,7 +1700,7 @@
         "mapbox_logo": "Mapbox Logo",
         "reset_bearing": "Ausrichtung nach Norden zurücksetzen",
         "share_button": "Standort teilen",
-        "share_type_live": "Mein Echtzeit-Standort",
+        "share_type_live": "Mein Live-Standort",
         "share_type_own": "Mein Standort",
         "share_type_pin": "Standort setzen",
         "share_type_prompt": "Wie willst du deinen Standort teilen?",
@@ -2410,6 +2422,9 @@
     "room_summary_card_back_action_label": "Chatinformationen",
     "scalar": {
         "error_create": "Widget kann nicht erstellt werden.",
+        "error_invalid_user_id": "Ungültige user_id in der Anfrage",
+        "error_invite_declined": "Die Einladung wurde abgelehnt.",
+        "error_invite_pending": "Eine andere Einladung wartet noch auf Bestätigung.",
         "error_membership": "Du bist nicht in diesem Chat.",
         "error_missing_room_id": "Fehlende Chat-ID.",
         "error_missing_room_id_request": "room_id fehlt in der Anfrage",
@@ -2498,8 +2513,8 @@
         "autoplay_gifs": "GIFs automatisch abspielen",
         "autoplay_videos": "Videos automatisch abspielen",
         "big_emoji": "Große Emojis im Verlauf anzeigen",
-        "code_block_expand_default": "Quelltextblöcke standardmäßig erweitern",
-        "code_block_line_numbers": "Zeilennummern in Quelltextblöcken",
+        "code_block_expand_default": "Codeblöcke standardmäßig ausklappen",
+        "code_block_line_numbers": "Zeilennummern in Codeblöcken anzeigen",
         "disable_historical_profile": "Aktuelle Profilbilder und Anzeigenamen im Verlauf anzeigen",
         "discovery": {
             "title": "So findet man dich"
@@ -2551,10 +2566,18 @@
                 "title": "Schlüsselspeicher"
             },
             "offline_device": {
+                "activate": "Aktivieren",
+                "activate_offline_device": "Offline-Gerät aktivieren",
+                "create_recovery_key_to_activate": "Erstelle einen Wiederherstellungsschlüssel, um dein Offline-Gerät zu aktivieren.",
+                "enter_your_recovery_key": "Gib deinen Wiederherstellungsschlüssel ein",
+                "need_to_enter_recovery_key": "Dafür musst du deinen Wiederherstellungsschlüssel eingeben.",
                 "offline_device_active": "Aktiv",
                 "offline_device_description": "Mit dem Offline-Gerät kannst du verschlüsselte Nachrichten empfangen, auch wenn du auf keinem Gerät angemeldet bist.",
                 "offline_device_not_available": "Nicht verfügbar",
-                "title": "Offline-Gerät"
+                "title": "Offline-Gerät",
+                "you_can_now_receive": "Du kannst jetzt verschlüsselte Nachrichten empfangen, auch wenn du auf keinem Gerät angemeldet bist.",
+                "your_offline_device_is_activated": "Dein Offline-Gerät ist aktiviert",
+                "your_recovery_key_is_needed_to_activate_offline_device": "Zum Aktivieren deines Offline-Geräts brauchst du deinen Wiederherstellungsschlüssel. Wenn du ihn nicht mehr weißt, geh zurück zum vorherigen Bildschirm und ändere ihn dort."
             },
             "recovery": {
                 "backup_set_up_hint": "Gehe zu <b>Einstellungen → Verschlüsselung → Backup</b>, um deinen Wiederherstellungsschlüssel zu ändern",
@@ -2703,7 +2726,7 @@
             "title": "Tastatur"
         },
         "labs": {
-            "dialog_title": "<strong>Einstellungen:</strong> Labor"
+            "dialog_title": "<strong>Einstellungen:</strong> Labs"
         },
         "labs_mjolnir": {
             "dialog_title": "<strong>Einstellungen:</strong> Ignorierte Nutzer"
@@ -2779,7 +2802,7 @@
             "Electron.enableHardwareAcceleration": "Hardwarebeschleunigung einschalten (Neustart von %(appName)s notwendig)",
             "always_show_menu_bar": "Fenstermenüleiste immer anzeigen",
             "autocomplete_delay": "Verzögerung vor Autovervollständigung (ms)",
-            "code_blocks_heading": "Quelltextblöcke",
+            "code_blocks_heading": "Codeblöcke",
             "compact_modern": "Modernes kompaktes Layout verwenden",
             "composer_heading": "Nachrichteneingabe",
             "default_timezone": "Browser-Standard (%(timezone)s)",
@@ -2834,7 +2857,7 @@
             "message_search_pending_rooms": "Anzahl Chats, die indexiert werden müssen: %(pendingRooms)s",
             "message_search_room_progress": "%(doneRooms)s von %(totalRooms)s",
             "message_search_section": "Nachrichtensuche",
-            "message_search_sleep_time": "Wie schnell Nachrichten heruntergeladen werden sollen.",
+            "message_search_sleep_time": "Wie langsam Nachrichten heruntergeladen werden sollen (Verzögerung in ms, je höher, desto langsamer).",
             "message_search_space_used": "Speicherplatzbedarf:",
             "message_search_unsupported": "Um verschlüsselte Nachrichten lokal zu durchsuchen, benötigt %(brand)s weitere Komponenten. Wenn du diese Funktion testen möchtest, kannst du dir deine eigene Version von %(brand)s Desktop mit der <nativeLink>integrierten Suchfunktion kompilieren</nativeLink>.",
             "message_search_unsupported_web": "%(brand)s kann verschlüsselte Nachrichten im Browser nicht sicher lokal zwischenspeichern. Nutze <desktopLink>%(brand)s Desktop</desktopLink>, damit verschlüsselte Nachrichten in den Suchergebnissen erscheinen.",
@@ -2846,7 +2869,13 @@
             "tokenizer_mode_language": "Sprachbasiert",
             "tokenizer_mode_language_description": "Unterstützung für eine Sprache, basierend auf deiner Anzeigesprache. Funktioniert nur mit bestimmten Sprachen (Englisch, Deutsch usw.).",
             "tokenizer_mode_ngram": "N-Gramm",
-            "tokenizer_mode_ngram_description": "Unterstützt alle Sprachen, auch solche ohne Wortgrenzen. Funktioniert auch bei gemischten Sprachen."
+            "tokenizer_mode_ngram_description": "Unterstützt alle Sprachen, auch solche ohne Wortgrenzen. Funktioniert auch bei gemischten Sprachen.",
+            "widget_media_permissions_allow": "Immer erlauben",
+            "widget_media_permissions_ask": "Immer fragen",
+            "widget_media_permissions_block": "Nie erlauben",
+            "widget_media_permissions_empty": "Du hast für kein Widget festgelegt, ob es deine Kamera oder dein Mikrofon verwenden darf.",
+            "widget_media_permissions_reset": "Berechtigungen zurücksetzen",
+            "widget_media_permissions_section": "Widget-Berechtigungen"
         },
         "send_read_receipts": "Sende Lesebestätigungen",
         "send_read_receipts_unsupported": "Dein Server unterstützt das Deaktivieren von Lesebestätigungen nicht.",
@@ -3362,7 +3391,7 @@
             "error_processing_voice_message": "Fehler beim Verarbeiten der Sprachnachricht"
         },
         "m.beacon_info": {
-            "view_live_location": "Echtzeit-Standort anzeigen"
+            "view_live_location": "Live-Standort anzeigen"
         },
         "m.call": {
             "video_call_ended": "Videoanruf beendet",
@@ -3561,6 +3590,12 @@
             "updated_rule_rooms": "%(senderName)s hat eine Sperr-Regel für Chats aktualisiert, die %(glob)s entsprechen, wegen %(reason)s",
             "updated_rule_servers": "%(senderName)s hat eine Sperr-Regel für Server aktualisiert, die %(glob)s entsprechen, wegen %(reason)s",
             "updated_rule_users": "%(senderName)s hat eine Sperr-Regel für Nutzer aktualisiert, die %(glob)s entsprechen wegen %(reason)s"
+        },
+        "multi_select": {
+            "limit_reached": "Maximale Anzahl an Nachrichten ausgewählt",
+            "list_labels": {
+                "forward": "Nachrichten zum Weiterleiten auswählen"
+            }
         },
         "no_permission_messages_before_invite": "Du kannst keine Nachrichten lesen, die gesendet wurden, bevor du eingeladen wurdest.",
         "no_permission_messages_before_join": "Du kannst keine Nachrichten lesen, die gesendet wurden, bevor du beigetreten bist.",
@@ -4200,6 +4235,8 @@
             "upgrade_room_active_room": "Die Chatversion deines aktiven Chats aktualisieren",
             "upgrade_room_this_room": "Die Chatversion dieses Chats aktualisieren",
             "upload_file": "Dateien in den Medienspeicher hochladen",
+            "use_camera": "Deine Kamera verwenden",
+            "use_microphone": "Dein Mikrofon verwenden",
             "user_directory_search": "Das Nutzerverzeichnis durchsuchen",
             "vote_in_polls_active_room": "Unter deinem Namen in Umfragen in deinem aktiven Chat abstimmen",
             "vote_in_polls_this_room": "Unter deinem Namen in Umfragen in diesem Chat abstimmen"
@@ -4219,6 +4256,10 @@
         "error_need_to_be_logged_in": "Du musst angemeldet sein.",
         "error_unable_start_audio_stream_description": "Audiostream kann nicht gestartet werden.",
         "error_unable_start_audio_stream_title": "Livestream konnte nicht gestartet werden",
+        "media_permissions_dialog": {
+            "description": "%(host)s möchte:",
+            "remember": "Meine Auswahl für diese Website merken"
+        },
         "modal_data_warning": "Die unten aufgeführten Daten werden mit %(widgetDomain)s geteilt",
         "modal_title_default": "Modales Widget",
         "no_name": "Unbekannte App",
@@ -4238,7 +4279,7 @@
         "shared_data_theme": "Dein Design",
         "shared_data_url": "%(brand)s URL",
         "shared_data_warning": "Wenn du dieses Widget verwendest, können Daten <helpIcon /> zu %(widgetDomain)s übertragen werden.",
-        "shared_data_warning_im": "Wenn du dieses Widget verwendest, können Daten <helpIcon /> zu %(widgetDomain)s und deinem Integrationsmanager übertragen werden.",
+        "shared_data_warning_im": "Wenn du dieses Widget verwendest, können Daten <helpIcon /> zu %(widgetDomain)s und deinem Integrations-Manager übertragen werden.",
         "shared_data_widget_id": "Widget-ID",
         "unencrypted_warning": "Widgets verwenden keine Nachrichtenverschlüsselung.",
         "unmaximise": "Maximieren rückgängig machen",

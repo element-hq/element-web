@@ -1586,7 +1586,6 @@
         "msc3531_hide_messages_pending_moderation": "Låt moderatorer dölja meddelanden i väntan på moderering.",
         "multi_select_forward": "Välj och vidarebefordra flera meddelanden samtidigt",
         "new_timeline": "Förbättrad bläddring och navigering i tidslinjen",
-        "not_available_on_desktop": "Inte tillgängligt i %(brand)s Desktop ännu.",
         "notification_settings": "Nya aviseringsinställningar",
         "notification_settings_beta_caption": "Vi introducerar ett enklare sätt att ändra dina aviseringsinställningar. Anpassa din %(brand)s precis som du vill ha den.",
         "notification_settings_beta_title": "Aviseringsinställningar",
@@ -3590,6 +3589,12 @@
             "updated_rule_rooms": "%(senderName)s uppdaterade regeln som bannar rum som matchar %(glob)s på grund av %(reason)s",
             "updated_rule_servers": "%(senderName)s uppdaterade regeln som bannar servrar som matchar %(glob)s på grund av %(reason)s",
             "updated_rule_users": "%(senderName)s uppdaterade regeln som bannar användare som matchar %(glob)s på grund av %(reason)s"
+        },
+        "multi_select": {
+            "limit_reached": "Maximalt antal valda meddelanden",
+            "list_labels": {
+                "forward": "Välj meddelanden att vidarebefordra"
+            }
         },
         "no_permission_messages_before_invite": "Du är inte behörig att se meddelanden från innan du bjöds in.",
         "no_permission_messages_before_join": "Du är inte behörig att se meddelanden från innan du gick med.",
