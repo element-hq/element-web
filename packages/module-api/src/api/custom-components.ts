@@ -20,6 +20,12 @@ export type CustomMessageComponentProps = {
      * @alpha
      */
     mxEvent: MatrixEvent;
+    /**
+     * Whether the message is being rendered as a preview of the message that is being replied to, rather than as a
+     * message in its own right.
+     * @alpha
+     */
+    isReplyTile?: boolean;
 };
 
 /**
