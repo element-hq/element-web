@@ -113,6 +113,7 @@ export default class LegacyCallHandler extends TypedEventEmitter<LegacyCallHandl
 
     private backgroundAudio = new BackgroundAudio();
     private playingSources: Record<string, AudioBufferSourceNode> = {}; // Record them for stopping
+    private pendingLoops = new Map<AudioID, AbortController>();
 
     public constructor(private readonly sdkContext: SDKContextClass) {
         super();
@@ -336,7 +337,28 @@ export default class LegacyCallHandler extends TypedEventEmitter<LegacyCallHandl
         };
 
         const [urlPrefix, loop] = audioInfo[audioId];
-        const source = await this.backgroundAudio.pickFormatAndPlay(urlPrefix, ["mp3", "ogg"], loop);
+        // A looping sound can have at most one active or pending playback.
+        if (loop && (this.pendingLoops.has(audioId) || this.playingSources[audioId])) return;
+
+        const controller = loop ? new AbortController() : undefined;
+        if (controller) this.pendingLoops.set(audioId, controller);
+
+        let source: AudioBufferSourceNode | undefined;
+        try {
+            source = await this.backgroundAudio.pickFormatAndPlay(urlPrefix, ["mp3", "ogg"], loop, controller?.signal);
+        } finally {
+            if (controller && this.pendingLoops.get(audioId) === controller) {
+                this.pendingLoops.delete(audioId);
+            }
+        }
+
+        if (!source) return;
+        // pause() may run between starting the source and this continuation.
+        if (controller?.signal.aborted) {
+            source.stop();
+            return;
+        }
+
         if (this.playingSources[audioId]) {
             logger.warn(`${logPrefix} Already playing audio ${audioId}!`);
         }
@@ -347,6 +369,9 @@ export default class LegacyCallHandler extends TypedEventEmitter<LegacyCallHandl
     public pause(audioId: AudioID): void {
         const logPrefix = `LegacyCallHandler.pause(${audioId}):`;
         logger.debug(`${logPrefix} beginning of function`);
+
+        this.pendingLoops.get(audioId)?.abort();
+        this.pendingLoops.delete(audioId);
 
         const source = this.playingSources[audioId];
         if (!source) {
