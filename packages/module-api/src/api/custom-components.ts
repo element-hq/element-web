@@ -378,7 +378,8 @@ export interface CustomComponentsApi {
      * The render function should return a rendered component, which should include the original composer.
      * If the render function throws, the original composer is rendered instead.
      *
-     * Only one renderer can be registered.
+     * Only one renderer can be registered, so two modules that both register one can't be used together. If the error
+     * thrown for the second one isn't caught in the module's `load` method, Element will fail to start.
      *
      * @param renderer - The render function for the message composer.
      * @throws If a renderer has already been registered.
