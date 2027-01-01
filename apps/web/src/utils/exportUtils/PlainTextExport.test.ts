@@ -64,4 +64,46 @@ describe("PlainTextExport", () => {
         const output = await exporter.testCreateOutput(events);
         expect(output).toBe(expectedMessage);
     });
+
+    it("notes what became of the media of each gallery item", async () => {
+        vi.spyOn(SettingsStore, "getValue").mockReturnValue(null);
+        const exporter = new TestablePlainTextExporter(
+            stubRoom,
+            ExportType.Timeline,
+            { attachmentsIncluded: true, maxSize: 1024 * 1024 },
+            () => {},
+        );
+        vi.spyOn(
+            exporter as unknown as { getMediaBlob(event: MatrixEvent): Promise<Blob> },
+            "getMediaBlob",
+        ).mockImplementation(async (event) => {
+            const name = event.getContent().body;
+            if (name === "broken.png") throw new Error("Unable to fetch file");
+            return new Blob([name === "big.png" ? "x".repeat(1024 * 1024) : "small"]);
+        });
+        const item = (name: string): Record<string, unknown> => ({
+            itemtype: "m.image",
+            body: name,
+            url: `mxc://example.org/${name}`,
+        });
+        const gallery = new MatrixEvent({
+            type: "m.room.message",
+            event_id: "$gallery",
+            room_id: stubRoom.roomId,
+            sender: "@alice:example.com",
+            origin_server_ts: 1618593600000,
+            content: {
+                msgtype: "dm.filament.gallery",
+                body: "Weekend",
+                itemtypes: [item("a.png"), item("big.png"), item("broken.png")],
+            },
+        });
+
+        const output = await exporter.testCreateOutput([gallery]);
+
+        expect(output).toContain(
+            "Weekend (a.png: File Attached) (big.png: Media omitted - file size limit exceeded)" +
+                " (broken.png: Error fetching file)",
+        );
+    });
 });

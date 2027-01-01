@@ -32,13 +32,25 @@ interface IProps {
     /** Defaults to 1. */
     totalFiles?: number;
     /**
+     * How many images and videos, from this file on, could be sent as one gallery. Offers to send them as a gallery
+     * if there are at least two.
+     */
+    galleryFileCount?: number;
+    /**
      * Called when the dialog closes.
      *
      * `stripMetadata` is whether the user chose to remove metadata, which also applies to the remaining files
      * if `uploadAll` is set. It is undefined if no choice was offered, because the labs feature is disabled or
      * metadata can't be removed from this type of file.
+     *
+     * `sendAsGallery` is set if the user chose to send the images and videos as one gallery.
      */
-    onFinished: (uploadConfirmed: boolean, uploadAll?: boolean, stripMetadata?: boolean) => void;
+    onFinished: (
+        uploadConfirmed: boolean,
+        uploadAll?: boolean,
+        stripMetadata?: boolean,
+        sendAsGallery?: boolean,
+    ) => void;
 }
 
 const previewableFormats = ["video", "audio", "image"];
@@ -111,6 +123,7 @@ export default function UploadConfirmDialog({
     file,
     currentIndex = 0,
     totalFiles = 1,
+    galleryFileCount = 0,
     onFinished,
 }: IProps): JSX.Element {
     const vm = useCreateAutoDisposedViewModel(() => new UploadPreviewViewModel(file));
@@ -138,6 +151,19 @@ export default function UploadConfirmDialog({
     const onUploadAllClick = useCallback((): void => {
         onFinished(true, true, offerMetadataChoice ? stripMetadata : undefined);
     }, [onFinished, offerMetadataChoice, stripMetadata]);
+
+    const onSendAsGalleryClick = useCallback((): void => {
+        onFinished(true, false, offerMetadataChoice ? stripMetadata : undefined, true);
+    }, [onFinished, offerMetadataChoice, stripMetadata]);
+
+    let sendAsGalleryButton: JSX.Element | undefined;
+    if (galleryFileCount > 1) {
+        sendAsGalleryButton = (
+            <button onClick={onSendAsGalleryClick} className="mx_LegacyDialogButton" type="button">
+                {_t("upload_file|send_as_gallery_button")}
+            </button>
+        );
+    }
 
     let uploadAllButton: JSX.Element | undefined;
     if (currentIndex + 1 < totalFiles) {
@@ -179,6 +205,7 @@ export default function UploadConfirmDialog({
                 onPrimaryButtonClick={onUploadClick}
                 focus={true}
             >
+                {sendAsGalleryButton}
                 {uploadAllButton}
             </DialogButtons>
         </BaseDialog>

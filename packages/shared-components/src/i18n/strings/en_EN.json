@@ -370,6 +370,13 @@
         "download_action_decrypting": "Decrypting",
         "download_action_downloading": "Downloading",
         "e2e_state": "State of the end-to-end encryption",
+        "gallery": {
+            "show_less": "Show less",
+            "show_more": {
+                "one": "Show %(count)s more",
+                "other": "Show %(count)s more"
+            }
+        },
         "m.audio": {
             "audio_player": "Audio player",
             "error_downloading_audio": "Error downloading audio",
@@ -422,6 +429,24 @@
             "view_image": "View image",
             "view_video": "View video"
         }
+    },
+    "upload_file": {
+        "gallery_caption": "Caption (optional)",
+        "gallery_items": "Gallery items",
+        "gallery_other_files": {
+            "one": "%(count)s other file will be sent as a message of its own.",
+            "other": "%(count)s other files will be sent as messages of their own."
+        },
+        "gallery_remove_item": "Remove %(name)s",
+        "gallery_send": {
+            "one": "Send",
+            "other": "Send gallery"
+        },
+        "gallery_split": {
+            "one": "This is sent as %(count)s gallery.",
+            "other": "These are sent as %(count)s galleries, as there are too many for one."
+        },
+        "strip_metadata": "Remove location and other metadata"
     },
     "user_menu": {
         "link_new_device": "Link new device",

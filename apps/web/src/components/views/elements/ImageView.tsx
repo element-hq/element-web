@@ -46,6 +46,7 @@ import { presentableTextForFile } from "../../../utils/FileUtils";
 import AccessibleButton from "./AccessibleButton";
 import MediaProcessingError from "../messages/shared/MediaProcessingError";
 import { useDownloadMedia } from "../../../hooks/useDownloadMedia.ts";
+import { isGalleryItemEvent } from "../../../utils/media/galleryEvents";
 import {
     MessageTimestampViewModel,
     type MessageTimestampViewModelProps,
@@ -463,7 +464,7 @@ export default class ImageView extends React.Component<IProps, IState> {
 
     private renderContextMenu(): JSX.Element {
         let contextMenu: JSX.Element | undefined;
-        if (this.state.contextMenuDisplayed && this.props.mxEvent) {
+        if (this.state.contextMenuDisplayed && this.props.mxEvent && !isGalleryItemEvent(this.props.mxEvent)) {
             contextMenu = (
                 <MessageContextMenu
                     {...aboveLeftOf(this.contextMenuButton.current.getBoundingClientRect())}
@@ -554,7 +555,9 @@ export default class ImageView extends React.Component<IProps, IState> {
         }
 
         let contextMenuButton: JSX.Element | undefined;
-        if (this.props.mxEvent) {
+        // A gallery item shares the event of its gallery, so the message options would act on the whole gallery.
+        // They stay available on the message in the timeline.
+        if (this.props.mxEvent && !isGalleryItemEvent(this.props.mxEvent)) {
             contextMenuButton = (
                 <ContextMenuTooltipButton
                     className="mx_ImageView_button mx_ImageView_button_more"

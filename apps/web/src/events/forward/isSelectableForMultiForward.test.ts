@@ -37,6 +37,8 @@ describe("isSelectableForMultiForward", () => {
         MsgType.Audio,
         MsgType.File,
         MsgType.Location,
+        "m.gallery",
+        "dm.filament.gallery",
     ])("allows %s messages", (msgtype) => {
         expect(isSelectableForMultiForward(mkMessageOfType(msgtype))).toBe(true);
     });

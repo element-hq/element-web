@@ -18,10 +18,13 @@ export type OpenDocumentViewerPayload = ActionPayload & {
         | {
               /** The event whose attachment should be opened in its document viewer. */
               event: MatrixEvent;
+              /** For a gallery, the position of the item whose attachment should be opened. */
+              itemIndex?: number;
               file?: never;
           }
         | {
               event?: never;
+              itemIndex?: never;
               /** A document file. It opens in the room currently being viewed. */
               file: DocumentFile;
           }

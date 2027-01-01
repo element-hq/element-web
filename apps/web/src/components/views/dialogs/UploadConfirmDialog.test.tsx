@@ -172,4 +172,58 @@ describe("<UploadConfirmDialog />", () => {
             expect(onFinished).toHaveBeenCalledWith(true, true, true);
         });
     });
+
+    describe("gallery option", () => {
+        const image = (): File => new File(["image"], "image.png", { type: "image/png" });
+
+        it("is not offered without at least two images or videos", () => {
+            render(
+                <UploadConfirmDialog
+                    file={image()}
+                    currentIndex={0}
+                    totalFiles={2}
+                    galleryFileCount={1}
+                    onFinished={vi.fn()}
+                />,
+            );
+
+            expect(screen.queryByRole("button", { name: "Send as one gallery" })).toBeNull();
+        });
+
+        it("sends the images and videos as one gallery", async () => {
+            const onFinished = vi.fn();
+            render(
+                <UploadConfirmDialog
+                    file={image()}
+                    currentIndex={0}
+                    totalFiles={3}
+                    galleryFileCount={2}
+                    onFinished={onFinished}
+                />,
+            );
+
+            await userEvent.click(screen.getByRole("button", { name: "Send as one gallery" }));
+
+            expect(onFinished).toHaveBeenCalledWith(true, false, undefined, true);
+        });
+
+        it("passes on the choice to keep the metadata", async () => {
+            await SettingsStore.setValue("feature_strip_upload_metadata", null, SettingLevel.DEVICE, true);
+            const onFinished = vi.fn();
+            render(
+                <UploadConfirmDialog
+                    file={new File(["image"], "image.jpg", { type: "image/jpeg" })}
+                    currentIndex={0}
+                    totalFiles={2}
+                    galleryFileCount={2}
+                    onFinished={onFinished}
+                />,
+            );
+
+            await userEvent.click(screen.getByRole("checkbox", { name: "Remove location and other metadata" }));
+            await userEvent.click(screen.getByRole("button", { name: "Send as one gallery" }));
+
+            expect(onFinished).toHaveBeenCalledWith(true, false, false, true);
+        });
+    });
 });

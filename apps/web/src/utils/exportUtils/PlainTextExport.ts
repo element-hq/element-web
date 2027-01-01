@@ -17,6 +17,7 @@ import { textForEvent } from "../../TextForEvent";
 import { haveRendererForEvent } from "../../events/EventTileFactory";
 import SettingsStore from "../../settings/SettingsStore";
 import { formatFullDate } from "../../DateUtils";
+import { isGalleryEvent } from "../media/galleryEvents";
 
 export default class PlainTextExporter extends Exporter {
     protected totalSize: number;
@@ -75,7 +76,23 @@ export default class PlainTextExporter extends Exporter {
     protected plainTextForEvent = async (mxEv: MatrixEvent): Promise<string> => {
         const senderDisplayName = mxEv.sender && mxEv.sender.name ? mxEv.sender.name : mxEv.getSender();
         let mediaText = "";
-        if (this.isAttachment(mxEv)) {
+        if (isGalleryEvent(mxEv)) {
+            if (this.exportOptions.attachmentsIncluded) {
+                // Each item gets the note a single attachment would get, after its name
+                const attachments = await this.addGalleryFiles(mxEv);
+                mediaText = attachments
+                    .map(({ item, result }) => {
+                        const notice =
+                            result.status === "added"
+                                ? _t("export_chat|file_attached")
+                                : result.status === "too_large"
+                                  ? this.mediaOmitText
+                                  : _t("export_chat|error_fetching_file");
+                        return ` (${item.getContent().body}: ${notice})`;
+                    })
+                    .join("");
+            } else mediaText = ` (${this.mediaOmitText})`;
+        } else if (this.isAttachment(mxEv)) {
             if (this.exportOptions.attachmentsIncluded) {
                 try {
                     const blob = await this.getMediaBlob(mxEv);

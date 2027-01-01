@@ -19,6 +19,7 @@ import { TimelineRenderingType } from "../../contexts/RoomContext";
 import { DecryptError, DownloadError } from "../../utils/DecryptFile";
 import { type MediaEventHelper } from "../../utils/MediaEventHelper";
 import { ImageBodyViewModel } from "./ImageBodyViewModel";
+import { getGalleryItemEvents } from "../../utils/media/galleryEvents";
 import Modal from "../../Modal";
 import { MatrixClientPeg } from "../../MatrixClientPeg";
 import { blobIsAnimated } from "../../utils/Image";
@@ -170,6 +171,25 @@ describe("ImageBodyViewModel", () => {
     afterEach(() => {
         vi.restoreAllMocks();
         imageSizeWatcher = undefined;
+    });
+
+    it("shows the file name banner for an image, but not for an image in a gallery", () => {
+        expect(createVm({ mediaVisible: true }).getSnapshot().bannerLabel).toBeTruthy();
+
+        const gallery = new MatrixEvent({
+            type: EventType.RoomMessage,
+            event_id: "$gallery",
+            room_id: "!room:server",
+            sender: "@alice:server",
+            content: {
+                msgtype: "m.gallery",
+                body: "",
+                itemtypes: [{ itemtype: "m.image", body: "a.png", url: "mxc://server/a", info: { size: 1234 } }],
+            },
+        });
+        const [item] = getGalleryItemEvents(gallery);
+
+        expect(createVm({ mxEvent: item, mediaVisible: true }).getSnapshot().bannerLabel).toBeUndefined();
     });
 
     it("starts hidden and skips emitting when setMediaVisible is unchanged", () => {

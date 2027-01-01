@@ -77,6 +77,18 @@ describe("EventPreviewViewModel", () => {
         expect(vm.getSnapshot().previewTooltip).toBeUndefined();
     });
 
+    it("prefixes the preview of a gallery", async () => {
+        const mxEvent = makeMessageEvent({ body: "Holiday", msgtype: "dm.filament.gallery" as MsgType });
+        const vm = tearDownAfterTest(new EventPreviewViewModel({ cli, mxEvent }));
+
+        await waitFor(() => expect(vm.getSnapshot().previewContent).toBeDefined());
+
+        render(<>{vm.getSnapshot().previewContent}</>);
+
+        expect(screen.getByText("Gallery:")).toBeInTheDocument();
+        expect(screen.getByText("Holiday")).toBeInTheDocument();
+    });
+
     it("updates the preview when the event is replaced", async () => {
         const mxEvent = makeMessageEvent({ body: "Original" });
         const vm = tearDownAfterTest(new EventPreviewViewModel({ cli, mxEvent }));

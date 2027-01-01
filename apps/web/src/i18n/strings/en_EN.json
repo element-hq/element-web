@@ -1191,6 +1191,10 @@
             "you": "You started a call"
         },
         "m.emote": "* %(senderName)s %(emote)s",
+        "m.gallery": {
+            "one": "%(count)s item",
+            "other": "%(count)s items"
+        },
         "m.reaction": {
             "user": "%(sender)s reacted %(reaction)s to %(message)s",
             "you": "You reacted %(reaction)s to %(message)s"
@@ -1204,6 +1208,7 @@
         "prefix": {
             "audio": "Audio",
             "file": "File",
+            "gallery": "Gallery",
             "image": "Image",
             "poll": "Poll",
             "video": "Video"
@@ -1593,6 +1598,8 @@
         "notifications": "Enable the notifications panel in the room header",
         "render_reaction_images": "Render custom images in reactions",
         "render_reaction_images_description": "Sometimes referred to as \"custom emojis\".",
+        "send_galleries": "Send several images and videos as one gallery",
+        "send_galleries_description": "Older versions of Element, many other apps and bridges can't show galleries yet.",
         "sliding_sync": "Sliding Sync mode",
         "sliding_sync_description": "Under active development, cannot be disabled. Currently, not compatible with Element Call.",
         "sliding_sync_disabled_notice": "Sign in again to disable",
@@ -3424,6 +3431,12 @@
             "error_decrypting": "Error decrypting attachment",
             "size_unknown": "Size unknown"
         },
+        "m.gallery": {
+            "sent": {
+                "one": "%(senderDisplayName)s sent a gallery with %(count)s item.",
+                "other": "%(senderDisplayName)s sent a gallery with %(count)s items."
+            }
+        },
         "m.image": {
             "error": "Unable to show image due to error",
             "error_decrypting": "Error decrypting image",
@@ -3846,7 +3859,39 @@
         "error_files_too_large": "These files are <b>too large</b> to upload. The file size limit is %(limit)s.",
         "error_some_files_too_large": "Some files are <b>too large</b> to be uploaded. The file size limit is %(limit)s.",
         "error_title": "Upload Error",
+        "gallery_send_failed": "Some of the gallery wasn't sent. You can retry sending it from the room.",
+        "gallery_send_with_metadata": "Send with metadata",
+        "gallery_send_without_failed": {
+            "one": "Send without it",
+            "other": "Send without them"
+        },
+        "gallery_title": "Send as one gallery",
+        "gallery_upload_failed": {
+            "one": "%(count)s item failed to upload. If you cancel, the gallery isn't sent.",
+            "other": "%(count)s items failed to upload. If you cancel, the gallery isn't sent."
+        },
+        "gallery_upload_failed_metadata": {
+            "one": "Metadata couldn't be removed from %(count)s item, so it wasn't uploaded. If you cancel, the gallery isn't sent.",
+            "other": "Metadata couldn't be removed from %(count)s items, so they weren't uploaded. If you cancel, the gallery isn't sent."
+        },
+        "gallery_upload_failed_size": {
+            "one": "%(count)s item exceeds the size limit for uploads. If you cancel, the gallery isn't sent.",
+            "other": "%(count)s items exceed the size limit for uploads. If you cancel, the gallery isn't sent."
+        },
+        "gallery_upload_failed_size_all": {
+            "one": "%(count)s item exceeds the size limit for uploads, so the gallery can't be sent.",
+            "other": "%(count)s items exceed the size limit for uploads, so the gallery can't be sent."
+        },
+        "gallery_upload_failed_some_metadata": {
+            "one": "%(count)s item failed to upload, as its metadata couldn't be removed. If you cancel, the gallery isn't sent.",
+            "other": "%(count)s items failed to upload, some because their metadata couldn't be removed. If you cancel, the gallery isn't sent."
+        },
+        "gallery_upload_name": {
+            "one": "a gallery of %(count)s item",
+            "other": "a gallery of %(count)s items"
+        },
         "not_image": "The file you have chosen is not a valid image file.",
+        "send_as_gallery_button": "Send as one gallery",
         "strip_metadata": "Remove location and other metadata",
         "title": "Upload files",
         "title_progress": "Upload files (%(current)s of %(total)s)",

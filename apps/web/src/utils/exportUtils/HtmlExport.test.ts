@@ -33,6 +33,7 @@ import { filterConsole, mkReaction, mkStubRoom, REPEATABLE_DATE, stubClient, Tes
 import { ExportType, type IExportOptions } from "./exportUtils";
 import SdkConfig from "../../SdkConfig";
 import HTMLExporter from "./HtmlExport";
+import { type GalleryItemAttachment } from "./Exporter";
 import DMRoomMap from "../DMRoomMap";
 import { mediaFromMxc } from "../../customisations/Media";
 import SettingsStore from "../../settings/SettingsStore";
@@ -503,6 +504,135 @@ describe("HTMLExport", () => {
         // Ensure that the attachment has the expected content
         const text = await file.text();
         expect(text).toBe(attachmentBody);
+    });
+
+    it("should include the media of each gallery item and link to it", async () => {
+        const gallery: IRoomEvent = {
+            event_id: "$3",
+            type: EventType.RoomMessage,
+            sender: "@alice:example.com",
+            origin_server_ts: 1,
+            content: {
+                msgtype: "dm.filament.gallery",
+                body: "Weekend",
+                itemtypes: [
+                    { itemtype: "m.file", body: "one.txt", filename: "one.txt", url: "mxc://example.org/one" },
+                    { itemtype: "m.file", body: "two.txt", filename: "two.txt", url: "mxc://example.org/two" },
+                ],
+            },
+        };
+        mockMessages(EVENT_MESSAGE, gallery);
+        mockMxc("mxc://example.org/one", "first file");
+        mockMxc("mxc://example.org/two", "second file");
+
+        const exporter = new HTMLExporter(
+            room,
+            ExportType.LastNMessages,
+            {
+                attachmentsIncluded: true,
+                maxSize: 1_024 * 1_024,
+                numberOfMessages: 40,
+            },
+            () => {},
+        );
+
+        await exporter.export();
+
+        const files = getFiles(exporter);
+        const paths = Object.keys(files).filter((k) => k.startsWith("files/"));
+        expect(paths).toHaveLength(2);
+        expect(await Promise.all(paths.map((path) => files[path].text()))).toEqual(["first file", "second file"]);
+
+        // The page links to the files in the export rather than to the server
+        const html = await getMessageFile(exporter).text();
+        expect(html).toContain("Weekend");
+        for (const path of paths) expect(html).toContain(path);
+        expect(html).not.toContain("mxc://example.org/one");
+        expect(html).not.toContain("mxc://example.org/two");
+    });
+
+    it("should show why a gallery item was left out in its place", async () => {
+        const gallery: IRoomEvent = {
+            event_id: "$3",
+            type: EventType.RoomMessage,
+            sender: "@alice:example.com",
+            origin_server_ts: 1,
+            content: {
+                msgtype: "dm.filament.gallery",
+                body: "Weekend",
+                itemtypes: [
+                    { itemtype: "m.file", body: "one.txt", filename: "one.txt", url: "mxc://example.org/one" },
+                    { itemtype: "m.file", body: "big.txt", filename: "big.txt", url: "mxc://example.org/big" },
+                    { itemtype: "m.file", body: "lost.txt", filename: "lost.txt", url: "mxc://example.org/lost" },
+                ],
+            },
+        };
+        mockMessages(EVENT_MESSAGE, gallery);
+        mockMxc("mxc://example.org/one", "first file");
+        mockMxc("mxc://example.org/big", "x".repeat(1024 * 1024));
+        fetchMock.get(mediaFromMxc("mxc://example.org/lost", client).srcHttp!, { throws: new Error("Network error") });
+
+        const exporter = new HTMLExporter(
+            room,
+            ExportType.LastNMessages,
+            { attachmentsIncluded: true, maxSize: 1024 * 1024, numberOfMessages: 40 },
+            () => {},
+        );
+        await exporter.export();
+
+        expect(Object.keys(getFiles(exporter)).filter((k) => k.startsWith("files/"))).toHaveLength(1);
+        const template = document.createElement("template");
+        template.innerHTML = await getMessageFile(exporter).text();
+        const items = [...template.content.querySelectorAll(".mx_MGalleryBody > ul > li")];
+        expect(items.map((li) => li.querySelector("em")?.textContent ?? "added")).toEqual([
+            "added",
+            "Media omitted - file size limit exceeded",
+            "Error fetching file",
+        ]);
+        expect(template.innerHTML).not.toContain("mxc://example.org/big");
+        expect(template.innerHTML).not.toContain("mxc://example.org/lost");
+    });
+
+    describe("linkGalleryFiles", () => {
+        class GalleryTestExporter extends HTMLExporter {
+            public link(markup: string, attachments: GalleryItemAttachment[]): string {
+                return this.linkGalleryFiles(markup, attachments);
+            }
+        }
+        const item = new MatrixEvent({ type: "m.room.message", content: {} });
+        const added = (mxc: string, filePath: string): GalleryItemAttachment => ({
+            item,
+            result: { status: "added", filePath, mxc },
+        });
+        const markup =
+            '<div><img src="mxc://example.org/a" alt="x&quot;y"><a href="mxc://example.org/a">a.png</a>' +
+            '<span>mxc://example.org/a "quoted"</span></div>';
+
+        const mkExporter = (): GalleryTestExporter =>
+            new GalleryTestExporter(
+                room,
+                ExportType.Timeline,
+                { attachmentsIncluded: true, maxSize: 1024 * 1024 },
+                () => {},
+            );
+
+        it("points the media attributes at the file, and leaves the text alone", () => {
+            const html = mkExporter().link(markup, [added("mxc://example.org/a", "images/a.png")]);
+
+            const template = document.createElement("template");
+            template.innerHTML = html;
+            expect(template.content.querySelector("img")?.getAttribute("src")).toBe("images/a.png");
+            expect(template.content.querySelector("img")?.getAttribute("alt")).toBe('x"y');
+            expect(template.content.querySelector("a")?.getAttribute("href")).toBe("images/a.png");
+            expect(template.content.querySelector("span")?.textContent).toBe('mxc://example.org/a "quoted"');
+        });
+
+        it.each(['"', "mxc://example.org/a?x=1", "mxc://example.org/", "https://example.org/a", "x"])(
+            "ignores the media URI %s, which is not a well-formed MXC URI",
+            (mxc) => {
+                expect(mkExporter().link(markup, [added(mxc, "images/a.png")])).toBe(markup);
+            },
+        );
     });
 
     it("should escape HTML in attachment filenames", async () => {

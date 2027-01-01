@@ -17,6 +17,7 @@ import { isMarkdownFile } from "./markdownViewer";
 import defaultDispatcher from "../dispatcher/dispatcher";
 import { Action } from "../dispatcher/actions";
 import { type OpenDocumentViewerPayload } from "../dispatcher/payloads/OpenDocumentViewerPayload";
+import { getGalleryEventOfItem, getGalleryItemIndex } from "./media/galleryEvents";
 
 /** The props every document viewer component takes. */
 export interface DocumentViewerProps {
@@ -108,13 +109,17 @@ export function documentMediaForFile(file: DocumentFile): DocumentMedia | undefi
  * Open the given event's attachment in the right panel of the room it belongs to. The card picks the
  * viewer with {@link documentViewerForEvent}.
  *
+ * An item of a gallery is opened as its gallery and its position in it, as the item event is only made to
+ * show the item: it is not in the room, so it cannot be found again after a reload or follow a redaction.
+ *
  * Dispatched rather than calling RightPanelStore directly: this module is reached from the message
  * body view models, and the store leads back round to the message bodies via SDKContextClass.
  */
 export function openDocumentViewer(mxEvent: MatrixEvent): void {
     defaultDispatcher.dispatch<OpenDocumentViewerPayload>({
         action: Action.OpenDocumentViewer,
-        event: mxEvent,
+        event: getGalleryEventOfItem(mxEvent),
+        itemIndex: getGalleryItemIndex(mxEvent),
     });
 }
 

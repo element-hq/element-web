@@ -15,6 +15,7 @@ import { stubClient, tearDownAfterTest } from "test-utils";
 import { FileBodyFactory, VideoBodyFactory } from "../../../../components/views/messages/MBodyFactory";
 import { type IBodyProps } from "../../../../components/views/messages/IBodyProps";
 import MImageReplyBody from "../../../../components/views/messages/MImageReplyBody";
+import { MGalleryReplyBody } from "../../../../components/views/messages/MGalleryReplyBody";
 import MVoiceMessageBody from "../../../../components/views/messages/MVoiceMessageBody";
 import { renderReplyTile } from "../../../../events/EventTileFactory";
 import { getEventDisplayInfo } from "../../../../utils/EventRenderingUtils";
@@ -153,6 +154,8 @@ describe("ReplyTileViewModel", () => {
         expect(overrideBodyTypes).toMatchObject({
             [MsgType.Image]: MImageReplyBody,
             [MsgType.Video]: VideoBodyFactory,
+            "m.gallery": MGalleryReplyBody,
+            "dm.filament.gallery": MGalleryReplyBody,
         });
         expect(overrideEventTypes).toMatchObject({
             [EventType.Sticker]: MImageReplyBody,

@@ -9,6 +9,7 @@ Please see LICENSE files in the repository root for full details.
 */
 
 import {
+    type IContent,
     type MatrixClient,
     MsgType,
     HTTPError,
@@ -26,6 +27,7 @@ import {
     type EncryptedFile,
     type MediaEventContent,
     type MediaEventInfo,
+    type RoomMessageEventContent,
 } from "matrix-js-sdk/src/types";
 import encrypt from "matrix-encrypt-attachment";
 import { logger } from "matrix-js-sdk/src/logger";
@@ -53,14 +55,29 @@ import { addReplyToMessageContent } from "./utils/Reply";
 import ErrorDialog from "./components/views/dialogs/ErrorDialog";
 import UploadFailureDialog from "./components/views/dialogs/UploadFailureDialog";
 import UploadConfirmDialog from "./components/views/dialogs/UploadConfirmDialog";
+import { UploadGalleryDialog } from "./components/views/dialogs/UploadGalleryDialog";
 import { createThumbnail } from "./utils/image-media";
 import { attachMentions, attachRelation } from "./utils/messages.ts";
 import { doMaybeLocalRoomAction } from "./utils/local-room";
 import { blobIsAnimated, blobIsHiDpiPng } from "./utils/Image.ts";
 import { PosthogAnalytics } from "./PosthogAnalytics.ts";
 import { cacheUploadedMedia, fitsUploadedMediaCache, inMemoryBlob } from "./utils/UploadedMediaCache";
-import { stripFileMetadata } from "./utils/media/stripFileMetadata";
+import { canStripFileMetadata, stripFileMetadata } from "./utils/media/stripFileMetadata";
 import { MetadataStripError } from "./utils/media/MetadataStripError";
+import { askToRetryGalleryUpload } from "./utils/media/askToRetryGalleryUpload";
+import { type GalleryUploadChoice, GalleryUploadViewModel } from "./viewmodels/room/GalleryUploadViewModel";
+import { LocalRoom } from "./models/LocalRoom";
+import {
+    canSendInGallery,
+    contentSize,
+    type GalleryCaption,
+    type GalleryItemContent,
+    makeGalleryCaption,
+    makeGalleryContent,
+    makeSingleItemContent,
+    maxGalleryContentSize,
+    splitGalleryItems,
+} from "./utils/media/galleryContent";
 
 export class UploadCanceledError extends Error {}
 export class UploadFailedError extends Error {
@@ -68,6 +85,85 @@ export class UploadFailedError extends Error {
         super();
         this.cause = cause;
     }
+}
+
+/**
+ * The media of a file uploaded by {@link ContentMessages.uploadMedia}, as the parts of a media message describing it.
+ */
+interface UploadedMedia {
+    msgtype: MsgType.Image | MsgType.Audio | MsgType.Video | MsgType.File;
+    info: Partial<MediaEventInfo>;
+    /** The location of the media if it is encrypted. */
+    file?: EncryptedFile;
+    /** The location of the media if it is not encrypted. */
+    url?: string;
+}
+
+/**
+ * An item of a gallery that failed to upload.
+ */
+interface GalleryItemFailure {
+    /** The index of the item in the gallery. */
+    index: number;
+    /** The error it failed with. */
+    error: unknown;
+}
+
+/** Unwrap UploadFailedError to get the underlying error. */
+function uploadErrorCause(error: unknown): unknown {
+    return error instanceof UploadFailedError && error.cause ? error.cause : error;
+}
+
+/** Whether an upload failed because the file was too big, or upset the server in some way. */
+function isTooLargeError(error: unknown): boolean {
+    const cause = uploadErrorCause(error);
+    return cause instanceof HTTPError && cause.httpStatus === 413;
+}
+
+/** Whether a file wasn't uploaded because its metadata couldn't be removed. */
+function isMetadataStripError(error: unknown): boolean {
+    return uploadErrorCause(error) instanceof MetadataStripError;
+}
+
+/**
+ * Describes why a file failed to upload.
+ *
+ * @param fileName - The name of the file, as shown to the user.
+ * @param error - The error it failed with.
+ */
+function uploadFailureDescription(fileName: string, error: unknown): string {
+    if (isTooLargeError(error)) return _t("upload_failed_size", { fileName });
+    if (isMetadataStripError(error)) {
+        return _t("upload_failed_metadata", { fileName, option: _t("upload_file|strip_metadata") });
+    }
+    return _t("upload_failed_generic", { fileName });
+}
+
+/**
+ * Describes why items of a gallery failed to upload. A single item is described as a file of its own, as it is sent
+ * as a message of its own.
+ *
+ * @param files - The files of the gallery.
+ * @param failures - The items that failed to upload.
+ */
+function galleryUploadFailureDescription(files: File[], failures: GalleryItemFailure[]): string {
+    if (files.length === 1) {
+        return uploadFailureDescription(files[0].name || _t("common|attachment"), failures[0].error);
+    }
+
+    const count = failures.length;
+    if (failures.every((failure) => isTooLargeError(failure.error))) {
+        // Nothing else was uploaded, so there is nothing left to send
+        if (count === files.length) return _t("upload_file|gallery_upload_failed_size_all", { count });
+        return _t("upload_file|gallery_upload_failed_size", { count });
+    }
+    if (failures.every((failure) => isMetadataStripError(failure.error))) {
+        return _t("upload_file|gallery_upload_failed_metadata", { count });
+    }
+    if (failures.some((failure) => isMetadataStripError(failure.error))) {
+        return _t("upload_file|gallery_upload_failed_some_metadata", { count });
+    }
+    return _t("upload_file|gallery_upload_failed", { count });
 }
 
 interface IMediaConfig {
@@ -116,6 +212,9 @@ const IMAGE_THUMBNAIL_MIN_REDUCTION_SIZE = 1 << 16; // 1MB
 const IMAGE_THUMBNAIL_MIN_REDUCTION_PERCENT = 0.1; // 10%
 // We don't apply these thresholds to video thumbnails as a poster image is always useful
 // and videos tend to be much larger.
+
+// How many items of a gallery to upload at once.
+const GALLERY_UPLOAD_CONCURRENCY = 3;
 
 // Image mime types for which to always include a thumbnail for even if it is larger than the input for wider support.
 const ALWAYS_INCLUDE_THUMBNAIL = ["image/avif", "image/webp", "image/svg+xml"];
@@ -481,22 +580,67 @@ export default class ContentMessages {
 
         let uploadAll = false;
         let stripMetadata = SettingsStore.getValue("feature_strip_upload_metadata");
+        const offerGalleries = SettingsStore.getValue("feature_send_galleries");
         // Promise to complete before sending next file into room, used for synchronisation of file-sending
         // to match the order the files were specified in
         let promBefore: Promise<any> = Promise.resolve();
         const sentFileTypes: string[] = [];
-        for (let i = 0; i < okFiles.length; ++i) {
-            const file = okFiles[i];
+        // The files left to confirm, without those already sent in a gallery
+        let toConfirm = okFiles;
+        for (let i = 0; i < toConfirm.length; ++i) {
+            const file = toConfirm[i];
             const loopPromiseBefore = promBefore;
 
             if (!uploadAll) {
+                // Offer to send this file and the images and videos after it as one gallery
+                const galleryFiles =
+                    offerGalleries && canSendInGallery(file) ? toConfirm.slice(i).filter(canSendInGallery) : [];
                 const { finished } = Modal.createDialog(UploadConfirmDialog, {
                     file,
                     currentIndex: i,
-                    totalFiles: okFiles.length,
+                    totalFiles: toConfirm.length,
+                    galleryFileCount: galleryFiles.length,
                 });
-                const [shouldContinue, shouldUploadAll, shouldStripMetadata] = await finished;
+                const [shouldContinue, shouldUploadAll, shouldStripMetadata, sendAsGallery] = await finished;
                 if (!shouldContinue) break;
+                if (sendAsGallery) {
+                    const choice = await this.previewGallery(
+                        galleryFiles,
+                        toConfirm.length - i - galleryFiles.length,
+                        shouldStripMetadata,
+                        roomId,
+                        matrixClient,
+                    );
+                    if (!choice) break;
+                    if (choice !== "back") {
+                        if (choice.stripMetadata !== undefined) stripMetadata = choice.stripMetadata;
+                        sentFileTypes.push(...choice.files.map((file) => file.type.split("/")[0]));
+                        const stripGallery = stripMetadata;
+                        promBefore = doMaybeLocalRoomAction(
+                            roomId,
+                            (actualRoomId) =>
+                                this.sendGalleryToRoom(
+                                    choice.files,
+                                    actualRoomId,
+                                    relation,
+                                    matrixClient,
+                                    replyToEvent,
+                                    loopPromiseBefore,
+                                    stripGallery,
+                                    choice.caption,
+                                ),
+                            matrixClient,
+                        );
+                        // Carry on with the other files, as the images and videos are sent or were removed
+                        toConfirm = [
+                            ...toConfirm.slice(0, i),
+                            ...toConfirm.slice(i).filter((f) => !galleryFiles.includes(f)),
+                        ];
+                    }
+                    // Confirm the file now at this position, which is the same file after going back
+                    --i;
+                    continue;
+                }
                 if (shouldUploadAll) {
                     uploadAll = true;
                 }
@@ -532,7 +676,7 @@ export default class ContentMessages {
                 eventName: "AttachmentSend",
                 isReply: !!replyToEvent,
                 inThread: relation?.rel_type === "m.thread",
-                count: okFiles.length,
+                count: sentFileTypes.length,
                 kind: "local",
                 type,
             });
@@ -560,6 +704,51 @@ export default class ContentMessages {
             action: Action.FocusSendMessageComposer,
             context,
         });
+    }
+
+    /**
+     * Shows the preview of images and videos about to be sent as one gallery, where the user can remove any of them
+     * and add a caption.
+     *
+     * @param files - The images and videos, in order.
+     * @param otherFileCount - How many other attached files are sent as messages of their own.
+     * @param stripMetadata - Whether the user chose to remove metadata before, if they were offered the choice.
+     * @param roomId - The ID of the room the gallery is sent to.
+     * @param matrixClient - The client to send with.
+     * @returns What to send, `"back"` to send the files one by one, or undefined if the user cancelled.
+     */
+    private async previewGallery(
+        files: File[],
+        otherFileCount: number,
+        stripMetadata: boolean | undefined,
+        roomId: string,
+        matrixClient: MatrixClient,
+    ): Promise<GalleryUploadChoice | "back" | undefined> {
+        const offerMetadataChoice =
+            SettingsStore.getValue("feature_strip_upload_metadata") &&
+            files.some((file) => canStripFileMetadata(file.type));
+        const room = matrixClient.getRoom(roomId);
+        // A room that isn't created yet knows whether it will be encrypted
+        const encrypted =
+            room instanceof LocalRoom
+                ? room.encrypted
+                : !!(await matrixClient.getCrypto()?.isEncryptionEnabledInRoom(roomId));
+
+        // The view model outlives the dialog, which is unmounted while another dialog is shown on top of it
+        const vm = new GalleryUploadViewModel({
+            files,
+            otherFileCount,
+            stripMetadata: offerMetadataChoice ? (stripMetadata ?? true) : undefined,
+            encrypted,
+            onFinished: (choice) => modal.close(choice),
+        });
+        const modal = Modal.createDialog(UploadGalleryDialog, { vm });
+        try {
+            const [choice] = await modal.finished;
+            return choice;
+        } finally {
+            vm.dispose();
+        }
     }
 
     public getCurrentUploads(relation?: IEventRelation): RoomUpload[] {
@@ -630,55 +819,11 @@ export default class ContentMessages {
         }
 
         try {
-            if (stripMetadata) {
-                // Fails rather than sending the original if the metadata can't be removed.
-                file = await stripFileMetadata(file);
-                content.info.size = file.size;
-                if (upload.cancelled) throw new UploadCanceledError();
-            }
-
-            if (file.type.startsWith("image/")) {
-                content.msgtype = MsgType.Image;
-                try {
-                    const imageInfo = await infoForImageFile(matrixClient, roomId, file);
-                    Object.assign(content.info, imageInfo);
-                } catch (e) {
-                    if (e instanceof UploadFailedError) {
-                        // re-throw to main upload error handler
-                        throw e;
-                    }
-                    // Otherwise we failed to thumbnail, fall back to uploading an m.file
-                    logger.error(`Expected file of type "${file.type}" to be an image, but got`, e);
-                    content.msgtype = MsgType.File;
-                }
-            } else if (file.type.startsWith("audio/")) {
-                content.msgtype = MsgType.Audio;
-                try {
-                    const audioInfo = await infoForAudioFile(file);
-                    Object.assign(content.info, audioInfo);
-                } catch (e) {
-                    // Failed to process audio file, fall back to uploading an m.file
-                    logger.error(e);
-                    content.msgtype = MsgType.File;
-                }
-            } else if (file.type.startsWith("video/")) {
-                content.msgtype = MsgType.Video;
-                try {
-                    const videoInfo = await infoForVideoFile(matrixClient, roomId, file);
-                    Object.assign(content.info, videoInfo);
-                } catch (e) {
-                    // Failed to thumbnail, fall back to uploading an m.file
-                    logger.error(e);
-                    content.msgtype = MsgType.File;
-                }
-            } else {
-                content.msgtype = MsgType.File;
-            }
-
-            if (upload.cancelled) throw new UploadCanceledError();
-            const result = await uploadFile(matrixClient, roomId, file, onProgress, upload.abortController);
-            content.file = result.file;
-            content.url = result.url;
+            const media = await this.uploadMedia(file, roomId, matrixClient, upload, onProgress, stripMetadata);
+            content.msgtype = media.msgtype;
+            Object.assign(content.info, media.info);
+            content.file = media.file;
+            content.url = media.url;
 
             if (upload.cancelled) throw new UploadCanceledError();
             // Await previous message being sent into the room
@@ -696,36 +841,364 @@ export default class ContentMessages {
             dis.dispatch<UploadFinishedPayload>({ action: Action.UploadFinished, upload });
             dis.dispatch({ action: "message_sent" });
         } catch (error) {
-            // Unwrap UploadFailedError to get the underlying error
-            const unwrappedError = error instanceof UploadFailedError && error.cause ? error.cause : error;
-
-            // 413: File was too big or upset the server in some way:
+            // The file was too big or upset the server in some way:
             // clear the media size limit so we fetch it again next time we try to upload
-            if (unwrappedError instanceof HTTPError && unwrappedError.httpStatus === 413) {
+            if (isTooLargeError(error)) {
                 this.mediaConfig = null;
             }
 
             if (!upload.cancelled) {
-                let desc = _t("upload_failed_generic", { fileName: upload.fileName });
-                if (unwrappedError instanceof HTTPError && unwrappedError.httpStatus === 413) {
-                    desc = _t("upload_failed_size", {
-                        fileName: upload.fileName,
-                    });
-                } else if (unwrappedError instanceof MetadataStripError) {
-                    desc = _t("upload_failed_metadata", {
-                        fileName: upload.fileName,
-                        option: _t("upload_file|strip_metadata"),
-                    });
-                }
                 Modal.createDialog(ErrorDialog, {
                     title: _t("upload_failed_title"),
-                    description: desc,
+                    description: uploadFailureDescription(upload.fileName, error),
                 });
                 dis.dispatch<UploadErrorPayload>({ action: Action.UploadFailed, upload, error });
             }
         } finally {
-            removeElement(this.inprogress, (e) => e.promise === upload.promise);
+            removeElement(this.inprogress, (e) => e === upload);
         }
+    }
+
+    /**
+     * Uploads images and videos and sends them to a room as one gallery message (MSC4274), with a caption.
+     *
+     * The items are shown as one upload, whose progress is that of all of them. If any item fails to upload, the user
+     * can try again, which uploads only the items not uploaded yet, or send the gallery without the items that failed.
+     * Items too many for one gallery, or too big for one event between them, are sent as several galleries. A single
+     * item is sent as a message of its own, as is any item that can't be read as an image or video.
+     *
+     * @param files - The images and videos to send, in order.
+     * @param roomId - The ID of the room to send them to.
+     * @param relation - The relation of the gallery, e.g. to a thread.
+     * @param matrixClient - The client to send with.
+     * @param replyToEvent - The event the gallery replies to, if any.
+     * @param promBefore - A promise to wait for before sending, so that messages are sent in the order they were
+     *     picked.
+     * @param stripMetadata - Whether to remove metadata such as location from the files first. Files it cannot be
+     *     removed from fail to upload, and the user can choose to send them with their metadata instead.
+     * @param captionText - The caption as typed, read as markdown if the user sends messages as markdown.
+     */
+    public async sendGalleryToRoom(
+        files: File[],
+        roomId: string,
+        relation: IEventRelation | undefined,
+        matrixClient: MatrixClient,
+        replyToEvent: MatrixEvent | undefined,
+        promBefore?: Promise<unknown>,
+        stripMetadata: boolean = SettingsStore.getValue("feature_strip_upload_metadata"),
+        captionText = "",
+    ): Promise<void> {
+        let galleryFiles = files;
+        // The items uploaded so far, kept so that trying again only uploads the rest
+        let items: (GalleryItemContent | undefined)[] = files.map(() => undefined);
+        // The files the user chose to send with their metadata, as it couldn't be removed
+        const keepMetadata = new Set<File>();
+
+        for (;;) {
+            // A single item is sent as a message of its own, so it is named after its file
+            const uploadName =
+                galleryFiles.length === 1
+                    ? galleryFiles[0].name || _t("common|attachment")
+                    : _t("upload_file|gallery_upload_name", { count: galleryFiles.length });
+            const totalSize = galleryFiles.reduce((size, file) => size + file.size, 0);
+            const upload = new RoomUpload(roomId, uploadName, relation, totalSize);
+            this.inprogress.push(upload);
+            dis.dispatch<UploadStartedPayload>({ action: Action.UploadStarted, upload });
+
+            let failures: GalleryItemFailure[];
+            try {
+                failures = await this.uploadGalleryItems(
+                    galleryFiles,
+                    items,
+                    roomId,
+                    matrixClient,
+                    upload,
+                    stripMetadata,
+                    keepMetadata,
+                );
+                if (failures.length === 0) {
+                    // Await previous message being sent into the room
+                    if (promBefore) await promBefore;
+                    if (upload.cancelled) throw new UploadCanceledError();
+                    const sendFailure = await this.sendGalleryItems(
+                        items as GalleryItemContent[],
+                        makeGalleryCaption(captionText),
+                        roomId,
+                        relation,
+                        matrixClient,
+                        replyToEvent,
+                        upload,
+                    );
+                    if (sendFailure) {
+                        // The messages that failed wait in the room, where they can be sent again
+                        Modal.createDialog(ErrorDialog, {
+                            title: _t("upload_failed_title"),
+                            description:
+                                galleryFiles.length === 1
+                                    ? _t("upload_failed_generic", { fileName: uploadName })
+                                    : _t("upload_file|gallery_send_failed"),
+                        });
+                        dis.dispatch<UploadErrorPayload>({
+                            action: Action.UploadFailed,
+                            upload,
+                            error: sendFailure.error,
+                        });
+                    } else {
+                        dis.dispatch<UploadFinishedPayload>({ action: Action.UploadFinished, upload });
+                    }
+                    dis.dispatch({ action: "message_sent" });
+                    return;
+                }
+            } catch (error) {
+                if (!upload.cancelled) {
+                    logger.warn("Failed to send a gallery", error);
+                    Modal.createDialog(ErrorDialog, {
+                        title: _t("upload_failed_title"),
+                        description: _t("upload_failed_generic", { fileName: uploadName }),
+                    });
+                    dis.dispatch<UploadErrorPayload>({ action: Action.UploadFailed, upload, error });
+                }
+                return;
+            } finally {
+                removeElement(this.inprogress, (e) => e === upload);
+            }
+
+            dis.dispatch<UploadErrorPayload>({ action: Action.UploadFailed, upload, error: failures[0].error });
+            const metadataFailures = failures.filter((failure) => isMetadataStripError(failure.error));
+            const choice = await askToRetryGalleryUpload(galleryUploadFailureDescription(galleryFiles, failures), {
+                // Items too big, or whose metadata can't be removed, fail the same way every time
+                canRetry: failures.some(
+                    (failure) => !isTooLargeError(failure.error) && !isMetadataStripError(failure.error),
+                ),
+                canKeepMetadata: metadataFailures.length > 0,
+                // The gallery can be sent without the items that failed, if any other item was uploaded
+                skipCount: failures.length < galleryFiles.length ? failures.length : 0,
+            });
+            if (choice === "keepMetadata") {
+                for (const failure of metadataFailures) keepMetadata.add(galleryFiles[failure.index]);
+            } else if (choice === "skip") {
+                const failed = new Set(failures.map((failure) => failure.index));
+                galleryFiles = galleryFiles.filter((_, index) => !failed.has(index));
+                items = items.filter((_, index) => !failed.has(index));
+            } else if (choice !== "retry") {
+                return;
+            }
+        }
+    }
+
+    /**
+     * Uploads the items of a gallery that are not uploaded yet, a few at a time.
+     *
+     * @param files - The files of the gallery.
+     * @param items - The items uploaded so far, for each file. Filled in as each file is uploaded.
+     * @param roomId - The ID of the room the gallery will be sent to.
+     * @param matrixClient - The client to upload with.
+     * @param upload - The upload of the gallery, whose progress is updated.
+     * @param stripMetadata - Whether to remove metadata from the files first.
+     * @param keepMetadata - Files to upload without removing their metadata, even if it is removed from the others.
+     * @returns The items that failed to upload, in order, once the others have finished.
+     * @throws UploadCanceledError if the upload was cancelled.
+     */
+    private async uploadGalleryItems(
+        files: File[],
+        items: (GalleryItemContent | undefined)[],
+        roomId: string,
+        matrixClient: MatrixClient,
+        upload: RoomUpload,
+        stripMetadata: boolean,
+        keepMetadata: ReadonlySet<File>,
+    ): Promise<GalleryItemFailure[]> {
+        // The progress of each file, so that the upload shows the progress of all of them
+        const loaded = files.map((file, index) => (items[index] ? file.size : 0));
+        const totals = files.map((file) => file.size);
+        const sum = (values: number[]): number => values.reduce((total, value) => total + value, 0);
+        const showProgress = (): void => {
+            upload.onProgress({ loaded: sum(loaded), total: sum(totals) });
+            dis.dispatch<UploadProgressPayload>({ action: Action.UploadProgress, upload });
+        };
+        const onProgress = (index: number, progress: UploadProgress): void => {
+            loaded[index] = progress.loaded;
+            totals[index] = progress.total;
+            showProgress();
+        };
+        // When trying again, start from the items uploaded before
+        showProgress();
+
+        const pending = files.map((_, index) => index).filter((index) => !items[index]);
+        const failures: GalleryItemFailure[] = [];
+        const uploadNext = async (): Promise<void> => {
+            for (let index = pending.shift(); index !== undefined; index = pending.shift()) {
+                const file = files[index];
+                try {
+                    const media = await this.uploadMedia(
+                        file,
+                        roomId,
+                        matrixClient,
+                        upload,
+                        (progress) => onProgress(index, progress),
+                        stripMetadata && !keepMetadata.has(file),
+                    );
+                    items[index] = {
+                        itemtype: media.msgtype,
+                        body: file.name || _t("common|attachment"),
+                        info: media.info,
+                        ...(media.file ? { file: media.file } : { url: media.url }),
+                    };
+                } catch (e) {
+                    if (upload.cancelled) throw new UploadCanceledError();
+                    logger.warn(`Failed to upload gallery item ${index}`, e);
+                    // The file was too big or upset the server in some way: clear the media size limit so we fetch
+                    // it again next time we try to upload
+                    if (isTooLargeError(e)) this.mediaConfig = null;
+                    failures.push({ index, error: e });
+                }
+            }
+        };
+        await Promise.all(Array.from({ length: GALLERY_UPLOAD_CONCURRENCY }, uploadNext));
+        if (upload.cancelled) throw new UploadCanceledError();
+        return failures.sort((a, b) => a.index - b.index);
+    }
+
+    /**
+     * Sends uploaded gallery items to a room, as as many galleries as needed to fit them all. An item that couldn't
+     * be read as an image or video is sent as a message of its own, as a gallery holding it is shown as a list.
+     *
+     * Every message is sent even if one before it fails to send, so that those that fail wait in the room, in order,
+     * to be sent again.
+     *
+     * @returns The error of the first message that failed to send, or undefined if every message was sent.
+     * @throws UploadCanceledError if the upload was cancelled before every message was sent.
+     */
+    private async sendGalleryItems(
+        items: GalleryItemContent[],
+        caption: GalleryCaption | undefined,
+        roomId: string,
+        relation: IEventRelation | undefined,
+        matrixClient: MatrixClient,
+        replyToEvent: MatrixEvent | undefined,
+        upload: RoomUpload,
+    ): Promise<{ error: unknown } | undefined> {
+        const makeContent = (group: GalleryItemContent[], groupCaption?: GalleryCaption): IContent => {
+            const content =
+                group.length === 1
+                    ? makeSingleItemContent(group[0], groupCaption)
+                    : makeGalleryContent(group, groupCaption);
+            attachMentions(matrixClient.getSafeUserId(), content, null, replyToEvent);
+            attachRelation(content, relation);
+            if (replyToEvent) addReplyToMessageContent(content, replyToEvent);
+            return content;
+        };
+
+        const media = items.filter((item) => item.itemtype !== MsgType.File);
+        const otherFiles = items.filter((item) => item.itemtype === MsgType.File);
+        const maxSize = maxGalleryContentSize(!!(await matrixClient.getCrypto()?.isEncryptionEnabledInRoom(roomId)));
+        // Every gallery is measured with the caption, which only the first message gets
+        const groups = [
+            ...splitGalleryItems(media, (group) => contentSize(makeContent(group, caption)) <= maxSize),
+            ...otherFiles.map((item) => [item]),
+        ];
+        const threadId = relation?.rel_type === THREAD_RELATION_TYPE.name ? relation.event_id : null;
+
+        let failure: { error: unknown } | undefined;
+        for (const [index, group] of groups.entries()) {
+            if (upload.cancelled) throw new UploadCanceledError();
+            const content = makeContent(group, index === 0 ? caption : undefined);
+            if (SettingsStore.getValue("Performance.addSendMessageTimingMetadata")) {
+                decorateStartSendingTime(content);
+            }
+            try {
+                // The SDK's types don't include gallery messages
+                const response = await matrixClient.sendMessage(
+                    roomId,
+                    threadId ?? null,
+                    content as unknown as RoomMessageEventContent,
+                );
+                if (SettingsStore.getValue("Performance.addSendMessageTimingMetadata")) {
+                    sendRoundTripMetric(matrixClient, roomId, response.event_id);
+                }
+            } catch (error) {
+                logger.warn("Failed to send part of a gallery", error);
+                failure ??= { error };
+            }
+        }
+        return failure;
+    }
+
+    /**
+     * Uploads the media of a file, with its thumbnail if it has one, and reads the metadata to describe it.
+     *
+     * The msgtype is picked from the type of the file. If the file can't be read as that type, e.g. an image
+     * which can't be thumbnailed, it is described as an `m.file` instead.
+     *
+     * @param file - The file to upload.
+     * @param roomId - The ID of the room the file will be sent to, which decides whether it is encrypted.
+     * @param matrixClient - The client to upload with.
+     * @param upload - The upload the file belongs to, which cancels the upload when it is cancelled.
+     * @param onProgress - Called as the file itself is uploaded.
+     * @param stripMetadata - Whether to remove metadata such as location from the file first.
+     * @returns The msgtype, info and location of the uploaded media.
+     * @throws UploadCanceledError if the upload was cancelled.
+     */
+    private async uploadMedia(
+        file: File,
+        roomId: string,
+        matrixClient: MatrixClient,
+        upload: RoomUpload,
+        onProgress: (progress: UploadProgress) => void,
+        stripMetadata: boolean,
+    ): Promise<UploadedMedia> {
+        const info: Partial<MediaEventInfo> = { size: file.size };
+        if (file.type) info.mimetype = file.type;
+        let msgtype: UploadedMedia["msgtype"];
+
+        if (stripMetadata) {
+            // Fails rather than sending the original if the metadata can't be removed.
+            file = await stripFileMetadata(file);
+            info.size = file.size;
+            if (upload.cancelled) throw new UploadCanceledError();
+        }
+
+        if (file.type.startsWith("image/")) {
+            msgtype = MsgType.Image;
+            try {
+                const imageInfo = await infoForImageFile(matrixClient, roomId, file);
+                Object.assign(info, imageInfo);
+            } catch (e) {
+                if (e instanceof UploadFailedError) {
+                    // re-throw to main upload error handler
+                    throw e;
+                }
+                // Otherwise we failed to thumbnail, fall back to uploading an m.file
+                logger.error(`Expected file of type "${file.type}" to be an image, but got`, e);
+                msgtype = MsgType.File;
+            }
+        } else if (file.type.startsWith("audio/")) {
+            msgtype = MsgType.Audio;
+            try {
+                const audioInfo = await infoForAudioFile(file);
+                Object.assign(info, audioInfo);
+            } catch (e) {
+                // Failed to process audio file, fall back to uploading an m.file
+                logger.error(e);
+                msgtype = MsgType.File;
+            }
+        } else if (file.type.startsWith("video/")) {
+            msgtype = MsgType.Video;
+            try {
+                const videoInfo = await infoForVideoFile(matrixClient, roomId, file);
+                Object.assign(info, videoInfo);
+            } catch (e) {
+                // Failed to thumbnail, fall back to uploading an m.file
+                logger.error(e);
+                msgtype = MsgType.File;
+            }
+        } else {
+            msgtype = MsgType.File;
+        }
+
+        if (upload.cancelled) throw new UploadCanceledError();
+        const result = await uploadFile(matrixClient, roomId, file, onProgress, upload.abortController);
+        return { msgtype, info, file: result.file, url: result.url };
     }
 
     private isFileSizeAcceptable(file: File): boolean {

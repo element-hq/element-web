@@ -7,6 +7,8 @@ Please see LICENSE in the repository root for full details.
 
 import { EventType, MsgType, type MatrixEvent } from "matrix-js-sdk/src/matrix";
 
+import { GALLERY_MSGTYPE, UNSTABLE_GALLERY_MSGTYPE } from "../../utils/media/galleryEvents";
+
 /**
  * Message types that can be selected for a multi-message forward.
  */
@@ -19,6 +21,8 @@ const SELECTABLE_MSGTYPES: ReadonlySet<string> = new Set<string>([
     MsgType.Audio,
     MsgType.File,
     MsgType.Location,
+    GALLERY_MSGTYPE,
+    UNSTABLE_GALLERY_MSGTYPE,
 ]);
 
 /**

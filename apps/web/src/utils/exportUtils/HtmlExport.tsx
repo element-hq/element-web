@@ -15,7 +15,7 @@ import escapeHtml from "escape-html";
 import { TooltipProvider } from "@vector-im/compound-web";
 import { DateSeparatorView, EventPresentationProvider, I18nContext } from "@element-hq/web-shared-components";
 
-import Exporter from "./Exporter";
+import Exporter, { type GalleryItemAttachment } from "./Exporter";
 import { mediaFromMxc } from "../../customisations/Media";
 import { Layout } from "../../settings/enums/Layout";
 import { shouldFormContinuation } from "../../components/structures/MessagePanel";
@@ -34,6 +34,13 @@ import { SDKContext } from "../../contexts/SDKContext.ts";
 import { SDKContextClass } from "../../contexts/SDKContextClass";
 import { DateSeparatorViewModel } from "../../viewmodels/room/timeline/DateSeparatorViewModel";
 import exportJS from "./exportJS.js?raw";
+import { isGalleryEvent } from "../media/galleryEvents";
+
+/** A well-formed MXC URI: a server name and a media ID. */
+const MXC_URI_PATTERN = /^mxc:\/\/[A-Za-z0-9.:[\]-]+\/[A-Za-z0-9_-]+$/;
+
+/** The attributes that refer to the media of a message body. */
+const MEDIA_ATTRIBUTES = ["src", "href", "poster"] as const;
 
 export default class HTMLExporter extends Exporter {
     protected avatars: Map<string, boolean>;
@@ -328,7 +335,16 @@ export default class HTMLExporter extends Exporter {
         );
     }
 
-    protected async getEventTileMarkup(mxEv: MatrixEvent, continuation: boolean, filePath?: string): Promise<string> {
+    /**
+     * @param filePath - Path of the event's attachment in the export, if it has one.
+     * @param galleryAttachments - For a gallery, each item and what became of its attachment in the export.
+     */
+    protected async getEventTileMarkup(
+        mxEv: MatrixEvent,
+        continuation: boolean,
+        filePath?: string,
+        galleryAttachments?: GalleryItemAttachment[],
+    ): Promise<string> {
         const avatarUrl = this.getAvatarURL(mxEv);
         const hasAvatar = !!avatarUrl;
         if (hasAvatar) await this.saveAvatarIfNeeded(mxEv);
@@ -359,7 +375,12 @@ export default class HTMLExporter extends Exporter {
             const mxc = mxEv.getContent().url ?? mxEv.getContent().file?.url;
             eventTileMarkup = eventTileMarkup.split(mxc).join(filePath);
         }
-        eventTileMarkup = eventTileMarkup.replace(/<span class="mx_MFileBody".*?>.*?<\/span>/, "");
+        if (galleryAttachments) {
+            // Each item's file body is the link to its file, so it is kept
+            eventTileMarkup = this.linkGalleryFiles(eventTileMarkup, galleryAttachments);
+        } else {
+            eventTileMarkup = eventTileMarkup.replace(/<span class="mx_MFileBody".*?>.*?<\/span>/, "");
+        }
         if (hasAvatar) {
             eventTileMarkup = eventTileMarkup.replace(
                 encodeURI(avatarUrl).replace(/&/g, "&amp;"),
@@ -367,6 +388,51 @@ export default class HTMLExporter extends Exporter {
             );
         }
         return eventTileMarkup;
+    }
+
+    /**
+     * Point the media of each gallery item in the markup of a gallery tile at its file in the export, and show why
+     * in place of each item that was left out.
+     *
+     * Only attributes whose whole value is the MXC URI an item's media was fetched from are changed, and only for
+     * well-formed MXC URIs.
+     *
+     * @param markup - The markup of the gallery tile.
+     * @param attachments - Each item of the gallery and what became of its attachment.
+     * @returns The updated markup.
+     */
+    protected linkGalleryFiles(markup: string, attachments: GalleryItemAttachment[]): string {
+        const filePaths = new Map<string, string>();
+        for (const { result } of attachments) {
+            if (result.status === "added" && result.mxc && MXC_URI_PATTERN.test(result.mxc)) {
+                filePaths.set(result.mxc, result.filePath);
+            }
+        }
+        const template = document.createElement("template");
+        template.innerHTML = markup;
+
+        // The gallery is rendered with every item shown, one list entry per item, in order
+        const itemElements = template.content.querySelectorAll(".mx_MGalleryBody > ul > li");
+        attachments.forEach(({ result }, index) => {
+            const itemElement = itemElements[index];
+            if (!itemElement || result.status === "added") return;
+            const notice = document.createElement("em");
+            notice.className = "mx_MGalleryBody_itemError";
+            notice.textContent =
+                result.status === "too_large"
+                    ? _t("export_chat|media_omitted_file_size")
+                    : _t("export_chat|error_fetching_file");
+            itemElement.replaceChildren(notice);
+        });
+
+        for (const element of template.content.querySelectorAll("[src], [href], [poster]")) {
+            for (const attribute of MEDIA_ATTRIBUTES) {
+                const value = element.getAttribute(attribute);
+                const path = value === null ? undefined : filePaths.get(value);
+                if (path !== undefined) element.setAttribute(attribute, path);
+            }
+        }
+        return template.innerHTML;
     }
 
     protected createModifiedEvent(text: string, mxEv: MatrixEvent, italic = true): MatrixEvent {
@@ -391,7 +457,17 @@ export default class HTMLExporter extends Exporter {
     protected async createMessageBody(mxEv: MatrixEvent, joined = false): Promise<string> {
         let eventTile: string;
         try {
-            if (this.isAttachment(mxEv)) {
+            if (isGalleryEvent(mxEv)) {
+                if (this.exportOptions.attachmentsIncluded) {
+                    const galleryAttachments = await this.addGalleryFiles(mxEv);
+                    eventTile = await this.getEventTileMarkup(mxEv, joined, undefined, galleryAttachments);
+                } else {
+                    eventTile = await this.getEventTileMarkup(
+                        this.createModifiedEvent(this.mediaOmitText, mxEv),
+                        joined,
+                    );
+                }
+            } else if (this.isAttachment(mxEv)) {
                 if (this.exportOptions.attachmentsIncluded) {
                     try {
                         const blob = await this.getMediaBlob(mxEv);
