@@ -131,6 +131,7 @@ describe("UrlPreviewApi", () => {
             unsigned: {},
             wireContent: CONTENT,
             isEncrypted: false,
+            isLocalEcho: false,
         });
     });
 

@@ -391,6 +391,7 @@ export interface MatrixEvent {
     content: Record<string, unknown>;
     eventId: string;
     isEncrypted: boolean;
+    isLocalEcho: boolean;
     originServerTs: number;
     roomId: string;
     sender: string;

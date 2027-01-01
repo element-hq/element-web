@@ -41,6 +41,12 @@ export interface MatrixEvent {
      */
     isEncrypted: boolean;
     /**
+     * Whether this event is a local echo, i.e. it is still being sent, failed to send, or has not been received back from
+     * the homeserver yet. If the event has been edited, this is whether the latest edit is a local echo.
+     * Use this rather than checking if `eventId` starts with `~`.
+     */
+    isLocalEcho: boolean;
+    /**
      * Contains optional extra information about the event.
      */
     unsigned: Record<string, unknown>;
