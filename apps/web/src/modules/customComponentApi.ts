@@ -20,6 +20,8 @@ import type {
     CustomComposerPreviewRenderFunction,
     CustomComposerPreviewComponentProps,
     CustomUserNameDecorationRenderFunction,
+    CustomMessageComposerComponentProps,
+    CustomMessageComposerRenderFunction,
 } from "@element-hq/element-web-module-api";
 import type React from "react";
 import { getModuleMatrixEvent } from "./models/Event";
@@ -268,5 +270,40 @@ export class CustomComponentsApi implements ICustomComponentsApi {
             logger.warn("User name decoration failed to render", ex);
             return null;
         }
+    }
+
+    private messageComposerRenderer?: CustomMessageComposerRenderFunction;
+
+    /**
+     * Register a renderer for the message composer.
+     * @param renderer - the function that will render the message composer.
+     * @throws if a renderer has already been registered.
+     */
+    public registerMessageComposerComponent(renderer: CustomMessageComposerRenderFunction): void {
+        if (this.messageComposerRenderer) {
+            throw new Error("A message composer renderer has already been registered");
+        }
+        this.messageComposerRenderer = renderer;
+    }
+
+    /**
+     * Render the message composer.
+     * @param props - the props to be passed to the custom renderer.
+     * @param originalComponent - function that renders the original composer.
+     * @returns The custom composer if a renderer is registered and doesn't throw. Otherwise the original composer.
+     */
+    public renderMessageComposer<P extends CustomMessageComposerComponentProps>(
+        props: P,
+        originalComponent: (props: P) => React.JSX.Element,
+    ): React.JSX.Element {
+        if (this.messageComposerRenderer) {
+            try {
+                return this.messageComposerRenderer(props, originalComponent);
+            } catch (ex) {
+                // A failing module must not stop the user from sending messages.
+                logger.warn("Message composer renderer failed to render", ex);
+            }
+        }
+        return originalComponent(props);
     }
 }

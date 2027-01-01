@@ -20,6 +20,12 @@ export type CustomMessageComponentProps = {
      * @alpha
      */
     mxEvent: MatrixEvent;
+    /**
+     * Whether the message is being rendered as a preview of the message that is being replied to, rather than as a
+     * message in its own right.
+     * @alpha
+     */
+    isReplyTile?: boolean;
 };
 
 /**
@@ -241,6 +247,23 @@ export type CustomUserNameDecorationProps = {
 export type CustomUserNameDecorationRenderFunction = (props: CustomUserNameDecorationProps) => JSX.Element | null;
 
 /**
+ * Properties for the message composer.
+ * @alpha Subject to change.
+ */
+export type CustomMessageComposerComponentProps = {
+    /**
+     * The ID of the room the composer sends messages to.
+     */
+    roomId: string;
+};
+
+/**
+ * Function used to render the message composer.
+ * @alpha Subject to change.
+ */
+export type CustomMessageComposerRenderFunction = ExtendablePropsRenderFunction<CustomMessageComposerComponentProps>;
+
+/**
  * API for inserting custom components into Element.
  * @alpha Subject to change.
  */
@@ -347,4 +370,29 @@ export interface CustomComponentsApi {
      * ```
      */
     registerUserNameDecoration(renderer: CustomUserNameDecorationRenderFunction): void;
+
+    /**
+     * Register a renderer for the message composer, for example to show extra UI around it.
+     * It is used for every composer, including the ones in threads.
+     *
+     * The render function should return a rendered component, which should include the original composer.
+     * If the render function throws, the original composer is rendered instead.
+     *
+     * Only one renderer can be registered, so two modules that both register one can't be used together. If the error
+     * thrown for the second one isn't caught in the module's `load` method, Element will fail to start.
+     *
+     * @param renderer - The render function for the message composer.
+     * @throws If a renderer has already been registered.
+     * @example
+     * ```
+     *  customComponents.registerMessageComposerComponent((props, OriginalComponent) => {
+     *      return (
+     *          <YourComposerContainer roomId={props.roomId}>
+     *              <OriginalComponent {...props} />
+     *          </YourComposerContainer>
+     *      );
+     *  });
+     * ```
+     */
+    registerMessageComposerComponent(renderer: CustomMessageComposerRenderFunction): void;
 }

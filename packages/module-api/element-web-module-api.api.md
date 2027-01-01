@@ -176,6 +176,7 @@ export type Container = "top" | "right" | "center";
 export interface CustomComponentsApi {
     registerComposerPreview(filterFn: (composerText: string, roomId: string) => boolean, renderer: CustomComposerPreviewRenderFunction): void;
     registerLoginComponent(renderer: CustomLoginRenderFunction): void;
+    registerMessageComposerComponent(renderer: CustomMessageComposerRenderFunction): void;
     registerMessageRenderer(eventTypeOrFilter: string | ((mxEvent: MatrixEvent) => boolean), renderer: CustomMessageRenderFunction, hints?: CustomMessageRenderHints): void;
     registerRoomPreviewBar(renderer: CustomRoomPreviewBarRenderFunction): void;
     registerUserNameDecoration(renderer: CustomUserNameDecorationRenderFunction): void;
@@ -221,7 +222,16 @@ export type CustomLoginRenderFunction = ExtendablePropsRenderFunction<CustomLogi
 // @alpha
 export type CustomMessageComponentProps = {
     mxEvent: MatrixEvent;
+    isReplyTile?: boolean;
 };
+
+// @alpha
+export type CustomMessageComposerComponentProps = {
+    roomId: string;
+};
+
+// @alpha
+export type CustomMessageComposerRenderFunction = ExtendablePropsRenderFunction<CustomMessageComposerComponentProps>;
 
 // @alpha
 export interface CustomMessageGrouping {

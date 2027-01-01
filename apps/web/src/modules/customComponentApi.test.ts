@@ -35,4 +35,45 @@ describe("CustomComponentsApi", () => {
             expect(api.renderUserNameDecoration("@alice:server")).toBeNull();
         });
     });
+
+    describe("renderMessageComposer", () => {
+        const props = { roomId: "!room:server" };
+        const original = createElement("div", null, "Original composer");
+
+        it("should render the original composer when no renderer is registered", () => {
+            const originalComponent = vi.fn().mockReturnValue(original);
+
+            expect(new CustomComponentsApi().renderMessageComposer(props, originalComponent)).toBe(original);
+            expect(originalComponent).toHaveBeenCalledWith(props);
+        });
+
+        it("should render the registered composer", () => {
+            const api = new CustomComponentsApi();
+            const custom = createElement("div", null, "Custom composer");
+            const renderer = vi.fn().mockReturnValue(custom);
+            const originalComponent = vi.fn().mockReturnValue(original);
+            api.registerMessageComposerComponent(renderer);
+
+            expect(api.renderMessageComposer(props, originalComponent)).toBe(custom);
+            expect(renderer).toHaveBeenCalledWith(props, originalComponent);
+        });
+
+        it("should render the original composer when the renderer throws", () => {
+            const api = new CustomComponentsApi();
+            api.registerMessageComposerComponent(() => {
+                throw new Error("boom");
+            });
+
+            expect(api.renderMessageComposer(props, () => original)).toBe(original);
+        });
+
+        it("should not allow a second renderer to be registered", () => {
+            const api = new CustomComponentsApi();
+            api.registerMessageComposerComponent((props, originalComponent) => originalComponent(props));
+
+            expect(() =>
+                api.registerMessageComposerComponent((props, originalComponent) => originalComponent(props)),
+            ).toThrow("A message composer renderer has already been registered");
+        });
+    });
 });
