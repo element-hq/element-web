@@ -440,8 +440,46 @@ describe("LegacyCallHandler without third party protocols", () => {
         await callHandler.play(AudioID.Ring);
         expect(mockAudioBufferSourceNode.start).toHaveBeenCalled();
         expect(fetchMock).toHaveFetchedTimes(1, "end:/media/ring.mp3");
+        callHandler.pause(AudioID.Ring);
         await callHandler.play(AudioID.Ring);
         expect(fetchMock).toHaveFetchedTimes(1, "end:/media/ring.mp3");
+    });
+
+    it.each([AudioID.Ring, AudioID.Ringback])("cancels a pending %s when paused", async (audioId) => {
+        vi.clearAllMocks();
+        const resume = Promise.withResolvers<void>();
+        mockAudioContext.resume.mockReturnValueOnce(resume.promise);
+        fetchMock.get("end:/media/ringback.mp3", 200);
+
+        const playing = callHandler.play(audioId);
+        await waitFor(() => expect(mockAudioContext.resume).toHaveBeenCalledTimes(1));
+
+        callHandler.pause(audioId);
+        resume.resolve();
+        await playing;
+
+        expect(mockAudioBufferSourceNode.start).not.toHaveBeenCalled();
+        expect(callHandler.isPlaying(audioId)).toBe(false);
+    });
+
+    it("does not replace a new ring with a cancelled pending ring", async () => {
+        vi.clearAllMocks();
+        const resume = Promise.withResolvers<void>();
+        mockAudioContext.resume.mockReturnValueOnce(resume.promise);
+
+        const first = callHandler.play(AudioID.Ring);
+        await waitFor(() => expect(mockAudioContext.resume).toHaveBeenCalledTimes(1));
+        callHandler.pause(AudioID.Ring);
+
+        await callHandler.play(AudioID.Ring);
+        resume.resolve();
+        await first;
+
+        expect(mockAudioBufferSourceNode.start).toHaveBeenCalledTimes(1);
+        expect(callHandler.isPlaying(AudioID.Ring)).toBe(true);
+        callHandler.pause(AudioID.Ring);
+        expect(mockAudioBufferSourceNode.stop).toHaveBeenCalledTimes(1);
+        expect(callHandler.isPlaying(AudioID.Ring)).toBe(false);
     });
 
     it("should allow silencing an incoming call ring", async () => {
