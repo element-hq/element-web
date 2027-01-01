@@ -90,6 +90,9 @@ describe("<SecurityRoomSettingsTab />", () => {
         const { extras } = ModuleApi.instance;
         extras.addRoomSettingsSecurityCallback((roomId) => <div>Module settings for {roomId}</div>);
         extras.addRoomSettingsSecurityCallback(() => undefined);
+        extras.addRoomSettingsSecurityCallback(() => {
+            throw new Error("boom");
+        });
         onTestFinished(() => {
             extras.roomSettingsSecurityCallbacks = [];
         });

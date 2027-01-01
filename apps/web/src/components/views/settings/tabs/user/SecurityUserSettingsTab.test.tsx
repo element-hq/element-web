@@ -116,6 +116,9 @@ describe("<SecurityUserSettingsTab />", () => {
     it("hides the modules section if no module has settings to show", () => {
         const { extras } = ModuleApi.instance;
         extras.addAppSettingsSecurityCallback(() => undefined);
+        extras.addAppSettingsSecurityCallback(() => {
+            throw new Error("boom");
+        });
         onTestFinished(() => {
             extras.appSettingsSecurityCallbacks = [];
         });

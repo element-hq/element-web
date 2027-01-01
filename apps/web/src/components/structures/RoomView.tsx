@@ -144,6 +144,7 @@ import { type RoomViewStore } from "../../stores/RoomViewStore.tsx";
 import { RoomStatusBarViewModel } from "../../viewmodels/room/RoomStatusBar.ts";
 import { EncryptionEventViewModel } from "../../viewmodels/room/timeline/event-tile/EncryptionEventViewModel.ts";
 import { ModuleApi } from "../../modules/Api.ts";
+import { renderModuleCallbacks } from "../../modules/ExtrasApi.ts";
 import { RoomUploadContextProvider } from "../../viewmodels/room/RoomUploadViewModel.tsx";
 import { EventPresentationContextProvider } from "../../utils/EventPresentationContextProvider";
 
@@ -2782,12 +2783,10 @@ export class RoomView extends React.Component<IRoomProps, IRoomState> {
             if (b) extraButtons.push(b);
         }
 
-        const { roomId } = this.state.room;
-        const roomBanners = ModuleApi.instance.extras.roomBannerCallbacks.map((cb, index) => (
-            // Callbacks are only ever appended, so the index is stable
-            // oxlint-disable-next-line react/no-array-index-key
-            <React.Fragment key={index}>{cb(roomId)}</React.Fragment>
-        ));
+        const roomBanners = renderModuleCallbacks(
+            ModuleApi.instance.extras.roomBannerCallbacks,
+            this.state.room.roomId,
+        );
 
         return (
             <ScopedRoomContextProvider {...this.state} roomViewStore={this.roomViewStore}>

@@ -36,7 +36,7 @@ import SetIntegrationManager from "../../SetIntegrationManager";
 import { WidgetMediaPermissionsSettings } from "../../WidgetMediaPermissionsSettings";
 import PlatformPeg from "../../../../../PlatformPeg";
 import { ModuleApi } from "../../../../../modules/Api";
-import { filterBoolean } from "../../../../../utils/arrays";
+import { renderModuleCallbacks } from "../../../../../modules/ExtrasApi";
 
 interface IIgnoredUserProps {
     userId: string;
@@ -356,15 +356,7 @@ export default class SecurityUserSettingsTab extends React.Component<EmptyObject
             );
         }
 
-        // Assign the keys before filtering, so that they don't change when another module's settings appear or disappear.
-        const moduleSettings = filterBoolean(
-            ModuleApi.instance.extras.appSettingsSecurityCallbacks.map((cb, index) => {
-                const settings = cb();
-                // Callbacks are only ever appended, so the index is stable
-                // oxlint-disable-next-line react/no-array-index-key
-                return settings && <React.Fragment key={index}>{settings}</React.Fragment>;
-            }),
-        );
+        const moduleSettings = renderModuleCallbacks(ModuleApi.instance.extras.appSettingsSecurityCallbacks);
         let modulesSection;
         if (moduleSettings.length > 0) {
             modulesSection = (

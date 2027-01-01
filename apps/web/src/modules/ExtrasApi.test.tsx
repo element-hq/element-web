@@ -78,10 +78,13 @@ describe("ExtrasApi", () => {
         expect(callback).toHaveBeenCalled();
     });
 
-    it("addRoomBannerCallback shows the banners in the order they were added", () => {
+    it("addRoomBannerCallback shows the banners in the order they were added, skipping any that throw", () => {
         const { extras } = ModuleApi.instance;
         extras.addRoomBannerCallback((roomId) => <div data-testid="banner">First banner for {roomId}</div>);
         extras.addRoomBannerCallback(() => undefined);
+        extras.addRoomBannerCallback(() => {
+            throw new Error("boom");
+        });
         extras.addRoomBannerCallback(() => <div data-testid="banner">Second banner</div>);
         onTestFinished(() => {
             extras.roomBannerCallbacks = [];
