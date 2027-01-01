@@ -32,6 +32,7 @@ import { createReconnectedListener } from "../../utils/connection";
 import { DecryptError, DownloadError } from "../../utils/DecryptFile";
 import { BLURHASH_FIELD, createThumbnail } from "../../utils/image-media";
 import { isMimeTypeAllowed } from "../../utils/blobs";
+import { isGalleryItemEvent } from "../../utils/media/galleryEvents";
 import NavigableImageViewDialog from "../../components/views/messages/NavigableImageViewDialog";
 
 export interface ImageBodyViewModelProps {
@@ -184,8 +185,10 @@ export class ImageBodyViewModel
         return _t("timeline|m.image|error");
     }
 
-    private static shouldShowBanner(timelineRenderingType: TimelineRenderingType): boolean {
-        return ![TimelineRenderingType.ThreadsList, TimelineRenderingType.File].includes(timelineRenderingType);
+    private static shouldShowBanner(props: ImageBodyViewModelProps): boolean {
+        // Gallery tiles show no file name, like in the mobile apps: the lightbox shows it
+        if (isGalleryItemEvent(props.mxEvent)) return false;
+        return ![TimelineRenderingType.ThreadsList, TimelineRenderingType.File].includes(props.timelineRenderingType);
     }
 
     private static computeSnapshot(props: ImageBodyViewModelProps, state: InternalState): ImageBodyViewSnapshot {
@@ -224,7 +227,7 @@ export class ImageBodyViewModel
             placeholder: !props.forExport && !state.imgLoaded ? state.placeholder : ImageBodyViewPlaceholder.NONE,
             blurhash: content.info?.[BLURHASH_FIELD],
             gifLabel: state.isAnimated && !autoplayGifs ? "GIF" : undefined,
-            bannerLabel: ImageBodyViewModel.shouldShowBanner(props.timelineRenderingType)
+            bannerLabel: ImageBodyViewModel.shouldShowBanner(props)
                 ? presentableTextForFile(content, _t("common|image"), true, true)
                 : undefined,
             linkUrl: contentUrl ?? undefined,

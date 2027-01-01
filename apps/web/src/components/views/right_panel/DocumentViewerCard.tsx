@@ -21,10 +21,13 @@ import {
 import { _t } from "../../../languageHandler";
 import { type DocumentFile } from "../../../@types/document-viewer";
 import { useTypedEventEmitter } from "../../../hooks/useEventEmitter";
+import { getGalleryItemEvents } from "../../../utils/media/galleryEvents";
 
 interface Props {
     /** The event whose attachment to show. Takes precedence over `file`. */
     mxEvent?: MatrixEvent;
+    /** When `mxEvent` is a gallery, the position of the item whose attachment to show. */
+    itemIndex?: number;
     /** A file that does not come from an event, shown when there is no `mxEvent`. */
     file?: DocumentFile;
     onClose: () => void;
@@ -36,18 +39,25 @@ interface Props {
  * The card owns the media handle rather than the viewer, so that re-rendering the panel — which
  * happens on every resize — does not hand the viewer a new `blob` identity and make it reload the file.
  */
-export function DocumentViewerCard({ mxEvent, file, onClose }: Props): JSX.Element {
+export function DocumentViewerCard({ mxEvent, itemIndex, file, onClose }: Props): JSX.Element {
     // Redaction strips the event in place, so nothing else re-renders the card. The update is only
     // scheduled here, and the render runs once the content has gone.
     const [, forceUpdate] = useReducer((count: number) => count + 1, 0);
     useTypedEventEmitter(mxEvent, MatrixEventEvent.BeforeRedaction, forceUpdate);
 
+    // A gallery item is looked up on each render, so it goes away with the gallery's content when the gallery is
+    // redacted. The item events are reused while the content stays the same.
+    const attachmentEvent = mxEvent && itemIndex !== undefined ? getGalleryItemEvents(mxEvent)[itemIndex] : mxEvent;
+
     // Not memoised, so it is checked again after a redaction. It is a lookup in a fixed list, so the
     // viewer's component stays the same between renders.
-    const viewer = mxEvent ? documentViewerForEvent(mxEvent) : file && documentViewerForFile(file);
+    const viewer = mxEvent
+        ? attachmentEvent && documentViewerForEvent(attachmentEvent)
+        : file && documentViewerForFile(file);
     const media = useMemo(
-        () => (mxEvent ? documentMediaForEvent(mxEvent) : file && documentMediaForFile(file)),
-        [mxEvent, file],
+        () =>
+            mxEvent ? attachmentEvent && documentMediaForEvent(attachmentEvent) : file && documentMediaForFile(file),
+        [mxEvent, attachmentEvent, file],
     );
 
     // The store only opens the card for an event a viewer can handle, but the event can stop being

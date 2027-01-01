@@ -1191,6 +1191,10 @@
             "you": "You started a call"
         },
         "m.emote": "* %(senderName)s %(emote)s",
+        "m.gallery": {
+            "one": "%(count)s item",
+            "other": "%(count)s items"
+        },
         "m.reaction": {
             "user": "%(sender)s reacted %(reaction)s to %(message)s",
             "you": "You reacted %(reaction)s to %(message)s"
@@ -1204,6 +1208,7 @@
         "prefix": {
             "audio": "Audio",
             "file": "File",
+            "gallery": "Gallery",
             "image": "Image",
             "poll": "Poll",
             "video": "Video"
@@ -3423,6 +3428,12 @@
         "m.file": {
             "error_decrypting": "Error decrypting attachment",
             "size_unknown": "Size unknown"
+        },
+        "m.gallery": {
+            "sent": {
+                "one": "%(senderDisplayName)s sent a gallery with %(count)s item.",
+                "other": "%(senderDisplayName)s sent a gallery with %(count)s items."
+            }
         },
         "m.image": {
             "error": "Unable to show image due to error",

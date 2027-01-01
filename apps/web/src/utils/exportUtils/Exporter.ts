@@ -14,6 +14,7 @@ import sanitizeFilename from "sanitize-filename";
 import escapeHTML from "escape-html";
 
 import { ExportType, type IExportOptions } from "./exportUtils";
+import { getGalleryEventOfItem, getGalleryItemEvents, getMediaEventKey } from "../media/galleryEvents";
 import { decryptFile } from "../DecryptFile";
 import { mediaFromContent } from "../../customisations/Media";
 import { formatFullDateNoDay, formatFullDateNoDayISO } from "../../DateUtils";
@@ -25,6 +26,21 @@ type BlobFile = {
     blob: Blob;
 };
 
+/** What became of an attachment when adding it to an export. */
+export type AttachmentResult =
+    /** The file was added, at this path. `mxc` is the MXC URI the media was fetched from. */
+    | { status: "added"; filePath: string; mxc?: string }
+    /** The file was left out, as it did not fit within the maximum size of the export. */
+    | { status: "too_large" }
+    /** The file could not be fetched or decrypted. */
+    | { status: "failed" };
+
+/** An item of a gallery, and what became of its attachment. */
+export interface GalleryItemAttachment {
+    item: MatrixEvent;
+    result: AttachmentResult;
+}
+
 type FileDetails = {
     directory: string;
     eventId: string;
@@ -35,6 +51,8 @@ type FileDetails = {
 
 export default abstract class Exporter {
     protected files: BlobFile[] = [];
+    /** Total size of what the export holds so far, to keep it within the maximum size. */
+    protected abstract totalSize: number;
     protected fileNames: Map<string, number> = new Map();
     protected cancelled = false;
 
@@ -220,7 +238,8 @@ export default abstract class Exporter {
     protected async getMediaBlob(event: MatrixEvent): Promise<Blob> {
         let blob: Blob | undefined = undefined;
         try {
-            const isEncrypted = event.isEncrypted();
+            // A gallery item is not an event of the room: its gallery is what was encrypted
+            const isEncrypted = getGalleryEventOfItem(event).isEncrypted();
             const content = event.getContent<MediaEventContent>();
             const shouldDecrypt = isEncrypted && content.hasOwnProperty("file") && event.getType() !== "m.sticker";
             if (shouldDecrypt) {
@@ -318,7 +337,8 @@ export default abstract class Exporter {
         }
         return this.makeUniqueFilePath({
             directory: fileDirectory,
-            eventId: event.getId() ?? `missing-id-${event.getTs()}-`,
+            // Items of a gallery share its ID, so tell them apart by their position
+            eventId: getMediaEventKey(event) ?? `missing-id-${event.getTs()}-`,
             date: formatFullDateNoDay(new Date(event.getTs())),
             extension: this.getFileExtension(event),
         });
@@ -335,6 +355,69 @@ export default abstract class Exporter {
     protected isAttachment(mxEv: MatrixEvent): boolean {
         const attachmentTypes = ["m.sticker", "m.image", "m.file", "m.video", "m.audio"];
         return mxEv.getType() === attachmentTypes[0] || attachmentTypes.includes(mxEv.getContent().msgtype!);
+    }
+
+    /**
+     * Whether a file of the given size still fits within the maximum size of the export.
+     */
+    protected fitsInExport(size: number): boolean {
+        return this.totalSize + size <= this.exportOptions.maxSize;
+    }
+
+    /**
+     * Fetch the media of an event and add it to the export, if it fits.
+     *
+     * @param event - An event with media.
+     * @returns What became of the media.
+     */
+    protected async tryAddAttachment(event: MatrixEvent): Promise<AttachmentResult> {
+        let blob: Blob;
+        try {
+            blob = await this.getMediaBlob(event);
+        } catch (e) {
+            logger.log("Error fetching media for the export", e);
+            return { status: "failed" };
+        }
+        if (!this.fitsInExport(blob.size)) return { status: "too_large" };
+
+        this.totalSize += blob.size;
+        const filePath = this.getFilePath(event);
+        this.addFile(filePath, blob);
+        if (this.totalSize == this.exportOptions.maxSize) {
+            this.exportOptions.attachmentsIncluded = false;
+        }
+        return { status: "added", filePath, mxc: this.getMediaMxc(event) };
+    }
+
+    /**
+     * The MXC URI that {@link getMediaBlob} fetches the media of an event from.
+     */
+    private getMediaMxc(event: MatrixEvent): string | undefined {
+        const content = event.getContent<MediaEventContent>();
+        const isEncrypted = getGalleryEventOfItem(event).isEncrypted();
+        if (isEncrypted && content.file && event.getType() !== "m.sticker") return content.file.url;
+        // As mediaFromContent picks it
+        return content.url ?? content.file?.url;
+    }
+
+    /**
+     * Fetch the media of each item of a gallery and add the files that fit in the export.
+     *
+     * @param mxEv - A gallery event.
+     * @returns Each item with what became of its media, in order. Once the export is full, the remaining items
+     *     are left out for their size. Items after a cancellation are left out of the list.
+     */
+    protected async addGalleryFiles(mxEv: MatrixEvent): Promise<GalleryItemAttachment[]> {
+        const attachments: GalleryItemAttachment[] = [];
+        for (const item of getGalleryItemEvents(mxEv)) {
+            if (this.cancelled) break;
+            if (!this.exportOptions.attachmentsIncluded) {
+                attachments.push({ item, result: { status: "too_large" } });
+                continue;
+            }
+            attachments.push({ item, result: await this.tryAddAttachment(item) });
+        }
+        return attachments;
     }
 
     protected getRelationsForEvent = (

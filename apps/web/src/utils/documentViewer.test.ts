@@ -21,6 +21,7 @@ import {
 import { type MediaEventHelper } from "./MediaEventHelper";
 import defaultDispatcher from "../dispatcher/dispatcher";
 import { Action } from "../dispatcher/actions";
+import { getGalleryItemEvents } from "./media/galleryEvents";
 
 function mkFileEvent(body: string, info?: Record<string, unknown>): MatrixEvent {
     return new MatrixEvent({
@@ -142,6 +143,32 @@ describe("openDocumentViewer", () => {
         openDocumentViewer(mxEvent);
 
         expect(dispatch).toHaveBeenCalledWith({ action: Action.OpenDocumentViewer, event: mxEvent });
+    });
+
+    it("dispatches the open action for an item of a gallery as the gallery and the item's position", () => {
+        const dispatch = vi.spyOn(defaultDispatcher, "dispatch").mockImplementation(() => {});
+        const gallery = new MatrixEvent({
+            type: "m.room.message",
+            event_id: "$gallery",
+            room_id: "!room:example.org",
+            content: {
+                msgtype: "m.gallery",
+                body: "",
+                itemtypes: [
+                    { itemtype: "m.image", body: "a.png", url: "mxc://example.org/a" },
+                    {
+                        itemtype: "m.file",
+                        body: "b.pdf",
+                        url: "mxc://example.org/b",
+                        info: { mimetype: "application/pdf" },
+                    },
+                ],
+            },
+        });
+
+        openDocumentViewer(getGalleryItemEvents(gallery)[1]);
+
+        expect(dispatch).toHaveBeenCalledWith({ action: Action.OpenDocumentViewer, event: gallery, itemIndex: 1 });
     });
 
     it("dispatches the open action for a file", () => {

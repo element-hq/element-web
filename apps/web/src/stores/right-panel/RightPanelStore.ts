@@ -94,12 +94,12 @@ export default class RightPanelStore extends ReadyWatchingStore {
             }
 
             case Action.OpenDocumentViewer: {
-                const { event, file } = <OpenDocumentViewerPayload>payload;
+                const { event, itemIndex, file } = <OpenDocumentViewerPayload>payload;
                 // A file has no room of its own, so it opens in the room being viewed.
                 const roomId = event?.getRoomId() ?? this.viewedRoomId ?? "";
                 const card: IRightPanelCard = {
                     phase: RightPanelPhases.DocumentViewer,
-                    state: { documentViewer: event ? { event } : { file } },
+                    state: { documentViewer: event ? { event, itemIndex } : { file } },
                 };
                 const currentPhase = this.currentCardForRoom(roomId).phase;
 
