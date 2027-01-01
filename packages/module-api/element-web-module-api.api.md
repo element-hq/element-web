@@ -68,6 +68,9 @@ export interface Api extends DialogApiExtension, AccountAuthApiExtension, Profil
 }
 
 // @alpha
+export type AppSettingsSecurityCallback = () => JSX.Element | undefined;
+
+// @alpha
 export interface BaseSettings<T extends SettingValueType = SettingValueType> {
     default: T;
     supportedLevels: Level[];
@@ -311,7 +314,10 @@ originalComponent: (props: P) => JSX.Element) => JSX.Element;
 
 // @alpha
 export interface ExtrasApi {
+    addAppSettingsSecurityCallback(cb: AppSettingsSecurityCallback): void;
+    addRoomBannerCallback(cb: RoomBannerCallback): void;
     addRoomHeaderButtonCallback(cb: RoomHeaderButtonsCallback): void;
+    addRoomSettingsSecurityCallback(cb: RoomSettingsSecurityCallback): void;
     getVisibleRoomBySpaceKey(spaceKey: string, cb: () => string[]): void;
     setCreditsAttribution(attributionId: string, render: () => JSX.Element): void;
     setSpacePanelItem(spaceKey: string, props: SpacePanelItemProps): void;
@@ -505,6 +511,9 @@ export interface Room {
 }
 
 // @alpha
+export type RoomBannerCallback = (roomId: string) => JSX.Element | undefined;
+
+// @alpha
 export type RoomHeaderButtonsCallback = (roomId: string) => JSX.Element | undefined;
 
 // @public
@@ -512,6 +521,9 @@ export interface RoomListStoreApi {
     getRooms(): Watchable<Room[]>;
     waitForReady(): Promise<void>;
 }
+
+// @alpha
+export type RoomSettingsSecurityCallback = (roomId: string) => JSX.Element | undefined;
 
 // @alpha
 export interface RoomStateEvent {

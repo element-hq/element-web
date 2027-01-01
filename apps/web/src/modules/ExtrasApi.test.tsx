@@ -7,9 +7,9 @@
 
 // @vitest-environment happy-dom
 
-import { describe, it, expect, beforeEach, vi } from "vitest";
+import { describe, it, expect, beforeEach, onTestFinished, vi } from "vitest";
 import React, { act } from "react";
-import { render, type RenderOptions } from "test-utils-rtl";
+import { render, screen, type RenderOptions } from "test-utils-rtl";
 import { type MatrixClient, PendingEventOrdering, Room } from "matrix-js-sdk/src/matrix";
 import { EventEmitter } from "node:events";
 import { stubClient, TestSDKContext } from "test-utils";
@@ -76,5 +76,29 @@ describe("ExtrasApi", () => {
         });
 
         expect(callback).toHaveBeenCalled();
+    });
+
+    it("addRoomBannerCallback shows the banners in the order they were added, skipping any that throw", () => {
+        const { extras } = ModuleApi.instance;
+        extras.addRoomBannerCallback((roomId) => <div data-testid="banner">First banner for {roomId}</div>);
+        extras.addRoomBannerCallback(() => undefined);
+        extras.addRoomBannerCallback(() => {
+            throw new Error("boom");
+        });
+        extras.addRoomBannerCallback(() => <div data-testid="banner">Second banner</div>);
+        onTestFinished(() => {
+            extras.roomBannerCallbacks = [];
+        });
+
+        render(<RoomView />, getWrapper());
+
+        act(() => {
+            sdkContext.roomViewStore.emit("update");
+        });
+
+        expect(screen.getAllByTestId("banner").map((banner) => banner.textContent)).toEqual([
+            "First banner for !test:room",
+            "Second banner",
+        ]);
     });
 });

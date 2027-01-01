@@ -2862,6 +2862,7 @@
             "message_search_space_used": "Space used:",
             "message_search_unsupported": "%(brand)s is missing some components required for securely caching encrypted messages locally. If you'd like to experiment with this feature, build a custom %(brand)s Desktop with <nativeLink>search components added</nativeLink>.",
             "message_search_unsupported_web": "%(brand)s can't securely cache encrypted messages locally while running in a web browser. Use <desktopLink>%(brand)s Desktop</desktopLink> for encrypted messages to appear in search results.",
+            "modules_section_title": "Modules",
             "record_session_details": "Record the client name, version, and url to recognise devices more easily in devices manager",
             "send_analytics": "Send analytics data",
             "strict_encryption": "Only send messages to verified users",

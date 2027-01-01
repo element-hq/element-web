@@ -43,6 +43,8 @@ import SdkConfig from "../../../../../SdkConfig";
 import { shouldForceDisableEncryption } from "../../../../../utils/crypto/shouldForceDisableEncryption";
 import { Caption } from "../../../typography/Caption";
 import { MEGOLM_ENCRYPTION_ALGORITHM } from "../../../../../utils/crypto";
+import { ModuleApi } from "../../../../../modules/Api";
+import { renderModuleCallbacks } from "../../../../../modules/ExtrasApi";
 
 interface IProps {
     room: Room;
@@ -533,6 +535,11 @@ export default class SecurityRoomSettingsTab extends React.Component<IProps, ISt
 
         const historySection = this.renderHistory();
 
+        const moduleSettings = renderModuleCallbacks(
+            ModuleApi.instance.extras.roomSettingsSecurityCallbacks,
+            room.roomId,
+        );
+
         return (
             <SettingsTab>
                 <Form.Root
@@ -568,6 +575,7 @@ export default class SecurityRoomSettingsTab extends React.Component<IProps, ISt
                                 </>
                             )}
                         </SettingsFieldset>
+                        {moduleSettings}
                         {this.renderJoinRule()}
                         {historySection}
                     </SettingsSection>

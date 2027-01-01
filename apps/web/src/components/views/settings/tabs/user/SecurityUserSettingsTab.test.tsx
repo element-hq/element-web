@@ -8,7 +8,7 @@ Please see LICENSE files in the repository root for full details.
 
 // @vitest-environment happy-dom
 
-import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, onTestFinished, vi } from "vitest";
 import { render, screen } from "test-utils-rtl";
 import {
     getMockClientWithEventEmitter,
@@ -29,6 +29,7 @@ import defaultDispatcher from "../../../../../dispatcher/dispatcher";
 import { UIFeature } from "../../../../../settings/UIFeature";
 import SettingsStore from "../../../../../settings/SettingsStore";
 import SdkConfig from "../../../../../SdkConfig";
+import { ModuleApi } from "../../../../../modules/Api";
 
 describe("<SecurityUserSettingsTab />", () => {
     const getIgnoredUsers = vi.fn();
@@ -80,6 +81,50 @@ describe("<SecurityUserSettingsTab />", () => {
         render(getComponent());
 
         expect(screen.queryByRole("heading", { name: "Widget permission" })).not.toBeInTheDocument();
+    });
+
+    it("renders settings added by modules in their own section", () => {
+        const { extras } = ModuleApi.instance;
+        extras.addAppSettingsSecurityCallback(() => <div>Module settings</div>);
+        onTestFinished(() => {
+            extras.appSettingsSecurityCallbacks = [];
+        });
+        render(getComponent());
+
+        expect(screen.getByRole("heading", { name: "Modules" })).toBeInTheDocument();
+        expect(screen.getByText("Module settings")).toBeInTheDocument();
+    });
+
+    it("keeps the state of a module's settings when another module's settings disappear", async () => {
+        const { extras } = ModuleApi.instance;
+        let showFirst = true;
+        extras.addAppSettingsSecurityCallback(() => (showFirst ? <div>First module</div> : undefined));
+        extras.addAppSettingsSecurityCallback(() => <input aria-label="Second module" />);
+        onTestFinished(() => {
+            extras.appSettingsSecurityCallbacks = [];
+        });
+        const { rerender } = render(getComponent());
+        await userEvent.type(screen.getByLabelText("Second module"), "typed");
+
+        showFirst = false;
+        rerender(getComponent());
+
+        expect(screen.queryByText("First module")).not.toBeInTheDocument();
+        expect(screen.getByLabelText("Second module")).toHaveValue("typed");
+    });
+
+    it("hides the modules section if no module has settings to show", () => {
+        const { extras } = ModuleApi.instance;
+        extras.addAppSettingsSecurityCallback(() => undefined);
+        extras.addAppSettingsSecurityCallback(() => {
+            throw new Error("boom");
+        });
+        onTestFinished(() => {
+            extras.appSettingsSecurityCallbacks = [];
+        });
+        render(getComponent());
+
+        expect(screen.queryByRole("heading", { name: "Modules" })).not.toBeInTheDocument();
     });
 
     it("renders ignored users", () => {
