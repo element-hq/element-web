@@ -20,22 +20,24 @@ export class BackgroundAudio {
     private sounds: Record<string, AudioBuffer> = {};
     /** How many sounds started here are still going. */
     private playing = 0;
+    private resuming = 0;
 
     public async pickFormatAndPlay<F extends Array<keyof typeof formatMap>>(
         urlPrefix: string,
         formats: F,
         loop = false,
-    ): Promise<AudioBufferSourceNode> {
+        signal?: AbortSignal,
+    ): Promise<AudioBufferSourceNode | undefined> {
         const format = this.pickFormat(...formats);
         if (!format) {
             console.log("Browser doesn't support any of the formats", formats);
             // Will probably never happen. If happened, format="" and will fail to load audio. Who cares...
         }
 
-        return this.play(`${urlPrefix}.${format}`, loop);
+        return this.play(`${urlPrefix}.${format}`, loop, signal);
     }
 
-    public async play(url: string, loop = false): Promise<AudioBufferSourceNode> {
+    public async play(url: string, loop = false, signal?: AbortSignal): Promise<AudioBufferSourceNode | undefined> {
         if (!this.sounds.hasOwnProperty(url)) {
             // No cache, fetch it
             const response = await fetch(url);
@@ -46,12 +48,27 @@ export class BackgroundAudio {
             const sound = await this.audioContext.decodeAudioData(buffer);
             this.sounds[url] = sound;
         }
+        if (signal?.aborted) return;
+
+        this.resuming++;
+        try {
+            await this.audioContext.resume();
+        } finally {
+            this.resuming--;
+        }
+
+        if (signal?.aborted) {
+            if (this.playing === 0 && this.resuming === 0) {
+                void this.audioContext.suspend();
+            }
+            return;
+        }
+
         const source = this.audioContext.createBufferSource();
         source.buffer = this.sounds[url];
         source.loop = loop;
         source.connect(this.audioContext.destination);
 
-        await this.audioContext.resume();
         this.playing++;
         source.onended = () => {
             source.disconnect();
@@ -59,7 +76,7 @@ export class BackgroundAudio {
             // Every sound played here shares the one context, which is suspended rather than closed so
             // that it can be reused. Suspending it while another sound is still going would cut that
             // one off mid-way and leave it to pick up again the next time anything is played.
-            if (this.playing === 0) {
+            if (this.playing === 0 && this.resuming === 0) {
                 void this.audioContext.suspend();
             }
         };
