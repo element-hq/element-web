@@ -129,6 +129,9 @@ describe("UrlPreviewApi", () => {
             stateKey: undefined,
             type: "m.room.message",
             unsigned: {},
+            wireContent: CONTENT,
+            isEncrypted: false,
+            isLocalEcho: false,
         });
     });
 

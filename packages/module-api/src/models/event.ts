@@ -29,6 +29,24 @@ export interface MatrixEvent {
      */
     content: Record<string, unknown>;
     /**
+     * The content of the event as it was sent to the homeserver.
+     * If the event was encrypted, this is the content of the `m.room.encrypted` event, including any
+     * fields that were sent outside the encrypted payload.
+     * If the event has been edited, this is the content of the latest edit event.
+     */
+    wireContent: Record<string, unknown>;
+    /**
+     * Whether this event is encrypted. If the event has been edited, this is whether the latest edit is encrypted.
+     * This is `false` for a local echo that has not been encrypted yet, even in an encrypted room.
+     */
+    isEncrypted: boolean;
+    /**
+     * Whether this event is a local echo, i.e. it is still being sent, failed to send, or has not been received back from
+     * the homeserver yet. If the event has been edited, this is whether the latest edit is a local echo.
+     * Use this rather than checking if `eventId` starts with `~`.
+     */
+    isLocalEcho: boolean;
+    /**
      * Contains optional extra information about the event.
      */
     unsigned: Record<string, unknown>;

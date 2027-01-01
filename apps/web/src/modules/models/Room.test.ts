@@ -200,6 +200,38 @@ describe("Room", () => {
         });
     });
 
+    describe("findEventById", () => {
+        it("should return the event as a module event", () => {
+            const sdkRoom = mkRoom(stubClient(), "!foo:m.org");
+            const event = mkEvent({
+                event: true,
+                id: "$event",
+                type: "m.room.message",
+                room: sdkRoom.roomId,
+                user: "@a:m.org",
+                content: { body: "hello" },
+            });
+            const findEventById = vi.spyOn(sdkRoom, "findEventById").mockReturnValue(event);
+
+            expect(new Room(sdkRoom).findEventById("$event")).toEqual(
+                expect.objectContaining({
+                    eventId: "$event",
+                    roomId: sdkRoom.roomId,
+                    sender: "@a:m.org",
+                    content: { body: "hello" },
+                }),
+            );
+            expect(findEventById).toHaveBeenCalledWith("$event");
+        });
+
+        it("should return null if the event is not loaded", () => {
+            const sdkRoom = mkRoom(stubClient(), "!foo:m.org");
+            vi.spyOn(sdkRoom, "findEventById").mockReturnValue(undefined);
+
+            expect(new Room(sdkRoom).findEventById("$missing")).toBeNull();
+        });
+    });
+
     it("should return id from sdk room", () => {
         const cli = stubClient();
         const sdkRoom = mkRoom(cli, "!foo:m.org");

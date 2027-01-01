@@ -23,6 +23,8 @@ export function getModuleMatrixEvent(mxEvent: MatrixEvent): ModuleMatrixEvent | 
         // Not a message event.
         return null;
     }
+    // Find the wireContent, isEncrypted and isLocalEcho on the replacing event if available.
+    const contentEvent = mxEvent.replacingEvent() ?? mxEvent;
     return {
         content: mxEvent.getContent(),
         eventId,
@@ -32,5 +34,8 @@ export function getModuleMatrixEvent(mxEvent: MatrixEvent): ModuleMatrixEvent | 
         stateKey: mxEvent.getStateKey(),
         type: mxEvent.getType(),
         unsigned: mxEvent.getUnsigned(),
+        wireContent: contentEvent.getWireContent(),
+        isEncrypted: contentEvent.isEncrypted(),
+        isLocalEcho: contentEvent.isSending(),
     };
 }
