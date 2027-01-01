@@ -110,6 +110,10 @@ export interface ClientApi {
     getClientRequestApi(permittedOrigins: Set<string>): ClientRequestApi;
     getRoom: (id: string) => Room | null;
     // @alpha
+    registerEncryptedEventContentTransform(transform: EventContentTransformCallback): () => void;
+    // @alpha
+    registerEventContentTransform(transform: EventContentTransformCallback): () => void;
+    // @alpha
     readonly toDevice: ToDeviceApi;
     waitForClientStarted(): Promise<void>;
 }
@@ -316,6 +320,16 @@ export interface DocumentPreviewFileInfo {
 
 // @alpha
 export type DocumentPreviewOpener = (file: DocumentPreviewFile) => void;
+
+// @alpha
+export type EventContentTransformCallback = (event: EventContentTransformInput) => Record<string, unknown>;
+
+// @alpha
+export interface EventContentTransformInput {
+    readonly content: Record<string, unknown>;
+    readonly roomId: string;
+    readonly type: string;
+}
 
 // @alpha
 export type ExtendablePropsRenderFunction<BaseProps> = <P extends BaseProps>(
