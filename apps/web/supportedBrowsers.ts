@@ -11,7 +11,7 @@ import browserslist from "browserslist";
  * The browsers we support, as a browserslist query.
  * See https://github.com/element-hq/element-web#supported-environments
  */
-const SUPPORTED_BROWSER_QUERY =
+export const SUPPORTED_BROWSER_QUERY =
     "last 2 Chrome versions, last 2 Firefox versions, last 2 Safari versions, last 2 Edge versions";
 
 /**

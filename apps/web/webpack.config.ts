@@ -23,11 +23,10 @@ import postcssHexrgba from "postcss-hexrgba";
 import postcssPresetEnv from "postcss-preset-env";
 import postcssImport from "postcss-import";
 import postcssMixins from "postcss-mixins";
-import postcssNested from "postcss-nested";
 
 import pkgJson from "./package.json" with { type: "json" };
 import { I18nWebpackPlugin } from "./I18nWebpackPlugin.ts";
-import { getMinimumBrowserVersions } from "./supportedBrowsers.ts";
+import { getMinimumBrowserVersions, SUPPORTED_BROWSER_QUERY } from "./supportedBrowsers.ts";
 import { parseEmojiDataWithoutSkins } from "./emojiData.ts";
 import type { sentryWebpackPlugin as sentryWebpackPluginType } from "@sentry/webpack-plugin/webpack5";
 
@@ -48,6 +47,14 @@ if (process.env.SENTRY_DSN) {
 }
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+// Transpiles our CSS and our dependencies' to what the browsers we support need (prefixes, etc). It writes CSS
+// nesting out flat as well, as cssnano, which minifies the CSS, does not handle nested rules reliably.
+const postcssPresetEnvOptions = {
+    stage: 3,
+    browsers: SUPPORTED_BROWSER_QUERY,
+    features: { "nesting-rules": true },
+} satisfies Parameters<typeof postcssPresetEnv>[0];
 
 dotenv.config();
 let ogImageUrl = process.env.RIOT_OG_IMAGE_URL;
@@ -405,9 +412,8 @@ export default (env: string, argv: Record<string, any>): webpack.Configuration =
 
                                         // It's important that this plugin is last otherwise we end
                                         // up with broken CSS.
-                                        postcssPresetEnv({ stage: 3, browsers: "last 2 versions" }),
+                                        postcssPresetEnv(postcssPresetEnvOptions),
                                     ],
-                                    "parser": "postcss-scss",
                                     "local-plugins": true,
                                 }),
                             },
@@ -437,14 +443,12 @@ export default (env: string, argv: Record<string, any>): webpack.Configuration =
                                         postcssImport(),
                                         postcssMixins(),
                                         postcssSimpleVars(),
-                                        postcssNested(),
                                         postcssHexrgba(),
 
                                         // It's important that this plugin is last otherwise we end
                                         // up with broken CSS.
-                                        postcssPresetEnv({ stage: 3, browsers: "last 2 versions" }),
+                                        postcssPresetEnv(postcssPresetEnvOptions),
                                     ],
-                                    "parser": "postcss-scss",
                                     "local-plugins": true,
                                 }),
                             },
