@@ -8,7 +8,7 @@ Please see LICENSE files in the repository root for full details.
 
 // @vitest-environment happy-dom
 
-import { vi, describe, it, expect, beforeAll, beforeEach, afterEach } from "vitest";
+import { vi, describe, it, expect, beforeAll, beforeEach, afterEach, onTestFinished } from "vitest";
 import { render } from "test-utils-rtl";
 import { EventType, type MatrixClient, MatrixEvent, MsgType, Room, type RoomMember } from "matrix-js-sdk/src/matrix";
 import { createTestClient, mkEvent, withClientContextRenderOptions } from "test-utils";
@@ -17,6 +17,7 @@ import {
     JSONEventFactory,
     MessageEventFactory,
     pickFactory,
+    renderReplyTile,
     renderTile,
     RoomCreateEventFactory,
 } from "./EventTileFactory";
@@ -337,5 +338,22 @@ describe("renderTile", () => {
 
         expect(getByText("Alice changed the room avatar to")).toBeInTheDocument();
         expect(getByRole("button", { name: "Alice changed the avatar for General" })).toBeInTheDocument();
+    });
+});
+
+describe("renderReplyTile", () => {
+    it.each([
+        ["a message", EventType.RoomMessage, { msgtype: MsgType.Text, body: "hello" }],
+        ["an event of unknown type", "org.example.unknown", {}],
+    ])("tells the module API that it is rendering a reply for %s", (_, type, content) => {
+        const client = createTestClient();
+        const renderMessage = vi.spyOn(ModuleApi.instance.customComponents, "renderMessage").mockReturnValue(null);
+        onTestFinished(() => renderMessage.mockRestore());
+        const mxEvent = mkEvent({ event: true, type, user: "@alice:example.com", room: roomId, content });
+
+        renderReplyTile({ mxEvent, showHiddenEvents: false }, false, client);
+
+        expect(renderMessage).toHaveBeenCalledOnce();
+        expect(renderMessage.mock.calls[0][0]).toEqual({ mxEvent, isReplyTile: true });
     });
 });
