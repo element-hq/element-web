@@ -184,6 +184,17 @@ describe("RightPanelStore", () => {
                 expect(store.isOpenForRoom("!1:example.org")).toEqual(true);
             });
 
+            it("opens the card for a custom view in the viewed room when the open action is dispatched", async () => {
+                await viewRoom("!1:example.org");
+                const custom = { title: "Editor", render: vi.fn() };
+
+                defaultDispatcher.dispatch({ action: Action.OpenDocumentViewer, custom }, true);
+
+                expect(store.currentCardForRoom("!1:example.org").phase).toEqual(RightPanelPhases.DocumentViewer);
+                expect(store.currentCardForRoom("!1:example.org").state?.documentViewer).toEqual({ custom });
+                expect(store.isOpenForRoom("!1:example.org")).toEqual(true);
+            });
+
             it("does not restore a file card, since the file cannot be persisted", () => {
                 const fileCard = {
                     phase: RightPanelPhases.DocumentViewer,

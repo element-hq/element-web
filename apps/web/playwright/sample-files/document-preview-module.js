@@ -68,5 +68,23 @@ export default class DocumentPreviewModule {
                     throw new Error("Could not fetch file");
                 }),
         });
+
+        // A view the module renders itself, such as an online editor.
+        this.api.composer.addFileUploadOption({
+            type: "org.example.open_custom_view",
+            label: "Open custom view",
+            onSelected: () =>
+                this.api.documentPreviews.openCustomView({
+                    title: "Module editor",
+                    render: () => "Module editor contents",
+                }),
+        });
+
+        // No title, so the preview should fall back to a generic title.
+        this.api.composer.addFileUploadOption({
+            type: "org.example.open_untitled_custom_view",
+            label: "Open untitled custom view",
+            onSelected: () => this.api.documentPreviews.openCustomView({ render: () => "Module editor contents" }),
+        });
     }
 }

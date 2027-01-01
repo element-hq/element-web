@@ -16,6 +16,7 @@ import {
     documentViewerForEvent,
     documentViewerForFile,
     openDocumentViewer,
+    openDocumentViewerForCustomView,
     openDocumentViewerForFile,
 } from "./documentViewer";
 import { type MediaEventHelper } from "./MediaEventHelper";
@@ -151,5 +152,14 @@ describe("openDocumentViewer", () => {
         openDocumentViewerForFile(file);
 
         expect(dispatch).toHaveBeenCalledWith({ action: Action.OpenDocumentViewer, file });
+    });
+
+    it("dispatches the open action for a custom view", () => {
+        const dispatch = vi.spyOn(defaultDispatcher, "dispatch").mockImplementation(() => {});
+        const custom = { title: "Editor", render: vi.fn() };
+
+        openDocumentViewerForCustomView(custom);
+
+        expect(dispatch).toHaveBeenCalledWith({ action: Action.OpenDocumentViewer, custom });
     });
 });

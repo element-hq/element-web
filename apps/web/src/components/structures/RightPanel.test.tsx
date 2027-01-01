@@ -265,4 +265,35 @@ describe("RightPanel", () => {
         // As above: the header proves the card picked up this file.
         await waitFor(() => expect(screen.getByRole("heading", { name: "report.pdf" })).toBeInTheDocument());
     });
+
+    it("renders a custom view in the document viewer card", async () => {
+        const room = mkRoom(cli, "r1");
+        cli.getRoom.mockImplementation((roomId) => (roomId === "r1" ? room : null));
+
+        await spinUpStores();
+
+        render(
+            <RightPanel
+                room={room}
+                resizeNotifier={resizeNotifier}
+                permalinkCreator={new RoomPermalinkCreator(room, room.roomId)}
+            />,
+        );
+
+        const rpsUpdated = waitForRpsUpdate();
+        dis.dispatch({ action: Action.ViewRoom, room_id: "r1" });
+        await rpsUpdated;
+
+        RightPanelStore.instance.setCard(
+            {
+                phase: RightPanelPhases.DocumentViewer,
+                state: { documentViewer: { custom: { title: "Editor", render: () => <p>Editor contents</p> } } },
+            },
+            true,
+            "r1",
+        );
+
+        await waitFor(() => expect(screen.getByRole("heading", { name: "Editor" })).toBeInTheDocument());
+        expect(screen.getByText("Editor contents")).toBeInTheDocument();
+    });
 });

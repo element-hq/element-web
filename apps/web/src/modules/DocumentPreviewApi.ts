@@ -7,12 +7,17 @@ Please see LICENSE files in the repository root for full details.
 
 import type {
     DocumentPreviewApi as IDocumentPreviewApi,
+    DocumentPreviewCustomView,
     DocumentPreviewFileInfo,
     DocumentPreviewOpener,
 } from "@element-hq/element-web-module-api";
 
 import type { SDKContextClass } from "../contexts/SDKContextClass";
-import { documentViewerForFile, openDocumentViewerForFile } from "../utils/documentViewer";
+import {
+    documentViewerForFile,
+    openDocumentViewerForCustomView,
+    openDocumentViewerForFile,
+} from "../utils/documentViewer";
 
 export class DocumentPreviewApi implements IDocumentPreviewApi {
     private sdkContext?: SDKContextClass;
@@ -43,5 +48,13 @@ export class DocumentPreviewApi implements IDocumentPreviewApi {
 
             openDocumentViewerForFile({ mimetype, name, blob });
         };
+    }
+
+    public openCustomView(view: DocumentPreviewCustomView): void {
+        // As for files, the card opens in the viewed room and the right panel drops it if there is none.
+        if (!this.sdkContext?.roomViewStore.getRoomId()) {
+            throw new Error("No room is being viewed");
+        }
+        openDocumentViewerForCustomView(view);
     }
 }
