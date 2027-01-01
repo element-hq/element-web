@@ -255,6 +255,9 @@ describe("EditHistoryMessage", () => {
                 redact: expect.any(Function),
             }),
             "mx_Dialog_confirmredact",
+            false,
+            false,
+            { blockBackgroundClick: true },
         );
 
         const [, dialogProps] = vi.mocked(Modal.createDialog).mock.calls[0];

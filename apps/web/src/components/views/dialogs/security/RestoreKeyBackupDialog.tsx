@@ -101,6 +101,8 @@ export default class RestoreKeyBackupDialog extends React.PureComponent<IProps, 
             undefined,
             /* priority = */ false,
             /* static = */ true,
+            // Recovery key steps must be cancelled via their own buttons (element-meta#3413)
+            { blockBackgroundClick: true },
         );
     };
 

@@ -21,6 +21,7 @@ import UserProfileSettings from "./UserProfileSettings";
 import { OwnProfileStore } from "../../../stores/OwnProfileStore";
 import MatrixClientContext from "../../../contexts/MatrixClientContext";
 import Modal from "../../../Modal";
+import LogoutDialog from "../dialogs/LogoutDialog";
 import SettingsStore from "../../../settings/SettingsStore";
 
 interface MockedAvatarSettingProps {
@@ -244,12 +245,10 @@ describe("ProfileSettings", () => {
         const signOutButton = await screen.findByText("Remove this device");
         await userEvent.click(signOutButton);
 
-        expect(modalSpy).toHaveBeenCalled();
-
         // the dialog must not close on background click, only via its own buttons
-        const { onBeforeClose } = modalSpy.mock.lastCall![5]!;
-        await expect(onBeforeClose!("backgroundClick")).resolves.toBe(false);
-        await expect(onBeforeClose!()).resolves.toBe(true);
+        expect(modalSpy).toHaveBeenCalledWith(LogoutDialog, undefined, undefined, false, false, {
+            blockBackgroundClick: true,
+        });
     });
 
     it("displays confirmation dialog if rooms are encrypted", async () => {

@@ -125,6 +125,7 @@ describe("<RestoreKeyBackupDialog />", () => {
                 undefined,
                 false,
                 true,
+                { blockBackgroundClick: true },
             ),
         );
     });

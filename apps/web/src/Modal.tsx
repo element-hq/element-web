@@ -58,6 +58,8 @@ export interface IModal<C extends ComponentType> {
     beforeClosePromise?: Promise<boolean>;
     closeReason?: ModalCloseReason;
     onBeforeClose?(reason?: ModalCloseReason): Promise<boolean>;
+    /** If true, clicking the background does not close this modal. */
+    blockBackgroundClick?: boolean;
 
     /**
      * Run the {@link deferred} with the given arguments, and close this modal.
@@ -86,7 +88,8 @@ export interface IHandle<C extends ComponentType> {
      * If the dialog body component calls the `onFinished` property, or the caller calls {@link close},
      * the promise resolves with an array holding the arguments to that call.
      *
-     * If the dialog is closed by clicking in the background, the promise resolves with an empty array.
+     * If the dialog is closed by clicking in the background, the promise resolves with an empty array. This can be
+     * prevented with the `blockBackgroundClick` option of {@link ModalManager.createDialog}.
      */
     finished: Promise<OnFinishedParams<C> | []>;
 
@@ -100,6 +103,7 @@ export interface IHandle<C extends ComponentType> {
 
 interface IOptions<C extends ComponentType> {
     onBeforeClose?: IModal<C>["onBeforeClose"];
+    blockBackgroundClick?: IModal<C>["blockBackgroundClick"];
 }
 
 export enum ModalManagerEvent {
@@ -113,6 +117,9 @@ type HandlerMap = {
 };
 
 type ModalCloseReason = "backgroundClick";
+
+/** Class added to a dialog's border to pulse it when a background click is blocked. */
+const DIALOG_BORDER_PULSE_CLASS = "mx_Dialog_borderPulse";
 
 function getOrCreateContainer(id: string): HTMLDivElement {
     let container = document.getElementById(id) as HTMLDivElement | null;
@@ -137,6 +144,9 @@ export class ModalManager extends TypedEventEmitter<ModalManagerEvent, HandlerMa
     // A list of the modals we have stacked up, with the most recent at [0]
     // Neither the static nor priority modal will be in this list.
     private modals: IModal<any>[] = [];
+    // The borders of the dialogs shown in each root, so that a blocked background click can pulse them.
+    private readonly dialogBorderRef = React.createRef<HTMLDivElement>();
+    private readonly staticDialogBorderRef = React.createRef<HTMLDivElement>();
 
     private static root?: Root;
     private static getOrCreateRoot(): Root {
@@ -232,6 +242,7 @@ export class ModalManager extends TypedEventEmitter<ModalManagerEvent, HandlerMa
     } {
         const modal = {
             onBeforeClose: options?.onBeforeClose,
+            blockBackgroundClick: options?.blockBackgroundClick,
             className,
 
             // these will be set below but we need an object reference to pass to getCloseFn before we can do that
@@ -337,6 +348,8 @@ export class ModalManager extends TypedEventEmitter<ModalManagerEvent, HandlerMa
      *                                 static at a time.
      * @param options? extra options for the dialog
      * @param options.onBeforeClose a callback to decide whether to close the dialog
+     * @param options.blockBackgroundClick if true, clicking the background will not close the dialog. Use this for
+     *                                     dialogs which the user must respond to via one of the dialog's own buttons.
      * @returns {@link IHandle} object.
      */
     public createDialog<C extends ComponentType>(
@@ -406,6 +419,12 @@ export class ModalManager extends TypedEventEmitter<ModalManagerEvent, HandlerMa
         if (!modal) {
             return;
         }
+        if (modal.blockBackgroundClick) {
+            // Show that the click was seen, so the user knows to respond via the dialog's own buttons.
+            const border = modal === this.staticModal ? this.staticDialogBorderRef : this.dialogBorderRef;
+            ModalManager.pulseDialogBorder(border.current);
+            return;
+        }
         // we want to pass a reason to the onBeforeClose
         // callback, but close is currently defined to
         // pass all number of arguments to the onFinished callback
@@ -413,6 +432,23 @@ export class ModalManager extends TypedEventEmitter<ModalManagerEvent, HandlerMa
         modal.closeReason = "backgroundClick";
         modal.close();
         modal.closeReason = undefined;
+    };
+
+    /**
+     * Briefly pulse a dialog's border, to show that a click on the background was ignored.
+     */
+    private static pulseDialogBorder(border: HTMLElement | null): void {
+        if (!border) return;
+        // Remove the class and force a reflow before adding it again, so that the animation restarts on every click.
+        border.classList.remove(DIALOG_BORDER_PULSE_CLASS);
+        border.getBoundingClientRect();
+        border.classList.add(DIALOG_BORDER_PULSE_CLASS);
+    }
+
+    private onDialogBorderAnimationEnd = (event: React.AnimationEvent<HTMLDivElement>): void => {
+        // Ignore animations of elements inside the dialog, which bubble up to here.
+        if (event.target !== event.currentTarget) return;
+        event.currentTarget.classList.remove(DIALOG_BORDER_PULSE_CLASS);
     };
 
     private getCurrentModal(): IModal<any> {
@@ -449,7 +485,11 @@ export class ModalManager extends TypedEventEmitter<ModalManagerEvent, HandlerMa
                             <LinkedTextContext.Provider value={LinkedTextConfiguration}>
                                 <TooltipProvider>
                                     <div className={classes}>
-                                        <Glass className="mx_Dialog_border">
+                                        <Glass
+                                            ref={this.staticDialogBorderRef}
+                                            className="mx_Dialog_border"
+                                            onAnimationEnd={this.onDialogBorderAnimationEnd}
+                                        >
                                             <div className="mx_Dialog">{this.staticModal.elem}</div>
                                         </Glass>
                                         {/* We break the rule here as this is a mouse-only interaction */}
@@ -487,7 +527,11 @@ export class ModalManager extends TypedEventEmitter<ModalManagerEvent, HandlerMa
                             <LinkedTextContext.Provider value={LinkedTextConfiguration}>
                                 <TooltipProvider>
                                     <div className={classes}>
-                                        <Glass className="mx_Dialog_border">
+                                        <Glass
+                                            ref={this.dialogBorderRef}
+                                            className="mx_Dialog_border"
+                                            onAnimationEnd={this.onDialogBorderAnimationEnd}
+                                        >
                                             <div className="mx_Dialog">{modal.elem}</div>
                                         </Glass>
                                         {/* We break the rule here as this is a mouse-only interaction */}

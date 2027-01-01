@@ -22,6 +22,7 @@ import {
 } from "test-utils";
 
 import StorageEvictedDialog from "./components/views/dialogs/StorageEvictedDialog";
+import SessionRestoreErrorDialog from "./components/views/dialogs/SessionRestoreErrorDialog";
 import * as Lifecycle from "./Lifecycle";
 import { MatrixClientPeg } from "./MatrixClientPeg";
 import Modal from "./Modal";
@@ -196,6 +197,28 @@ describe("Lifecycle", () => {
 
             expect(Modal.createDialog).not.toHaveBeenCalled();
         });
+
+        it("should show an error dialog which cannot be closed by a background click when loading fails", async () => {
+            const error = new Error("test error");
+            vi.spyOn(StorageManager, "checkConsistency").mockRejectedValue(error);
+
+            // a stored session, so that loading gets as far as the consistency check
+            for (const key in localStorageSession) {
+                localStorage.setItem(key, localStorageSession[key]);
+            }
+            initIdbMock(idbStorageSession());
+
+            await expect(Lifecycle.loadSession()).resolves.toBeFalsy();
+
+            expect(Modal.createDialog).toHaveBeenCalledWith(
+                SessionRestoreErrorDialog,
+                { error },
+                undefined,
+                false,
+                false,
+                { blockBackgroundClick: true },
+            );
+        });
     });
 
     describe("restoreSessionFromStorage()", () => {
@@ -229,7 +252,9 @@ describe("Lifecycle", () => {
             localStorage.setItem("mx_has_access_token", "true");
 
             await expect(() => restoreSessionFromStorage()).rejects.toThrow();
-            expect(Modal.createDialog).toHaveBeenCalledWith(StorageEvictedDialog);
+            expect(Modal.createDialog).toHaveBeenCalledWith(StorageEvictedDialog, undefined, undefined, false, false, {
+                blockBackgroundClick: true,
+            });
             expect(mockClient.clearStores).toHaveBeenCalled();
         });
 

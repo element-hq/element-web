@@ -792,15 +792,10 @@ describe("<SessionManagerTab />", () => {
             expect(signOutButton).toMatchSnapshot();
             fireEvent.click(signOutButton);
 
-            // logout dialog opened
+            // logout dialog opened, and it must not close on background click, only via its own buttons
             expect(modalSpy).toHaveBeenCalledWith(LogoutDialog, {}, undefined, false, true, {
-                onBeforeClose: expect.any(Function),
+                blockBackgroundClick: true,
             });
-
-            // the dialog must not close on background click, only via its own buttons
-            const { onBeforeClose } = modalSpy.mock.lastCall![5]!;
-            await expect(onBeforeClose!("backgroundClick")).resolves.toBe(false);
-            await expect(onBeforeClose!()).resolves.toBe(true);
         });
 
         it("Signs out of current device from kebab menu", async () => {
@@ -819,7 +814,7 @@ describe("<SessionManagerTab />", () => {
 
             // logout dialog opened
             expect(modalSpy).toHaveBeenCalledWith(LogoutDialog, {}, undefined, false, true, {
-                onBeforeClose: expect.any(Function),
+                blockBackgroundClick: true,
             });
         });
 
@@ -1210,7 +1205,7 @@ describe("<SessionManagerTab />", () => {
 
                 // logout dialog opened
                 expect(modalSpy).toHaveBeenCalledWith(LogoutDialog, {}, undefined, false, true, {
-                    onBeforeClose: expect.any(Function),
+                    blockBackgroundClick: true,
                 });
             });
 
