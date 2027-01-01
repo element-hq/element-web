@@ -9,7 +9,7 @@ Please see LICENSE files in the repository root for full details.
 
 .mx_AuthBody {
     width: 500px;
-    font-size: $font-12px;
+    font-size: var(--cpd-font-size-body-sm);
     color: $authpage-secondary-color;
     background-color: $background;
     border-radius: 0 var(--cpd-space-6x) var(--cpd-space-6x) 0;
@@ -26,7 +26,7 @@ Please see LICENSE files in the repository root for full details.
     }
 
     h1 {
-        font-size: $font-24px;
+        font-size: var(--cpd-font-size-heading-md);
         font-weight: var(--cpd-font-weight-semibold);
         margin-top: var(--cpd-space-2x);
         color: $authpage-primary-color;
@@ -247,8 +247,7 @@ Please see LICENSE files in the repository root for full details.
 
     .mx_AuthBody_paddedFooter_title {
         margin-top: var(--cpd-space-4x);
-        font-size: $font-15px;
-        line-height: $font-24px;
+        font: var(--cpd-font-body-md-regular);
 
         .mx_InlineSpinner svg {
             vertical-align: sub;

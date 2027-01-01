@@ -289,7 +289,7 @@ $left-gutter: 64px;
 
     .mx_EventTile_spoiler_reason {
         color: $event-timestamp-color;
-        font-size: $font-11px;
+        font-size: var(--cpd-font-size-body-xs);
     }
 
     .mx_EventTile_spoiler_content {
@@ -503,7 +503,7 @@ $left-gutter: 64px;
        thread info tiles applied their 12px size directly to event content;
        keep that override on the body component after its slot boundary. */
     .mx_EventTile .mx_EventTile_line .mx_ViewSourceEvent {
-        font-size: $font-12px;
+        font-size: var(--cpd-font-size-body-sm);
     }
 }
 

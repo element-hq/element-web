@@ -30,8 +30,7 @@ Please see LICENSE files in the repository root for full details.
             top: -60px; /* relative to the top of the modal */
             left: 50%;
             transform: translateX(-50%);
-            font-size: $font-12px;
-            line-height: $font-15px;
+            font: var(--cpd-font-body-sm-regular);
             color: $secondary-content;
 
             kbd {
@@ -117,9 +116,7 @@ Please see LICENSE files in the repository root for full details.
             height: 32px;
             padding: 0;
             color: $tertiary-content;
-            font-weight: normal;
-            font-size: $font-15px;
-            line-height: $font-24px;
+            font: var(--cpd-font-body-md-regular);
         }
 
         > .mx_Spinner {
@@ -153,9 +150,7 @@ Please see LICENSE files in the repository root for full details.
         .mx_SpotlightDialog_section {
             > h4,
             > .mx_SpotlightDialog_sectionHeader > h4 {
-                font-weight: var(--cpd-font-weight-semibold);
-                font-size: $font-12px;
-                line-height: $font-15px;
+                font: var(--cpd-font-body-sm-semibold);
                 color: $secondary-content;
                 margin: 0;
             }
@@ -203,8 +198,7 @@ Please see LICENSE files in the repository root for full details.
             .mx_SpotlightDialog_option {
                 padding: var(--cpd-space-1x);
                 color: $primary-content;
-                font-size: $font-12px;
-                line-height: $font-15px;
+                font: var(--cpd-font-body-sm-regular);
                 display: inline-block;
                 width: 58px;
                 height: 58px;
@@ -230,8 +224,7 @@ Please see LICENSE files in the repository root for full details.
                 --mx_SpotlightDialog_option_selectedBgColor: $system;
 
                 padding: 6px var(--cpd-space-1x);
-                font-size: $font-15px;
-                line-height: $font-24px;
+                font: var(--cpd-font-body-md-regular);
                 color: $primary-content;
                 position: relative;
                 display: flex;
@@ -288,12 +281,11 @@ Please see LICENSE files in the repository root for full details.
                     .mx_SpotlightDialog_result_publicRoomHeader {
                         display: flex;
                         flex-direction: row;
-                        line-height: $font-24px;
                         margin-right: var(--cpd-space-2x);
 
                         .mx_SpotlightDialog_result_publicRoomName {
                             color: $primary-content;
-                            font-size: $font-15px;
+                            font-size: var(--cpd-font-size-body-md);
                             overflow: hidden;
                             text-overflow: ellipsis;
                         }
@@ -302,7 +294,7 @@ Please see LICENSE files in the repository root for full details.
                                (4.5:1) against the dialog background, and tertiary is 3.5:1 in the light
                                and dark themes. */
                             color: $secondary-content;
-                            font-size: $font-12px;
+                            font-size: var(--cpd-font-size-body-sm);
                             margin-left: var(--cpd-space-2x);
                             overflow: hidden;
                             text-overflow: ellipsis;
@@ -310,10 +302,9 @@ Please see LICENSE files in the repository root for full details.
                     }
                     .mx_SpotlightDialog_result_publicRoomDescription {
                         color: $secondary-content;
-                        font-size: $font-12px;
+                        font: var(--cpd-font-body-sm-regular);
                         white-space: normal;
                         word-wrap: break-word;
-                        line-height: $font-20px;
                         display: -webkit-box;
                         -webkit-box-orient: vertical;
                         -webkit-line-clamp: 3;
@@ -409,8 +400,7 @@ Please see LICENSE files in the repository root for full details.
             }
 
             .mx_SpotlightDialog_otherSearches_messageSearchText {
-                font-size: $font-15px;
-                line-height: $font-24px;
+                font: var(--cpd-font-body-md-regular);
             }
         }
 
@@ -419,8 +409,7 @@ Please see LICENSE files in the repository root for full details.
             margin-right: var(--cpd-space-2x);
             /* See .mx_SpotlightDialog_result_publicRoomAlias: 12px text needs 4.5:1 at rest too. */
             color: $secondary-content;
-            font-size: $font-12px;
-            line-height: $font-15px;
+            font: var(--cpd-font-body-sm-regular);
             min-width: 0;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -428,18 +417,16 @@ Please see LICENSE files in the repository root for full details.
 
         .mx_SpotlightDialog_recentSearches > h4 > .mx_AccessibleButton_kind_link {
             float: right;
-            font-size: $font-12px;
-            line-height: $font-15px;
+            font: var(--cpd-font-body-sm-semibold);
             color: $secondary-content;
         }
 
         .mx_SpotlightDialog_enterPrompt {
             padding: 2px var(--cpd-space-1x);
             /* To avoid any styling inherent with <kbd> elements */
+            font: var(--cpd-font-body-sm-regular);
             font-family: inherit;
             font-weight: inherit;
-            font-size: $font-12px;
-            line-height: $font-15px;
             color: $tertiary-content;
             border-radius: 6px;
             background-color: $quinary-content;
