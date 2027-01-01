@@ -247,6 +247,23 @@ export type CustomUserNameDecorationProps = {
 export type CustomUserNameDecorationRenderFunction = (props: CustomUserNameDecorationProps) => JSX.Element | null;
 
 /**
+ * Properties for the message composer.
+ * @alpha Subject to change.
+ */
+export type CustomMessageComposerComponentProps = {
+    /**
+     * The ID of the room the composer sends messages to.
+     */
+    roomId: string;
+};
+
+/**
+ * Function used to render the message composer.
+ * @alpha Subject to change.
+ */
+export type CustomMessageComposerRenderFunction = ExtendablePropsRenderFunction<CustomMessageComposerComponentProps>;
+
+/**
  * API for inserting custom components into Element.
  * @alpha Subject to change.
  */
@@ -353,4 +370,28 @@ export interface CustomComponentsApi {
      * ```
      */
     registerUserNameDecoration(renderer: CustomUserNameDecorationRenderFunction): void;
+
+    /**
+     * Register a renderer for the message composer, for example to show extra UI around it.
+     * It is used for every composer, including the ones in threads.
+     *
+     * The render function should return a rendered component, which should include the original composer.
+     * If the render function throws, the original composer is rendered instead.
+     *
+     * Only one renderer can be registered.
+     *
+     * @param renderer - The render function for the message composer.
+     * @throws If a renderer has already been registered.
+     * @example
+     * ```
+     *  customComponents.registerMessageComposerComponent((props, OriginalComponent) => {
+     *      return (
+     *          <YourComposerContainer roomId={props.roomId}>
+     *              <OriginalComponent {...props} />
+     *          </YourComposerContainer>
+     *      );
+     *  });
+     * ```
+     */
+    registerMessageComposerComponent(renderer: CustomMessageComposerRenderFunction): void;
 }
