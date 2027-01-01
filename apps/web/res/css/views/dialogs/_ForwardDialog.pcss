@@ -8,7 +8,7 @@ Please see LICENSE files in the repository root for full details.
 
 .mx_ForwardDialog {
     width: 520px;
-    color: $primary-content;
+    color: var(--mx-primary-content);
     display: flex;
     flex-direction: column;
     flex-wrap: nowrap;
@@ -17,10 +17,10 @@ Please see LICENSE files in the repository root for full details.
 
     > h3 {
         margin: 0 0 6px;
-        color: $secondary-content;
-        font-size: $font-12px;
+        color: var(--mx-secondary-content);
+        font-size: var(--mx-font-12px);
         font-weight: var(--cpd-font-weight-semibold);
-        line-height: $font-15px;
+        line-height: var(--mx-font-15px);
     }
 
     > .mx_ForwardDialog_preview {
@@ -47,7 +47,7 @@ Please see LICENSE files in the repository root for full details.
     > hr {
         width: 100%;
         border: none;
-        border-top: 1px solid $input-border-color;
+        border-top: 1px solid var(--mx-input-border-color);
         margin: 12px 0;
     }
 
@@ -92,7 +92,7 @@ Please see LICENSE files in the repository root for full details.
 
                 &:hover,
                 &.mx_ForwardList_entry_active {
-                    background-color: var(--mx_ForwardList_entry_selectedBgColor, $spacePanel-bg-color);
+                    background-color: var(--mx_ForwardList_entry_selectedBgColor, var(--mx-spacePanel-bg-color));
                 }
 
                 .mx_ForwardList_roomButton {
@@ -113,13 +113,13 @@ Please see LICENSE files in the repository root for full details.
                     }
 
                     .mx_ForwardList_entry_name {
-                        font-size: $font-15px;
+                        font-size: var(--mx-font-15px);
                     }
 
                     .mx_ForwardList_entry_detail {
-                        font-size: $font-12px;
+                        font-size: var(--mx-font-12px);
                         margin-left: 8px;
-                        color: $tertiary-content;
+                        color: var(--mx-tertiary-content);
                     }
                 }
 
@@ -136,12 +136,12 @@ Please see LICENSE files in the repository root for full details.
                         position: absolute;
                         width: 14px;
                         height: 14px;
-                        color: $accent;
+                        color: var(--mx-accent);
                     }
 
                     .mx_ForwardDialog_notificationBadge {
                         /* Match the failed to send indicator's color with the disabled button */
-                        background-color: $button-danger-disabled-fg-color;
+                        background-color: var(--mx-button-danger-disabled-fg-color);
                     }
                 }
             }

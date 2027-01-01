@@ -26,25 +26,25 @@ Please see LICENSE files in the repository root for full details.
 
     .mx_FormattingButtons_Button_hover {
         &:hover {
-            background: $panels;
+            background: var(--mx-panels);
 
             .mx_FormattingButtons_Icon {
-                color: $secondary-content;
+                color: var(--mx-secondary-content);
             }
         }
     }
 
     .mx_FormattingButtons_active {
-        background: $accent-300;
+        background: var(--mx-accent-300);
 
         .mx_FormattingButtons_Icon {
-            color: $accent;
+            color: var(--mx-accent);
         }
     }
 
     .mx_FormattingButtons_disabled {
         .mx_FormattingButtons_Icon {
-            color: $quinary-content;
+            color: var(--mx-quinary-content);
         }
     }
 
@@ -52,7 +52,7 @@ Please see LICENSE files in the repository root for full details.
         --size: 16px;
         height: var(--size);
         width: var(--size);
-        color: $tertiary-content;
+        color: var(--mx-tertiary-content);
     }
 }
 

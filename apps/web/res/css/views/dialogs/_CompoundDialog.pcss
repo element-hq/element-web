@@ -15,7 +15,7 @@ Please see LICENSE files in the repository root for full details.
 /* Override legacy/default styles for dialogs */
 .mx_Dialog_wrapper.mx_CompoundDialog .mx_Dialog {
     padding: 0; /* we'll manage it ourselves */
-    color: $primary-content;
+    color: var(--mx-primary-content);
 }
 
 .mx_CompoundDialog {
@@ -30,7 +30,7 @@ Please see LICENSE files in the repository root for full details.
         h1 {
             display: inline-block;
             font-weight: var(--cpd-font-weight-semibold);
-            font-size: $font-24px;
+            font-size: var(--mx-font-24px);
             margin: 0; /* managed by header class */
         }
     }

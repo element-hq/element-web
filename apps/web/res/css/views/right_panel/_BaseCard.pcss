@@ -30,7 +30,7 @@ Please see LICENSE files in the repository root for full details.
         justify-content: space-between;
         gap: var(--cpd-space-3x);
         flex-shrink: 0;
-        border-block-end: var(--cpd-border-width-1) solid $separator;
+        border-block-end: var(--cpd-border-width-1) solid var(--mx-separator);
 
         .mx_BaseCard_header_spacer {
             flex: 1;
@@ -70,11 +70,11 @@ Please see LICENSE files in the repository root for full details.
                     width: inherit;
                     height: inherit;
                     display: block;
-                    color: $secondary-content;
+                    color: var(--mx-secondary-content);
                 }
 
                 &:hover svg {
-                    color: $primary-content;
+                    color: var(--mx-primary-content);
                 }
             }
         }
@@ -94,7 +94,7 @@ Please see LICENSE files in the repository root for full details.
         justify-content: space-around;
 
         .mx_AccessibleButton_kind_secondary {
-            color: $secondary-content;
+            color: var(--mx-secondary-content);
             background-color: rgb(141, 151, 165, 0.2);
             font: var(--cpd-font-body-md-semibold);
         }
@@ -112,11 +112,11 @@ Please see LICENSE files in the repository root for full details.
         span:first-of-type {
             font-weight: var(--cpd-font-weight-semibold);
             font-size: inherit;
-            color: $primary-content;
+            color: var(--mx-primary-content);
         }
 
         font: var(--cpd-font-body-sm-regular);
-        color: $primary-content;
+        color: var(--mx-primary-content);
         padding-top: 10px;
         padding-bottom: 10px;
 

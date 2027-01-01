@@ -9,7 +9,7 @@ Please see LICENSE files in the repository root for full details.
 .mx_SpaceCreateMenu_wrapper {
     /* background blur everything except SpacePanel */
     .mx_ContextualMenu_background {
-        background-color: $dialog-backdrop-color;
+        background-color: var(--mx-dialog-backdrop-color);
         opacity: 0.6;
         left: 68px;
     }
@@ -18,19 +18,19 @@ Please see LICENSE files in the repository root for full details.
         padding: 24px;
         width: 480px;
         box-sizing: border-box;
-        background-color: $background;
+        background-color: var(--mx-background);
         position: relative;
 
         > div {
             > h2 {
                 font: var(--cpd-font-heading-sm-semibold);
-                font-size: $font-18px;
+                font-size: var(--mx-font-18px);
                 margin-top: 4px;
             }
 
             > p {
-                font-size: $font-15px;
-                color: $secondary-content;
+                font-size: var(--mx-font-15px);
+                color: var(--mx-secondary-content);
             }
         }
 
@@ -38,12 +38,12 @@ Please see LICENSE files in the repository root for full details.
             width: 24px;
             height: 24px;
             padding: var(--cpd-space-0-5x);
-            background-color: $panel-actions;
+            background-color: var(--mx-panel-actions);
             border-radius: 14px;
             margin-bottom: 12px;
 
             svg {
-                color: $tertiary-content;
+                color: var(--mx-tertiary-content);
             }
         }
 

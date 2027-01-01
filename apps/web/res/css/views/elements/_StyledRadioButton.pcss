@@ -12,8 +12,8 @@ Please see LICENSE files in the repository root for full details.
 */
 
 .mx_StyledRadioButton {
-    $radio-circle-color: var(--cpd-color-border-interactive-primary);
-    $active-radio-circle-color: var(--cpd-color-bg-accent-rest);
+    --mx-radio-circle-color: var(--cpd-color-border-interactive-primary);
+    --mx-active-radio-circle-color: var(--cpd-color-bg-accent-rest);
     position: relative;
 
     display: flex;
@@ -34,8 +34,8 @@ Please see LICENSE files in the repository root for full details.
         flex-shrink: 0;
         flex-grow: 0;
 
-        height: $font-16px;
-        width: $font-16px;
+        height: var(--mx-font-16px);
+        width: var(--mx-font-16px);
     }
 
     input[type="radio"] {
@@ -53,20 +53,20 @@ Please see LICENSE files in the repository root for full details.
             justify-content: center;
 
             box-sizing: border-box;
-            height: $font-16px;
-            width: $font-16px;
+            height: var(--mx-font-16px);
+            width: var(--mx-font-16px);
             margin-left: 2px; /* For the highlight on focus */
 
-            border: 1px solid $radio-circle-color;
-            border-radius: $font-16px;
+            border: 1px solid var(--mx-radio-circle-color);
+            border-radius: var(--mx-font-16px);
 
             > div {
                 box-sizing: border-box;
 
-                height: $font-8px;
-                width: $font-8px;
+                height: var(--mx-font-8px);
+                width: var(--mx-font-8px);
 
-                border-radius: $font-8px;
+                border-radius: var(--mx-font-8px);
             }
         }
 
@@ -78,10 +78,10 @@ Please see LICENSE files in the repository root for full details.
 
         &:checked {
             & + div {
-                border-color: $active-radio-circle-color;
+                border-color: var(--mx-active-radio-circle-color);
 
                 & > div {
-                    background: $active-radio-circle-color;
+                    background: var(--mx-active-radio-circle-color);
                     /* For enhanced visibility under contrast control */
                     outline: 1px solid transparent;
                 }
@@ -96,13 +96,13 @@ Please see LICENSE files in the repository root for full details.
             }
 
             & + div {
-                border-color: $radio-circle-color;
+                border-color: var(--mx-radio-circle-color);
             }
         }
 
         &:checked:disabled {
             & + div > div {
-                background-color: $radio-circle-color;
+                background-color: var(--mx-radio-circle-color);
             }
         }
     }
@@ -115,7 +115,7 @@ Please see LICENSE files in the repository root for full details.
 }
 
 .mx_StyledRadioButton_outlined {
-    border: 1px solid $input-darker-bg-color;
+    border: 1px solid var(--mx-input-darker-bg-color);
     border-radius: 8px;
 }
 

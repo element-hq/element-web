@@ -12,7 +12,7 @@ Please see LICENSE files in the repository root for full details.
     margin: 12px auto 12px;
 
     svg {
-        fill: $secondary-content;
+        fill: var(--mx-secondary-content);
     }
 
     &:not(.expanded):hover {
@@ -20,11 +20,11 @@ Please see LICENSE files in the repository root for full details.
          * override compound default background color when hovered
          * should disappear when the space panel will be migrated to compound
          */
-        background-color: $quaternary-content !important;
-        color: $primary-content;
+        background-color: var(--mx-quaternary-content) !important;
+        color: var(--mx-primary-content);
 
         svg {
-            fill: $primary-content;
+            fill: var(--mx-primary-content);
         }
     }
 
@@ -59,7 +59,7 @@ Please see LICENSE files in the repository root for full details.
 
         & .mx_QuickSettingsButton_label {
             /* !important override compound  */
-            color: $secondary-content !important;
+            color: var(--mx-secondary-content) !important;
         }
     }
 }
@@ -72,8 +72,8 @@ Please see LICENSE files in the repository root for full details.
 
     > div > h2 {
         font-weight: var(--cpd-font-weight-semibold);
-        font-size: $font-15px;
-        line-height: $font-24px;
+        font-size: var(--mx-font-15px);
+        line-height: var(--mx-font-24px);
         color: var(--cpd-color-text-secondary);
         margin: 0 0 16px;
     }
@@ -85,8 +85,8 @@ Please see LICENSE files in the repository root for full details.
 
     > div > h4 {
         font-weight: var(--cpd-font-weight-semibold);
-        font-size: $font-12px;
-        line-height: $font-15px;
+        font-size: var(--mx-font-12px);
+        line-height: var(--mx-font-15px);
         text-transform: uppercase;
         color: var(--cpd-color-text-secondary);
         margin: 20px 0 12px;

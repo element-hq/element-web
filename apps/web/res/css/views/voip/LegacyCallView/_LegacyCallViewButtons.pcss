@@ -30,7 +30,7 @@ Please see LICENSE files in the repository root for full details.
     .mx_LegacyCallViewButtons_button {
         cursor: pointer;
 
-        background-color: $call-view-button-on-background;
+        background-color: var(--mx-call-view-button-on-background);
 
         border-radius: 100%;
         height: 40px;
@@ -47,7 +47,7 @@ Please see LICENSE files in the repository root for full details.
         svg {
             display: inline-block;
 
-            color: $call-view-button-on-foreground;
+            color: var(--mx-call-view-button-on-foreground);
 
             height: 24px;
             width: 24px;
@@ -74,14 +74,14 @@ Please see LICENSE files in the repository root for full details.
 
         /* State buttons */
         &.mx_LegacyCallViewButtons_button_on {
-            background-color: $call-view-button-on-background;
+            background-color: var(--mx-call-view-button-on-background);
 
             svg {
-                color: $call-view-button-on-foreground;
+                color: var(--mx-call-view-button-on-foreground);
             }
 
             &.mx_LegacyCallViewButtons_button_screensharing {
-                background-color: $accent;
+                background-color: var(--mx-accent);
 
                 svg {
                     color: white; /* Same on both themes */
@@ -90,18 +90,18 @@ Please see LICENSE files in the repository root for full details.
         }
 
         &.mx_LegacyCallViewButtons_button_off {
-            background-color: $call-view-button-off-background;
+            background-color: var(--mx-call-view-button-off-background);
 
             svg {
-                color: $call-view-button-off-foreground;
+                color: var(--mx-call-view-button-off-foreground);
             }
 
             &.mx_LegacyCallViewButtons_button_screensharing,
             &.mx_LegacyCallViewButtons_button_sidebar {
-                background-color: $call-view-button-on-background;
+                background-color: var(--mx-call-view-button-on-background);
 
                 svg {
-                    color: $call-view-button-on-foreground;
+                    color: var(--mx-call-view-button-on-foreground);
                 }
             }
         }
@@ -109,7 +109,7 @@ Please see LICENSE files in the repository root for full details.
 
         /* Stateless buttons */
         &.mx_LegacyCallViewButtons_button_hangup {
-            background-color: $alert;
+            background-color: var(--mx-alert);
 
             svg {
                 color: white; /* Same on both themes */

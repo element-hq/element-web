@@ -7,14 +7,14 @@ Please see LICENSE files in the repository root for full details.
 */
 
 .mx_ReplyPreview {
-    border: 1px solid $primary-hairline-color;
+    border: 1px solid var(--mx-primary-hairline-color);
     border-bottom: none;
-    background: $background;
+    background: var(--mx-background);
     max-height: 50vh;
     overflow: auto;
 
     .mx_ReplyPreview_section {
-        border-bottom: 1px solid $primary-hairline-color;
+        border-bottom: 1px solid var(--mx-primary-hairline-color);
         display: flex;
         flex-flow: column;
         row-gap: var(--cpd-space-2x);
@@ -25,12 +25,12 @@ Please see LICENSE files in the repository root for full details.
             justify-content: space-between;
             column-gap: 8px;
 
-            color: $primary-content;
+            color: var(--mx-primary-content);
             font-weight: 400;
             opacity: 0.4;
 
             .mx_ReplyPreview_header_cancel svg {
-                color: $primary-content;
+                color: var(--mx-primary-content);
                 width: 20px;
                 height: 20px;
                 flex-shrink: 0;
@@ -43,7 +43,7 @@ Please see LICENSE files in the repository root for full details.
     .mx_ReplyPreview {
         /* Add box-shadow to the reply preview on the main (left) panel only. */
         /* It is not added to the preview on the (right) panel for threads and a chat with a maximized widget. */
-        box-shadow: 0px -16px 32px $composer-shadow-color;
+        box-shadow: 0px -16px 32px var(--mx-composer-shadow-color);
         border-radius: 8px 8px 0 0;
     }
 }

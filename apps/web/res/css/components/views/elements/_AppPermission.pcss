@@ -8,7 +8,7 @@ Please see LICENSE files in the repository root for full details.
 */
 
 .mx_AppPermission {
-    font-size: $font-12px;
+    font-size: var(--mx-font-12px);
     width: 100%; /* make mx_AppPermission fill width of mx_AppTileBody so that scroll bar appears on the edge */
     overflow-y: scroll;
     .mx_AppPermission_content_bolder {
@@ -23,11 +23,11 @@ Please see LICENSE files in the repository root for full details.
 
         .mx_TextWithTooltip_target--helpIcon {
             display: inline-block;
-            height: $font-14px; /* align with characters on the same line */
+            height: var(--mx-font-14px); /* align with characters on the same line */
             vertical-align: middle;
 
             .mx_Icon {
-                color: $accent;
+                color: var(--mx-accent);
             }
         }
     }

@@ -10,7 +10,7 @@ Please see LICENSE files in the repository root for full details.
 
 .mx_LegacyCallView {
     border-radius: 8px;
-    background-color: $dark-panel-bg-color;
+    background-color: var(--mx-dark-panel-bg-color);
     padding-left: 8px;
     padding-right: 8px;
     /* XXX: PiPContainer sets pointer-events: none - should probably be set back in a better place */
@@ -55,11 +55,11 @@ Please see LICENSE files in the repository root for full details.
             padding: 10px;
             padding-right: calc(20% + 20px); /* Space for the sidebar */
 
-            background-color: $call-view-content-background;
+            background-color: var(--mx-call-view-content-background);
 
             .mx_LegacyCallView_status {
                 z-index: 50;
-                color: $accent-fg-color;
+                color: var(--mx-accent-fg-color);
             }
 
             .mx_LegacyCallView_avatarsContainer {
@@ -143,7 +143,7 @@ Please see LICENSE files in the repository root for full details.
 
         border-radius: 8px;
 
-        background-color: $system;
+        background-color: var(--mx-system);
         box-shadow: 0px 4px 20px rgb(0, 0, 0, 0.2);
 
         .mx_LegacyCallViewButtons {

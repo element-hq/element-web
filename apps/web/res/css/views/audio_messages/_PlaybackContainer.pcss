@@ -30,21 +30,21 @@ Please see LICENSE files in the repository root for full details.
         /* default, overridden in JS */
         --barHeight: 1;
         .mx_Waveform_bar {
-            background-color: $quaternary-content;
+            background-color: var(--mx-quaternary-content);
             height: 100%;
             transform: scaleY(max(0.05, var(--barHeight)));
 
             &.mx_Waveform_bar_100pct {
                 /* Small animation to remove the mechanical feel of progress */
                 transition: background-color 250ms ease;
-                background-color: $secondary-content;
+                background-color: var(--mx-secondary-content);
             }
         }
     }
 
     .mx_Clock {
-        width: $font-42px; /* we're not using a monospace font, so fake it */
-        min-width: $font-42px; /* force sensible layouts in awkward flexboxes (file panel, for example) */
+        width: var(--mx-font-42px); /* we're not using a monospace font, so fake it */
+        min-width: var(--mx-font-42px); /* force sensible layouts in awkward flexboxes (file panel, for example) */
         padding-right: 6px; /* with the fixed width this ends up as a visual 8px most of the time, as intended. */
         padding-left: 8px; /* isolate from recording circle / play control */
     }

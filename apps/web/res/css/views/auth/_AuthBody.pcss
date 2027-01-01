@@ -9,9 +9,9 @@ Please see LICENSE files in the repository root for full details.
 
 .mx_AuthBody {
     width: 500px;
-    font-size: $font-12px;
-    color: $authpage-secondary-color;
-    background-color: $background;
+    font-size: var(--mx-font-12px);
+    color: var(--mx-authpage-secondary-color);
+    background-color: var(--mx-background);
     border-radius: 0 var(--cpd-space-6x) var(--cpd-space-6x) 0;
     padding: 25px 60px;
     box-sizing: border-box;
@@ -26,15 +26,15 @@ Please see LICENSE files in the repository root for full details.
     }
 
     h1 {
-        font-size: $font-24px;
+        font-size: var(--mx-font-24px);
         font-weight: var(--cpd-font-weight-semibold);
         margin-top: var(--cpd-space-2x);
-        color: $authpage-primary-color;
+        color: var(--mx-authpage-primary-color);
     }
 
     h2 {
         font: var(--cpd-font-body-md-semibold);
-        color: $authpage-secondary-color;
+        color: var(--mx-authpage-secondary-color);
     }
 
     h2.mx_AuthBody_centered {
@@ -44,7 +44,7 @@ Please see LICENSE files in the repository root for full details.
     a:link,
     a:hover,
     a:visited {
-        color: $accent;
+        color: var(--mx-accent);
         text-decoration: none;
     }
 
@@ -64,7 +64,7 @@ Please see LICENSE files in the repository root for full details.
     }
 
     .mx_AuthBody_lockIcon {
-        color: $secondary-content;
+        color: var(--mx-secondary-content);
         height: 32px;
         width: 32px;
     }
@@ -76,7 +76,7 @@ Please see LICENSE files in the repository root for full details.
 
     input[type="text"],
     input[type="password"] {
-        color: $authpage-primary-color;
+        color: var(--mx-authpage-primary-color);
     }
 
     input[type="password"] {
@@ -88,13 +88,13 @@ Please see LICENSE files in the repository root for full details.
     }
 
     .mx_Field label {
-        color: $authpage-secondary-color;
+        color: var(--mx-authpage-secondary-color);
     }
 
     .mx_Field input,
     .mx_Field select {
-        color: $authpage-primary-color;
-        background-color: $background;
+        color: var(--mx-authpage-primary-color);
+        background-color: var(--mx-background);
     }
 
     .mx_Field_labelAlwaysTopLeft label,
@@ -103,11 +103,11 @@ Please see LICENSE files in the repository root for full details.
     .mx_Field input:not(:placeholder-shown) + label,
     .mx_Field textarea:focus + label,
     .mx_Field textarea:not(:placeholder-shown) + label {
-        background-color: $background;
+        background-color: var(--mx-background);
     }
 
     input.error {
-        color: $alert;
+        color: var(--mx-alert);
     }
 
     .mx_Login_submit {
@@ -125,22 +125,22 @@ Please see LICENSE files in the repository root for full details.
     }
 
     .mx_Field_select::before {
-        background-color: $authpage-primary-color;
+        background-color: var(--mx-authpage-primary-color);
     }
 
     .mx_Dropdown {
-        color: $authpage-primary-color;
+        color: var(--mx-authpage-primary-color);
     }
 
     .mx_Dropdown_arrow {
-        color: $authpage-primary-color;
+        color: var(--mx-authpage-primary-color);
     }
 
     .mx_Dropdown_menu {
-        background-color: $background;
+        background-color: var(--mx-background);
 
         .mx_Dropdown_option_highlight {
-            background-color: $authpage-focus-bg-color;
+            background-color: var(--mx-authpage-focus-bg-color);
         }
     }
 }
@@ -148,7 +148,7 @@ Please see LICENSE files in the repository root for full details.
 /* specialisation for password reset views */
 .mx_AuthBody.mx_AuthBody_forgot-password {
     font: var(--cpd-font-body-md-regular);
-    color: $primary-content;
+    color: var(--mx-primary-content);
     padding: 50px 32px;
     min-height: 600px;
 
@@ -194,7 +194,7 @@ Please see LICENSE files in the repository root for full details.
 
 .mx_AuthBody_did-not-receive {
     align-items: center;
-    color: $secondary-content;
+    color: var(--mx-secondary-content);
     display: flex;
     gap: var(--cpd-space-2x);
 }
@@ -202,13 +202,13 @@ Please see LICENSE files in the repository root for full details.
 .mx_AuthBody_resend-button {
     align-items: center;
     border-radius: 8px;
-    color: $accent;
+    color: var(--mx-accent);
     display: flex;
     gap: var(--cpd-space-1x);
     padding: var(--cpd-space-1x);
 
     &:hover {
-        background-color: $system;
+        background-color: var(--mx-system);
     }
 }
 
@@ -247,8 +247,8 @@ Please see LICENSE files in the repository root for full details.
 
     .mx_AuthBody_paddedFooter_title {
         margin-top: var(--cpd-space-4x);
-        font-size: $font-15px;
-        line-height: $font-24px;
+        font-size: var(--mx-font-15px);
+        line-height: var(--mx-font-24px);
 
         .mx_InlineSpinner svg {
             vertical-align: sub;
@@ -258,8 +258,8 @@ Please see LICENSE files in the repository root for full details.
 
     .mx_AuthBody_paddedFooter_subtitle {
         margin-top: var(--cpd-space-2x);
-        font-size: $font-10px;
-        line-height: $font-14px;
+        font-size: var(--mx-font-10px);
+        line-height: var(--mx-font-14px);
     }
 }
 

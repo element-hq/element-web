@@ -25,3 +25,5 @@ Please see LICENSE files in the repository root for full details.
 @import url("@vector-im/compound-web/dist/style.css") layer(compound-web);
 /** Shared components is layer-aware and will fit itself into the correct layer */
 @import url("@element-hq/web-shared-components/dist/element-web-shared-components.css");
+/* Element Web's components, the same for every theme. Each theme stylesheet adds its variables and own rules */
+@import "./_components.pcss" layer(app-web);

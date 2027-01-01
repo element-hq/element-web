@@ -9,7 +9,7 @@ Please see LICENSE files in the repository root for full details.
 .mx_FeedbackDialog {
     hr {
         margin: 24px 0;
-        border-color: $input-border-color;
+        border-color: var(--mx-input-border-color);
     }
 
     .mx_Dialog_content {
@@ -24,7 +24,7 @@ Please see LICENSE files in the repository root for full details.
         position: relative;
         padding: 12px 52px 12px 68px;
         border-radius: 8px;
-        border: 1px solid $quinary-content;
+        border: 1px solid var(--mx-quinary-content);
 
         & + .mx_FeedbackDialog_section {
             margin-top: 16px;
@@ -34,20 +34,20 @@ Please see LICENSE files in the repository root for full details.
             margin-top: 0;
             margin-bottom: 8px;
             font-weight: var(--cpd-font-weight-semibold);
-            font-size: $font-18px;
-            line-height: $font-22px;
+            font-size: var(--mx-font-18px);
+            line-height: var(--mx-font-22px);
         }
 
         > p {
-            color: $secondary-content;
-            font-size: $font-15px;
-            line-height: $font-24px;
+            color: var(--mx-secondary-content);
+            font-size: var(--mx-font-15px);
+            line-height: var(--mx-font-24px);
             margin: 8px 0 0;
         }
 
         .mx_FeedbackDialog_section_microcopy {
-            font-size: $font-12px;
-            line-height: $font-15px;
+            font-size: var(--mx-font-12px);
+            line-height: var(--mx-font-15px);
         }
 
         a,
@@ -62,8 +62,8 @@ Please see LICENSE files in the repository root for full details.
             padding: var(--cpd-space-2x);
             width: 24px;
             height: 24px;
-            background-color: $icon-button-color;
-            color: $avatar-initial-color;
+            background-color: var(--mx-icon-button-color);
+            color: var(--mx-avatar-initial-color);
             border-radius: 8px;
         }
     }
@@ -87,7 +87,7 @@ Please see LICENSE files in the repository root for full details.
             }
 
             .mx_StyledRadioButton_content {
-                background: $icon-button-color;
+                background: var(--mx-icon-button-color);
                 width: 40px;
                 height: 40px;
                 text-align: center;

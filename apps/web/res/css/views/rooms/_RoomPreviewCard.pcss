@@ -12,22 +12,22 @@ Please see LICENSE files in the repository root for full details.
     flex-grow: 1;
     max-width: 480px;
     box-sizing: border-box;
-    background-color: $system;
+    background-color: var(--mx-system);
     border-radius: 8px;
     position: relative;
     font: var(--cpd-font-body-md-regular);
 
     .mx_RoomPreviewCard_notice {
         font-weight: var(--cpd-font-weight-semibold);
-        line-height: $font-24px;
-        color: $primary-content;
+        line-height: var(--mx-font-24px);
+        color: var(--mx-primary-content);
         margin-top: var(--cpd-space-6x);
 
         svg {
             height: 1em;
             width: 1em;
             margin-right: var(--cpd-space-2x);
-            color: $secondary-content;
+            color: var(--mx-secondary-content);
             vertical-align: -2px;
         }
     }
@@ -36,17 +36,17 @@ Please see LICENSE files in the repository root for full details.
         display: flex;
         align-items: center;
         margin-bottom: var(--cpd-space-5x);
-        font-size: $font-15px;
+        font-size: var(--mx-font-15px);
 
         > div {
             margin-left: var(--cpd-space-2x);
 
             .mx_RoomPreviewCard_inviter_name {
-                line-height: $font-18px;
+                line-height: var(--mx-font-18px);
             }
 
             .mx_RoomPreviewCard_inviter_mxid {
-                color: $secondary-content;
+                color: var(--mx-secondary-content);
             }
         }
     }
@@ -60,15 +60,15 @@ Please see LICENSE files in the repository root for full details.
             height: 22px;
             padding: 14px;
             border-radius: calc((50px + 2 * 3px) / 2);
-            background-color: $accent;
-            border: 3px solid $system;
+            background-color: var(--mx-accent);
+            border: 3px solid var(--mx-system);
 
             left: calc(-50px / 4 - 3px);
 
             svg {
                 width: inherit;
                 height: inherit;
-                color: $button-primary-fg-color;
+                color: var(--mx-button-primary-fg-color);
             }
         }
 
@@ -85,7 +85,7 @@ Please see LICENSE files in the repository root for full details.
     }
 
     .mx_RoomPreviewCard_topic {
-        line-height: $font-22px;
+        line-height: var(--mx-font-22px);
         margin-top: var(--cpd-space-4x);
         max-height: 160px;
         overflow-y: auto;

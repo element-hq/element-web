@@ -20,7 +20,7 @@ Please see LICENSE files in the repository root for full details.
 
         .mx_AccessibleButton {
             font-size: 12px;
-            color: $secondary-content;
+            color: var(--mx-secondary-content);
         }
 
         .mx_ThreadPanel_vertical_separator {
@@ -39,7 +39,7 @@ Please see LICENSE files in the repository root for full details.
 
             &:hover,
             &[aria-expanded="true"] {
-                background: $quinary-content;
+                background: var(--mx-quinary-content);
             }
 
             svg {
@@ -54,7 +54,7 @@ Please see LICENSE files in the repository root for full details.
 
     .mx_AutoHideScrollbar,
     .mx_RoomView_messagePanelSpinner {
-        background-color: $background;
+        background-color: var(--mx-background);
         border-radius: 8px;
         padding-inline-end: 0;
         overflow-y: scroll; /* set gap between the thread tile and the right border */
@@ -118,7 +118,7 @@ Please see LICENSE files in the repository root for full details.
     }
 
     .mx_MessageComposer {
-        background-color: $background;
+        background-color: var(--mx-background);
         border-radius: 8px;
         margin-top: 8px;
         padding: 0 8px;
@@ -127,7 +127,7 @@ Please see LICENSE files in the repository root for full details.
 
     .mx_BaseCard_footer {
         text-align: left;
-        font-size: $font-12px;
+        font-size: var(--mx-font-12px);
         align-items: center;
         justify-content: flex-end;
         gap: 4px;
@@ -136,7 +136,7 @@ Please see LICENSE files in the repository root for full details.
         padding-right: 8px;
 
         .mx_AccessibleButton_kind_link_inline {
-            color: $secondary-content;
+            color: var(--mx-secondary-content);
         }
     }
 }
@@ -151,7 +151,7 @@ Please see LICENSE files in the repository root for full details.
         position: relative;
 
         &:hover {
-            background-color: $event-selected-color;
+            background-color: var(--mx-event-selected-color);
         }
 
         &[aria-checked="true"] {
@@ -163,7 +163,7 @@ Please see LICENSE files in the repository root for full details.
                 width: 12px;
                 height: 12px;
                 margin-right: 8px;
-                color: $primary-content;
+                color: var(--mx-primary-content);
                 display: inline-block;
                 vertical-align: middle;
                 position: absolute;
@@ -173,7 +173,7 @@ Please see LICENSE files in the repository root for full details.
         }
 
         span:last-child {
-            color: $secondary-content;
+            color: var(--mx-secondary-content);
         }
     }
 }

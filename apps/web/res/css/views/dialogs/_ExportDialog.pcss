@@ -8,11 +8,11 @@ Please see LICENSE files in the repository root for full details.
 
 .mx_ExportDialog {
     .mx_ExportDialog_subheading {
-        font-size: $font-16px;
+        font-size: var(--mx-font-16px);
         display: block;
-        font-family: $font-family;
+        font-family: var(--mx-font-family);
         font-weight: var(--cpd-font-weight-semibold);
-        color: $primary-content;
+        color: var(--mx-primary-content);
         margin-top: 18px;
         margin-bottom: 12px;
     }
@@ -27,7 +27,7 @@ Please see LICENSE files in the repository root for full details.
         }
 
         .mx_StyledRadioButton input[type="radio"]:checked + div > div {
-            background: $info-plinth-fg-color;
+            background: var(--mx-info-plinth-fg-color);
         }
 
         .mx_StyledRadioButton input[type="radio"]:checked + div {
@@ -41,7 +41,7 @@ Please see LICENSE files in the repository root for full details.
 
         .mx_Field_valid.mx_Field,
         .mx_Field_valid.mx_Field:focus-within {
-            border-color: $input-border-color;
+            border-color: var(--mx-input-border-color);
         }
     }
 

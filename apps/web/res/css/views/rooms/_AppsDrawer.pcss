@@ -62,7 +62,7 @@ Please see LICENSE files in the repository root for full details.
     &:hover {
         .mx_AppsDrawer_resizer_container_handle::after {
             opacity: 0.8;
-            background: $primary-content;
+            background: var(--mx-primary-content);
         }
 
         .mx_ResizeHandle--horizontal::before {
@@ -77,7 +77,7 @@ Please see LICENSE files in the repository root for full details.
 
             content: "";
 
-            background-color: $primary-content;
+            background-color: var(--mx-primary-content);
             opacity: 0.8;
         }
     }
@@ -144,22 +144,22 @@ Please see LICENSE files in the repository root for full details.
 }
 
 .mx_AppTile {
-    border: var(--container-border-width) solid $widget-menu-bar-bg-color;
+    border: var(--container-border-width) solid var(--mx-widget-menu-bar-bg-color);
     display: flex;
     flex-direction: column;
     box-sizing: border-box;
-    background-color: $widget-menu-bar-bg-color;
+    background-color: var(--mx-widget-menu-bar-bg-color);
 }
 
 .mx_AppTileFullWidth {
     width: 100% !important; /* to override the inline style set by the resizer */
     margin: 0;
     padding: 0;
-    border: var(--container-border-width) solid $widget-menu-bar-bg-color;
+    border: var(--container-border-width) solid var(--mx-widget-menu-bar-bg-color);
     border-radius: 8px;
     display: flex;
     flex-direction: column;
-    background-color: $widget-menu-bar-bg-color;
+    background-color: var(--mx-widget-menu-bar-bg-color);
 }
 
 .mx_AppTile_mini {
@@ -184,8 +184,8 @@ Please see LICENSE files in the repository root for full details.
 
 .mx_AppTileMenuBar {
     margin: 0;
-    font-size: $font-12px;
-    background-color: $widget-menu-bar-bg-color;
+    font-size: var(--mx-font-12px);
+    background-color: var(--mx-widget-menu-bar-bg-color);
     display: flex;
     flex-direction: row;
     align-items: center;
@@ -237,14 +237,14 @@ Please see LICENSE files in the repository root for full details.
                 position: absolute;
                 height: var(--size);
                 width: var(--size);
-                background-color: $panel-actions;
+                background-color: var(--mx-panel-actions);
                 border-radius: 50%;
                 left: 0;
                 top: 0;
             }
 
             .mx_Icon {
-                color: $muted-fg-color;
+                color: var(--mx-muted-fg-color);
             }
         }
     }
@@ -285,7 +285,7 @@ Please see LICENSE files in the repository root for full details.
     &.mx_AppTileBody--large {
         --AppTileBody-height: 100%;
 
-        background-color: $widget-body-bg-color;
+        background-color: var(--mx-widget-body-bg-color);
 
         iframe {
             overflow: hidden;
@@ -304,7 +304,7 @@ Please see LICENSE files in the repository root for full details.
         height: 100%;
 
         /* match bg of border so that the cut corners have the right fill */
-        background-color: $widget-body-bg-color !important;
+        background-color: var(--mx-widget-body-bg-color) !important;
 
         iframe {
             display: none;

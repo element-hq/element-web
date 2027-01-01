@@ -7,23 +7,23 @@ Please see LICENSE files in the repository root for full details.
 */
 
 .mx_LiveContentSummary {
-    color: $secondary-content;
+    color: var(--mx-secondary-content);
 
     .mx_LiveContentSummary_text {
         svg {
             display: inline-block;
             vertical-align: text-bottom;
-            color: $secondary-content;
+            color: var(--mx-secondary-content);
             width: 16px;
             height: 16px;
             margin-right: 4px;
         }
 
         &.mx_LiveContentSummary_text_active {
-            color: $accent;
+            color: var(--mx-accent);
 
             svg {
-                color: $accent;
+                color: var(--mx-accent);
             }
         }
     }
@@ -31,7 +31,7 @@ Please see LICENSE files in the repository root for full details.
     .mx_LiveContentSummary_participants svg {
         display: inline-block;
         vertical-align: middle;
-        color: $secondary-content;
+        color: var(--mx-secondary-content);
         width: 16px;
         height: 16px;
         margin-right: 2px;

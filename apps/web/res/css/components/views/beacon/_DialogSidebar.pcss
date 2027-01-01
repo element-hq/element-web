@@ -19,8 +19,8 @@ Please see LICENSE files in the repository root for full details.
     box-sizing: border-box;
     padding: var(--cpd-space-4x);
 
-    background-color: $background;
-    box-shadow: 0px 4px 4px $menu-box-shadow-color;
+    background-color: var(--mx-background);
+    box-shadow: 0px 4px 4px var(--mx-menu-box-shadow-color);
 
     .mx_DialogSidebar_header {
         display: flex;
@@ -30,10 +30,10 @@ Please see LICENSE files in the repository root for full details.
         flex: 0 0;
         margin-bottom: var(--cpd-space-4x);
 
-        color: $primary-content;
+        color: var(--mx-primary-content);
 
         .mx_DialogSidebar_closeButtonIcon {
-            color: $tertiary-content;
+            color: var(--mx-tertiary-content);
         }
     }
 
@@ -49,5 +49,5 @@ Please see LICENSE files in the repository root for full details.
 
 .mx_DialogSidebar_noResults {
     font: var(--cpd-font-body-md-regular);
-    color: $secondary-content;
+    color: var(--mx-secondary-content);
 }

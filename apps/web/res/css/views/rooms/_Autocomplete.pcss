@@ -3,18 +3,18 @@
     bottom: 0;
     z-index: 1001;
     width: 100%;
-    border: 1px solid $primary-hairline-color;
-    background: $background;
+    border: 1px solid var(--mx-primary-hairline-color);
+    background: var(--mx-background);
     border-bottom: none;
     border-radius: 8px 8px 0 0;
     overflow: clip;
     display: flex;
     flex-direction: column;
-    box-shadow: 0px -16px 32px $composer-shadow-color;
+    box-shadow: 0px -16px 32px var(--mx-composer-shadow-color);
 }
 
 .mx_Autocomplete_ProviderSection {
-    border-bottom: 1px solid $primary-hairline-color;
+    border-bottom: 1px solid var(--mx-primary-hairline-color);
     width: 100%;
 }
 
@@ -27,7 +27,7 @@
     user-select: none;
     cursor: pointer;
     align-items: center;
-    color: $primary-content;
+    color: var(--mx-primary-content);
 }
 
 .mx_Autocomplete_Completion_block * {
@@ -37,13 +37,13 @@
 .mx_Autocomplete_Completion_pill {
     box-sizing: border-box;
     border-radius: 2rem;
-    height: $font-34px;
+    height: var(--mx-font-34px);
     padding: 0.4rem;
     display: flex;
     user-select: none;
     cursor: pointer;
     align-items: center;
-    color: $primary-content;
+    color: var(--mx-primary-content);
 }
 
 .mx_Autocomplete_Completion_pill > * {
@@ -86,13 +86,13 @@
 
 .mx_Autocomplete_Completion.selected,
 .mx_Autocomplete_Completion:hover {
-    background: $selected-color;
+    background: var(--mx-selected-color);
     outline: none;
 }
 
 .mx_Autocomplete_provider_name {
     margin: 12px;
-    color: $primary-content;
+    color: var(--mx-primary-content);
     font-weight: 400;
     opacity: 0.4;
 }

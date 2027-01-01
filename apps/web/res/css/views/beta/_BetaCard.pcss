@@ -8,10 +8,10 @@ Please see LICENSE files in the repository root for full details.
 
 .mx_BetaCard {
     padding: var(--cpd-space-6x);
-    background-color: $panels;
+    background-color: var(--mx-panels);
     border-radius: 8px;
     box-sizing: border-box;
-    color: $secondary-content;
+    color: var(--mx-secondary-content);
 
     .mx_BetaCard_columns {
         display: flex;
@@ -24,9 +24,9 @@ Please see LICENSE files in the repository root for full details.
 
             .mx_BetaCard_title {
                 font-weight: var(--cpd-font-weight-semibold);
-                font-size: $font-18px;
-                line-height: $font-22px;
-                color: $primary-content;
+                font-size: var(--mx-font-18px);
+                line-height: var(--mx-font-22px);
+                color: var(--mx-primary-content);
                 margin: var(--cpd-space-1x) 0 14px;
 
                 display: flex;
@@ -35,8 +35,8 @@ Please see LICENSE files in the repository root for full details.
             }
 
             .mx_BetaCard_caption {
-                font-size: $font-15px;
-                line-height: $font-20px;
+                font-size: var(--mx-font-15px);
+                line-height: var(--mx-font-20px);
             }
 
             .mx_BetaCard_buttons {
@@ -59,7 +59,7 @@ Please see LICENSE files in the repository root for full details.
 
             .mx_BetaCard_refreshWarning {
                 margin-top: var(--cpd-space-2x);
-                font-size: $font-10px;
+                font-size: var(--mx-font-10px);
                 text-align: center;
             }
 
@@ -93,22 +93,22 @@ Please see LICENSE files in the repository root for full details.
     .mx_BetaCard_relatedSettings {
         .mx_SettingsFlag {
             margin: var(--cpd-space-4x) 0 0;
-            font-size: $font-15px;
-            line-height: $font-24px;
-            color: $primary-content;
+            font-size: var(--mx-font-15px);
+            line-height: var(--mx-font-24px);
+            color: var(--mx-primary-content);
         }
     }
 }
 
 .mx_BetaCard_betaPill {
-    background-color: $accent-alt;
+    background-color: var(--mx-accent-alt);
     padding: var(--cpd-space-1x) 10px;
     border-radius: 8px;
     text-transform: uppercase;
-    font-size: $font-12px;
+    font-size: var(--mx-font-12px);
     font-weight: var(--cpd-font-weight-semibold);
     line-height: 15px;
-    color: $button-primary-fg-color;
+    color: var(--mx-button-primary-fg-color);
     display: inline-block;
     vertical-align: text-bottom;
     word-break: keep-all; /* avoid multiple lines on CJK language */

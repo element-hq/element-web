@@ -44,15 +44,15 @@ Please see LICENSE files in the repository root for full details.
 
         > h3 {
             margin: 0;
-            color: $secondary-content;
-            font-size: $font-12px;
+            color: var(--mx-secondary-content);
+            font-size: var(--mx-font-12px);
             font-weight: var(--cpd-font-weight-semibold);
-            line-height: $font-15px;
+            line-height: var(--mx-font-15px);
         }
 
         .mx_AccessibleButton_kind_link {
-            font-size: $font-12px;
-            line-height: $font-15px;
+            font-size: var(--mx-font-12px);
+            line-height: var(--mx-font-15px);
             margin-top: 8px;
         }
     }
@@ -63,9 +63,9 @@ Please see LICENSE files in the repository root for full details.
 
         > span {
             flex-grow: 1;
-            font-size: $font-12px;
-            line-height: $font-15px;
-            color: $secondary-content;
+            font-size: var(--mx-font-12px);
+            line-height: var(--mx-font-15px);
+            color: var(--mx-secondary-content);
 
             .mx_ProgressBar {
                 height: 8px;
@@ -76,9 +76,9 @@ Please see LICENSE files in the repository root for full details.
 
             .mx_AddExistingToSpaceDialog_progressText {
                 margin-top: 8px;
-                font-size: $font-15px;
-                line-height: $font-24px;
-                color: $primary-content;
+                font-size: var(--mx-font-15px);
+                line-height: var(--mx-font-24px);
+                color: var(--mx-primary-content);
             }
 
             > * {
@@ -96,7 +96,7 @@ Please see LICENSE files in the repository root for full details.
         }
 
         .mx_AddExistingToSpaceDialog_retryButton svg {
-            color: $primary-content;
+            color: var(--mx-primary-content);
             width: 18px;
             height: 18px;
             margin-right: var(--cpd-space-2x);
@@ -106,7 +106,7 @@ Please see LICENSE files in the repository root for full details.
 
 .mx_AddExistingToSpaceDialog {
     width: 480px;
-    color: $primary-content;
+    color: var(--mx-primary-content);
     display: flex;
     flex-direction: column;
     flex-wrap: nowrap;
@@ -128,8 +128,8 @@ Please see LICENSE files in the repository root for full details.
     > div {
         > h1 {
             font-weight: var(--cpd-font-weight-semibold);
-            font-size: $font-18px;
-            line-height: $font-22px;
+            font-size: var(--mx-font-18px);
+            line-height: var(--mx-font-22px);
             margin: 0;
         }
     }
@@ -141,9 +141,9 @@ Please see LICENSE files in the repository root for full details.
             padding-left: 0;
             flex: unset;
             height: unset;
-            color: $secondary-content;
-            font-size: $font-15px;
-            line-height: $font-24px;
+            color: var(--mx-secondary-content);
+            font-size: var(--mx-font-15px);
+            line-height: var(--mx-font-24px);
 
             .mx_BaseAvatar {
                 display: none;
@@ -151,7 +151,7 @@ Please see LICENSE files in the repository root for full details.
         }
 
         .mx_SubspaceSelector_dropdownOptionActive {
-            color: $accent;
+            color: var(--mx-accent);
             padding-right: 24px;
             position: relative;
 
@@ -160,15 +160,15 @@ Please see LICENSE files in the repository root for full details.
                 height: 20px;
                 right: 0;
                 position: absolute;
-                color: $accent;
+                color: var(--mx-accent);
             }
         }
     }
 
     .mx_SubspaceSelector_onlySpace {
-        color: $secondary-content;
-        font-size: $font-15px;
-        line-height: $font-24px;
+        color: var(--mx-secondary-content);
+        font-size: var(--mx-font-15px);
+        line-height: var(--mx-font-24px);
     }
 }
 
@@ -188,7 +188,7 @@ Please see LICENSE files in the repository root for full details.
     }
 
     .mx_AddExistingToSpace_entry_name {
-        font-size: $font-15px;
+        font-size: var(--mx-font-15px);
         line-height: 30px;
         flex-grow: 1;
         overflow: hidden;

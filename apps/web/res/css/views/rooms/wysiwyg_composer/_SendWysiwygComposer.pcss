@@ -12,7 +12,7 @@ Please see LICENSE files in the repository root for full details.
     flex-direction: column;
     font: var(--cpd-font-body-md-regular);
     /* fixed line height to prevent emoji from being taller than text */
-    line-height: $font-18px;
+    line-height: var(--mx-font-18px);
     justify-content: center;
     margin-right: 13px;
     gap: 8px;
@@ -23,7 +23,7 @@ Please see LICENSE files in the repository root for full details.
 
     .mx_WysiwygComposer_Editor {
         border: 1px solid;
-        border-color: $quinary-content;
+        border-color: var(--mx-quinary-content);
         padding: 6px 11px 6px 12px;
         display: flex;
         align-items: flex-end;
@@ -64,7 +64,7 @@ Please see LICENSE files in the repository root for full details.
                 /* of the composer. The parent needs to be a flex container for this to work. */
                 margin: auto 0;
                 /* the line height is $font-22px (set in _Editor.pcss) and we want to display 16 lines */
-                max-height: calc(16 * $font-22px);
+                max-height: calc(16 * var(--mx-font-22px));
                 overflow-y: auto;
             }
         }
@@ -73,6 +73,6 @@ Please see LICENSE files in the repository root for full details.
 
 .mx_SendWysiwygComposer-focused {
     .mx_WysiwygComposer_Editor {
-        border-color: $quaternary-content;
+        border-color: var(--mx-quaternary-content);
     }
 }

@@ -35,15 +35,15 @@ Please see LICENSE files in the repository root for full details.
     /* corners on the field above. */
     border-radius: 8px;
     padding: 8px 9px;
-    color: $primary-content;
-    background-color: $background;
+    color: var(--mx-primary-content);
+    background-color: var(--mx-background);
     flex: 1;
     min-width: 0;
 }
 
 .mx_Field input[type="password"] {
     background-color: transparent;
-    color: $primary-content;
+    color: var(--mx-primary-content);
     &:focus {
         outline: none;
         box-shadow: none;
@@ -63,13 +63,13 @@ Please see LICENSE files in the repository root for full details.
     right: 4px;
     width: 18px;
     height: 18px;
-    color: $primary-content;
+    color: var(--mx-primary-content);
     z-index: 1;
     pointer-events: none;
 }
 
 .mx_Field:focus-within {
-    border-color: $accent-alt;
+    border-color: var(--mx-accent-alt);
 }
 
 .mx_Field input:focus,
@@ -88,7 +88,7 @@ Please see LICENSE files in the repository root for full details.
 .mx_Field textarea:placeholder-shown:focus::placeholder,
 .mx_Field.mx_Field_placeholderIsHint input::placeholder {
     transition: color 0.25s ease-in 0.1s;
-    color: $info-plinth-fg-color;
+    color: var(--mx-info-plinth-fg-color);
 }
 
 .mx_Field label {
@@ -123,17 +123,17 @@ Please see LICENSE files in the repository root for full details.
         color 0.25s ease-out 0s,
         transform 0.25s ease-out 0s,
         background-color 0.25s ease-out 0s;
-    font-size: $font-10px;
+    font-size: var(--mx-font-10px);
     transform: translateY(-13px);
     padding: 0 2px;
-    background-color: $background;
+    background-color: var(--mx-background);
     pointer-events: initial;
 }
 
 .mx_Field input:focus + label,
 .mx_Field select:focus + label,
 .mx_Field textarea:focus + label {
-    color: $accent-alt;
+    color: var(--mx-accent-alt);
 }
 
 .mx_Field select:disabled,
@@ -142,31 +142,31 @@ Please see LICENSE files in the repository root for full details.
 .mx_Field input:disabled + label,
 .mx_Field textarea:disabled,
 .mx_Field textarea:disabled + label {
-    background-color: $background;
-    color: $info-plinth-fg-color;
+    background-color: var(--mx-background);
+    color: var(--mx-info-plinth-fg-color);
 }
 
 .mx_Field_valid {
     &.mx_Field,
     &.mx_Field:focus-within {
-        border-color: $accent;
+        border-color: var(--mx-accent);
     }
 
     &.mx_Field label,
     &.mx_Field:focus-within label {
-        color: $accent;
+        color: var(--mx-accent);
     }
 }
 
 .mx_Field_invalid {
     &.mx_Field,
     &.mx_Field:focus-within {
-        border-color: $alert;
+        border-color: var(--mx-alert);
     }
 
     &.mx_Field label,
     &.mx_Field:focus-within label {
-        color: $alert;
+        color: var(--mx-alert);
     }
 }
 

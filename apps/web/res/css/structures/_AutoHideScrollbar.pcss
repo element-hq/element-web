@@ -7,7 +7,7 @@ Please see LICENSE files in the repository root for full details.
 
 /* make any scrollbar grey and thin */
 html {
-    scrollbar-color: $scrollbar-thumb-color transparent;
+    scrollbar-color: var(--mx-scrollbar-thumb-color) transparent;
 }
 /* scrollbar-width is not inherited (but -color is, why?!), */
 /* so declare it on every element */
@@ -22,15 +22,15 @@ html {
 
 ::-webkit-scrollbar-thumb {
     border-radius: 3px;
-    background-color: $scrollbar-thumb-color;
+    background-color: var(--mx-scrollbar-thumb-color);
 }
 
 /* make auto-hide scrollbars not transparent again on hover */
 .mx_AutoHideScrollbar:hover {
-    scrollbar-color: $scrollbar-thumb-color transparent;
+    scrollbar-color: var(--mx-scrollbar-thumb-color) transparent;
 
     &::-webkit-scrollbar-thumb {
-        background-color: $scrollbar-thumb-color;
+        background-color: var(--mx-scrollbar-thumb-color);
     }
 }
 

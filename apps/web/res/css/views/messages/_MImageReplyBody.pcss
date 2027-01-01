@@ -14,7 +14,7 @@ Please see LICENSE files in the repository root for full details.
         left: var(--cpd-space-1x);
         padding: var(--cpd-space-1x);
         border-radius: var(--MBody-border-radius);
-        font-size: $font-15px;
+        font-size: var(--mx-font-15px);
         user-select: none;
         pointer-events: none;
         max-width: min(100%, 350px);
@@ -31,7 +31,7 @@ Please see LICENSE files in the repository root for full details.
         top: 0;
         height: 100%;
         width: 100%;
-        background-color: $background;
+        background-color: var(--mx-background);
 
         .mx_Blurhash > canvas {
             animation: mx--anim-pulse 1.75s infinite cubic-bezier(0.4, 0, 0.6, 1);
@@ -57,9 +57,9 @@ Please see LICENSE files in the repository root for full details.
         left: 14px;
         padding: 5px;
         border-radius: 5px;
-        background: $imagebody-giflabel;
-        border: 2px solid $imagebody-giflabel-border;
-        color: $imagebody-giflabel-color;
+        background: var(--mx-imagebody-giflabel);
+        border: 2px solid var(--mx-imagebody-giflabel-border);
+        color: var(--mx-imagebody-giflabel-color);
         pointer-events: none;
     }
 }

@@ -6,14 +6,14 @@ Please see LICENSE files in the repository root for full details.
 */
 
 .mx_ToggleSwitch {
-    --ToggleSwitch-min-width: $font-44px;
+    --ToggleSwitch-min-width: var(--mx-font-44px);
 
     transition:
         background-color 0.2s ease-out 0.1s,
         border-color 0.2s ease-out 0.1s;
 
-    width: $font-44px;
-    height: $font-20px;
+    width: var(--mx-font-44px);
+    height: var(--mx-font-20px);
     border-radius: 1.5rem;
     padding: 2px;
 
@@ -41,7 +41,7 @@ Please see LICENSE files in the repository root for full details.
         border-color: var(--cpd-color-bg-action-primary-disabled);
 
         > .mx_ToggleSwitch_ball {
-            left: calc(100% - $font-20px);
+            left: calc(100% - var(--mx-font-20px));
             background-color: var(--cpd-color-icon-on-solid-primary);
         }
     }
@@ -49,9 +49,9 @@ Please see LICENSE files in the repository root for full details.
 
 .mx_ToggleSwitch_ball {
     position: relative;
-    width: $font-20px;
-    height: $font-20px;
-    border-radius: $font-20px;
+    width: var(--mx-font-20px);
+    height: var(--mx-font-20px);
+    border-radius: var(--mx-font-20px);
     background-color: var(--cpd-color-bg-action-primary-disabled);
     transition:
         left 0.15s ease-out 0.1s,

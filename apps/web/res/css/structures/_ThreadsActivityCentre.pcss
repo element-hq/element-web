@@ -53,7 +53,7 @@
 
         & .mx_ThreadsActivityCentreButton_Text {
             /* !important override compound  */
-            color: $secondary-content !important;
+            color: var(--mx-secondary-content) !important;
         }
     }
 
@@ -61,13 +61,13 @@
         &:hover,
         &:hover .mx_ThreadsActivityCentreButton_Icon {
             /* !important override compound */
-            background-color: $quaternary-content !important;
-            fill: $primary-content;
+            background-color: var(--mx-quaternary-content) !important;
+            fill: var(--mx-primary-content);
         }
     }
 
     & .mx_ThreadsActivityCentreButton_Icon {
-        fill: $secondary-content;
+        fill: var(--mx-secondary-content);
     }
 }
 

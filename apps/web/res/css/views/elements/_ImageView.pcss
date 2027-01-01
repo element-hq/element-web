@@ -6,8 +6,11 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
-$button-size: 32px;
-$button-gap: var(--cpd-space-3x);
+:root,
+[class*="cpd-theme-"] {
+    --mx-button-size: 32px;
+    --mx-button-gap: var(--cpd-space-3x);
+}
 
 :root {
     --image-view-panel-height: 68px;
@@ -36,7 +39,7 @@ $button-gap: var(--cpd-space-3x);
 }
 
 .mx_ImageView_error {
-    color: $lightbox-fg-color;
+    color: var(--mx-lightbox-fg-color);
 }
 
 .mx_ImageView_image {
@@ -69,7 +72,7 @@ $button-gap: var(--cpd-space-3x);
     display: flex;
     flex-direction: row;
     align-items: center;
-    color: $lightbox-fg-color;
+    color: var(--mx-lightbox-fg-color);
     flex-grow: 1;
     flex-basis: 0;
 }
@@ -85,8 +88,8 @@ $button-gap: var(--cpd-space-3x);
 }
 
 .mx_ImageView_title {
-    color: $lightbox-fg-color;
-    font-size: $font-12px;
+    color: var(--mx-lightbox-fg-color);
+    font-size: var(--mx-font-12px);
     flex-grow: 1;
     flex-basis: 0;
     text-align: center;
@@ -102,11 +105,11 @@ $button-gap: var(--cpd-space-3x);
     flex-grow: 1;
     flex-basis: 0;
     justify-content: flex-end;
-    gap: $button-gap;
+    gap: var(--mx-button-gap);
 }
 
 .mx_ImageView_button {
-    padding: calc(($button-size - var(--icon-size)) / 2);
+    padding: calc((var(--mx-button-size) - var(--icon-size)) / 2);
     width: var(--icon-size);
     height: var(--icon-size);
     display: block;
@@ -115,7 +118,7 @@ $button-gap: var(--cpd-space-3x);
         height: inherit;
         width: inherit;
         display: block;
-        color: $icon-button-color;
+        color: var(--mx-icon-button-color);
     }
 }
 

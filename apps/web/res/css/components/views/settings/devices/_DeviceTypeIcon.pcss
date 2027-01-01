@@ -15,8 +15,8 @@ Please see LICENSE files in the repository root for full details.
 }
 
 .mx_DeviceTypeIcon_deviceIconWrapper {
-    --background-color: $panels;
-    --icon-color: $secondary-content;
+    --background-color: var(--mx-panels);
+    --icon-color: var(--mx-secondary-content);
 
     height: 40px;
     width: 40px;
@@ -29,8 +29,8 @@ Please see LICENSE files in the repository root for full details.
 }
 
 .mx_DeviceTypeIcon_selected .mx_DeviceTypeIcon_deviceIconWrapper {
-    --background-color: $primary-content;
-    --icon-color: $background;
+    --background-color: var(--mx-primary-content);
+    --icon-color: var(--mx-background);
 }
 
 .mx_DeviceTypeIcon_deviceIcon {
@@ -47,17 +47,17 @@ Please see LICENSE files in the repository root for full details.
     box-sizing: border-box;
     padding: var(--cpd-space-1x);
 
-    border: 1px solid $quinary-content;
+    border: 1px solid var(--mx-quinary-content);
     border-radius: 50%;
-    background-color: $background;
+    background-color: var(--mx-background);
 
     color: var(--v-icon-color);
 
     &.verified {
-        --v-icon-color: $e2e-verified-color;
+        --v-icon-color: var(--mx-e2e-verified-color);
     }
 
     &.unverified {
-        --v-icon-color: $e2e-warning-color;
+        --v-icon-color: var(--mx-e2e-warning-color);
     }
 }

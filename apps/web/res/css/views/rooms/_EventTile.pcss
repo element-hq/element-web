@@ -7,24 +7,27 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
-$left-gutter: 64px;
+:root,
+[class*="cpd-theme-"] {
+    --mx-left-gutter: 64px;
+}
 
 .mx_EventTile {
     /* Pass the application/theme-specific highlight colour to the shared
        EventTileView interaction styles. */
-    --event-tile-state-highlight-background: $event-highlight-bg-color;
-    --event-tile-state-hover-background: $event-selected-color;
-    --event-tile-state-selected-background: $event-selected-color;
-    --event-tile-bubble-hover-background: $eventbubble-bg-hover;
-    --event-tile-bubble-other-background: $eventbubble-others-bg;
-    --event-tile-bubble-self-background: $eventbubble-self-bg;
-    --event-tile-preview-hover-background: $panels;
-    --event-tile-preview-separator-color: $quinary-content;
+    --event-tile-state-highlight-background: var(--mx-event-highlight-bg-color);
+    --event-tile-state-hover-background: var(--mx-event-selected-color);
+    --event-tile-state-selected-background: var(--mx-event-selected-color);
+    --event-tile-bubble-hover-background: var(--mx-eventbubble-bg-hover);
+    --event-tile-bubble-other-background: var(--mx-eventbubble-others-bg);
+    --event-tile-bubble-self-background: var(--mx-eventbubble-self-bg);
+    --event-tile-preview-hover-background: var(--mx-panels);
+    --event-tile-preview-separator-color: var(--mx-quinary-content);
     --EventTile_group_line-spacing-block-start: 1px;
     --EventTile_group_line-spacing-block-end: 3px;
-    --EventTile_group_line-spacing-inline-start: $left-gutter;
-    --EventTile_group_line-line-height: $font-22px;
-    --EventTile_ThreadSummary-line-height: calc(2 * $font-12px);
+    --EventTile_group_line-spacing-inline-start: var(--mx-left-gutter);
+    --EventTile_group_line-line-height: var(--mx-font-22px);
+    --EventTile_ThreadSummary-line-height: calc(2 * var(--mx-font-12px));
 
     flex-shrink: 0;
     max-width: 100%;
@@ -34,7 +37,7 @@ $left-gutter: 64px;
     /* Retained for legacy error/fallback markup that does not use EventTileView. */
     &.mx_EventTile_info {
         font-size: var(--cpd-font-size-body-sm);
-        color: $secondary-content;
+        color: var(--mx-secondary-content);
     }
 
     .mx_EventTile_content {
@@ -51,15 +54,15 @@ $left-gutter: 64px;
     }
 
     .mx_EventTile_searchHighlight {
-        background-color: $accent;
-        color: $accent-fg-color;
+        background-color: var(--mx-accent);
+        color: var(--mx-accent-fg-color);
         border-radius: 5px;
         padding-inline: 2px;
         cursor: pointer;
 
         a {
-            background-color: $accent;
-            color: $accent-fg-color;
+            background-color: var(--mx-accent);
+            color: var(--mx-accent-fg-color);
         }
     }
 
@@ -123,7 +126,7 @@ $left-gutter: 64px;
     &[data-layout="group"] {
         /* The collapsed summary has a legacy line outside EventTileView. */
         > .mx_EventTile_line {
-            padding-inline-start: $left-gutter;
+            padding-inline-start: var(--mx-left-gutter);
         }
     }
 }
@@ -158,18 +161,18 @@ $left-gutter: 64px;
 
         pre,
         code {
-            font-family: $monospace-font-family !important;
-            background-color: $system;
+            font-family: var(--mx-monospace-font-family) !important;
+            background-color: var(--mx-system);
         }
 
         code:not(pre *) {
-            background-color: $inlinecode-background-color;
-            border: 1px solid $inlinecode-border-color;
+            background-color: var(--mx-inlinecode-background-color);
+            border: 1px solid var(--mx-inlinecode-border-color);
             border-radius: 4px;
             /* The horizontal padding is added by github-markdown-css .markdown-body */
             padding-block: var(--cpd-space-0-5x);
             /* Avoid inline code blocks to be sticked when on multiple lines */
-            line-height: $font-22px;
+            line-height: var(--mx-font-22px);
             /* Avoid the border to be glued to the other words */
             margin-right: var(--cpd-space-0-5x);
         }
@@ -189,7 +192,7 @@ $left-gutter: 64px;
                 background: transparent;
             }
 
-            border: 1px solid $quinary-content;
+            border: 1px solid var(--mx-quinary-content);
 
             code {
                 white-space: pre; /* we want code blocks to be scrollable and not wrap */
@@ -218,14 +221,14 @@ $left-gutter: 64px;
         }
 
         a {
-            color: $accent-alt;
+            color: var(--mx-accent-alt);
         }
 
         blockquote {
-            border-inline-start: 2px solid $blockquote-bar-color;
+            border-inline-start: 2px solid var(--mx-blockquote-bar-color);
             /* github-markdown-css draws its bar on the left, which is the end side in right-to-left text */
             border-inline-end: none;
-            color: $secondary-content;
+            color: var(--mx-secondary-content);
             border-radius: 2px;
             padding: 0 10px;
         }
@@ -288,8 +291,8 @@ $left-gutter: 64px;
     text-align: inherit;
 
     .mx_EventTile_spoiler_reason {
-        color: $event-timestamp-color;
-        font-size: $font-11px;
+        color: var(--mx-event-timestamp-color);
+        font-size: var(--mx-font-11px);
     }
 
     .mx_EventTile_spoiler_content {
@@ -320,7 +323,7 @@ $left-gutter: 64px;
 
         .mx_EventTile:hover &,
         .mx_EventTile:focus-visible:focus-within & {
-            border: 1px solid $tertiary-content;
+            border: 1px solid var(--mx-tertiary-content);
         }
     }
 
@@ -400,7 +403,7 @@ $left-gutter: 64px;
                 width: inherit;
                 height: inherit;
                 display: block;
-                color: $message-action-bar-fg-color;
+                color: var(--mx-message-action-bar-fg-color);
             }
         }
     }
@@ -480,7 +483,7 @@ $left-gutter: 64px;
     }
 
     a& {
-        color: $secondary-content;
+        color: var(--mx-secondary-content);
     }
 }
 
@@ -503,7 +506,7 @@ $left-gutter: 64px;
        thread info tiles applied their 12px size directly to event content;
        keep that override on the body component after its slot boundary. */
     .mx_EventTile .mx_EventTile_line .mx_ViewSourceEvent {
-        font-size: $font-12px;
+        font-size: var(--mx-font-12px);
     }
 }
 

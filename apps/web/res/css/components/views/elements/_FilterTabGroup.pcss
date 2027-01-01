@@ -15,13 +15,13 @@ Please see LICENSE files in the repository root for full details.
     min-inline-size: unset;
     border: none;
 
-    color: $primary-content;
+    color: var(--mx-primary-content);
     label {
         margin-right: var(--cpd-space-3x);
         cursor: pointer;
         span {
             display: inline-block;
-            line-height: $font-24px;
+            line-height: var(--mx-font-24px);
         }
     }
     input[type="radio"] {
@@ -32,12 +32,12 @@ Please see LICENSE files in the repository root for full details.
         &:focus,
         &:hover {
             & + span {
-                color: $secondary-content;
+                color: var(--mx-secondary-content);
             }
         }
 
         &:checked + span {
-            color: $accent;
+            color: var(--mx-accent);
             font-weight: var(--cpd-font-weight-semibold);
             /* underline */
             box-shadow: 0 1.5px 0 0 currentColor;
