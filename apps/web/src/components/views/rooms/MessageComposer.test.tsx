@@ -9,7 +9,7 @@ Please see LICENSE files in the repository root for full details.
 // @vitest-environment happy-dom
 
 import React from "react";
-import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, vi, beforeAll, beforeEach, afterEach, onTestFinished } from "vitest";
 import { act, fireEvent, render, screen, waitFor } from "test-utils-rtl";
 import { EventType, type MatrixEvent, RoomMember, THREAD_RELATION_TYPE } from "matrix-js-sdk/src/matrix";
 import userEvent from "@testing-library/user-event";
@@ -42,6 +42,8 @@ import { TimelineRenderingType, type RoomContextType } from "../../../contexts/R
 import { RoomUploadContextProvider } from "../../../viewmodels/room/RoomUploadViewModel.tsx";
 import { SDKContext } from "../../../contexts/SDKContext.ts";
 import { SDKContextClass } from "../../../contexts/SDKContextClass.ts";
+import { ModuleApi } from "../../../modules/Api";
+import { CustomComponentsApi } from "../../../modules/customComponentApi";
 
 const openStickerPicker = async (): Promise<void> => {
     await userEvent.click(screen.getByLabelText("More options"));
@@ -160,6 +162,30 @@ describe("MessageComposer", () => {
 
             expect(screen.queryByLabelText("Send an unencrypted message…")).not.toBeInTheDocument();
             expect(screen.getByText("This room has been replaced and is no longer active.")).toBeInTheDocument();
+        });
+
+        it("keeps the original composer mounted when a module wraps it", () => {
+            const customComponents = new CustomComponentsApi();
+            customComponents.registerMessageComposerComponent((props, OriginalComponent) => (
+                <div data-testid="module-wrapper">
+                    <OriginalComponent {...props} />
+                </div>
+            ));
+            const spy = vi
+                .spyOn(ModuleApi.instance.customComponents, "renderMessageComposer")
+                .mockImplementation((props, original) => customComponents.renderMessageComposer(props, original));
+            onTestFinished(() => spy.mockRestore());
+
+            const { renderResult, getRawComponent } = wrapAndRender({ room });
+            const composer = screen.getByLabelText("Send an unencrypted message…");
+            expect(screen.getByTestId("module-wrapper")).toContainElement(composer);
+
+            // Render again with new elements. The composer would be a different element if it had been remounted.
+            const renderCount = spy.mock.calls.length;
+            renderResult.rerender(getRawComponent({ room }));
+
+            expect(spy.mock.calls.length).toBeGreaterThan(renderCount);
+            expect(screen.getByLabelText("Send an unencrypted message…")).toBe(composer);
         });
 
         describe("when receiving a »reply_to_event«", () => {
@@ -486,5 +512,6 @@ function wrapAndRender(
         rawComponent: getRawComponent(props, roomContext, mockClient),
         renderResult: render(getRawComponent(props, roomContext, mockClient)),
         roomContext,
+        getRawComponent,
     };
 }
