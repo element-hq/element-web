@@ -1,7 +1,7 @@
 # Icons
 
-Icons are loaded using [@svgr/webpack](https://www.npmjs.com/package/@svgr/webpack).
-This is configured in [element-web](../apps/web/webpack.config.ts).
+Icons are loaded using [vite-plugin-svgr](https://www.npmjs.com/package/vite-plugin-svgr).
+This is configured in [element-web](../apps/web/vite.config.ts).
 
 Each `.svg` exports a `ReactComponent` at the named export `Icon`.
 Icons have `role="presentation"` and `aria-hidden` automatically applied. These can be overriden by passing props to the icon component.

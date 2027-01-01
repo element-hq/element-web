@@ -51,9 +51,11 @@ export default {
                 "res/decoder-ring/**",
                 "res/jitsi_external_api.min.js",
                 "res/themes/*/css/*.pcss!",
-                "I18nWebpackPlugin.ts!",
-                "supportedBrowsers.ts!",
-                "emojiData.ts!",
+                // The scripts of the pages vite.config.ts builds, and its service worker. Knip only finds a Vite app's
+                // pages when they are its `index.html` or its build's inputs, and ours are neither.
+                "src/{vector,vector/jitsi,vector/mobile_guide,serviceworker,usercontent,usercontent/pdf}/index.ts!",
+                // The build's code, which vite.config.ts imports. `--production` leaves out the config itself.
+                "vite/*.ts!",
                 // Keep for now
                 "src/hooks/useLocalStorageState.ts!",
                 "src/hooks/useIsReleaseAnnouncementOpen.ts!",

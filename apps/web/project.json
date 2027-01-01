@@ -17,12 +17,12 @@
             "outputs": ["{projectRoot}/res/css/_components.pcss"]
         },
         "build": {
-            "command": "webpack-cli --progress --mode production",
+            "command": "vite build",
             "outputs": ["{projectRoot}/webapp"],
             "options": { "cwd": "apps/web" }
         },
         "start": {
-            "command": "webpack-dev-server --output-path webapp --output-filename=bundles/_dev_/[name].js --output-chunk-filename=bundles/_dev_/[name].js --mode development",
+            "command": "vite",
             "dependsOn": ["prebuild:rethemendex", "^start"],
             "continuous": true,
             "options": { "cwd": "apps/web" }

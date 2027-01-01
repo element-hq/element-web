@@ -19,7 +19,7 @@ Please see LICENSE files in the repository root for full details.
  * rest of the file. Vitest's own handler is registered before this file runs, so it is unaffected.
  *
  * If a dependency does this, keep its code from running under test: the opus-recorder workers, for example,
- * are turned into URLs by a plugin in vitest.config.ts, as webpack does in the real build.
+ * are imported with `?url`, which gives their URL rather than running them.
  */
 
 import { afterAll, afterEach } from "vitest";

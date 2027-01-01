@@ -23,28 +23,29 @@ import "@fontsource/fira-code/latin-700.css";
 
 import { logger } from "matrix-js-sdk/src/logger";
 
+import legacyLightTheme from "../res/themes/legacy-light/css/legacy-light.pcss?url";
+import legacyDarkTheme from "../res/themes/legacy-dark/css/legacy-dark.pcss?url";
+import lightTheme from "../res/themes/light/css/light.pcss?url";
+import lightHighContrastTheme from "../res/themes/light-high-contrast/css/light-high-contrast.pcss?url";
+import darkTheme from "../res/themes/dark/css/dark.pcss?url";
+import lightCustomTheme from "../res/themes/light-custom/css/light-custom.pcss?url";
+import darkCustomTheme from "../res/themes/dark-custom/css/dark-custom.pcss?url";
 import { _t } from "./languageHandler";
 import SettingsStore from "./settings/SettingsStore";
 import ThemeWatcher from "./settings/watchers/ThemeWatcher";
 import { FontWatcher } from "./settings/watchers/FontWatcher";
 
 export const DEFAULT_THEME = "light";
-const HIGH_CONTRAST_THEMES: Record<string, string> = {
-    light: "light-high-contrast",
-};
 
-// The hash of the build, which names the directory webpack writes its stylesheets to
-declare const __webpack_hash__: string;
-
-/** The URL of each theme's stylesheet, by the name of the theme. Webpack builds each as an entry point. */
+/** The URL of each theme's stylesheet, by the name of the theme. */
 const THEME_STYLESHEETS: Record<string, string> = {
-    "legacy-light": `bundles/${__webpack_hash__}/theme-legacy-light.css`,
-    "legacy-dark": `bundles/${__webpack_hash__}/theme-legacy-dark.css`,
-    "light": `bundles/${__webpack_hash__}/theme-light.css`,
-    "light-high-contrast": `bundles/${__webpack_hash__}/theme-light-high-contrast.css`,
-    "dark": `bundles/${__webpack_hash__}/theme-dark.css`,
-    "light-custom": `bundles/${__webpack_hash__}/theme-light-custom.css`,
-    "dark-custom": `bundles/${__webpack_hash__}/theme-dark-custom.css`,
+    "legacy-light": legacyLightTheme,
+    "legacy-dark": legacyDarkTheme,
+    "light": lightTheme,
+    "light-high-contrast": lightHighContrastTheme,
+    "dark": darkTheme,
+    "light-custom": lightCustomTheme,
+    "dark-custom": darkCustomTheme,
 };
 
 /** The stylesheets of the themes used so far, by the name of the theme. */
@@ -82,6 +83,10 @@ function getThemeStylesheet(name: string): HTMLLinkElement {
     }
     return styleSheet;
 }
+
+const HIGH_CONTRAST_THEMES: Record<string, string> = {
+    light: "light-high-contrast",
+};
 
 interface IFontFaces extends Omit<Record<(typeof allowedFontFaceProps)[number], string>, "src"> {
     src: {

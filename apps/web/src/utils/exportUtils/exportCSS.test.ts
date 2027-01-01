@@ -84,6 +84,18 @@ describe("exportCSS", () => {
             expect(css).toContain("Menlo, Consolas");
         });
 
+        it("includes the css which Vite's dev server adds to the page, but not custom themes'", async () => {
+            document.head.innerHTML = `
+                <style type="text/css" data-vite-dev-id="/res/css/_index.pcss">.mx_Dev { color: #444444; }</style>
+                <style>.mx_Dev { color: #555555; }</style>
+            `;
+
+            const css = await getExportCSS(new Set(["mx_Dev"]));
+
+            expect(css).toContain("#444");
+            expect(css).not.toContain("#555");
+        });
+
         it("keeps export-only css in the app cascade layer after layered font rules", async () => {
             document.head.innerHTML = `
                 <link rel="stylesheet" href="/bundle.css" />

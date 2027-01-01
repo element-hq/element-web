@@ -18,8 +18,8 @@ import { parseAppUrl } from "./url_utils";
 import { preloadCryptoIfLoggedIn } from "./preloadCrypto";
 import "./modernizr.cjs";
 
-// Common CSS, which webpack processes into bundle.css. Our own CSS (which is themed) is built from
-// separate webpack entry points; see the themes in webpack.config.ts.
+// Common CSS. Our own CSS (which is themed) is built as a stylesheet for each theme; see `THEME_STYLESHEETS`
+// in theme.ts.
 import "../../res/css/_index.pcss";
 import "katex/dist/katex.css";
 
