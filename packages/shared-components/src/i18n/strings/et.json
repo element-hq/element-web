@@ -14,6 +14,7 @@
         "download": "Laadi alla",
         "edit": "Muuda",
         "explore_rooms": "Tutvu jututubadega",
+        "forward": "Edasta",
         "go": "Mine",
         "hide": "Peida",
         "invite": "Kutsu",
@@ -25,7 +26,7 @@
         "no": "Ei",
         "open_menu": "Ava menüü",
         "pause": "Peata",
-        "pin": "Tõste esile",
+        "pin": "Tõsta esile",
         "play": "Esita",
         "previous": "Eelmine",
         "react": "Reageeri",
@@ -60,7 +61,11 @@
                 "other": "%(count)s linki"
             },
             "remove": "Eemalda eelvaade",
-            "show_fewer": "Näita vähem eelvaateid"
+            "show_fewer": "Näita vähem eelvaateid",
+            "show_n_more": {
+                "one": "Näita %(count)s muud eelvaadet",
+                "other": "Näita %(count)s muud eelvaadet"
+            }
         }
     },
     "devtools": {
@@ -113,7 +118,8 @@
         }
     },
     "integration_manager": {
-        "invite_and_share_history": "Saada kutse ja jaga ajalugu"
+        "invite_and_share_history": "Saada kutse ja jaga ajalugu",
+        "invite_description": "Lõiminguhaldur soovib %(userId)s kasutaja kutsuda <b>„%(roomName)s“</b> jututuppa."
     },
     "keyboard": {
         "shift": "Shift"
@@ -394,6 +400,12 @@
         "message_timestamp_sent_at": "Saatmise aeg: %(dateTime)s",
         "mjolnir": {
             "message_hidden": "Sa eirad seda kasutajat, seega on tema sõnum peidetud. <a>Näita seda ikkagi.</a>"
+        },
+        "multi_select": {
+            "n_selected": {
+                "one": "%(count)s <suffix>on valitud</suffix>",
+                "other": "%(count)s <suffix>on valitud</suffix>"
+            }
         },
         "pending_moderation": "Sõnum on modereerimise ootel",
         "pending_moderation_reason": "Sõnum on modereerimise ootel: %(reason)s",

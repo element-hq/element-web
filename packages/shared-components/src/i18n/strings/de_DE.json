@@ -14,6 +14,7 @@
         "download": "Herunterladen",
         "edit": "Bearbeiten",
         "explore_rooms": "Chats erkunden",
+        "forward": "Weiterleiten",
         "go": "Los",
         "hide": "Ausblenden",
         "invite": "Einladen",
@@ -115,6 +116,13 @@
             "description": "%(brand)s wurde von einer sehr alten Version aktualisiert und kann deinen Verschlüsselungsspeicher nicht in ein neues Format migrieren.",
             "title": "Dieses Gerät kann nicht verwendet werden"
         }
+    },
+    "integration_manager": {
+        "invite_and_share_history": "Einladen und Nachrichtenverlauf teilen",
+        "invite_description": "Der Integrations-Manager möchte %(userId)s in <b>%(roomName)s</b> einladen.",
+        "invite_history_warning_description": "Wenn das Konto weitere Konten einladen kann, können auch diese die Nachrichten lesen.",
+        "invite_history_warning_encrypted": "Mit der Einladung erhält %(userId)s auch Zugriff auf frühere verschlüsselte Nachrichten in diesem Chat.",
+        "invite_history_warning_unencrypted": "Mit der Einladung erhält %(userId)s auch Zugriff auf frühere Nachrichten in diesem Chat."
     },
     "keyboard": {
         "shift": "Umschalt"
@@ -395,6 +403,12 @@
         "message_timestamp_sent_at": "Gesendet am: %(dateTime)s",
         "mjolnir": {
             "message_hidden": "Du hast diesen Nutzer ignoriert, daher wird die Nachricht ausgeblendet.<a>Trotzdem anzeigen.</a>"
+        },
+        "multi_select": {
+            "n_selected": {
+                "one": "%(count)s <suffix>ausgewählt</suffix>",
+                "other": "%(count)s <suffix>ausgewählt</suffix>"
+            }
         },
         "pending_moderation": "Nachricht wartet auf Moderation",
         "pending_moderation_reason": "Nachricht wartet auf Moderation: %(reason)s",

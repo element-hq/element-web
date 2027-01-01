@@ -14,6 +14,7 @@
         "download": "Ladda ner",
         "edit": "Ändra",
         "explore_rooms": "Utforska rum",
+        "forward": "Vidarebefordra",
         "go": "Gå",
         "hide": "Dölj",
         "invite": "Bjud in",
@@ -402,6 +403,12 @@
         "message_timestamp_sent_at": "Skickat kl.: %(dateTime)s",
         "mjolnir": {
             "message_hidden": "Du har blockerat den här användaren, så hennes meddelande är dolt. <a>Visa ändå.</a>"
+        },
+        "multi_select": {
+            "n_selected": {
+                "one": "%(count)s <suffix>vald</suffix>",
+                "other": "%(count)s <suffix>vald</suffix>"
+            }
         },
         "pending_moderation": "Meddelande väntar på granskning",
         "pending_moderation_reason": "Meddelande väntar på godkännande: %(reason)s",

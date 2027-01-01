@@ -1572,7 +1572,6 @@
         "mjolnir": "Nouvelles manières d’ignorer des gens",
         "msc3531_hide_messages_pending_moderation": "Permettre aux modérateurs de cacher des messages en attente de modération.",
         "new_timeline": "Amélioration du défilement et de la navigation dans la discussion",
-        "not_available_on_desktop": "Indisponible actuellement dans %(brand)s Desktop.",
         "notification_settings": "Nouveaux paramètres de notification",
         "notification_settings_beta_caption": "Introduit une manière plus simple de changer vos préférences de notifications. Customisez %(brand)s, comme ça vous convient.",
         "notification_settings_beta_title": "Paramètres de notification",
