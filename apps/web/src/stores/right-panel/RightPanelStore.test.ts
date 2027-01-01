@@ -9,7 +9,7 @@ Please see LICENSE files in the repository root for full details.
 // @vitest-environment happy-dom
 
 import { vi, describe, it, expect, afterEach, beforeEach, type MockedObject } from "vitest";
-import { type MatrixClient, type MatrixEvent, type Room, RoomMember } from "matrix-js-sdk/src/matrix";
+import { type MatrixClient, EventType, MatrixEvent, MsgType, type Room, RoomMember } from "matrix-js-sdk/src/matrix";
 import { stubClient } from "test-utils";
 
 import { MatrixClientPeg } from "../../MatrixClientPeg";
@@ -21,6 +21,7 @@ import RightPanelStore from "./RightPanelStore";
 import { RightPanelPhases } from "./RightPanelStorePhases";
 import { convertToStatePanel, convertToStorePanel } from "./RightPanelStoreIPanelState";
 import SettingsStore from "../../settings/SettingsStore";
+import { SettingLevel } from "../../settings/SettingLevel";
 import { pendingVerificationRequestForUser } from "../../verification.ts";
 
 vi.mock("../../verification");
@@ -146,9 +147,17 @@ describe("RightPanelStore", () => {
             expect(store.currentCardForRoom("!1:example.org").state?.initialEvent?.getId()).toEqual("$two");
         });
         describe("DocumentViewer", () => {
+            const mkEvent = (id = "$document", mimetype = "application/pdf", body = "spec.pdf"): MatrixEvent =>
+                new MatrixEvent({
+                    event_id: id,
+                    room_id: "!1:example.org",
+                    sender: "@user:example.org",
+                    type: EventType.RoomMessage,
+                    content: { body, msgtype: MsgType.File, url: "mxc://example.org/document", info: { mimetype } },
+                });
             const documentCard = {
                 phase: RightPanelPhases.DocumentViewer,
-                state: { documentViewer: { event: { getId: () => "$document" } as unknown as MatrixEvent } },
+                state: { documentViewer: { event: mkEvent() } },
             };
 
             it("drops a card with no event to display", async () => {
@@ -161,10 +170,7 @@ describe("RightPanelStore", () => {
 
             it("opens the card for the event when the open action is dispatched", async () => {
                 await viewRoom("!1:example.org");
-                const event = {
-                    getId: () => "$document",
-                    getRoomId: () => "!1:example.org",
-                } as unknown as MatrixEvent;
+                const event = mkEvent();
 
                 defaultDispatcher.dispatch({ action: Action.OpenDocumentViewer, event }, true);
 
@@ -205,10 +211,7 @@ describe("RightPanelStore", () => {
                     true,
                     "!1:example.org",
                 );
-                const event = {
-                    getId: () => "$document",
-                    getRoomId: () => "!1:example.org",
-                } as unknown as MatrixEvent;
+                const event = mkEvent();
 
                 defaultDispatcher.dispatch({ action: Action.OpenDocumentViewer, event }, true);
 
@@ -225,9 +228,6 @@ describe("RightPanelStore", () => {
             it("replaces the document rather than stacking a second viewer", async () => {
                 await viewRoom("!1:example.org");
                 store.setCard({ phase: RightPanelPhases.FilePanel }, true, "!1:example.org");
-                const mkEvent = (id: string): MatrixEvent =>
-                    ({ getId: () => id, getRoomId: () => "!1:example.org" }) as unknown as MatrixEvent;
-
                 defaultDispatcher.dispatch({ action: Action.OpenDocumentViewer, event: mkEvent("$one") }, true);
                 const second = mkEvent("$two");
                 defaultDispatcher.dispatch({ action: Action.OpenDocumentViewer, event: second }, true);
@@ -243,10 +243,7 @@ describe("RightPanelStore", () => {
                 await viewRoom("!1:example.org");
                 store.setCard({ phase: RightPanelPhases.FilePanel }, true, "!1:example.org");
                 store.hide("!1:example.org");
-                const event = {
-                    getId: () => "$document",
-                    getRoomId: () => "!1:example.org",
-                } as unknown as MatrixEvent;
+                const event = mkEvent();
 
                 defaultDispatcher.dispatch({ action: Action.OpenDocumentViewer, event }, true);
 
@@ -260,6 +257,52 @@ describe("RightPanelStore", () => {
                 store.setCard(documentCard, true, "!1:example.org");
 
                 expect(store.currentCardForRoom("!1:example.org").phase).toEqual(RightPanelPhases.DocumentViewer);
+            });
+
+            it.each([
+                { description: "missing", event: undefined, viewable: false },
+                {
+                    description: "still encrypted",
+                    event: new MatrixEvent({ event_id: "$document", type: EventType.RoomEncrypted, content: {} }),
+                    viewable: false,
+                },
+                { description: "unsupported", event: mkEvent("$document", "text/plain", "notes.txt"), viewable: false },
+                { description: "redacted", event: mkEvent(), viewable: false, redacted: true },
+                { description: "PDF", event: mkEvent(), viewable: true },
+                { description: "Markdown", event: mkEvent("$document", "text/markdown", "README.md"), viewable: true },
+            ])("restores a stored document only if viewable ($description)", async ({ event, viewable, redacted }) => {
+                const roomId = "!1:example.org";
+                await viewRoom(roomId);
+                store.setCard(documentCard, true, roomId);
+
+                const stored = convertToStorePanel({ isOpen: true, history: store.roomPhaseHistory });
+                expect(stored?.history).toEqual([
+                    {
+                        phase: RightPanelPhases.DocumentViewer,
+                        state: expect.objectContaining({ documentViewerEventId: "$document" }),
+                    },
+                ]);
+                // Phase writes are mocked in this suite; explicitly persist the serialized card.
+                await realSetValue("RightPanel.phases", roomId, SettingLevel.ROOM_DEVICE, stored);
+                const room = cli.getRoom(roomId)!;
+                vi.spyOn(room, "findEventById").mockReturnValue(event);
+                cli.getRoom.mockReturnValue(room);
+                if (redacted && event) vi.spyOn(event, "isRedacted").mockReturnValue(true);
+
+                store.reset();
+                await viewRoom(roomId);
+
+                expect(store.isOpenForRoom(roomId)).toBe(viewable);
+                if (viewable) {
+                    expect(store.roomPhaseHistory).toEqual([
+                        {
+                            phase: RightPanelPhases.DocumentViewer,
+                            state: expect.objectContaining({ documentViewer: { event } }),
+                        },
+                    ]);
+                } else {
+                    expect(store.roomPhaseHistory).toEqual([]);
+                }
             });
         });
         it("history is generated for certain phases", async () => {

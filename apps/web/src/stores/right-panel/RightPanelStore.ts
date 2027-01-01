@@ -27,6 +27,7 @@ import { type ActionPayload } from "../../dispatcher/payloads";
 import { Action } from "../../dispatcher/actions";
 import { type ActiveRoomChangedPayload } from "../../dispatcher/payloads/ActiveRoomChangedPayload";
 import { type OpenDocumentViewerPayload } from "../../dispatcher/payloads/OpenDocumentViewerPayload";
+import { documentViewerForEvent, documentViewerForFile } from "../../utils/documentViewer";
 import { SDKContextClass } from "../../contexts/SDKContextClass";
 import { MatrixClientPeg } from "../../MatrixClientPeg";
 
@@ -396,11 +397,20 @@ export default class RightPanelStore extends ReadyWatchingStore {
                     logger.warn("removed card from right panel because of missing widgetId in card state");
                 }
                 return !!card.state?.widgetId;
-            case RightPanelPhases.DocumentViewer:
-                if (!card.state?.documentViewer) {
-                    logger.warn("removed card from right panel because of missing documentViewer in card state");
+            case RightPanelPhases.DocumentViewer: {
+                const document = card.state?.documentViewer;
+                // A cached event may still be encrypted or may have been redacted since it was saved.
+                // Only restore a card when it still has a viewable attachment.
+                const viewer =
+                    document &&
+                    ("event" in document
+                        ? documentViewerForEvent(document.event)
+                        : documentViewerForFile(document.file));
+                if (!viewer) {
+                    logger.warn("removed card from right panel because of a missing or unsupported document");
                 }
-                return !!card.state?.documentViewer;
+                return !!viewer;
+            }
         }
         return true;
     }
