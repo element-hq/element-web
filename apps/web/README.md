@@ -110,6 +110,11 @@ webserver to return `Cache-Control: no-cache` for `/`. This ensures the browser 
 the next page load after it's been deployed. Note that this is already configured for you in the nginx config of our
 Dockerfile.
 
+When you deploy a new version, Element pages which are already open go on loading the files of the version they were
+loaded from. If you can, keep serving the files of recent versions alongside the new version's, wherever the new
+version has no file of the same name. Most are named after their contents or their version, so those of different
+versions do not clash. Leave out their HTML pages, so that removing one takes effect at once.
+
 # Development
 
 Please read through the following:

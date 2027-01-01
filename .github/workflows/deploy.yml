@@ -76,9 +76,11 @@ jobs:
                   tag: ${{ github.ref_name }}
                   out-file-path: _deploy
 
-            - name: Merge current bundles into target
+            # Serve the live version's files alongside the new version's, for pages
+            # loaded from it. Not its pages, so that removing one takes effect at once.
+            - name: Merge the live version's files into target
               if: steps.current_download.outcome == 'success'
-              run: cp -vnpr _current_version/bundles/* _deploy/bundles/
+              run: rsync -av --ignore-existing --exclude='*.html' _current_version/ _deploy/
 
             - name: Copy config
               run: cp apps/web/element.io/app/config.json _deploy/config.json

@@ -33,8 +33,6 @@ import type { sentryWebpackPlugin as sentryWebpackPluginType } from "@sentry/web
 
 // Environment variables
 // RIOT_OG_IMAGE_URL: specifies the URL to the image which should be used for the opengraph logo.
-// CSP_EXTRA_SOURCE: specifies a URL which should be appended to each CSP directive which uses 'self',
-//   this can be helpful if your deployment has redirects for old bundles, such as develop.element.io.
 
 let sentryWebpackPlugin: typeof sentryWebpackPluginType | undefined;
 // This plugin throws an error on import on some platforms like ppc64le & s390x even if the plugin isn't called,
@@ -541,7 +539,6 @@ export default (env: string, argv: Record<string, any>): webpack.Configuration =
                 minify: false,
                 templateParameters: {
                     og_image_url: ogImageUrl,
-                    csp_extra_source: process.env.CSP_EXTRA_SOURCE ?? "",
                 },
             }),
 
