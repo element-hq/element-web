@@ -33,6 +33,56 @@ const HIGH_CONTRAST_THEMES: Record<string, string> = {
     light: "light-high-contrast",
 };
 
+// The hash of the build, which names the directory webpack writes its stylesheets to
+declare const __webpack_hash__: string;
+
+/** The URL of each theme's stylesheet, by the name of the theme. Webpack builds each as an entry point. */
+const THEME_STYLESHEETS: Record<string, string> = {
+    "legacy-light": `bundles/${__webpack_hash__}/theme-legacy-light.css`,
+    "legacy-dark": `bundles/${__webpack_hash__}/theme-legacy-dark.css`,
+    "light": `bundles/${__webpack_hash__}/theme-light.css`,
+    "light-high-contrast": `bundles/${__webpack_hash__}/theme-light-high-contrast.css`,
+    "dark": `bundles/${__webpack_hash__}/theme-dark.css`,
+    "light-custom": `bundles/${__webpack_hash__}/theme-light-custom.css`,
+    "dark-custom": `bundles/${__webpack_hash__}/theme-dark-custom.css`,
+};
+
+/** The stylesheets of the themes used so far, by the name of the theme. */
+const themeStylesheets = new Map<string, HTMLLinkElement>();
+
+/**
+ * Gets the URL of a theme's stylesheet, whether or not the theme has been used.
+ *
+ * @param name - The name of the theme.
+ * @returns The URL, or undefined if there is no such theme.
+ */
+export function getThemeStylesheetUrl(name: string): string | undefined {
+    return Object.hasOwn(THEME_STYLESHEETS, name) ? new URL(THEME_STYLESHEETS[name], document.baseURI).href : undefined;
+}
+
+/**
+ * Gets the stylesheet of a theme, adding it to the page the first time, so that only the themes in use are
+ * downloaded.
+ *
+ * @param name - The name of the theme.
+ * @returns The theme's stylesheet.
+ */
+function getThemeStylesheet(name: string): HTMLLinkElement {
+    let styleSheet = themeStylesheets.get(name);
+    if (!styleSheet) {
+        const href = getThemeStylesheetUrl(name);
+        if (!href) throw new Error("Unknown theme " + name);
+        styleSheet = document.createElement("link");
+        styleSheet.rel = "stylesheet";
+        styleSheet.href = href;
+        styleSheet.dataset.mxTheme = name;
+        // After the app's own stylesheet, which declares the order of the cascade layers
+        document.head.append(styleSheet);
+        themeStylesheets.set(name, styleSheet);
+    }
+    return styleSheet;
+}
+
 interface IFontFaces extends Omit<Record<(typeof allowedFontFaceProps)[number], string>, "src"> {
     src: {
         format: string;
@@ -337,30 +387,9 @@ export async function setTheme(theme?: string): Promise<void> {
         setCustomThemeVars(customTheme);
     }
 
-    // look for the stylesheet elements.
-    // styleElements is a map from style name to HTMLLinkElement.
-    const styleElements = new Map<string, HTMLLinkElement>();
-    const themes = Array.from(document.querySelectorAll<HTMLLinkElement>("[data-mx-theme]"));
-    themes.forEach((theme) => {
-        styleElements.set(theme.dataset.mxTheme!.toLowerCase(), theme);
-    });
-
-    if (!styleElements.has(stylesheetName)) {
-        throw new Error("Unknown theme " + stylesheetName);
-    }
-
-    // disable all of them first, then enable the one we want. Chrome only
-    // bothers to do an update on a true->false transition, so this ensures
-    // that we get exactly one update, at the right time.
-    //
-    // ^ This comment was true when we used to use alternative stylesheets
-    // for the CSS.  Nowadays we just set them all as disabled in index.html
-    // and enable them as needed.  It might be cleaner to disable them all
-    // at the same time to prevent loading two themes simultaneously and
-    // having them interact badly... but this causes a flash of unstyled app
-    // which is even uglier.  So we don't.
-
-    const styleSheet = styleElements.get(stylesheetName)!;
+    // Enable the theme we want, and only disable the others once it has loaded. Disabling them first would
+    // prevent two themes from applying at once, but shows the app unstyled meanwhile, which is even uglier.
+    const styleSheet = getThemeStylesheet(stylesheetName);
     styleSheet.disabled = false;
 
     /**
@@ -385,7 +414,7 @@ export async function setTheme(theme?: string): Promise<void> {
             // We could alternatively lock or similar to stop the race, but
             // this is probably good enough for now.
             styleSheet.disabled = false;
-            styleElements.forEach((a) => {
+            themeStylesheets.forEach((a) => {
                 if (a == styleSheet) return;
                 a.disabled = true;
             });
@@ -401,8 +430,7 @@ export async function setTheme(theme?: string): Promise<void> {
             Boolean([...document.styleSheets].find((_styleSheet) => _styleSheet?.href === styleSheet.href));
 
         function waitForStyleSheetLoading(): void {
-            // turns out that Firefox preloads the CSS for link elements with
-            // the disabled attribute, but Chrome doesn't.
+            // The stylesheet is already loaded if the theme has been used before
             if (isStyleSheetLoaded()) {
                 switchTheme();
                 return;

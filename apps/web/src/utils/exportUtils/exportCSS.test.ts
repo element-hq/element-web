@@ -13,6 +13,7 @@ import fetchMock from "@fetch-mock/vitest";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import getExportCSS from "./exportCSS";
+import { getThemeStylesheetUrl } from "../../theme";
 
 vi.mock("./exportCustomCSS.css?raw", () => ({ default: "css-file-stub" }));
 
@@ -28,11 +29,13 @@ describe("exportCSS", () => {
         });
 
         it("fetches export stylesheets and filters unused css", async () => {
+            // The dark theme in use
             document.head.innerHTML = `
                 <link rel="stylesheet" href="/bundle.css" />
-                <link rel="stylesheet" href="/theme-light.css" />
-                <link rel="stylesheet" href="/theme-dark.css" />
+                <link rel="stylesheet" href="/chunk.css" />
+                <link rel="stylesheet" data-mx-theme="dark" href="/theme-dark.css" />
             `;
+            const lightTheme = getThemeStylesheetUrl("light")!;
 
             fetchMock.get(
                 "end:/bundle.css",
@@ -53,17 +56,21 @@ describe("exportCSS", () => {
                 }
             `,
             );
-            fetchMock.get("end:/theme-light.css", ".mx_Theme { color: #222222; }");
+            fetchMock.get("end:/chunk.css", ".mx_Chunk { color: #333333; }");
+            fetchMock.get(lightTheme, ".mx_Theme { color: #222222; }");
 
-            const css = await getExportCSS(new Set(["mx_Used", "mx_Code", "mx_Theme"]));
+            const css = await getExportCSS(new Set(["mx_Used", "mx_Code", "mx_Theme", "mx_Chunk"]));
 
             expect(fetchMock).toHaveFetchedTimes(1, "end:/bundle.css");
-            expect(fetchMock).toHaveFetchedTimes(1, "end:/theme-light.css");
+            expect(fetchMock).toHaveFetched("end:/bundle.css", { headers: { Accept: "text/css" } });
+            expect(fetchMock).toHaveFetchedTimes(1, "end:/chunk.css");
+            expect(fetchMock).toHaveFetchedTimes(1, lightTheme);
             expect(fetchMock).not.toHaveFetched("end:/theme-dark.css");
 
             expect(css).toContain("margin:0");
             expect(css).toContain("#111");
             expect(css).toContain("#222");
+            expect(css).toContain("#333");
             expect(css).toContain("#abcdef");
 
             expect(css).not.toContain("@font-face");

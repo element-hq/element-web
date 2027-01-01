@@ -8,6 +8,7 @@ Please see LICENSE files in the repository root for full details.
 
 import type { CssNode, Rule, StyleSheet } from "css-tree";
 import customCSS from "./exportCustomCSS.css?raw";
+import { getThemeStylesheetUrl } from "../../theme";
 
 const cssSelectorTextClassesRegex = /\.[\w-]+/g;
 const appLayerName = "app-web";
@@ -63,16 +64,16 @@ function includeNode(node: CssNode, usedClasses: Set<string>): boolean {
 const getExportCSS = async (usedClasses: Set<string>): Promise<string> => {
     const csstree = await import("css-tree");
 
-    // only include bundle.css and light theme styling
-    const hrefs = ["bundle.css", "theme-light.css"].map((name) => {
-        return document.querySelector<HTMLLinkElement>(`link[rel="stylesheet"][href$="${name}"]`)?.href;
-    });
+    // The app's own stylesheets, which are those in the page which are not a theme's, and the light theme's,
+    // whichever theme is in use. Not found by their names, which the build chooses.
+    const appStylesheets = document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]:not([data-mx-theme])');
+    const hrefs = [...[...appStylesheets].map((link) => link.href), getThemeStylesheetUrl("light")];
 
     let css = "";
 
     for (const href of hrefs) {
         if (!href) continue;
-        const res = await fetch(href);
+        const res = await fetch(href, { headers: { Accept: "text/css" } });
         const text = await res.text();
 
         const ast = csstree.parse(text, {
