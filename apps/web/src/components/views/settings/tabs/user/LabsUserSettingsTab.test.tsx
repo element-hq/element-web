@@ -53,4 +53,33 @@ describe("<LabsUserSettingsTab />", () => {
         const labsSections = container.getElementsByClassName("mx_SettingsSubsection");
         expect(labsSections).toHaveLength(8);
     });
+
+    it("describes reloads before changing a setting and preserves existing help text", () => {
+        SdkConfig.add({ show_labs_settings: true });
+        render(getComponent());
+
+        const warning = "⚠️ Changing this setting reloads BrandedClient.";
+        expect(
+            screen.getByRole("switch", { name: "Improved timeline scrolling and navigation" }),
+        ).toHaveAccessibleDescription(`Currently experimental. ${warning}`);
+        expect(
+            screen.getByRole("switch", { name: "Let moderators hide messages pending moderation." }),
+        ).toHaveAccessibleDescription(warning);
+        expect(
+            screen.getByRole("switch", { name: "Show info about bridges in room settings" }),
+        ).not.toHaveAccessibleDescription(/reloads/);
+    });
+
+    it("keeps the reason a setting is disabled without prompting for a reload", () => {
+        SdkConfig.add({ show_labs_settings: true });
+        settingsValueSpy.mockImplementation((name) => name === "feature_simplified_sliding_sync");
+        render(getComponent());
+
+        const retention = screen.getByRole("switch", { name: "Message retention policy" });
+        expect(retention).toBeDisabled();
+        expect(retention).not.toHaveAccessibleDescription(/reloads/);
+        expect(
+            screen.getByText("Retention policy cannot be enabled while Sliding Sync is enabled."),
+        ).toBeInTheDocument();
+    });
 });

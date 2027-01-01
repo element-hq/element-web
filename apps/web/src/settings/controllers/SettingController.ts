@@ -26,6 +26,9 @@ export default abstract class SettingController {
     // Set by the ModuleApi when it's created
     public static moduleCustomisations?: CustomisationsApi;
 
+    /** Whether changing this setting reloads the client. */
+    public readonly forceReload: boolean = false;
+
     /**
      * Gets the overridden value for the setting, if any. This must return null if the
      * value is not to be overridden, otherwise it must return the new value.

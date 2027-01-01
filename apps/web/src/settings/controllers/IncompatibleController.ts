@@ -29,7 +29,7 @@ export default class IncompatibleController<
             | ((v: Settings[WatchedSetting]["default"]) => boolean) = true,
         /** Translated when shown, as the settings are defined before the translations are loaded. */
         private readonly disabledMessage?: TranslationKey,
-        private readonly forceReload = false,
+        public override readonly forceReload = false,
     ) {
         super();
     }

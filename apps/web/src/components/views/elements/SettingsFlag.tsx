@@ -13,6 +13,7 @@ import { SettingsToggleInput } from "@vector-im/compound-web";
 import { logger } from "matrix-js-sdk/src/logger";
 
 import SettingsStore from "../../../settings/SettingsStore";
+import SdkConfig from "../../../SdkConfig";
 import { _t } from "../../../languageHandler";
 import { type SettingLevel } from "../../../settings/SettingLevel";
 import { type NullableBooleanSettingKey } from "../../../settings/Settings";
@@ -120,7 +121,7 @@ export default class SettingsFlag extends React.Component<IProps, IState> {
         const label = this.props.label ?? SettingsStore.getDisplayName(this.props.name, this.props.level);
         const description = SettingsStore.getDescription(this.props.name);
         const shouldWarn = SettingsStore.shouldHaveWarning(this.props.name);
-        const helpMessage = shouldWarn
+        let helpMessage = shouldWarn
             ? _t(
                   "settings|warning",
                   {},
@@ -130,10 +131,23 @@ export default class SettingsFlag extends React.Component<IProps, IState> {
                   },
               )
             : description;
+        const showReloadWarning =
+            !disabled && SettingsStore.isFeature(this.props.name) && SettingsStore.requiresReload(this.props.name);
+        const helpId = showReloadWarning ? `${this.id}_help` : undefined;
+        if (showReloadWarning) {
+            helpMessage = (
+                <span id={helpId}>
+                    {helpMessage}
+                    {helpMessage && <br />}
+                    {_t("labs|setting_reload", { brand: SdkConfig.get("brand") })}
+                </span>
+            );
+        }
         const disabledMessage = SettingsStore.disabledMessage(this.props.name);
         return (
             <SettingsToggleInput
                 id={this.id}
+                aria-describedby={helpId}
                 checked={this.state.value}
                 onChange={disabledMessage ? undefined : this.onChange}
                 name={this.props.name}

@@ -38,7 +38,6 @@ import type SettingsHandler from "./handlers/SettingsHandler";
 import { type SettingUpdatedPayload } from "../dispatcher/payloads/SettingUpdatedPayload";
 import { Action } from "../dispatcher/actions";
 import PlatformSettingsHandler from "./handlers/PlatformSettingsHandler";
-import ReloadOnChangeController from "./controllers/ReloadOnChangeController";
 import { MatrixClientPeg } from "../MatrixClientPeg";
 import { MediaPreviewValue } from "../@types/media_preview";
 import SettingController, { getSettingDisabled, toControllers } from "./controllers/SettingController.ts";
@@ -355,6 +354,11 @@ export default class SettingsStore {
         return SETTINGS[settingName].shouldWarn ?? false;
     }
 
+    /** Whether any controller reloads the client when this setting changes. */
+    public static requiresReload(settingName: SettingKey): boolean {
+        return toControllers(SETTINGS[settingName].controller).some((controller) => controller.forceReload);
+    }
+
     public static getBetaInfo(settingName: SettingKey): ISetting["betaInfo"] {
         // consider a beta disabled if the config is explicitly set to false, in which case treat as normal Labs flag
         if (
@@ -363,11 +367,7 @@ export default class SettingsStore {
         ) {
             const betaInfo = SETTINGS[settingName].betaInfo;
             if (betaInfo) {
-                betaInfo.requiresRefresh =
-                    betaInfo.requiresRefresh ??
-                    toControllers(SETTINGS[settingName].controller).some(
-                        (controller) => controller instanceof ReloadOnChangeController,
-                    );
+                betaInfo.requiresRefresh ??= SettingsStore.requiresReload(settingName);
             }
             return betaInfo;
         }
