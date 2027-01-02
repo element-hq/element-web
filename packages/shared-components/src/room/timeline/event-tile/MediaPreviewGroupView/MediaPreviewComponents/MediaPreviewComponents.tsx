@@ -5,7 +5,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
 Please see LICENSE in the repository root for full details.
 */
 
-import React, { type JSX, useEffect, useState, type ReactNode } from "react";
+import React, { type JSX, useEffect, useRef, useState, type ReactNode } from "react";
 import styles from "./MediaPreviewComponents.module.css";
 import classNames from "classnames";
 import { type ImageSize, type MediaPreviewEntryButton } from "../MediaPreviewGroupView";
@@ -153,18 +153,27 @@ function checkAudio(src: string): Promise<boolean> {
 /**
  * A hook to check whether a resource is valid
  * @param check - async function returns true if resource is valid
+ * @param onInvalid - called when the check finds that the resource is not valid
  * @returns - the output of check, and for which src did the check ran on (because a check could return after src has changed)
  */
-function useIsValid(check: (src: string) => Promise<boolean>, src: string): ValidityState {
+function useIsValid(check: (src: string) => Promise<boolean>, src: string, onInvalid?: () => void): ValidityState {
     const [state, setState] = useState({
         valid: true,
         src,
     });
 
+    // Held in a ref so that a caller passing a new function on each render does not restart the check
+    const onInvalidRef = useRef(onInvalid);
+    useEffect(() => {
+        onInvalidRef.current = onInvalid;
+    }, [onInvalid]);
+
     useEffect(() => {
         let cancelled = false;
         void check(src).then((value) => {
-            if (!cancelled) setState({ valid: value, src });
+            if (cancelled) return;
+            setState({ valid: value, src });
+            if (!value) onInvalidRef.current?.();
         });
 
         return () => {
@@ -201,16 +210,18 @@ export function Image({
     image,
     imageAlt,
     imageOnClick,
+    imageOnError,
     imageSize,
 }: {
     image: string;
     imageAlt: string;
     imageOnClick?: () => void;
+    imageOnError?: () => void;
     imageSize: ImageSize;
 }): JSX.Element | null {
     const { translate: _t } = useI18n();
     const classes = [styles.image, getImageClass(imageSize)];
-    const { valid, src } = useIsValid(checkImage, image);
+    const { valid, src } = useIsValid(checkImage, image, imageOnError);
 
     if (!valid || src !== image) return null;
 
@@ -231,15 +242,17 @@ export function Image({
 export function Video({
     video,
     videoOnClick,
+    videoOnError,
     videoSize,
 }: {
     video: string;
     videoOnClick?: () => void;
+    videoOnError?: () => void;
     videoSize: ImageSize;
 }): JSX.Element | null {
     const { translate: _t } = useI18n();
     const classes = [styles.video, getVideoClass(videoSize)];
-    const { valid, src } = useIsValid(checkVideo, video);
+    const { valid, src } = useIsValid(checkVideo, video, videoOnError);
 
     if (!valid || src !== video) return null;
 
@@ -265,9 +278,17 @@ export function Video({
     );
 }
 
-export function Audio({ audio, audioOnClick }: { audio: string; audioOnClick?: () => void }): JSX.Element | null {
+export function Audio({
+    audio,
+    audioOnClick,
+    audioOnError,
+}: {
+    audio: string;
+    audioOnClick?: () => void;
+    audioOnError?: () => void;
+}): JSX.Element | null {
     const { translate: _t } = useI18n();
-    const { valid, src } = useIsValid(checkAudio, audio);
+    const { valid, src } = useIsValid(checkAudio, audio, audioOnError);
 
     if (!valid || src !== audio) return null;
 

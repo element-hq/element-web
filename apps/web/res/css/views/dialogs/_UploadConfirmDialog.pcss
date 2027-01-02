@@ -15,6 +15,13 @@ Please see LICENSE files in the repository root for full details.
     width: var(--MediaPreview-width);
 }
 
+.mx_UploadConfirmDialog_previewFailed {
+    /* The dialog sizes itself to its content, so stop a long message from widening it */
+    max-width: var(--MediaPreview-width);
+    margin: var(--cpd-space-4x) auto 0;
+    color: var(--cpd-color-text-secondary);
+}
+
 .mx_UploadConfirmDialog_stripMetadata {
     margin-top: var(--cpd-space-4x);
 }

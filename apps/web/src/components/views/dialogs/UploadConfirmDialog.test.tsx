@@ -115,6 +115,35 @@ describe("<UploadConfirmDialog />", () => {
         expect(container.querySelector("img, video, audio")).toBeNull();
     });
 
+    describe("media which can't be loaded", () => {
+        const warning = /This file can't be previewed/;
+
+        it("warns that the file will be sent as a file attachment", async () => {
+            // An image which fails to load, as a damaged or unsupported file does
+            class BrokenImage extends MockImage {
+                public set src(_value: string) {
+                    setTimeout(() => this.onerror?.(new Event("error")), 0);
+                }
+            }
+            window.Image = BrokenImage as unknown as typeof window.Image;
+            vi.spyOn(console, "error").mockImplementation(() => {});
+
+            const file = new File(["not an image"], "image.png", { type: "image/png" });
+            render(<UploadConfirmDialog file={file} onFinished={vi.fn()} />);
+
+            expect(await screen.findByText(warning)).toBeInTheDocument();
+            expect(screen.queryByRole("img", { name: "image.png" })).toBeNull();
+        });
+
+        it("does not warn about a file which loads", async () => {
+            const file = new File(["image"], "image.png", { type: "image/png" });
+            render(<UploadConfirmDialog file={file} onFinished={vi.fn()} />);
+
+            await screen.findByRole("img", { name: "image.png" });
+            expect(screen.queryByText(warning)).toBeNull();
+        });
+    });
+
     describe("metadata option", () => {
         const image = (): File => new File(["image"], "image.jpg", { type: "image/jpeg" });
         const checkbox = (): HTMLElement =>

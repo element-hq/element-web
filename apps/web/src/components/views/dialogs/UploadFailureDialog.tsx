@@ -16,14 +16,15 @@ import { fileSize } from "../../../utils/FileUtils";
 interface IProps {
     badFiles: File[];
     totalFiles: number;
+    /** Why the files can't be uploaded. Defaults to "too_large". */
+    reason?: "too_large" | "empty";
     contentMessages: ContentMessages;
     onFinished(upload?: boolean): void;
 }
 
 /*
  * Tells the user about files we know cannot be uploaded before we even try uploading
- * them. This is named fairly generically but the only thing we check right now is
- * the size of the file.
+ * them: files which are empty, or larger than the server accepts.
  */
 export default class UploadFailureDialog extends React.Component<IProps> {
     private onCancelClick = (): void => {
@@ -37,17 +38,20 @@ export default class UploadFailureDialog extends React.Component<IProps> {
     public render(): React.ReactNode {
         let message;
         let buttons;
+        const empty = this.props.reason === "empty";
         if (this.props.totalFiles === 1 && this.props.badFiles.length === 1) {
-            message = _t(
-                "upload_file|error_file_too_large",
-                {
-                    limit: fileSize(this.props.contentMessages.getUploadLimit()!),
-                    sizeOfThisFile: fileSize(this.props.badFiles[0].size),
-                },
-                {
-                    b: (sub) => <strong>{sub}</strong>,
-                },
-            );
+            message = empty
+                ? _t("upload_file|error_file_empty", {}, { b: (sub) => <strong>{sub}</strong> })
+                : _t(
+                      "upload_file|error_file_too_large",
+                      {
+                          limit: fileSize(this.props.contentMessages.getUploadLimit()!),
+                          sizeOfThisFile: fileSize(this.props.badFiles[0].size),
+                      },
+                      {
+                          b: (sub) => <strong>{sub}</strong>,
+                      },
+                  );
             buttons = (
                 <DialogButtons
                     primaryButton={_t("action|ok")}
@@ -57,15 +61,17 @@ export default class UploadFailureDialog extends React.Component<IProps> {
                 />
             );
         } else if (this.props.totalFiles === this.props.badFiles.length) {
-            message = _t(
-                "upload_file|error_files_too_large",
-                {
-                    limit: fileSize(this.props.contentMessages.getUploadLimit()!),
-                },
-                {
-                    b: (sub) => <strong>{sub}</strong>,
-                },
-            );
+            message = empty
+                ? _t("upload_file|error_files_empty", {}, { b: (sub) => <strong>{sub}</strong> })
+                : _t(
+                      "upload_file|error_files_too_large",
+                      {
+                          limit: fileSize(this.props.contentMessages.getUploadLimit()!),
+                      },
+                      {
+                          b: (sub) => <strong>{sub}</strong>,
+                      },
+                  );
             buttons = (
                 <DialogButtons
                     primaryButton={_t("action|ok")}
@@ -75,15 +81,17 @@ export default class UploadFailureDialog extends React.Component<IProps> {
                 />
             );
         } else {
-            message = _t(
-                "upload_file|error_some_files_too_large",
-                {
-                    limit: fileSize(this.props.contentMessages.getUploadLimit()!),
-                },
-                {
-                    b: (sub) => <strong>{sub}</strong>,
-                },
-            );
+            message = empty
+                ? _t("upload_file|error_some_files_empty", {}, { b: (sub) => <strong>{sub}</strong> })
+                : _t(
+                      "upload_file|error_some_files_too_large",
+                      {
+                          limit: fileSize(this.props.contentMessages.getUploadLimit()!),
+                      },
+                      {
+                          b: (sub) => <strong>{sub}</strong>,
+                      },
+                  );
             const howManyOthers = this.props.totalFiles - this.props.badFiles.length;
             buttons = (
                 <DialogButtons

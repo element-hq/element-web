@@ -9,7 +9,7 @@ Please see LICENSE files in the repository root for full details.
 
 // @vitest-environment happy-dom
 
-import { vi, describe, it, expect, beforeEach, afterEach } from "vitest";
+import { vi, describe, it, expect, beforeEach, afterEach, onTestFinished } from "vitest";
 import "vitest-canvas-mock";
 import {
     type ISendEventResponse,
@@ -19,6 +19,7 @@ import {
     type UploadResponse,
 } from "matrix-js-sdk/src/matrix";
 import { type ImageInfo } from "matrix-js-sdk/src/types";
+import { logger } from "matrix-js-sdk/src/logger";
 import encrypt, { type IEncryptedFile } from "matrix-encrypt-attachment";
 import { createTestClient, mkEvent } from "test-utils";
 
@@ -29,6 +30,7 @@ import { BlurhashEncoder } from "./BlurhashEncoder";
 import Modal from "./Modal";
 import ErrorDialog from "./components/views/dialogs/ErrorDialog";
 import UploadConfirmDialog from "./components/views/dialogs/UploadConfirmDialog";
+import UploadFailureDialog from "./components/views/dialogs/UploadFailureDialog";
 import { _t } from "./languageHandler";
 import { PosthogAnalytics } from "./PosthogAnalytics";
 import SettingsStore from "./settings/SettingsStore";
@@ -160,6 +162,36 @@ describe("ContentMessages", () => {
                     url: "mxc://server/file",
                     msgtype: "m.file",
                 }),
+            );
+        });
+
+        it("should fall back to m.file for an image which can't be read", async () => {
+            vi.mocked(client.uploadContent).mockResolvedValue({ content_uri: "mxc://server/file" });
+            // The image fails to load before the check for animation has read the file, which fails as well
+            Object.defineProperty(global.Image.prototype, "src", {
+                configurable: true,
+                set() {
+                    window.setTimeout(() => this.onerror(new Event("error")));
+                },
+            });
+            const file = new File(["GIF89a"], "fileName.gif", { type: "image/gif" });
+            const unreadable = new DOMException("Gone", "NotReadableError");
+            vi.spyOn(file, "arrayBuffer").mockRejectedValue(unreadable);
+            const warn = vi.spyOn(logger, "warn").mockImplementation(() => {});
+            vi.spyOn(logger, "error").mockImplementation(() => {});
+            vi.spyOn(console, "warn").mockImplementation(() => {});
+            onTestFinished(() => {
+                vi.restoreAllMocks();
+            });
+
+            await contentMessages.sendContentToRoom(file, roomId, undefined, client, undefined);
+
+            // The failed check was handled, rather than left as an unhandled rejection which would fail this run
+            expect(warn).toHaveBeenCalledWith("Failed to check whether the image is animated", unreadable);
+            expect(client.sendMessage).toHaveBeenCalledWith(
+                roomId,
+                null,
+                expect.objectContaining({ url: "mxc://server/file", msgtype: "m.file" }),
             );
         });
 
@@ -677,6 +709,69 @@ describe("sendContentListToRoom analytics", () => {
                 stage: "Confirmation",
             }),
         );
+        expect(contentMessages.sendContentToRoom).not.toHaveBeenCalled();
+    });
+});
+
+describe("sendContentListToRoom empty files", () => {
+    const roomId = "!roomId:server";
+    let client: MatrixClient;
+    let contentMessages: ContentMessages;
+
+    /** Answers the dialog about empty files with the given choice, and confirms every upload. */
+    function answerEmptyFilesDialog(shouldContinue: boolean): void {
+        vi.spyOn(Modal, "createDialog").mockImplementation((component: unknown) => {
+            if (component === UploadFailureDialog) return { finished: Promise.resolve([shouldContinue]) } as any;
+            if (component === UploadConfirmDialog) return { finished: Promise.resolve([true, false]) } as any;
+            return { finished: new Promise(() => {}), close: vi.fn() } as any;
+        });
+    }
+
+    beforeEach(() => {
+        client = createTestClient();
+        vi.mocked(client.getMediaConfig).mockResolvedValue({});
+        vi.mocked(doMaybeLocalRoomAction).mockImplementation(
+            <T>(roomId: string, fn: (actualRoomId: string) => Promise<T>) => fn(roomId),
+        );
+        contentMessages = new ContentMessages();
+        vi.spyOn(contentMessages, "sendContentToRoom").mockResolvedValue(undefined);
+        vi.spyOn(PosthogAnalytics.instance, "trackEvent").mockImplementation(() => {});
+    });
+
+    afterEach(() => {
+        vi.restoreAllMocks();
+    });
+
+    const empty = new File([], "empty.gif", { type: "image/gif" });
+    const full = new File(["content"], "full.txt", { type: "text/plain" });
+
+    it("does not upload an empty file", async () => {
+        answerEmptyFilesDialog(false);
+        await contentMessages.sendContentListToRoom([empty], roomId, undefined, undefined, client);
+
+        expect(Modal.createDialog).toHaveBeenCalledWith(
+            UploadFailureDialog,
+            expect.objectContaining({ reason: "empty", badFiles: [empty], totalFiles: 1 }),
+        );
+        expect(contentMessages.sendContentToRoom).not.toHaveBeenCalled();
+    });
+
+    it("uploads the other files if the user chooses to", async () => {
+        answerEmptyFilesDialog(true);
+        await contentMessages.sendContentListToRoom([empty, full], roomId, undefined, undefined, client);
+
+        expect(Modal.createDialog).toHaveBeenCalledWith(
+            UploadFailureDialog,
+            expect.objectContaining({ reason: "empty", badFiles: [empty], totalFiles: 2 }),
+        );
+        expect(contentMessages.sendContentToRoom).toHaveBeenCalledTimes(1);
+        expect(vi.mocked(contentMessages.sendContentToRoom).mock.calls[0][0]).toBe(full);
+    });
+
+    it("uploads nothing if the user cancels", async () => {
+        answerEmptyFilesDialog(false);
+        await contentMessages.sendContentListToRoom([empty, full], roomId, undefined, undefined, client);
+
         expect(contentMessages.sendContentToRoom).not.toHaveBeenCalled();
     });
 });

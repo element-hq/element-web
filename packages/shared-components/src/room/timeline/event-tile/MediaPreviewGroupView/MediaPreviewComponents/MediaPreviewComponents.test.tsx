@@ -176,22 +176,36 @@ describe("MediaPreviewComponents", () => {
 
         describe("Image", () => {
             it("renders an image which loads", async () => {
+                const imageOnError = vi.fn();
                 const { container } = render(
-                    <Image image={demoImage} imageAlt="A wide demo image" imageSize="banner" />,
+                    <Image
+                        image={demoImage}
+                        imageAlt="A wide demo image"
+                        imageSize="banner"
+                        imageOnError={imageOnError}
+                    />,
                 );
 
                 await waitForImage(container);
                 expect(container.querySelector("img")).toHaveAttribute("src", demoImage);
+                expect(imageOnError).not.toHaveBeenCalled();
                 expect(screen.queryByRole("button")).not.toBeInTheDocument();
             });
 
-            it("stops rendering an image which fails to load", async () => {
+            it("stops rendering an image which fails to load, and reports it", async () => {
+                const imageOnError = vi.fn();
                 const { container } = render(
-                    <Image image={BROKEN_SRC} imageAlt="A wide demo image" imageSize="banner" />,
+                    <Image
+                        image={BROKEN_SRC}
+                        imageAlt="A wide demo image"
+                        imageSize="banner"
+                        imageOnError={imageOnError}
+                    />,
                 );
 
                 await waitFor(() => expect(container).toBeEmptyDOMElement());
                 expect(console.error).toHaveBeenCalled();
+                expect(imageOnError).toHaveBeenCalledTimes(1);
             });
 
             it("hides the previous image until the new source has been checked", async () => {
@@ -241,17 +255,25 @@ describe("MediaPreviewComponents", () => {
 
         describe("Video", () => {
             it("renders a video which loads, fetching only its metadata", async () => {
-                const { container } = render(<Video video={demoVideo} videoSize="banner" />);
+                const videoOnError = vi.fn();
+                const { container } = render(
+                    <Video video={demoVideo} videoSize="banner" videoOnError={videoOnError} />,
+                );
                 await waitForMedia(container, "video");
                 expect(container.querySelector("video")).toHaveAttribute("preload", "metadata");
+                expect(videoOnError).not.toHaveBeenCalled();
                 expect(screen.queryByRole("button")).not.toBeInTheDocument();
             });
 
-            it("stops rendering a video which fails to load", async () => {
-                const { container } = render(<Video video={BROKEN_SRC} videoSize="banner" />);
+            it("stops rendering a video which fails to load, and reports it", async () => {
+                const videoOnError = vi.fn();
+                const { container } = render(
+                    <Video video={BROKEN_SRC} videoSize="banner" videoOnError={videoOnError} />,
+                );
 
                 await waitFor(() => expect(container).toBeEmptyDOMElement());
                 expect(console.error).toHaveBeenCalled();
+                expect(videoOnError).toHaveBeenCalledTimes(1);
             });
 
             it("wraps the video in a button when videoOnClick is given", async () => {
@@ -269,17 +291,21 @@ describe("MediaPreviewComponents", () => {
 
         describe("Audio", () => {
             it("renders audio which loads", async () => {
-                const { container } = render(<Audio audio={demoAudio} />);
+                const audioOnError = vi.fn();
+                const { container } = render(<Audio audio={demoAudio} audioOnError={audioOnError} />);
                 await waitForMedia(container, "audio");
                 expect(container.querySelector("audio")).toHaveAttribute("controls");
+                expect(audioOnError).not.toHaveBeenCalled();
                 expect(screen.queryByRole("button")).not.toBeInTheDocument();
             });
 
-            it("stops rendering audio which fails to load", async () => {
-                const { container } = render(<Audio audio={BROKEN_SRC} />);
+            it("stops rendering audio which fails to load, and reports it", async () => {
+                const audioOnError = vi.fn();
+                const { container } = render(<Audio audio={BROKEN_SRC} audioOnError={audioOnError} />);
 
                 await waitFor(() => expect(container).toBeEmptyDOMElement());
                 expect(console.error).toHaveBeenCalled();
+                expect(audioOnError).toHaveBeenCalledTimes(1);
             });
 
             it("wraps the audio in a button when audioOnClick is given", async () => {

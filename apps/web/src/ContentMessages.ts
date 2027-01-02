@@ -134,8 +134,12 @@ async function infoForImageFile(matrixClient: MatrixClient, roomId: string, imag
         thumbnailType = "image/jpeg";
     }
 
-    // We don't await this immediately so it can happen in the background
-    const isAnimatedPromise = blobIsAnimated(imageFile);
+    // We don't await this immediately so it can happen in the background. It is handled here because loading the
+    // image below may fail first, and a file which can't be read must not leave an unhandled rejection behind.
+    const isAnimatedPromise = blobIsAnimated(imageFile).catch((e) => {
+        logger.warn("Failed to check whether the image is animated", e);
+        return undefined;
+    });
 
     const imageElement = await loadImageElement(imageFile);
 
@@ -456,6 +460,20 @@ export default class ContentMessages {
             } else {
                 modal.close();
             }
+        }
+
+        // An empty file has nothing to upload, and usually means it was not ready or could not be read.
+        const emptyFiles = files.filter((file) => file.size === 0);
+        if (emptyFiles.length > 0) {
+            const { finished } = Modal.createDialog(UploadFailureDialog, {
+                reason: "empty",
+                badFiles: emptyFiles,
+                totalFiles: files.length,
+                contentMessages: this,
+            });
+            const [shouldContinue] = await finished;
+            if (!shouldContinue) return;
+            files = files.filter((file) => file.size > 0);
         }
 
         const tooBigFiles: File[] = [];

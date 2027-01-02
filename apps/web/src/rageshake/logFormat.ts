@@ -28,6 +28,42 @@ export type LogFunctionName = keyof typeof consoleFunctionsToLevels;
 const MAX_ERROR_CAUSE_DEPTH = 5;
 
 /**
+ * Describe a DOM event, such as the one an `onerror` handler is given.
+ *
+ * Everything an event holds lives on its prototype, so as JSON it is only `{"isTrusted":true}`. This
+ * names the event and what it happened to, and includes the error if the event or its target has one.
+ *
+ * @param event - the event to describe.
+ * @returns the text to write to the log.
+ */
+function formatEvent(event: Event): string {
+    let text = `${event.constructor.name} "${event.type}"`;
+
+    // Read loosely, as which of these exist depends on the kind of event and of target
+    const target = event.target as { tagName?: string; constructor: { name: string }; error?: unknown } | null;
+    if (target) {
+        text += ` on ${target.tagName ? `<${target.tagName.toLowerCase()}>` : target.constructor.name}`;
+    }
+
+    const { message, filename, lineno, colno, error, reason } = event as Partial<ErrorEvent & PromiseRejectionEvent>;
+    // An uncaught error or rejection carries its error. A failed request, file read or media element holds it
+    // on the target instead. A failed image load has no detail to give at all.
+    const detail = error ?? reason ?? target?.error;
+    if (detail instanceof Error || detail instanceof DOMException) {
+        text += `: ${formatLogArg(detail)}`;
+    } else if (detail && typeof detail === "object" && "code" in detail) {
+        // A MediaError, which is not an Error
+        const { code, message: mediaMessage } = detail as MediaError;
+        text += `: ${detail.constructor.name} ${code}${mediaMessage ? ` (${mediaMessage})` : ""}`;
+    } else if (message) {
+        text += `: ${message}`;
+    }
+    if (filename) text += ` at ${filename}:${lineno}:${colno}`;
+
+    return `[${text}]`;
+}
+
+/**
  * Convert a value passed to a console function into the text written to the log.
  *
  * Errors include their `cause`, as that often holds the underlying error (for example the
@@ -43,6 +79,8 @@ export function formatLogArg(arg: unknown, depth = 0): string {
         text = arg.message + ` (${arg.name} | ${arg.code})`;
     } else if (arg instanceof Error) {
         text = arg.message + (arg.stack ? `\n${arg.stack}` : "");
+    } else if (arg instanceof Event) {
+        return formatEvent(arg);
     } else if (typeof arg === "object") {
         return JSON.stringify(arg, getCircularReplacer());
     } else {
