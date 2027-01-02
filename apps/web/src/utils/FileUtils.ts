@@ -12,6 +12,15 @@ import { type MediaEventContent } from "matrix-js-sdk/src/types";
 
 import { _t } from "../languageHandler";
 
+/** Splits a filename at its last dot when it has a name and an extension. */
+export function splitFileName(fileName: string): { name: string; extension: string } {
+    const extensionStart = fileName.lastIndexOf(".");
+    if (extensionStart <= 0 || extensionStart === fileName.length - 1) {
+        return { name: fileName, extension: "" };
+    }
+    return { name: fileName.slice(0, extensionStart), extension: fileName.slice(extensionStart + 1) };
+}
+
 export function downloadLabelForFile(content: MediaEventContent, withSize = true): string {
     let text = _t("action|download");
 
