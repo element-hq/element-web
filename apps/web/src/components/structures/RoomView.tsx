@@ -1800,7 +1800,7 @@ export class RoomView extends React.Component<IRoomProps, IRoomState> {
             this.state.initialEventId === eventId
         ) {
             debuglog("Removing scroll_into_view flag from initial event");
-            defaultDispatcher.dispatch<ViewRoomPayload>({
+            const payload: ViewRoomPayload = {
                 action: Action.ViewRoom,
                 room_id: this.getRoomId(),
                 event_id: this.state.initialEventId,
@@ -1808,7 +1808,11 @@ export class RoomView extends React.Component<IRoomProps, IRoomState> {
                 scroll_into_view: false,
                 replyingToEvent: this.state.replyToEvent,
                 metricsTrigger: undefined, // room doesn't change
-            });
+            };
+            // A room view for a given room (one of several on screen) tells only its own store, so it does not
+            // switch the whole app to its room
+            if (this.props.roomId) void this.roomViewStore.viewRoom(payload);
+            else defaultDispatcher.dispatch(payload);
         }
     };
 
