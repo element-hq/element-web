@@ -8,7 +8,9 @@
 .content {
     display: flex;
     flex-direction: column;
-    min-width: 0;
+    width: fit-content;
+    min-width: min(243px, 100%);
+    max-width: 100%;
     gap: var(--cpd-space-2x);
 
     & a {
@@ -23,6 +25,7 @@
     display: inline-flex;
     align-items: center;
     flex-grow: 1;
+    max-width: none;
 
     & > button {
         display: flex;
