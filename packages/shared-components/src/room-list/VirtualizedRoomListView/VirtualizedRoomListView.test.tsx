@@ -6,13 +6,21 @@
  */
 
 import React from "react";
-import { render, screen, fireEvent, waitFor } from "@test-utils";
+import { act, render, screen, fireEvent, waitFor } from "@test-utils";
 import { VirtuosoMockContext } from "react-virtuoso";
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, vi } from "vitest";
 import userEvent from "@testing-library/user-event";
 
 import { Default, Sections } from "./VirtualizedRoomListView.stories";
-import { getScrollTargetEntryIndex, KEYBOARD_DRAG_OFFSET } from "./VirtualizedRoomListView";
+import {
+    createGetRoomItemViewModel,
+    createGetSectionHeaderViewModel,
+    mockLargeListRoomIds,
+    renderAvatar,
+} from "../story-mocks";
+import { BaseViewModel } from "../../core/viewmodel";
+import type { RoomListViewActions, RoomListViewModel, RoomListViewSnapshot } from "../RoomListView";
+import { getScrollTargetEntryIndex, KEYBOARD_DRAG_OFFSET, VirtualizedRoomListView } from "./VirtualizedRoomListView";
 
 const renderWithMockContext = (component: React.ReactElement): ReturnType<typeof render> => {
     return render(component, {
@@ -102,6 +110,70 @@ describe("<VirtualizedRoomListView />", () => {
             // 13 entries (3 section headers + 10 rooms) are all rendered: Virtuoso reports the
             // inclusive entry range [0, 12], which must map back to the room window [0, 10).
             expect(Sections.composed.args.updateVisibleRooms).toHaveBeenLastCalledWith(0, 10);
+        });
+    });
+
+    describe("updateVisibleFold reporting", () => {
+        /** View model whose snapshot can change while the list stays mounted, unlike the mocked ones of the stories. */
+        class TestRoomListViewModel extends BaseViewModel<RoomListViewSnapshot, object> {
+            public updateVisibleFold = vi.fn();
+
+            public constructor(initialSnapshot: RoomListViewSnapshot) {
+                super({}, initialSnapshot);
+            }
+
+            public setRoomIds(roomIds: string[]): void {
+                this.snapshot.merge({ sections: [{ id: "chats", roomIds }] });
+            }
+        }
+
+        const createViewModel = (isFlatList: boolean): TestRoomListViewModel & RoomListViewModel => {
+            const args = Default.composed.args as RoomListViewSnapshot & RoomListViewActions;
+            const vm = new TestRoomListViewModel({
+                ...args,
+                isFlatList,
+                sections: [{ id: "chats", roomIds: mockLargeListRoomIds }],
+            });
+            return Object.assign(vm, {
+                ...args,
+                getRoomItemViewModel: createGetRoomItemViewModel(mockLargeListRoomIds),
+                getSectionHeaderViewModel: createGetSectionHeaderViewModel(["chats"]),
+                updateVisibleFold: vm.updateVisibleFold,
+            });
+        };
+
+        /** Long enough for the rows to be re-observed and any resulting visibility changes to be reported. */
+        const settle = (): Promise<void> => act(() => new Promise<void>((resolve) => setTimeout(resolve, 100)));
+
+        // Rendered without VirtuosoMockContext, as the fold is measured from the real layout.
+        it.each([
+            ["flat", true],
+            ["grouped", false],
+        ])("keeps the fold when rooms from outside the rendered window move to the top (%s)", async (_, isFlatList) => {
+            const vm = createViewModel(isFlatList);
+            render(
+                <div style={{ height: "400px", width: "300px" }}>
+                    <VirtualizedRoomListView vm={vm} renderAvatar={renderAvatar} />
+                </div>,
+            );
+            await waitFor(() => expect(vm.updateVisibleFold).toHaveBeenCalled());
+            await settle();
+            // The 400px tall list shows several rooms, but far from all of them.
+            const fold = vm.updateVisibleFold.mock.lastCall![0];
+            expect(fold).toBeGreaterThan(4);
+            expect(fold).toBeLessThan(10);
+            vm.updateVisibleFold.mockClear();
+
+            // The last room gets a message and moves to the top, until every room on screen was replaced.
+            let roomIds = mockLargeListRoomIds;
+            for (let i = 0; i <= fold; i++) {
+                roomIds = [roomIds.at(-1)!, ...roomIds.slice(0, -1)];
+                act(() => vm.setRoomIds(roomIds));
+                await settle();
+            }
+
+            // The list wasn't scrolled or resized, so the last visible position never changed.
+            expect(vm.updateVisibleFold.mock.calls.flat()).toEqual([]);
         });
     });
 
