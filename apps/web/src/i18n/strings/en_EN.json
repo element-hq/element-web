@@ -17,6 +17,7 @@
     "a11y_jump_first_unread_room": "Jump to first unread room.",
     "action": {
         "accept": "Accept",
+        "activate": "Activate",
         "add": "Add",
         "add_existing_room": "Add existing room",
         "apply": "Apply",
@@ -998,6 +999,8 @@
             "heading": "One of the following may be compromised:",
             "title": "Your messages are not secure"
         },
+        "offline_device_needs_activating": "Activate your offline device",
+        "offline_device_needs_activating_description": "The offline device feature allows you to receive encrypted messages even when you are not signed in to any devices.",
         "pinned_identity_changed": "%(displayName)s's (<b>%(userId)s</b>) digital identity was reset. <a>Learn more</a>",
         "pinned_identity_changed_no_displayname": "<b>%(userId)s</b>'s digital identity was reset. <a>Learn more</a>",
         "recovery_key_description": "Your chats are automatically backed up with end-to-end encryption. To restore this backup and retain your digital identity when you lose access to all your devices, you will need your recovery key.",

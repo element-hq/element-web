@@ -48,6 +48,12 @@ export const RECOVERY_ACCOUNT_DATA_KEY = "io.element.recovery";
 const DEVICE_VERIFICATION_NAG_INTERVAL = 2 * 24 * 60 * 60 * 1000;
 
 /**
+ * Toasts that are offered to the user during the onboarding process. These can be disabled by
+ * Element Pro modules if a customer so desires. See {@link DeviceListenerCurrentDevice.setDeviceState}.
+ */
+const ONBOARDING_TOASTS: DeviceState[] = ["set_up_recovery", "enable_dehydration"];
+
+/**
  * Handles all of DeviceListener's work that relates to the current device.
  */
 export class DeviceListenerCurrentDevice {
@@ -73,6 +79,13 @@ export class DeviceListenerCurrentDevice {
     private dismissedThisDeviceToast = false;
 
     /**
+     * Has the user dismissed any of the "enable dehydration" toasts? Deliberately kept apart
+     * from the above `dismissedThisDeviceToast` so dismissing it cannot dismiss the more
+     * critical key storage or verification toasts.
+     */
+    private dismissedDehydrationToast = false;
+
+    /**
      * Cache of the info about the current key backup on the server.
      */
     private keyBackupInfo: KeyBackupInfo | null = null;
@@ -81,6 +94,11 @@ export class DeviceListenerCurrentDevice {
      * When `keyBackupInfo` was last updated (in ms since the epoch).
      */
     private keyBackupFetchedAt: number | null = null;
+
+    /**
+     * Whether or not the server supports dehydrated devices, cached locally.
+     */
+    private dehydrationSupported: boolean | null = null;
 
     /**
      * What is the current state of the device: is its crypto OK?
@@ -149,6 +167,15 @@ export class DeviceListenerCurrentDevice {
     }
 
     /**
+     * The user dismissed the "enable dehydration" toast, so we won't nag them
+     * again until they refresh or restart the app.
+     */
+    public dismissDehydrationSetup(): void {
+        this.dismissedDehydrationToast = true;
+        this.deviceListener.recheck();
+    }
+
+    /**
      * Set the account data indicate that the user has chosen to disable key
      * backup.
      */
@@ -195,6 +222,11 @@ export class DeviceListenerCurrentDevice {
         }
 
         failed = await this.failIfKeyBackupDownloadIsFailing(crypto, logSpan, keyBackupStatus);
+        if (failed) {
+            return;
+        }
+
+        failed = await this.failIfDehydrationNotEnabled(crypto, logSpan);
         if (failed) {
             return;
         }
@@ -354,6 +386,55 @@ export class DeviceListenerCurrentDevice {
     }
 
     /**
+     * If the server supports dehydrated devices and we have no dehydration key in secret storage,
+     * or cannot find a dehydrated device linked to our account, show a toast and return true.
+     * Otherwise, return false.
+     */
+    private async failIfDehydrationNotEnabled(crypto: CryptoApi, logSpan: LogSpan): Promise<boolean> {
+        if (this.dismissedDehydrationToast) {
+            return false;
+        }
+
+        // Creating a dehydrated device needs a functional sercret storage.
+        const isSecretStorageReady = (await crypto.getSecretStorageStatus()).ready;
+        if (!isSecretStorageReady) {
+            return false;
+        }
+
+        // Ask the server if it supports device dehydration.
+        const isDehydrationSupported = await this.isDehydrationSupported(crypto, logSpan);
+        if (!isDehydrationSupported) {
+            return false;
+        }
+
+        // Ask the server if 4S contains the dehydration key - TODO: how serious is the homeserver
+        // lying about this?
+        const dehydrationKeyStored = await this.client.secretStorage.isStored("org.matrix.msc3814");
+
+        // Check if we actually have an existing dehydrated device - if not, the user should
+        // re-create it.
+        const allDevices = await crypto.getUserDeviceInfo([this.client.getSafeUserId()]);
+        const ourDevices = allDevices.get(this.client.getSafeUserId());
+        if (!ourDevices) {
+            logSpan.warn("No device list for our own user, skipping dehydration check");
+            return false;
+        }
+        const hasDehydratedDevice = Array.from(ourDevices.values()).find((device) => device.dehydrated) !== undefined;
+
+        // If we have *both* the dehydration key and a dehydrated device, we can consider
+        // dehydrated devices to be enabled.;
+        if (dehydrationKeyStored && hasDehydratedDevice) {
+            return false;
+        }
+
+        await this.failedCheck("enable_dehydration", logSpan, "info", "No dehydrated device", {
+            dehydrationKeyStored,
+            hasDehydratedDevice,
+        });
+        return true;
+    }
+
+    /**
      * recheck failed - update our local device keys, log a message and set the
      * state to display to the user.
      */
@@ -386,7 +467,10 @@ export class DeviceListenerCurrentDevice {
 
         this.deviceListener.currentDeviceChangedEmitter.onStateChanged(newState);
 
-        const hiddenByModule = newState === "set_up_recovery" && !shouldShowComponent(UIComponent.OnboardingToasts);
+        // Check if `newState` is associated with an onboarding toast, and ask the module API if we should hide it.
+        const hiddenByModule =
+            ONBOARDING_TOASTS.includes(newState) && !shouldShowComponent(UIComponent.OnboardingToasts);
+
         if (newState === "ok" || this.dismissedThisDeviceToast || hiddenByModule) {
             hideSetupEncryptionToast();
         } else if (!isSecretStorageBeingAccessed()) {
@@ -420,6 +504,27 @@ export class DeviceListenerCurrentDevice {
             ACCOUNT_DATA_KEY_M_KEY_BACKUP_DISABLED_UNSTABLE,
         );
         return !!keyBackupDisabledUnstable?.disabled;
+    }
+
+    /**
+     * Does the server support dehydrated devices? Use a cached answer if we
+     * have one.
+     */
+    private async isDehydrationSupported(crypto: CryptoApi, logSpan: LogSpan): Promise<boolean> {
+        // If we previously cached whether the server supports dehydrated
+        // devices (or not) already, we can return said result here.
+        if (this.dehydrationSupported !== null) {
+            return this.dehydrationSupported;
+        }
+        try {
+            // This can throw errors when network trouble happens, so wrap it
+            // in a try-catch and cache its result for later.
+            this.dehydrationSupported = await crypto.isDehydrationSupported();
+            return this.dehydrationSupported;
+        } catch (error) {
+            logSpan.warn("Unable to check for dehydration support", error);
+            return false;
+        }
     }
 
     /**
@@ -468,6 +573,7 @@ export class DeviceListenerCurrentDevice {
             ev.getType().startsWith("m.secret_storage.") ||
             ev.getType().startsWith("m.cross_signing.") ||
             ev.getType() === "m.megolm_backup.v1" ||
+            ev.getType() === "org.matrix.msc3814" ||
             ev.getType() === ACCOUNT_DATA_KEY_M_KEY_BACKUP ||
             ev.getType() === ACCOUNT_DATA_KEY_M_KEY_BACKUP_DISABLED_UNSTABLE ||
             ev.getType() === RECOVERY_ACCOUNT_DATA_KEY

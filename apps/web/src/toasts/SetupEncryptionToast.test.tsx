@@ -425,4 +425,59 @@ describe("SetupEncryptionToast", () => {
             });
         });
     });
+
+    describe("Activate your offline device", () => {
+        it("should render the toast", async () => {
+            act(() => showToast("enable_dehydration"));
+
+            await expect(screen.findByText("Activate your offline device")).resolves.toBeInTheDocument();
+            await expect(
+                screen.findByText(
+                    "The offline device feature allows you to receive encrypted messages even when you are not signed in to any devices.",
+                ),
+            ).resolves.toBeInTheDocument();
+            await expect(screen.findByRole("button", { name: "Activate" })).resolves.toBeInTheDocument();
+        });
+
+        it("should open settings to activate the offline device when 'Activate' clicked", async () => {
+            act(() => showToast("enable_dehydration"));
+
+            const user = userEvent.setup();
+            await user.click(await screen.findByText("Activate"));
+
+            expect(dis.dispatch).toHaveBeenCalledWith({
+                action: "view_user_settings",
+                initialTabId: "USER_ENCRYPTION_TAB",
+                props: {
+                    initialEncryptionState: "activate_offline_device",
+                },
+            });
+        });
+
+        it("should only dismiss the offline device toast when 'Not now' clicked", async () => {
+            vi.spyOn(DeviceListener.sharedInstance(), "dismissEncryptionSetup");
+            vi.spyOn(DeviceListener.sharedInstance(), "dismissDehydrationSetup");
+
+            act(() => showToast("enable_dehydration"));
+
+            const user = userEvent.setup();
+            await user.click(await screen.findByText("Not now"));
+
+            expect(DeviceListener.sharedInstance().dismissEncryptionSetup).not.toHaveBeenCalled();
+            expect(DeviceListener.sharedInstance().dismissDehydrationSetup).toHaveBeenCalled();
+        });
+
+        it("should only dismiss the offline device toast when the close button is clicked", async () => {
+            vi.spyOn(DeviceListener.sharedInstance(), "dismissEncryptionSetup");
+            vi.spyOn(DeviceListener.sharedInstance(), "dismissDehydrationSetup");
+
+            act(() => showToast("enable_dehydration"));
+
+            const user = userEvent.setup();
+            await user.click(await screen.findByRole("button", { name: "Close" }));
+
+            expect(DeviceListener.sharedInstance().dismissEncryptionSetup).not.toHaveBeenCalled();
+            expect(DeviceListener.sharedInstance().dismissDehydrationSetup).toHaveBeenCalled();
+        });
+    });
 });

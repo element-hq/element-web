@@ -52,12 +52,15 @@ const getTitle = (state: DeviceStateForToast): string => {
             return _t("encryption|key_storage_out_of_sync");
         case "turn_on_key_storage":
             return _t("encryption|turn_on_key_storage");
+        case "enable_dehydration":
+            return _t("encryption|offline_device_needs_activating");
     }
 };
 
 const getIcon = (state: DeviceStateForToast): IToast<any>["icon"] => {
     switch (state) {
         case "set_up_recovery":
+        case "enable_dehydration":
             return undefined;
         case "verify_this_session":
         case "key_storage_out_of_sync":
@@ -72,6 +75,7 @@ const shouldShowCloseButton = (state: DeviceStateForToast): boolean => {
     switch (state) {
         case "key_storage_out_of_sync":
         case "identity_needs_reset":
+        case "enable_dehydration":
             return true;
         case "set_up_recovery":
         case "verify_this_session":
@@ -92,6 +96,8 @@ const getSetupCaption = (state: DeviceStateForToast): string => {
             return _t("action|continue");
         case "identity_needs_reset":
             return _t("encryption|continue_with_reset");
+        case "enable_dehydration":
+            return _t("action|activate");
     }
 };
 
@@ -122,6 +128,8 @@ const getSecondaryButtonLabel = (state: DeviceStateForToast): string => {
             return _t("action|dismiss");
         case "identity_needs_reset":
             return "";
+        case "enable_dehydration":
+            return _t("action|not_now");
     }
 };
 
@@ -147,6 +155,8 @@ const getDescription = (state: DeviceStateForToast): string | React.ReactNode =>
             return _t("encryption|turn_on_key_storage_description");
         case "identity_needs_reset":
             return _t("encryption|identity_needs_reset_description");
+        case "enable_dehydration":
+            return _t("encryption|offline_device_needs_activating_description");
     }
 };
 
@@ -261,6 +271,18 @@ export const showToast = (state: DeviceStateForToast): void => {
                 defaultDispatcher.dispatch(payload);
                 break;
             }
+            case "enable_dehydration": {
+                myLogger.debug("Primary button clicked: opening dehydratde device settings dialog");
+                const payload: OpenToTabPayload = {
+                    action: Action.ViewUserSettings,
+                    initialTabId: UserTab.Encryption,
+                    props: {
+                        initialEncryptionState: "activate_offline_device",
+                    },
+                };
+                defaultDispatcher.dispatch(payload);
+                break;
+            }
         }
     };
 
@@ -313,6 +335,11 @@ export const showToast = (state: DeviceStateForToast): void => {
                 }
                 break;
             }
+            case "enable_dehydration": {
+                myLogger.debug("Secondary button clicked: dismissing dehydration toast");
+                DeviceListener.sharedInstance().dismissDehydrationSetup();
+                break;
+            }
             default:
                 myLogger.debug("Secondary button clicked: dismissing");
                 DeviceListener.sharedInstance().dismissEncryptionSetup();
@@ -352,7 +379,13 @@ export const showToast = (state: DeviceStateForToast): void => {
     };
 
     const onCloseButtonClicked = shouldShowCloseButton(state)
-        ? () => DeviceListener.sharedInstance().dismissEncryptionSetup()
+        ? () => {
+              if (state == "enable_dehydration") {
+                  DeviceListener.sharedInstance().dismissDehydrationSetup();
+              } else {
+                  DeviceListener.sharedInstance().dismissEncryptionSetup();
+              }
+          }
         : undefined;
 
     ToastStore.sharedInstance().addOrReplaceToast({
